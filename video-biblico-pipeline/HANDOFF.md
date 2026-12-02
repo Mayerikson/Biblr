@@ -198,3 +198,13 @@ Minha tarefa agora é: <descreva aqui>
 - **Não executado:** LLM externo, TTS real, geração real de imagens, OAuth/YouTube LIVE, Telegram, publicação em outras plataformas, piloto Rute 1, produção longa e revisão humana audiovisual de um episódio real.
 - **Próxima ação prioritária:** produzir e revisar um episódio real em PT-BR com mídia e voz reais; só depois implementar derivados verticais independentes (Shorts/Reels/TikTok). Não iniciar ainda dashboard avançado, ML, DevOps Agent, Cybersecurity Agent ou migração cloud.
 - **Prioridade do MVP:** este registro substitui a recomendação anterior de priorizar um plugin Three.js como próxima ação imediata. O FFmpeg continua sendo o renderer padrão até haver comparação controlada de qualidade, custo, RAM e confiabilidade.
+
+
+## Próximo ciclo — integração Voice Lab ao pipeline
+
+- ElevenLabs está ligado ao estágio `NARRACAO` por perfil Voice Lab selecionado e auditado.
+- `--tts-live` autoriza TTS pago separadamente de `--live` (publicação).
+- Antes de chamadas, o pipeline verifica direitos/evidência, auditoria, voice ID, preço estimado, teto por episódio e limite de chamadas.
+- Áudios MP3 por cena são cacheados por hash; sidecars guardam perfil, voz, modelo, texto/áudio hash e custo estimado.
+- A primeira execução de produção ainda deve ser homologada pelo owner; não há chamada paga nem teste de áudio real nesta entrega.
+- Gemini e Fish Audio permanecem no Voice Lab de amostras, sem integração no estágio de produção nesta fase.

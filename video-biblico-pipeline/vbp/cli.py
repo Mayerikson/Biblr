@@ -129,7 +129,8 @@ def cmd_status(cfg, args) -> int:
 
 def _pipeline(cfg, args, demo: bool = False) -> Pipeline:
     providers = [FakeProvider(__import__("vbp.demo", fromlist=["responder"]).responder)] if demo or args.fake_llm else None
-    return Pipeline(cfg, providers=providers, live=getattr(args, "live", False))
+    return Pipeline(cfg, providers=providers, live=getattr(args, "live", False),
+                    tts_live=getattr(args, "tts_live", False))
 
 
 def cmd_run(cfg, args) -> int:
@@ -348,6 +349,8 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("run", help="executa o pipeline")
     r.add_argument("--episode", "-e"); r.add_argument("--until", help="para após esta etapa (ex.: STORYBOARD)")
     r.add_argument("--live", action="store_true", help="publica de verdade (exige aprovação); padrão é DRY_RUN")
+    r.add_argument("--tts-live", action="store_true",
+                   help="autoriza chamadas pagas de TTS (independente de --live; exige voz aprovada e teto de custo)")
     r.add_argument("--publicar-em", help="agendamento ISO 8601 UTC, ex.: 2026-12-01T21:00:00Z")
     r.add_argument("--fake-llm", action="store_true", help="usa o LLM de demonstração (sem custo)")
     ap = sub.add_parser("approve", help="aprova roteiro+storyboard (revisão humana)")

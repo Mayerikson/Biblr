@@ -167,25 +167,112 @@ def spoken_for_tts(scene: dict, dictionary: dict) -> str:
     return re.sub(pattern, lambda mt: str(dictionary[mt.group(1)]), text)
 
 
-def make_narration(board: dict, ep_dir: Path, cfg) -> dict:
+def _make_elevenlabs_narration(board: dict, folder: Path, cfg, texts: dict,
+                               files: Manifest, allow_paid: bool) -> dict:
+    from . import voices
+
+    profile_id = str(cfg.get_path("narracao.voice_profile", "")).strip()
+    if not profile_id:
+        raise StageResult("BLOCKED", "narracao.voice_profile não configurado")
+    try:
+        context = voices.prepare_selected_voice(cfg.voice_library, profile_id, "elevenlabs")
+    except (ValueError, FileNotFoundError, RuntimeError) as exc:
+        raise StageResult("BLOCKED", f"Voice Lab não está pronto: {exc}") from exc
+
+    try:
+        max_cost = float(cfg.get_path("narracao.max_cost_usd", 2.0))
+        max_calls = int(cfg.get_path("narracao.max_calls", 60))
+    except (TypeError, ValueError) as exc:
+        raise StageResult("BLOCKED", "limites de TTS inválidos em [narracao]") from exc
+    if not math.isfinite(max_cost) or max_cost <= 0 or not 1 <= max_calls <= 120:
+        raise StageResult("BLOCKED", "narracao.max_cost_usd deve ser > 0 e max_calls deve ficar entre 1 e 120")
+
+    settings = context["settings"]
+    output_format = str(settings.get("output_format", "mp3_44100_128"))
+    model = str(settings.get("model", "eleven_v4"))
+    language_code = str(settings.get("language_code", "pt"))
+    jobs, reused = [], 0
+    for scene in board["cenas"]:
+        stem, text = scene_name(scene["id"]), texts[scene["id"]]
+        input_hash = sha256_text("elevenlabs", profile_id, context["voice_id"], model,
+                                 output_format, language_code, text)
+        found = _find(folder, stem, AUD_EXT)
+        if found and files.reusable(stem, found, input_hash):
+            reused += 1
+            continue
+        try:
+            estimate = voices.estimate_selected_voice_cost(text, context)
+        except (TypeError, ValueError) as exc:
+            raise StageResult("BLOCKED", f"estimativa de custo ElevenLabs inválida: {exc}") from exc
+        jobs.append({"stem": stem, "text": text, "input_hash": input_hash, "estimate": estimate})
+
+    estimated_total = sum(job["estimate"] for job in jobs)
+    if len(jobs) > max_calls:
+        raise StageResult("BLOCKED", f"TTS exigiria {len(jobs)} chamadas; limite por episódio: {max_calls}")
+    if not math.isfinite(estimated_total) or estimated_total > max_cost:
+        raise StageResult("BLOCKED", f"custo estimado US${estimated_total:.4f} excede teto US${max_cost:.2f}; nenhuma chamada foi feita")
+    if jobs and not allow_paid:
+        raise StageResult("BLOCKED", f"ElevenLabs preparado: {len(jobs)} chamadas, estimativa US${estimated_total:.4f}. "
+                                     "Confirme o custo e execute novamente com --tts-live; nenhuma chamada foi feita")
+    if jobs and not context.get("api_key"):
+        raise StageResult("BLOCKED", f"variável {context.get('api_key_env') or 'ELEVENLABS_API_KEY'} ausente; nenhuma chamada foi feita")
+    if jobs:
+        require_ffmpeg()  # validação de MP3 e render posterior precisam do ffprobe/ffmpeg
+
+    made = 0
+    for job in jobs:
+        target = folder / f"{job['stem']}.mp3"
+        tmp = target.with_suffix(target.suffix + ".tmp")
+        try:
+            audio, mime = voices.synthesize_selected_voice(job["text"], context)
+            if not isinstance(audio, bytes) or not audio:
+                raise RuntimeError("ElevenLabs retornou áudio vazio ou inválido")
+            tmp.write_bytes(audio)
+            if probe_duration(tmp) <= 0:
+                raise RuntimeError("ElevenLabs retornou áudio sem duração válida")
+            tmp.replace(target)
+        except Exception:
+            tmp.unlink(missing_ok=True)
+            raise
+        files.record(job["stem"], target, job["input_hash"], generated=True)
+        sidecar = {
+            "provider": "elevenlabs", "profile_id": profile_id, "voice_id": context["voice_id"],
+            "model": model, "output_format": output_format, "language_code": language_code,
+            "text_sha256": sha256_text(job["text"]), "audio_sha256": sha256_file(target),
+            "mime_type": mime, "estimated_cost_usd": round(job["estimate"], 6),
+            "cost_confirmed": False,
+        }
+        target.with_suffix(target.suffix + ".json").write_text(
+            json.dumps(sidecar, ensure_ascii=False, indent=2), encoding="utf-8")
+        made += 1
+    return {"provedor": "elevenlabs", "perfil": profile_id, "geradas": made,
+            "reaproveitadas": reused, "chamadas": len(jobs),
+            "custo_estimado_usd": round(estimated_total, 6), "custo_confirmado": False}
+
+
+def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False) -> dict:
     folder = ep_dir / "audio"
     folder.mkdir(parents=True, exist_ok=True)
     provider = cfg.get_path("narracao.provedor", "silencio")
     wpm = float(cfg.get_path("video.palavras_por_minuto", 140))
     dictionary = cfg.get_path("pronuncia", {}) or {}
     made, reused, missing = 0, 0, []
+    if provider not in ("silencio", "piper", "edge", "externo", "elevenlabs"):
+        raise StageResult("BLOCKED", f"provedor de narração desconhecido: '{provider}'")
     exe = {"piper": "piper", "edge": "edge-tts"}.get(provider)
     if exe and not shutil.which(exe):
         raise StageResult("BLOCKED", f"provedor '{provider}' escolhido mas o executável '{exe}' não está no PATH")
-    if provider not in ("silencio", "piper", "edge", "externo"):
-        raise StageResult("BLOCKED", f"provedor de narração desconhecido: '{provider}'")
     texts = {sc["id"]: spoken_for_tts(sc, dictionary) for sc in board["cenas"]}
+    ext = ".mp3" if provider in ("edge", "elevenlabs") else ".wav"
     (folder / "textos.json").write_text(json.dumps(
-        [{"arquivo": scene_name(s["id"]) + ".wav", "texto": texts[s["id"]]} for s in board["cenas"]],
+        [{"arquivo": scene_name(s["id"]) + ext, "texto": texts[s["id"]]} for s in board["cenas"]],
         ensure_ascii=False, indent=2), encoding="utf-8")
+    files = Manifest(folder)
+    if provider == "elevenlabs":
+        return _make_elevenlabs_narration(board, folder, cfg, texts, files, allow_paid)
+
     voice = {"piper": cfg.get_path("narracao.piper_modelo", ""),
              "edge": cfg.get_path("narracao.edge_voz", "pt-BR-AntonioNeural")}.get(provider, "")
-    files = Manifest(folder)
     for sc in board["cenas"]:
         stem, text = scene_name(sc["id"]), texts[sc["id"]]
         key = sha256_text(provider, str(voice), text, str(wpm) if provider == "silencio" else "")

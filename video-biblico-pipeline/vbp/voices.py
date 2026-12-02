@@ -248,6 +248,9 @@ def _elevenlabs(text: str, config: dict, key: str) -> tuple[bytes, str]:
     output = config.get("output_format", "mp3_44100_128")
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{urllib.parse.quote(voice_id)}?output_format={urllib.parse.quote(output)}"
     body = {"text": text, "model_id": model}
+    language_code = str(config.get("language_code", "")).strip()
+    if language_code:
+        body["language_code"] = language_code
     return _http(url, {"xi-api-key": key, "Content-Type": "application/json"},
                  json.dumps(body).encode("utf-8")), "audio/mpeg"
 
@@ -369,6 +372,60 @@ def generate_samples(voice_root: Path, profile_ids: list[str], providers: list[s
             "cost_confirmed": False, "samples": completed}
 
 
+def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> dict:
+    """Load an explicitly selected, audited, rights-cleared ElevenLabs voice.
+
+    The API key is returned only in memory and must never be logged or serialized.
+    Missing keys are tolerated here so already-cached scene audio can be reused.
+    """
+    if provider != "elevenlabs":
+        raise ValueError("integração de narração do pipeline suporta ElevenLabs nesta versão")
+    if not profile_id or not all(ch.isalnum() or ch in "-_" for ch in profile_id):
+        raise ValueError("ID de perfil de voz inválido")
+    root = Path(voice_root)
+    profile = _profile(root, profile_id)
+    if profile.get("winner") != provider:
+        raise ValueError(f"perfil {profile_id} ainda não selecionou {provider} como voz vencedora")
+    rights = profile.get("rights") or {}
+    if rights.get("confirmed") is not True or not str(rights.get("evidence", "")).strip() or not str(rights.get("reviewer", "")).strip():
+        raise ValueError("direitos da voz não foram confirmados com evidência e revisor")
+    reference = profile.get("reference_audio")
+    if not reference or not (root / profile_id / reference).is_file():
+        raise ValueError("áudio de referência selecionado não existe; refaça a seleção da voz")
+    audit = (profile.get("audits") or {}).get(provider) or {}
+    required_scores = ("naturalness_ptbr", "emotion", "style_match", "audio_cleanliness")
+    if not audit.get("reviewer") or any(
+        isinstance(audit.get(key), bool) or not isinstance(audit.get(key), int) or not 1 <= audit[key] <= 5
+        for key in required_scores
+    ):
+        raise ValueError("voz sem auditoria auditiva completa")
+
+    config = _load_provider_config(ROOT)
+    settings = dict((config.get("providers") or {}).get(provider) or {})
+    overrides = (profile.get("provider_overrides") or {}).get(provider) or {}
+    settings.update({key: value for key, value in overrides.items() if value not in (None, "")})
+    if settings.get("enabled") is not True:
+        raise ValueError("ElevenLabs está desabilitado em config/voices.toml")
+    if not str(settings.get("voice_id", "")).strip():
+        raise ValueError("perfil sem voice_id; execute voice bind antes de gerar amostras")
+    env_name = str(settings.get("api_key_env", "ELEVENLABS_API_KEY")).strip()
+    api_key = os.environ.get(env_name, "").strip() if env_name else ""
+    return {"profile_id": profile_id, "provider": provider, "settings": settings,
+            "api_key": api_key, "api_key_env": env_name, "voice_id": str(settings["voice_id"]).strip()}
+
+def estimate_selected_voice_cost(text: str, context: dict) -> float:
+    """Return the configured estimate for one production scene."""
+    return _estimate_job_cost(text, context["settings"])
+
+def synthesize_selected_voice(text: str, context: dict) -> tuple[bytes, str]:
+    """Generate one scene using the already approved provider/voice context."""
+    key = str(context.get("api_key", "")).strip()
+    if not key:
+        env_name = context.get("api_key_env") or "ELEVENLABS_API_KEY"
+        raise RuntimeError(f"variável {env_name} ausente; configure-a no .env")
+    return _elevenlabs(text, context["settings"], key)
+
+
 def bind_provider_voice(voice_root: Path, profile_id: str, provider: str,
                         voice_id: str = "", voice_name: str = "") -> dict:
     if provider not in {"gemini", "fish", "elevenlabs"}:
@@ -381,10 +438,17 @@ def bind_provider_voice(voice_root: Path, profile_id: str, provider: str,
     profile = _profile(root, profile_id)
     overrides = profile.setdefault("provider_overrides", {})
     overrides.setdefault(provider, {})
-    if provider == "gemini":
-        overrides[provider]["voice_name"] = voice_name.strip()[:80]
-    else:
-        overrides[provider]["voice_id" if provider == "elevenlabs" else "reference_id"] = voice_id.strip()[:160]
+    binding_key = "voice_name" if provider == "gemini" else ("voice_id" if provider == "elevenlabs" else "reference_id")
+    new_binding = voice_name.strip()[:80] if provider == "gemini" else voice_id.strip()[:160]
+    old_binding = str(overrides[provider].get(binding_key, ""))
+    overrides[provider][binding_key] = new_binding
+    if old_binding != new_binding:
+        # A sample audit and rights selection belong to one exact provider voice.
+        # Changing the binding invalidates them so an old approval cannot carry over.
+        profile["winner"] = None
+        profile["reference_audio"] = None
+        profile["rights"] = {"source_type": "synthetic_or_licensed", "confirmed": False, "evidence": ""}
+        profile.setdefault("audits", {}).pop(provider, None)
     folder = root / profile_id
     serialized = json.dumps(profile, ensure_ascii=False, indent=2)
     (folder / "ficha.json").write_text(serialized, encoding="utf-8")

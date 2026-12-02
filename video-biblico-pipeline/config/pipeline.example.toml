@@ -74,9 +74,12 @@ descricao = "guerreiro filisteu gigantesco, armadura de bronze, lança enorme, e
 seed = 2045
 
 [narracao]
-provedor = "silencio"            # silencio | externo | piper | edge
+provedor = "silencio"            # silencio | externo | piper | edge | elevenlabs
 edge_voz = "pt-BR-AntonioNeural" # só para "edge" (pip install edge-tts; envia o texto a um serviço online)
 piper_modelo = ""                # caminho do .onnx do Piper
+voice_profile = "m-documentario-45" # perfil Voice Lab já auditado e selecionado; só para ElevenLabs
+max_cost_usd = 2.0              # teto estimado por episódio; não é a fatura real
+max_calls = 60                  # máximo de cenas TTS cobradas por episódio
 
 # Como a VOZ deve ler certas palavras (a legenda não muda). Palavra inteira, com maiúsculas iguais.
 # Também dá para pôr "pronuncia" numa cena do storyboard.json (isso exige aprovar de novo).

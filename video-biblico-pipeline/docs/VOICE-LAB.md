@@ -104,3 +104,24 @@ A estimativa de Gemini usa `estimated_words_per_minute` para aproximar a duraç�
 e não prevê pausas, velocidade individual ou tokens efetivamente faturados.
 O operador deve reconciliar o resultado com o painel de cada provedor antes de
 autorizar um lote maior.
+
+
+## Uso no pipeline de produção — ElevenLabs (MVP)
+
+A integração de produção usa o perfil Voice Lab selecionado, não apenas uma voz configurada por nome.
+O perfil precisa ter: amostra gerada, auditoria auditiva registrada, seleção explícita e evidência de
+direitos/licença. Alterar o `voice_id` invalida a seleção, a auditoria e a evidência anteriores.
+
+1. Copie `config/voices.example.toml` para `config/voices.toml` e habilite `[providers.elevenlabs]`.
+2. Configure `ELEVENLABS_API_KEY` em `.env` (nunca no TOML ou Git).
+3. Vincule a voz ao perfil: `python scripts/vbp.py voice bind --profile m-documentario-45 --provider elevenlabs --voice-id SEU_VOICE_ID`.
+4. Gere uma amostra de baixo volume: `python scripts/vbp.py voice generate --profile m-documentario-45 --providers elevenlabs --max-cost-usd 0.25 --live`.
+5. Ouça e avalie: `voice score`; selecione com `voice select` somente depois de revisar direitos/licença.
+6. Em `config/pipeline.toml`, configure `narracao.provedor = "elevenlabs"`, `voice_profile = "m-documentario-45"`, o teto `max_cost_usd` e `max_calls`.
+7. Execute primeiro sem `--tts-live`: o Biblr calcula chamadas/custo e bloqueia sem gastar. Após revisar a estimativa, execute com `--tts-live` para autorizar as chamadas.
+
+`--tts-live` é independente de `--live`: autoriza apenas chamadas pagas de TTS. Não autoriza upload/publicação.
+Cada cena é sintetizada em MP3 e cacheada por hash de texto, perfil, voice ID, modelo e formato.
+O custo gravado é estimado, não confirmado pela fatura; confira o painel ElevenLabs após a primeira execução.
+A integração de produção nesta etapa cobre ElevenLabs; Gemini e Fish Audio continuam disponíveis no Voice Lab
+para amostras e avaliação, mas ainda não estão ligados ao estágio NARRACAO.
