@@ -54,10 +54,12 @@ python -m pytest -q        # 75 testes offline (LLM fake, ffmpeg real)
 | [docs/DECISIONS.md](docs/DECISIONS.md) | ADRs: decisões, alternativas, justificativas, riscos |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | componentes, fluxo, extensões |
 | [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) | logs, métricas, explicações, health check |
+| [docs/BASELINE-TECHNICO.md](docs/BASELINE-TECHNICO.md) | auditoria do estado real do código e limites de validação |
 | [docs/EFFICIENCY.md](docs/EFFICIENCY.md) | orçamento, medido × estimado |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | política do YouTube, mercado, fontes |
 | [docs/STRATEGY.md](docs/STRATEGY.md) | modelo de negócio e validação |
 | [docs/REUSE.md](docs/REUSE.md) | o que veio do Fitness-Manager, jobs-engine e Spec |
+| [docs/MVP-IMPLEMENTATION-PLAN.md](docs/MVP-IMPLEMENTATION-PLAN.md) | próximos ciclos de implementação do MVP |
 | [docs/RUNBOOK.md](docs/RUNBOOK.md) | rotina semanal e solução de problemas |
 | [tasks/prd-pipeline-video-v1/](tasks/prd-pipeline-video-v1/) | PRD, TechSpec e tarefas (SDD) |
 

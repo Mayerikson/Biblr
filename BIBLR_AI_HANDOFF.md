@@ -15,10 +15,11 @@
 
 **Última atualização deste registro:** 02/12/2026\
 **Repositório:** https://github.com/Mayerikson/Biblr\
-**Versão em preparação:** 0.3.0\
+**Versão atual:** 0.3.0 (baseline técnico auditado; MVP ainda em desenvolvimento)\
 **Iniciativas aprovadas:** Biblr Affiliate Commerce e Biblr Audience
 Intelligence (direções de produto aprovadas; não implementadas)\
-**PR de referência:** https://github.com/Mayerikson/Biblr/pull/2
+**PRs relevantes:** #2 (consolidação 0.3.0), #4 (arquitetura agêntica), #6 (evolução estratégica).
+**Baseline técnico mais recente:** `video-biblico-pipeline/docs/BASELINE-TECHNICO.md`. Snapshot exportado após o `git pull` informado pelo owner; o terminal indicava `4581201`, mas o ZIP não contém metadados Git.
 
 ------------------------------------------------------------------------
 
@@ -691,8 +692,8 @@ deve mostrar a limitação em vez de inventar atribuição.
                           elegibilidade, APIs,    baseada em fontes
                           formatos de link,       oficiais e decisões do
                           disclosures e           usuário
-                          limitações dos          
-                          programas prioritários  
+                          limitações dos
+                          programas prioritários
 
   AC-1 --- Cadastro       Catálogo, programas,    Usuário consegue
   manual                  contas, produtos e      cadastrar, revisar,
@@ -704,7 +705,7 @@ deve mostrar a limitação em vez de inventar atribuição.
   publicação              aprovação humana,       e pacote de publicação
                           disclosures e           revisável, sem
                           preparação por          publicação automática
-                          plataforma              
+                          plataforma
 
   AC-3 --- Integrações    Adapters oficiais para  Integração autenticada,
                           programas/plataformas   permissões mínimas,

@@ -45,7 +45,7 @@ cognitivo Bloom.
 4.  Depois: Affiliate Commerce, Audience Intelligence, tendências,
     inovação, ML, cloud e agentes Dev/Cyber avançados.
 
-## Último estado Git informado pelo usuário
+## Estado Git histórico (superado pela seção de baseline abaixo)
 
 -   `main` sincronizada com `origin/main` em `df81586`, após merge do PR
     #4.
@@ -67,3 +67,15 @@ Esse retrato é histórico; verificar novamente antes de operações Git.
 -   Não registrar cadeia de pensamento privada; registrar evidências e
     justificativas auditáveis.
 -   Atualizar o handoff após cada marco real.
+
+
+## Estado técnico atualizado após baseline — 02/12/2026
+
+- O owner sincronizou `main` e exportou `Biblr-baseline-audit.zip`; o terminal indicava commit `4581201`. O ZIP não contém `.git`, portanto o hash não foi conferido internamente.
+- A auditoria executou 75 testes no snapshot original; após correção de configuração, 78 testes passaram.
+- `doctor`: Python, FFmpeg, FFprobe, Pillow, workspace e renderer FFmpeg PASS; LLM local NOT_RUN; Gemini sem chave.
+- A demo gera somente artefato de teste: LLM fake, placeholder visual, áudio silencioso, 640×360 e ~47 s. Não é prova de produção real.
+- O Voice Lab de amostras ainda não está conectado ao gerador de narração por cena.
+- Shorts 9:16, publicação em Instagram/Facebook/TikTok/Bilibili, Google Trends, Analytics, Affiliate Commerce, runtime agêntico e Bloom em execução continuam PLANEJADOS.
+- Ver `video-biblico-pipeline/docs/BASELINE-TECHNICO.md` e `video-biblico-pipeline/docs/MVP-IMPLEMENTATION-PLAN.md`.
+- O primeiro ciclo corrigiu a divergência entre as chaves de duração/segmentação em `[render]` e as leituras em `[video]`, com migração compatível para TOMLs locais legados.

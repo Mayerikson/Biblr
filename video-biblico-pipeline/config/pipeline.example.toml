@@ -12,13 +12,13 @@ altura = 1080
 fps = 25
 crf = 23
 preset = "veryfast"
+duracao_alvo_min = 12            # padrão do MVP (alvo configurável de 8–15 minutos)
+palavras_por_minuto = 140        # ritmo médio de narração em PT-BR
+palavras_por_cena = 55           # ~20–25 s por imagem
 
 [render]
 engine = "ffmpeg"               # ffmpeg | ID de plugin instalado
 allowed_plugins = []            # IDs de plugins Python explicitamente confiáveis
-duracao_alvo_min = 20            # duração-alvo do vídeo em minutos
-palavras_por_minuto = 140        # ritmo médio de narração em PT-BR
-palavras_por_cena = 55           # ~20–25 s por imagem
 
 [roteiro]
 secoes_min = 6

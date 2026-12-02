@@ -1,12 +1,11 @@
 # Antares Integration Assessment — Biblr
 
-**Data:** 02/12/2026  
-**Repositório-alvo:** `Mayerikson/Biblr` — https://github.com/Mayerikson/Biblr  
-**Documento:** `ANTARES-INTEGRATION-ASSESSMENT.md`  
-**Branch proposta:** `docs/antares-integration-assessment`  
+**Data:** 02/12/2026
+**Repositório-alvo:** `Mayerikson/Biblr` — https://github.com/Mayerikson/Biblr
+**Documento:** `ANTARES-INTEGRATION-ASSESSMENT.md`
 **Escopo:** avaliação documental e plano de integração seletiva. Não altera o runtime do Biblr nem instala o Antares.
 
-> **Estado desta entrega:** avaliação preparada a partir do PDF Framework Antares 0.2.5 e dos registros Biblr disponíveis. A criação da branch, commit e push ainda não foram executados: a conexão GitHub precisa estar ativa para conferir o estado atual do PR #2 e gravar com segurança no repositório. Nenhuma alteração foi feita em `main`.
+> **Estado desta entrega:** este documento foi enviado diretamente para `main` pelo owner e está versionado no repositório. A avaliação é documental: não instala o Antares, não incorpora seu runtime e não altera o pipeline de execução. O baseline técnico posterior está em `docs/BASELINE-TECHNICO.md`. O ZIP auditado foi exportado após o `git pull` informado pelo owner; o terminal indicava `4581201`, mas o arquivo ZIP não contém metadados Git para confirmar o hash internamente.
 
 ---
 
