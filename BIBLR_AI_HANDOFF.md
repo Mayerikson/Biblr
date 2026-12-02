@@ -1,0 +1,1270 @@
+# BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
+
+> **Leia este arquivo antes de propor mudanças ou pedir contexto ao
+> usuário.**
+>
+> Este documento é o ponto de partida para qualquer nova sessão de IA
+> que trabalhe no repositório `Mayerikson/Biblr`. Ele registra o estado
+> conhecido, as decisões já tomadas, o que foi testado, o que ainda não
+> foi executado e a direção do produto.
+>
+> **Regra de precisão:** nunca apresente algo planejado como
+> implementado, nem algo que passou em uma demo local como integração
+> externa validada. Quando houver dúvida, inspecione o código e os
+> testes atuais.
+
+**Última atualização deste registro:** 02/12/2026\
+**Repositório:** https://github.com/Mayerikson/Biblr\
+**Versão em preparação:** 0.3.0\
+**Iniciativas aprovadas:** Biblr Affiliate Commerce e Biblr Audience
+Intelligence (direções de produto aprovadas; não implementadas)\
+**PR de referência:** https://github.com/Mayerikson/Biblr/pull/2
+
+------------------------------------------------------------------------
+
+## 1. Instruções para a próxima IA
+
+Você está continuando um projeto existente. Não comece do zero e não
+faça o usuário repetir decisões já registradas aqui.
+
+Antes de responder ou editar:
+
+1.  Leia este arquivo integralmente.
+2.  Consulte `README.md`, `video-biblico-pipeline/README.md`,
+    `video-biblico-pipeline/HANDOFF.md` e
+    `video-biblico-pipeline/AGENTS.md`.
+3.  Confira o estado real do GitHub, da branch, do Pull Request e do CI.
+    O estado abaixo é um retrato de 02/12/2026 e pode ter mudado.
+4.  Inspecione o código atual antes de sugerir ou implementar uma
+    funcionalidade. Preserve o que já existe.
+5.  Leia as seções **Biblr Affiliate Commerce** e **Biblr Audience
+    Intelligence**: ambas foram aprovadas como direções de produto, mas
+    ainda não estão implementadas. Não as descreva como funcionalidades
+    existentes.
+6.  Separe explicitamente:
+    -   **Implementado:** existe no código.
+    -   **Validado:** foi executado e passou em teste identificado.
+    -   **Planejado:** requisito ou direção aprovada, ainda sem
+        implementação comprovada.
+    -   **NOT_RUN:** não foi executado.
+    -   **BLOCKED:** depende de credencial, fonte, decisão ou integração
+        ainda indisponível.
+
+### Regras de trabalho
+
+-   O usuário trabalha no **Windows CMD**, não presuma PowerShell.
+-   Prefira `uv` para ambientes Python isolados.
+-   Dê comandos CMD em blocos pequenos, um comando por linha. Não junte
+    comandos sem separadores: isso já causou erros de execução
+    anteriormente.
+-   A raiz do Git é `Biblr\`; a aplicação Python fica em
+    `Biblr\video-biblico-pipeline\`.
+-   Python 3.11 ou superior; FFmpeg e FFprobe precisam estar no `PATH`.
+-   Não sobrescreva `main` diretamente. Trabalhe em branch e use Pull
+    Request.
+-   Não faça commit, push, merge, publicação ou chamada paga sem
+    autorização explícita do usuário para aquela ação.
+-   Não invente resultados de teste, chaves, custos, licenças, métricas,
+    compatibilidade ou integrações.
+-   Não instale motores de renderização ou plugins externos sem revisão
+    e autorização.
+-   Mantenha a revisão teológica/editorial humana e os gates de
+    publicação.
+-   Ao concluir uma etapa, atualize este arquivo e os documentos
+    técnicos pertinentes, incluindo testes realmente executados e itens
+    ainda `NOT_RUN`.
+
+### Prompt curto para iniciar uma nova sessão
+
+> Estou continuando o projeto Biblr. Leia `BIBLR_AI_HANDOFF.md`
+> integralmente antes de agir. Depois confira o estado real do
+> repositório e do Pull Request indicado no documento. Não me peça para
+> repetir contexto já registrado. Diferencie implementado, validado,
+> planejado e NOT_RUN. Preserve a arquitetura existente, trabalhe
+> incrementalmente em branch, use Windows CMD e atualize o handoff ao
+> concluir cada marco. Não faça push, merge, publicação nem chamadas
+> pagas sem minha autorização explícita.
+
+------------------------------------------------------------------------
+
+## 2. O que é o Biblr
+
+O **Biblr** é um pipeline local-first, em Python, para transformar
+pautas e narrativas bíblicas em produções audiovisuais educativas, com
+IA, revisão humana, controle de custos, observabilidade, rastreabilidade
+e renderização extensível.
+
+A direção aprovada é evoluir o Biblr para um **estúdio de produção
+audiovisual bíblica e cristã, automatizado e multiplataforma**.
+
+O usuário deverá informar um tema, uma passagem bíblica ou uma pauta. O
+sistema deverá conduzir pesquisa, roteiro, storyboard, direção visual,
+produção de mídia, narração, edição, controle de qualidade e preparação
+dos conteúdos para distribuição. O usuário deve atuar principalmente
+como diretor/revisor, aprovando as decisões editoriais, teológicas,
+visuais e de publicação que exigem julgamento humano.
+
+**O produto não deve ser apenas um gerador de roteiro nem um programa
+que junta imagens e áudio em um MP4.**
+
+------------------------------------------------------------------------
+
+## 3. Objetivo de produto aprovado: uma história, vários conteúdos
+
+Uma única produção principal deverá originar um pacote de conteúdos
+derivados, editados para cada formato e plataforma.
+
+### Formatos desejados
+
+  -----------------------------------------------------------------------
+  Entrega                 Formato de referência   Objetivo
+  ----------------------- ----------------------- -----------------------
+  Episódio/documentário   Horizontal 16:9         YouTube e Facebook;
+  principal                                       narrativa completa
+
+  Shorts, Reels e TikToks Vertical 9:16           Conteúdo curto,
+                                                  autônomo e
+                                                  compartilhável
+
+  Stories                 Vertical 9:16           Mensagens e chamadas
+                                                  curtas
+
+  Cards e artes bíblicas  1:1 e 4:5               Versículos, frases e
+                                                  mensagens
+
+  Pacote de publicação    Texto por plataforma    Títulos, descrições,
+                                                  legendas, hashtags e
+                                                  CTA
+  -----------------------------------------------------------------------
+
+### Plataformas-alvo
+
+-   YouTube: episódios longos e Shorts.
+-   Facebook: vídeos longos, Reels e publicações.
+-   Instagram: Reels, Stories e Feed.
+-   TikTok: vídeos verticais.
+-   WhatsApp: vídeos curtos, cards e mensagens fáceis de compartilhar.
+
+A disponibilidade de publicação direta dependerá das APIs, permissões e
+regras vigentes de cada plataforma. Exportar um arquivo compatível não
+significa que a publicação automática esteja integrada.
+
+### Regra editorial para os vídeos curtos
+
+**Não basta cortar o vídeo longo em pedaços aleatórios.**
+
+O Biblr deverá identificar momentos com valor próprio e criar versões
+verticais que funcionem mesmo para quem não assistiu ao episódio
+principal. Cada Short/Reel/TikTok deverá buscar:
+
+1.  Gancho claro nos primeiros segundos.
+2.  Contexto suficiente para ser compreendido isoladamente.
+3.  Desenvolvimento curto, sem cortes que prejudiquem o sentido.
+4.  Conclusão, revelação, reflexão ou aplicação.
+5.  Referência bíblica correta quando aplicável.
+6.  CTA contextual, sem apelos enganosos ou manipulação religiosa.
+7.  Legendas sincronizadas e enquadramento adequado ao 9:16.
+
+Exemplos de ângulos derivados de uma história: pergunta que desperta
+curiosidade, momento decisivo, contexto histórico, detalhe pouco
+conhecido, reflexão para a vida e mensagem de fé.
+
+### Inteligência de compartilhamento
+
+O sistema deverá considerar o comportamento de compartilhamento do
+público cristão/evangélico: mensagens edificantes, reflexões, passagens
+bíblicas, testemunhos e histórias com significado. Isso deve orientar a
+edição e a embalagem do conteúdo, sem prometer viralização.
+
+Gerar, quando aplicável: - Títulos e descrições específicos por
+plataforma. - Legendas e hashtags contextualizadas. - Capas e
+thumbnails. - Frases de impacto e cards. - Perguntas para estimular
+conversas. - CTAs naturais para comentar, salvar ou compartilhar.
+
+No futuro, analisar métricas disponíveis --- retenção, conclusão,
+compartilhamentos, salvamentos e comentários --- para orientar melhorias
+nas próximas produções.
+
+------------------------------------------------------------------------
+
+## 4. Estado do GitHub --- último registro confirmado
+
+### Pull Request 0.3.0
+
+-   Repositório: `Mayerikson/Biblr`
+-   PR: **#2 --- Clean repository structure and update Biblr to 0.3.0**
+-   URL: https://github.com/Mayerikson/Biblr/pull/2
+-   Branch de origem: `cleanup-biblr-0.3.0`
+-   Branch de destino: `main`
+-   Commit: `9a385196d2490563101e63e45953996f4739b4ac`
+-   Resumo do commit:
+    `Clean repository structure and update Biblr to 0.3.0`
+-   Alteração registrada: 63 arquivos, 2.745 inserções e 925 remoções.
+-   Push da branch: concluído com sucesso.
+-   Working tree local: limpa após o commit.
+
+### Estado do PR na última captura enviada pelo usuário
+
+-   PR aberto.
+-   Sem conflitos com `main`.
+-   `CI / testes (pull_request)`: sucesso.
+-   `CI / testes (push)`: ainda em execução.
+-   O GitHub indicava que o merge poderia ser realizado automaticamente,
+    mas havia uma verificação pendente.
+
+**Atenção:** não presuma que o PR continua aberto ou que o CI continua
+pendente. Na próxima sessão, confira o estado atual. Se ainda não tiver
+sido integrado, aguarde as verificações, revise os arquivos e só faça
+merge com autorização do usuário.
+
+A branch foi enviada com:
+
+``` cmd
+git push -u origin cleanup-biblr-0.3.0
+```
+
+O commit foi criado localmente e enviado para a branch remota. Não
+confundir isso com merge em `main`.
+
+------------------------------------------------------------------------
+
+## 5. O que já existe no Biblr 0.3.0
+
+O relatório de implementação v5 registra os seguintes componentes e
+verificações.
+
+### 5.1 Pipeline e fluxo editorial
+
+-   Aplicação Python com CLI.
+-   Pipeline organizado por etapas.
+-   Geração de roteiro e storyboard.
+-   Revisão teológica humana.
+-   Gate humano de aprovação antes de etapas controladas.
+-   Persistência e observabilidade operacional.
+-   Demo offline com retomada das etapas já concluídas.
+
+### 5.2 Engine Registry e renderização
+
+Existe o contrato `vbp.renderers` API 1, com as operações:
+
+-   `validate`
+-   `estimate`
+-   `render`
+-   `probe`
+
+O registry aceita plugins Python via entry points `vbp.renderers`.
+Plugins externos só podem ser carregados quando explicitamente
+autorizados em `render.allowed_plugins`.
+
+-   FFmpeg é o renderer builtin e padrão.
+-   O caminho de renderização anterior foi preservado.
+-   Há preflight de assets.
+-   O artefato do renderer é restringido à pasta do episódio.
+-   A saída é verificada pelo probe do plugin e por `ffprobe`
+    independente.
+-   `render_completed` e `video.mp4.explain.json` registram engine,
+    versão, estimativas e evidências medidas.
+
+**Não tratar a allowlist como sandbox.** Plugins Python executam código
+e precisam ser revisados antes de instalação/uso.
+
+### 5.3 Voice Lab
+
+-   Catálogo com 10 perfis de performance sintética em português
+    brasileiro.
+-   Plano comparativo de 10 perfis × 3 provedores.
+-   Estrutura de comandos para listar, planejar, registrar amostras,
+    aplicar teto de custo, avaliar, selecionar referência e auditar
+    hashes.
+-   A seleção de voz depende de amostra existente e revisada.
+-   A seleção pode gerar `referencia.wav`, `referencia.txt` e
+    `ficha.yaml` a partir da amostra revisada.
+
+**Limitações confirmadas:** - Nenhuma chamada de TTS externo foi
+realizada na entrega 0.3.0. - Nenhum áudio final foi gerado pelo Voice
+Lab. - A ausência de `GEMINI_API_KEY` foi indicada pelo `doctor`. - A
+avaliação de voz requer revisão auditiva humana; não afirmar que há
+avaliação multimodal automática em produção. - Nomes de modelos, preços
+e créditos devem ser revalidados nas fontes oficiais antes de uso.
+
+### 5.4 Compliance, publicação e evidências
+
+-   Checklist de compliance por episódio com status, revisor, evidência
+    e data.
+-   Upload LIVE bloqueado sem checklist pré-upload completo.
+-   Upload inicial privado.
+-   Agendamento separado, condicionado a aprovação válida, checklist e
+    revisão humana do processamento privado.
+-   Revisão de SD/HD, áudio, legendas e thumbnail antes de agendar.
+-   Manifesto SHA-256 dos artefatos locais.
+-   Estados de upload separados, incluindo `ENVIADO_PRIVADO` e
+    `AGENDADO`.
+-   Contrato v1 do envelope de eventos validado antes da persistência em
+    JSONL/SQLite.
+
+SHA-256 comprova integridade dos arquivos observados, não autoria,
+licença ou garantia de recuperação de conta/canal.
+
+2FA e validação de conta são medidas de segurança; nunca devem ser
+apresentados como forma de contornar auditorias ou políticas de
+plataforma.
+
+### 5.5 Contratos, observabilidade e documentação
+
+Há documentação e componentes para: - Contratos de dados versionados. -
+Evidências e procedência de assets. - Compliance de publicação. -
+Sistema visual. - Voice Lab. - Estratégia de eficiência limitada. -
+Observabilidade e explicação de renderização. - Interface de plugins de
+renderização.
+
+Consulte os documentos existentes antes de duplicar ou redesenhar esses
+mecanismos.
+
+------------------------------------------------------------------------
+
+## 6. O que foi validado e o que não foi
+
+### Validado no registro da versão 0.3.0
+
+-   `python -m pytest -o addopts='' -q -ra`: **75 passed**.
+-   `python scripts/vbp.py demo`: primeira execução bloqueada no gate
+    humano; segunda execução passou após aprovação exclusiva da
+    demonstração.
+-   `python scripts/vbp.py renderers`: FFmpeg builtin disponível e
+    selecionado.
+-   `python -m compileall -q vbp scripts`: PASS.
+
+O usuário também executou no Windows CMD: -
+`.venv\Scripts\python.exe -m pytest -q`: 75 testes aprovados. -
+`scripts\vbp.py renderers`: FFmpeg identificado, instalado, builtin,
+selecionado e permitido. - `scripts\vbp.py demo`: primeira execução
+`BLOCKED` na aprovação humana; segunda execução `PASS`, gerando um MP4
+no workspace de demonstração.
+
+### Não executado / não comprovado
+
+-   TTS real com Gemini, Fish Audio ou ElevenLabs.
+-   Avaliação auditiva de amostras reais.
+-   Pesquisa externa completa e automatizada em produção.
+-   OAuth/YouTube real.
+-   Upload real para YouTube ou outra plataforma.
+-   Processamento HD real em plataforma.
+-   Agendamento real.
+-   Publicação real em Facebook, Instagram ou TikTok.
+-   Produção e validação de um episódio bíblico real completo com assets
+    e vozes licenciados.
+-   Piloto comparativo de render Rute 1.
+
+**O piloto Rute 1 continua `NOT_RUN`.** `docs/PILOTO-RENDER-RUTE.md` é
+um plano, não evidência de execução.
+
+A demo de publicação é simulada/controlada. Um `PASS` na demo não prova
+que houve publicação externa.
+
+------------------------------------------------------------------------
+
+## 7. Decisões e restrições já estabelecidas
+
+1.  **FFmpeg continua como base de renderização** até que outro motor
+    seja testado e demonstre vantagem.
+2.  Three.js, HyperFrames e Blender são possibilidades futuras de
+    adaptadores; não estão incluídos como renderers funcionais nesta
+    versão.
+3.  Plugins externos exigem allowlist explícita e revisão.
+4.  Publicação permanece em `DRY_RUN` por padrão e exige aprovação
+    humana para ações reais.
+5.  Segredos ficam em `.env` ou no ambiente local; nunca devem ser
+    commitados.
+6.  Workspaces, bancos e artefatos gerados ficam fora do Git.
+7.  Revisão teológica/editorial humana é obrigatória.
+8.  Direitos, licenças e procedência de imagens, vídeos, músicas, fontes
+    e vozes precisam ser registrados.
+9.  O cache deve evitar refazer cenas que não foram afetadas por uma
+    alteração.
+10. A arquitetura deve permitir substituir provedores de IA, voz e
+    renderização sem reescrever o pipeline inteiro.
+11. Antares foi usado como referência editorial/arquitetural, sem
+    alteração direta do framework.
+12. A2UI foi adiado para depois do piloto; Doorman está fora do escopo
+    atual do Biblr Python.
+
+------------------------------------------------------------------------
+
+## 8. Requisitos de qualidade para o produto final
+
+Estes são requisitos de produto aprovados; não significam que todos já
+estejam implementados.
+
+### Continuidade visual
+
+-   Personagens devem manter aparência, idade, roupas e características
+    entre cenas.
+-   Cenários, objetos e direção de arte precisam ser coerentes.
+-   Movimentos e enquadramentos devem servir à narrativa.
+-   Evitar sequência de imagens estáticas com zoom genérico como
+    substituto de direção cinematográfica.
+-   Reutilizar assets e referências quando apropriado, sem sacrificar a
+    continuidade.
+
+### Áudio
+
+-   Narração natural em português brasileiro.
+-   Pronúncia revisada de nomes bíblicos e termos históricos.
+-   Interpretação adequada ao contexto, sem voz mecânica.
+-   Trilha e efeitos sonoros com mixagem e direitos verificados.
+-   Legendas sincronizadas e revisadas.
+
+### Pesquisa e integridade editorial
+
+-   Distinguir texto bíblico, contexto histórico, tradição
+    interpretativa e inferência narrativa.
+-   Não inventar citações, fontes, descobertas arqueológicas, diálogos
+    ou fatos.
+-   Identificar divergências entre tradições quando forem relevantes.
+-   Registrar fontes e evidências consultadas.
+-   Não alterar o sentido de uma passagem para criar um gancho
+    sensacionalista.
+
+### Eficiência e confiabilidade
+
+-   Estimar custos antes de chamadas pagas.
+-   Definir limites configuráveis por episódio/provedor.
+-   Cache por etapa/cena e reexecução seletiva.
+-   Retomar após falha sem perder trabalho concluído.
+-   Validar arquivo final, duração, resolução, áudio, legendas e
+    proporção.
+-   Registrar logs e explicar decisões operacionais de forma
+    verificável.
+
+### Multiplataforma
+
+-   Um episódio longo deve originar versões curtas com narrativa
+    independente.
+-   Reenquadrar cenas para 9:16; não apenas cortar o centro do vídeo
+    horizontal.
+-   Gerar versões e metadados específicos por rede.
+-   Não assumir que o mesmo limite de duração, bitrate, codec ou API
+    vale para todas as plataformas; consultar as regras oficiais
+    vigentes.
+-   A publicação deve ser opt-in, autorizada e auditável.
+
+------------------------------------------------------------------------
+
+## 9. Iniciativa aprovada: Biblr Affiliate Commerce
+
+**Status em 02/12/2026: APROVADO COMO DIREÇÃO DE PRODUTO / NÃO
+IMPLEMENTADO.**
+
+O usuário aprovou a inclusão de uma camada de marketing de afiliados no
+Biblr. A proposta é permitir que o projeto produza conteúdo audiovisual
+e, quando houver relação editorial legítima, prepare recomendações de
+produtos de terceiros com links de afiliados pertencentes ao usuário.
+
+O Biblr não terá loja, estoque, entrega ou atendimento de pedidos. A
+venda e a logística continuam sob responsabilidade do lojista e da
+plataforma do programa de afiliados. O Biblr organiza conteúdo,
+produtos, links, divulgações e análise dos resultados que os programas
+disponibilizarem.
+
+### 9.1 Modelo de monetização
+
+O produto passa a considerar três motores de receita, sem garantir
+ganhos:
+
+1.  **Monetização de conteúdo:** anúncios e programas de monetização das
+    plataformas, quando o canal/perfil for elegível.
+2.  **Marketing de afiliados:** comissões por compras atribuídas a links
+    ou marcações válidas de produtos de terceiros.
+3.  **Parcerias comerciais:** patrocínios e campanhas identificadas,
+    mediante acordos e divulgação apropriada.
+
+A receita de afiliados é complementar. A confiança do público e a
+integridade editorial vêm antes da recomendação comercial.
+
+### 9.2 Programas e canais de interesse
+
+Programas a avaliar, sem presumir aprovação, disponibilidade de API ou
+elegibilidade:
+
+-   TikTok Shop / programa de criadores afiliados.
+-   YouTube Shopping e programas de afiliados aceitos pela experiência
+    de compras do YouTube.
+-   Amazon Associados.
+-   Mercado Livre Afiliados e iniciativas para criadores.
+-   Shopee Afiliados.
+-   Outros programas que o usuário venha a aprovar e cujos termos sejam
+    compatíveis.
+
+Canais de distribuição a considerar:
+
+-   YouTube: vídeos longos, Shorts e recursos de marcação de produtos,
+    quando disponíveis para o canal.
+-   TikTok: vídeos e marcações do TikTok Shop, quando a conta e o
+    produto forem elegíveis.
+-   Instagram: Reels, Stories, Feed e links, de acordo com os recursos e
+    regras disponíveis para a conta.
+-   Facebook: vídeos, Reels, publicações e recursos comerciais
+    disponíveis.
+-   WhatsApp: compartilhamento de conteúdo e links quando permitido
+    pelos termos do programa.
+
+**Regra:** não presumir que o mesmo link, formato de marcação, CTA ou
+método de publicação funcione em todas as plataformas. Cada integração
+deve consultar os termos e requisitos oficiais vigentes no momento da
+implementação.
+
+### 9.3 Princípio editorial: relevância antes da comissão
+
+O Product Matcher poderá sugerir produtos relacionados ao tema, à
+narrativa e ao público, mas não poderá inserir recomendações
+automaticamente no conteúdo publicado.
+
+Categorias potencialmente pertinentes ao conteúdo bíblico/cristão: -
+Bíblias e edições de estudo. - Atlas, dicionários e materiais de
+referência bíblica. - Livros relacionados ao tema tratado, após
+avaliação editorial. - Cadernos, marcadores e materiais de estudo. -
+Outros produtos com relação real com o episódio e adequados ao público.
+
+A lista é ilustrativa, não uma autorização automática para recomendar
+qualquer item.
+
+Critérios mínimos de seleção: 1. Relação clara com o episódio ou com uma
+necessidade legítima do público. 2. Produto e vendedor identificáveis.
+3. Oferta e disponibilidade verificáveis na fonte consultada. 4.
+Comissão e condições apresentadas com transparência, quando disponíveis.
+5. Adequação ao público e às regras da plataforma. 6. Ausência de
+alegações enganosas, promessas exageradas ou exploração da fé. 7.
+Aprovação humana antes da associação final ao conteúdo.
+
+Não priorizar um produto apenas porque paga comissão maior. Não inventar
+avaliações, preços, descontos, disponibilidade, escassez ou resultados.
+
+### 9.4 Fluxo funcional pretendido
+
+1.  **Produzir o conteúdo:** o pipeline cria o episódio principal e seus
+    derivados.
+2.  **Identificar oportunidades:** o sistema analisa o tema e sugere
+    categorias/produtos que possam complementar o conteúdo.
+3.  **Pesquisar e verificar:** consulta fontes oficiais ou dados
+    importados para obter produto, vendedor, preço observado,
+    disponibilidade, termos e comissão, quando disponíveis.
+4.  **Selecionar:** o usuário aprova ou rejeita cada recomendação.
+5.  **Associar links:** o usuário importa ou gera o link dentro do
+    programa oficial e o cadastra no Biblr.
+6.  **Planejar posicionamento:** o sistema sugere onde a recomendação
+    pode aparecer --- descrição, comentário fixado, Story, legenda,
+    vitrine ou marcação nativa --- conforme as regras da plataforma.
+7.  **Preparar a divulgação:** gera texto, CTA e aviso de afiliado
+    adequados a cada canal.
+8.  **Revisar e publicar:** a publicação continua sujeita aos gates
+    humanos e às permissões oficiais.
+9.  **Medir:** importa cliques, pedidos, vendas e comissões apenas a
+    partir de fontes que realmente disponibilizem esses dados.
+
+O fluxo comercial deve ser opcional. A produção editorial e a exportação
+de vídeos não podem falhar porque nenhum produto foi selecionado ou
+porque um programa de afiliados está indisponível.
+
+### 9.5 Componentes propostos
+
+  -----------------------------------------------------------------------
+  Componente                          Responsabilidade
+  ----------------------------------- -----------------------------------
+  `Affiliate Hub`                     Cadastro de programas, contas,
+                                      requisitos, termos e estado das
+                                      integrações
+
+  `Product Matcher`                   Sugestão de produtos relacionados
+                                      ao episódio, com justificativa de
+                                      relevância
+
+  `Product Catalog`                   Cadastro e histórico de produtos,
+                                      vendedores, preços observados e
+                                      disponibilidade
+
+  `Link Manager`                      Armazenamento e validação de links
+                                      oficiais de afiliados e
+                                      identificadores de rastreamento
+
+  `Commerce Publisher`                Preparação de divulgações e
+                                      posicionamentos por plataforma
+
+  `Disclosure / Compliance Guard`     Verificação de transparência
+                                      publicitária, termos dos programas
+                                      e regras de plataforma
+
+  `Revenue Analytics`                 Consolidação de cliques, conversões
+                                      e comissões com indicação da fonte
+                                      e do período
+  -----------------------------------------------------------------------
+
+### 9.6 Arquitetura e contratos de dados propostos
+
+A camada comercial deve ser modular e desacoplada do núcleo de roteiro,
+narração e renderização. Não deve introduzir dependência obrigatória de
+um marketplace específico.
+
+Entidades iniciais sugeridas:
+
+-   `AffiliateProgram`: nome, país/região, URL oficial dos termos,
+    requisitos, estado da conta e capacidades conhecidas.
+-   `AffiliateAccount`: programa, identificador da conta do usuário,
+    canais/perfis autorizados e estado de aprovação. Nunca armazenar
+    senha em texto claro.
+-   `AffiliateProduct`: produto, vendedor, categoria, URL canônica,
+    preço observado, moeda, disponibilidade, fonte e data da observação.
+-   `AffiliateLink`: produto, programa, URL de afiliado, identificadores
+    de rastreamento, canal permitido, data de criação e estado de
+    validade.
+-   `ProductPlacement`: episódio/derivado, produto, canal, posição
+    sugerida, justificativa editorial, aprovação e disclosure associado.
+-   `AffiliateCampaign`: campanha, conteúdo, links, período, plataforma
+    e parâmetros de atribuição permitidos.
+-   `AffiliateMetric`: cliques, pedidos, vendas e comissão, com período,
+    moeda, fonte, método de importação e nível de confiabilidade.
+-   `DisclosureRecord`: texto de divulgação, canal, posição, data e
+    aprovação.
+
+Requisitos de implementação: - Preferir adapters por programa e por
+plataforma, com capacidades declaradas. - Separar dados confirmados por
+API/feed oficial de dados importados por CSV e lançamentos manuais. -
+Guardar `source`, `observed_at` e, quando aplicável, `expires_at` para
+preços, disponibilidade, taxas e termos. - Não tratar comissão anunciada
+como comissão efetivamente recebida. - Não inferir venda a partir de
+clique. - Não alterar parâmetros de atribuição dos links de afiliado. -
+Não usar redirecionadores, encurtadores ou cloaking que violem os termos
+do programa. - Validar o destino e registrar mudanças ou links
+expirados. - Não guardar credenciais de conta em texto claro. Usar OAuth
+ou mecanismos oficiais quando disponíveis. - Não depender de scraping
+que viole termos ou bloqueios técnicos. - Registrar erros, limites de
+API, datas de sincronização e lacunas dos dados.
+
+### 9.7 Regras de transparência, segurança e compliance
+
+-   A relação de afiliado deve ser informada de forma clara, ostensiva e
+    próxima da recomendação, conforme a legislação, as orientações
+    aplicáveis e os termos de cada plataforma/programa.
+-   Usar os recursos nativos de identificação de conteúdo comercial
+    quando exigidos ou disponíveis.
+-   O Biblr deve preparar disclosure para descrição, legenda, Story,
+    card e/ou texto/áudio do vídeo conforme o formato e as regras
+    aplicáveis.
+-   Não esconder o caráter comercial atrás de hashtags vagas ou avisos
+    difíceis de localizar.
+-   Não afirmar que o criador usou, testou ou recomenda pessoalmente um
+    produto se isso não for verdade.
+-   Não criar falsa urgência, desconto, escassez, testemunho ou
+    avaliação.
+-   Não recomendar produto incompatível com o público ou com o conteúdo
+    apenas pela comissão.
+-   Revisar restrições de categorias e produtos de cada programa e
+    plataforma antes de habilitar divulgação.
+-   Preservar revisão humana de produto, copy, link, posicionamento e
+    publicação.
+-   Publicação externa continua desabilitada por padrão até que exista
+    integração oficial validada e autorização expressa.
+-   Manter trilha de auditoria da recomendação, fonte, aprovação,
+    disclosure e conteúdo em que foi utilizada.
+
+As exigências legais, do CONAR, de defesa do consumidor, privacidade e
+regras das plataformas devem ser verificadas em fontes oficiais
+atualizadas antes da implementação e novamente antes de ativar cada
+integração. Este documento não substitui revisão jurídica.
+
+### 9.8 Métricas e limites de atribuição
+
+O painel deverá distinguir: - impressões, quando fornecidas pela
+plataforma; - cliques; - pedidos atribuídos; - vendas confirmadas; -
+vendas canceladas/devolvidas, quando disponíveis; - comissão estimada; -
+comissão aprovada; - comissão paga.
+
+Toda métrica deve exibir origem, período, moeda e método de obtenção.
+Quando o programa não fornecer dados por vídeo ou plataforma, o painel
+deve mostrar a limitação em vez de inventar atribuição.
+
+### 9.9 Roadmap próprio do Affiliate Commerce
+
+  -----------------------------------------------------------------------
+  Etapa                   Escopo                  Critério de conclusão
+  ----------------------- ----------------------- -----------------------
+  AC-0 --- Descoberta     Levantar termos,        Matriz comparativa
+                          elegibilidade, APIs,    baseada em fontes
+                          formatos de link,       oficiais e decisões do
+                          disclosures e           usuário
+                          limitações dos          
+                          programas prioritários  
+
+  AC-1 --- Cadastro       Catálogo, programas,    Usuário consegue
+  manual                  contas, produtos e      cadastrar, revisar,
+                          links inseridos         associar e exportar
+                          manualmente             links sem integração
+                                                  externa
+
+  AC-2 --- Relevância e   Product Matcher,        Sugestões justificadas
+  publicação              aprovação humana,       e pacote de publicação
+                          disclosures e           revisável, sem
+                          preparação por          publicação automática
+                          plataforma              
+
+  AC-3 --- Integrações    Adapters oficiais para  Integração autenticada,
+                          programas/plataformas   permissões mínimas,
+                          escolhidos              testes e tratamento de
+                                                  limites/erros
+
+  AC-4 --- Analytics      Importação de métricas  Dados conciliados com
+                          e painel de desempenho  fontes, períodos e
+                                                  estados de comissão
+                                                  explícitos
+  -----------------------------------------------------------------------
+
+**Primeiro MVP recomendado:** AC-0 e AC-1. Começar com cadastro manual
+de produtos e links oficiais evita depender de APIs, aprovação de conta
+ou credenciais antes de validar o fluxo. Não simular integração
+automática.
+
+### 9.10 Critérios de aceite do MVP
+
+-   É possível cadastrar mais de um programa de afiliados.
+-   É possível cadastrar produto, vendedor, URL canônica e link de
+    afiliado.
+-   O sistema preserva integralmente os parâmetros do link.
+-   É possível associar um produto a um episódio e a derivados
+    específicos.
+-   Toda sugestão contém uma justificativa de relevância.
+-   O usuário pode aprovar, rejeitar ou remover uma recomendação.
+-   O sistema gera disclosure visível e conteúdo de divulgação por
+    canal.
+-   Links inválidos ou sem origem identificada são sinalizados.
+-   O pipeline continua funcionando quando o módulo comercial está
+    desativado.
+-   Métricas inexistentes são mostradas como indisponíveis, nunca
+    estimadas como vendas reais.
+-   Testes cobrem validação de links, preservação de parâmetros,
+    aprovação, disclosure e isolamento do pipeline.
+-   Nenhuma publicação externa acontece sem autorização humana.
+
+### 9.11 Estado e limite de escopo
+
+Até a data desta atualização: - A iniciativa Affiliate Commerce foi
+aprovada como requisito de produto. - Nenhum módulo Affiliate Hub,
+Product Matcher, Link Manager, Commerce Publisher ou Revenue Analytics
+foi implementado ou validado. - Nenhuma conta de afiliado foi
+conectada. - Nenhuma API de marketplace foi integrada. - Nenhuma
+comissão ou venda foi gerada ou medida pelo Biblr. - A discussão de
+programas e plataformas é planejamento; elegibilidade, disponibilidade,
+APIs, taxas e políticas precisam ser revalidadas quando a etapa AC-0
+começar.
+
+Não apresentar esta iniciativa como parte funcional da versão 0.3.0.
+
+## 10. Iniciativa aprovada: Biblr Audience Intelligence
+
+**Status em 02/12/2026: APROVADO COMO DIREÇÃO DE PRODUTO / NÃO
+IMPLEMENTADO.**
+
+O usuário aprovou a ideia de adicionar ao Biblr uma camada de
+inteligência de audiência. O objetivo é transformar métricas de conteúdo
+e dados comerciais autorizados em decisões melhores sobre temas,
+formatos, públicos editoriais, distribuição e oportunidades de produtos.
+
+A proposta não é apenas exibir um painel de números. O Biblr deverá
+explicar o que os dados permitem concluir, apontar limitações,
+identificar padrões e sugerir experimentos verificáveis. Nenhuma
+recomendação da IA deve ser apresentada como certeza quando os dados
+forem insuficientes.
+
+### 10.1 Objetivos
+
+-   Consolidar métricas disponíveis de vídeos longos, Shorts, Reels e
+    TikToks.
+-   Comparar desempenho por plataforma, perfil editorial, tema, formato,
+    duração e período.
+-   Identificar assuntos e formatos associados a maior retenção,
+    compartilhamento, salvamento, comentários e crescimento.
+-   Entender quais conteúdos geram tráfego para links e quais geram
+    conversões comerciais, quando houver dados atribuíveis.
+-   Encontrar oportunidades de novos temas e séries com base em
+    evidências.
+-   Avaliar a compatibilidade entre produtos e o contexto editorial de
+    cada conteúdo.
+-   Recomendar testes e melhorias, sem publicar ou alterar campanhas sem
+    aprovação humana.
+
+### 10.2 Perfis editoriais que o Biblr poderá atender
+
+O Biblr não deve ficar limitado ao público evangélico. A arquitetura
+deve permitir múltiplos perfis editoriais, cada um com identidade,
+critérios de pesquisa, fontes, tom e revisão próprios.
+
+Perfis iniciais para avaliação:
+
+1.  **Cristão evangélico:** narrativas bíblicas, personagens, passagens,
+    testemunhos quando documentados, reflexões e estudos.
+2.  **Católico:** história da Igreja, santos, tradições, passagens
+    bíblicas, documentos e temas de interesse católico.
+3.  **História bíblica e arqueologia:** contexto histórico, povos
+    antigos, sítios arqueológicos, manuscritos e descobertas
+    documentadas.
+4.  **História e mistérios históricos:** personagens, acontecimentos,
+    enigmas históricos e narrativas documentadas, com separação entre
+    fato, hipótese e lenda.
+5.  **Educação e família:** conteúdos educativos, histórias com
+    ensinamentos e materiais adequados para estudo em família.
+
+Esses perfis são hipóteses editoriais iniciais, não segmentos
+comprovadamente lucrativos. O desempenho real deve determinar quais
+merecem investimento.
+
+**Regra de independência editorial:** não misturar automaticamente
+conteúdos evangélicos, católicos, históricos e outros em um mesmo canal
+ou identidade. O sistema deve permitir canais, marcas, séries e
+calendários separados, conforme a estratégia aprovada pelo usuário.
+
+### 10.3 Métricas a acompanhar
+
+As métricas devem ser coletadas apenas quando a plataforma ou o programa
+as disponibilizar. O sistema deve armazenar valor, período, origem,
+definição, granularidade e data de coleta.
+
+**Conteúdo e distribuição:** - impressões e alcance; - visualizações,
+com a definição usada pela plataforma; - tempo total de exibição; -
+duração média de visualização; - curva de retenção e taxa de conclusão,
+quando disponíveis; - curtidas e outras reações; - comentários; -
+compartilhamentos; - salvamentos; - novos seguidores ou inscritos; -
+cliques em links, quando mensuráveis.
+
+**Desempenho comercial:** - cliques em links de afiliados; - pedidos
+atribuídos; - vendas confirmadas; - cancelamentos e devoluções, quando
+informados; - comissão estimada; - comissão aprovada; - comissão paga; -
+taxa de conversão, somente quando numerador, denominador e janela de
+atribuição forem conhecidos.
+
+Não confundir visualizações com pessoas únicas, alcance com impressões,
+cliques com compras ou comissão estimada com dinheiro recebido.
+Comparações entre plataformas devem considerar que cada uma pode definir
+suas métricas de maneira diferente.
+
+### 10.4 Fontes e conectores planejados
+
+Fontes a avaliar, sem presumir que todas ofereçam API, todos os campos
+ou autorização para qualquer uso:
+
+-   YouTube Analytics e recursos oficiais para criadores.
+-   TikTok analytics e recursos oficiais de negócios/criadores.
+-   Instagram Insights e Meta Business Suite/API, conforme permissões.
+-   Facebook Insights e recursos oficiais da Meta.
+-   Relatórios dos programas de afiliados, como Amazon, Mercado Livre,
+    Shopee e TikTok Shop, quando disponíveis para a conta.
+-   Arquivos CSV/XLSX exportados pelo usuário e registros manuais, como
+    alternativa inicial.
+
+**Regra de implementação:** antes de construir cada conector, confirmar
+documentação oficial vigente, elegibilidade da conta, permissões,
+limites, retenção de dados, granularidade, atribuição e termos de uso.
+Não presumir que uma API permita consultar dados de qualquer conta ou de
+concorrentes.
+
+Se uma fonte não fornecer determinado campo, o painel deverá exibir "não
+disponível" e não inventar ou estimar o valor como se fosse medição
+real.
+
+### 10.5 Componentes propostos
+
+  -----------------------------------------------------------------------
+  Componente                          Responsabilidade
+  ----------------------------------- -----------------------------------
+  `Audience Data Connectors`          Importar dados por APIs oficiais,
+                                      relatórios e arquivos autorizados
+
+  `Unified Metrics Store`             Normalizar métricas, dimensões,
+                                      períodos, fontes e definições
+
+  `Content Performance Analyzer`      Comparar vídeos, séries, temas,
+                                      formatos e plataformas
+
+  `Audience Segment Analyzer`         Identificar padrões agregados por
+                                      perfil editorial e interesse de
+                                      conteúdo
+
+  `Product-Audience Fit`              Avaliar a relação entre produtos,
+                                      conteúdos, cliques e compras
+                                      atribuídas
+
+  `Experiment Planner`                Sugerir testes de títulos,
+                                      aberturas, duração, formato e
+                                      distribuição
+
+  `Audience Intelligence Agent`       Explicar resultados, limitações e
+                                      oportunidades com evidências
+
+  `Biblr Strategy Engine`             Combinar produção, audiência e
+                                      dados comerciais para recomendar
+                                      prioridades
+  -----------------------------------------------------------------------
+
+### 10.6 Segmentação, privacidade e limites sobre religião
+
+O Biblr poderá comparar o desempenho agregado de perfis editoriais e
+temas, por exemplo: uma série de conteúdo evangélico, uma série católica
+ou uma série de arqueologia bíblica. Isso não autoriza inferir a
+religião de uma pessoa específica.
+
+Religião é dado pessoal sensível. Portanto: - Não inferir, classificar
+ou armazenar a religião de espectadores individuais a partir de
+visualizações, comentários, curtidas, compartilhamentos ou
+comportamento. - Não criar perfis individuais de crença religiosa. - Não
+tentar identificar pessoas que assistiram ou compraram produtos
+relacionados a uma religião. - Preferir métricas agregadas por conteúdo,
+canal, série, campanha e período. - Usar segmentações individuais
+somente quando houver base legal adequada, finalidade legítima,
+transparência e, quando necessário, consentimento válido, após revisão
+jurídica e de privacidade. - Minimizar dados, restringir acessos,
+definir retenção e proteger credenciais e relatórios. - Não coletar
+dados pessoais de comentários para montar listas de pessoas ou inferir
+crenças.
+
+O objetivo é descobrir quais conteúdos e produtos fazem sentido para
+determinados contextos editoriais, não descobrir ou rotular a fé de cada
+espectador.
+
+### 10.7 Como o agente deverá raciocinar
+
+Exemplo hipotético de análise:
+
+-   Uma série de arqueologia bíblica apresenta retenção média superior à
+    média histórica do canal.
+-   Outra série gera mais compartilhamentos, mas menos cliques.
+-   Um vídeo longo produz mais tempo de exibição, enquanto um Short gera
+    mais novos inscritos.
+-   Um produto relacionado ao tema recebe cliques, mas os relatórios não
+    confirmam compras.
+
+O agente poderá recomendar testar uma nova sequência de arqueologia
+bíblica, adaptar cortes para Shorts e investigar materiais de estudo
+relacionados. Deve explicar quais métricas sustentam a recomendação e o
+que ainda não se sabe.
+
+Toda recomendação deverá incluir: 1. Evidência observada e fonte. 2.
+Período e quantidade de conteúdos analisados. 3. Comparação usada como
+referência. 4. Limitações e possíveis fatores de confusão. 5. Próximo
+experimento sugerido. 6. Critério de sucesso e prazo de avaliação.
+
+Não afirmar que um formato "funciona" com base em um único vídeo ou
+amostra pequena. Distinguir correlação de causalidade e evitar
+conclusões precipitadas.
+
+### 10.8 Product-Audience Fit e descoberta de oportunidades
+
+A camada de audiência poderá se conectar ao Affiliate Commerce para
+investigar: - quais temas atraem cliques em produtos relacionados; -
+quais produtos geram pedidos e vendas atribuídas; - quais formatos
+encaminham tráfego qualificado; - quais categorias parecem ter relação
+editorial legítima com cada série; - quais produtos recebem interesse,
+mas não convertem.
+
+A análise deve respeitar a granularidade que as fontes realmente
+fornecem. Se o programa de afiliados não atribuir uma venda a um vídeo
+específico, o Biblr não poderá afirmar que aquele vídeo gerou a venda.
+
+A recomendação de produto deverá considerar relevância, qualidade das
+informações, adequação editorial, transparência e regras do programa.
+Comissão maior, isoladamente, não deve determinar a recomendação.
+
+### 10.9 Fluxo funcional pretendido
+
+1.  Conectar uma fonte oficial ou importar um relatório autorizado.
+2.  Validar a origem, o período e a definição de cada métrica.
+3.  Associar os dados aos canais, séries, vídeos, formatos e campanhas
+    conhecidos.
+4.  Normalizar os dados sem apagar a definição original da plataforma.
+5.  Comparar resultados em períodos e grupos equivalentes.
+6.  Identificar padrões e oportunidades, informando o nível de
+    confiança.
+7.  Sugerir experimentos editoriais e comerciais.
+8.  Solicitar aprovação humana para mudanças de estratégia, conteúdo,
+    produto ou campanha.
+9.  Medir os resultados dos experimentos e registrar o aprendizado.
+
+O módulo deve ser opcional e desacoplado do pipeline de produção. A
+ausência de conectores ou dados analíticos não pode impedir a criação ou
+exportação de vídeos.
+
+### 10.10 Arquitetura e contratos de dados propostos
+
+Entidades iniciais:
+
+-   `PlatformAccount`: plataforma, identificador da conta, permissões
+    concedidas e estado da conexão.
+-   `ContentItem`: identificador interno, canal, série, tema, formato,
+    duração, data de publicação e referências externas.
+-   `MetricDefinition`: nome da métrica, definição original, plataforma,
+    unidade e regras de comparabilidade.
+-   `MetricObservation`: conteúdo, métrica, valor, período, fonte, data
+    de coleta e granularidade.
+-   `EditorialProfile`: identidade editorial, público pretendido, temas
+    permitidos, tom, fontes e critérios de revisão.
+-   `AudienceInsight`: padrão observado, conjunto de evidências,
+    período, limitações e nível de confiança.
+-   `Experiment`: hipótese, variável, grupo de comparação, período,
+    métrica primária, critério de sucesso e resultado.
+-   `ProductFitObservation`: conteúdo, produto, cliques, conversões
+    disponíveis, fonte e limitações de atribuição.
+-   `RecommendationRecord`: recomendação, evidências, justificativa,
+    aprovação e resultado posterior.
+
+Requisitos técnicos: - Preservar os dados brutos importados e a
+definição original da plataforma. - Normalizar apenas em uma camada
+derivada, sem apagar a origem. - Guardar `source`, `collected_at`,
+`period_start`, `period_end` e `granularity`. - Versionar as regras de
+cálculo e os modelos de análise. - Deduplicar importações e permitir
+reconciliação. - Identificar lacunas, atrasos, alterações de API e
+falhas de sincronização. - Não misturar dados estimados, importados e
+confirmados sem rotulagem. - Aplicar controles de acesso, minimização e
+retenção. - Não depender de scraping não autorizado. - Registrar a
+justificativa e as evidências de cada recomendação.
+
+### 10.11 Critérios de aceite do primeiro MVP
+
+-   É possível cadastrar canais, perfis editoriais, séries e conteúdos.
+-   É possível importar um relatório de métricas por arquivo, com
+    validação de colunas e período.
+-   A origem e a definição das métricas são preservadas.
+-   O sistema apresenta comparações por conteúdo, série, perfil, formato
+    e plataforma quando os dados permitem.
+-   O painel distingue dados ausentes de valores zero.
+-   O agente produz recomendações com evidências, período e limitações.
+-   O usuário pode aceitar, rejeitar ou adiar cada recomendação.
+-   É possível registrar experimentos e seus resultados.
+-   O módulo não infere religião de espectadores individuais.
+-   A ausência do módulo não afeta o pipeline audiovisual.
+-   Testes cobrem importação, deduplicação, normalização, cálculo,
+    privacidade e trilha de auditoria.
+
+**Primeiro MVP recomendado:** começar com importação manual de
+relatórios CSV e análise agregada. Conectores oficiais devem ser
+adicionados somente depois de confirmar acesso, permissões e requisitos
+de cada plataforma.
+
+### 10.12 Estado e limite de escopo
+
+Até a data desta atualização: - Biblr Audience Intelligence foi aprovado
+como direção de produto. - Nenhum agente de audiência ou painel
+unificado foi implementado ou validado. - Nenhuma conta de rede social
+foi conectada por esse módulo. - Nenhum relatório foi importado ou
+analisado por essa funcionalidade. - Nenhum público foi identificado por
+dados reais desse módulo. - Nenhuma integração de métricas foi
+validada. - Os perfis editoriais listados são hipóteses de produto, não
+resultados de pesquisa de mercado.
+
+Não apresentar esta iniciativa como parte funcional da versão 0.3.0.
+
+## 11. Roadmap principal aprovado
+
+O roadmap é uma direção de produto. Replaneje com base no estado real do
+código e nos resultados dos testes; não implemente tudo de uma vez sem
+decomposição técnica.
+
+### 0.3.0 --- Consolidação e estabilização
+
+Estado registrado no último handoff: implementação concluída localmente,
+commit enviado na branch e PR #2 aberto. Confirmar o estado atual do
+GitHub antes de continuar.
+
+-   Limpeza da estrutura do repositório.
+-   README principal.
+-   Engine Registry API 1.
+-   FFmpeg como renderer builtin.
+-   Contratos, Voice Lab, compliance e evidências.
+-   Documentação e testes.
+
+### 0.4.0 --- Pesquisa, roteiro e direção cinematográfica
+
+-   Pesquisa bíblica e histórica com fontes rastreáveis.
+-   Separação entre texto bíblico, contexto e interpretação.
+-   Roteiro com estrutura narrativa e duração planejada.
+-   Storyboard com planos, enquadramentos, movimento e continuidade.
+-   Planejamento de assets por cena.
+-   Plano de episódio longo e oportunidades de derivados curtos.
+
+### 0.5.0 --- Produção visual e narração real
+
+-   Integrações reais de imagem/vídeo, após escolha e validação de
+    provedores.
+-   Continuidade de personagens e cenários.
+-   Movimentos de câmera e animações.
+-   Geração e avaliação de amostras de voz.
+-   Narração real após aprovação de voz, direitos e custo.
+-   Registro de procedência dos assets.
+
+### 0.6.0 --- Pós-produção e pacote multiplataforma
+
+-   Montagem audiovisual avançada.
+-   Trilha, efeitos e mixagem.
+-   Legendas sincronizadas.
+-   Episódio longo 16:9.
+-   Shorts/Reels/TikToks 9:16 com narrativa independente.
+-   Cards 1:1 e 4:5.
+-   Títulos, descrições, legendas, hashtags, capas e CTAs por
+    plataforma.
+-   QC automático e revisão humana.
+-   Preparação da arquitetura para associar produtos e links de
+    afiliados aos conteúdos, sem ativar integrações não validadas.
+
+### 0.7.0 --- Biblr Affiliate Commerce
+
+-   Executar AC-0: pesquisa oficial de programas, requisitos, APIs,
+    termos e formatos.
+-   Implementar AC-1: cadastro manual de programas, produtos, vendedores
+    e links.
+-   Associar produtos aprovados a episódios e derivados.
+-   Gerar disclosures e materiais de divulgação por plataforma.
+-   Preservar parâmetros de rastreamento e registrar origem/validade dos
+    links.
+-   Manter aprovação humana e publicação externa desativada por padrão.
+
+### 0.8.0 --- Integrações e analytics comerciais
+
+-   Implementar adapters apenas para programas escolhidos e oficialmente
+    suportados.
+-   Importar dados de cliques, pedidos, vendas e comissões.
+-   Distinguir comissões estimadas, aprovadas e pagas.
+-   Exibir resultados por conteúdo, plataforma, produto e campanha,
+    somente quando a fonte permitir.
+-   Testar permissões, limites, falhas, expiração de links e
+    reconciliação de dados.
+
+### 0.9.0 --- Biblr Audience Intelligence
+
+-   Executar AI-0: mapear métricas, fontes oficiais, permissões e
+    formatos de exportação.
+-   Implementar importação manual e análise agregada de relatórios.
+-   Criar painel de desempenho por canal, perfil editorial, série,
+    conteúdo e formato.
+-   Implementar recomendações com evidências, limitações e nível de
+    confiança.
+-   Criar registro de experimentos e aprendizado editorial.
+-   Conectar métricas comerciais apenas quando a atribuição for
+    fornecida pela fonte.
+-   Aplicar privacidade, minimização de dados e proibição de inferência
+    de religião individual.
+
+### 1.0.0 --- Estúdio de produção, distribuição e inteligência assistidas
+
+-   Fluxo integrado desde a pauta até o pacote final.
+-   Controle de qualidade técnico e editorial.
+-   Retomada resiliente e cache inteligente.
+-   Gestão de custos, direitos e evidências.
+-   Distribuição assistida por plataforma.
+-   Métricas disponíveis de retenção, conclusão, compartilhamentos e
+    salvamentos.
+-   Monetização de conteúdo, afiliados e parcerias comerciais com
+    trilhas de auditoria.
+-   Recomendações de estratégia baseadas em dados reais e limitações
+    explicitadas.
+-   Aprimoramento contínuo com experimentos controlados e revisão
+    humana.
+
+------------------------------------------------------------------------
+
+## 12. Próximos passos recomendados
+
+A próxima IA deve executar nesta ordem:
+
+1.  Verificar se o PR #2 foi integrado. Se ainda estiver aberto,
+    verificar as duas verificações do CI e revisar o diff antes de
+    orientar o merge.
+2.  Após a integração, atualizar a branch local com segurança e
+    confirmar `git status`.
+3.  Ler `AGENTS.md`, `HANDOFF.md`, `DECISIONS.md`, `CHANGELOG.md` e os
+    documentos de Voice Lab, compliance e renderers.
+4.  Fazer uma auditoria curta do que está realmente implementado em
+    0.3.0, comparando código, testes e documentação.
+5.  Criar um plano técnico 0.4.0 com tarefas pequenas, critérios de
+    aceite, riscos, dependências, estimativa de custo e testes.
+6.  Priorizar o fluxo de pesquisa → roteiro → storyboard → plano de
+    produção de um episódio real, sem ainda assumir integrações externas
+    não validadas.
+7.  Planejar AC-0 do Affiliate Commerce com pesquisa de fontes oficiais,
+    sem presumir elegibilidade ou disponibilidade de APIs.
+8.  Planejar AI-0 do Audience Intelligence: inventariar métricas e
+    relatórios oficiais e desenhar primeiro a importação manual
+    agregada.
+9.  Atualizar este handoff após cada marco.
+
+Não iniciar implementação ampla de 0.4.0 antes de confirmar a integração
+correta da 0.3.0 e revisar o código atual.
+
+------------------------------------------------------------------------
+
+## 13. Arquivos do repositório que a IA deve consultar
+
+  ----------------------------------------------------------------------------------------
+  Arquivo                                                        Para que serve
+  -------------------------------------------------------------- -------------------------
+  `README.md`                                                    Visão geral do
+                                                                 repositório
+
+  `MIGRACAO-GITHUB.md`                                           Histórico da migração
+                                                                 0.3.0
+
+  `video-biblico-pipeline/README.md`                             Instalação e uso da
+                                                                 aplicação
+
+  `video-biblico-pipeline/HANDOFF.md`                            Handoff técnico existente
+
+  `video-biblico-pipeline/AGENTS.md`                             Regras para agentes que
+                                                                 alteram o projeto
+
+  `video-biblico-pipeline/CHANGELOG.md`                          Histórico de versões
+
+  `video-biblico-pipeline/docs/DECISIONS.md`                     Decisões técnicas
+
+  `video-biblico-pipeline/docs/ARCHITECTURE.md`                  Arquitetura
+
+  `video-biblico-pipeline/docs/VOICE-LAB.md`                     Biblioteca e fluxo de
+                                                                 vozes
+
+  `video-biblico-pipeline/docs/PUBLICATION-COMPLIANCE.md`        Compliance e publicação
+
+  `video-biblico-pipeline/docs/DATA-CONTRACTS.md`                Contratos de dados
+
+  `video-biblico-pipeline/docs/HYPERFRAMES-ADOPTION-REVIEW.md`   Avaliação de adoção do
+                                                                 HyperFrames
+
+  `video-biblico-pipeline/docs/PILOTO-RENDER-RUTE.md`            Plano do piloto Rute 1;
+                                                                 ainda NOT_RUN
+
+  `video-biblico-pipeline/plugins/renderers/README.md`           Contrato e orientação de
+                                                                 plugins
+  ----------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## 14. Como manter este handoff atualizado
+
+Este documento deve acompanhar o projeto no GitHub.
+
+Sempre que uma sessão concluir uma etapa relevante, atualizar:
+
+-   versão e data;
+-   branch, commit e PR, quando aplicável;
+-   funcionalidades implementadas;
+-   testes realmente executados e seus resultados;
+-   integrações externas realmente exercitadas;
+-   itens `NOT_RUN`, `BLOCKED` e riscos;
+-   decisões novas aprovadas pelo usuário;
+-   estado do Affiliate Commerce, mantendo separados os marcos AC-0 a
+    AC-4 e os itens não implementados;
+-   próximo passo recomendado.
+
+Não apagar o histórico de decisões importantes. Registrar mudanças de
+direção com data e justificativa curta.
+
+**Fonte de verdade:** o código e os testes atuais determinam o que está
+implementado; este handoff registra contexto, intenção e estado
+conhecido. Se houver divergência, investigar e corrigir o documento ---
+não adaptar os fatos para combinar com o plano.
+
+------------------------------------------------------------------------
+
+**Fim do handoff Biblr.**
