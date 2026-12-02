@@ -10,11 +10,12 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, approval
+from . import __version__, approval, compliance, voices, evidence, asset_registry
 from .config import ROOT, load_config
 from .llm import FakeProvider
 from .pipeline import Pipeline
 from .state import State
+from .renderers import list_renderers, load_renderer
 
 
 def _state(cfg) -> State:
@@ -69,8 +70,13 @@ def cmd_doctor(cfg, args) -> int:
         add("workspace gravável", "PASS", str(cfg.workspace))
     except OSError as exc:
         add("workspace gravável", "FAIL", str(exc))
+    try:
+        renderer = load_renderer(cfg)
+        add("renderer selecionado", "PASS", f"{renderer.plugin_id}@{renderer.version}")
+    except Exception as exc:
+        add("renderer selecionado", "BLOCKED", str(exc)[:240])
     _print(checks)
-    return 1 if any(c["status"] == "FAIL" for c in checks if c["item"] in ("ffmpeg", "ffprobe", "python>=3.11")) else 0
+    return 1 if any(c["status"] == "FAIL" for c in checks if c["item"] in ("ffmpeg", "ffprobe", "python>=3.11")) or any(c["status"] == "BLOCKED" for c in checks if c["item"] == "renderer selecionado") else 0
 
 
 def cmd_add(cfg, args) -> int:
@@ -99,6 +105,17 @@ def cmd_import(cfg, args) -> int:
             else:
                 n_old += 1
     print(f"{n_new} novo(s), {n_old} já existente(s)")
+    return 0
+
+
+def cmd_renderers(cfg, args) -> int:
+    selected = str(cfg.get_path("render.engine", "ffmpeg"))
+    allowed = cfg.get_path("render.allowed_plugins", []) or []
+    rows = list_renderers()
+    for row in rows:
+        row["selected"] = row["id"] == selected
+        row["allowlisted"] = row["builtin"] or row["id"] in allowed
+    _print(rows)
     return 0
 
 
@@ -213,12 +230,114 @@ def cmd_demo(cfg, args) -> int:
     return 0 if s2["status"] == "PASS" else 1
 
 
+
+
+
+def cmd_assets(cfg, args) -> int:
+    ep_dir = cfg.workspace / "episodios" / args.id.upper()
+    if args.action == "init":
+        data = asset_registry.init_registry(ep_dir)
+        _print({"episode": args.id.upper(), "registry": str(asset_registry.registry_path(ep_dir)),
+                "assets": len(data["assets"])})
+        return 0
+    if args.action == "add":
+        entry = asset_registry.add_asset(
+            ep_dir, file=args.file, kind=args.kind, license_name=args.license,
+            evidence=args.evidence, rights_status=args.rights_status,
+            source_url=args.source_url or "", creator=args.creator or "",
+            generated_by=args.generated_by or "", model=args.model or "",
+        )
+        _print(entry)
+        return 0
+    valid, errors = asset_registry.validate_registry(ep_dir)
+    _print({"valid": valid, "errors": errors})
+    return 0 if valid else 2
+
+
+def cmd_evidence(cfg, args) -> int:
+    if args.action == "bundle":
+        ep_dir = cfg.workspace / "episodios" / args.id.upper()
+        path = evidence.create_bundle(ep_dir, cfg.workspace / "runs", max_bytes=args.max_bytes)
+        print(f"pacote de evidências criado: {path}")
+        return 0
+    return 2
+
+
+def cmd_compliance(cfg, args) -> int:
+    ep_dir = cfg.workspace / "episodios" / args.id.upper()
+    if args.action == "init":
+        data = compliance.init_checklist(ep_dir)
+        _print({"episode": args.id.upper(), "checklist": str(compliance.checklist_path(ep_dir)),
+                "content_hash": data["content_hash"], "checks": {k: v["status"] for k, v in data["checks"].items()}})
+    elif args.action == "set":
+        data = compliance.set_check(ep_dir, args.check, args.status, args.evidence)
+        _print({"episode": args.id.upper(), "check": args.check, "status": data["checks"][args.check]["status"]})
+    elif args.action == "approve":
+        data = compliance.approve(ep_dir, args.por)
+        _print({"episode": args.id.upper(), "approved": True, "reviewer": data["approval"]["reviewer"],
+                "content_hash": data["approval"]["content_hash"]})
+    else:
+        _print(compliance.report(ep_dir))
+    return 0
+
+
+def cmd_voice(cfg, args) -> int:
+    if args.action == "init":
+        path = voices.init_voice_library(cfg.voice_library)
+        print(f"Biblioteca criada em {path}")
+        return 0
+    if args.action == "list":
+        root = cfg.voice_library
+        if not (root / "catalogo.yaml").exists():
+            voices.init_voice_library(cfg.voice_library)
+        rows = []
+        for profile_id, name, style, _direction, _sample in voices.PROFILES:
+            rows.append({"id": profile_id, "name": name, "style": style})
+        _print(rows)
+        return 0
+    if args.action == "generate":
+        if args.all_profiles:
+            profile_ids = [p[0] for p in voices.PROFILES]
+        else:
+            profile_ids = args.profile or []
+        if not profile_ids:
+            raise ValueError("informe --profile ou --all-profiles")
+        providers = [x.strip() for x in args.providers.split(",") if x.strip()]
+        result = voices.generate_samples(cfg.voice_library, profile_ids, providers, args.max_cost_usd,
+                                         max_calls=args.max_calls, dry_run=not args.live)
+        _print(result)
+        return 0
+    if args.action == "bind":
+        result = voices.bind_provider_voice(
+            cfg.voice_library, args.profile, args.provider,
+            voice_id=args.voice_id or "", voice_name=args.voice_name or "",
+        )
+        _print(result)
+        return 0
+    if args.action == "score":
+        result = voices.score_sample(
+            cfg.voice_library, args.profile, args.provider,
+            naturalness=args.naturalness, emotion=args.emotion,
+            style_match=args.style_match, cleanliness=args.cleanliness,
+            reviewer=args.auditor, notes=args.notes or "",
+        )
+        _print(result)
+        return 0
+    if args.action == "select":
+        target = voices.select_reference(cfg.voice_library, args.profile, args.provider,
+                                         args.rights_evidence, args.reviewer)
+        print(f"referência selecionada: {target}")
+        return 0
+    return 2
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="vbp", description=f"Video Bíblico Pipeline {__version__}")
     p.add_argument("--config", type=Path, help="caminho do TOML (padrão: config/pipeline.toml)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init", help="cria config local, .env e workspace")
     sub.add_parser("doctor", help="health check do ambiente")
+    sub.add_parser("renderers", help="lista engines de renderização e plugins instalados")
     a = sub.add_parser("add", help="adiciona um episódio à pauta")
     a.add_argument("id"); a.add_argument("--titulo", required=True); a.add_argument("--tema", required=True)
     a.add_argument("--referencias", required=True, help="separe por ';'"); a.add_argument("--personagens")
@@ -243,12 +362,70 @@ def main(argv: list[str] | None = None) -> int:
     tr.add_argument("id")
     sub.add_parser("telegram-poll", help="processa /aprovar e /ajustar recebidos (uma passada)")
     sub.add_parser("demo", help="demonstração ponta a ponta sem internet")
+
+    comp = sub.add_parser("compliance", help="checklist de compliance editorial e de publicação")
+    comp_sub = comp.add_subparsers(dest="action", required=True)
+    ci = comp_sub.add_parser("init", help="cria checklist de revisão para um episódio")
+    ci.add_argument("id")
+    cs = comp_sub.add_parser("set", help="registra o resultado de um check com evidência")
+    cs.add_argument("id"); cs.add_argument("--check", required=True, choices=list(compliance.CHECKS))
+    cs.add_argument("--status", required=True, choices=["PASS","FAIL","NOT_APPLICABLE","NOT_RUN"])
+    cs.add_argument("--evidence", required=True)
+    ca = comp_sub.add_parser("approve", help="aprova checklist vinculando ao hash dos artefatos")
+    ca.add_argument("id"); ca.add_argument("--por", required=True)
+    cr = comp_sub.add_parser("status", help="mostra o estado do checklist")
+    cr.add_argument("id")
+
+    asset = sub.add_parser("assets", help="registro de procedência, licenças e hashes de mídia")
+    asset_sub = asset.add_subparsers(dest="action", required=True)
+    asset_sub.add_parser("init", help="cria o registro de ativos").add_argument("id")
+    aa = asset_sub.add_parser("add", help="registra um ativo e seu direito de uso")
+    aa.add_argument("id"); aa.add_argument("--file", required=True)
+    aa.add_argument("--kind", required=True, choices=sorted(asset_registry.KINDS))
+    aa.add_argument("--license", required=True); aa.add_argument("--evidence", required=True)
+    aa.add_argument("--rights-status", required=True, choices=sorted(asset_registry.RIGHTS))
+    aa.add_argument("--source-url"); aa.add_argument("--creator")
+    aa.add_argument("--generated-by"); aa.add_argument("--model")
+    ac = asset_sub.add_parser("check", help="valida arquivos, hashes e evidências")
+    ac.add_argument("id")
+
+    ev = sub.add_parser("evidence", help="empacota evidências de produção sem segredos")
+    ev_sub = ev.add_subparsers(dest="action", required=True)
+    evb = ev_sub.add_parser("bundle", help="gera ZIP com artefatos, hashes e eventos do episódio")
+    evb.add_argument("id")
+    evb.add_argument("--max-bytes", type=int, default=2_000_000_000)
+
+    voice = sub.add_parser("voice", help="biblioteca de vozes e geração de amostras TTS")
+    voice_sub = voice.add_subparsers(dest="action", required=True)
+    voice_sub.add_parser("init", help="cria os 10 perfis de voz PT-BR")
+    voice_sub.add_parser("list", help="lista os perfis disponíveis")
+    vg = voice_sub.add_parser("generate", help="gera amostras com orçamento; padrão DRY_RUN")
+    vg.add_argument("--profile", action="append", help="ID de perfil; pode repetir")
+    vg.add_argument("--all-profiles", action="store_true")
+    vg.add_argument("--providers", default="gemini,fish,elevenlabs")
+    vg.add_argument("--max-cost-usd", type=float, default=5.0)
+    vg.add_argument("--max-calls", type=int, default=30)
+    vg.add_argument("--live", action="store_true", help="faz chamadas pagas; exige preço configurado e chave")
+    vbind = voice_sub.add_parser("bind", help="associa uma voz/modelo específico ao perfil")
+    vbind.add_argument("--profile", required=True)
+    vbind.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
+    vbind.add_argument("--voice-id"); vbind.add_argument("--voice-name")
+    vscore = voice_sub.add_parser("score", help="registra auditoria auditiva de uma amostra")
+    vscore.add_argument("--profile", required=True); vscore.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
+    vscore.add_argument("--naturalness", type=int, required=True); vscore.add_argument("--emotion", type=int, required=True)
+    vscore.add_argument("--style-match", type=int, required=True); vscore.add_argument("--cleanliness", type=int, required=True)
+    vscore.add_argument("--auditor", required=True); vscore.add_argument("--notes")
+    vs = voice_sub.add_parser("select", help="seleciona amostra como referência após auditoria e revisão de direitos")
+    vs.add_argument("--profile", required=True); vs.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
+    vs.add_argument("--reviewer", required=True); vs.add_argument("--rights-evidence", required=True)
+
     args = p.parse_args(argv)
     cfg = load_config(args.config)
-    handlers = {"init": cmd_init, "doctor": cmd_doctor, "add": cmd_add, "import-pauta": cmd_import,
+    handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
-                "telegram-poll": cmd_tg_poll, "demo": cmd_demo}
+                "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
+                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets}
     return handlers[args.cmd](cfg, args)
 
 

@@ -6,7 +6,7 @@ import pytest
 from vbp.bible_refs import find_refs, parse_ref
 from vbp.budget import Budget, BudgetExceeded
 from vbp.demo import responder
-from vbp.llm import FakeProvider, LLMClient, LLMError, extract_json
+from vbp.llm import FakeProvider, LLMClient, LLMError, MAX_LLM_RESPONSE_BYTES, _post_json, extract_json
 from vbp.media import build_srt
 from vbp.obs import Observer, StageResult, redact
 from vbp.script import spoken_text, validate_script, failed
@@ -180,3 +180,38 @@ def test_srt_formato():
     srt = build_srt([("um dois tres", 1.5), ("quatro", 0.5)], max_words=2)
     assert srt.startswith("1\n00:00:00,000 --> 00:00:01,000\num dois")
     assert "00:00:01,500 --> 00:00:02,000\nquatro" in srt
+
+
+def test_budget_rejects_invalid_limits_and_costs():
+    with pytest.raises(ValueError, match="max_seconds"):
+        Budget(max_seconds=0)
+    with pytest.raises(ValueError, match="max_scenes"):
+        Budget(max_scenes=0)
+    with pytest.raises(ValueError, match="max_cost_brl"):
+        Budget(max_cost_brl=float("nan"))
+    budget = Budget()
+    with pytest.raises(ValueError, match="custo"):
+        budget.add_cost(float("inf"))
+    with pytest.raises(ValueError, match="tokens_est"):
+        budget.reserve_llm(-1)
+
+
+def test_budget_accepts_zero_cost_and_zero_llm_calls():
+    budget = Budget(max_llm_calls=0, max_tokens_est=0, max_cost_brl=0)
+    with pytest.raises(BudgetExceeded):
+        budget.reserve_llm(1)
+    assert budget.report()["used"]["llm_calls"] == 0
+
+
+def test_llm_provider_response_size_is_bounded(monkeypatch):
+    class OversizedResponse:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self, size=-1):
+            return b"x" * size
+
+    monkeypatch.setattr("vbp.llm.urllib.request.urlopen", lambda *args, **kwargs: OversizedResponse())
+    with pytest.raises(LLMError, match="excedeu"):
+        _post_json("https://provider.invalid", {}, {})

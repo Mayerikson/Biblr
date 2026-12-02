@@ -2,6 +2,7 @@
 
 [geral]
 workspace = "workspace"          # pasta de trabalho (fora do Git)
+voice_library = "workspace/voices" # pode ser uma pasta compartilhada entre canais/projetos
 idioma = "pt-BR"
 modo_padrao = "DRY_RUN"          # DRY_RUN | LIVE. LIVE só com --live explícito na CLI.
 
@@ -11,6 +12,10 @@ altura = 1080
 fps = 25
 crf = 23
 preset = "veryfast"
+
+[render]
+engine = "ffmpeg"               # ffmpeg | ID de plugin instalado
+allowed_plugins = []            # IDs de plugins Python explicitamente confiáveis
 duracao_alvo_min = 20            # duração-alvo do vídeo em minutos
 palavras_por_minuto = 140        # ritmo médio de narração em PT-BR
 palavras_por_cena = 55           # ~20–25 s por imagem
@@ -89,6 +94,7 @@ privacidade = "private"          # sempre privado; você agenda/publica após co
 categoria_id = "27"              # Educação
 client_secret = "config/client_secret.json"
 token_path = "workspace/youtube_token.json"
+exigir_compliance_live = true
 
 # Orçamento por execução (bounded efficiency). Estourou → etapa BLOQUEADA com diagnóstico.
 [orcamento]

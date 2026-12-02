@@ -109,3 +109,14 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 - **Risco:** o texto sai da máquina e o `edge-tts` não é, até onde se sabe, um canal oficial da Microsoft; verificar termos antes de uso comercial.
 - **Aprovador:** owner — `PROPOSTA`.
 
+
+
+## ADR-017 — Engine Registry com plugins explícitos
+
+- **Contexto:** o pipeline precisava permitir engines alternativas sem modificar o núcleo nem perder o renderer FFmpeg estável.
+- **Opções:** trocar FFmpeg por uma engine única; adicionar ramos condicionais ao pipeline; definir contrato de renderer e registry de plugins.
+- **Decisão:** manter FFmpeg como renderer builtin padrão e permitir engines externas via entry points Python no grupo `vbp.renderers`, contrato API 1 e allowlist explícita em `render.allowed_plugins`.
+- **Verificação:** preflight do plugin, caminho de saída restrito à pasta do episódio, probe do plugin e `ffprobe` independente; metadados da engine no evento `render_completed` e no explain do vídeo.
+- **Segurança:** entry points Python não são sandbox; somente instalar plugins revisados. Isolamento em subprocesso/contêiner é requisito recomendado para engines de terceiros.
+- **Trade-offs:** a API permite extensão, mas cada engine ainda exige adaptador próprio e testes de compatibilidade. Three.js, HyperFrames e Blender não são instalados por esta decisão.
+- **Aprovador:** owner — `PROPOSTA`.

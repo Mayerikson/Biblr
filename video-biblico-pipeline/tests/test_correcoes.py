@@ -86,6 +86,19 @@ def test_nao_envia_duas_vezes(make_pipeline, episode, monkeypatch):
     p.state.add_episode(*episode)
     p.run("EP001")
     approval.approve(p.state, "EP001", p.ep_dir("EP001"), "Revisor")
+    p.run("EP001")  # renderiza os artefatos finais antes do checklist vinculado a hash
+    from vbp import compliance, asset_registry
+    d = p.ep_dir("EP001")
+    (d / "assets").mkdir(exist_ok=True)
+    (d / "assets" / "fixture.txt").write_text("fixture", encoding="utf-8")
+    asset_registry.init_registry(d)
+    asset_registry.add_asset(d, file="assets/fixture.txt", kind="other",
+                             license_name="Test license", evidence="Fixture evidence",
+                             rights_status="GENERATED", generated_by="test", model="fixture")
+    compliance.init_checklist(d)
+    for check in compliance.CHECKS:
+        compliance.set_check(d, check, "PASS", "Revisão fictícia do teste")
+    compliance.approve(d, "Revisor de compliance")
     calls = []
 
     def fake_publish(ep_dir, cfg, live, publish_at=None, on_uploaded=None):

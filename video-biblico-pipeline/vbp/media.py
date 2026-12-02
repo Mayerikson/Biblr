@@ -47,6 +47,35 @@ def probe_duration(path: Path) -> float:
         raise RuntimeError(f"não consegui medir a duração de {path.name}") from exc
 
 
+def probe_video(path: Path) -> dict:
+    """Inspeciona o artefato final; não considera sucesso apenas o exit code do renderer."""
+    if not path.is_file() or path.stat().st_size <= 0:
+        raise RuntimeError(f"vídeo final ausente ou vazio: {path.name}")
+    require_ffmpeg()
+    proc = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries",
+         "format=duration:stream=codec_type,codec_name,width,height", "-of", "json", str(path)],
+        capture_output=True, text=True, timeout=30,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffprobe não validou {path.name}: {(proc.stderr or '')[-400:]}")
+    data = json.loads(proc.stdout or "{}")
+    streams = data.get("streams", [])
+    video = next((stream for stream in streams if stream.get("codec_type") == "video"), None)
+    audio = next((stream for stream in streams if stream.get("codec_type") == "audio"), None)
+    if not video or not audio:
+        raise RuntimeError("vídeo final precisa conter ao menos uma stream de vídeo e uma de áudio")
+    duration = float((data.get("format") or {}).get("duration") or 0)
+    if duration <= 0:
+        raise RuntimeError("duração do vídeo final inválida")
+    return {
+        "valid": True, "size_bytes": path.stat().st_size, "duration_seconds": round(duration, 3),
+        "video": {"codec": video.get("codec_name"), "width": video.get("width"), "height": video.get("height")},
+        "audio": {"codec": audio.get("codec_name")},
+        "subtitle_streams": sum(1 for stream in streams if stream.get("codec_type") == "subtitle"),
+    }
+
+
 def scene_name(scene_id: int) -> str:
     return f"cena_{scene_id:03d}"
 
@@ -255,7 +284,8 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
         durations.append((sc["texto"], dur))
         out = clips / f"{stem}.mp4"
         motion = "dutch" if sc["plano"] == "dutch_angle" else sc["movimento"]
-        key = sha256_text(sha256_file(img), sha256_file(aud), motion, f"{w}x{h}", str(fps), crf, str(preset))
+        key = sha256_text("ffmpeg-builtin-1", sha256_file(img), sha256_file(aud), motion,
+                          f"{w}x{h}", str(fps), crf, str(preset))
         stamp = clips / f"{stem}.hash"
         if out.exists() and stamp.exists() and stamp.read_text() == key:
             continue  # clipe já renderizado com as mesmas entradas

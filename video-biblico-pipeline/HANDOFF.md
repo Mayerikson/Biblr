@@ -3,7 +3,7 @@
 > Documento de continuidade para qualquer pessoa ou IA (Claude, ChatGPT, Gemini, Codex, Cursor…) que assumir o projeto.
 > **Leia este arquivo inteiro antes de propor qualquer mudança.** Depois leia `AGENTS.md` e `docs/DECISIONS.md`.
 
-**Versão:** `0.2.0` (protótipo funcional) · **Data do handoff:** 2026-11-26 · **Idioma:** português do Brasil
+**Versão:** `0.2.4` (governança, Voice Lab e compliance) · **Data do handoff:** 2026-12-02 · **Idioma:** português do Brasil
 **Estado SDD:** PRD, TechSpec e plano em **rascunho — pendentes de aprovação do owner** (ver seção 9).
 
 ---
@@ -144,3 +144,42 @@ toda mudança de comportamento precisa de teste (python -m pytest) e de atualiza
 Relate resultados como PASS/FAIL/BLOCKED/NOT_RUN, separando o que foi medido do que foi estimado.
 Minha tarefa agora é: <descreva aqui>
 ```
+
+
+## 11. Atualização 0.2.1 — 2026-12-02
+
+- **Mudança:** o orçamento de tempo é conferido antes e depois de cada etapa, incluindo renderização e mídia local; os limites rejeitam valores inválidos; respostas HTTP de LLM são limitadas a 2 MB.
+- **Explicabilidade:** `docs/OBSERVABILITY.md` esclarece que a trilha registra regras, proveniência, checks e evidências, sem armazenar cadeia de pensamento privada.
+- **Verificação:** `python -m pytest -q` — 54 testes PASS; `python scripts/vbp.py demo` — primeira execução bloqueada corretamente no gate humano e segunda execução PASS, com etapas idempotentes puladas.
+- **Revisão independente:** pendente; a implementação e a revisão foram feitas na mesma sessão.
+- **Próxima ação:** validar provedores reais e renderizações longas com limites de tempo e resposta configurados; manter `DRY_RUN` como padrão.
+
+
+## 12. Estado atual — 2026-12-02 (substitui contagens antigas acima)
+
+- **Versão atual:** `0.3.0`. O projeto principal está em `video-biblico-pipeline/`; a pasta `Biblr-Piloto-Render-Rute/` é um piloto arquivado.
+- **Voice Lab:** dez perfis PT-BR, adaptadores Gemini TTS, Fish Audio e ElevenLabs, catálogo, fichas, auditoria e seleção condicionada a direitos. `voice generate` é DRY_RUN por padrão.
+- **Renderers:** API 1, registry de plugins por entry points, allowlist explícita; FFmpeg builtin permanece padrão. Three.js, HyperFrames e Blender ainda não estão instalados.
+- **Compliance:** preflight editorial, direitos, procedência, divulgação de IA e revisão integral; aprovação vinculada ao hash e gate humano para LIVE.
+- **Roteiro:** prompt anti-slop, POV integrado ao texto falado e CTA contextual integrado à conclusão.
+- **Correção desta revisão:** a demo estava bloqueada por excesso de palavras no roteiro de um minuto; o gerador fake foi ajustado e recebeu teste de regressão.
+- **Verificações nesta revisão:** `python -m pytest -q -ra` — 69 testes PASS; `python -m compileall -q vbp scripts` — PASS; `python scripts/vbp.py demo` — primeira execução bloqueada corretamente no gate humano e segunda execução PASS; Voice Lab DRY_RUN — 30 chamadas planejadas, estimativa US$ 0,246084 com tarifas configuradas consultadas em 02/12/2026; nenhuma chamada externa.
+- **Fitness Manager relacionado:** 80 testes PASS e 21 subtests PASS; smoke tests de iniciante, retorno após pausa e bloqueio por dor executados em banco temporário.
+- **Limitações:** TTS real, seleção auditiva de vozes, Telegram, OAuth/YouTube e upload real permanecem NOT_RUN até configuração de credenciais e revisão humana.
+- **Revisão independente:** pendente.
+- **Próxima ação:** configurar as chaves TTS, gerar uma amostra real de cada provedor com teto conservador, reconciliar a cobrança nos painéis e só então autorizar o lote de 30.
+
+
+## Anexos externos avaliados
+- `docs/HYPERFRAMES-ADOPTION-REVIEW.md`: material Meu Estilo/HyperFrames avaliado como renderer alternativo; não instalado.
+- `docs/VOICE-LAB.md` continua sendo o ponto de entrada da biblioteca de vozes.
+
+
+## 13. Atualização 0.3.0 — Engine Registry (2026-12-02)
+
+- **Mudança:** criado contrato `vbp.renderers` API 1, registry de plugins por entry points, allowlist explícita, renderer FFmpeg nativo e comando `vbp renderers`. O FFmpeg continua padrão. Three.js, HyperFrames e Blender estão documentados como alvos, sem afirmar que os adaptadores estejam instalados.
+- **Preflight e verificação:** renderer valida assets antes da execução; o resultado precisa ficar dentro da pasta do episódio; `probe` do plugin e `ffprobe` independente verificam o artefato final. Engine, versão, estimativa e dados medidos são gravados no evento `render_completed` e em `video.mp4.explain.json`.
+- **Verificação:** `python -m pytest -o addopts='' -q -ra` — 75 passed; `python scripts/vbp.py demo` — primeira execução BLOCKED no gate humano, segunda PASS após aprovação exclusiva da demo; `python scripts/vbp.py renderers` — FFmpeg builtin disponível; `python scripts/vbp.py doctor` — Python, FFmpeg, FFprobe, Pillow, workspace e renderer PASS. A chave Gemini está ausente, portanto a integração externa permanece NOT_RUN.
+- **Revisão independente:** pendente; implementação e verificação foram executadas na mesma sessão.
+- **Segurança:** plugins Python executam no processo do Biblr; allowlist é controle de carregamento, não sandbox. Somente instalar plugins revisados.
+- **Próxima ação:** implementar primeiro um plugin Three.js em pacote separado, com render em subprocesso isolado e testes de compatibilidade; não alterar o renderer padrão até comparar qualidade, duração, RAM e confiabilidade.

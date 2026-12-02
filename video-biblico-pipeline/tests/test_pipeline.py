@@ -1,11 +1,13 @@
 """Testes de integração/E2E: rodam o pipeline real com LLM fake, ffmpeg real e workspace temporário."""
 import json
 import subprocess
+import time
 
 import pytest
 
 from vbp import approval
 from vbp.config import load_config
+from vbp.budget import Budget
 
 from conftest import SpyProvider
 
@@ -42,6 +44,10 @@ def test_e2e_gate_aprovacao_render_e_idempotencia(make_pipeline, episode):  # E2
     plan = json.loads((d / "publish_plan.json").read_text())
     assert plan["modo"] == "DRY_RUN" and plan["metadata"]["status"]["privacyStatus"] == "private"
     assert (p2.obs.dir / "run_summary.json").exists()
+    render_event = [event for event in p2.state.timeline("EP001") if event["event"] == "render_completed"]
+    assert render_event and render_event[-1]["status"] == "PASS"
+    explain = json.loads((d / "video.mp4.explain.json").read_text(encoding="utf-8"))
+    assert explain["renderer"]["id"] == "ffmpeg" and explain["probe"]["valid"] is True
 
 
 def test_alterar_conteudo_invalida_aprovacao(make_pipeline, episode):  # TI-01
@@ -52,7 +58,10 @@ def test_alterar_conteudo_invalida_aprovacao(make_pipeline, episode):  # TI-01
     approval.approve(p.state, "EP001", d, "Revisor")
     roteiro = json.loads((d / "roteiro.json").read_text())
     roteiro["conclusao"] += " Frase adicionada depois da aprovação."
-    (d / "roteiro.json").write_text(json.dumps(roteiro, ensure_ascii=False))
+    (d / "roteiro.json").write_text(
+    json.dumps(roteiro, ensure_ascii=False),
+    encoding="utf-8"
+)
     ok, why = approval.is_approved(p.state, "EP001", d)
     assert not ok and "hash" in why
     p2 = make_pipeline()
@@ -115,3 +124,53 @@ def test_publicacao_live_nunca_sem_aprovacao(make_pipeline, episode, live):  # S
     assert "PUBLICACAO" not in _statuses(s)
     with pytest.raises(Exception):
         p.stage_publish(p.state.episode("EP001"), {}, None)
+
+
+def test_wall_clock_budget_blocks_non_llm_stage_after_execution(make_pipeline, episode):
+    p = make_pipeline()
+    p.state.add_episode(*episode)
+    p.budget = Budget(max_seconds=1)
+
+    def local_stage_without_llm(ep, info):
+        # Simulate a local operation that consumed the run budget without
+        # calling the model (e.g. image processing or rendering).
+        p.budget._t0 = time.monotonic() - 2
+
+    p.stage_script = local_stage_without_llm
+    summary = p.run("EP001", until="ROTEIRO")
+    assert _statuses(summary)["ROTEIRO"] == "BLOCKED"
+    assert summary["metrics"]["llm_calls"] == 0
+    assert "tempo de execução" in summary["stages"][0]["reason"]
+    assert (p.ep_dir("EP001") / "diagnostico_roteiro.json").exists()
+
+
+
+def test_live_publish_requires_compliance_after_editorial_approval(make_pipeline, episode):
+    from vbp import compliance
+    p = make_pipeline(live=True)
+    p.state.add_episode(*episode)
+    p.run("EP001")
+    d = p.ep_dir("EP001")
+    approval.approve(p.state, "EP001", d, "Revisor")
+    with pytest.raises(Exception):
+        p.stage_publish(p.state.episode("EP001"), {}, None)
+    assert not (d / "publish_plan.json").exists()
+
+
+def test_demo_script_matches_one_minute_target():
+    from vbp import demo
+    from vbp.script import validate_script
+
+    prompt = (
+        '=== DADOS DO EPISÓDIO ===\n'
+        '{"titulo":"Davi e Golias: a coragem que vem da confiança",'
+        '"referencias":"1 Samuel 17:4-11; 1 Samuel 17:32-37; 1 Samuel 17:45-47"}\n'
+        '===\naprox. 140 palavras\nUse entre 6 e 8 seções'
+    )
+    script = json.loads(demo.responder(prompt))
+    cfg = load_config(overrides={
+        "video": {"duracao_alvo_min": 1, "palavras_por_minuto": 140},
+        "roteiro": {"secoes_min": 6, "secoes_max": 8, "tolerancia_palavras": 0.35},
+    })
+    failures = [item for item in validate_script(script, cfg) if item["status"] == "FAIL"]
+    assert failures == []

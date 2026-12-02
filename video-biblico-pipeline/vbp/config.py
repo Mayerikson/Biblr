@@ -55,6 +55,11 @@ class Config(dict):
         ws = Path(self.get_path("geral.workspace", "workspace"))
         return ws if ws.is_absolute() else ROOT / ws
 
+    @property
+    def voice_library(self) -> Path:
+        path = Path(self.get_path("geral.voice_library", "workspace/voices"))
+        return path if path.is_absolute() else ROOT / path
+
     def secret(self, env_name: str) -> str:
         return os.environ.get(env_name, "").strip() if env_name else ""
 

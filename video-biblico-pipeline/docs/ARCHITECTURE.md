@@ -9,7 +9,7 @@ flowchart LR
     G -->|/ajustar| R
     G -->|aprovado| I[IMAGENS<br/>placeholder/externo/a1111]
     I --> N[NARRACAO<br/>silencio/externo/piper]
-    N --> V[RENDER ffmpeg<br/>Ken Burns + SRT + thumb]
+    N --> V[RENDER Engine Registry<br/>FFmpeg padrão / plugins]
     V --> Y[PUBLICACAO<br/>DRY_RUN ou private/publishAt]
 ```
 
@@ -19,7 +19,7 @@ flowchart LR
 | Conhecimento editorial | `prompts/*.md` | regras do canal, prompts, checklist de revisão — editáveis sem tocar no código |
 | Orquestração | `vbp/pipeline.py`, `vbp/cli.py` | ordem das etapas, idempotência, gates, diagnóstico |
 | Domínio | `script.py`, `storyboard.py`, `bible_refs.py`, `approval.py` | validação de roteiro, regras de enquadramento, referências, aprovação |
-| Integrações | `llm.py`, `media.py`, `publish.py` | LLM (fallback/cache), ffmpeg, geradores de imagem/voz, YouTube, Telegram |
+| Integrações | `llm.py`, `media.py`, `publish.py`, `renderers/` | LLM (fallback/cache), provedores de imagem/voz, registry de engines, YouTube, Telegram |
 | Plataforma | `state.py`, `obs.py`, `budget.py`, `config.py` | SQLite, observabilidade, orçamento, configuração |
 
 ## Dados por episódio (`workspace/episodios/<ID>/`)
@@ -36,4 +36,5 @@ flowchart LR
 ## Pontos de extensão
 - Novo provedor de LLM: classe com `complete(prompt, temperature) -> str` + entrada em `build_providers`.
 - Novo gerador de imagem/voz: novo ramo em `make_images` / `make_narration` (mantendo nomes `cena_NNN`).
+- Novo renderer: pacote Python que exponha um entry point no grupo `vbp.renderers` e implemente `vbp.renderers.base.Renderer`. O plugin só carrega se seu ID estiver em `render.allowed_plugins`.
 - Novas regras de plano: `SHOT_RULES` (+ incrementar `STORYBOARD_RULES_VERSION`).

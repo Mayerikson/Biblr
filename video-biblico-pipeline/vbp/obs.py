@@ -14,17 +14,20 @@ import re
 import secrets
 import sys
 import time
+import uuid
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Iterator
 from zoneinfo import ZoneInfo
 
+from .contracts import EVENT_CONTRACT_VERSION, validate_event
+
 TZ = ZoneInfo("America/Sao_Paulo")
 SECRET_KEY = re.compile(r"(key|token|secret|senha|password|authorization)", re.I)
 SECRET_VALUE = re.compile(r"(AIza[0-9A-Za-z_\-]{20,}|gsk_[0-9A-Za-z]{20,}|sk-[0-9A-Za-z_\-]{20,}|\d{8,10}:[A-Za-z0-9_\-]{30,})")
 
-STATUS = ("PASS", "FAIL", "BLOCKED", "SKIPPED", "NOT_RUN")
+STATUS = ("PASS", "FAIL", "BLOCKED", "SKIPPED", "NOT_RUN", "NOT_APPLICABLE")
 
 
 def now_iso() -> str:
@@ -74,7 +77,8 @@ class Observer:
     # ---- eventos -------------------------------------------------------
     def event(self, event: str, *, episode: str | None = None, stage: str | None = None,
               status: str | None = None, **data: Any) -> dict:
-        record = {"ts": now_iso(), "run_id": self.run_id, "mode": self.mode, "event": event}
+        record = {"schema_version": EVENT_CONTRACT_VERSION, "event_id": uuid.uuid4().hex,
+                  "ts": now_iso(), "run_id": self.run_id, "mode": self.mode, "event": event}
         if episode:
             record["episode"] = episode
         if stage:
@@ -83,6 +87,7 @@ class Observer:
             record["status"] = status
         if data:
             record["data"] = redact(data)
+        validate_event(record)
         with self.events_path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")
         for sink in self.sinks:

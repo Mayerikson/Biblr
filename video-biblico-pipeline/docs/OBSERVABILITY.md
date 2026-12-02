@@ -52,3 +52,14 @@ e workspace gravável. Não chama APIs pagas (custo).
 - Sem alertas automáticos (sugestão: mensagem no Telegram quando uma execução terminar em FAIL/BLOCKED).
 - Sem métricas pós-publicação (YouTube Analytics: retenção média, CTR, inscritos por vídeo) — essenciais no mês 3.
 - Custos são estimativas por caracteres; medir com o `usage` retornado pelas APIs quando usar provedores pagos.
+
+## 8. Limite da explicabilidade
+
+A explicação é uma trilha de decisão: critérios, regras acionadas, proveniência, checks, evidências e incertezas. Não armazene cadeia de pensamento privada do modelo, prompts com segredos ou conteúdo pessoal desnecessário. `PASS` exige uma condição de aceite observada, não apenas uma resposta sem exceção.
+
+
+## 9. Observabilidade de renderers
+
+A etapa `RENDER` registra `render_completed` com ID/versão/API do renderer, estimativa de entrada e resultado medido pelo probe. O `video.mp4.explain.json` inclui engine, dimensões, codecs, duração, tamanho e presença de streams de áudio/vídeo/legenda. `PASS` exige que o artefato exista, não esteja vazio e passe pelo probe do renderer. O plugin não pode devolver um artefato fora da pasta do episódio.
+
+O evento contém metadados operacionais; não armazena prompt, roteiro, áudio ou cadeia de pensamento. Estimativas não observadas são identificadas como tais.

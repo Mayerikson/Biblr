@@ -24,6 +24,9 @@ class LLMError(RuntimeError):
     pass
 
 
+MAX_LLM_RESPONSE_BYTES = 2_000_000
+
+
 # ---------------------------------------------------------------- provedores
 class Provider:
     name = "base"
@@ -39,7 +42,10 @@ def _post_json(url: str, body: dict, headers: dict, timeout: int = 120) -> dict:
                                  headers={"Content-Type": "application/json", **headers}, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+            raw = resp.read(MAX_LLM_RESPONSE_BYTES + 1)
+            if len(raw) > MAX_LLM_RESPONSE_BYTES:
+                raise LLMError(f"resposta do provedor excedeu {MAX_LLM_RESPONSE_BYTES} bytes")
+            return json.loads(raw.decode("utf-8"))
     except urllib.error.HTTPError as exc:
         raise LLMError(f"HTTP {exc.code} em {url.split('?')[0]}") from exc
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
