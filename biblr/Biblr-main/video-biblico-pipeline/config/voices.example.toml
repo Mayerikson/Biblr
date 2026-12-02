@@ -1,0 +1,32 @@
+# TTS providers for the Biblr voice lab.
+# Copy to config/voices.toml. Keep API keys in .env / environment variables only.
+# estimated_usd_per_1k_units is an operator-maintained conservative estimate.
+# Gemini/ElevenLabs use character estimates; Fish uses UTF-8 byte estimates.
+
+[providers.gemini]
+enabled = false
+api_key_env = "GEMINI_API_KEY"
+model = "gemini-3.8-flash-tts"
+voice_name = "Kore"
+pricing_unit = "audio_seconds"
+estimated_usd_per_10_seconds = 0.00225
+estimated_words_per_minute = 150
+estimated_usd_per_1m_text_tokens = 0.50
+
+[providers.fish]
+enabled = false
+api_key_env = "FISH_API_KEY"
+model = "drama-3"
+format = "mp3"
+reference_id = ""
+pricing_unit = "utf8_bytes"
+estimated_usd_per_1k_units = 0.05 # drama-3: $50 / 1M UTF-8 bytes após 30/11/2026
+
+[providers.elevenlabs]
+enabled = false
+api_key_env = "ELEVENLABS_API_KEY"
+model = "eleven_v4"
+voice_id = ""
+output_format = "mp3_44100_128"
+pricing_unit = "characters"
+estimated_usd_per_1k_units = 0.08 # eleven_v4: $0.08 / 1K characters; confirmar plano/API

@@ -1,0 +1,81 @@
+# Changelog
+
+## 0.3.0 — Engine Registry e plugins de renderização (2026-12-02)
+
+- Criado contrato versionado de renderer (`vbp.renderers` API 1) com `validate`, `estimate`, `render` e `probe`.
+- FFmpeg permanece como renderer nativo e padrão; a implementação de renderização existente foi preservada.
+- Adicionada descoberta de plugins Python por entry points (`vbp.renderers`) com allowlist explícita.
+- Adicionado `vbp renderers` para listar engines nativas e plugins instalados.
+- A etapa RENDER agora executa preflight, registra engine/versão/estimativa e valida o MP4 por probe antes de marcar PASS.
+- Artefatos retornados fora da pasta do episódio são bloqueados.
+- Three.js, HyperFrames e Blender documentados como alvos de integração; não são apresentados como plugins instalados.
+- Verificação: 75 testes offline PASS; demo ponta a ponta PASS após parar no gate humano e aprovar somente no fluxo isolado da demo; `vbp renderers` lista FFmpeg como engine builtin; `vbp doctor` confirma FFmpeg/FFprobe/renderer (chave Gemini ausente, integração externa NOT_RUN).
+
+## 0.2.4 — Estimativa de custo TTS por unidade real (2026-12-02)
+
+- Gemini 3.8 Flash TTS agora estima áudio por duração aproximada e inclui o componente de tokens de texto, em vez de tratar a cobrança como caracteres.
+- Atualizados os preços configuráveis de referência para Gemini, Fish Audio Drama 3 e ElevenLabs v4 conforme páginas oficiais consultadas em 02/12/2026; preços permanecem configuráveis e sujeitos a alteração.
+- Adicionado teste para o lote de 10 perfis × 3 provedores: 30 chamadas DRY_RUN, teto de US$ 5 e bloqueio quando o limite de chamadas é 29.
+- Verificação: 69 testes offline PASS; Voice Lab DRY_RUN com 30 chamadas planejadas e estimativa US$ 0,246084; nenhuma chamada paga executada.
+
+
+## 0.2.3 — Demo, compliance e validação operacional (2026-12-02)
+
+- Corrigido o gerador determinístico da demo para respeitar a tolerância de duração do roteiro de um minuto.
+- Adicionado teste de regressão para validar a duração do roteiro de demonstração.
+- Atualizado o preflight com exemplos oficiais de divulgação de conteúdo sintético do YouTube e rotulagem da Meta.
+- Verificadas 67 rotinas de teste offline; demo E2E concluída com gate humano na primeira execução e render PASS após aprovação simulada apenas no ambiente de demo.
+- Voice Lab validado em DRY_RUN com 30 chamadas planejadas; nenhuma chamada paga executada.
+
+
+## 0.2.0 — 2026-11-27
+Correções:
+- Áudio e imagem antigos eram reaproveitados depois de o roteiro mudar; agora o cache é por conteúdo (o velho vai para `_antigos/`).
+- Clipes eram reaproveitados mesmo mudando resolução ou movimento.
+- Rodar `--live` de novo podia reenviar o mesmo vídeo.
+- Resposta de LLM reprovada ficava no cache e travava as execuções seguintes.
+- `demo` falhava na segunda execução; `init` quebrava sem `.env.example`.
+- JSON do LLM em formato inesperado derrubava a etapa; Telegram aceitava episódio inexistente.
+- CI ficava em subpasta (e fora do repositório); agora está em `.github/` na raiz.
+- Restaurados `.gitignore` e `.env.example`.
+
+Novidades:
+- Dicionário `[pronuncia]` e campo `pronuncia` por cena (só para a voz).
+- `licencas.csv` por episódio; `--live` bloqueia mídia externa sem licença ou com NC/ND.
+- Referências e créditos entram na descrição por código; `--publicar-em` é validado.
+- Trava de tema repetido (`--forcar` para ignorar).
+- Provedor de voz opcional `edge` (NOT_RUN).
+- 50 testes offline.
+
+## 0.1.0 — 2026-11-26 (protótipo)
+- Pipeline completo pauta → roteiro → storyboard → gate humano → imagens → narração → render → publicação (DRY_RUN).
+- Camada de LLM portátil com fallback, circuit breaker, cache e orçamento.
+- Validação determinística de roteiro e de referências bíblicas (66 livros).
+- Storyboard por regras de enquadramento com explicação por cena e ficha de personagens.
+- Aprovação selada por SHA-256; ajuste humano vira feedback; Telegram opcional.
+- Render ffmpeg com movimento por plano, legenda embutida e thumbnail.
+- Observabilidade (run_id, eventos JSONL/SQLite, run_summary, explain, doctor) e documentação SDD/handoff.
+- 34 testes offline + CI no GitHub Actions.
+
+## 0.2.1 — 2026-12-02
+
+- O limite de tempo agora é conferido antes e depois de cada etapa, inclusive operações locais sem LLM.
+- A configuração do orçamento rejeita valores negativos, tipos inválidos e custos não finitos.
+- Respostas HTTP de provedores LLM são limitadas a 2 MB.
+- A documentação explicita que explainability registra critérios e evidências, não cadeia de pensamento privada.
+- Adicionados testes para limites inválidos e orçamento de tempo fora de chamadas LLM.
+
+
+## 0.2.2 — Governança editorial, Voice Lab e evidências
+
+- Adicionado contrato `biblr.event.v1` validado antes da persistência de eventos.
+- Adicionado checklist de compliance com evidências e aprovação vinculada ao hash.
+- Publicação LIVE bloqueada sem aprovação de compliance quando a opção está habilitada.
+- Adicionada biblioteca de dez perfis PT-BR e adaptadores TTS Gemini, Fish Audio e ElevenLabs.
+- Geração de amostras é DRY_RUN por padrão; chamadas reais exigem preço configurado, chave e `--live`.
+- Adicionados contratos e testes para os novos fluxos.
+
+- Adicionado check obrigatório de atualização de políticas na revisão de compliance.
+- Adicionados prompts de pesquisa de políticas e sistema visual anti-slop com POV/CTA contextual.
+
+- Adicionado registro de procedência de ativos com hash, licença, origem e validação antes da aprovação de compliance.
