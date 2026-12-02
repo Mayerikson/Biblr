@@ -46,7 +46,7 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 
 ## 4. Estado do desenvolvimento (honesto)
 
-### Implementado e testado (PASS — evidência: `python -m pytest` = 50 testes; `python scripts/vbp.py demo`)
+### Implementado e testado (baseline do ZIP recebido em 2026-12-02: `python -m pytest -q` = 85 testes PASS; `python scripts/vbp.py demo` = PASS após gate humano simulado no fluxo isolado da demo)
 - Estado em SQLite: episódios, eventos **append-only** (triggers impedem UPDATE/DELETE), artefatos com hash de entrada, aprovações, cache de LLM.
 - Camada de LLM portátil: `openai_compat` (Ollama/LM Studio/Groq/OpenRouter), `gemini`, `fake`; fallback com circuit breaker; cache por hash; extração robusta de JSON.
 - Roteiro: prompt com guia editorial, validação determinística (campos, 6–8 seções, referência por seção, livro/capítulo válidos, frases de isca proibidas, duração estimada), regeneração com feedback limitada a 2 tentativas, diagnóstico ao bloquear.
@@ -57,7 +57,7 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 - Observabilidade: run_id, eventos JSONL + SQLite, `run_summary.json`, `*.explain.json`, `vbp report`, `vbp explain --timeline`, `vbp doctor`, redação de segredos.
 - Orçamento por execução (chamadas, tokens estimados, custo, tentativas, cenas, tempo) → BLOCKED com diagnóstico.
 - CI no GitHub Actions (`.github/workflows/ci.yml` na raiz do repositório). Execução no GitHub: NOT_RUN.
-- 0.2.0 (2026-11-27; `python -m pytest` = 50 testes; `demo` duas vezes seguidas; `independent: false`): cache de mídia por
+- 0.2.0 (2026-11-27; baseline histórico de 50 testes; `demo` duas vezes seguidas; `independent: false`): cache de mídia por
   conteúdo, proteção contra reenvio, `pronuncia`, `licencas.csv`, referências/créditos na descrição, validação do
   agendamento e trava de tema repetido. Detalhes no CHANGELOG.
 
@@ -75,6 +75,14 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 - Métricas pós-publicação (YouTube Analytics: retenção, CTR) para fechar o ciclo de aprendizado.
 - Página de captura / lista própria (audiência que não depende do algoritmo).
 
+### Verificação adicional do ZIP recebido (2026-12-02)
+
+- `python -m pytest -q`: **85 passed**.
+- `python scripts/vbp.py doctor`: Python, FFmpeg, FFprobe, Pillow, workspace e renderer builtin PASS; configuração local NOT_RUN (usado `pipeline.example.toml`); endpoint LLM local NOT_RUN; `GEMINI_API_KEY` ausente (FAIL apenas para a verificação de credencial Gemini).
+- `python scripts/vbp.py demo`: primeira execução bloqueada no gate humano, conforme esperado; segunda execução da demo passou pela aprovação simulada, gerou MP4 e concluiu o fluxo DRY_RUN.
+- Integrações pagas/reais, OAuth e publicação externa: **NOT_RUN**. Nenhuma chamada paga foi executada.
+- Revisão/implementação independente: **independent: false**.
+
 ## 5. Estrutura do repositório
 
 ```
@@ -82,7 +90,7 @@ vbp/            código (config, obs, budget, state, llm, bible_refs, script, st
 prompts/        editorial.md (regras do canal), roteiro.md, storyboard.md, revisao.md (checklist humano)
 config/         pipeline.example.toml (copie para pipeline.toml)
 data/           pauta.example.csv (5 episódios de exemplo)
-tests/          50 testes offline (unidade, integração, E2E com ffmpeg real)
+tests/          85 testes offline verificados no ZIP recebido (unidade, integração, E2E com ffmpeg real)
 docs/           DECISIONS (ADRs), ARCHITECTURE, OBSERVABILITY, EFFICIENCY, RESEARCH, STRATEGY, REUSE, RUNBOOK
 tasks/prd-pipeline-video-v1/   prd.md, techspec.md, tasks.md (padrão SDD do owner)
 ```
