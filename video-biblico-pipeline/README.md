@@ -42,7 +42,7 @@ python scripts/vbp.py report
 ## Testes
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q        # 75 testes offline (LLM fake, ffmpeg real)
+python -m pytest -q        # 85 testes offline no baseline verificado em 02/12/2026 (LLM fake, ffmpeg real)
 ```
 
 ## Documentação

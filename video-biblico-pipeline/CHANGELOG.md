@@ -1,5 +1,13 @@
 # Changelog
 
+## Baseline de auditoria — 2026-12-02 (sem alteração de versão)
+
+- Reexecutada a suíte do ZIP recebido: 85 testes PASS.
+- `vbp doctor`: FFmpeg, FFprobe, Pillow, workspace e renderer builtin PASS; Gemini sem chave; configuração local e endpoint LLM local NOT_RUN.
+- Demo E2E: gate humano bloqueou a primeira execução como esperado; aprovação simulada no ambiente isolado da demo permitiu renderização e conclusão DRY_RUN.
+- Nenhuma integração externa paga, OAuth ou publicação real foi executada.
+- HANDOFF e README atualizados para refletir o baseline observado; nenhuma funcionalidade de produção foi alterada.
+
 ## 0.3.0 — Engine Registry e plugins de renderização (2026-12-02)
 
 - Criado contrato versionado de renderer (`vbp.renderers` API 1) com `validate`, `estimate`, `render` e `probe`.
