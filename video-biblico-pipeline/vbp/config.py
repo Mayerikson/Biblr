@@ -71,7 +71,19 @@ def load_config(path: Path | None = None, overrides: dict | None = None) -> Conf
     target = path or LOCAL
     if target.is_file():
         with target.open("rb") as fh:
-            data = _deep_merge(data, tomllib.load(fh))
+            local_data = tomllib.load(fh)
+        data = _deep_merge(data, local_data)
+
+        # Backward compatibility: 0.3.0 templates placed video timing fields
+        # under [render], while the pipeline consumes them from [video].
+        # Preserve existing local configurations, but let explicit [video]
+        # values take precedence when both forms are present.
+        legacy_render = local_data.get("render", {})
+        explicit_video = local_data.get("video", {})
+        video = data.setdefault("video", {})
+        for key in ("duracao_alvo_min", "palavras_por_minuto", "palavras_por_cena"):
+            if key in legacy_render and key not in explicit_video:
+                video[key] = legacy_render[key]
     if overrides:
         data = _deep_merge(data, overrides)
     return Config(data)

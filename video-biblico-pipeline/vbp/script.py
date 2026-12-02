@@ -51,7 +51,7 @@ def full_text(script: dict) -> str:
 
 
 def target_words(cfg) -> int:
-    return int(cfg.get_path("video.duracao_alvo_min", 20) * cfg.get_path("video.palavras_por_minuto", 140))
+    return int(cfg.get_path("video.duracao_alvo_min", 12) * cfg.get_path("video.palavras_por_minuto", 140))
 
 
 def validate_script(script: dict, cfg) -> list[dict]:
@@ -127,7 +127,7 @@ def build_prompt(episode: dict, cfg, feedback: str = "") -> str:
     if feedback:
         fb = "\n=== CORRIJA OS PROBLEMAS DA VERSÃO ANTERIOR ===\n" + feedback
     return render_template(tpl, {
-        "DURACAO_MIN": cfg.get_path("video.duracao_alvo_min", 20), "PALAVRAS_ALVO": target_words(cfg),
+        "DURACAO_MIN": cfg.get_path("video.duracao_alvo_min", 12), "PALAVRAS_ALVO": target_words(cfg),
         "EDITORIAL": editorial, "DADOS": dados, "SECOES_MIN": cfg.get_path("roteiro.secoes_min", 6),
         "SECOES_MAX": cfg.get_path("roteiro.secoes_max", 8), "FEEDBACK": fb,
     })

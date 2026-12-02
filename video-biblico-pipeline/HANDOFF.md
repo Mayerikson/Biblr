@@ -3,7 +3,7 @@
 > Documento de continuidade para qualquer pessoa ou IA (Claude, ChatGPT, Gemini, Codex, Cursor…) que assumir o projeto.
 > **Leia este arquivo inteiro antes de propor qualquer mudança.** Depois leia `AGENTS.md` e `docs/DECISIONS.md`.
 
-**Versão:** `0.2.4` (governança, Voice Lab e compliance) · **Data do handoff:** 2026-12-02 · **Idioma:** português do Brasil
+**Versão:** `0.3.0` (Engine Registry, Voice Lab, compliance e governança) · **Data do handoff:** 2026-12-02 · **Idioma:** português do Brasil
 **Estado SDD:** PRD, TechSpec e plano em **rascunho — pendentes de aprovação do owner** (ver seção 9).
 
 ---
@@ -183,3 +183,18 @@ Minha tarefa agora é: <descreva aqui>
 - **Revisão independente:** pendente; implementação e verificação foram executadas na mesma sessão.
 - **Segurança:** plugins Python executam no processo do Biblr; allowlist é controle de carregamento, não sandbox. Somente instalar plugins revisados.
 - **Próxima ação:** implementar primeiro um plugin Three.js em pacote separado, com render em subprocesso isolado e testes de compatibilidade; não alterar o renderer padrão até comparar qualidade, duração, RAM e confiabilidade.
+
+
+## 14. Baseline técnico e primeiro ciclo de correção — 2026-12-02
+
+- **Snapshot auditado:** ZIP `Biblr-baseline-audit.zip`, gerado pelo owner após sincronizar `main`; o ZIP não contém metadados Git, portanto o hash do commit não é verificável dentro do arquivo. O terminal informado pelo owner indicava `main` em `4581201`.
+- **Testes antes da correção:** 75/75 PASS em ambiente Linux, Python 3.13.5, FFmpeg e FFprobe disponíveis.
+- **Compilação:** `python -m compileall -q vbp scripts` — PASS.
+- **Doctor:** Python, FFmpeg, FFprobe, Pillow, workspace e renderer FFmpeg — PASS; endpoint LLM local — NOT_RUN; chave Gemini ausente — FAIL/integração externa NOT_RUN.
+- **Renderers:** `vbp renderers` — FFmpeg builtin selecionado e disponível.
+- **Demo:** `vbp demo` — primeira execução BLOCKED corretamente no gate humano; segunda execução PASS após aprovação isolada da demo. O MP4 de demonstração foi 640×360, aproximadamente 47,18 s, com imagens placeholder e faixa de áudio silenciosa. Isso valida o fluxo técnico de demonstração, não a qualidade de um episódio real.
+- **Padrão do MVP:** duração-alvo de 12 minutos (configurável; dentro da faixa aprovada de 8–15 minutos).\n- **Achado corrigido neste ciclo:** o template colocava `duracao_alvo_min`, `palavras_por_minuto` e `palavras_por_cena` em `[render]`, mas roteiro, storyboard, narração e hashes de configuração liam esses valores de `[video]`. Os valores customizados podiam ser ignorados. O template agora usa `[video]`; configurações locais antigas em `[render]` são migradas, com precedência para valores explícitos em `[video]`.
+- **Testes após a correção:** 78/78 PASS; demo novamente PASS.
+- **Não executado:** LLM externo, TTS real, geração real de imagens, OAuth/YouTube LIVE, Telegram, publicação em outras plataformas, piloto Rute 1, produção longa e revisão humana audiovisual de um episódio real.
+- **Próxima ação prioritária:** produzir e revisar um episódio real em PT-BR com mídia e voz reais; só depois implementar derivados verticais independentes (Shorts/Reels/TikTok). Não iniciar ainda dashboard avançado, ML, DevOps Agent, Cybersecurity Agent ou migração cloud.
+- **Prioridade do MVP:** este registro substitui a recomendação anterior de priorizar um plugin Three.js como próxima ação imediata. O FFmpeg continua sendo o renderer padrão até haver comparação controlada de qualidade, custo, RAM e confiabilidade.

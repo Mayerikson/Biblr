@@ -38,6 +38,8 @@ Sem `uv`, use `python -m venv .venv`, ative o ambiente e execute `python -m pip 
 
 - [README do pipeline](video-biblico-pipeline/README.md)
 - [HANDOFF](video-biblico-pipeline/HANDOFF.md)
+- [Baseline técnico](video-biblico-pipeline/docs/BASELINE-TECHNICO.md)
+- [Plano de implementação do MVP](video-biblico-pipeline/docs/MVP-IMPLEMENTATION-PLAN.md)
 - [Arquitetura](video-biblico-pipeline/docs/ARCHITECTURE.md)
 - [Observabilidade](video-biblico-pipeline/docs/OBSERVABILITY.md)
 - [Bounded efficiency](video-biblico-pipeline/docs/EFFICIENCY.md)
