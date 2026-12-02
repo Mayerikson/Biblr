@@ -53,6 +53,7 @@ python -m pytest -q        # 85 testes offline no baseline verificado em 02/12/2
 | [AGENTS.md](AGENTS.md) | regras para qualquer IA que trabalhar no repositório |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | ADRs: decisões, alternativas, justificativas, riscos |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | componentes, fluxo, extensões |
+| [docs/ARCHITECTURE-EXTENSION-0.4.0.md](docs/ARCHITECTURE-EXTENSION-0.4.0.md) | extensão 0.4.0: RAG rastreável, observabilidade, qualidade editorial, ética e sandbox |
 | [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) | logs, métricas, explicações, health check |
 | [docs/BASELINE-TECHNICO.md](docs/BASELINE-TECHNICO.md) | auditoria do estado real do código e limites de validação |
 | [docs/EFFICIENCY.md](docs/EFFICIENCY.md) | orçamento, medido × estimado |

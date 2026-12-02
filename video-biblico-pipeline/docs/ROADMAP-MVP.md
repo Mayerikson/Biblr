@@ -77,6 +77,21 @@ Tarefas:
 
 Entregável: roteiro e storyboard completos, revisáveis e aprováveis.
 
+### Extensão transversal do marco 0.4.0 — Evidências, qualidade e segurança
+
+Esta extensão complementa o Marco 1 sem criar uma infraestrutura paralela. A especificação detalhada está em [`ARCHITECTURE-EXTENSION-0.4.0.md`](ARCHITECTURE-EXTENSION-0.4.0.md).
+
+- [ ] Criar contratos versionados de fontes, afirmações e citações por trecho/localizador.
+- [ ] Implementar ingestão segura e recuperação lexical local primeiro; avaliar embeddings somente com benchmark.
+- [ ] Avaliar RAG com corpus versionado (Recall@k, MRR, precisão de fonte/localizador e latência).
+- [ ] Criar Content Quality Gate com três relatórios separados: qualidade, credibilidade e ética.
+- [ ] Sinalizar manipulação emocional, medo inventado, urgência artificial, falsas promessas e títulos/thumbnail enganosos; encaminhar casos ambíguos à revisão humana.
+- [ ] Ampliar métricas usando `vbp/obs.py` e `vbp/budget.py`, distinguindo custo estimado de custo medido.
+- [ ] Criar sandbox de arquivos com confinamento ao workspace, limites e proteção contra traversal/Zip Slip.
+- [ ] Preservar aprovação humana, DRY_RUN e ausência de chamadas pagas na validação offline.
+
+**Regra de implementação:** primeiro contratos e testes; depois recuperação; depois Gate e sandbox; por fim integração E2E. Reutilizar módulos existentes e não importar infraestrutura do Batente-Harness.
+
 ## MARCO 2 — Narração e produção visual
 **Prazo:** Semanas 4 e 5
 **Estimativa:** 20 horas
