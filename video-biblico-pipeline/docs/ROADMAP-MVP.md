@@ -1,0 +1,299 @@
+# BIBLR — ROADMAP OFICIAL DO MVP
+
+**Versão:** 1.0  
+**Projeto:** Biblr 0.3.0  
+**Dedicação disponível:** 10 horas semanais  
+**Equipe:** Desenvolvedor (proprietário do projeto) + IA  
+**Modelo de desenvolvimento:** Local-first, incremental e com revisão humana  
+**Prazo estimado:** 12 semanas + 4 semanas de contingência
+
+---
+
+# 1. VISÃO DO PRODUTO
+
+O Biblr será uma plataforma inteligente de produção audiovisual e distribuição de conteúdo, inicialmente voltada para narrativas bíblicas e conteúdos educativos.
+
+O objetivo é transformar uma pauta em um pacote completo de conteúdo audiovisual, preparado para diferentes plataformas.
+
+O sistema deverá produzir:
+
+- Vídeos longos para YouTube e Facebook.
+- Shorts para YouTube.
+- Reels para Instagram e Facebook.
+- Vídeos verticais para TikTok.
+- Imagens, capas e thumbnails.
+- Legendas sincronizadas.
+- Títulos, descrições, hashtags e chamadas para ação.
+- Materiais organizados para compartilhamento.
+
+O sistema deverá permitir a evolução para outros segmentos religiosos, incluindo público católico, sem reconstruir a arquitetura central.
+
+# 2. OBJETIVO DO MVP
+
+Entregar um sistema funcional capaz de produzir um episódio completo, com:
+
+- Vídeo longo de aproximadamente 8 a 15 minutos.
+- De 3 a 5 vídeos curtos independentes.
+- Formato horizontal 16:9.
+- Formato vertical 9:16.
+- Narração em português brasileiro.
+- Imagens e vídeos de apoio.
+- Legendas sincronizadas.
+- Identidade visual consistente.
+- Pacote de publicação multiplataforma.
+
+A publicação inicial será manual, com aprovação humana obrigatória.
+
+# 3. CRONOGRAMA DE DESENVOLVIMENTO
+
+## MARCO 0 — Preparação técnica
+**Prazo:** Semana 1  
+**Estimativa:** 10 horas
+
+Tarefas:
+- [ ] Verificar integração da versão 0.3.0 na branch main.
+- [ ] Confirmar GitHub Actions.
+- [ ] Reexecutar testes automatizados.
+- [ ] Validar FFmpeg e FFprobe.
+- [ ] Revisar arquitetura atual.
+- [ ] Identificar funcionalidades existentes e pendências.
+- [ ] Preparar backlog técnico.
+
+Entregável: ambiente validado e planejamento técnico aprovado.
+
+## MARCO 1 — Pesquisa e roteiro
+**Prazo:** Semanas 2 e 3  
+**Estimativa:** 20 horas
+
+Tarefas:
+- [ ] Implementar fluxo de entrada de pautas.
+- [ ] Estruturar pesquisa com fontes verificáveis.
+- [ ] Implementar geração de roteiros.
+- [ ] Definir estrutura narrativa para vídeos longos.
+- [ ] Implementar geração de storyboard.
+- [ ] Criar controle de aprovação humana.
+- [ ] Preparar perfis editoriais configuráveis.
+- [ ] Preparar suporte futuro para conteúdo evangélico e católico.
+
+Entregável: roteiro e storyboard completos, revisáveis e aprováveis.
+
+## MARCO 2 — Narração e produção visual
+**Prazo:** Semanas 4 e 5  
+**Estimativa:** 20 horas
+
+Tarefas:
+- [ ] Integrar primeiro provedor de TTS.
+- [ ] Implementar geração de narração.
+- [ ] Avaliar naturalidade e pronúncia.
+- [ ] Implementar organização dos arquivos de áudio.
+- [ ] Desenvolver fluxo de aquisição de imagens.
+- [ ] Desenvolver fluxo de aquisição de vídeos.
+- [ ] Registrar procedência e licenciamento dos assets.
+- [ ] Implementar controle de continuidade visual.
+
+Entregável: narração aprovada e biblioteca de mídia preparada.
+
+## MARCO 3 — Produção de vídeos longos
+**Prazo:** Semanas 6 a 8  
+**Estimativa:** 30 horas
+
+Tarefas:
+- [ ] Integrar mídia e áudio ao FFmpeg.
+- [ ] Implementar montagem de timeline.
+- [ ] Implementar transições.
+- [ ] Implementar movimentos de câmera simulados.
+- [ ] Implementar sincronização de narração.
+- [ ] Implementar trilha sonora e mixagem básica.
+- [ ] Implementar legendas.
+- [ ] Gerar vídeo horizontal 16:9.
+- [ ] Implementar geração de thumbnail.
+- [ ] Validar qualidade final.
+
+Entregável: primeiro episódio completo em MP4.
+
+## MARCO 4 — Shorts, Reels e TikTok
+**Prazo:** Semanas 9 e 10  
+**Estimativa:** 20 horas
+
+Tarefas:
+- [ ] Identificar momentos relevantes do episódio.
+- [ ] Gerar roteiros independentes para vídeos curtos.
+- [ ] Criar ganchos narrativos.
+- [ ] Adaptar cenas para formato vertical.
+- [ ] Implementar reenquadramento inteligente.
+- [ ] Implementar legendas verticais.
+- [ ] Criar CTAs específicos.
+- [ ] Exportar vídeos em 9:16.
+- [ ] Validar qualidade e legibilidade.
+
+Entregável: de 3 a 5 vídeos curtos independentes.
+
+## MARCO 5 — Distribuição multiplataforma
+**Prazo:** Semana 11  
+**Estimativa:** 10 horas
+
+Tarefas:
+- [ ] Gerar títulos.
+- [ ] Gerar descrições.
+- [ ] Gerar hashtags contextualizadas.
+- [ ] Criar capas e thumbnails.
+- [ ] Criar textos de compartilhamento.
+- [ ] Organizar materiais por plataforma.
+- [ ] Preparar pacotes para YouTube.
+- [ ] Preparar pacotes para Facebook.
+- [ ] Preparar pacotes para Instagram.
+- [ ] Preparar pacotes para TikTok.
+- [ ] Preparar materiais para WhatsApp.
+
+Entregável: pacote completo de publicação manual.
+
+## MARCO 6 — Estabilização
+**Prazo:** Semana 12  
+**Estimativa:** 10 horas
+
+Tarefas:
+- [ ] Executar produção completa novamente.
+- [ ] Testar recuperação após interrupções.
+- [ ] Validar cache e reprocessamento.
+- [ ] Validar controle de custos.
+- [ ] Testar falhas de APIs.
+- [ ] Testar falhas de renderização.
+- [ ] Validar licenciamento.
+- [ ] Revisar segurança.
+- [ ] Atualizar documentação.
+- [ ] Atualizar handoff para IA.
+
+Entregável: MVP funcional e documentado.
+
+# 4. RESERVA DE CONTINGÊNCIA
+
+**Prazo adicional:** Semanas 13 a 16.
+
+- Semana 13: melhorias visuais e continuidade.
+- Semana 14: ajustes de áudio, voz e legendas.
+- Semana 15: desempenho, automação e recuperação.
+- Semana 16: testes completos e preparação para lançamento.
+
+# 5. FUNCIONALIDADES FORA DO MVP
+
+As seguintes funcionalidades deverão ser preservadas no planejamento futuro, sem atrasar a primeira entrega.
+
+## Biblr Commerce
+- Integração com programas de afiliados.
+- TikTok Shop.
+- Amazon Associates.
+- Mercado Livre.
+- Shopee.
+- Associação de produtos aos vídeos.
+- Links de afiliados e identificação publicitária.
+- Controle de cliques, vendas e comissões.
+
+## Biblr Intelligence
+- Coleta de métricas de visualizações.
+- Retenção de audiência.
+- Compartilhamentos.
+- Comentários.
+- Curtidas.
+- Cliques.
+- Conversões e vendas.
+- Identificação de segmentos de audiência.
+- Comparação de desempenho entre temas.
+- Recomendações de conteúdo baseadas em dados.
+
+## Biblr Multi-Audience
+- Perfil editorial evangélico.
+- Perfil editorial católico.
+- Conteúdo histórico.
+- Conteúdo educativo.
+- Outros segmentos configuráveis.
+
+## Biblr Distribution
+- Integração com APIs das plataformas.
+- Publicação assistida.
+- Agendamento.
+- Gerenciamento de contas.
+- Relatórios de distribuição.
+
+# 6. CRITÉRIOS DE ACEITAÇÃO DO MVP
+
+O MVP somente será considerado concluído quando:
+
+1. Receber uma pauta e iniciar a produção.
+2. Gerar pesquisa com fontes rastreáveis.
+3. Gerar roteiro e storyboard.
+4. Permitir aprovação humana.
+5. Gerar narração real.
+6. Utilizar imagens e vídeos com procedência registrada.
+7. Renderizar vídeo longo em 16:9.
+8. Gerar pelo menos três vídeos curtos independentes.
+9. Renderizar vídeos verticais em 9:16.
+10. Gerar legendas sincronizadas.
+11. Gerar títulos, descrições, CTAs e capas.
+12. Organizar os materiais para publicação.
+13. Conseguir recuperar uma execução interrompida.
+14. Passar nos testes automatizados.
+15. Atualizar a documentação técnica.
+
+# 7. PRINCÍPIOS DE DESENVOLVIMENTO
+
+- Não reescrever funcionalidades existentes sem necessidade.
+- Priorizar reaproveitamento da arquitetura.
+- Utilizar FFmpeg como renderer padrão.
+- Não instalar plugins externos automaticamente.
+- Manter publicação em DRY_RUN por padrão.
+- Exigir aprovação humana para operações reais.
+- Não armazenar segredos no GitHub.
+- Registrar custos e consumo de APIs.
+- Preservar rastreabilidade das fontes e dos assets.
+- Implementar testes para funcionalidades novas.
+- Não considerar uma funcionalidade concluída apenas porque o código foi escrito.
+- Validar resultados reais de áudio e vídeo.
+
+# 8. METODOLOGIA DE TRABALHO COM IA
+
+A IA deverá atuar como assistente de engenharia e desenvolvimento.
+
+Para cada tarefa:
+
+1. Inspecionar a implementação existente.
+2. Identificar dependências.
+3. Propor a alteração mínima necessária.
+4. Implementar.
+5. Executar testes.
+6. Corrigir falhas.
+7. Documentar.
+8. Atualizar o backlog.
+9. Registrar decisões técnicas.
+
+Não iniciar uma nova etapa crítica enquanto a anterior não possuir critérios de aceite atendidos.
+
+# 9. CONTROLE DE PROGRESSO
+
+Cada tarefa deverá possuir um dos seguintes estados:
+
+- NOT_STARTED
+- IN_PROGRESS
+- BLOCKED
+- TESTING
+- DONE
+
+Cada marco deverá registrar:
+- Horas estimadas.
+- Horas utilizadas.
+- Dependências.
+- Entregáveis.
+- Testes executados.
+- Pendências.
+- Decisões tomadas.
+
+# 10. DIRETRIZ FINAL
+
+O objetivo principal é construir um MVP utilizável no menor prazo realista, considerando somente 10 horas semanais e desenvolvimento individual com apoio de IA.
+
+A prioridade é entregar primeiro um fluxo audiovisual reproduzível, com qualidade consistente.
+
+Comércio, inteligência de audiência, monetização e distribuição automatizada deverão evoluir sobre essa base.
+
+**Meta inicial: MVP funcional em 12 semanas, com até 4 semanas adicionais de contingência.**
+
+Este documento é o planejamento oficial do MVP e deverá ser atualizado conforme o desenvolvimento real do Biblr.
