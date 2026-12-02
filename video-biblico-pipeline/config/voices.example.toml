@@ -28,5 +28,6 @@ api_key_env = "ELEVENLABS_API_KEY"
 model = "eleven_v4"
 voice_id = ""
 output_format = "mp3_44100_128"
+language_code = "pt"
 pricing_unit = "characters"
 estimated_usd_per_1k_units = 0.08 # eleven_v4: $0.08 / 1K characters; confirmar plano/API

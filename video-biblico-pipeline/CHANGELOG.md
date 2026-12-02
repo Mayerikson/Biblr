@@ -79,3 +79,12 @@ Novidades:
 - Adicionados prompts de pesquisa de políticas e sistema visual anti-slop com POV/CTA contextual.
 
 - Adicionado registro de procedência de ativos com hash, licença, origem e validação antes da aprovação de compliance.
+
+
+## Unreleased — Voice Lab / pipeline
+
+- Integra ElevenLabs ao estágio NARRACAO usando um perfil Voice Lab auditado, selecionado e com evidência de direitos.
+- Adiciona `--tts-live` separado de `--live`, para que autorização de TTS pago não implique autorização de publicação.
+- Aplica teto de custo estimado e limite de chamadas antes de qualquer requisição; cache por hash evita cobranças repetidas.
+- Invalida auditoria, referência e confirmação de direitos quando o voice ID de um perfil é alterado.
+- Registra sidecar de proveniência por cena; custo permanece marcado como estimado/não confirmado.
