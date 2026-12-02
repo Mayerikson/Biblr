@@ -1,10 +1,10 @@
 # BIBLR — ROADMAP OFICIAL DO MVP
 
-**Versão:** 1.0  
-**Projeto:** Biblr 0.3.0  
-**Dedicação disponível:** 10 horas semanais  
-**Equipe:** Desenvolvedor (proprietário do projeto) + IA  
-**Modelo de desenvolvimento:** Local-first, incremental e com revisão humana  
+**Versão:** 1.0
+**Projeto:** Biblr 0.3.0
+**Dedicação disponível:** 10 horas semanais
+**Equipe:** Desenvolvedor (proprietário do projeto) + IA
+**Modelo de desenvolvimento:** Local-first, incremental e com revisão humana
 **Prazo estimado:** 12 semanas + 4 semanas de contingência
 
 ---
@@ -47,7 +47,7 @@ A publicação inicial será manual, com aprovação humana obrigatória.
 # 3. CRONOGRAMA DE DESENVOLVIMENTO
 
 ## MARCO 0 — Preparação técnica
-**Prazo:** Semana 1  
+**Prazo:** Semana 1
 **Estimativa:** 10 horas
 
 Tarefas:
@@ -62,7 +62,7 @@ Tarefas:
 Entregável: ambiente validado e planejamento técnico aprovado.
 
 ## MARCO 1 — Pesquisa e roteiro
-**Prazo:** Semanas 2 e 3  
+**Prazo:** Semanas 2 e 3
 **Estimativa:** 20 horas
 
 Tarefas:
@@ -78,7 +78,7 @@ Tarefas:
 Entregável: roteiro e storyboard completos, revisáveis e aprováveis.
 
 ## MARCO 2 — Narração e produção visual
-**Prazo:** Semanas 4 e 5  
+**Prazo:** Semanas 4 e 5
 **Estimativa:** 20 horas
 
 Tarefas:
@@ -94,7 +94,7 @@ Tarefas:
 Entregável: narração aprovada e biblioteca de mídia preparada.
 
 ## MARCO 3 — Produção de vídeos longos
-**Prazo:** Semanas 6 a 8  
+**Prazo:** Semanas 6 a 8
 **Estimativa:** 30 horas
 
 Tarefas:
@@ -112,7 +112,7 @@ Tarefas:
 Entregável: primeiro episódio completo em MP4.
 
 ## MARCO 4 — Shorts, Reels e TikTok
-**Prazo:** Semanas 9 e 10  
+**Prazo:** Semanas 9 e 10
 **Estimativa:** 20 horas
 
 Tarefas:
@@ -129,7 +129,7 @@ Tarefas:
 Entregável: de 3 a 5 vídeos curtos independentes.
 
 ## MARCO 5 — Distribuição multiplataforma
-**Prazo:** Semana 11  
+**Prazo:** Semana 11
 **Estimativa:** 10 horas
 
 Tarefas:
@@ -148,7 +148,7 @@ Tarefas:
 Entregável: pacote completo de publicação manual.
 
 ## MARCO 6 — Estabilização
-**Prazo:** Semana 12  
+**Prazo:** Semana 12
 **Estimativa:** 10 horas
 
 Tarefas:
