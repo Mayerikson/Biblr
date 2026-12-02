@@ -11,7 +11,7 @@ Compare a troca de uma imagem após a aprovação do roteiro e do storyboard. O 
 
 ## Execução no Biblr
 
-Abra o CMD na pasta `video-biblico-pipeline`. No exemplo, `RUTE01` é o ID do episódio de teste e `config\piloto-rute.toml` é a configuração local que aponta para seu workspace isolado.
+Abra o CMD na pasta `video-biblico-pipeline`. Crie a configuração local copiando `config\pipeline.example.toml` para `config\piloto-rute.toml` e ajuste `geral.workspace` para uma pasta isolada. Não versione `config\piloto-rute.toml`, pois ela é específica da máquina. No exemplo, `RUTE01` é o ID do episódio de teste.
 
 ```cmd
 python scripts\vbp.py --config config\piloto-rute.toml doctor

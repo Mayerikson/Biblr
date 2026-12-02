@@ -14,6 +14,8 @@ após repetição, diagnosticar; **eficiência nunca remove controles críticos*
 | `max_cenas` | 120 | protege render e geração de imagens |
 | `max_segundos_execucao` | 3600 | protege contra travamentos |
 
+O corpo de resposta de provedores LLM é limitado a 2 MB. O limite de tempo é verificado antes e depois de cada etapa, inclusive renderização e mídia local; não depende de haver chamada de LLM.
+
 ## 2. Mecanismos que evitam desperdício
 - **Idempotência por hash de entrada:** etapa sem mudança = `SKIPPED` (0 custo).
 - **Cache de LLM por hash do prompt:** a mesma pergunta nunca é paga duas vezes.
@@ -26,7 +28,7 @@ após repetição, diagnosticar; **eficiência nunca remove controles críticos*
 
 | Item | Valor | Tipo |
 |---|---|---|
-| Suíte de testes (34 testes, ffmpeg real) | ~5 s | **medido** (ambiente de desenvolvimento) |
+| Suíte de testes (54 testes, ffmpeg real) | 13,65 s | **medido** (execução local em 02/12/2026) |
 | Demo: vídeo de 60 s, 640×360, 15 fps, 8 cenas | ~4 s ponta a ponta | **medido** |
 | 2ª execução após aprovação | 0 chamadas de LLM | **medido** (teste E2E) |
 | Tokens por roteiro | ~3.000 de entrada + margem de 2.000 | **estimado** (caracteres ÷ 3) |
@@ -40,3 +42,12 @@ caro a decidir (ver HANDOFF, perguntas em aberto). Registre o custo real medido 
 
 ## 5. Complexidade evitada de propósito
 Sem Airflow, Kafka, filas, containers obrigatórios ou runtime de agentes. Um processo, um SQLite, um CLI (ADR-013).
+
+## 6. Validação de configuração
+
+Limites negativos, não finitos ou tipos inválidos são rejeitados na criação do orçamento. Zero continua permitido para chamadas, tokens, custo ou tentativas quando a intenção é bloquear esse recurso; cenas e tempo precisam ter limite positivo.
+
+
+## 7. Eficiência por engine
+
+O `render.engine` escolhe um renderer. O padrão é `ffmpeg`, sem mudança de comportamento. O preflight e o probe fazem parte da mesma etapa e respeitam o orçamento global de tempo. Cada plugin pode reportar estimativas de custo/recursos, mas deve distinguir valores medidos de estimados. O registry não carrega plugins externos sem allowlist explícita.

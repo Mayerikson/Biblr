@@ -1,0 +1,468 @@
+"""Voice-library scaffolding and bounded TTS sample generation.
+
+Provider rates are deliberately configured by the operator; unknown prices block
+live generation. No provider key is stored in the project or voice catalog.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import math
+import shutil
+import subprocess
+import urllib.error
+import urllib.parse
+import urllib.request
+import wave
+from pathlib import Path
+from typing import Any
+
+from .config import ROOT
+
+PROFILES = [
+    ("m-didatico-35", "Narrador didático", "Masculina adulta; clara, didática, ritmo médio.",
+     "Explique com clareza, como um professor experiente. Dicção natural em português brasileiro.",
+     "Hoje vamos entender uma ideia simples: aprender não é decorar palavras. É conectar informações, observar exemplos e conseguir explicar o que mudou na nossa compreensão."),
+    ("f-didatica-35", "Narradora didática", "Feminina adulta; articulada, acolhedora, ritmo médio.",
+     "Voz feminina adulta, didática, segura e natural, sem soar publicitária.",
+     "Quando organizamos uma informação em etapas, fica mais fácil perceber o que é essencial. Primeiro identificamos o problema, depois avaliamos as evidências e só então escolhemos o próximo passo."),
+    ("m-documentario-45", "Documentário sério", "Masculina adulta madura; grave moderada, pausas deliberadas.",
+     "Narração documental sóbria, precisa, com emoção contida e sem dramatização excessiva.",
+     "Em poucos minutos, uma decisão mudou o rumo daquela história. Os registros permitem reconstruir os acontecimentos, separar fatos de versões e compreender as consequências para quem estava presente."),
+    ("f-storytelling-35", "Storytelling emotivo", "Feminina adulta; calorosa, expressiva, ritmo variável.",
+     "Conte uma história com emoção genuína e pausas naturais, sem melodrama.",
+     "Ela guardou aquela carta durante muitos anos. Não porque esperasse uma resposta, mas porque algumas palavras ajudam a lembrar quem éramos quando tudo ainda parecia possível."),
+    ("m-storytelling-40", "Storytelling masculino", "Masculina adulta; próxima, narrativa, dinâmica.",
+     "Voz masculina adulta, envolvente, conversacional, com variação de ritmo.",
+     "Imagine chegar a um lugar desconhecido e perceber que todos parecem saber algo que você ainda não descobriu. Foi assim que a jornada começou: com uma pergunta e uma escolha difícil."),
+    ("m-humor-30", "Humor masculino", "Masculina adulta jovem; leve, timing cômico, sorriso vocal.",
+     "Humor conversacional brasileiro, timing preciso, sem caricatura ou imitação de pessoa real.",
+     "Eu tinha um plano perfeito. Tinha horário, lista, café e até uma planilha. Só esqueci de combinar com a realidade, que aparentemente não recebeu o convite."),
+    ("f-humor-30", "Humor feminino", "Feminina adulta jovem; espontânea, irônica, ritmo ágil.",
+     "Humor feminino adulto, espontâneo e expressivo, sem imitar celebridades ou pessoas reais.",
+     "Eu disse que hoje ia resolver tudo. Aí abri o computador, respondi uma mensagem e, quando percebi, estava pesquisando como organizar melhor a minha lista de tarefas."),
+    ("f-infantil-narradora", "Contadora infantil", "Feminina adulta; doce, clara, lúdica e tranquila.",
+     "Narradora adulta para histórias infantis, acolhedora e imaginativa, sem infantilizar artificialmente.",
+     "Naquela manhã, uma pequena estrela apareceu perto da janela. Nina fez um pedido em silêncio e descobriu que a maior aventura começava quando ela ajudava alguém."),
+    ("c-personagem-ficticio-08", "Personagem infantil fictício", "Personagem sintético infantil fictício; leve, claro, sem imitar criança real.",
+     "Voz de personagem infantil inteiramente fictício e sintético. Não imitar criança, ator ou pessoa real.",
+     "Eu encontrei um mapa debaixo da árvore! Ele tem três desenhos, uma estrela e uma pista que parece levar até o lago. Vamos descobrir juntos?"),
+    ("m-jovem-shorts-25", "Jovem para Shorts", "Masculina adulta jovem; energética, direta, ritmo rápido controlado.",
+     "Narração curta para vídeos verticais, energia alta, articulação limpa, sem gritar.",
+     "Você já reparou como uma pequena escolha pode mudar completamente o resultado? Em menos de um minuto, vou mostrar o detalhe que quase todo mundo deixa passar."),
+]
+
+
+def _yaml_quote(value: str) -> str:
+    return json.dumps(str(value), ensure_ascii=False)
+
+
+def init_voice_library(voice_root: Path) -> Path:
+    root = Path(voice_root)
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "samples").mkdir(exist_ok=True)
+    catalog = ["schema_version: biblr.voice-library.v1", "language: pt-BR", "profiles:"]
+    for profile_id, name, style, direction, sample in PROFILES:
+        folder = root / profile_id
+        (folder / "amostras").mkdir(parents=True, exist_ok=True)
+        if not (folder / "referencia.txt").exists():
+            (folder / "referencia.txt").write_text("", encoding="utf-8")
+        ficha_path = folder / "ficha.json"
+        ficha = {
+            "schema_version": "biblr.voice-profile.v1",
+            "id": profile_id, "name": name, "language": "pt-BR",
+            "style": style, "direction": direction,
+            "sample_text": sample,
+            "winner": None, "reference_audio": None,
+            "provider_overrides": {
+                "gemini": {"voice_name": ""},
+                "fish": {"reference_id": ""},
+                "elevenlabs": {"voice_id": ""},
+            },
+            "rights": {"source_type": "synthetic_or_licensed", "confirmed": False, "evidence": ""},
+            "audit": {"naturalness_ptbr": None, "emotion": None, "style_match": None,
+                      "audio_cleanliness": None, "reviewer": None, "notes": ""},
+            "linked_channels": [],
+        }
+        if not ficha_path.exists():
+            ficha["audits"] = {}
+            serialized = json.dumps(ficha, ensure_ascii=False, indent=2)
+            ficha_path.write_text(serialized, encoding="utf-8")
+            (folder / "ficha.yaml").write_text(serialized, encoding="utf-8")
+        elif not (folder / "ficha.yaml").exists():
+            (folder / "ficha.yaml").write_text(ficha_path.read_text(encoding="utf-8"), encoding="utf-8")
+        catalog.append(f"  - id: {_yaml_quote(profile_id)}")
+        catalog.append(f"    name: {_yaml_quote(name)}")
+        catalog.append(f"    folder: {_yaml_quote(profile_id)}")
+        catalog.append(f"    style: {_yaml_quote(style)}")
+    if not (root / "catalogo.yaml").exists():
+        (root / "catalogo.yaml").write_text("\n".join(catalog) + "\n", encoding="utf-8")
+    readme = """# Biblioteca de vozes Biblr
+
+Biblioteca local de perfis de voz PT-BR. Cada perfil contém `ficha.json`,
+`referencia.txt` e `amostras/`. O áudio de referência só é criado após seleção
+explícita e confirmação de direitos/licença.
+
+## Regras
+- Nunca clonar, imitar ou representar uma pessoa real sem autorização documentada.
+- Voz de personagem infantil deve ser inteiramente fictícia; não usar áudio de criança real como molde.
+- Confira licença, retenção de dados e uso comercial de cada provedor.
+- O agente pode pontuar amostras, mas a seleção final exige escuta/revisão humana.
+- Não considerar estimativas de custo como cobrança confirmada.
+- Não enviar chaves para o Git; use variáveis de ambiente.
+
+## Provedores
+Configure `config/voices.toml` a partir de `config/voices.example.toml`.
+Os preços por 1.000 caracteres são parâmetros locais e devem ser atualizados
+com a tabela oficial do provedor antes de gerar. Sem preço configurado, geração
+LIVE fica bloqueada.
+
+## Fluxo
+1. `python scripts/vbp.py voice init`
+2. Configure os provedores e suas variáveis de ambiente.
+3. `python scripts/vbp.py voice generate --profile m-documentario-45 --providers gemini,fish,elevenlabs --max-cost-usd 5 --live`
+4. Escute as amostras e registre as notas em `ficha.json`.
+5. Selecione o vencedor somente após confirmar os direitos: `voice select ... --rights-confirmed --rights-evidence "..."`.
+
+A biblioteca é local ao workspace e não deve conter chaves, contratos privados ou
+áudios sem autorização. Para comparar 10 perfis x 3 provedores, o limite padrão
+é 30 chamadas por lote; a execução é sequencial e interrompe ao atingir o teto.
+"""
+    if not (root / "README.md").exists():
+        (root / "README.md").write_text(readme, encoding="utf-8")
+    return root
+
+
+def _load_provider_config(root: Path) -> dict:
+    import tomllib
+    path = root / "config" / "voices.toml"
+    if not path.exists():
+        example = root / "config" / "voices.example.toml"
+        if not example.exists():
+            raise FileNotFoundError("config/voices.toml ausente; copie voices.example.toml e configure os provedores")
+        path = example
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def _profile(root: Path, profile_id: str) -> dict:
+    path = Path(root) / profile_id / "ficha.json"
+    if not path.exists():
+        raise FileNotFoundError(f"perfil de voz não encontrado: {profile_id}; execute voice init")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _estimate_job_cost(text: str, settings: dict) -> float:
+    """Estimate provider cost using the configured billing unit.
+
+    `audio_seconds` is used for Gemini TTS: estimate duration from word count
+    and speech rate, then add the text-token component when configured.
+    """
+    unit = settings.get("pricing_unit", "characters")
+    if unit == "audio_seconds":
+        per_10_seconds = float(settings.get("estimated_usd_per_10_seconds", 0) or 0)
+        words_per_minute = float(settings.get("estimated_words_per_minute", 150) or 0)
+        text_token_rate = float(settings.get("estimated_usd_per_1m_text_tokens", 0) or 0)
+        if (not math.isfinite(per_10_seconds) or per_10_seconds <= 0
+                or not math.isfinite(words_per_minute) or words_per_minute <= 0
+                or not math.isfinite(text_token_rate) or text_token_rate < 0):
+            raise ValueError("preço/unidade de áudio inválido para estimativa")
+        estimated_seconds = max(1.0, len(text.split()) / words_per_minute * 60.0)
+        estimated_text_tokens = max(1, math.ceil(len(text) / 4))
+        return (estimated_seconds / 10.0) * per_10_seconds + (
+            estimated_text_tokens / 1_000_000.0
+        ) * text_token_rate
+    if unit not in {"characters", "utf8_bytes"}:
+        raise ValueError(f"pricing_unit inválida: {unit}")
+    rate = float(settings.get("estimated_usd_per_1k_units", 0) or 0)
+    if not math.isfinite(rate) or rate <= 0:
+        raise ValueError("preço por 1.000 unidades não configurado")
+    units = len(text.encode("utf-8")) if unit == "utf8_bytes" else len(text)
+    return units * rate / 1000.0
+
+
+def _http(url: str, headers: dict, body: bytes, timeout: int = 120, max_bytes: int = 30_000_000) -> bytes:
+    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            data = response.read(max_bytes + 1)
+            if len(data) > max_bytes:
+                raise RuntimeError("resposta de áudio excedeu 30 MB")
+            return data
+    except urllib.error.HTTPError as exc:
+        detail = exc.read(1200).decode("utf-8", "replace")
+        raise RuntimeError(f"provedor TTS retornou HTTP {exc.code}: {detail}") from exc
+
+
+def _gemini(text: str, style: str, config: dict, key: str) -> tuple[bytes, str]:
+    model = config.get("model", "gemini-3.8-flash-tts")
+    voice = config.get("voice_name", "Kore")
+    url = "https://generativelanguage.googleapis.com/v1beta/interactions"
+    body = {
+        "model": model,
+        "input": [{
+            "type": "user_input",
+            "content": [{
+                "type": "text",
+                "text": text,
+                "annotations": [{"type": "speech_metadata", "style": style}],
+            }],
+        }],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": [{"voice": voice}]},
+    }
+    raw = _http(url, {"Content-Type": "application/json", "x-goog-api-key": key},
+                json.dumps(body).encode("utf-8"))
+    payload = json.loads(raw.decode("utf-8"))
+    audio = None
+    for step in payload.get("steps", []):
+        if step.get("type") == "model_output":
+            for item in step.get("content", []):
+                if item.get("type") == "audio" and item.get("data"):
+                    audio = item
+                    break
+        if audio:
+            break
+    if not audio and payload.get("output_audio", {}).get("data"):
+        audio = payload["output_audio"]
+    if not audio:
+        raise RuntimeError("Gemini Interactions não retornou bloco de áudio")
+    return base64.b64decode(audio["data"]), audio.get("mime_type", "audio/wav")
+
+
+def _fish(text: str, config: dict, key: str) -> tuple[bytes, str]:
+    body = {"text": text, "format": config.get("format", "mp3")}
+    if config.get("reference_id"):
+        body["reference_id"] = config["reference_id"]
+    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+               "model": config.get("model", "drama-3")}
+    return _http("https://api.fish.audio/v1/tts", headers, json.dumps(body).encode("utf-8")), "audio/mpeg"
+
+
+def _elevenlabs(text: str, config: dict, key: str) -> tuple[bytes, str]:
+    voice_id = str(config.get("voice_id", "")).strip()
+    if not voice_id:
+        raise ValueError("ElevenLabs exige voice_id em config/voices.toml")
+    model = config.get("model", "eleven_v4")
+    output = config.get("output_format", "mp3_44100_128")
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{urllib.parse.quote(voice_id)}?output_format={urllib.parse.quote(output)}"
+    body = {"text": text, "model_id": model}
+    return _http(url, {"xi-api-key": key, "Content-Type": "application/json"},
+                 json.dumps(body).encode("utf-8")), "audio/mpeg"
+
+
+def _validate_wav(path: Path) -> None:
+    try:
+        with wave.open(str(path), "rb") as wf:
+            if wf.getnframes() <= 0 or wf.getframerate() <= 0 or wf.getnchannels() not in (1, 2):
+                raise ValueError("WAV sem frames ou parâmetros de áudio válidos")
+    except (wave.Error, EOFError) as exc:
+        raise ValueError(f"arquivo WAV inválido: {path.name}") from exc
+
+
+def _write_gemini_wav(data: bytes, target: Path) -> None:
+    if data[:4] == b"RIFF":
+        target.write_bytes(data)
+        return
+    # Gemini PCM output fallback: mono 24 kHz, signed 16-bit.
+    with wave.open(str(target), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(24000)
+        wf.writeframes(data)
+
+
+def generate_samples(voice_root: Path, profile_ids: list[str], providers: list[str],
+                     max_cost_usd: float, max_calls: int = 30, dry_run: bool = True) -> dict:
+    if not math.isfinite(max_cost_usd) or max_cost_usd <= 0 or max_calls < 1 or max_calls > 30:
+        raise ValueError("limites inválidos: max_cost_usd finito > 0 e max_calls entre 1 e 30")
+    profile_ids = list(dict.fromkeys(profile_ids))
+    providers = list(dict.fromkeys(providers))
+    cfg = _load_provider_config(ROOT)
+    provider_cfg = cfg.get("providers", {})
+    root = Path(voice_root)
+    if not (root / "catalogo.yaml").exists():
+        init_voice_library(root)
+    estimate = 0.0
+    jobs = []
+    for profile_id in profile_ids:
+        profile = _profile(root, profile_id)
+        for provider in providers:
+            if provider not in {"gemini", "fish", "elevenlabs"}:
+                raise ValueError(f"provedor desconhecido: {provider}")
+            settings = dict(provider_cfg.get(provider, {}))
+            profile_overrides = profile.get("provider_overrides", {}).get(provider, {})
+            settings.update({key: value for key, value in profile_overrides.items() if value not in (None, "")})
+            if not settings.get("enabled", False):
+                raise ValueError(f"provedor {provider} não habilitado em config/voices.toml")
+            text_to_generate = profile["sample_text"]
+            try:
+                job_cost = _estimate_job_cost(text_to_generate, settings)
+            except ValueError as exc:
+                raise ValueError(f"preço de {provider} não configurado ou inválido; geração bloqueada: {exc}") from exc
+            estimate += job_cost
+            jobs.append((profile, provider, settings, job_cost))
+    if len(profile_ids) > 1:
+        for provider in providers:
+            key = {"gemini": "voice_name", "fish": "reference_id", "elevenlabs": "voice_id"}[provider]
+            bound = []
+            for profile_id in profile_ids:
+                profile = _profile(root, profile_id)
+                value = profile.get("provider_overrides", {}).get(provider, {}).get(key, "")
+                if not value:
+                    raise ValueError(f"lote com vários perfis exige voice bind individual: {profile_id}/{provider}")
+                bound.append(value)
+            if len(set(bound)) != len(bound):
+                raise ValueError(f"{provider}: perfis diferentes estão vinculados à mesma voz; configure IDs distintos")
+    if len(jobs) > max_calls:
+        raise ValueError(f"lote teria {len(jobs)} chamadas; limite atual é {max_calls}")
+    if estimate > max_cost_usd:
+        raise ValueError(f"custo estimado US${estimate:.4f} excede o teto US${max_cost_usd:.2f}")
+    if dry_run:
+        return {"status": "DRY_RUN", "calls_planned": len(jobs), "estimated_cost_usd": round(estimate, 6),
+                "max_cost_usd": max_cost_usd, "profiles": profile_ids, "providers": providers}
+    completed = []
+    spent_estimate = 0.0
+    for profile, provider, settings, job_cost in jobs:
+        env_name = settings.get("api_key_env", "")
+        key = os.environ.get(env_name, "") if env_name else ""
+        if not key:
+            raise RuntimeError(f"variável {env_name or '(não definida)'} ausente para {provider}")
+        text = profile["sample_text"]
+        if provider == "gemini":
+            data, mime = _gemini(text, profile["direction"], settings, key)
+            ext = ".wav"
+        elif provider == "fish":
+            data, mime = _fish(text, settings, key)
+            ext = ".mp3"
+        else:
+            data, mime = _elevenlabs(text, settings, key)
+            ext = ".mp3"
+        folder = root / profile["id"] / "amostras"
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / f"{provider}{ext}"
+        tmp = target.with_suffix(target.suffix + ".tmp")
+        try:
+            if provider == "gemini":
+                _write_gemini_wav(data, tmp)
+                _validate_wav(tmp)
+            else:
+                tmp.write_bytes(data)
+            tmp.replace(target)
+        except Exception:
+            tmp.unlink(missing_ok=True)
+            raise
+        sidecar = {
+            "profile_id": profile["id"], "provider": provider, "model": settings.get("model"),
+            "generated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+            "text_sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "style_direction": profile["direction"],
+            "audio_sha256": hashlib.sha256(data).hexdigest(), "mime_type": mime,
+            "estimated_cost_usd": round(job_cost, 6), "cost_confirmed": False,
+        }
+        target.with_suffix(target.suffix + ".json").write_text(json.dumps(sidecar, indent=2), encoding="utf-8")
+        completed.append({"profile_id": profile["id"], "provider": provider, "file": str(target),
+                          "estimated_cost_usd": round(job_cost, 6)})
+        spent_estimate += job_cost
+    return {"status": "PASS", "calls_completed": len(completed), "estimated_cost_usd": round(spent_estimate, 6),
+            "cost_confirmed": False, "samples": completed}
+
+
+def bind_provider_voice(voice_root: Path, profile_id: str, provider: str,
+                        voice_id: str = "", voice_name: str = "") -> dict:
+    if provider not in {"gemini", "fish", "elevenlabs"}:
+        raise ValueError("provedor inválido")
+    if provider == "gemini" and not voice_name.strip():
+        raise ValueError("Gemini exige --voice-name")
+    if provider in {"fish", "elevenlabs"} and not voice_id.strip():
+        raise ValueError(f"{provider} exige --voice-id")
+    root = Path(voice_root)
+    profile = _profile(root, profile_id)
+    overrides = profile.setdefault("provider_overrides", {})
+    overrides.setdefault(provider, {})
+    if provider == "gemini":
+        overrides[provider]["voice_name"] = voice_name.strip()[:80]
+    else:
+        overrides[provider]["voice_id" if provider == "elevenlabs" else "reference_id"] = voice_id.strip()[:160]
+    folder = root / profile_id
+    serialized = json.dumps(profile, ensure_ascii=False, indent=2)
+    (folder / "ficha.json").write_text(serialized, encoding="utf-8")
+    (folder / "ficha.yaml").write_text(serialized, encoding="utf-8")
+    return overrides[provider]
+
+
+def score_sample(voice_root: Path, profile_id: str, provider: str, *,
+                 naturalness: int, emotion: int, style_match: int,
+                 cleanliness: int, reviewer: str, notes: str = "") -> dict:
+    if provider not in {"gemini", "fish", "elevenlabs"}:
+        raise ValueError("provedor inválido")
+    scores = [naturalness, emotion, style_match, cleanliness]
+    if any(isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= 5 for v in scores):
+        raise ValueError("notas devem ser inteiros de 1 a 5")
+    if not reviewer.strip():
+        raise ValueError("auditor obrigatório")
+    root = Path(voice_root)
+    profile = _profile(root, profile_id)
+    sample_files = list((root / profile_id / "amostras").glob(f"{provider}.*"))
+    if not any(p.is_file() and p.suffix.lower() in {".wav", ".mp3"} for p in sample_files):
+        raise FileNotFoundError(f"amostra de {provider} não encontrada")
+    profile.setdefault("audits", {})[provider] = {
+        "naturalness_ptbr": naturalness, "emotion": emotion, "style_match": style_match,
+        "audio_cleanliness": cleanliness, "average": round(sum(scores) / len(scores), 2),
+        "reviewer": reviewer.strip()[:120], "notes": notes.strip()[:1200],
+        "reviewed_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        "evidence": "amostra escutada e avaliada pelo revisor informado",
+    }
+    folder = root / profile_id
+    serialized = json.dumps(profile, ensure_ascii=False, indent=2)
+    (folder / "ficha.json").write_text(serialized, encoding="utf-8")
+    (folder / "ficha.yaml").write_text(serialized, encoding="utf-8")
+    return profile["audits"][provider]
+
+
+def select_reference(voice_root: Path, profile_id: str, provider: str,
+                     rights_evidence: str, reviewer: str) -> Path:
+    if not rights_evidence.strip() or not reviewer.strip():
+        raise ValueError("revisor e evidência de direitos/licença são obrigatórios")
+    root = Path(voice_root)
+    profile = _profile(root, profile_id)
+    audit = profile.get("audits", {}).get(provider)
+    if not audit or not audit.get("reviewer") or any(audit.get(k) not in range(1, 6) for k in
+            ("naturalness_ptbr", "emotion", "style_match", "audio_cleanliness")):
+        raise ValueError("registre a auditoria auditiva antes de selecionar a referência")
+    folder = root / profile_id
+    candidates = [folder / "amostras" / f"{provider}.wav", folder / "amostras" / f"{provider}.mp3"]
+    source = next((p for p in candidates if p.exists()), None)
+    if source is None:
+        raise FileNotFoundError(f"amostra de {provider} não encontrada para {profile_id}")
+    target = folder / "referencia.wav"
+    if source.suffix.lower() == ".wav":
+        shutil.copy2(source, target)
+        try:
+            _validate_wav(target)
+        except Exception:
+            target.unlink(missing_ok=True)
+            raise
+    else:
+        if not shutil.which("ffmpeg"):
+            raise RuntimeError("ffmpeg é necessário para converter MP3 para referencia.wav")
+        proc = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(source),
+                               "-ar", "24000", "-ac", "1", str(target)], capture_output=True, text=True)
+        if proc.returncode:
+            target.unlink(missing_ok=True)
+            raise RuntimeError("falha ao converter amostra para WAV: " + proc.stderr[-500:])
+        try:
+            _validate_wav(target)
+        except Exception:
+            target.unlink(missing_ok=True)
+            raise
+    profile["winner"] = provider
+    profile["reference_audio"] = "referencia.wav"
+    profile["rights"] = {"source_type": "provider_generated_or_licensed", "confirmed": True,
+                         "evidence": rights_evidence.strip()[:1200], "reviewer": reviewer.strip()[:120]}
+    (folder / "referencia.txt").write_text(profile["sample_text"], encoding="utf-8")
+    serialized = json.dumps(profile, ensure_ascii=False, indent=2)
+    (folder / "ficha.json").write_text(serialized, encoding="utf-8")
+    (folder / "ficha.yaml").write_text(serialized, encoding="utf-8")
+    return target

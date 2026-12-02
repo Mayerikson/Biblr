@@ -27,3 +27,19 @@ líderes, professores de escola bíblica e curiosos.
 ## Estrutura padrão
 Gancho forte (pergunta ou contraste) → 6 a 8 seções, cada uma trazendo algo novo → conclusão com aplicação
 prática e reflexão. Transições curtas entre seções criam continuidade sem sensacionalismo.
+
+
+## Identificação do público (POV) e CTA orgânico
+- Inclua um único momento de identificação: uma situação humana concreta que permita ao espectador pensar
+  "isso também acontece comigo". Não presuma a religião, história pessoal ou estado emocional do público.
+- O momento POV deve nascer do tema e da passagem, não ser uma frase genérica encaixada artificialmente.
+- A conclusão pode convidar a compartilhar quando houver motivo real: por exemplo, enviar a reflexão a alguém
+  que se beneficiaria dela. Nunca use culpa, ameaça espiritual, pressão, falsa urgência ou "compartilhe ou...".
+- O CTA deve ser curto, específico e coerente com o episódio. Não repetir a mesma frase em todos os vídeos.
+
+## Anti-slop / qualidade autoral
+- Não preencher duração com paráfrases repetidas, frases vazias ou transições que apenas prometem a próxima parte.
+- Cada seção deve acrescentar um fato, contexto, interpretação identificada ou aplicação distinta.
+- Evite estruturas idênticas entre episódios, aberturas clichês, adjetivos genéricos e conclusões intercambiáveis.
+- O storyboard deve representar a ação e o contexto exatos da cena; não reutilizar a mesma composição só para preencher tempo.
+- Prefira especificidade verificável a excesso de efeitos, imagens aleatórias ou estética genérica de IA.

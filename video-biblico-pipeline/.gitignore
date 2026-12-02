@@ -1,6 +1,8 @@
 # segredos e configuração local
 .env
 config/pipeline.toml
+config/piloto-rute.toml
+config/voices.toml
 config/client_secret*.json
 *token*.json
 

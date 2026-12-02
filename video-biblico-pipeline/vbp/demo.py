@@ -42,7 +42,10 @@ def responder(prompt: str) -> str:
     dados = _dados(prompt)
     refs = [r.strip() for r in str(dados.get("referencias", "1 Samuel 17")).split(";") if r.strip()] or ["1 Samuel 17"]
     n_sec, alvo = _secoes(prompt), _alvo(prompt)
-    por_secao = max(10, (alvo - 40) // n_sec)
+    por_secao = max(1, (alvo - 40) // n_sec)
+    # The demo uses a one-minute target; avoid whole-sentence overshoot per section.
+    if alvo <= 180:
+        por_secao = min(por_secao, 13)
     secoes = []
     k = 0
     for i in range(n_sec):
@@ -51,12 +54,16 @@ def responder(prompt: str) -> str:
             frases.append(FRASES[k % len(FRASES)].format(ref=refs[k % len(refs)]))
             k += 1
         secoes.append({"titulo": f"Parte {i + 1}", "texto": " ".join(frases)})
+    pov_ref = refs[2 % len(refs)]
+    pov_text = FRASES[2].format(ref=pov_ref)
     data = {
         "titulo": str(dados.get("titulo", "Episódio demo"))[:70],
         "texto_thumbnail": "CORAGEM REAL",
         "gancho": "Por que um exército inteiro tremeu diante de um homem só? A resposta está no texto.",
+        "momento_pov": pov_text,
+        "cta_compartilhamento": "Se essa reflexão pode ajudar alguém, compartilhe com essa pessoa.",
         "secoes": secoes,
-        "conclusao": "Coragem, na Bíblia, é confiar em Deus diante do impossível. Pense nisso esta semana.",
+        "conclusao": "Coragem, na Bíblia, é confiar em Deus diante do impossível. Pense nisso esta semana. Se essa reflexão pode ajudar alguém, compartilhe com essa pessoa.",
         "descricao_youtube": "Episódio de demonstração. Referências: " + "; ".join(refs),
     }
     return json.dumps(data, ensure_ascii=False)

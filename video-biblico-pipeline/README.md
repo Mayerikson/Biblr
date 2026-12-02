@@ -1,5 +1,7 @@
 # Video Bíblico Pipeline
 
+**Versão:** `0.3.0`
+
 **Da pauta ao vídeo educativo pronto, com IA fazendo o trabalho pesado e uma pessoa revisando o que importa.**
 
 Pipeline local-first que transforma título + tema + referências bíblicas em vídeo longo de narrativa (imagem + narração):
@@ -40,12 +42,13 @@ python scripts/vbp.py report
 ## Testes
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q        # 50 testes offline (LLM fake, ffmpeg real)
+python -m pytest -q        # 75 testes offline (LLM fake, ffmpeg real)
 ```
 
 ## Documentação
 | Arquivo | Conteúdo |
 |---|---|
+| [docs/PILOTO-RENDER-RUTE.md](docs/PILOTO-RENDER-RUTE.md) | piloto comparativo de renderização com Rute 1 (ainda não executado) |
 | [HANDOFF.md](HANDOFF.md) | contexto da conversa, estado real, próximos passos, prompt de continuidade |
 | [AGENTS.md](AGENTS.md) | regras para qualquer IA que trabalhar no repositório |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | ADRs: decisões, alternativas, justificativas, riscos |
@@ -60,3 +63,22 @@ python -m pytest -q        # 50 testes offline (LLM fake, ffmpeg real)
 
 ## Licença
 Ainda não definida pelo owner.
+
+
+## Novos recursos de governança
+
+- `docs/DATA-CONTRACTS.md`: contrato versionado para eventos de execução.
+- `docs/PUBLICATION-COMPLIANCE.md`: checklist humano, vinculado ao hash dos artefatos, obrigatório em publicação LIVE.
+- `docs/VOICE-LAB.md`: biblioteca PT-BR e adaptadores TTS com orçamento; DRY_RUN por padrão.
+- `python scripts/vbp.py voice init`: cria dez perfis de voz no workspace.
+- `python scripts/vbp.py compliance init EP001`: inicia revisão pré-publicação.
+
+- `docs/VISUAL-DESIGN-SYSTEM.md`: tokens e critérios de consistência visual sem repetição mecânica.
+- `prompts/platform-policy-review.md`: pesquisa atual de políticas oficiais antes da publicação.
+
+- `python scripts/vbp.py assets init/add/check`: procedência, licença e hash dos ativos.
+
+
+## Engines de renderização
+
+O renderer padrão continua sendo FFmpeg. A partir da API 1, engines externos podem ser instalados como plugins Python com entry point no grupo `vbp.renderers`; consulte `plugins/renderers/README.md`. Por segurança, o ID do plugin também precisa estar explicitamente listado em `render.allowed_plugins` no TOML local. Plugins Python executam código no mesmo processo do pipeline: instale somente código revisado e confiável. Three.js, HyperFrames e Blender são alvos de integração documentados, não engines incluídas ou instaladas nesta versão.

@@ -15,3 +15,8 @@ Antes de aprovar um episódio, confira:
 
 Aprovar: `python scripts/vbp.py approve EP001 --por "Seu Nome"`
 Pedir ajuste: `python scripts/vbp.py reject EP001 --motivo "Seção 3 atribui fala a Davi sem referência"`
+
+- [ ] O momento POV é específico, respeitoso e está integrado à narrativa.
+- [ ] O CTA é natural, contextual e não usa culpa, ameaça, urgência falsa ou pressão para compartilhar.
+- [ ] O vídeo evita conteúdo repetitivo/massificado e cada seção/cena acrescenta valor próprio.
+- [ ] O conteúdo final foi avaliado também sob a política atual de conteúdo inautêntico e reutilizado da plataforma.

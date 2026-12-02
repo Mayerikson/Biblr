@@ -1,0 +1,106 @@
+# Voice Lab — biblioteca PT-BR
+
+A biblioteca é criada no caminho `geral.voice_library` (padrão `workspace/voices`),
+fora do Git. Esse caminho pode ser configurado para uma pasta compartilhada entre
+canais/projetos. Ela contém dez
+perfis iniciais, textos de teste, amostras por provedor, ficha de auditoria e
+referência selecionada.
+
+## Provedores suportados
+
+- Gemini TTS via Gemini API Interactions (`POST /v1beta/interactions`, saída `audio`); este adaptador usa a chave `GEMINI_API_KEY`.
+- Fish Audio via `POST /v1/tts`.
+- ElevenLabs via `POST /v1/text-to-speech/{voice_id}`.
+
+Os IDs de modelo, vozes, preços e termos mudam. O projeto não presume que os
+modelos citados em mensagens de grupo são atuais nem que US$ 0,34 seja um custo
+reproduzível. Antes de cada lote, confira as páginas oficiais, atualize o preço
+estimado por 1.000 caracteres em `config/voices.toml` e confirme as condições
+de uso comercial/retention. O limite é aplicado ao custo estimado configurado;
+não é garantia de cobrança final.
+
+## Comandos
+
+```cmd
+python scripts/vbp.py voice init
+python scripts/vbp.py voice list
+python scripts/vbp.py voice generate --profile m-documentario-45 --providers gemini,fish,elevenlabs --max-cost-usd 5
+python scripts/vbp.py voice generate --all-profiles --providers gemini,fish,elevenlabs --max-cost-usd 5 --max-calls 30 --live
+python scripts/vbp.py voice select --profile m-documentario-45 --provider gemini --reviewer "Seu nome" --rights-evidence "Licença/consentimento conferido em ..."
+```
+
+`generate` é DRY_RUN por padrão. Para geração real, configure `config/voices.toml`
+e as variáveis de ambiente. Sem preço estimado positivo, o lote é bloqueado.
+A execução é sequencial, no máximo 30 chamadas por lote, e cada amostra tem
+texto curto. Não existe pesquisa automática de mercado embutida: use os links
+oficiais atuais antes de escolher modelo e preço.
+
+## Avaliação
+
+Ouça todas as amostras e preencha `audit` em `ficha.json` (naturalidade PT-BR,
+emoção, aderência ao perfil e limpeza, escala 1–5, revisor e notas). Um modelo
+multimodal pode auxiliar a pontuar, mas não deve declarar uma amostra vencedora
+sem evidência de escuta real. Selecione manualmente a vencedora.
+
+## Direitos e proteção
+
+- Não clonar nem imitar voz de pessoa real sem autorização documentada.
+- Para voz de menor, não usar gravação real como referência sem consentimento
+  apropriado do responsável e autorização de uso; prefira personagem sintético
+  fictício e não identificável.
+- Guardar licença/consentimento e termos de uso junto da ficha.
+- Não subir áudio, chave de API ou contratos privados ao Git.
+
+
+Prompts de apoio ao agente com navegação/áudio:
+- `prompts/voice-research.md`: pesquisa atual de provedores, preços, direitos e endpoints.
+- `prompts/voice-auditor.md`: critérios de escuta e registro de notas.
+
+
+## Documentação oficial dos adaptadores (consultada em 2026-12-02)
+
+- Gemini TTS: https://ai.google.dev/gemini-api/docs/speech-generation
+- Fish Audio TTS: https://fish.audio/pt/text-to-speech-api/ e https://docs.fish.audio/api-reference/endpoint/openapi-v1/text-to-speech
+- ElevenLabs modelos/API: https://elevenlabs.io/docs/overview/models e https://elevenlabs.io/docs/overview/capabilities/text-to-speech
+
+O modelo ElevenLabs padrão foi atualizado para `eleven_v4`; o Fish é configurável
+(`drama-3` no exemplo). Confirme modelo, endpoint, preço e licença no dia do lote.
+
+
+### Unidade de orçamento e limites
+
+- Fish Audio: o exemplo usa UTF-8 bytes (`pricing_unit = "utf8_bytes"`).
+- ElevenLabs: o exemplo usa caracteres.
+- Gemini 3.8 Flash TTS: a cobrança inclui tokens de texto e tokens de áudio.
+  O exemplo estima duração pela contagem de palavras e WPM configurado, usa o
+  preço por 10 segundos e acrescenta uma estimativa de tokens de texto. Isso é
+  aproximação, não medição de faturamento; confirme a tarifa e a duração real.
+- O teto local compara estimativas, não lê a fatura nem impede cobranças extras
+  causadas por preço alterado, retries do provedor ou arredondamento. Configure
+  também limites de gasto/quota no painel de cada provedor quando disponíveis.
+- As chamadas reais não foram executadas neste pacote; valide primeiro um perfil
+  e reconcilie o consumo exibido no painel antes do lote de 30.
+
+
+### Preços oficiais consultados em 02/12/2026
+
+- Gemini 3.8 Flash TTS: até 31/12/2026, US$ 0,50 por 1 milhão de tokens de texto
+  e US$ 9 por 1 milhão de tokens de áudio (equivalente publicado de US$ 0,00225
+  por 10 segundos); a página informa aumento a partir de 01/01/2027.
+- Fish Audio `drama-3`: o painel de desenvolvedor informa US$ 50 por 1 milhão
+  de bytes UTF-8 após o preço promocional encerrado em 30/11/2026. O modelo
+  `s2.1-pro-free` é separado e não significa que `drama-3` seja gratuito.
+- ElevenLabs `eleven_v4`: preço publicado de US$ 0,08 por 1.000 caracteres na
+  tabela de API; cobrança real pode variar conforme plano/condições de crédito.
+
+Fontes:
+- https://ai.google.dev/gemini-api/docs/pricing
+- https://ai.google.dev/gemini-api/docs/speech-generation
+- https://fish.audio/app/developers/
+- https://github.com/fishaudio/docs/blob/main/developer-guide/getting-started/quickstart.mdx
+- https://elevenlabs.io/pricing/api
+
+A estimativa de Gemini usa `estimated_words_per_minute` para aproximar a duração
+e não prevê pausas, velocidade individual ou tokens efetivamente faturados.
+O operador deve reconciliar o resultado com o painel de cada provedor antes de
+autorizar um lote maior.

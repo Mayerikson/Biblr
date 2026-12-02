@@ -6,6 +6,7 @@ Eficiência nunca remove controles críticos: a aprovação humana não é "econ
 """
 from __future__ import annotations
 
+import math
 import time
 from dataclasses import dataclass, field
 
@@ -24,6 +25,25 @@ class Budget:
     max_seconds: int = 3600
     used: dict = field(default_factory=lambda: {"llm_calls": 0, "tokens_est": 0, "cost_brl": 0.0})
     _t0: float = field(default_factory=time.monotonic)
+
+    def __post_init__(self) -> None:
+        non_negative = {
+            "max_llm_calls": self.max_llm_calls,
+            "max_tokens_est": self.max_tokens_est,
+            "max_retries_per_stage": self.max_retries_per_stage,
+        }
+        for name, value in non_negative.items():
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"{name} deve ser um inteiro >= 0")
+        if isinstance(self.max_scenes, bool) or not isinstance(self.max_scenes, int) or self.max_scenes < 1:
+            raise ValueError("max_scenes deve ser um inteiro >= 1")
+        if isinstance(self.max_seconds, bool) or not isinstance(self.max_seconds, int) or self.max_seconds < 1:
+            raise ValueError("max_seconds deve ser um inteiro >= 1")
+        if (isinstance(self.max_cost_brl, bool)
+                or not isinstance(self.max_cost_brl, (int, float))
+                or not math.isfinite(float(self.max_cost_brl))
+                or self.max_cost_brl < 0):
+            raise ValueError("max_cost_brl deve ser um número finito >= 0")
 
     @classmethod
     def from_config(cls, cfg) -> "Budget":
@@ -44,6 +64,8 @@ class Budget:
 
     def reserve_llm(self, tokens_est: int) -> None:
         """Verifica ANTES da chamada; registra o uso só se couber."""
+        if isinstance(tokens_est, bool) or not isinstance(tokens_est, int) or tokens_est < 0:
+            raise ValueError("tokens_est deve ser um inteiro >= 0")
         self.check_time()
         if self.used["llm_calls"] + 1 > self.max_llm_calls:
             raise BudgetExceeded(f"chamadas de LLM: limite {self.max_llm_calls} atingido")
@@ -54,6 +76,9 @@ class Budget:
         self.used["tokens_est"] += tokens_est
 
     def add_cost(self, brl: float) -> None:
+        if (isinstance(brl, bool) or not isinstance(brl, (int, float))
+                or not math.isfinite(float(brl)) or brl < 0):
+            raise ValueError("custo deve ser um número finito >= 0")
         self.used["cost_brl"] += brl
         if self.used["cost_brl"] > self.max_cost_brl:
             raise BudgetExceeded(f"custo estimado R${self.used['cost_brl']:.2f} > limite R${self.max_cost_brl:.2f}")

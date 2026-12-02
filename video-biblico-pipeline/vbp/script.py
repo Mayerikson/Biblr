@@ -65,13 +65,15 @@ def validate_script(script: dict, cfg) -> list[dict]:
         add("formato_json", False, "resposta não é um objeto JSON")
         return checks
     raw = script.get("secoes") or []
-    texts_ok = all(isinstance(script.get(k, ""), str) for k in ("gancho", "conclusao", "descricao_youtube"))
+    texts_ok = all(isinstance(script.get(k, ""), str) for k in
+                    ("gancho", "conclusao", "descricao_youtube", "momento_pov", "cta_compartilhamento"))
     if not texts_ok or not isinstance(raw, list) or not all(
             isinstance(s, dict) and isinstance(s.get("texto", ""), str) for s in raw):
         add("formato_json", False, "gancho/conclusao/descricao_youtube devem ser texto e secoes uma lista de "
                                    "objetos com 'texto'")
         return checks
-    required = ["titulo", "texto_thumbnail", "gancho", "secoes", "conclusao", "descricao_youtube"]
+    required = ["titulo", "texto_thumbnail", "gancho", "momento_pov", "cta_compartilhamento",
+                "secoes", "conclusao", "descricao_youtube"]
     missing = [k for k in required if not script.get(k)]
     add("campos_obrigatorios", not missing, f"faltando: {missing}" if missing else "")
     secoes = script.get("secoes") or []
@@ -94,7 +96,14 @@ def validate_script(script: dict, cfg) -> list[dict]:
         f"seções sem referência: {sections_without_ref}" if sections_without_ref else "")
     add("referencias_validas", not invalid_refs, "; ".join(invalid_refs))
 
-    text = full_text(script).lower()
+    full_spoken = full_text(script)
+    pov = str(script.get("momento_pov", "")).strip()
+    cta = str(script.get("cta_compartilhamento", "")).strip()
+    add("pov_integrado_ao_roteiro", bool(pov) and pov in full_spoken,
+        "momento_pov deve ser um trecho literal do texto falado")
+    add("cta_integrado_a_conclusao", bool(cta) and cta in str(script.get("conclusao", "")),
+        "cta_compartilhamento deve aparecer literalmente na conclusão")
+    text = full_spoken.lower()
     hits = [b for b in BANNED if b in text]
     add("sem_isca_ou_direcao_de_cena", not hits, f"encontrado: {hits}" if hits else "")
 

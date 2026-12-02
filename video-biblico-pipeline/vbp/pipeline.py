@@ -19,6 +19,7 @@ from .config import ROOT, Config
 from .llm import LLMClient, LLMError, Provider, build_providers
 from .obs import Observer, StageResult
 from .state import State, sha256_text
+from .renderers import RenderRequest, load_renderer
 
 STORYBOARD_RULES_VERSION = "2"  # mude ao alterar SHOT_RULES: invalida storyboards antigos
 
@@ -66,7 +67,11 @@ class Pipeline:
         for name, fn in stages:
             with self.obs.span(name, ep_id) as info:
                 try:
+                    # The wall-clock budget applies to every stage, including local
+                    # rendering and media work that does not call an LLM.
+                    self.budget.check_time()
                     fn(ep, info)
+                    self.budget.check_time()
                 except BudgetExceeded as exc:
                     self._diagnose(ep_id, name, f"orçamento: {exc}")
                     raise StageResult("BLOCKED", f"orçamento estourado: {exc}") from exc
@@ -193,18 +198,46 @@ class Pipeline:
 
     def stage_render(self, ep: dict, info: dict) -> None:
         d = self.ep_dir(ep["id"])
-        result = media.render(self._board(ep["id"]), d, self.cfg)
-        Observer.explain(d / "video.mp4", {"etapa": "RENDER", "run_id": self.obs.run_id, **result,
-                                           "movimentos": "por plano, ver vbp/storyboard.py::SHOT_MOTION"})
-        self.state.save_artifact(ep["id"], "RENDER", d / "video.mp4", approval.content_hash(d))
+        board = self._board(ep["id"])
+        renderer = load_renderer(self.cfg)
+        request = RenderRequest(board=board, episode_dir=d, config=self.cfg, run_id=self.obs.run_id)
+        issues = renderer.validate(request)
+        if issues:
+            raise StageResult("BLOCKED", f"renderer {renderer.plugin_id} reprovou o preflight: {', '.join(issues[:12])}")
+        estimate = renderer.estimate(request)
+        result = renderer.render(request)
+        output = Path(result.get("video", d / "video.mp4")).resolve()
+        try:
+            output.relative_to(d.resolve())
+        except ValueError as exc:
+            raise StageResult("BLOCKED", "renderer retornou artefato fora da pasta do episódio") from exc
+        plugin_probe = renderer.probe(output)
+        # Independent container check: a plugin cannot self-certify a corrupt or empty MP4.
+        container_probe = media.probe_video(output)
+        if not plugin_probe.get("valid") or not container_probe.get("valid"):
+            raise StageResult("BLOCKED", "renderer/probe não confirmou a integridade do vídeo final")
+        probe = {"valid": True, "plugin": plugin_probe, "container": container_probe}
+        renderer_meta = {"id": renderer.plugin_id, "version": renderer.version,
+                         "api_version": renderer.api_version}
+        result.update({"renderer": renderer_meta, "estimate": estimate, "probe": probe})
+        self.obs.event("render_completed", episode=ep["id"], stage="RENDER", status="PASS",
+                       renderer=renderer_meta, estimate=estimate, probe=probe)
+        Observer.explain(output, {"etapa": "RENDER", "run_id": self.obs.run_id, **result,
+                                  "movimentos": "por plano, ver vbp/storyboard.py::SHOT_MOTION"})
+        self.state.save_artifact(ep["id"], "RENDER", output, approval.content_hash(d))
         self.state.set_status(ep["id"], "PRONTO")
-        info["reason"] = f"{result['cenas']} cenas, {result['duracao_s']}s"
+        info["reason"] = f"{result['cenas']} cenas, {result['duracao_s']}s via {renderer.plugin_id}"
 
     def stage_publish(self, ep: dict, info: dict, publish_at: str | None) -> None:
         d = self.ep_dir(ep["id"])
         ok, why = approval.is_approved(self.state, ep["id"], d)
         if not ok:  # defesa em profundidade: nunca publica sem aprovação válida
             raise StageResult("BLOCKED", f"publicação exige aprovação válida: {why}")
+        if self.live and self.cfg.get_path("publicacao.exigir_compliance_live", True):
+            from . import compliance
+            compliance_ok, compliance_why = compliance.is_approved(d)
+            if not compliance_ok:
+                raise StageResult("BLOCKED", f"publicação LIVE exige checklist de compliance aprovado: {compliance_why}")
         key = f"youtube_video:{ep['id']}"
         sent = self.state.kv_get(key)
         if sent:  # nunca envia o mesmo episódio duas vezes
