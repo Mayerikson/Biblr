@@ -1,5 +1,14 @@
 # Changelog
 
+## Proposta arquitetural 0.4.0 — RAG, qualidade editorial e segurança (2026-12-02)
+
+- Documentada extensão arquitetural para fontes rastreáveis, citações por afirmação e recuperação local avaliável.
+- Definido Content Quality Gate com dimensões independentes: qualidade, credibilidade e ética.
+- Especificada ampliação de métricas reutilizando `vbp/obs.py` e `vbp/budget.py`.
+- Especificada fronteira de filesystem/sandbox para ingestão, extração e gestão de artefatos.
+- Auditoria identificou capacidades já existentes em observabilidade, orçamento, procedência de assets, compliance, aprovação humana e bundles de evidência; a proposta evita duplicá-las.
+- Esta é uma entrega documental: nenhum código de produção foi alterado e nenhuma integração RAG foi declarada implementada.
+
 ## Baseline de auditoria — 2026-12-02 (sem alteração de versão)
 
 - Reexecutada a suíte do ZIP recebido: 85 testes PASS.

@@ -83,6 +83,14 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 - Integrações pagas/reais, OAuth e publicação externa: **NOT_RUN**. Nenhuma chamada paga foi executada.
 - Revisão/implementação independente: **independent: false**.
 
+## 4.1 Extensão arquitetural proposta para 0.4.0
+
+Documento de referência: `docs/ARCHITECTURE-EXTENSION-0.4.0.md`. A proposta combina RAG com fontes/citações rastreáveis, métricas adicionais, Content Quality Gate (qualidade, credibilidade e ética) e sandbox de arquivos.
+
+Auditoria da cópia atual: `vbp/obs.py`, `vbp/budget.py`, `vbp/asset_registry.py`, `vbp/assets.py`, `vbp/compliance.py`, `vbp/approval.py` e `vbp/evidence.py` já cobrem partes importantes. Reutilizar esses módulos; não criar observabilidade, orçamento, procedência de mídia ou aprovação paralelos. O registro de fontes editoriais deverá ser distinto do registro de licenças de assets.
+
+A proposta é documental e ainda não implementada em código. Não importar o stack Django/EpochDB/infraestrutura multi-tenant do Batente-Harness; aproveitar apenas padrões conceituais, sujeito à análise de licença antes de qualquer cópia literal. A `main` não deve ser alterada diretamente: implementar em branch e PR após aprovação do owner.
+
 ## 5. Estrutura do repositório
 
 ```
