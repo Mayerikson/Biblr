@@ -224,3 +224,33 @@ Minha tarefa agora é: <descreva aqui>
 - Áudios MP3 por cena são cacheados por hash; sidecars guardam perfil, voz, modelo, texto/áudio hash e custo estimado.
 - A primeira execução de produção ainda deve ser homologada pelo owner; não há chamada paga nem teste de áudio real nesta entrega.
 - Gemini e Fish Audio permanecem no Voice Lab de amostras, sem integração no estágio de produção nesta fase.
+
+## Extensão planejada — Audio Post-Production Engine
+
+**Status:** especificação arquitetural documentada; implementação não iniciada.
+
+O Biblr terá um módulo especializado de pós-produção vocal, complementar ao Voice Lab existente.
+
+### Separação de responsabilidades
+
+- **Voice Lab:** seleção de perfis, auditoria de vozes, direitos e geração TTS.
+- **Audio Post-Production Engine:** análise, limpeza, equalização, compressão, de-essing, saturação opcional e controle de loudness.
+- **Audio Quality Gate:** validação técnica e avaliação perceptiva.
+- **Observer/Budget:** registro de execução, métricas, recursos e custos.
+
+### Diretrizes
+
+- Preservação do áudio original.
+- Processamento adaptativo.
+- Comparação A/B.
+- Perfis configuráveis por tipo de narração.
+- Métricas antes e depois do processamento.
+- Reutilização da observabilidade existente.
+- Ausência de dependências comerciais obrigatórias.
+- Homologação humana da qualidade perceptiva.
+
+Documento arquitetural: `docs/AUDIO-POST-PRODUCTION-ENGINE.md`.
+
+Implementação planejada para o Marco 2, sem interromper as entregas prioritárias do Biblr 0.4.0.
+
+Nenhuma funcionalidade deste módulo deve ser considerada implementada até sua efetiva homologação.
