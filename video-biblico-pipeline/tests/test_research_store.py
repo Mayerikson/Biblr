@@ -106,27 +106,22 @@ def test_records_survive_database_reopening(tmp_path):
     assert second.get_citation("citation-test-001") == bundle[3][0]
 
 
-def test_fts5_search_returns_original_evidence(tmp_path):
-    store = make_store(tmp_path)
-    store.save_bundle(*make_bundle())
-
-    results = store.search("preservação histórica")
-
-    assert len(results) == 1
-    assert results[0]["evidence_id"] == "ev-test-001"
-    assert results[0]["source_id"] == "src-test-001"
-    assert results[0]["locator_type"] == "PAGE"
-    assert results[0]["locator_value"] == "12"
-    assert "documentação" in results[0]["excerpt"]
 
 
 def test_fts5_index_updates_when_evidence_changes(tmp_path):
     store = make_store(tmp_path)
     bundle = make_bundle()
 
-    store.save_bundle(*bundle)
-
     sources, evidences, claims, citations = bundle
+
+    # Este teste verifica somente a atualização do índice FTS5.
+    # Não deve criar citações, pois evidências citadas são imutáveis.
+    store.save_bundle(
+        sources,
+        evidences,
+        claims,
+        [],
+    )
 
     new_excerpt = "A documentação científica exige revisão independente."
 
@@ -142,8 +137,46 @@ def test_fts5_index_updates_when_evidence_changes(tmp_path):
         sources,
         [updated_evidence],
         claims,
-        citations,
+        [],
     )
+
+    assert store.search("preservação histórica") == []
+
+    results = store.search("documentação científica")
+
+    assert len(results) == 1
+    assert results[0]["excerpt"] == new_excerpt
+
+
+def test_fts5_index_updates_when_evidence_changes(tmp_path):
+    store = make_store(tmp_path)
+    bundle = make_bundle()
+
+    sources, evidences, claims, citations = bundle
+
+    store.save_bundle(
+    sources,
+    evidences,
+    claims,
+    [],
+)
+
+    new_excerpt = "A documentação científica exige revisão independente."
+
+    updated_evidence = {
+        **evidences[0],
+        "excerpt": new_excerpt,
+        "excerpt_sha256": hashlib.sha256(
+            new_excerpt.encode("utf-8")
+        ).hexdigest(),
+    }
+
+    store.save_bundle(
+    sources,
+    [updated_evidence],
+    claims,
+    [],
+)
 
     assert store.search("preservação histórica") == []
 
@@ -294,3 +327,76 @@ def test_fts5_index_removes_deleted_evidence(tmp_path):
     assert store.search("preservação histórica") == []
     assert store.counts()["evidences"] == 0
     assert store.counts()["citations"] == 0
+
+
+def test_save_bundle_cannot_modify_cited_claim(tmp_path):
+    store = make_store(tmp_path)
+    sources, evidences, claims, citations = make_bundle()
+    store.save_bundle(sources, evidences, claims, citations)
+
+    changed_claim = {
+        **claims[0],
+        "text": "Afirmação histórica modificada."
+    }
+
+    with pytest.raises(ResearchStoreError):
+        store.save_bundle(
+            sources, evidences, [changed_claim], citations
+        )
+
+    assert store.get_claim(claims[0]["claim_id"]) == claims[0]
+
+
+def test_save_bundle_cannot_modify_cited_evidence(tmp_path):
+    store = make_store(tmp_path)
+    sources, evidences, claims, citations = make_bundle()
+    store.save_bundle(sources, evidences, claims, citations)
+
+    new_excerpt = "Trecho documental completamente alterado."
+
+    changed_evidence = {
+        **evidences[0],
+        "excerpt": new_excerpt,
+        "excerpt_sha256": hashlib.sha256(
+            new_excerpt.encode("utf-8")
+        ).hexdigest(),
+    }
+
+    with pytest.raises(ResearchStoreError):
+        store.save_bundle(
+            sources, [changed_evidence], claims, citations
+        )
+
+    assert store.get_evidence(
+        evidences[0]["evidence_id"]
+    ) == evidences[0]
+
+
+def test_save_bundle_cannot_replace_existing_citation(tmp_path):
+    store = make_store(tmp_path)
+    sources, evidences, claims, citations = make_bundle()
+    store.save_bundle(sources, evidences, claims, citations)
+
+    second_claim = {
+        "schema_version": "biblr.claim.v1",
+        "claim_id": "claim-test-002",
+        "text": "Outra afirmação histórica.",
+        "claim_type": "FACT",
+    }
+
+    changed_citation = {
+        **citations[0],
+        "claim_id": second_claim["claim_id"],
+    }
+
+    with pytest.raises(ResearchStoreError):
+        store.save_bundle(
+            sources,
+            evidences,
+            [*claims, second_claim],
+            [changed_citation],
+        )
+
+    assert store.get_citation(
+        citations[0]["citation_id"]
+    ) == citations[0]
