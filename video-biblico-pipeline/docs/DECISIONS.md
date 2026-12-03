@@ -120,3 +120,21 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 - **Segurança:** entry points Python não são sandbox; somente instalar plugins revisados. Isolamento em subprocesso/contêiner é requisito recomendado para engines de terceiros.
 - **Trade-offs:** a API permite extensão, mas cada engine ainda exige adaptador próprio e testes de compatibilidade. Three.js, HyperFrames e Blender não são instalados por esta decisão.
 - **Aprovador:** owner — `PROPOSTA`.
+
+
+## ADR-018 — Biblr Perennial Adaptive Enterprise
+
+- **Status:** `ACEITA` — diretriz empresarial aprovada pelo owner em 2026-12-03.
+- **Contexto:** o Biblr não deve depender permanentemente de produto, mercado, linguagem, fornecedor, infraestrutura, plataforma de armazenamento ou modelo de IA. A empresa precisa aprender com a operação, reconhecer mudanças e preparar adaptações sem reconstruções constantes.
+- **Opções:** (a) manter pipeline e stack rígidos; (b) adotar infraestrutura distribuída e autonomia ampla desde o início; (c) estabelecer princípios de perenidade e evoluir incrementalmente sobre contratos, observabilidade, memória institucional, portabilidade e governança existentes.
+- **Decisão:** adotar a opção (c). `docs/BIBLR-PERENNIAL-ADAPTIVE-ENTERPRISE.md` passa a ser princípio obrigatório para decisões empresariais e arquiteturais.
+- **Justificativa:** preservar capacidade de evolução e continuidade sem antecipar complexidade, lock-in ou custos desnecessários. Tecnologia é substituível; conhecimento institucional é acumulativo; adaptação é permanente.
+- **Requisitos:** independência tecnológica por contratos e adaptadores; memória institucional versionada; aprendizado operacional mensurável; portabilidade de dados; experimentos isolados; mudanças reversíveis; avaliação explícita de dependências, custos, riscos e custo de saída.
+- **Governança:** autonomia limitada por níveis. Agentes podem observar, analisar e recomendar dentro das permissões existentes. Experimentos, mudanças operacionais e pivôs dependem de políticas e aprovações específicas. Nenhum agente pode elevar a própria autonomia.
+- **Invariantes preservados:** gate humano obrigatório; DRY_RUN por padrão; determinismo primeiro; Budget explícito; Observer existente; eventos append-only; aprovação selada por hash; fidelidade bíblica; segurança e revisão de plugins.
+- **Não decisões:** esta ADR não aprova migração para nuvem, multi-cloud, Kubernetes, Kafka, Airflow, banco vetorial remoto, treinamento de modelos próprios, agentes auto-modificáveis ou pivôs automáticos. Essas alternativas exigem necessidade comprovada e ADR específica quando aplicável.
+- **Plano:** seguir PEA-01 a PEA-08 da diretriz. PEA-01 é documental; as demais exigem auditoria, implementação, testes e aprovação por etapa.
+- **Evidências:** decisão explícita do owner e documento de constituição empresarial.
+- **Trade-offs:** maior disciplina documental e custo inicial de definir contratos; em contrapartida, menor custo de substituição e melhor continuidade.
+- **Riscos:** abstrações prematuras e complexidade excessiva. Mitigação: implementar somente após evidência, reutilizar módulos existentes e manter o MVP como prioridade.
+- **Aprovador:** owner — `ACEITA`.

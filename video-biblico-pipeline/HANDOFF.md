@@ -262,3 +262,16 @@ Consultar docs/enterprise/README.md.
 Roadmap: docs/enterprise/ROADMAP-ENTERPRISE.md.
 Autonomia supervisionada, infraestrutura hibrida e prioridade em confiabilidade.
 As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
+
+
+## 15. Diretriz empresarial — Perennial Adaptive Enterprise (2026-12-03)
+
+- **Decisão:** o owner aprovou `docs/BIBLR-PERENNIAL-ADAPTIVE-ENTERPRISE.md` como princípio empresarial e arquitetural obrigatório.
+- **ADR:** registrada como ADR-018 em `docs/DECISIONS.md`, status `ACEITA`.
+- **Princípio central:** tecnologia é substituível; conhecimento institucional é acumulativo; capacidade de adaptação é permanente.
+- **Escopo:** independência tecnológica, contratos e adaptadores, memória institucional, aprendizado operacional mensurável, portabilidade de dados/infraestrutura, experimentação isolada, reversibilidade e governança de autonomia.
+- **Limites:** não aprova migração cloud/multi-cloud, infraestrutura distribuída, novos custos, treinamento de modelos, agentes auto-modificáveis ou pivôs automáticos. Decisões materiais continuam sujeitas a aprovação explícita.
+- **Invariantes preservados:** gate humano, DRY_RUN, determinismo primeiro, Budget, Observer, eventos append-only, aprovação selada por hash, segurança e fidelidade bíblica.
+- **Estado desta entrega:** documentação proposta para integração; nenhuma funcionalidade operacional nova foi implementada ou homologada nesta etapa.
+- **Próxima ação:** revisar os documentos na branch `docs/biblr-perennial-adaptive-enterprise`, executar `git diff --check`, confirmar que apenas os arquivos documentais esperados foram alterados, fazer commit e push e abrir PR para `main`.
+- **Próximas fases:** PEA-02 inventário de dependências/contratos; PEA-03 memória institucional mínima; PEA-04 observabilidade de aprendizado; PEA-05 laboratório de experimentos; PEA-06 portabilidade validada; PEA-07 recomendações adaptativas; PEA-08 revisão estratégica recorrente. Cada fase exige auditoria e critérios de aceite próprios.

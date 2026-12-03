@@ -222,3 +222,24 @@ O marco só será considerado concluído quando:
 9. A aprovação humana existente continuar obrigatória e vinculada ao hash.
 
 **Estado desta entrega documental:** arquitetura especificada; nenhum código de produção foi alterado ou declarado implementado.
+
+
+## 12. Diretriz transversal — Perennial Adaptive Enterprise
+
+A arquitetura 0.4.0 deve ser lida em conjunto com `BIBLR-PERENNIAL-ADAPTIVE-ENTERPRISE.md` e ADR-018 (`ACEITA`). A diretriz não substitui as entregas de evidências, RAG, Content Quality Gate e sandbox; estabelece critérios transversais para sua evolução.
+
+### Requisitos transversais
+
+- Contratos de fonte, afirmação, citação e eventos devem ser versionados e exportáveis.
+- Backends de recuperação, armazenamento e provedores devem ser substituíveis por interfaces testáveis; não introduzir abstrações sem caso de uso.
+- Métricas devem alimentar Observer e Budget existentes, distinguindo observado, estimado e desconhecido.
+- Decisões de ingestão, recuperação, avaliação e mudanças de backend devem produzir evidências e registros auditáveis.
+- Experimentos de recuperação, embeddings ou reranking devem ser isolados e avaliados contra corpus e baseline versionados.
+- Migrações de banco ou armazenamento devem possuir exportação, reconciliação, restauração isolada e rollback.
+- Nenhum resultado de LLM pode aprovar conteúdo, alterar política editorial ou autorizar publicação sozinho.
+
+### Sequenciamento
+
+A ordem 0.4.0-A a 0.4.0-G permanece válida. Antes de adicionar tecnologia ou infraestrutura, cada etapa deve registrar: contrato afetado, dependência introduzida, alternativa de saída, impacto nos dados, custo, risco, benchmark e plano de reversão.
+
+A diretriz PEA não antecipa cloud, multi-cloud, banco vetorial remoto ou treinamento de modelos. O primeiro caminho continua local-first e determinístico, com adoção de novas tecnologias somente após evidência de benefício.
