@@ -85,3 +85,13 @@ Ainda não definida pelo owner.
 ## Engines de renderização
 
 O renderer padrão continua sendo FFmpeg. A partir da API 1, engines externos podem ser instalados como plugins Python com entry point no grupo `vbp.renderers`; consulte `plugins/renderers/README.md`. Por segurança, o ID do plugin também precisa estar explicitamente listado em `render.allowed_plugins` no TOML local. Plugins Python executam código no mesmo processo do pipeline: instale somente código revisado e confiável. Three.js, HyperFrames e Blender são alvos de integração documentados, não engines incluídas ou instaladas nesta versão.
+
+
+## Diretriz empresarial — Perennial Adaptive Enterprise
+
+O Biblr adota a diretriz **Perennial Adaptive Enterprise** como princípio obrigatório: tecnologia substituível, conhecimento institucional acumulativo e capacidade permanente de adaptação.
+
+- [Constituição Biblr — Perennial Adaptive Enterprise](docs/BIBLR-PERENNIAL-ADAPTIVE-ENTERPRISE.md): princípios, arquitetura-alvo, níveis de autonomia, critérios de mudança e roadmap PEA.
+- [ADR-018 — Perennial Adaptive Enterprise](docs/DECISIONS.md#adr-018--biblr-perennial-adaptive-enterprise): decisão formal e limites aprovados.
+
+A diretriz orienta evolução incremental. Não declara implementadas capacidades ainda planejadas nem autoriza migrações, custos, pivôs ou operações externas sem aprovação.

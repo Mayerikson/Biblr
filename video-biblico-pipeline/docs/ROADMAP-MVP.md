@@ -337,3 +337,21 @@ Comércio, inteligência de audiência, monetização e distribuição automatiz
 **Meta inicial: MVP funcional em 12 semanas, com até 4 semanas adicionais de contingência.**
 
 Este documento é o planejamento oficial do MVP e deverá ser atualizado conforme o desenvolvimento real do Biblr.
+
+
+## Extensão transversal — Perennial Adaptive Enterprise
+
+A diretriz `BIBLR-PERENNIAL-ADAPTIVE-ENTERPRISE.md` e a ADR-018 (`ACEITA`) passam a orientar todos os marcos do roadmap.
+
+A perenidade será construída incrementalmente, sem interromper o fluxo prioritário do MVP audiovisual:
+
+- **PEA-01 — Constituição e governança documental:** princípios referenciados em AGENTS, README, HANDOFF e ADR. Entrega documental.
+- **PEA-02 — Inventário de dependências e contratos:** identificar fornecedores, formatos, pontos de acoplamento, opções de exportação e riscos.
+- **PEA-03 — Memória institucional mínima:** registrar decisões, incidentes, experimentos e lições com versão, origem e pesquisa/exportação.
+- **PEA-04 — Observabilidade de aprendizado:** ampliar Observer/Budget com métricas de qualidade, falhas, custo e resultado, sem duplicar módulos.
+- **PEA-05 — Laboratório de experimentos:** executar alternativas isoladas, comparar com baseline e registrar rollback.
+- **PEA-06 — Portabilidade validada:** testar exportação, migração e restauração em ambiente alternativo.
+- **PEA-07 — Recomendações adaptativas:** recomendações explicáveis, baseadas em evidências e sujeitas à aprovação.
+- **PEA-08 — Revisão estratégica recorrente:** avaliar mudanças de mercado, produto e modelo de negócio com evidências e decisão humana.
+
+**Regra de prioridade:** PEA-02 em diante deve ser planejado junto às entregas do MVP e 0.4.0, priorizando reutilização, baixo custo e redução de risco. Não antecipar infraestrutura distribuída, multi-cloud, ML ou agentes autônomos sem necessidade demonstrada. Nenhuma dessas fases deve ser marcada como concluída antes de implementação e homologação.

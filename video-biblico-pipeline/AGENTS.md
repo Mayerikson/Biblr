@@ -39,3 +39,19 @@ Ao concluir uma alteração relevante, atualize o `HANDOFF.md` desta pasta no me
 - **O que falta fazer**, com a próxima ação concreta e qualquer bloqueio conhecido.
 
 Ao começar uma nova tarefa, leia o `HANDOFF.md` para entender o estado do projeto e confirme as informações relevantes no código atual.
+
+
+## Diretriz obrigatória — Perennial Adaptive Enterprise
+
+`docs/BIBLR-PERENNIAL-ADAPTIVE-ENTERPRISE.md` é a constituição empresarial e diretriz arquitetural obrigatória do Biblr.
+
+Antes de propor mudança material, verifique sua conformidade com essa diretriz:
+- projetar contratos e adaptadores para reduzir dependência acidental de fornecedores e plataformas;
+- preservar portabilidade, proveniência, histórico e recuperação dos dados;
+- registrar decisões, incidentes e experimentos de forma rastreável;
+- medir resultados e distinguir dados observados, estimados e desconhecidos;
+- testar mudanças em isolamento, com baseline, critérios de aceite e rollback;
+- não automatizar pivôs, despesas, publicação, migrações críticas ou mudanças de permissões;
+- não criar serviços paralelos para Observer, Budget, estado, aprovação, registry ou backup sem ADR aprovada que demonstre a necessidade.
+
+A diretriz não autoriza antecipar infraestrutura complexa nem suspender as prioridades do MVP. Reutilização, incrementalismo, DRY_RUN, aprovação humana, segurança e fidelidade editorial continuam obrigatórios.
