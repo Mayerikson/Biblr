@@ -10,7 +10,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, approval, compliance, voices, evidence, asset_registry
+from . import __version__, approval, compliance, voices, evidence, asset_registry, backup
 from .config import ROOT, load_config
 from .llm import FakeProvider
 from .pipeline import Pipeline
@@ -332,6 +332,35 @@ def cmd_voice(cfg, args) -> int:
     return 2
 
 
+
+def cmd_backup(cfg, args) -> int:
+    backup_dir = cfg.workspace / "backups"
+    database = cfg.workspace / "estado.sqlite3"
+    if args.action == "create":
+        _print(backup.create_backup(database, backup_dir))
+    elif args.action == "list":
+        _print(backup.list_backups(backup_dir))
+    elif args.action == "verify":
+        _print(backup.verify_backup(backup_dir, args.backup_id))
+    elif args.action == "restore":
+        _print(backup.restore_backup(
+            backup_dir, args.backup_id, args.to, overwrite=args.overwrite
+        ))
+    elif args.action == "prune":
+        if args.policy:
+            _print(backup.prune_backups_policy(
+                backup_dir,
+                daily_days=args.daily_days,
+                weekly_weeks=args.weekly_weeks,
+                monthly_months=args.monthly_months,
+                max_bytes=int(args.max_gb * 1024**3),
+                dry_run=not args.apply,
+            ))
+        else:
+            _print(backup.prune_backups(backup_dir, keep_last=args.keep))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="vbp", description=f"Video Bíblico Pipeline {__version__}")
     p.add_argument("--config", type=Path, help="caminho do TOML (padrão: config/pipeline.toml)")
@@ -422,13 +451,33 @@ def main(argv: list[str] | None = None) -> int:
     vs.add_argument("--profile", required=True); vs.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
     vs.add_argument("--reviewer", required=True); vs.add_argument("--rights-evidence", required=True)
 
+
+    bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
+    bk_sub = bk.add_subparsers(dest="action", required=True)
+    bk_sub.add_parser("create", help="cria backup consistente do banco SQLite")
+    bk_sub.add_parser("list", help="lista manifestos de backup")
+    bkv = bk_sub.add_parser("verify", help="verifica SHA-256 e integridade SQLite")
+    bkv.add_argument("backup_id")
+    bkr = bk_sub.add_parser("restore", help="restaura para um arquivo separado")
+    bkr.add_argument("backup_id")
+    bkr.add_argument("--to", type=Path, required=True, help="destino isolado da restauração")
+    bkr.add_argument("--overwrite", action="store_true", help="permite substituir somente o destino informado; banco de origem é sempre protegido")
+    bkp = bk_sub.add_parser("prune", help="aplica política segura de retenção")
+    bkp.add_argument("--keep", type=int, default=10, help="modo legado: quantidade mínima de backups válidos a manter")
+    bkp.add_argument("--policy", action="store_true", help="ativa retenção diária/semanal/mensal")
+    bkp.add_argument("--daily-days", type=int, default=7)
+    bkp.add_argument("--weekly-weeks", type=int, default=4)
+    bkp.add_argument("--monthly-months", type=int, default=12)
+    bkp.add_argument("--max-gb", type=float, default=5.0)
+    bkp.add_argument("--apply", action="store_true", help="executa exclusões; padrão é simulação")
+
     args = p.parse_args(argv)
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
                 "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
-                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets}
+                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup}
     return handlers[args.cmd](cfg, args)
 
 
