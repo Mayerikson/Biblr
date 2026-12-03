@@ -54,7 +54,7 @@ def target_words(cfg) -> int:
     return int(cfg.get_path("video.duracao_alvo_min", 12) * cfg.get_path("video.palavras_por_minuto", 140))
 
 
-def validate_script(script: dict, cfg) -> list[dict]:
+def validate_script(script: dict, cfg, allowed_references: list[str] | None = None) -> list[dict]:
     """Lista de checks {check, status, detail}. Determinístico e explicável."""
     checks: list[dict] = []
 
@@ -83,18 +83,38 @@ def validate_script(script: dict, cfg) -> list[dict]:
     thumb_words = len(str(script.get("texto_thumbnail", "")).split())
     add("thumbnail_2a3_palavras", 1 <= thumb_words <= 3, f"{thumb_words} palavra(s)")
 
-    invalid_refs, sections_without_ref = [], []
-    for i, sec in enumerate(secoes, 1):
-        refs = find_refs(str(sec.get("texto", "")))
-        if not refs:
-            sections_without_ref.append(i)
-        for r in refs:
-            ref, why = parse_ref(r)
-            if not ref:
-                invalid_refs.append(f"seção {i}: {why}")
-    add("referencia_por_secao", not sections_without_ref,
-        f"seções sem referência: {sections_without_ref}" if sections_without_ref else "")
-    add("referencias_validas", not invalid_refs, "; ".join(invalid_refs))
+    content_type = str(cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower()
+    if content_type == "documental":
+        allowed_refs = {
+            item.strip()
+            for item in (allowed_references or [])
+            if isinstance(item, str) and item.strip()
+        }
+        invalid_refs, sections_without_ref = [], []
+        for i, sec in enumerate(secoes, 1):
+            refs = sec.get("referencias", [])
+            if not isinstance(refs, list) or not refs:
+                sections_without_ref.append(i)
+                continue
+            for ref in refs:
+                if not isinstance(ref, str) or ref.strip() not in allowed_refs:
+                    invalid_refs.append(f"seção {i}: referência não autorizada: {ref!r}")
+        add("referencia_por_secao", not sections_without_ref,
+            f"seções sem fonte: {sections_without_ref}" if sections_without_ref else "")
+        add("referencias_validas", not invalid_refs, "; ".join(invalid_refs))
+    else:
+        invalid_refs, sections_without_ref = [], []
+        for i, sec in enumerate(secoes, 1):
+            refs = find_refs(str(sec.get("texto", "")))
+            if not refs:
+                sections_without_ref.append(i)
+            for r in refs:
+                ref, why = parse_ref(r)
+                if not ref:
+                    invalid_refs.append(f"seção {i}: {why}")
+        add("referencia_por_secao", not sections_without_ref,
+            f"seções sem referência: {sections_without_ref}" if sections_without_ref else "")
+        add("referencias_validas", not invalid_refs, "; ".join(invalid_refs))
 
     full_spoken = full_text(script)
     pov = str(script.get("momento_pov", "")).strip()
@@ -138,6 +158,8 @@ def to_markdown(script: dict) -> str:
              "## Gancho", "", script["gancho"], ""]
     for i, s in enumerate(script["secoes"], 1):
         lines += [f"## {i}. {s.get('titulo', '')}", "", s["texto"], ""]
+        if s.get("referencias"):
+            lines += ["**Fontes da seção:** " + "; ".join(s["referencias"]), ""]
     lines += ["## Conclusão", "", script["conclusao"], "", "## Descrição do YouTube", "", script["descricao_youtube"]]
     return "\n".join(lines)
 
@@ -147,4 +169,163 @@ def save_script(ep_dir: Path, script: dict) -> Path:
     path = ep_dir / "roteiro.json"
     path.write_text(json.dumps(script, ensure_ascii=False, indent=2), encoding="utf-8")
     (ep_dir / "roteiro.md").write_text(to_markdown(script), encoding="utf-8")
+    return path
+
+
+
+def build_plan_prompt(episode: dict, cfg, feedback: str = "") -> str:
+    """Prompt curto para planejar seções com fontes documentais individualizadas."""
+
+    allowed_references = [
+        item.strip()
+        for item in str(episode.get("referencias", "")).split(";")
+        if item.strip()
+    ]
+
+    dados = {
+        k: episode[k]
+        for k in ("id", "titulo", "tema", "personagens")
+        if k in episode
+    }
+    dados["fontes_autorizadas"] = allowed_references
+
+    dados_json = json.dumps(dados, ensure_ascii=False, indent=2)
+
+    count = int(cfg.get_path("roteiro.secoes_min", 6))
+    feedback_block = (
+        "\n=== CORRIJA OS PROBLEMAS DO PLANO ANTERIOR ===\n" + feedback
+        if feedback else ""
+    )
+
+    return f"""ETAPA: roteiro_plano
+Você é editor de documentários educativos em português brasileiro.
+
+Crie um plano narrativo, não escreva o roteiro.
+
+Retorne SOMENTE JSON válido neste formato:
+{{"secoes":[{{"titulo":"...", "objetivo":"...", "pontos":["..."], "referencias":["FONTE EXATA"]}}]}}
+
+Produza exatamente {count} seções, em progressão lógica, sem repetição.
+
+REGRAS OBRIGATÓRIAS SOBRE FONTES:
+1. Utilize exclusivamente as fontes da lista fontes_autorizadas.
+2. Cada referência deve ser um elemento individual da lista referencias.
+3. Copie o nome da fonte exatamente como aparece na lista autorizada.
+4. NUNCA junte duas ou mais fontes em uma única string.
+5. NUNCA invente, abrevie ou modifique nomes de fontes.
+6. Cada seção deve possuir pelo menos uma referência autorizada.
+7. Se uma fonte não sustentar determinado ponto, indique "verificar".
+8. Distribua as fontes conforme sua pertinência temática.
+
+Cada seção deve ter um objetivo distinto e preparar a seguinte.
+
+DADOS DO EPISÓDIO:
+{dados_json}
+{feedback_block}
+"""
+
+
+
+def validate_plan(plan: dict, cfg, allowed_references: list[str] | None = None) -> list[dict]:
+    checks = []
+    sections = plan.get("secoes") if isinstance(plan, dict) else None
+    minimum = int(cfg.get_path("roteiro.secoes_min", 6))
+    maximum = int(cfg.get_path("roteiro.secoes_max", 8))
+    valid = isinstance(sections, list) and minimum <= len(sections) <= maximum
+    checks.append({"check": "plano_secoes", "status": "PASS" if valid else "FAIL",
+                   "detail": f"esperado {minimum}-{maximum} seções"})
+    if valid:
+        malformed = [
+            i for i, item in enumerate(sections, 1)
+            if not isinstance(item, dict)
+            or not isinstance(item.get("titulo"), str) or not item["titulo"].strip()
+            or not isinstance(item.get("objetivo"), str) or not item["objetivo"].strip()
+        ]
+        checks.append({"check": "plano_campos", "status": "FAIL" if malformed else "PASS",
+                       "detail": f"seções inválidas: {malformed}" if malformed else ""})
+        titles = [item["titulo"].strip().casefold() for item in sections if isinstance(item, dict) and isinstance(item.get("titulo"), str)]
+        duplicate = len(titles) != len(set(titles))
+        checks.append({"check": "plano_sem_titulos_duplicados", "status": "FAIL" if duplicate else "PASS",
+                       "detail": "há títulos repetidos" if duplicate else ""})
+        if str(cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower() == "documental":
+            allowed = {item.strip() for item in (allowed_references or []) if isinstance(item, str) and item.strip()}
+            invalid = [
+                (i, ref)
+                for i, item in enumerate(sections, 1)
+                for ref in (item.get("referencias", []) if isinstance(item, dict) and isinstance(item.get("referencias", []), list) else [])
+                if not isinstance(ref, str) or ref.strip() not in allowed
+            ]
+            missing = [
+                i for i, item in enumerate(sections, 1)
+                if not isinstance(item, dict) or not isinstance(item.get("referencias"), list) or not item["referencias"]
+            ]
+            checks.append({"check": "plano_fontes_documentais", "status": "FAIL" if invalid or missing else "PASS",
+                           "detail": f"fontes ausentes={missing}; fontes não autorizadas={invalid}" if invalid or missing else ""})
+    return checks
+
+
+def build_section_prompt(episode: dict, cfg, plan: dict, index: int, previous: list[dict],
+                         feedback: str = "") -> str:
+    """Prompt de baixa carga: uma seção por chamada, com contexto narrativo limitado."""
+    section = plan["secoes"][index]
+    target = max(10, round(target_words(cfg) * 0.82 / len(plan["secoes"])))
+    prior = "\n".join(
+        f"- {item.get('titulo', '')}: {item.get('texto', '')[-500:]}"
+        for item in previous[-2:]
+    ) or "(início do documentário)"
+    return f"""ETAPA: roteiro_secao
+Você escreve UMA seção de documentário em português brasileiro.
+Retorne somente JSON válido: {{"titulo":"...", "texto":"...", "referencias":["fonte exata fornecida"]}}
+Episódio: {episode['titulo']}
+Tema: {episode['tema']}
+Referências/dados fornecidos: {episode['referencias']}
+Seção {index + 1} de {len(plan['secoes'])}: {section['titulo']}
+Objetivo: {section['objetivo']}
+Pontos a cobrir: {json.dumps(section.get('pontos', []), ensure_ascii=False)}
+Referências permitidas para esta seção: {json.dumps(section.get('referencias', []), ensure_ascii=False)}
+Contexto das seções anteriores (não repetir):
+{prior}
+Extensão aproximada: {target} palavras. Seja específico, claro e não repita conteúdo.
+Não invente fontes, citações, datas, nomes ou fatos. Não transforme hipóteses em fatos.
+Quando faltar sustentação, explicite a incerteza ou sinalize que precisa de verificação.
+Não crie referências bibliográficas que não foram fornecidas.
+{feedback}
+"""
+
+
+def build_metadata_prompt(episode: dict, cfg, plan: dict, sections: list[dict],
+                          feedback: str = "") -> str:
+    compact = [{"titulo": item["titulo"], "texto": item["texto"]} for item in sections]
+    return f"""ETAPA: roteiro_metadados
+Finalize o documentário em português brasileiro. Retorne somente JSON válido:
+{{"titulo":"até 70 caracteres","texto_thumbnail":"2 a 3 palavras em MAIÚSCULAS",
+"gancho":"abertura curta","momento_pov":"trecho literal presente no gancho, seção ou conclusão",
+"cta_compartilhamento":"trecho literal curto presente na conclusão",
+"conclusao":"conclusão coerente com o conteúdo e incluindo o CTA",
+"descricao_youtube":"resumo fiel e referências efetivamente usadas"}}
+Título original: {episode['titulo']}
+Tema: {episode['tema']}
+Plano: {json.dumps(plan, ensure_ascii=False)}
+Seções já escritas: {json.dumps(compact, ensure_ascii=False)}
+Não acrescente fatos, fontes ou referências não presentes nas seções.
+O momento_pov deve ser literal e já existir no texto falado. O CTA deve ser literal da conclusão.
+{feedback}
+"""
+
+
+def assemble_segmented_script(episode: dict, metadata: dict, sections: list[dict]) -> dict:
+    result = dict(metadata)
+    result["titulo"] = result.get("titulo") or episode["titulo"]
+    result["secoes"] = [{"titulo": item["titulo"], "texto": item["texto"], "referencias": item.get("referencias", [])} for item in sections]
+    return result
+
+
+def save_progress(ep_dir: Path, input_hash: str, progress: dict) -> Path:
+    """Persistência atômica para retomar sem regenerar seções concluídas."""
+    ep_dir.mkdir(parents=True, exist_ok=True)
+    path = ep_dir / "roteiro.progresso.json"
+    temp = path.with_suffix(".json.tmp")
+    payload = {"schema_version": "biblr.script-progress.v1", "input_hash": input_hash, **progress}
+    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    temp.replace(path)
     return path

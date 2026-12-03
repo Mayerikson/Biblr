@@ -21,6 +21,8 @@ engine = "ffmpeg"               # ffmpeg | ID de plugin instalado
 allowed_plugins = []            # IDs de plugins Python explicitamente confiáveis
 
 [roteiro]
+geracao_segmentada = true       # plano + seções + metadados em chamadas menores, com retomada
+tipo_conteudo = "biblico"      # biblico | documental
 secoes_min = 6
 secoes_max = 8
 tolerancia_palavras = 0.35       # aceita ±35% em relação à duração-alvo

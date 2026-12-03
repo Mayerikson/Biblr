@@ -172,5 +172,5 @@ def test_demo_script_matches_one_minute_target():
         "video": {"duracao_alvo_min": 1, "palavras_por_minuto": 140},
         "roteiro": {"secoes_min": 6, "secoes_max": 8, "tolerancia_palavras": 0.35},
     })
-    failures = [item for item in validate_script(script, cfg) if item["status"] == "FAIL"]
+    failures = [item for item in validate_script(script, cfg, ["1 Samuel 17:4-11", "1 Samuel 17:32-37", "1 Samuel 17:45-47"]) if item["status"] == "FAIL"]
     assert failures == []
