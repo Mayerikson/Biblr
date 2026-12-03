@@ -108,6 +108,20 @@ def test_records_survive_database_reopening(tmp_path):
 
 
 
+def test_fts5_search_returns_original_evidence(tmp_path):
+    store = make_store(tmp_path)
+    store.save_bundle(*make_bundle())
+
+    results = store.search("preservação histórica")
+
+    assert len(results) == 1
+    assert results[0]["evidence_id"] == "ev-test-001"
+    assert results[0]["source_id"] == "src-test-001"
+    assert results[0]["locator_type"] == "PAGE"
+    assert results[0]["locator_value"] == "12"
+    assert "documentação" in results[0]["excerpt"]
+
+
 def test_fts5_index_updates_when_evidence_changes(tmp_path):
     store = make_store(tmp_path)
     bundle = make_bundle()
@@ -139,44 +153,6 @@ def test_fts5_index_updates_when_evidence_changes(tmp_path):
         claims,
         [],
     )
-
-    assert store.search("preservação histórica") == []
-
-    results = store.search("documentação científica")
-
-    assert len(results) == 1
-    assert results[0]["excerpt"] == new_excerpt
-
-
-def test_fts5_index_updates_when_evidence_changes(tmp_path):
-    store = make_store(tmp_path)
-    bundle = make_bundle()
-
-    sources, evidences, claims, citations = bundle
-
-    store.save_bundle(
-    sources,
-    evidences,
-    claims,
-    [],
-)
-
-    new_excerpt = "A documentação científica exige revisão independente."
-
-    updated_evidence = {
-        **evidences[0],
-        "excerpt": new_excerpt,
-        "excerpt_sha256": hashlib.sha256(
-            new_excerpt.encode("utf-8")
-        ).hexdigest(),
-    }
-
-    store.save_bundle(
-    sources,
-    [updated_evidence],
-    claims,
-    [],
-)
 
     assert store.search("preservação histórica") == []
 
