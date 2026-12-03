@@ -1,0 +1,556 @@
+"""Persistent editorial research store backed by the Biblr SQLite database."""
+from __future__ import annotations
+
+import json
+import re
+from typing import Any
+
+from .research_contracts import (
+    validate_references,
+)
+
+
+STORE_VERSION = 1
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS research_store_meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS research_sources (
+    source_id TEXT PRIMARY KEY,
+    schema_version TEXT NOT NULL,
+    title TEXT NOT NULL,
+    source_type TEXT NOT NULL,
+    accessed_at TEXT NOT NULL,
+    verification_status TEXT NOT NULL,
+    canonical_url TEXT,
+    content_sha256 TEXT,
+    record_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS research_claims (
+    claim_id TEXT PRIMARY KEY,
+    schema_version TEXT NOT NULL,
+    text TEXT NOT NULL,
+    claim_type TEXT NOT NULL,
+    record_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS research_source_claims (
+    source_id TEXT NOT NULL,
+    claim_id TEXT NOT NULL,
+    PRIMARY KEY (source_id, claim_id),
+    FOREIGN KEY (source_id)
+        REFERENCES research_sources(source_id) ON DELETE RESTRICT,
+    FOREIGN KEY (claim_id)
+        REFERENCES research_claims(claim_id) ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS research_evidences (
+    evidence_id TEXT PRIMARY KEY,
+    schema_version TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    locator_type TEXT NOT NULL,
+    locator_value TEXT NOT NULL,
+    excerpt TEXT NOT NULL,
+    excerpt_sha256 TEXT NOT NULL,
+    captured_at TEXT,
+    record_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE (evidence_id, source_id),
+    FOREIGN KEY (source_id)
+        REFERENCES research_sources(source_id) ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS research_citations (
+    citation_id TEXT PRIMARY KEY,
+    schema_version TEXT NOT NULL,
+    claim_id TEXT NOT NULL,
+    evidence_id TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    record_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (claim_id)
+        REFERENCES research_claims(claim_id) ON DELETE RESTRICT,
+    FOREIGN KEY (evidence_id, source_id)
+        REFERENCES research_evidences(evidence_id, source_id)
+        ON DELETE RESTRICT
+);
+
+CREATE INDEX IF NOT EXISTS idx_research_evidence_source
+ON research_evidences(source_id);
+
+CREATE INDEX IF NOT EXISTS idx_research_citations_claim
+ON research_citations(claim_id);
+
+CREATE INDEX IF NOT EXISTS idx_research_citations_evidence
+ON research_citations(evidence_id);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS research_fts USING fts5(
+    evidence_id UNINDEXED,
+    source_id UNINDEXED,
+    excerpt,
+    tokenize='unicode61 remove_diacritics 2'
+);
+
+CREATE TRIGGER IF NOT EXISTS research_evidence_fts_insert
+AFTER INSERT ON research_evidences
+BEGIN
+    INSERT INTO research_fts(evidence_id, source_id, excerpt)
+    VALUES (new.evidence_id, new.source_id, new.excerpt);
+END;
+
+CREATE TRIGGER IF NOT EXISTS research_evidence_fts_update
+AFTER UPDATE ON research_evidences
+BEGIN
+    DELETE FROM research_fts
+    WHERE evidence_id = old.evidence_id;
+
+    INSERT INTO research_fts(evidence_id, source_id, excerpt)
+    VALUES (new.evidence_id, new.source_id, new.excerpt);
+END;
+
+CREATE TRIGGER IF NOT EXISTS research_evidence_fts_delete
+AFTER DELETE ON research_evidences
+BEGIN
+    DELETE FROM research_fts
+    WHERE evidence_id = old.evidence_id;
+END;
+"""
+
+
+class ResearchStoreError(ValueError):
+    """Research Store operation failed."""
+
+
+class ResearchStore:
+    """Research persistence using the existing Biblr State connection."""
+
+    def __init__(self, state):
+        if not hasattr(state, "conn"):
+            raise TypeError("state deve fornecer o método conn()")
+
+        self.state = state
+        self.initialize()
+
+    def initialize(self) -> None:
+        """Create the Research Store schema without replacing existing tables."""
+        with self.state.conn() as conn:
+            conn.executescript(SCHEMA)
+
+            row = conn.execute(
+                "SELECT value FROM research_store_meta WHERE key = ?",
+                ("schema_version",),
+            ).fetchone()
+
+            if row is None:
+                conn.execute(
+                    """
+                    INSERT INTO research_store_meta(key, value)
+                    VALUES (?, ?)
+                    """,
+                    ("schema_version", str(STORE_VERSION)),
+                )
+            elif int(row["value"]) != STORE_VERSION:
+                raise ResearchStoreError(
+                    "versão do Research Store incompatível"
+                )
+
+    @staticmethod
+    def _json(record: dict) -> str:
+        return json.dumps(
+            record,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+
+    def save_bundle(
+        self,
+        sources: list[dict],
+        evidences: list[dict],
+        claims: list[dict],
+        citations: list[dict],
+        *,
+        replace_evidence_sources: set[str] | None = None,
+    ) -> dict:
+        """Validate and persist a research bundle atomically.
+
+        When replace_evidence_sources is supplied, the evidence set for each
+        listed source is reconciled with the supplied bundle. Obsolete evidence
+        without citations is deleted. Obsolete evidence referenced by citations
+        is retained to preserve referential integrity and research history.
+        """
+
+        validate_references(
+            sources,
+            evidences,
+            claims,
+            citations,
+        )
+
+        if replace_evidence_sources is None:
+            replace_evidence_sources = set()
+
+        if not isinstance(replace_evidence_sources, set):
+            raise ResearchStoreError(
+                "replace_evidence_sources deve ser um conjunto"
+            )
+
+        if not all(
+            isinstance(source_id, str) and source_id.strip()
+            for source_id in replace_evidence_sources
+        ):
+            raise ResearchStoreError(
+                "source_id inválido em replace_evidence_sources"
+            )
+
+        bundle_source_ids = {source["source_id"] for source in sources}
+        if not replace_evidence_sources.issubset(bundle_source_ids):
+            raise ResearchStoreError(
+                "reconciliação exige fontes presentes no bundle"
+            )
+
+        evidence_source_ids = {
+            evidence["source_id"] for evidence in evidences
+        }
+        if not replace_evidence_sources.issubset(evidence_source_ids):
+            raise ResearchStoreError(
+                "reconciliação exige evidências para cada fonte"
+            )
+
+        from .obs import now_iso
+
+        timestamp = now_iso()
+
+        # State.conn() commits only after this block exits successfully.
+        # Any exception causes SQLite to roll back when the connection closes.
+        with self.state.conn() as conn:
+            for claim in claims:
+                conn.execute(
+                    """
+                    INSERT INTO research_claims(
+                        claim_id, schema_version, text, claim_type,
+                        record_json, created_at, updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(claim_id) DO UPDATE SET
+                        schema_version = excluded.schema_version,
+                        text = excluded.text,
+                        claim_type = excluded.claim_type,
+                        record_json = excluded.record_json,
+                        updated_at = excluded.updated_at
+                    """,
+                    (
+                        claim["claim_id"],
+                        claim["schema_version"],
+                        claim["text"],
+                        claim["claim_type"],
+                        self._json(claim),
+                        timestamp,
+                        timestamp,
+                    ),
+                )
+
+            for source in sources:
+                conn.execute(
+                    """
+                    INSERT INTO research_sources(
+                        source_id, schema_version, title, source_type,
+                        accessed_at, verification_status, canonical_url,
+                        content_sha256, record_json, created_at, updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(source_id) DO UPDATE SET
+                        schema_version = excluded.schema_version,
+                        title = excluded.title,
+                        source_type = excluded.source_type,
+                        accessed_at = excluded.accessed_at,
+                        verification_status = excluded.verification_status,
+                        canonical_url = excluded.canonical_url,
+                        content_sha256 = excluded.content_sha256,
+                        record_json = excluded.record_json,
+                        updated_at = excluded.updated_at
+                    """,
+                    (
+                        source["source_id"],
+                        source["schema_version"],
+                        source["title"],
+                        source["source_type"],
+                        source["accessed_at"],
+                        source["verification_status"],
+                        source.get("canonical_url"),
+                        source.get("content_sha256"),
+                        self._json(source),
+                        timestamp,
+                        timestamp,
+                    ),
+                )
+
+                conn.execute(
+                    "DELETE FROM research_source_claims WHERE source_id = ?",
+                    (source["source_id"],),
+                )
+
+                for claim_id in source.get("claim_ids", []):
+                    conn.execute(
+                        """
+                        INSERT INTO research_source_claims(
+                            source_id, claim_id
+                        )
+                        VALUES (?, ?)
+                        """,
+                        (source["source_id"], claim_id),
+                    )
+
+            for evidence in evidences:
+                locator = evidence["locator"]
+
+                conn.execute(
+                    """
+                    INSERT INTO research_evidences(
+                        evidence_id, schema_version, source_id,
+                        locator_type, locator_value, excerpt,
+                        excerpt_sha256, captured_at, record_json,
+                        created_at, updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(evidence_id) DO UPDATE SET
+                        schema_version = excluded.schema_version,
+                        source_id = excluded.source_id,
+                        locator_type = excluded.locator_type,
+                        locator_value = excluded.locator_value,
+                        excerpt = excluded.excerpt,
+                        excerpt_sha256 = excluded.excerpt_sha256,
+                        captured_at = excluded.captured_at,
+                        record_json = excluded.record_json,
+                        updated_at = excluded.updated_at
+                    """,
+                    (
+                        evidence["evidence_id"],
+                        evidence["schema_version"],
+                        evidence["source_id"],
+                        locator["type"],
+                        locator["value"],
+                        evidence["excerpt"],
+                        evidence["excerpt_sha256"],
+                        evidence.get("captured_at"),
+                        self._json(evidence),
+                        timestamp,
+                        timestamp,
+                    ),
+                )
+
+            for citation in citations:
+                conn.execute(
+                    """
+                    INSERT INTO research_citations(
+                        citation_id, schema_version, claim_id,
+                        evidence_id, source_id, record_json, created_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(citation_id) DO UPDATE SET
+                        schema_version = excluded.schema_version,
+                        claim_id = excluded.claim_id,
+                        evidence_id = excluded.evidence_id,
+                        source_id = excluded.source_id,
+                        record_json = excluded.record_json
+                    """,
+                    (
+                        citation["citation_id"],
+                        citation["schema_version"],
+                        citation["claim_id"],
+                        citation["evidence_id"],
+                        citation["source_id"],
+                        self._json(citation),
+                        timestamp,
+                    ),
+                )
+
+            # Reconcile only explicitly selected sources. Cited evidence is
+            # retained; the foreign key remains the final integrity safeguard.
+            for source_id in sorted(replace_evidence_sources):
+                current_ids = {
+                    evidence["evidence_id"]
+                    for evidence in evidences
+                    if evidence["source_id"] == source_id
+                }
+
+                old_rows = conn.execute(
+                    """
+                    SELECT evidence_id
+                    FROM research_evidences
+                    WHERE source_id = ?
+                    """,
+                    (source_id,),
+                ).fetchall()
+
+                for row in old_rows:
+                    evidence_id = row["evidence_id"]
+                    if evidence_id in current_ids:
+                        continue
+
+                    citation = conn.execute(
+                        """
+                        SELECT 1
+                        FROM research_citations
+                        WHERE evidence_id = ?
+                        LIMIT 1
+                        """,
+                        (evidence_id,),
+                    ).fetchone()
+
+                    if citation is None:
+                        conn.execute(
+                            """
+                            DELETE FROM research_evidences
+                            WHERE evidence_id = ? AND source_id = ?
+                            """,
+                            (evidence_id, source_id),
+                        )
+
+        return {
+            "sources": len(sources),
+            "evidences": len(evidences),
+            "claims": len(claims),
+            "citations": len(citations),
+        }
+
+    def search(
+        self,
+        query: str,
+        *,
+        limit: int = 10,
+        source_id: str | None = None,
+    ) -> list[dict]:
+        """Search evidence excerpts using FTS5 relevance ranking."""
+        if not isinstance(query, str) or not query.strip():
+            raise ResearchStoreError("consulta vazia")
+
+        if isinstance(limit, bool) or not isinstance(limit, int):
+            raise ResearchStoreError("limit deve ser inteiro")
+
+        if not 1 <= limit <= 100:
+            raise ResearchStoreError("limit deve estar entre 1 e 100")
+
+        if source_id is not None and (
+            not isinstance(source_id, str) or not source_id.strip()
+        ):
+            raise ResearchStoreError("source_id inválido")
+
+        terms = re.findall(r"\w+", query, flags=re.UNICODE)
+        if not terms:
+            raise ResearchStoreError("consulta sem termos pesquisáveis")
+
+        expression = " AND ".join(
+            '"' + term.replace('"', '""') + '"'
+            for term in terms
+        )
+
+        sql = """
+            SELECT
+                f.evidence_id,
+                f.source_id,
+                e.excerpt,
+                e.locator_type,
+                e.locator_value,
+                e.excerpt_sha256,
+                s.title AS source_title,
+                bm25(research_fts) AS relevance
+            FROM research_fts AS f
+            JOIN research_evidences AS e
+                ON e.evidence_id = f.evidence_id
+            JOIN research_sources AS s
+                ON s.source_id = f.source_id
+            WHERE research_fts MATCH ?
+        """
+
+        params: list[Any] = [expression]
+
+        if source_id is not None:
+            sql += " AND f.source_id = ?"
+            params.append(source_id)
+
+        sql += " ORDER BY relevance LIMIT ?"
+        params.append(limit)
+
+        with self.state.conn() as conn:
+            rows = conn.execute(sql, params).fetchall()
+
+        return [dict(row) for row in rows]
+
+    def get_source(self, source_id: str) -> dict | None:
+        with self.state.conn() as conn:
+            row = conn.execute(
+                """
+                SELECT record_json
+                FROM research_sources
+                WHERE source_id = ?
+                """,
+                (source_id,),
+            ).fetchone()
+
+        return json.loads(row["record_json"]) if row else None
+
+    def get_evidence(self, evidence_id: str) -> dict | None:
+        with self.state.conn() as conn:
+            row = conn.execute(
+                """
+                SELECT record_json
+                FROM research_evidences
+                WHERE evidence_id = ?
+                """,
+                (evidence_id,),
+            ).fetchone()
+
+        return json.loads(row["record_json"]) if row else None
+
+    def get_claim(self, claim_id: str) -> dict | None:
+        with self.state.conn() as conn:
+            row = conn.execute(
+                """
+                SELECT record_json
+                FROM research_claims
+                WHERE claim_id = ?
+                """,
+                (claim_id,),
+            ).fetchone()
+
+        return json.loads(row["record_json"]) if row else None
+
+    def get_citation(self, citation_id: str) -> dict | None:
+        with self.state.conn() as conn:
+            row = conn.execute(
+                """
+                SELECT record_json
+                FROM research_citations
+                WHERE citation_id = ?
+                """,
+                (citation_id,),
+            ).fetchone()
+
+        return json.loads(row["record_json"]) if row else None
+
+    def counts(self) -> dict:
+        """Return persisted record counts."""
+        tables = {
+            "sources": "research_sources",
+            "evidences": "research_evidences",
+            "claims": "research_claims",
+            "citations": "research_citations",
+        }
+
+        with self.state.conn() as conn:
+            return {
+                name: conn.execute(
+                    f"SELECT COUNT(*) FROM {table}"
+                ).fetchone()[0]
+                for name, table in tables.items()
+            }
