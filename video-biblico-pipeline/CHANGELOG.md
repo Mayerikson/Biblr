@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — Audio Post-Production Engine
+
+- Documentada a arquitetura do Audio Post-Production Engine.
+- Definida a separação entre Voice Lab, processamento de áudio e Audio Quality Gate.
+- Planejados análise, equalização, compressão, de-essing, loudness e comparação A/B.
+- Definida integração com Observer/Budget.
+- Preservação obrigatória do áudio original.
+- Implementação ainda não iniciada.
+
+
+
+
 ## Proposta arquitetural 0.4.0 — RAG, qualidade editorial e segurança (2026-12-02)
 
 - Documentada extensão arquitetural para fontes rastreáveis, citações por afirmação e recuperação local avaliável.

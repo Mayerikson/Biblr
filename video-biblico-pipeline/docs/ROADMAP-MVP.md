@@ -108,6 +108,31 @@ Tarefas:
 
 Entregável: narração aprovada e biblioteca de mídia preparada.
 
+### Extensão planejada — Audio Post-Production Engine
+
+Especificação técnica: [`AUDIO-POST-PRODUCTION-ENGINE.md`](AUDIO-POST-PRODUCTION-ENGINE.md).
+
+Objetivo: complementar o Voice Lab com análise, tratamento e validação profissional de narrações, preservando o áudio original.
+
+Entregas incrementais:
+
+- [ ] AP-01 — Contratos de áudio e análise.
+- [ ] AP-02 — Audio Analyzer.
+- [ ] AP-03 — Equalização e processamento dinâmico.
+- [ ] AP-04 — De-essing e redução de ruído.
+- [ ] AP-05 — Saturação opcional e perfis vocais.
+- [ ] AP-06 — Loudness e Limiting.
+- [ ] AP-07 — Comparação A/B.
+- [ ] AP-08 — Audio Quality Gate.
+- [ ] AP-09 — Observabilidade e integração com Observer/Budget.
+- [ ] AP-10 — Homologação perceptiva e integração E2E.
+
+**Separação de responsabilidades:** Voice Lab permanece responsável pela seleção, auditoria e geração de vozes. Audio Post-Production Engine será responsável pelo processamento posterior das narrações.
+
+**Regra:** preservar o original, reutilizar infraestrutura existente e não exigir plugins comerciais.
+
+**Estado:** planejado; nenhuma implementação declarada concluída.
+
 ## MARCO 3 — Produção de vídeos longos
 **Prazo:** Semanas 6 a 8
 **Estimativa:** 30 horas
