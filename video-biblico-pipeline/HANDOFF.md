@@ -254,3 +254,11 @@ Documento arquitetural: `docs/AUDIO-POST-PRODUCTION-ENGINE.md`.
 Implementação planejada para o Marco 2, sem interromper as entregas prioritárias do Biblr 0.4.0.
 
 Nenhuma funcionalidade deste módulo deve ser considerada implementada até sua efetiva homologação.
+
+## BIBLR ENTERPRISE ARCHITECTURE
+
+Arquitetura empresarial documentada em docs/enterprise/.
+Consultar docs/enterprise/README.md.
+Roadmap: docs/enterprise/ROADMAP-ENTERPRISE.md.
+Autonomia supervisionada, infraestrutura hibrida e prioridade em confiabilidade.
+As funcionalidades descritas como arquitetura-alvo dependem de implementacao.

@@ -117,3 +117,11 @@ Novidades:
 - Aplica teto de custo estimado e limite de chamadas antes de qualquer requisição; cache por hash evita cobranças repetidas.
 - Invalida auditoria, referência e confirmação de direitos quando o voice ID de um perfil é alterado.
 - Registra sidecar de proveniência por cena; custo permanece marcado como estimado/não confirmado.
+
+## BIBLR ENTERPRISE ARCHITECTURE
+
+- Adicionada documentacao da arquitetura empresarial.
+- Definidos departamentos e governanca de agentes.
+- Documentadas permissoes, infraestrutura hibrida e seguranca.
+- Adicionado roadmap empresarial.
+- Nenhum codigo de producao alterado.
