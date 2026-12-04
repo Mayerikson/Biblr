@@ -1,218 +1,285 @@
+# BIBLR --- ENTERPRISE GOVERNANCE
 
-# BIBLR — ENTERPRISE GOVERNANCE
 ## Diretrizes Empresariais de Arquitetura, Experimentação e Escala
 
-**Documento:** BIBLR-ENTERPRISE-GOVERNANCE
-**Versão:** 1.0
-**Status:** Proposta para revisão
-**Abrangência:** Toda a empresa Biblr
+**Documento:** BIBLR-ENTERPRISE-GOVERNANCE\
+**Versão:** 1.1\
+**Status:** Proposta para revisão\
+**Abrangência:** Toda a empresa Biblr\
+**Natureza:** Diretriz empresarial de alto nível
 
----
+------------------------------------------------------------------------
 
 ## 1. PROPÓSITO
 
-Estabelecer princípios permanentes de desenvolvimento, pesquisa, experimentação, validação e evolução dos produtos e sistemas da Biblr.
+Estabelecer princípios permanentes para desenvolvimento, pesquisa,
+experimentação, validação, operação e evolução dos produtos e sistemas
+da Biblr.
 
-A Biblr deve ser construída como uma organização tecnológica escalável, modular e sustentável.
+A Biblr deve ser construída como uma organização tecnológica escalável,
+modular, segura e sustentável. Soluções específicas de um produto não
+devem limitar a arquitetura ou a evolução dos demais.
 
-As soluções desenvolvidas para um produto específico não devem limitar a arquitetura ou a evolução dos demais produtos.
-
-Esta diretriz estabelece uma base empresarial comum, independentemente do segmento de atuação de cada projeto.
+Esta diretriz estabelece uma base empresarial comum, independentemente
+do segmento de atuação de cada projeto.
 
 ## 2. PRINCÍPIO FUNDAMENTAL: PENSAR NA EMPRESA, EXPERIMENTAR NO PRODUTO
 
 Toda iniciativa deve considerar dois níveis:
 
-### Nível empresarial
-Define padrões reutilizáveis, arquitetura, governança, segurança, qualidade, documentação e critérios de escala.
+### 2.1. Nível empresarial
 
-### Nível experimental
-Permite testar hipóteses, tecnologias, processos e soluções em um produto ou projeto específico.
+Define princípios, políticas, contratos, critérios de qualidade,
+segurança, documentação e condições para reutilização e escala.
 
-O sucesso de um experimento não significa adoção automática em toda a empresa.
+### 2.2. Nível experimental
 
-A replicação depende de evidências, validação técnica e avaliação de compatibilidade.
+Permite testar hipóteses, tecnologias, processos e soluções em um
+produto ou projeto delimitado.
+
+O sucesso de um experimento não implica adoção automática pela empresa.
+A promoção depende de evidências, validação técnica, avaliação de riscos
+e compatibilidade com os produtos que poderão adotá-lo.
 
 ## 3. EXPERIMENTAÇÃO CONTROLADA
 
-Cada experimento deve possuir:
+Cada experimento relevante deve registrar:
 
-- Problema identificado.
-- Hipótese explícita.
-- Objetivo mensurável.
-- Escopo delimitado.
-- Critérios de sucesso.
-- Critérios de falha.
-- Registro dos resultados.
-- Avaliação dos riscos.
-- Decisão documentada.
+-   Problema e contexto.
+-   Hipótese a testar.
+-   Produto e escopo envolvidos.
+-   Responsável pela execução e responsável pela decisão.
+-   Resultado esperado e indicador observável.
+-   Critérios de sucesso, falha e interrupção.
+-   Riscos, custos e dependências.
+-   Evidências, resultados e limitações.
+-   Decisão final: promover, repetir, adaptar, manter isolado ou
+    encerrar.
 
-Os experimentos devem permitir identificar não apenas o que funcionou, mas também o que falhou e por quê.
-
-Falhas documentadas são ativos de conhecimento empresarial.
+Experimentos devem permitir identificar o que funcionou, o que falhou e
+em quais condições. Falhas documentadas são conhecimento empresarial e
+devem ser consultáveis para evitar repetição.
 
 ## 4. REPLICABILIDADE E ESCALA
 
-Uma solução aprovada em determinado projeto deve ser avaliada quanto à possibilidade de utilização em outros produtos.
+Antes de replicar uma solução em outro produto, avaliar:
 
-Antes da replicação, verificar:
+1.  Compatibilidade arquitetural e funcional.
+2.  Independência de contexto e de dados específicos.
+3.  Segurança, privacidade e requisitos legais aplicáveis.
+4.  Custo total de operação e manutenção.
+5.  Desempenho e comportamento sob carga.
+6.  Manutenibilidade, documentação e observabilidade.
+7.  Dependências, licenças e riscos de fornecedor.
+8.  Benefício demonstrado e custo de adoção.
 
-1. Compatibilidade arquitetural.
-2. Reutilização sem dependências desnecessárias.
-3. Segurança e privacidade.
-4. Custo operacional.
-5. Desempenho.
-6. Manutenibilidade.
-7. Capacidade de escala.
-8. Benefício comprovado.
-
-Quando aplicável, transformar soluções aprovadas em componentes, módulos, bibliotecas ou padrões compartilhados.
-
-Evitar duplicação de código e dependências específicas de um único produto na infraestrutura empresarial.
+Quando aprovada, a solução pode ser transformada em componente, módulo,
+biblioteca, serviço ou padrão compartilhado. A reutilização deve reduzir
+custo e risco, não criar acoplamento artificial.
 
 ## 5. GESTÃO DE ERROS E APRENDIZADO
 
-Todo erro relevante deve gerar:
+Erros relevantes devem gerar, proporcionalmente ao impacto:
 
-- Registro do problema.
-- Identificação da causa raiz.
-- Impacto identificado.
-- Correção implementada.
-- Teste de regressão.
-- Medida preventiva.
-- Documentação do aprendizado.
+-   Registro do sintoma e do contexto.
+-   Avaliação de impacto e abrangência.
+-   Identificação da causa raiz, quando possível.
+-   Correção e evidência de validação.
+-   Teste de regressão ou medida compensatória.
+-   Ação preventiva e responsável.
+-   Atualização da documentação pertinente.
 
-Não corrigir apenas o sintoma quando a causa estrutural puder ser identificada.
-
-Evitar repetição de falhas já conhecidas em outros projetos.
+Não corrigir apenas o sintoma quando uma causa estrutural puder ser
+identificada. Incidentes de segurança, privacidade ou perda de dados
+seguem também o procedimento específico aplicável.
 
 ## 6. ARQUITETURA EMPRESARIAL
 
-Os sistemas devem priorizar:
+Os produtos devem priorizar, conforme sua natureza:
 
-- Modularidade.
-- Baixo acoplamento.
-- Interfaces bem definidas.
-- Separação de responsabilidades.
-- Configuração independente de código.
-- Observabilidade.
-- Segurança por padrão.
-- Testabilidade.
-- Versionamento.
-- Compatibilidade evolutiva.
+-   Modularidade e baixo acoplamento.
+-   Interfaces e contratos explícitos.
+-   Separação de responsabilidades.
+-   Configuração separada do código.
+-   Segurança por padrão e privilégio mínimo.
+-   Observabilidade e diagnóstico.
+-   Testabilidade e automação.
+-   Versionamento e migrações controladas.
+-   Compatibilidade evolutiva.
+-   Documentação suficiente para operação e manutenção.
 
-Cada produto pode possuir tecnologias e arquiteturas específicas, desde que respeite os contratos e padrões empresariais aplicáveis.
+Cada produto pode adotar tecnologias e arquiteturas próprias, desde que
+respeite os padrões empresariais aplicáveis ou registre uma exceção
+aprovada.
 
 ## 7. QUALIDADE E VALIDAÇÃO
 
-Nenhuma funcionalidade deve ser considerada pronta exclusivamente porque executou sem apresentar erros.
+Uma funcionalidade não está pronta apenas porque executou sem erro
+aparente. A validação deve ser proporcional ao risco e considerar,
+quando aplicável:
 
-A validação deve considerar:
+-   Testes unitários, integração e regressão.
+-   Validação de contratos e migrações.
+-   Cenários negativos, recuperação e tratamento de falhas.
+-   Segurança e privacidade.
+-   Desempenho e consumo de recursos.
+-   Observabilidade e evidências de funcionamento.
+-   Revisão humana para decisões de risco relevante.
 
-- Testes unitários.
-- Testes de integração.
-- Testes de regressão.
-- Validação de contratos.
-- Tratamento de falhas.
-- Segurança.
-- Desempenho.
-- Evidências de funcionamento.
-- Revisão humana quando necessária.
-
-Em sistemas que produzem informações factuais, a rastreabilidade das afirmações até suas fontes deve ser preservada.
-
-A aprovação automatizada não substitui a responsabilidade humana quando houver risco editorial, factual ou operacional relevante.
+Em sistemas que produzem informações factuais, a rastreabilidade entre
+afirmações e evidências deve ser preservada. Aprovação automatizada não
+substitui responsabilidade humana quando houver risco factual,
+editorial, legal ou operacional relevante.
 
 ## 8. DOCUMENTAÇÃO E CONHECIMENTO
 
-Decisões arquiteturais relevantes devem ser documentadas.
+Decisões e procedimentos relevantes devem ser documentados de forma
+recuperável e versionada. Utilizar, conforme aplicável:
 
-Utilizar, conforme aplicável:
+-   ADRs para decisões arquiteturais.
+-   CHANGELOG para alterações relevantes.
+-   ROADMAP para evolução planejada.
+-   Testes automatizados para contratos.
+-   Runbooks para operação e recuperação.
+-   Registros de experimentos e incidentes para preservar aprendizados.
 
-- ADRs para decisões arquiteturais.
-- CHANGELOG para alterações.
-- ROADMAP para evolução.
-- Testes automatizados para contratos.
-- Documentação técnica para operação.
-- Relatórios de experimentação para registrar resultados.
-
-O conhecimento empresarial não deve depender exclusivamente da memória de colaboradores ou agentes de IA.
+O conhecimento empresarial não deve depender exclusivamente da memória
+de colaboradores ou agentes de IA.
 
 ## 9. INTELIGÊNCIA ARTIFICIAL E AUTOMAÇÃO
 
-Sistemas baseados em IA devem possuir:
+Sistemas baseados em IA devem possuir, de acordo com o risco:
 
-- Limites de responsabilidade.
-- Rastreabilidade de entradas e saídas.
-- Controle de custos.
-- Observabilidade.
-- Tratamento de respostas inválidas.
-- Proteção contra instruções maliciosas.
-- Avaliação de qualidade.
-- Possibilidade de revisão humana.
+-   Finalidade e limites de responsabilidade definidos.
+-   Rastreabilidade de entradas, saídas, modelos e versões relevantes.
+-   Controle de custos, quotas e limites operacionais.
+-   Observabilidade e tratamento de respostas inválidas.
+-   Proteção contra instruções maliciosas e exposição de dados.
+-   Avaliação de qualidade e monitoramento de deriva.
+-   Revisão humana e mecanismo de intervenção quando necessário.
 
-A IA deve ampliar a capacidade operacional, sem eliminar os mecanismos de controle e responsabilidade.
+Dados sensíveis, credenciais e informações de clientes não devem ser
+enviados a provedores sem autorização e avaliação adequadas. A IA amplia
+a capacidade operacional, mas não elimina controles nem
+responsabilidade.
 
 ## 10. GOVERNANÇA DE MUDANÇAS
 
-Mudanças empresariais e mudanças específicas de produtos devem ser diferenciadas.
+Distinguir mudanças empresariais de mudanças específicas de produto.
 
-Mudanças de abrangência empresarial exigem avaliação de impacto nos produtos que adotam o padrão.
+Mudanças empresariais exigem avaliação dos produtos, sistemas e equipes
+afetados. Mudanças experimentais devem permanecer isoladas até
+aprovação.
 
-Mudanças experimentais devem permanecer isoladas até sua aprovação.
+Utilizar branches, commits, pull requests, revisão e CI conforme o risco
+e o fluxo do repositório. Mudanças de alto impacto devem incluir plano
+de migração, estratégia de reversão e comunicação aos responsáveis
+afetados.
 
-Nenhuma alteração deve ser promovida automaticamente para todos os produtos apenas porque funcionou em um projeto-piloto.
+Nenhuma solução deve ser promovida automaticamente para todos os
+produtos por ter funcionado em um piloto.
 
-Utilizar branches, commits, pull requests e CI para manter rastreabilidade e controle de alterações.
+## 11. CRITÉRIOS DE PROMOÇÃO DE EXPERIMENTOS
 
-## 11. CRITÉRIOS DE PROMOÇÃO DE UM EXPERIMENTO
+Um experimento pode ser candidato a padrão empresarial quando:
 
-Um experimento poderá ser promovido a padrão empresarial quando:
+1.  Problema, hipótese, escopo e resultados estiverem documentados.
+2.  Os critérios de sucesso tiverem sido atendidos com evidências.
+3.  Limitações, riscos e custos forem conhecidos.
+4.  A implementação e seus testes forem revisados.
+5.  A aplicabilidade a outros produtos tiver sido demonstrada, não
+    presumida.
+6.  Segurança, privacidade, licenças e operação tiverem sido avaliadas.
+7.  Houver responsável pela manutenção e aprovação técnica registrada.
 
-1. Seu resultado estiver documentado.
-2. Os critérios de sucesso tiverem sido atendidos.
-3. Os riscos forem conhecidos e aceitáveis.
-4. A implementação tiver sido validada.
-5. Sua aplicabilidade a outros produtos tiver sido demonstrada.
-6. Existirem testes suficientes.
-7. Houver aprovação técnica responsável.
+A decisão pode ser: promover, promover com condições, adaptar, manter
+específico, repetir ou rejeitar. A promoção deve indicar versão, escopo,
+responsável e plano de adoção.
 
-As soluções que não atenderem aos critérios devem permanecer experimentais, ser revisadas ou descartadas.
+## 12. RESPONSABILIDADES E DIREITOS DE DECISÃO
 
-## 12. PRINCÍPIO DE EVOLUÇÃO PERENE
+As responsabilidades devem ser atribuídas nominalmente ou por função em
+cada iniciativa. No mínimo, distinguir:
 
-A Biblr deve evoluir continuamente sem comprometer sua estabilidade.
+-   **Responsável empresarial:** mantém os princípios e decide sobre
+    padrões de abrangência empresarial.
+-   **Responsável pelo produto:** responde pelo contexto, prioridades,
+    riscos e adoção no produto.
+-   **Responsável técnico:** avalia arquitetura, implementação, testes e
+    operação.
+-   **Revisor:** verifica evidências, riscos e conformidade da mudança.
+-   **Responsável por segurança/privacidade:** participa quando dados,
+    credenciais, exposição ou risco justificarem.
 
-Priorizar:
+Uma mesma pessoa pode acumular funções em equipes pequenas, mas a
+decisão, o escopo e a responsabilidade devem permanecer explícitos.
+Agentes de IA podem auxiliar na análise e execução, mas não assumem
+autoridade empresarial nem aprovação final.
 
-- Melhorias incrementais.
-- Compatibilidade retroativa quando viável.
-- Migrações controladas.
-- Eliminação de dívida técnica.
-- Reutilização de conhecimento.
-- Prevenção de regressões.
-- Sustentabilidade operacional.
+## 13. SEGURANÇA, PRIVACIDADE E CONTINUIDADE
 
-A arquitetura deve permitir que novos produtos sejam desenvolvidos sem reconstruir continuamente soluções já dominadas pela empresa.
+Cada produto deve identificar os dados que coleta, utiliza, armazena e
+compartilha; limitar acesso ao necessário; proteger segredos fora do
+código; manter dependências sob controle; e definir backup, restauração
+e resposta a incidentes de acordo com sua criticidade.
 
-## 13. APLICAÇÃO INICIAL
+Mudanças que afetem dados, autenticação, permissões, pagamentos,
+integrações externas ou disponibilidade exigem avaliação de risco
+específica antes da liberação.
 
-O projeto Video Bíblico Pipeline poderá funcionar como ambiente inicial de experimentação dessas diretrizes.
+## 14. INDICADORES E REVISÃO DA GOVERNANÇA
 
-Suas descobertas deverão ser classificadas em:
+A governança deve ser avaliada por indicadores úteis à tomada de
+decisão, e não por volume de documentos. Exemplos:
 
-- Conhecimento específico do produto.
-- Componentes potencialmente reutilizáveis.
-- Padrões empresariais candidatos.
-- Experimentos rejeitados.
-- Riscos e aprendizados documentados.
+-   Taxa de falhas e regressões após releases.
+-   Tempo de recuperação de incidentes.
+-   Cobertura dos fluxos críticos por testes.
+-   Custo operacional por produto ou fluxo.
+-   Disponibilidade e desempenho, quando aplicável.
+-   Experimentos concluídos com decisão documentada.
+-   Componentes reutilizados com adoção efetiva.
+-   Exceções abertas, vencidas e encerradas.
 
-A experiência adquirida nesse projeto servirá como base para avaliar futuras aplicações empresariais.
+Metas e limites devem ser definidos por produto conforme criticidade,
+estágio e capacidade operacional. A diretriz deve ser revista
+periodicamente e quando mudanças relevantes no negócio, tecnologia ou
+risco justificarem.
 
-Isso não significa que todas as soluções bíblicas sejam automaticamente adequadas aos demais produtos.
+## 15. EXCEÇÕES E DESVIOS CONTROLADOS
 
-## 14. REGRA FINAL
+Um produto pode solicitar exceção quando um padrão empresarial for
+incompatível, desproporcional ou inviável em seu contexto. A solicitação
+deve registrar motivo, escopo, riscos, controles compensatórios,
+responsável, aprovador e prazo de revisão.
 
-**Pensar em escala desde o início. Experimentar com responsabilidade. Validar antes de replicar. Documentar para não repetir erros. Evoluir sem perder estabilidade.**
+Exceções não revogam requisitos legais ou obrigações de segurança.
+Exceções temporárias devem ter data de validade ou condição objetiva de
+encerramento. Desvios não documentados não devem se tornar padrões de
+fato.
 
-A Biblr deve transformar experiências individuais em conhecimento empresarial reutilizável.
+## 16. APLICAÇÃO INICIAL
+
+O Video Bíblico Pipeline poderá funcionar como ambiente inicial de
+experimentação destas diretrizes. Suas descobertas devem ser
+classificadas em:
+
+-   Conhecimento específico do produto.
+-   Componentes potencialmente reutilizáveis.
+-   Padrões empresariais candidatos.
+-   Experimentos rejeitados ou inconclusivos.
+-   Riscos, limitações e aprendizados documentados.
+
+A experiência adquirida servirá para avaliar futuras aplicações
+empresariais. Soluções próprias do contexto bíblico não são
+automaticamente adequadas aos demais produtos.
+
+## 17. REGRA FINAL
+
+**Pensar em escala desde o início. Experimentar com responsabilidade.
+Validar antes de replicar. Documentar para não repetir erros. Evoluir
+sem perder estabilidade.**
+
+A Biblr deve transformar experiências individuais em conhecimento
+empresarial reutilizável, sem sacrificar a adequação de cada produto ao
+seu contexto.
