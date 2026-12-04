@@ -1448,10 +1448,10 @@ def run_model(run_dir: Path, model: str, sources: list[dict],
         max_seconds=900,
     )
     provider = CapturingOpenAICompat(
-        name=f"ollama-v0151-{model_slug}",
-        base_url="http://localhost:11434/v1",
+        name=f"openrouter-v0151-{model_slug}",
+        base_url="https://openrouter.ai/api/v1",
         model=model,
-        api_key="",
+        api_key=cfg.secret("OPENROUTER_API_KEY"),
         cost_per_1k=0.0,
         timeout=int(getattr(cfg, "get_path", lambda *_: 120)("llm.timeout_segundos", 120)),
         evidence_ids=evidence_ids,
@@ -1842,8 +1842,10 @@ def main():
             audit_responses = []
             def make_audit_client(stage_name: str):
                 audit_provider = CapturingAuditOpenAICompat(
-                    name=f"ollama-{stage_name.lower()}-{peer_model.replace(':', '_').replace('/', '_')}",
-                    base_url="http://localhost:11434/v1", model=peer_model, api_key="",
+                    name=f"openrouter-{stage_name.lower()}-{peer_model.replace(':', '_').replace('/', '_')}",
+                    base_url="https://openrouter.ai/api/v1",
+                    model=peer_model,
+                    api_key=cfg.secret("OPENROUTER_API_KEY"),
                     cost_per_1k=0.0, timeout=int(cfg.get_path("llm.timeout_segundos", 120)),
                     stage=stage_name,
                 )
