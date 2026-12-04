@@ -215,3 +215,41 @@ def test_llm_provider_response_size_is_bounded(monkeypatch):
     monkeypatch.setattr("vbp.llm.urllib.request.urlopen", lambda *args, **kwargs: OversizedResponse())
     with pytest.raises(LLMError, match="excedeu"):
         _post_json("https://provider.invalid", {}, {})
+
+
+def test_budget_reserva_custo_antes_da_chamada():
+    budget = Budget(max_llm_calls=3, max_tokens_est=10000, max_cost_brl=0.01)
+    budget.reserve_llm(100, 0.006)
+    with pytest.raises(BudgetExceeded, match="custo estimado"):
+        budget.reserve_llm(100, 0.005)
+    report = budget.report()["used"]
+    assert report["llm_calls"] == 1
+    assert report["cost_brl"] == pytest.approx(0.006)
+
+
+def test_budget_add_cost_nao_mutaciona_ao_ultrapassar():
+    budget = Budget(max_cost_brl=0.01)
+    budget.add_cost(0.006)
+    with pytest.raises(BudgetExceeded):
+        budget.add_cost(0.005)
+    assert budget.report()["used"]["cost_brl"] == pytest.approx(0.006)
+
+
+def test_openai_compat_timeout_configuravel():
+    from vbp.llm import OpenAICompat
+    provider = OpenAICompat("local", "http://localhost:11434/v1", "qwen", timeout=37)
+    assert provider.timeout == 37
+    with pytest.raises(ValueError, match="timeout"):
+        OpenAICompat("local", "http://localhost:11434/v1", "qwen", timeout=0)
+
+
+def test_llm_bloqueia_custo_estimado_antes_do_provedor(tmp_path):
+    calls = []
+    provider = FakeProvider(lambda prompt: calls.append(prompt) or '{"ok":true}')
+    provider.cost_per_1k = 100.0
+    budget = Budget(max_llm_calls=5, max_tokens_est=10000, max_cost_brl=0.001)
+    client, _ = _client(tmp_path, [provider], budget)
+    with pytest.raises(BudgetExceeded, match="custo estimado"):
+        client.json("prompt curto", temperature=0, stage="TEST_COST")
+    assert calls == []
+    assert budget.report()["used"]["llm_calls"] == 0

@@ -30,6 +30,7 @@ traducao_biblica = "parafrase"   # cite referências; não copie trechos longos 
 max_palavras_citacao = 25
 
 [llm]
+timeout_segundos = 180       # timeout por requisição HTTP de LLM
 # Ordem de tentativa. Provedor que falhar é desligado pelo resto da execução (circuit breaker).
 cadeia = ["local", "gemini"]
 temperatura_roteiro = 0.7

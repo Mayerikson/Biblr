@@ -53,16 +53,19 @@ def _post_json(url: str, body: dict, headers: dict, timeout: int = 120) -> dict:
 
 
 class OpenAICompat(Provider):
-    def __init__(self, name: str, base_url: str, model: str, api_key: str = "", cost_per_1k: float = 0.0):
+    def __init__(self, name: str, base_url: str, model: str, api_key: str = "",
+                 cost_per_1k: float = 0.0, timeout: int = 120):
+        if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout < 1:
+            raise ValueError("timeout deve ser inteiro >= 1")
         self.name, self.base_url, self.model = name, base_url.rstrip("/"), model
-        self.api_key, self.cost_per_1k = api_key, cost_per_1k
+        self.api_key, self.cost_per_1k, self.timeout = api_key, cost_per_1k, timeout
 
     def complete(self, prompt: str, temperature: float) -> str:
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
         data = _post_json(f"{self.base_url}/chat/completions", {
             "model": self.model, "temperature": temperature,
             "messages": [{"role": "user", "content": prompt}],
-        }, headers)
+        }, headers, timeout=self.timeout)
         try:
             return str(data["choices"][0]["message"]["content"])
         except (KeyError, IndexError, TypeError) as exc:
@@ -70,8 +73,11 @@ class OpenAICompat(Provider):
 
 
 class Gemini(Provider):
-    def __init__(self, name: str, model: str, api_key: str, cost_per_1k: float = 0.0):
+    def __init__(self, name: str, model: str, api_key: str, cost_per_1k: float = 0.0, timeout: int = 120):
+        if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout < 1:
+            raise ValueError("timeout deve ser inteiro >= 1")
         self.name, self.model, self.api_key, self.cost_per_1k = name, model, api_key, cost_per_1k
+        self.timeout = timeout
 
     def complete(self, prompt: str, temperature: float) -> str:
         if not self.api_key:
@@ -80,7 +86,7 @@ class Gemini(Provider):
         data = _post_json(url, {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"},
-        }, {"x-goog-api-key": self.api_key})
+        }, {"x-goog-api-key": self.api_key}, timeout=self.timeout)
         try:
             return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
         except (KeyError, IndexError, TypeError) as exc:
@@ -106,10 +112,11 @@ def build_providers(cfg) -> list[Provider]:
             continue
         api_key = cfg.secret(d.get("api_key_env", ""))
         cost = float(d.get("custo_por_1k_tokens_brl", 0.0))
+        timeout = int(d.get("timeout_segundos", cfg.get_path("llm.timeout_segundos", 120)))
         if d.get("tipo") == "openai_compat":
-            out.append(OpenAICompat(key, d["base_url"], d["modelo"], api_key, cost))
+            out.append(OpenAICompat(key, d["base_url"], d["modelo"], api_key, cost, timeout))
         elif d.get("tipo") == "gemini":
-            out.append(Gemini(key, d["modelo"], api_key, cost))
+            out.append(Gemini(key, d["modelo"], api_key, cost, timeout))
     return out
 
 
@@ -174,7 +181,8 @@ class LLMClient:
                 except LLMError:
                     pass  # cache corrompido: segue para chamada real
             tokens = estimate_tokens(prompt) + 2000  # entrada + margem de saída (ESTIMADO)
-            self.budget.reserve_llm(tokens)  # BudgetExceeded propaga: etapa vira BLOCKED
+            cost_est = tokens / 1000 * float(prov.cost_per_1k)
+            self.budget.reserve_llm(tokens, cost_est)  # bloqueia antes da chamada
             self.obs.count("llm_calls")
             self.obs.count("tokens_est", tokens)
             try:
@@ -189,9 +197,8 @@ class LLMClient:
                 if idx + 1 < len(self.providers):
                     self.obs.count("fallbacks")
                 continue
-            cost = tokens / 1000 * prov.cost_per_1k
+            cost = cost_est
             self.obs.count("cost_brl_est", cost)
-            self.budget.add_cost(cost)
             self.state.cache_put(key, prov.name, prov.model, raw)
             self.obs.event("llm_call", episode=episode, stage=stage, provider=prov.name,
                            model=prov.model, tokens_est=tokens, cost_brl_est=round(cost, 4))

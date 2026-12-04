@@ -62,26 +62,38 @@ class Budget:
         if elapsed > self.max_seconds:
             raise BudgetExceeded(f"tempo de execução {elapsed:.0f}s > limite {self.max_seconds}s")
 
-    def reserve_llm(self, tokens_est: int) -> None:
-        """Verifica ANTES da chamada; registra o uso só se couber."""
+    def reserve_llm(self, tokens_est: int, cost_est: float = 0.0) -> None:
+        """Reserva chamadas, tokens e custo estimado ANTES da chamada."""
         if isinstance(tokens_est, bool) or not isinstance(tokens_est, int) or tokens_est < 0:
             raise ValueError("tokens_est deve ser um inteiro >= 0")
+        if (isinstance(cost_est, bool) or not isinstance(cost_est, (int, float))
+                or not math.isfinite(float(cost_est)) or cost_est < 0):
+            raise ValueError("cost_est deve ser um número finito >= 0")
         self.check_time()
         if self.used["llm_calls"] + 1 > self.max_llm_calls:
             raise BudgetExceeded(f"chamadas de LLM: limite {self.max_llm_calls} atingido")
         if self.used["tokens_est"] + tokens_est > self.max_tokens_est:
             raise BudgetExceeded(
                 f"tokens estimados: {self.used['tokens_est']} + {tokens_est} > limite {self.max_tokens_est}")
+        if self.used["cost_brl"] + float(cost_est) > self.max_cost_brl:
+            raise BudgetExceeded(
+                f"custo estimado: R${self.used['cost_brl']:.4f} + R${float(cost_est):.4f} "
+                f"> limite R${self.max_cost_brl:.4f}"
+            )
         self.used["llm_calls"] += 1
         self.used["tokens_est"] += tokens_est
+        self.used["cost_brl"] += float(cost_est)
 
     def add_cost(self, brl: float) -> None:
         if (isinstance(brl, bool) or not isinstance(brl, (int, float))
                 or not math.isfinite(float(brl)) or brl < 0):
             raise ValueError("custo deve ser um número finito >= 0")
-        self.used["cost_brl"] += brl
-        if self.used["cost_brl"] > self.max_cost_brl:
-            raise BudgetExceeded(f"custo estimado R${self.used['cost_brl']:.2f} > limite R${self.max_cost_brl:.2f}")
+        if self.used["cost_brl"] + float(brl) > self.max_cost_brl:
+            raise BudgetExceeded(
+                f"custo estimado R${self.used['cost_brl'] + float(brl):.2f} "
+                f"> limite R${self.max_cost_brl:.2f}"
+            )
+        self.used["cost_brl"] += float(brl)
 
     def check_scenes(self, n: int) -> None:
         if n > self.max_scenes:
