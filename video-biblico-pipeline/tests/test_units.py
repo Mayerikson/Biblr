@@ -253,3 +253,48 @@ def test_llm_bloqueia_custo_estimado_antes_do_provedor(tmp_path):
         client.json("prompt curto", temperature=0, stage="TEST_COST")
     assert calls == []
     assert budget.report()["used"]["llm_calls"] == 0
+
+
+def test_json_invalido_faz_retry_no_mesmo_provedor_sem_abrir_circuit_breaker(tmp_path):
+    respostas = iter(["isto não é JSON", '{"ok": true}'])
+    chamadas = []
+
+    def responder(prompt):
+        chamadas.append(prompt)
+        return next(respostas)
+
+    client, obs = _client(
+        tmp_path, [FakeProvider(responder, "ollama")],
+        Budget(max_llm_calls=5, max_retries_per_stage=1),
+    )
+    data, provenance = client.json("retorne JSON", temperature=0, stage="TEST_RETRY")
+    assert data == {"ok": True}
+    assert provenance["attempts"] == 2
+    assert len(chamadas) == 2
+    assert "CORREÇÃO DE FORMATO" in chamadas[1]
+    assert "ollama" not in client.broken
+    assert client.budget.report()["used"]["llm_calls"] == 2
+    assert obs.metrics["llm_invalid_json"] == 1
+
+
+def test_json_invalido_esgota_retry_e_faz_fallback_sem_quebrar_provedor(tmp_path):
+    chamadas = {"ruim": 0, "bom": 0}
+
+    def ruim(prompt):
+        chamadas["ruim"] += 1
+        return "resposta sem estrutura"
+
+    def bom(prompt):
+        chamadas["bom"] += 1
+        return '{"fallback": true}'
+
+    client, obs = _client(
+        tmp_path, [FakeProvider(ruim, "ruim"), FakeProvider(bom, "bom")],
+        Budget(max_llm_calls=8, max_retries_per_stage=1),
+    )
+    data, provenance = client.json("retorne JSON", temperature=0, stage="TEST_FALLBACK")
+    assert data == {"fallback": True}
+    assert provenance["provider"] == "bom"
+    assert chamadas == {"ruim": 2, "bom": 1}
+    assert "ruim" not in client.broken
+    assert obs.metrics["fallbacks"] == 1
