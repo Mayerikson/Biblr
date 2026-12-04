@@ -1429,7 +1429,7 @@ def _select_peer_model(candidate: str, available: list[str]) -> str | None:
 
 
 def run_model(run_dir: Path, model: str, sources: list[dict],
-              evidences: list[dict], evidence_ids: list[str], temperature: float):
+              evidences: list[dict], evidence_ids: list[str], temperature: float, cfg):
     model_slug = model.replace(":", "_").replace("/", "_")
     model_dir = run_dir / model_slug
     model_dir.mkdir(parents=True, exist_ok=True)
@@ -1826,7 +1826,7 @@ def main():
     completed_payloads = {}
     for model in args.models:
         print(f"\\n=== Executando {model} ===")
-        payload = run_model(run_dir, model, sources, evidences, evidence_ids, args.temperature)
+        payload = run_model(run_dir, model, sources, evidences, evidence_ids, args.temperature, cfg)
         completed_payloads[model] = payload
 
     # Segunda etapa: auditoria independente cruzada entre modelos diferentes.
