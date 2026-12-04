@@ -132,3 +132,52 @@ Não iniciar com um enxame de agentes autônomos.
 **Decisão:** manter o piloto Rute 1 como não executado até que haja execução real documentada, com aprovação, artefatos e QA.
 
 Uma demo sintética bem-sucedida não substitui um piloto editorial real.
+
+<!-- BIBLR-QUALITY-EXTENSION-2026-12 -->
+## ADR-013 — Avaliação de qualidade multidimensional
+
+**Status:** APROVADA COMO DIRETRIZ; implementação pendente.
+
+**Decisão:** avaliar qualidade editorial, factual/evidencial, visual, cinematográfica e técnica em dimensões separadas. Um resultado agregado não pode ocultar uma falha crítica em uma dimensão.
+
+**Consequências:**
+- cada avaliação identifica artefato e versão;
+- regras determinísticas, avaliação por modelo e aprovação humana são explicitamente diferenciadas;
+- `WARN`, `FAIL` e `NOT_ASSESSED` não podem ser convertidos em `PASS` por ausência de erro técnico;
+- os gates humanos existentes permanecem obrigatórios.
+
+## ADR-014 — Design System e Bíblia Visual versionados
+
+**Status:** APROVADA COMO DIRETRIZ; implementação pendente.
+
+**Decisão:** separar identidade visual da marca, Bíblia Visual específica do episódio e requisitos técnicos de plataforma.
+
+**Consequências:**
+- tokens e referências aprovadas são versionados;
+- consistência não significa repetir a mesma composição;
+- nenhuma paleta, tipografia ou identidade nova será presumida sem aprovação do responsável;
+- mudanças não alteram retroativamente episódios já aprovados.
+
+## ADR-015 — Anti-slop por auditoria de artefatos
+
+**Status:** APROVADA COMO DIRETRIZ; implementação pendente.
+
+**Decisão:** detectar repetição e clichês por análise dos artefatos e histórico disponível, oferecendo alternativas limitadas e justificadas.
+
+**Consequências:**
+- similaridade é sinal de revisão, não reprovação automática;
+- não implementar FTPO, alteração de logits ou controle interno de modelos externos;
+- toda revisão registra motivo, alternativas e decisão;
+- preservar voz editorial e especificidade histórica.
+
+## ADR-016 — Direção cinematográfica estruturada
+
+**Status:** APROVADA COMO DIRETRIZ; implementação pendente.
+
+**Decisão:** o storyboard pode especificar intenção dramática, escala/ângulo de plano, composição, movimento de câmera, iluminação, duração e continuidade.
+
+**Consequências:**
+- movimentos de câmera devem ter motivação narrativa;
+- imagem-base deve passar por revisão antes de consumir geração de vídeo quando o provedor permitir;
+- continuidade é avaliada contra a Bíblia Visual do episódio;
+- integração deve reutilizar contratos e pipeline existentes.

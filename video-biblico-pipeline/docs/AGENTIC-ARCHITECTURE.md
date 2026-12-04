@@ -280,3 +280,30 @@ A existência desses módulos não prova que todos os contratos ou requisitos de
 - dashboard avançado de analytics;
 - otimização automática de afiliados;
 - previsão garantida de viralização ou receita.
+
+<!-- BIBLR-QUALITY-EXTENSION-2026-12 -->
+## 14. Qualidade editorial e audiovisual como capacidades governadas
+
+A arquitetura deve incorporar avaliação de qualidade como capacidade especializada invocada pelo orquestrador, sem criar um runtime paralelo.
+
+### 14.1 Capacidades avaliadoras
+- **Editorial:** especificidade, coerência, repetição, clichês, ritmo, adequação ao público e aderência ao briefing.
+- **Factual/evidencial:** relação entre afirmações e fontes, grau de suporte, incerteza e ausência de evidência.
+- **Visual:** aderência à Bíblia Visual, continuidade, composição, plausibilidade histórica e artefatos.
+- **Cinematográfica:** relação entre intenção dramática, plano, movimento, iluminação e transição.
+- **Técnica:** áudio, vídeo, sincronização, render, metadados e requisitos de plataforma.
+
+### 14.2 Contrato de avaliação
+Toda avaliação deve identificar `artifact_id`, versão/hash do artefato, `run_id`, avaliador e versão, dimensões avaliadas, status por dimensão, evidências observáveis, limitações, recomendações e necessidade de revisão humana. Saídas devem ser estruturadas e validadas por schema.
+
+### 14.3 Separação de autoridade
+Validadores determinísticos podem bloquear violações objetivas. Modelos podem apontar riscos e recomendar revisões, mas não devem inventar evidências nem aprovar sozinhos fatos controversos, direitos, decisões editoriais críticas ou publicação. A autoridade final permanece nos gates humanos definidos.
+
+### 14.4 Anti-slop sem controle de pesos
+A aplicação não depende de FTPO, alteração de logits ou backtracking interno de modelos hospedados. Pode detectar padrões repetidos nos artefatos, comparar com histórico disponível, pedir alternativas limitadas e registrar a escolha. Similaridade é um sinal para revisão, não reprovação automática.
+
+### 14.5 Eficiência e observabilidade
+Toda avaliação e tentativa adicional deve consumir o `Budget` existente e emitir eventos no `Observer` existente. Registrar modelo/provedor, tokens quando disponíveis, duração, custo estimado/real, tentativas, motivo de retry e resultado. Limites excedidos bloqueiam ou solicitam decisão; não desativam silenciosamente controles críticos.
+
+### 14.6 Promoção de capacidade a agente
+Uma capacidade só pode virar agente separado mediante ADR, problema demonstrado, benefício mensurável, fronteira de contexto/ferramentas clara, contrato, orçamento, política de permissões e testes. Não adotar enxame autônomo no MVP.

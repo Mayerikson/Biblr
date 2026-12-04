@@ -125,3 +125,11 @@ Novidades:
 - Documentadas permissoes, infraestrutura hibrida e seguranca.
 - Adicionado roadmap empresarial.
 - Nenhum codigo de producao alterado.
+
+## Unreleased — Qualidade editorial e cinematográfica (2026-12-04)
+
+- Planejadas extensões para avaliação anti-slop, Design System operacional e direção cinematográfica estruturada.
+- Definidas ADRs 013–016 como diretrizes aprovadas; implementação permanece pendente.
+- Criado `CINEMATIC-QUALITY-STANDARD.md` como padrão proposto.
+- Preservados o orquestrador supervisionado, os gates humanos, Bounded Efficiency e Explain Observability existentes.
+- Nenhuma alteração de código, stack, configuração de produção ou dependência foi incluída.
