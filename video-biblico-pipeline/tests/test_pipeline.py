@@ -174,3 +174,18 @@ def test_demo_script_matches_one_minute_target():
     })
     failures = [item for item in validate_script(script, cfg, ["1 Samuel 17:4-11", "1 Samuel 17:32-37", "1 Samuel 17:45-47"]) if item["status"] == "FAIL"]
     assert failures == []
+
+
+def test_pipeline_reinicia_retries_em_execucoes_consecutivas(make_pipeline, episode):
+    p = make_pipeline()
+    p.state.add_episode(*episode)
+
+    client = p.llm
+    key = (p.obs.run_id, "EP001", "ROTEIRO")
+
+    p.stage_script = lambda ep, info: None
+
+    for _ in range(2):
+        client._stage_retries[key] = 1
+        p.run("EP001", until="ROTEIRO")
+        assert key not in client._stage_retries

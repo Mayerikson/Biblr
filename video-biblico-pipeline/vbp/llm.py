@@ -163,52 +163,120 @@ class LLMClient:
         if not providers:
             raise LLMError("nenhum provedor de LLM configurado (veja [llm] no TOML)")
         self.providers, self.state, self.obs, self.budget = providers, state, obs, budget
+        self._stage_retries: dict[tuple[str, str, str], int] = {}
         self.broken: set[str] = set()
+
+
+    def reset_run(self) -> None:
+        """Reinicia os limites de retry para uma nova execução."""
+        self._stage_retries.clear()
 
     def json(self, prompt: str, *, temperature: float, stage: str, episode: str | None = None,
              use_cache: bool = True) -> tuple[Any, dict]:
         last_err = ""
+        logical_stage = "ROTEIRO" if stage.startswith("ROTEIRO") else stage
+        stage_key = (self.obs.run_id, episode or "", logical_stage)
+
         for idx, prov in enumerate(self.providers):
             if prov.name in self.broken:
                 continue
+
             key = sha256_text(prov.name, prov.model, f"{temperature:.2f}", prompt)
             cached = self.state.cache_get(key) if use_cache else None
+
             if cached is not None:
                 self.obs.count("llm_cache_hits")
-                self.obs.event("llm_cache_hit", episode=episode, stage=stage, provider=prov.name)
+                self.obs.event(
+                    "llm_cache_hit", episode=episode, stage=stage,
+                    provider=prov.name
+                )
                 try:
-                    return extract_json(cached), {"provider": prov.name, "model": prov.model,
-                                                   "cache": True, "key": key}
+                    return extract_json(cached), {
+                        "provider": prov.name,
+                        "model": prov.model,
+                        "cache": True,
+                        "key": key,
+                    }
                 except LLMError:
                     pass
 
-            max_attempts = 1 + self.budget.max_retries_per_stage
             request_prompt = prompt
-            for attempt in range(1, max_attempts + 1):
+            attempt = 0
+            retry_pending = False
+
+            while True:
                 tokens = estimate_tokens(request_prompt) + 2000
                 cost_est = tokens / 1000 * float(prov.cost_per_1k)
+
+                # Reserva obrigatória antes da chamada.
                 self.budget.reserve_llm(tokens, cost_est)
+
+                # Só contabiliza retry quando a nova chamada foi autorizada.
+                if retry_pending:
+                    self._stage_retries[stage_key] = (
+                        self._stage_retries.get(stage_key, 0) + 1
+                    )
+                    self.obs.count("retries")
+                    retry_pending = False
+
+                attempt += 1
+
+                # Observabilidade registra todas as chamadas reservadas,
+                # inclusive falhas e respostas JSON inválidas.
                 self.obs.count("llm_calls")
                 self.obs.count("tokens_est", tokens)
+                self.obs.count("cost_brl_est", cost_est)
+
                 try:
                     raw = prov.complete(request_prompt, temperature)
+
                 except LLMError as exc:
                     self.broken.add(prov.name)
                     self.obs.count("llm_failures")
                     last_err = str(exc)
-                    self.obs.event("llm_failure", episode=episode, stage=stage, status="FAIL",
-                                   provider=prov.name, error=last_err)
+
+                    self.obs.event(
+                        "llm_failure",
+                        episode=episode,
+                        stage=stage,
+                        status="FAIL",
+                        provider=prov.name,
+                        model=prov.model,
+                        error=last_err,
+                        attempt=attempt,
+                        tokens_est=tokens,
+                        cost_brl_est=round(cost_est, 6),
+                    )
                     break
 
                 try:
                     data = extract_json(raw)
+
                 except LLMError as exc:
                     last_err = str(exc)
                     self.obs.count("llm_invalid_json")
-                    self.obs.event("llm_invalid_json", episode=episode, stage=stage,
-                                   provider=prov.name, attempt=attempt, max_attempts=max_attempts,
-                                   error=last_err)
-                    if attempt < max_attempts:
+
+                    retries_used = self._stage_retries.get(stage_key, 0)
+                    retry_allowed = (
+                        retries_used < self.budget.max_retries_per_stage
+                    )
+
+                    self.obs.event(
+                        "llm_invalid_json",
+                        episode=episode,
+                        stage=stage,
+                        provider=prov.name,
+                        attempt=attempt,
+                        retries_used=retries_used,
+                        max_retries=self.budget.max_retries_per_stage,
+                        retry_scheduled=retry_allowed,
+                        tokens_est=tokens,
+                        cost_brl_est=round(cost_est, 6),
+                        error=last_err,
+                    )
+
+                    if retry_allowed:
+                        retry_pending = True
                         request_prompt = (
                             prompt + chr(10) + chr(10)
                             + "CORREÇÃO DE FORMATO: a resposta anterior não era JSON válido. "
@@ -218,23 +286,47 @@ class LLMClient:
                             + chr(10) + raw[:12000]
                         )
                         continue
-                    self.obs.event("llm_provider_invalid_json_exhausted", episode=episode,
-                                   stage=stage, provider=prov.name,
-                                   attempts=attempt)
+
+                    self.obs.event(
+                        "llm_provider_invalid_json_exhausted",
+                        episode=episode,
+                        stage=stage,
+                        provider=prov.name,
+                        attempts=attempt,
+                        retries_used=retries_used,
+                    )
                     break
 
-                self.obs.count("cost_brl_est", cost_est)
                 self.state.cache_put(key, prov.name, prov.model, raw)
-                self.obs.event("llm_call", episode=episode, stage=stage, provider=prov.name,
-                               model=prov.model, tokens_est=tokens,
-                               cost_brl_est=round(cost_est, 4), attempt=attempt)
-                return data, {"provider": prov.name, "model": prov.model, "cache": False,
-                              "key": key, "tokens_est": tokens,
-                              "cost_brl_est": round(cost_est, 4), "attempts": attempt}
+
+                self.obs.event(
+                    "llm_call",
+                    episode=episode,
+                    stage=stage,
+                    provider=prov.name,
+                    model=prov.model,
+                    tokens_est=tokens,
+                    cost_brl_est=round(cost_est, 6),
+                    attempt=attempt,
+                )
+
+                return data, {
+                    "provider": prov.name,
+                    "model": prov.model,
+                    "cache": False,
+                    "key": key,
+                    "tokens_est": tokens,
+                    "cost_brl_est": round(cost_est, 6),
+                    "attempts": attempt,
+                }
 
             if idx + 1 < len(self.providers):
                 self.obs.count("fallbacks")
-        raise LLMError(f"todos os provedores falharam; último erro: {last_err or 'nenhum disponível'}")
+
+        raise LLMError(
+            f"todos os provedores falharam; último erro: {last_err or 'nenhum disponível'}"
+        )
+
 
 
 

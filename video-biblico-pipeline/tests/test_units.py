@@ -298,3 +298,113 @@ def test_json_invalido_esgota_retry_e_faz_fallback_sem_quebrar_provedor(tmp_path
     assert chamadas == {"ruim": 2, "bom": 1}
     assert "ruim" not in client.broken
     assert obs.metrics["fallbacks"] == 1
+
+def test_retries_isolados_por_episodio(tmp_path):
+    calls = []
+    provider = FakeProvider(
+        lambda p: calls.append(p) or "JSON invalido",
+        "provider"
+    )
+    client, _ = _client(
+        tmp_path, [provider],
+        Budget(max_llm_calls=10, max_retries_per_stage=1)
+    )
+
+    for episode in ("EP1", "EP2"):
+        with pytest.raises(LLMError):
+            client.json(
+                "prompt", temperature=0,
+                stage="ROTEIRO", episode=episode,
+                use_cache=False
+            )
+
+    assert len(calls) == 4
+
+
+def test_retries_isolados_por_etapa(tmp_path):
+    calls = []
+    provider = FakeProvider(
+        lambda p: calls.append(p) or "JSON invalido",
+        "provider"
+    )
+    client, _ = _client(
+        tmp_path, [provider],
+        Budget(max_llm_calls=10, max_retries_per_stage=1)
+    )
+
+    for stage in ("ROTEIRO", "STORYBOARD"):
+        with pytest.raises(LLMError):
+            client.json(
+                "prompt", temperature=0,
+                stage=stage, episode="EP1",
+                use_cache=False
+            )
+
+    assert len(calls) == 4
+
+
+def test_retries_isolados_por_execucao(tmp_path):
+    calls = []
+    provider = FakeProvider(
+        lambda p: calls.append(p) or "JSON invalido",
+        "provider"
+    )
+    client, _ = _client(
+        tmp_path, [provider],
+        Budget(max_llm_calls=10, max_retries_per_stage=1)
+    )
+
+    for run_id in ("run-1", "run-2"):
+        client.obs.run_id = run_id
+        with pytest.raises(LLMError):
+            client.json(
+                "prompt", temperature=0,
+                stage="ROTEIRO", episode="EP1",
+                use_cache=False
+            )
+
+    assert len(calls) == 4
+
+def test_llm_reset_run_limpa_contadores_de_retry(tmp_path):
+    client, _ = _client(
+        tmp_path,
+        [FakeProvider(lambda prompt: '{"ok": true}', 'fake')],
+    )
+    client._stage_retries[("run-1", "EP001", "ROTEIRO")] = 1
+    client.reset_run()
+    assert client._stage_retries == {}
+
+def test_retry_segmentado_compartilha_limite_do_roteiro(tmp_path):
+    respostas = iter([
+        "JSON inválido",
+        '{"ok": true}',
+        "JSON inválido",
+    ])
+    chamadas = []
+
+    def responder(prompt):
+        chamadas.append(prompt)
+        return next(respostas)
+
+    client, obs = _client(
+        tmp_path,
+        [FakeProvider(responder, "fake")],
+        Budget(max_llm_calls=8, max_retries_per_stage=1),
+    )
+
+    data, _ = client.json(
+        "plano", temperature=0, stage="ROTEIRO_PLANO",
+        episode="EP001"
+    )
+    assert data == {"ok": True}
+
+    with pytest.raises(LLMError):
+        client.json(
+            "seção 1", temperature=0, stage="ROTEIRO_SECAO_1",
+            episode="EP001"
+        )
+
+    assert len(chamadas) == 3
+    assert "CORREÇÃO DE FORMATO" in chamadas[1]
+    assert "CORREÇÃO DE FORMATO" not in chamadas[2]
+    assert obs.metrics["retries"] == 1

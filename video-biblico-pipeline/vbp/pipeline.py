@@ -61,6 +61,8 @@ class Pipeline:
         ep = self.state.episode(ep_id)
         if not ep:
             raise ValueError(f"episódio {ep_id} não existe (use import-pauta ou add)")
+        if self._llm is not None:
+            self._llm.reset_run()
         stages = [("ROTEIRO", self.stage_script), ("STORYBOARD", self.stage_storyboard),
                   ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
                   ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
