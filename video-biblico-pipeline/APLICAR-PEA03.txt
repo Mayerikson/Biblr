@@ -1,0 +1,32 @@
+BIBLR — PATCH PEA-03 (geração segmentada)
+
+1. Faça uma cópia de segurança do repositório ou confirme que está na branch:
+   feat/biblr-pea03-adaptive-intelligence
+
+2. Extraia o conteúdo deste ZIP na raiz:
+   C:\Users\Mayerikson\Downloads\Biblr-git\video-biblico-pipeline
+
+3. Permita substituir somente os seis arquivos listados no ZIP.
+   NÃO substitua config/pipeline.toml, .env, workspace, bancos SQLite ou arquivos de mídia.
+
+4. No CMD, dentro de video-biblico-pipeline:
+   .venv\Scripts\activate
+   python -m pytest -q
+   python -m compileall -q vbp scripts
+   git status --short
+
+5. Não faça commit nem push ainda. Envie o resultado dos testes e do git status para revisão.
+
+A geração segmentada é habilitada por padrão. Para voltar temporariamente ao gerador anterior,
+adicione em config/pipeline.toml:
+
+[roteiro]
+geracao_segmentada = false
+
+Se já existir uma seção [roteiro], acrescente apenas a chave dentro dela; não crie uma segunda seção.
+
+IMPORTANTE SOBRE DOCUMENTÁRIOS:
+roteiro.tipo_conteudo = "documental" valida apenas que as fontes citadas nas seções
+foram declaradas no cadastro do episódio. Isso NÃO comprova que as fontes foram consultadas
+ou que sustentam as afirmações. A ligação com Research Store e evidências verificáveis
+continua sendo uma etapa posterior.

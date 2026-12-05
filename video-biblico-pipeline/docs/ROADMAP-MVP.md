@@ -355,3 +355,44 @@ A perenidade será construída incrementalmente, sem interromper o fluxo priorit
 - **PEA-08 — Revisão estratégica recorrente:** avaliar mudanças de mercado, produto e modelo de negócio com evidências e decisão humana.
 
 **Regra de prioridade:** PEA-02 em diante deve ser planejado junto às entregas do MVP e 0.4.0, priorizando reutilização, baixo custo e redução de risco. Não antecipar infraestrutura distribuída, multi-cloud, ML ou agentes autônomos sem necessidade demonstrada. Nenhuma dessas fases deve ser marcada como concluída antes de implementação e homologação.
+
+<!-- BIBLR-QUALITY-EXTENSION-2026-12 -->
+## Extensão transversal — Qualidade editorial, identidade e direção cinematográfica
+
+**Status:** aprovada para planejamento; implementação ainda não comprovada. Esta extensão complementa os marcos existentes e não os substitui.
+
+### Objetivo
+Elevar a qualidade verificável dos roteiros e dos artefatos audiovisuais, reduzindo padrões genéricos sem impor templates repetitivos, aumentar desnecessariamente o número de agentes ou alterar a stack sem evidência.
+
+### Trilhas e prioridade
+
+| Trilha | Prioridade | Entrega | Dependência / regra |
+|---|---|---|---|
+| Q1 — Qualidade editorial anti-slop | Após estabilizar PEA-03 e em coordenação com 0.4.0 | Critérios de repetição, clichês, especificidade narrativa, consistência e revisão editorial | Aproveitar contratos, evidências, Quality Gate e Observer existentes |
+| Q2 — Identidade visual e Design System | Especificação agora; implementação incremental após auditoria | Tokens visuais, referências aprovadas, regras de composição e variação intencional | Não impor uma composição única a todos os episódios |
+| Q3 — Direção cinematográfica | Especificação agora; implementação após storyboard/asset contracts | Enquadramento, intenção dramática, movimento de câmera, iluminação e continuidade | Integrar ao storyboard existente; não criar pipeline paralelo |
+| Q4 — Avaliação audiovisual | Planejar após os gates de evidência e assets | Revisão de imagem-base, continuidade, áudio, render e pacote final | Resultados precisam ser explicáveis; aprovação humana permanece |
+| Q5 — Engenharia de agentes | Transversal | Skills/capacidades especializadas, contratos e avaliação independente quando justificável | Orquestrador determinístico; sem enxame autônomo no MVP |
+
+### Critérios mínimos de qualidade
+- Avaliar originalidade e repetição em relação ao histórico disponível, sem tratar similaridade lexical isolada como prova de baixa qualidade.
+- Verificar se cada cena representa uma informação, ação, lugar, objeto ou detalhe específico do roteiro.
+- Verificar continuidade de personagem, cenário, figurino, iluminação e linguagem visual.
+- Verificar se enquadramento e movimento de câmera servem à intenção narrativa; movimento não é decoração automática.
+- Distinguir validações determinísticas, avaliações de modelo e decisões humanas.
+- Registrar critérios, versão do avaliador, evidências, limitações, resultado e eventual revisão.
+- Não declarar qualidade aprovada apenas porque a geração terminou ou o schema é válido.
+
+### Sequência de implementação
+1. Concluir e homologar o trabalho em andamento no checkpoint PEA-03; não reiniciar nem substituir essa frente.
+2. Executar a sequência de contratos, recuperação, Quality Gate, sandbox e integração E2E já definida em `ARCHITECTURE-EXTENSION-0.4.0.md`.
+3. Auditar os módulos existentes (`budget`, `obs`, `approval`, `evidence`, `assets`, `script`, `pipeline` e `renderers`) antes de propor novos componentes.
+4. Implementar primeiro critérios e contratos testáveis; depois avaliadores; por último automações de correção, sempre limitadas e auditáveis.
+5. Homologar em episódio real antes de marcar qualquer capacidade como concluída.
+
+### Fora do escopo desta extensão
+- Importar integralmente frameworks ou repositórios externos de agentes.
+- Adicionar dezenas de Skills sem caso de uso mensurável.
+- Treinar ou alterar pesos/logits de modelos comerciais.
+- Publicar automaticamente ou remover gates humanos.
+- Trocar framework, linguagem, banco ou provedor sem ADR e benchmark que demonstrem necessidade.

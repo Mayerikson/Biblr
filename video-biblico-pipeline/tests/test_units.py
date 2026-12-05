@@ -215,3 +215,196 @@ def test_llm_provider_response_size_is_bounded(monkeypatch):
     monkeypatch.setattr("vbp.llm.urllib.request.urlopen", lambda *args, **kwargs: OversizedResponse())
     with pytest.raises(LLMError, match="excedeu"):
         _post_json("https://provider.invalid", {}, {})
+
+
+def test_budget_reserva_custo_antes_da_chamada():
+    budget = Budget(max_llm_calls=3, max_tokens_est=10000, max_cost_brl=0.01)
+    budget.reserve_llm(100, 0.006)
+    with pytest.raises(BudgetExceeded, match="custo estimado"):
+        budget.reserve_llm(100, 0.005)
+    report = budget.report()["used"]
+    assert report["llm_calls"] == 1
+    assert report["cost_brl"] == pytest.approx(0.006)
+
+
+def test_budget_add_cost_nao_mutaciona_ao_ultrapassar():
+    budget = Budget(max_cost_brl=0.01)
+    budget.add_cost(0.006)
+    with pytest.raises(BudgetExceeded):
+        budget.add_cost(0.005)
+    assert budget.report()["used"]["cost_brl"] == pytest.approx(0.006)
+
+
+def test_openai_compat_timeout_configuravel():
+    from vbp.llm import OpenAICompat
+    provider = OpenAICompat("local", "http://localhost:11434/v1", "qwen", timeout=37)
+    assert provider.timeout == 37
+    with pytest.raises(ValueError, match="timeout"):
+        OpenAICompat("local", "http://localhost:11434/v1", "qwen", timeout=0)
+
+
+def test_llm_bloqueia_custo_estimado_antes_do_provedor(tmp_path):
+    calls = []
+    provider = FakeProvider(lambda prompt: calls.append(prompt) or '{"ok":true}')
+    provider.cost_per_1k = 100.0
+    budget = Budget(max_llm_calls=5, max_tokens_est=10000, max_cost_brl=0.001)
+    client, _ = _client(tmp_path, [provider], budget)
+    with pytest.raises(BudgetExceeded, match="custo estimado"):
+        client.json("prompt curto", temperature=0, stage="TEST_COST")
+    assert calls == []
+    assert budget.report()["used"]["llm_calls"] == 0
+
+
+def test_json_invalido_faz_retry_no_mesmo_provedor_sem_abrir_circuit_breaker(tmp_path):
+    respostas = iter(["isto não é JSON", '{"ok": true}'])
+    chamadas = []
+
+    def responder(prompt):
+        chamadas.append(prompt)
+        return next(respostas)
+
+    client, obs = _client(
+        tmp_path, [FakeProvider(responder, "ollama")],
+        Budget(max_llm_calls=5, max_retries_per_stage=1),
+    )
+    data, provenance = client.json("retorne JSON", temperature=0, stage="TEST_RETRY")
+    assert data == {"ok": True}
+    assert provenance["attempts"] == 2
+    assert len(chamadas) == 2
+    assert "CORREÇÃO DE FORMATO" in chamadas[1]
+    assert "ollama" not in client.broken
+    assert client.budget.report()["used"]["llm_calls"] == 2
+    assert obs.metrics["llm_invalid_json"] == 1
+
+
+def test_json_invalido_esgota_retry_e_faz_fallback_sem_quebrar_provedor(tmp_path):
+    chamadas = {"ruim": 0, "bom": 0}
+
+    def ruim(prompt):
+        chamadas["ruim"] += 1
+        return "resposta sem estrutura"
+
+    def bom(prompt):
+        chamadas["bom"] += 1
+        return '{"fallback": true}'
+
+    client, obs = _client(
+        tmp_path, [FakeProvider(ruim, "ruim"), FakeProvider(bom, "bom")],
+        Budget(max_llm_calls=8, max_retries_per_stage=1),
+    )
+    data, provenance = client.json("retorne JSON", temperature=0, stage="TEST_FALLBACK")
+    assert data == {"fallback": True}
+    assert provenance["provider"] == "bom"
+    assert chamadas == {"ruim": 2, "bom": 1}
+    assert "ruim" not in client.broken
+    assert obs.metrics["fallbacks"] == 1
+
+def test_retries_isolados_por_episodio(tmp_path):
+    calls = []
+    provider = FakeProvider(
+        lambda p: calls.append(p) or "JSON invalido",
+        "provider"
+    )
+    client, _ = _client(
+        tmp_path, [provider],
+        Budget(max_llm_calls=10, max_retries_per_stage=1)
+    )
+
+    for episode in ("EP1", "EP2"):
+        with pytest.raises(LLMError):
+            client.json(
+                "prompt", temperature=0,
+                stage="ROTEIRO", episode=episode,
+                use_cache=False
+            )
+
+    assert len(calls) == 4
+
+
+def test_retries_isolados_por_etapa(tmp_path):
+    calls = []
+    provider = FakeProvider(
+        lambda p: calls.append(p) or "JSON invalido",
+        "provider"
+    )
+    client, _ = _client(
+        tmp_path, [provider],
+        Budget(max_llm_calls=10, max_retries_per_stage=1)
+    )
+
+    for stage in ("ROTEIRO", "STORYBOARD"):
+        with pytest.raises(LLMError):
+            client.json(
+                "prompt", temperature=0,
+                stage=stage, episode="EP1",
+                use_cache=False
+            )
+
+    assert len(calls) == 4
+
+
+def test_retries_isolados_por_execucao(tmp_path):
+    calls = []
+    provider = FakeProvider(
+        lambda p: calls.append(p) or "JSON invalido",
+        "provider"
+    )
+    client, _ = _client(
+        tmp_path, [provider],
+        Budget(max_llm_calls=10, max_retries_per_stage=1)
+    )
+
+    for run_id in ("run-1", "run-2"):
+        client.obs.run_id = run_id
+        with pytest.raises(LLMError):
+            client.json(
+                "prompt", temperature=0,
+                stage="ROTEIRO", episode="EP1",
+                use_cache=False
+            )
+
+    assert len(calls) == 4
+
+def test_llm_reset_run_limpa_contadores_de_retry(tmp_path):
+    client, _ = _client(
+        tmp_path,
+        [FakeProvider(lambda prompt: '{"ok": true}', 'fake')],
+    )
+    client._stage_retries[("run-1", "EP001", "ROTEIRO")] = 1
+    client.reset_run()
+    assert client._stage_retries == {}
+
+def test_retry_segmentado_compartilha_limite_do_roteiro(tmp_path):
+    respostas = iter([
+        "JSON inválido",
+        '{"ok": true}',
+        "JSON inválido",
+    ])
+    chamadas = []
+
+    def responder(prompt):
+        chamadas.append(prompt)
+        return next(respostas)
+
+    client, obs = _client(
+        tmp_path,
+        [FakeProvider(responder, "fake")],
+        Budget(max_llm_calls=8, max_retries_per_stage=1),
+    )
+
+    data, _ = client.json(
+        "plano", temperature=0, stage="ROTEIRO_PLANO",
+        episode="EP001"
+    )
+    assert data == {"ok": True}
+
+    with pytest.raises(LLMError):
+        client.json(
+            "seção 1", temperature=0, stage="ROTEIRO_SECAO_1",
+            episode="EP001"
+        )
+
+    assert len(chamadas) == 3
+    assert "CORREÇÃO DE FORMATO" in chamadas[1]
+    assert "CORREÇÃO DE FORMATO" not in chamadas[2]
+    assert obs.metrics["retries"] == 1

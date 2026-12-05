@@ -61,6 +61,8 @@ class Pipeline:
         ep = self.state.episode(ep_id)
         if not ep:
             raise ValueError(f"episódio {ep_id} não existe (use import-pauta ou add)")
+        if self._llm is not None:
+            self._llm.reset_run()
         stages = [("ROTEIRO", self.stage_script), ("STORYBOARD", self.stage_storyboard),
                   ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
                   ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
@@ -97,26 +99,205 @@ class Pipeline:
     # ------------------------------------------------------------ ROTEIRO
     def stage_script(self, ep: dict, info: dict) -> None:
         d = self.ep_dir(ep["id"])
-        # Só campos de conteúdo entram no hash (status/updated_at não), para a idempotência ser estável.
-        in_hash = sha256_text(ep["id"], ep["titulo"], ep["tema"], ep["referencias"], ep["personagens"],
-                              self._prompt_files_hash("roteiro.md", "editorial.md"),
-                              self._cfg_hash("roteiro", "video.duracao_alvo_min", "video.palavras_por_minuto"))
+        in_hash = sha256_text(
+            ep["id"], ep["titulo"], ep["tema"], ep["referencias"], ep["personagens"],
+            self._prompt_files_hash("roteiro.md", "editorial.md"),
+            self._cfg_hash("roteiro", "video.duracao_alvo_min", "video.palavras_por_minuto"),
+            "segmented-script-v1",
+        )
         feedback = ""
         human = False
         last = self.state.latest_approval(ep["id"])
         if last and last["decision"] == "AJUSTE_SOLICITADO" and last["content_hash"] == approval.content_hash(d):
-            feedback = f"- Pedido do revisor humano: {last.get('note')}"  # ajuste humano força nova versão
+            feedback = f"- Pedido do revisor humano: {last.get('note')}"
             human = True
         elif self.state.is_fresh(ep["id"], "ROTEIRO", in_hash):
             raise StageResult("SKIPPED", "roteiro já existe para as mesmas entradas")
+
+        # The legacy single-shot path remains available for controlled rollback.
+        if not self.cfg.get_path("roteiro.geracao_segmentada", True):
+            self._stage_script_legacy(ep, in_hash, feedback, human)
+            return
+
+        d.mkdir(parents=True, exist_ok=True)
+        progress_path = d / "roteiro.progresso.json"
+        progress = {}
+        if progress_path.is_file() and not human:
+            try:
+                candidate = json.loads(progress_path.read_text(encoding="utf-8"))
+                if candidate.get("input_hash") == in_hash and candidate.get("schema_version") == "biblr.script-progress.v1":
+                    progress = candidate
+            except (OSError, json.JSONDecodeError):
+                progress = {}
+
+        max_try = max(1, self.budget.max_retries_per_stage)
+        plan = progress.get("plan")
+        plan_provenance = progress.get("plan_provenance")
+        if not isinstance(plan, dict):
+            plan_feedback = feedback
+            for attempt in range(1, max_try + 1):
+                try:
+                    plan, plan_provenance = self.llm.json(
+                        script_mod.build_plan_prompt(ep, self.cfg, plan_feedback),
+                        temperature=float(self.cfg.get_path("llm.temperatura_roteiro", 0.7)),
+                        stage="ROTEIRO_PLANO", episode=ep["id"], use_cache=not (human and attempt == 1),
+                    )
+                except LLMError as exc:
+                    raise StageResult("BLOCKED", f"LLM indisponível no planejamento: {exc}") from exc
+                bad = script_mod.failed(script_mod.validate_plan(plan, self.cfg, [item.strip() for item in str(ep.get("referencias", "")).split(";") if item.strip()]))
+                if not bad:
+                    break
+                if plan_provenance.get("key"):
+                    self.state.cache_delete(plan_provenance["key"])
+                plan_feedback = "\n".join(f"- {item['check']}: {item['detail']}" for item in bad)
+                plan = None
+            if plan is None:
+                rejected = {"modo": "segmentado", "etapa": "plano", "feedback": plan_feedback}
+                (d / "roteiro.rejeitado.json").write_text(
+                    json.dumps(rejected, ensure_ascii=False, indent=2), encoding="utf-8",
+                )
+                self._diagnose(ep["id"], "ROTEIRO", f"plano narrativo inválido: {plan_feedback}")
+                raise StageResult("BLOCKED", f"plano narrativo inválido: {plan_feedback}")
+            progress = {"plan": plan, "plan_provenance": plan_provenance, "sections": {}, "metadata": None}
+            script_mod.save_progress(d, in_hash, progress)
+
+        # Validate a persisted plan before trusting it as a resumable checkpoint.
+        allowed_references = [item.strip() for item in str(ep.get("referencias", "")).split(";") if item.strip()]
+        if script_mod.failed(script_mod.validate_plan(plan, self.cfg, allowed_references)):
+            progress = {}
+            plan = None
+            raise StageResult("BLOCKED", "checkpoint contém plano inválido; remova roteiro.progresso.json e tente novamente")
+
+        sections_by_index = progress.get("sections", {})
+        completed = []
+        for index, section_plan in enumerate(plan["secoes"]):
+            cached_section = sections_by_index.get(str(index))
+            if isinstance(cached_section, dict) and isinstance(cached_section.get("texto"), str) and cached_section["texto"].strip():
+                completed.append(cached_section)
+                continue
+
+            section_feedback = feedback if human and index == 0 else ""
+            generated = None
+            provenance = None
+            for attempt in range(1, max_try + 1):
+                prompt = script_mod.build_section_prompt(
+                    ep, self.cfg, plan, index, completed, section_feedback,
+                )
+                try:
+                    generated, provenance = self.llm.json(
+                        prompt,
+                        temperature=float(self.cfg.get_path("llm.temperatura_roteiro", 0.7)),
+                        stage=f"ROTEIRO_SECAO_{index + 1}", episode=ep["id"],
+                        use_cache=not (human and index == 0 and attempt == 1),
+                    )
+                except LLMError as exc:
+                    raise StageResult(
+                        "BLOCKED", f"LLM indisponível na seção {index + 1}: {exc}"
+                    ) from exc
+
+                refs = generated.get("referencias", []) if isinstance(generated, dict) else []
+                valid = (
+                    isinstance(generated, dict)
+                    and isinstance(generated.get("titulo"), str) and generated["titulo"].strip()
+                    and isinstance(generated.get("texto"), str) and generated["texto"].strip()
+                    and isinstance(refs, list)
+                )
+                if valid:
+                    generated["referencias"] = refs
+                    break
+                if provenance and provenance.get("key"):
+                    self.state.cache_delete(provenance["key"])
+                generated = None
+                section_feedback = "A resposta anterior não respeitou o JSON exigido. Retorne titulo, texto e referencias como lista."
+
+            if generated is None:
+                raise StageResult("BLOCKED", f"resposta inválida na seção {index + 1}; progresso anterior preservado")
+
+            generated["_provenance"] = provenance
+            completed.append(generated)
+            sections_by_index[str(index)] = generated
+            progress.update({"sections": sections_by_index})
+            script_mod.save_progress(d, in_hash, progress)
+            self.obs.event(
+                "script_section_completed", episode=ep["id"], stage="ROTEIRO",
+                section=index + 1, total=len(plan["secoes"]),
+            )
+
+        metadata = progress.get("metadata")
+        metadata_provenance = progress.get("metadata_provenance")
+        if not isinstance(metadata, dict):
+            meta_feedback = feedback
+            for attempt in range(1, max_try + 1):
+                try:
+                    metadata, metadata_provenance = self.llm.json(
+                        script_mod.build_metadata_prompt(ep, self.cfg, plan, completed, meta_feedback),
+                        temperature=float(self.cfg.get_path("llm.temperatura_roteiro", 0.7)),
+                        stage="ROTEIRO_METADADOS", episode=ep["id"],
+                        use_cache=not (human and attempt == 1),
+                    )
+                except LLMError as exc:
+                    raise StageResult("BLOCKED", f"LLM indisponível nos metadados: {exc}") from exc
+                required = ("titulo", "texto_thumbnail", "gancho", "momento_pov",
+                            "cta_compartilhamento", "conclusao", "descricao_youtube")
+                if isinstance(metadata, dict) and all(isinstance(metadata.get(k), str) and metadata[k].strip() for k in required):
+                    break
+                if metadata_provenance and metadata_provenance.get("key"):
+                    self.state.cache_delete(metadata_provenance["key"])
+                metadata = None
+                meta_feedback = "Retorne todos os campos textuais obrigatórios no JSON."
+            if metadata is None:
+                raise StageResult("BLOCKED", "metadados do roteiro inválidos; seções concluídas foram preservadas")
+            progress.update({"metadata": metadata, "metadata_provenance": metadata_provenance})
+            script_mod.save_progress(d, in_hash, progress)
+
+        clean_sections = [
+            {key: value for key, value in item.items() if not key.startswith("_")}
+            for item in completed
+        ]
+        data = script_mod.assemble_segmented_script(ep, metadata, clean_sections)
+        checks = script_mod.validate_script(data, self.cfg, allowed_references=allowed_references)
+        bad = script_mod.failed(checks)
+        attempts = [{
+            "modo": "segmentado",
+            "plano": plan,
+            "plano_proveniencia": plan_provenance,
+            "secoes": [{"index": i + 1, "proveniencia": item.get("_provenance")} for i, item in enumerate(completed)],
+            "metadados_proveniencia": metadata_provenance,
+            "checks": checks,
+        }]
+        if bad:
+            (d / "roteiro.rejeitado.json").write_text(
+                json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8",
+            )
+            raise StageResult(
+                "BLOCKED",
+                "roteiro segmentado reprovado na validação final: " +
+                "; ".join(f"{item['check']}: {item['detail']}" for item in bad),
+            )
+
+        path = script_mod.save_script(d, data)
+        self.state.save_artifact(ep["id"], "ROTEIRO", path, in_hash)
+        self.state.set_status(ep["id"], "ROTEIRO")
+        Observer.explain(path, {
+            "etapa": "ROTEIRO", "run_id": self.obs.run_id, "tentativas": attempts,
+            "feedback_humano": feedback or None, "modo_geracao": "segmentado",
+            "palavras": script_mod.word_count(script_mod.full_text(data)),
+        })
+        # The checkpoint is removed only after the complete artifact is durable.
+        progress_path.unlink(missing_ok=True)
+
+    def _stage_script_legacy(self, ep: dict, in_hash: str, feedback: str, human: bool) -> None:
+        """Rollback path: original single-call generator."""
+        d = self.ep_dir(ep["id"])
         attempts = []
-        max_try = self.budget.max_retries_per_stage
+        max_try = max(1, self.budget.max_retries_per_stage)
         for attempt in range(1, max_try + 1):
             prompt = script_mod.build_prompt(ep, self.cfg, feedback)
             try:
-                data, prov = self.llm.json(prompt, temperature=float(self.cfg.get_path("llm.temperatura_roteiro", 0.7)),
-                                           stage="ROTEIRO", episode=ep["id"],
-                                           use_cache=not (human and attempt == 1))
+                data, prov = self.llm.json(
+                    prompt, temperature=float(self.cfg.get_path("llm.temperatura_roteiro", 0.7)),
+                    stage="ROTEIRO", episode=ep["id"], use_cache=not (human and attempt == 1),
+                )
             except LLMError as exc:
                 raise StageResult("BLOCKED", f"LLM indisponível: {exc}") from exc
             checks = script_mod.validate_script(data, self.cfg)
@@ -126,12 +307,12 @@ class Pipeline:
                 path = script_mod.save_script(d, data)
                 self.state.save_artifact(ep["id"], "ROTEIRO", path, in_hash)
                 self.state.set_status(ep["id"], "ROTEIRO")
-                Observer.explain(path, {"etapa": "ROTEIRO", "run_id": self.obs.run_id, "tentativas": attempts,
-                                        "feedback_humano": feedback or None,
+                Observer.explain(path, {"etapa": "ROTEIRO", "run_id": self.obs.run_id,
+                                        "tentativas": attempts, "feedback_humano": feedback or None,
                                         "palavras": script_mod.word_count(script_mod.full_text(data))})
                 return
             if prov.get("key"):
-                self.state.cache_delete(prov["key"])  # resposta reprovada não pode voltar do cache
+                self.state.cache_delete(prov["key"])
             feedback = "\n".join(f"- {c['check']}: {c['detail']}" for c in bad)
             if attempt < max_try:
                 self.obs.count("retries")

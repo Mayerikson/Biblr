@@ -21,6 +21,8 @@ engine = "ffmpeg"               # ffmpeg | ID de plugin instalado
 allowed_plugins = []            # IDs de plugins Python explicitamente confiáveis
 
 [roteiro]
+geracao_segmentada = true       # plano + seções + metadados em chamadas menores, com retomada
+tipo_conteudo = "biblico"      # biblico | documental
 secoes_min = 6
 secoes_max = 8
 tolerancia_palavras = 0.35       # aceita ±35% em relação à duração-alvo
@@ -28,6 +30,7 @@ traducao_biblica = "parafrase"   # cite referências; não copie trechos longos 
 max_palavras_citacao = 25
 
 [llm]
+timeout_segundos = 180       # timeout por requisição HTTP de LLM
 # Ordem de tentativa. Provedor que falhar é desligado pelo resto da execução (circuit breaker).
 cadeia = ["local", "gemini"]
 temperatura_roteiro = 0.7
