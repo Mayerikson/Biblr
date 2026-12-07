@@ -12,7 +12,14 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .venv/
+.venv*/
 venv/
+
+# Local backup and editor-generated files
+*.bak
+*.bak.*
+*.backup
+*.backup.*
 
 # Generated workspaces and artifacts
 workspace/
