@@ -6,12 +6,12 @@ def _documentary_cfg(tmp_path):
     return load_config(
         path=tmp_path / "missing.toml",
         overrides={
-            "video": {"duracao_alvo_min": 1, "palavras_por_minuto": 10},
+            "video": {"duracao_alvo_min": 1, "palavras_por_minuto": 100},
             "roteiro": {
                 "tipo_conteudo": "documental",
                 "secoes_min": 6,
                 "secoes_max": 6,
-                "tolerancia_palavras": 2.0,
+                "tolerancia_palavras": 1.0,
             },
         },
     )
@@ -26,7 +26,7 @@ def _script(hook, cta):
         "titulo": "Os Manuscritos do Mar Morto",
         "texto_thumbnail": "TEXTOS ANTIGOS",
         "gancho": hook,
-        "momento_pov": "A pesquisa histórica exige cuidado com as evidências.",
+        "momento_pov": "Os manuscritos preservam testemunhos antigos",
         "cta_compartilhamento": cta,
         "secoes": [
             {
