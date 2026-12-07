@@ -20,6 +20,7 @@ from .llm import LLMClient, LLMError, Provider, build_providers
 from .obs import Observer, StageResult
 from .state import State, sha256_text
 from .renderers import RenderRequest, load_renderer
+from .policy import ActionRequest, DecisionStatus, PolicyEngine, RiskClass, ToolRegistry, ToolSpec
 
 STORYBOARD_RULES_VERSION = "2"  # mude ao alterar SHOT_RULES: invalida storyboards antigos
 
@@ -38,6 +39,10 @@ class Pipeline:
         self.budget = Budget.from_config(cfg)
         self._providers = providers
         self._llm: LLMClient | None = None
+        self.policy = PolicyEngine(ToolRegistry([
+            ToolSpec("youtube.publish", "1", RiskClass.EXTERNAL_SIDE_EFFECT,
+                     frozenset({"youtube.publish"}), approval_required=True),
+        ]))
 
     # ------------------------------------------------------------ utilidades
     @property
@@ -422,6 +427,31 @@ class Pipeline:
             compliance_ok, compliance_why = compliance.is_approved(d)
             if not compliance_ok:
                 raise StageResult("BLOCKED", f"publicação LIVE exige checklist de compliance aprovado: {compliance_why}")
+        if self.live:
+            last = self.state.latest_approval(ep["id"])
+            approval_id = str(last["id"]) if last and last.get("decision") == "APROVADO" else None
+            approval_valid = bool(
+                ok
+                and last
+                and last.get("decision") == "APROVADO"
+                and last.get("content_hash") == approval.content_hash(d)
+            )
+            decision = self.policy.evaluate(ActionRequest(
+                tool_id="youtube.publish",
+                requested_permissions=frozenset({"youtube.publish"}),
+                human_approval_id=approval_id,
+                approval_valid=approval_valid,
+            ))
+            self.obs.event(
+                "policy_decision", episode=ep["id"], stage="PUBLICACAO",
+                status="PASS" if decision.status is DecisionStatus.ALLOW else "BLOCKED",
+                tool_id=decision.tool_id, risk_class=decision.risk_class.value if decision.risk_class else None,
+                decision=decision.status.value, reason=decision.reason,
+                approval_id=approval_id,
+            )
+            if decision.status is not DecisionStatus.ALLOW:
+                raise StageResult("BLOCKED", f"política bloqueou youtube.publish: {decision.reason}")
+
         key = f"youtube_video:{ep['id']}"
         sent = self.state.kv_get(key)
         if sent:  # nunca envia o mesmo episódio duas vezes
