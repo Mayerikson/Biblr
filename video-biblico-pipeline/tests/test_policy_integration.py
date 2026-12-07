@@ -46,10 +46,11 @@ def test_live_publish_policy_allows_valid_content_bound_approval(
     (d / "storyboard.json").write_text(json.dumps({"cenas": []}), encoding="utf-8")
     approval.approve(p.state, "EP001", d, "Revisor autorizado")
     monkeypatch.setattr(compliance, "is_approved", lambda *_: (True, "ok"))
-    monkeypatch.setattr(
-        publish, "publish",
-        lambda *args, **kwargs: {"video_id": "yt-test-id", "pendencias_licenca": []},
-    )
+    def fake_publish(*args, **kwargs):
+        kwargs["on_uploaded"]("yt-test-id")
+        return {"video_id": "yt-test-id", "pendencias_licenca": []}
+
+    monkeypatch.setattr(publish, "publish", fake_publish)
 
     info = {}
     p.stage_publish(p.state.episode("EP001"), info, None)
