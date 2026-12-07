@@ -65,7 +65,7 @@ def split_scenes(script: dict, words_per_scene: int) -> list[dict]:
     blocks.append(("conclusao", script.get("conclusao", ""), []))
     scenes: list[dict] = []
     for origin, text, source_refs in blocks:
-        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\\s+", text.strip()) if s.strip()]
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s.strip()]
         buf: list[str] = []
         for sent in sentences:
             buf.append(sent)
