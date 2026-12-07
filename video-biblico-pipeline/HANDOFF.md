@@ -3,7 +3,7 @@
 > Documento de continuidade para qualquer pessoa ou IA (Claude, ChatGPT, Gemini, Codex, Cursor…) que assumir o projeto.
 > **Leia este arquivo inteiro antes de propor qualquer mudança.** Depois leia `AGENTS.md` e `docs/DECISIONS.md`.
 
-**Versão:** `0.3.0` (Engine Registry, Voice Lab, compliance e governança) · **Data do handoff:** 2026-12-02 · **Idioma:** português do Brasil
+**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-07 · **Idioma:** português do Brasil
 **Estado SDD:** PRD, TechSpec e plano em **rascunho — pendentes de aprovação do owner** (ver seção 9).
 
 ---
@@ -56,7 +56,7 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 - Publicação em **DRY_RUN** (gera `publish_plan.json`); envio sempre `private` + `containsSyntheticMedia`.
 - Observabilidade: run_id, eventos JSONL + SQLite, `run_summary.json`, `*.explain.json`, `vbp report`, `vbp explain --timeline`, `vbp doctor`, redação de segredos.
 - Orçamento por execução (chamadas, tokens estimados, custo, tentativas, cenas, tempo) → BLOCKED com diagnóstico.
-- CI no GitHub Actions (`.github/workflows/ci.yml` na raiz do repositório). Execução no GitHub: NOT_RUN.
+- CI no GitHub Actions (`.github/workflows/ci.yml` na raiz). A execução mais recente consultada para a main (commit `9f197fb68e465f03921babe4f504c370ea7d0a74`, run 101) concluiu `success`, incluindo instalação, suíte de testes e duas execuções da demo. A contagem exata de testes não foi recuperada do log nesta auditoria; não inferir que permanece em 85.
 - 0.2.0 (2026-11-27; baseline histórico de 50 testes; `demo` duas vezes seguidas; `independent: false`): cache de mídia por
   conteúdo, proteção contra reenvio, `pronuncia`, `licencas.csv`, referências/créditos na descrição, validação do
   agendamento e trava de tema repetido. Detalhes no CHANGELOG.
@@ -275,3 +275,21 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - **Estado desta entrega:** documentação proposta para integração; nenhuma funcionalidade operacional nova foi implementada ou homologada nesta etapa.
 - **Próxima ação:** revisar os documentos na branch `docs/biblr-perennial-adaptive-enterprise`, executar `git diff --check`, confirmar que apenas os arquivos documentais esperados foram alterados, fazer commit e push e abrir PR para `main`.
 - **Próximas fases:** PEA-02 inventário de dependências/contratos; PEA-03 memória institucional mínima; PEA-04 observabilidade de aprendizado; PEA-05 laboratório de experimentos; PEA-06 portabilidade validada; PEA-07 recomendações adaptativas; PEA-08 revisão estratégica recorrente. Cada fase exige auditoria e critérios de aceite próprios.
+
+
+## 16. Estado de continuidade e governança — 2026-12-07
+
+- **Main auditada:** `9f197fb68e465f03921babe4f504c370ea7d0a74` (merge do PR #23).
+- **PRs recentes:** #22 (integração OpenRouter e tratamento de retries) e #23 (roadmap/ADRs de inteligência) estão incorporados à main. O PR #23 foi documental; suas ADRs 019–022 continuam propostas, pendentes de aprovação do owner.
+- **CI:** run 101 da main concluiu SUCCESS. Os passos de instalação, testes e demo E2E foram concluídos. A contagem exata de testes não foi recuperada nesta consulta; consultar o log antes de registrar número.
+- **Versão:** versão do pacote permanece 0.3.0. Não foi criada tag ou release. Identificadores v0.15 e 0.4.0 em branches/documentos não alteram a versão do pacote.
+- **Releases:** nenhuma GitHub Release publicada na consulta de 2026-12-07.
+- **Backlog:** consultar `docs/ROADMAP.md`; `tasks/prd-pipeline-video-v1/tasks.md` permanece o plano histórico do MVP, em DRAFT, e não é o backlog geral.
+- **Branches:** consultar `docs/BRANCH-AUDIT.md`. Vinte e cinco branches antigas foram comparadas com a main; vinte e quatro não têm commits exclusivos e uma branch divergente contém somente dois documentos de roadmap. Nenhuma branch foi excluída nesta auditoria.
+- **Proteção da main:** GitHub retornou `protected: false`. A política desejada está em `docs/REPOSITORY-GOVERNANCE.md`, mas a alteração remota não foi aplicada pela conexão disponível.
+- **Labels:** somente labels padrão do GitHub foram encontradas. Labels customizadas e milestones não foram criadas.
+- **Trabalho desta fase:** documentação de governança em branch própria e PR; nenhum código de runtime, dependência ou versão do pacote alterado.
+- **Próximos bloqueios:** aplicar proteção da main por configuração administrativa; revisar os dois documentos exclusivos da branch divergente; confirmar uso/PRs/automations antes de excluir branches antigas; executar baseline de testes em ambiente de desenvolvimento e registrar contagem; criar labels e milestones quando houver operação administrativa disponível.
+- **Documentos novos:** `docs/VERSIONING.md`, `docs/ROADMAP.md`, `docs/BRANCH-AUDIT.md`, `docs/REPOSITORY-GOVERNANCE.md`.
+
+> Regra de continuidade: nunca afirmar que testes foram executados localmente com base apenas no CI; nunca transformar proposta/roadmap em funcionalidade entregue; nunca excluir branches divergentes sem preservar seus commits exclusivos.
