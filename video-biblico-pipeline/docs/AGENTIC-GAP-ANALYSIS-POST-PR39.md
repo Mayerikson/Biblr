@@ -1,9 +1,9 @@
 # Biblr — Auditoria Agentic Pós-PR #39
 
-**Data:** 2026-12-07  
-**Base:** `main` após merge da PR #39 — commit local reportado pelo owner: `d922d05178e5ce673650b8f0622a5a6b3800596b`  
-**Branch:** `audit/agentic-gap-analysis-post-pr39`  
-**Tipo:** auditoria documental e inspeção estática de código; a suíte completa foi executada pelo owner no Windows e reportada como aprovada.  
+**Data:** 2026-12-07
+**Base:** `main` após merge da PR #39 — commit local reportado pelo owner: `d922d05178e5ce673650b8f0622a5a6b3800596b`
+**Branch:** `audit/agentic-gap-analysis-post-pr39`
+**Tipo:** auditoria documental e inspeção estática de código; a suíte completa foi executada pelo owner no Windows e reportada como aprovada.
 **Limite:** esta auditoria não é homologação de segurança, nem teste de OAuth/upload real no YouTube, nem certificação de produção.
 
 ## 1. Resumo executivo
