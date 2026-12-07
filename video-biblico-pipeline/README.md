@@ -1,6 +1,6 @@
 # Video Bíblico Pipeline
 
-**Versão:** `0.3.0`
+**Versão declarada do pacote:** `0.3.0` (sem release nova nesta atualização)
 
 **Da pauta ao vídeo educativo pronto, com IA fazendo o trabalho pesado e uma pessoa revisando o que importa.**
 
@@ -42,7 +42,7 @@ python scripts/vbp.py report
 ## Testes
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q        # 85 testes offline no baseline verificado em 02/12/2026 (LLM fake, ffmpeg real)
+python -m pytest -q        # execute a suíte atual; registre a contagem obtida no ambiente
 ```
 
 ## Documentação
@@ -52,6 +52,10 @@ python -m pytest -q        # 85 testes offline no baseline verificado em 02/12/2
 | [HANDOFF.md](HANDOFF.md) | contexto da conversa, estado real, próximos passos, prompt de continuidade |
 | [AGENTS.md](AGENTS.md) | regras para qualquer IA que trabalhar no repositório |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | ADRs: decisões, alternativas, justificativas, riscos |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | backlog geral priorizado de engenharia |
+| [docs/VERSIONING.md](docs/VERSIONING.md) | política SemVer e critérios de release |
+| [docs/REPOSITORY-GOVERNANCE.md](docs/REPOSITORY-GOVERNANCE.md) | fluxo de PR e proteção da main |
+| [docs/BRANCH-AUDIT.md](docs/BRANCH-AUDIT.md) | auditoria das branches em 07/12/2026 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | componentes, fluxo, extensões |
 | [docs/ARCHITECTURE-EXTENSION-0.4.0.md](docs/ARCHITECTURE-EXTENSION-0.4.0.md) | extensão 0.4.0: RAG rastreável, observabilidade, qualidade editorial, ética e sandbox |
 | [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) | logs, métricas, explicações, health check |
