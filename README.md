@@ -41,6 +41,8 @@ Sem `uv`, use `python -m venv .venv`, ative o ambiente e execute `python -m pip 
 - [Baseline técnico](video-biblico-pipeline/docs/BASELINE-TECHNICO.md)
 - [Plano de implementação do MVP](video-biblico-pipeline/docs/MVP-IMPLEMENTATION-PLAN.md)
 - [Arquitetura](video-biblico-pipeline/docs/ARCHITECTURE.md)
+- [Roadmap de evolução da inteligência](video-biblico-pipeline/docs/ROADMAP-INTELLIGENCE-EVOLUTION.md)
+- [ADRs 019–022 — benchmark, inteligência editorial/visual e segurança de agentes](video-biblico-pipeline/docs/DECISIONS.md)
 - [Observabilidade](video-biblico-pipeline/docs/OBSERVABILITY.md)
 - [Bounded efficiency](video-biblico-pipeline/docs/EFFICIENCY.md)
 - [Piloto de render — Rute 1](video-biblico-pipeline/docs/PILOTO-RENDER-RUTE.md)
