@@ -169,6 +169,7 @@ class ActionAuthorizationStore:
                 target: str, payload: Mapping[str, Any]) -> ActionAuthorization:
         digest = action_digest(tool_id, target, payload)
         now = _iso(_utc_now())
+        rejected = False
         with self.state.conn() as conn:
             cur = conn.execute("""
                 UPDATE action_authorizations
@@ -178,19 +179,24 @@ class ActionAuthorizationStore:
                    AND expires_at>?
             """, (now, authorization_id, episode_id, tool_id, target, digest, now))
             if cur.rowcount != 1:
-                row = conn.execute(
+                rejected = True
+                current = conn.execute(
                     "SELECT status, expires_at FROM action_authorizations WHERE authorization_id=?",
                     (authorization_id,),
                 ).fetchone()
-                if row and row["status"] == "APPROVED" and row["expires_at"] <= now:
+                if current and current["status"] == "APPROVED" and current["expires_at"] <= now:
                     conn.execute("""UPDATE action_authorizations SET status='EXPIRED'
                                     WHERE authorization_id=? AND status='APPROVED'""",
                                  (authorization_id,))
-                raise PermissionError("autorização inválida, expirada, revogada, consumida ou incompatível com a ação")
-            row = conn.execute(
-                "SELECT * FROM action_authorizations WHERE authorization_id=?",
-                (authorization_id,),
-            ).fetchone()
+            else:
+                row = conn.execute(
+                    "SELECT * FROM action_authorizations WHERE authorization_id=?",
+                    (authorization_id,),
+                ).fetchone()
+        # Raise only after State.conn commits. Raising inside the context would
+        # roll back the EXPIRED transition along with the failed consume.
+        if rejected:
+            raise PermissionError("autorização inválida, expirada, revogada, consumida ou incompatível com a ação")
         return ActionAuthorization(
             authorization_id=row["authorization_id"], episode_id=row["episode_id"],
             tool_id=row["tool_id"], target=row["target"], action_digest=row["action_digest"],
