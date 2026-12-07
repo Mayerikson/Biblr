@@ -1,19 +1,31 @@
-# Biblr 0.3.0
+# Biblr
 
-Pipeline local-first para produzir vídeos educativos de narrativas bíblicas com IA, revisão humana, orçamento limitado, observabilidade e renderização extensível.
+**Estúdio de produção audiovisual educativa, com IA, rastreabilidade e revisão humana.**
 
-## Estrutura
+O Biblr é um projeto local-first que transforma uma pauta em uma produção audiovisual revisável: pesquisa e evidências, roteiro, storyboard, preparação de mídia, narração, renderização, controle de qualidade e preparação para publicação.
 
-- [`video-biblico-pipeline/`](video-biblico-pipeline/): aplicação principal, CLI, pipeline, testes, prompts, documentação e plugins de renderização.
-- [`.github/workflows/ci.yml`](.github/workflows/ci.yml): testes automatizados no GitHub Actions.
+A prioridade atual é **homologar e publicar o primeiro episódio bíblico completo**. A arquitetura deve servir a essa entrega; novas frentes de produto permanecem congeladas quando não forem necessárias para desbloquear a produção.
 
-## Requisitos
+## Estado do projeto
 
+- **Repositório canônico da aplicação:** [`video-biblico-pipeline/`](video-biblico-pipeline/).
+- **Objetivo imediato:** um episódio de 8–15 minutos em PT-BR, 16:9, com voz e assets reais licenciados, legendas, thumbnail e pacote editorial.
+- **Derivados do MVP:** 3–5 vídeos verticais com narrativa própria.
+- **Publicação inicial:** manual ou privada, sempre após revisão e aprovação humana.
+- **Não declarar como concluído:** TTS real, episódio integral, Shorts finais ou publicação externa sem evidência de execução.
+
+Consulte o [plano de implementação do MVP](video-biblico-pipeline/docs/MVP-IMPLEMENTATION-PLAN.md) para os gates e ciclos de homologação.
+
+## Começar
+
+### Requisitos
+
+- Windows 10/11, Linux ou macOS.
 - Python 3.11 ou superior.
-- FFmpeg e FFprobe disponíveis no `PATH`.
-- `uv` recomendado para ambiente isolado; `pip` também é suportado.
+- FFmpeg e FFprobe no PATH.
+- `uv` recomendado; pip também é suportado.
 
-## Instalação no Windows CMD
+### Windows CMD
 
 ```cmd
 cd video-biblico-pipeline
@@ -24,44 +36,33 @@ python scripts\vbp.py renderers
 python scripts\vbp.py demo
 ```
 
-Sem `uv`, use `python -m venv .venv`, ative o ambiente e execute `python -m pip install -e ".[dev]"`.
+Para instruções completas, configuração e operação, consulte o [README da aplicação](video-biblico-pipeline/README.md) e o [runbook](video-biblico-pipeline/docs/RUNBOOK.md).
 
-## Segurança e operação
+## Mapa do repositório
 
-- O FFmpeg permanece como renderer padrão.
-- Plugins externos precisam estar explicitamente permitidos em `render.allowed_plugins`.
-- Publicação permanece em `DRY_RUN` por padrão e exige aprovação humana para ações reais.
-- Segredos ficam em `.env` ou no ambiente local; nunca devem ser commitados.
-- Workspaces, bancos e artefatos gerados devem permanecer fora do Git.
-
-## Documentação principal
-
-- [README do pipeline](video-biblico-pipeline/README.md)
-- [HANDOFF](video-biblico-pipeline/HANDOFF.md)
-- [Baseline técnico](video-biblico-pipeline/docs/BASELINE-TECHNICO.md)
-- [Plano de implementação do MVP](video-biblico-pipeline/docs/MVP-IMPLEMENTATION-PLAN.md)
-- [Arquitetura](video-biblico-pipeline/docs/ARCHITECTURE.md)
-- [Roadmap de engenharia e backlog](video-biblico-pipeline/docs/ROADMAP.md)
-- [Política de versionamento](video-biblico-pipeline/docs/VERSIONING.md)
-- [Governança do repositório](video-biblico-pipeline/docs/REPOSITORY-GOVERNANCE.md)
-- [Auditoria de branches](video-biblico-pipeline/docs/BRANCH-AUDIT.md)
-- [Roadmap de evolução da inteligência](video-biblico-pipeline/docs/ROADMAP-INTELLIGENCE-EVOLUTION.md)
-- [ADRs 019–022 — benchmark, inteligência editorial/visual e segurança de agentes](video-biblico-pipeline/docs/DECISIONS.md)
-- [Observabilidade](video-biblico-pipeline/docs/OBSERVABILITY.md)
-- [Bounded efficiency](video-biblico-pipeline/docs/EFFICIENCY.md)
-- [Piloto de render — Rute 1](video-biblico-pipeline/docs/PILOTO-RENDER-RUTE.md)
-
-## Atualizar este repositório
-
-Consulte [MIGRACAO-GITHUB.md](MIGRACAO-GITHUB.md) para aplicar a estrutura 0.3.0 em um clone existente, validar e publicar por Pull Request.
-
-## Estado dos renderers
-
-| Engine | Estado nesta versão |
+| Caminho | Finalidade |
 |---|---|
-| FFmpeg | Incluído e padrão |
-| Three.js | Adaptador futuro; não incluído |
-| HyperFrames | Adaptador futuro; não incluído |
-| Blender | Adaptador futuro; não incluído |
+| [`.github/workflows/`](.github/workflows/) | CI do repositório |
+| [`video-biblico-pipeline/`](video-biblico-pipeline/) | Aplicação ativa: código, testes, configuração, prompts e documentação |
+| [`docs/`](docs/) | Documentação de organização e manutenção do repositório |
+| [`scripts/maintenance/`](scripts/maintenance/) | Utilitários de manutenção do repositório |
+| [`biblr/Biblr-main/`](biblr/Biblr-main/) | Snapshot histórico importado; não é a fonte de desenvolvimento ativa |
+| [`BIBLR_AI_HANDOFF.md`](BIBLR_AI_HANDOFF.md) | Contexto de continuidade para sessões de IA |
 
-Consulte `video-biblico-pipeline/plugins/renderers/README.md` antes de desenvolver ou instalar plugins.
+A estrutura detalhada está em [docs/REPOSITORY-STRUCTURE.md](docs/REPOSITORY-STRUCTURE.md). O índice documental está em [docs/README.md](docs/README.md).
+
+## Segurança e governança
+
+- Trabalhe em branches e Pull Requests; não desenvolva diretamente em `main`.
+- Execute a suíte de testes e `git diff --check` antes de solicitar revisão.
+- Publicação e ações externas permanecem sujeitas a aprovação humana explícita.
+- Use `.env` local para segredos; nunca os versione.
+- Não confunda documentação, protótipos, demonstrações ou testes simulados com integrações reais homologadas.
+
+## Escopo congelado até o primeiro episódio
+
+Novos agentes, analytics avançado, comércio de afiliados, automação cross-platform, novos renderers e vertentes editoriais adicionais não entram no MVP, salvo se uma dependência concreta bloquear a produção do episódio-piloto.
+
+## Licença
+
+A licença do projeto ainda precisa ser definida pelo responsável.
