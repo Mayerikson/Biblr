@@ -123,6 +123,22 @@ def validate_script(script: dict, cfg, allowed_references: list[str] | None = No
         "momento_pov deve ser um trecho literal do texto falado")
     add("cta_integrado_a_conclusao", bool(cta) and cta in str(script.get("conclusao", "")),
         "cta_compartilhamento deve aparecer literalmente na conclusão")
+
+    # Documentary safeguards are deterministic and do not replace human review.
+    if str(cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower() == "documental":
+        hook = str(script.get("gancho", "")).strip()
+        hook_words = word_count(hook)
+        hook_complete = bool(hook) and hook_words >= 8 and hook[-1:] in ".!?…"
+        add("gancho_documental_completo", hook_complete,
+            f"gancho com {hook_words} palavras; mínimo de 8 e encerramento de frase esperado")
+
+        cta_action = re.search(
+            r"\b(compartilhe|compartilhar|envie|enviar|encaminhe|encaminhar|"
+            r"recomende|recomendar|comente|comentar|inscreva-se|inscrever-se)\b",
+            cta.casefold(),
+        )
+        add("cta_documental_com_convite", bool(cta_action),
+            "CTA precisa conter convite explícito, sem pressão ou falsa urgência")
     text = full_spoken.lower()
     hits = [b for b in BANNED if b in text]
     add("sem_isca_ou_direcao_de_cena", not hits, f"encontrado: {hits}" if hits else "")
