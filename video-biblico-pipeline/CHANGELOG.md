@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Repository Governance (2026-12-07)
+
+- Adicionada política de versionamento SemVer; versão declarada do pacote permanece 0.3.0, sem tag ou release criada.
+- Adicionado roadmap geral de engenharia para separar backlog do plano histórico SDD do MVP.
+- Registrada auditoria de branches: 24 branches sem commits exclusivos em relação à main e uma branch divergente com dois documentos exclusivos.
+- Documentada política recomendada de PR/CI e proteção da main; proteção remota permanece pendente (protected=false).
+- Atualizado HANDOFF com o estado do CI na main após o PR #23. A contagem exata de testes não foi recuperada e não é presumida.
+- Alterações exclusivamente documentais; nenhum código de runtime ou dependência alterado.
+
+
 ## Unreleased — Audio Post-Production Engine
 
 - Documentada a arquitetura do Audio Post-Production Engine.
