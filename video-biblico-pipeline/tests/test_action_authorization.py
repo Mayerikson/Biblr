@@ -112,9 +112,18 @@ def test_revoke_is_not_repeated(auth_store, principal, action):
 
 
 def test_expired_authorization_is_rejected_and_marked(auth_store, principal, action):
-    authorization = issue(auth_store, principal, action, ttl=timedelta(milliseconds=1))
-    import time
-    time.sleep(0.02)
+    # Move the persisted deadline into the past instead of relying on sleep;
+    # this keeps the expiry test deterministic on slow/virtualized CI runners.
+    authorization = issue(auth_store, principal, action)
+    expired_at = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(
+        timespec="microseconds"
+    )
+    with auth_store.state.conn() as conn:
+        conn.execute(
+            "UPDATE action_authorizations SET expires_at=? WHERE authorization_id=?",
+            (expired_at, authorization.authorization_id),
+        )
+
     with pytest.raises(PermissionError):
         consume(auth_store, authorization, action)
     assert auth_store.get(authorization.authorization_id).status == "EXPIRED"
