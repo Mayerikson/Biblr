@@ -285,7 +285,7 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - **Versão:** versão do pacote permanece 0.3.0. Não foi criada tag ou release. Identificadores v0.15 e 0.4.0 em branches/documentos não alteram a versão do pacote.
 - **Releases:** nenhuma GitHub Release publicada na consulta de 2026-12-07.
 - **Backlog:** consultar `docs/ROADMAP.md`; `tasks/prd-pipeline-video-v1/tasks.md` permanece o plano histórico do MVP, em DRAFT, e não é o backlog geral.
-- **Branches:** consultar `docs/BRANCH-AUDIT.md`. Vinte e cinco branches antigas foram comparadas com a main; vinte e quatro não têm commits exclusivos e uma branch divergente contém somente dois documentos de roadmap. Nenhuma branch foi excluída nesta auditoria.
+- **Branches:** consultar `docs/BRANCH-AUDIT.md`. Vinte e seis branches antigas foram comparadas com a main; vinte e cinco não têm commits exclusivos e uma branch divergente contém somente dois documentos de roadmap. Nenhuma branch foi excluída nesta auditoria.
 - **Proteção da main:** GitHub retornou `protected: false`. A política desejada está em `docs/REPOSITORY-GOVERNANCE.md`, mas a alteração remota não foi aplicada pela conexão disponível.
 - **Labels:** somente labels padrão do GitHub foram encontradas. Labels customizadas e milestones não foram criadas.
 - **Trabalho desta fase:** documentação de governança em branch própria e PR; nenhum código de runtime, dependência ou versão do pacote alterado.
