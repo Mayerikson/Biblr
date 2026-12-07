@@ -12,7 +12,7 @@ Método: comparação de cada branch com a SHA da main. ahead_by=0 indica ausên
 
 ## Branches sem commits exclusivos em relação à main
 
-As branches abaixo retornaram ahead_by=0:
+As 25 branches abaixo retornaram ahead_by=0:
 - cleanup-biblr-0.3.0
 - docs/biblr-agentic-architecture
 - docs/biblr-audio-post-production
