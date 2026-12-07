@@ -52,24 +52,36 @@ SHOT_MOTION = {
 
 
 def split_scenes(script: dict, words_per_scene: int) -> list[dict]:
-    """Quebra por frases, agrupando até ~words_per_scene palavras. Preserva a seção de origem."""
-    blocks = [("gancho", script.get("gancho", ""))]
-    blocks += [(f"secao_{i}", s.get("texto", "")) for i, s in enumerate(script.get("secoes", []), 1)]
-    blocks.append(("conclusao", script.get("conclusao", "")))
+    """Quebra por frases, agrupando até ~words_per_scene palavras. Preserva seção e fontes."""
+    blocks = [("gancho", script.get("gancho", ""), [])]
+    blocks += [
+        (
+            f"secao_{i}",
+            section.get("texto", ""),
+            section.get("referencias", []) if isinstance(section.get("referencias", []), list) else [],
+        )
+        for i, section in enumerate(script.get("secoes", []), 1)
+    ]
+    blocks.append(("conclusao", script.get("conclusao", ""), []))
     scenes: list[dict] = []
-    for origin, text in blocks:
+    for origin, text, source_refs in blocks:
         sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s.strip()]
         buf: list[str] = []
         for sent in sentences:
             buf.append(sent)
             if len(" ".join(buf).split()) >= words_per_scene:
-                scenes.append({"origem": origin, "texto": " ".join(buf)})
+                scenes.append({"origem": origin, "texto": " ".join(buf), "_source_refs": source_refs})
                 buf = []
         if buf:
-            scenes.append({"origem": origin, "texto": " ".join(buf)})
+            scenes.append({"origem": origin, "texto": " ".join(buf), "_source_refs": source_refs})
     for i, sc in enumerate(scenes, 1):
         sc["id"] = i
-        sc["texto"], sc["referencias"] = spoken_text(sc["texto"])  # narração/legenda sem "(1 Samuel 17:45)"
+        sc["texto"], extracted_refs = spoken_text(sc["texto"])  # narração/legenda sem "(1 Samuel 17:45)"
+        source_refs = sc.pop("_source_refs", [])
+        sc["referencias"] = list(dict.fromkeys(
+            [ref.strip() for ref in source_refs if isinstance(ref, str) and ref.strip()]
+            + extracted_refs
+        ))
     return scenes
 
 
