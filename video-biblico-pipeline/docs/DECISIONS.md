@@ -138,3 +138,24 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 - **Trade-offs:** maior disciplina documental e custo inicial de definir contratos; em contrapartida, menor custo de substituição e melhor continuidade.
 - **Riscos:** abstrações prematuras e complexidade excessiva. Mitigação: implementar somente após evidência, reutilizar módulos existentes e manter o MVP como prioridade.
 - **Aprovador:** owner — `ACEITA`.
+
+## ADR-019 — Benchmark de modelos antes de adoção
+- **Status:** `PROPOSTA` — aguarda revisão/aprovação do owner.
+- **Decisão proposta:** novos provedores/modelos só são promovidos após benchmark versionado e representativo do Biblr, incluindo qualidade por tarefa, custo medido/estimado, latência, falhas, privacidade, licença e limites.
+- **Candidato Ergo:** identidade, disponibilidade, API, preços e termos permanecem `NOT_VERIFIED`; nenhuma integração está aprovada.
+- **Documento:** `docs/ADR-019-MODEL-BENCHMARK.md`.
+
+## ADR-020 — Editorial Intelligence explicável
+- **Status:** `PROPOSTA` — aguarda revisão/aprovação do owner.
+- **Decisão proposta:** avaliações editoriais por dimensão, com trecho, critério, status, justificativa observável e revisão humana. Não usar nota opaca nem aprovação autônoma.
+- **Documento:** `docs/ADR-020-EDITORIAL-INTELLIGENCE.md`.
+
+## ADR-021 — Visual Intelligence e continuidade cinematográfica
+- **Status:** `PROPOSTA` — aguarda revisão/aprovação do owner.
+- **Decisão proposta:** operacionalizar os padrões visuais existentes por meio de Bíblia Visual versionada e avaliação por cena, sem criar sistema paralelo ou regenerar assets sem autorização.
+- **Documento:** `docs/ADR-021-VISUAL-INTELLIGENCE.md`.
+
+## ADR-022 — Limites de segurança para agentes e ferramentas
+- **Status:** `PROPOSTA` — aguarda revisão/aprovação do owner.
+- **Decisão proposta:** capabilities mínimas, allowlist, workspace confinado, limites, DRY_RUN, logs redigidos e aprovação proporcional ao risco. Materiais de pentest não são dependências do Biblr.
+- **Documento:** `docs/ADR-022-AGENT-TOOL-SECURITY.md`.
