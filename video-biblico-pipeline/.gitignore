@@ -17,8 +17,21 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+.venv*/
 venv/
 *.egg-info/
+
+# backups locais e temporários de edição
+*.bak
+*.bak.*
+*.backup
+*.backup.*
+
+# diagnósticos locais (não são documentação versionada)
+diagnostico_*.txt
+architecture-review.txt
+roadmap-review.txt
+visual-review.txt
 
 # mídia gerada
 *.mp4
