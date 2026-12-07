@@ -1,5 +1,7 @@
 # Resumo das tarefas de implementação — Pipeline de Vídeo Bíblico v1
 
+> **Escopo histórico:** este arquivo acompanha o plano SDD do MVP v1 e permanece DRAFT. Ele não é o backlog geral do produto. Consulte [docs/ROADMAP.md](../../docs/ROADMAP.md) para o backlog consolidado e issues do GitHub. Não marque tarefas como concluídas sem evidência no commit atual.
+
 > **Status do plano:** `DRAFT`. Tarefas 1–8 entregues como protótipo 0.1.0 (spike, antes da aprovação formal — desvio declarado no HANDOFF).
 
 ## Tarefas
