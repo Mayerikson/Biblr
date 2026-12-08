@@ -35,14 +35,14 @@ def test_status_reports_store_counts_before_and_after_knowledge_schema(tmp_path)
 
 def test_search_delegates_to_fts_store(tmp_path):
     store = make_store(tmp_path)
-    results = search(store, "evidência", limit=5)
+    results = search(store, "preservação histórica", limit=5)
     assert isinstance(results, list)
     assert len(results) <= 5
 
 
 def test_build_uses_existing_knowledge_builder_and_persists_records(tmp_path):
     store = make_store(tmp_path)
-    evidence = store.search("evidência", limit=1)[0]
+    evidence = store.search("preservação histórica", limit=1)[0]
     llm = FakeLLM([
         {"claims": [{
             "text": "Afirmação sustentada pelo trecho documental.",
@@ -60,5 +60,5 @@ def test_build_uses_existing_knowledge_builder_and_persists_records(tmp_path):
     assert len(result["claims"]) == 1
     assert len(result["citations"]) == 1
     assert result["assessments"][0]["review_status"] == "PENDING_HUMAN"
-    assert status(store)["claims"] == 1
+    assert status(store)["claims"] == 2
     assert status(store)["assessments"] == 1
