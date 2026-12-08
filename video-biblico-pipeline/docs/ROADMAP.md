@@ -74,3 +74,41 @@ Toda issue deve conter problema, escopo, fora de escopo, dependências, critéri
 - DECISIONS.md: decisões arquiteturais e seus estados.
 - VERSIONING.md: versão do pacote e critérios de release.
 - BRANCH-AUDIT.md: situação das branches na auditoria de 2026-12-07.
+## Estratégia transversal — Evals e governança de IA
+
+## Estratégia transversal — Evals e governança de IA
+
+**Status:** diretriz aprovada para planejamento; piloto limitado ao Biblr. Não representa autorização para implantar uma plataforma corporativa nem declara capacidades implementadas.
+
+### Objetivo
+Adotar um método reutilizável para avaliar agentes e fluxos de IA com evidências, controlar regressões e tornar explícitos qualidade, custo, segurança e limites de autonomia. A avaliação deve acompanhar mudanças relevantes em modelos, prompts, harnesses, skills, ferramentas e arquitetura.
+
+### Fase 1 — Piloto Biblr (sem ampliar o MVP audiovisual)
+- [ ] Usar DSS001 como primeiro caso de referência, preservando roteiro, storyboard, fontes e decisões humanas aprovadas.
+- [ ] Definir um conjunto pequeno e versionado de casos positivos, negativos e ambíguos.
+- [ ] Estabelecer baseline reproduzível: modelo/provedor, parâmetros, prompts, versão do código, dataset e custo/latência quando disponíveis.
+- [ ] Avaliar separadamente fidelidade factual e citações, coerência narrativa, qualidade documental, direção visual híbrida e integridade das fontes.
+- [ ] Combinar verificações determinísticas, avaliação assistida por modelo e revisão humana; nenhum score isolado substitui o gate humano.
+- [ ] Executar avaliações em mudanças relevantes e registrar comparação com baseline, limitações e decisão de aceitar/reverter.
+- [ ] Integrar ao CI somente verificações estáveis, determinísticas e de baixo custo; avaliações subjetivas permanecem como relatório/revisão até calibração.
+
+### Fase 2 — Padrão reutilizável
+- [ ] Extrair apenas contratos, formato de resultados e práticas comprovadas no piloto.
+- [ ] Definir esquema mínimo para tarefa, critério, evidência, resultado, versão, custo e decisão.
+- [ ] Documentar como criar datasets sem dados sensíveis, como revisar amostras e como evitar contaminação do conjunto de avaliação.
+- [ ] Não criar serviço central, dashboard ou framework próprio enquanto arquivos versionados e CI forem suficientes.
+
+### Fase 3 — Expansão organizacional (fora do escopo do MVP Biblr)
+- [ ] Avaliar pilotos independentes por departamento, cada um com seus próprios critérios, riscos e dados.
+- [ ] Reutilizar os padrões aprovados, sem compartilhar datasets ou permissões automaticamente entre áreas.
+- [ ] Exigir avaliação de segurança, privacidade, controle de acesso, auditoria, custo e responsável operacional antes de qualquer implantação corporativa.
+- [ ] Submeter a expansão e eventual infraestrutura centralizada a uma decisão explícita do owner, baseada nos resultados dos pilotos.
+
+### Regras de escopo
+- Não abrir uma frente de produto nem atrasar a entrega do primeiro documentário.
+- Não adicionar agentes, ferramentas ou serviços apenas para produzir métricas.
+- Não tratar julgamento de LLM como verdade objetiva; registrar avaliador, rubrica, evidência e incerteza.
+- Toda alteração relevante deve demonstrar benefício ou justificar claramente o risco aceito.
+- Segurança, revisão humana e aprovação para ações externas permanecem independentes dos scores de qualidade.
+
+**Critério de avanço:** só iniciar a Fase 2 após o piloto produzir resultados repetíveis e úteis no DSS001. A Fase 3 exige aprovação separada; não é compromisso de implementação.
