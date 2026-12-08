@@ -22,7 +22,7 @@ from .state import State, sha256_text
 from .renderers import RenderRequest, load_renderer
 from .policy import ActionRequest, DecisionStatus, PolicyEngine, RiskClass, ToolRegistry, ToolSpec
 
-STORYBOARD_RULES_VERSION = "3"  # invalida storyboards gerados antes da atribuição de fontes
+STORYBOARD_RULES_VERSION = "4"  # invalida storyboards sem classificação visual híbrida
 
 
 class Pipeline:
@@ -108,7 +108,7 @@ class Pipeline:
             ep["id"], ep["titulo"], ep["tema"], ep["referencias"], ep["personagens"],
             self._prompt_files_hash("roteiro.md", "editorial.md"),
             self._cfg_hash("roteiro", "video.duracao_alvo_min", "video.palavras_por_minuto"),
-            "segmented-script-v1",
+            "segmented-script-v2",  # invalida roteiros sem o gate documental atual
         )
         feedback = ""
         human = False

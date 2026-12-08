@@ -11,5 +11,5 @@ def test_storyboard_rules_version_invalidates_previously_cached_artifacts():
         "same prompt",
     )
 
-    assert STORYBOARD_RULES_VERSION == "3"
+    assert STORYBOARD_RULES_VERSION == "4"
     assert current_hash != previous_hash
