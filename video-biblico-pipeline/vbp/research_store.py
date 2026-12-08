@@ -505,8 +505,10 @@ class ResearchStore:
         *,
         limit: int = 10,
         source_id: str | None = None,
+        match: str = "all",
     ) -> list[dict]:
         """Search evidence excerpts using FTS5 relevance ranking."""
+
         if not isinstance(query, str) or not query.strip():
             raise ResearchStoreError("consulta vazia")
 
@@ -521,11 +523,17 @@ class ResearchStore:
         ):
             raise ResearchStoreError("source_id inválido")
 
-        terms = re.findall(r"\w+", query, flags=re.UNICODE)
+        if not isinstance(match, str) or match not in ("all", "any"):
+            raise ResearchStoreError("match deve ser 'all' ou 'any'")
+
+        terms = list(dict.fromkeys(
+            re.findall(r"\w+", query, flags=re.UNICODE)
+        ))
         if not terms:
             raise ResearchStoreError("consulta sem termos pesquisáveis")
 
-        expression = " AND ".join(
+        operator = " AND " if match == "all" else " OR "
+        expression = operator.join(
             '"' + term.replace('"', '""') + '"'
             for term in terms
         )
