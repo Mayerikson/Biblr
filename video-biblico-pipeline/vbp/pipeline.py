@@ -22,7 +22,7 @@ from .state import State, sha256_text
 from .renderers import RenderRequest, load_renderer
 from .policy import ActionRequest, DecisionStatus, PolicyEngine, RiskClass, ToolRegistry, ToolSpec
 
-STORYBOARD_RULES_VERSION = "2"  # mude ao alterar SHOT_RULES: invalida storyboards antigos
+STORYBOARD_RULES_VERSION = "3"  # invalida storyboards gerados antes da atribuição de fontes
 
 
 class Pipeline:
