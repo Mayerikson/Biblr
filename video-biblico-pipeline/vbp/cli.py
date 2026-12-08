@@ -10,7 +10,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, approval, compliance, voices, evidence, asset_registry, backup
+from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli
 from .config import ROOT, load_config
 from .llm import FakeProvider
 from .pipeline import Pipeline
@@ -333,6 +333,52 @@ def cmd_voice(cfg, args) -> int:
 
 
 
+def cmd_research(cfg, args) -> int:
+    """CLI entrypoint for the evidence-grounded research subsystem."""
+    if args.action == "ingest":
+        store = research_cli.ResearchStore(_state(cfg))
+        result = research_cli.ingest(store, args.root, args.file)
+        _print(result)
+        return 0
+
+    if args.action == "search":
+        store = research_cli.ResearchStore(_state(cfg))
+        _print(research_cli.search(
+            store, args.query, limit=args.limit, source_id=args.source_id
+        ))
+        return 0
+
+    if args.action == "status":
+        _print(research_cli.status(research_cli.ResearchStore(_state(cfg))))
+        return 0
+
+    if args.action == "claims":
+        store = research_cli.ResearchStore(_state(cfg))
+        _print(store.list_claims(
+            claim_type=args.claim_type, source_id=args.source_id,
+            limit=args.limit, offset=args.offset,
+        ))
+        return 0
+
+    if args.action == "build":
+        if not args.confirm_llm and not args.fake_llm:
+            raise ValueError(
+                "a operação pode consumir orçamento de LLM; "
+                "repita com --confirm-llm após revisar os limites configurados"
+            )
+        pipe = _pipeline(cfg, args)
+        store = research_cli.ResearchStore(pipe.state)
+        result = research_cli.build(
+            store, pipe.llm, args.evidence,
+            episode=args.episode, temperature=args.temperature,
+        )
+        result["budget"] = pipe.budget.report()
+        _print(result)
+        return 0
+
+    return 2
+
+
 def cmd_backup(cfg, args) -> int:
     backup_dir = cfg.workspace / "backups"
     database = cfg.workspace / "estado.sqlite3"
@@ -452,6 +498,31 @@ def main(argv: list[str] | None = None) -> int:
     vs.add_argument("--reviewer", required=True); vs.add_argument("--rights-evidence", default=""); vs.add_argument("--source", default=None, help="arquivo WAV/MP3 específico para selecionar")
 
 
+    research = sub.add_parser("research", help="pesquisa documental, evidências e Knowledge Engine")
+    research_sub = research.add_subparsers(dest="action", required=True)
+    ri = research_sub.add_parser("ingest", help="ingere um documento local autorizado")
+    ri.add_argument("--root", type=Path, required=True, help="raiz autorizada dos documentos")
+    ri.add_argument("--file", required=True, help="caminho relativo dentro da raiz autorizada")
+    rs = research_sub.add_parser("search", help="busca evidências indexadas")
+    rs.add_argument("query")
+    rs.add_argument("--limit", type=int, default=10)
+    rs.add_argument("--source-id")
+    research_sub.add_parser("status", help="contagens do repositório de pesquisa")
+    rc = research_sub.add_parser("claims", help="lista afirmações extraídas")
+    rc.add_argument("--claim-type", choices=["FACT", "INTERPRETATION"])
+    rc.add_argument("--source-id")
+    rc.add_argument("--limit", type=int, default=50)
+    rc.add_argument("--offset", type=int, default=0)
+    rb = research_sub.add_parser("build", help="extrai claims e avalia suporte das evidências")
+    rb.add_argument("--evidence", action="append", required=True,
+                    help="ID de evidência; pode ser informado várias vezes")
+    rb.add_argument("--episode", help="ID do episódio para rastreabilidade")
+    rb.add_argument("--temperature", type=float, default=0.0)
+    rb.add_argument("--confirm-llm", action="store_true",
+                    help="confirma possível consumo do orçamento LLM configurado")
+    rb.add_argument("--fake-llm", action="store_true",
+                    help="usa o provedor fictício de demonstração, sem chamadas externas")
+
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)
     bk_sub.add_parser("create", help="cria backup consistente do banco SQLite")
@@ -477,7 +548,7 @@ def main(argv: list[str] | None = None) -> int:
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
                 "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
-                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup}
+                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research}
     return handlers[args.cmd](cfg, args)
 
 

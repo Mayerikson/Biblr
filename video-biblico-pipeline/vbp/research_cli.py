@@ -1,0 +1,53 @@
+"""CLI-facing orchestration for the editorial research subsystem.
+
+This module deliberately reuses the existing State, ResearchStore and
+KnowledgeBuilder. It does not create a second database or an alternate LLM
+client.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from .knowledge_builder import KnowledgeBuilder
+from .research_store import ResearchStore
+from .research_workflow import ingest_local_document
+
+
+def ingest(store: ResearchStore, root: Path, relative_path: str) -> dict:
+    """Ingest one explicitly selected local document."""
+    return ingest_local_document(store, root, relative_path)
+
+
+def search(store: ResearchStore, query: str, *, limit: int = 10,
+           source_id: str | None = None) -> list[dict]:
+    """Retrieve persisted evidence through the store's FTS5 index."""
+    return store.search(query, limit=limit, source_id=source_id)
+
+
+def build(store: ResearchStore, llm, evidence_ids: list[str], *,
+          episode: str | None = None, temperature: float = 0.0) -> dict:
+    """Extract claims and assess their evidence using the shared LLM client."""
+    builder = KnowledgeBuilder(store, llm)
+    return builder.extract_and_assess(
+        evidence_ids,
+        episode=episode,
+        temperature=temperature,
+    )
+
+
+def status(store: ResearchStore) -> dict:
+    """Return persisted research counts, including append-only assessments."""
+    result = store.counts()
+    with store.state.conn() as conn:
+        result["assessments"] = conn.execute(
+            "SELECT COUNT(*) FROM research_claim_assessments"
+        ).fetchone()[0] if _table_exists(conn, "research_claim_assessments") else 0
+    return result
+
+
+def _table_exists(conn, table: str) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (table,),
+    ).fetchone()
+    return row is not None
