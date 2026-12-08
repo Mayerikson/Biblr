@@ -344,7 +344,8 @@ def cmd_research(cfg, args) -> int:
     if args.action == "search":
         store = research_cli.ResearchStore(_state(cfg))
         _print(research_cli.search(
-            store, args.query, limit=args.limit, source_id=args.source_id
+            store, args.query, limit=args.limit,
+            source_id=args.source_id, match=args.match
         ))
         return 0
 
@@ -507,6 +508,10 @@ def main(argv: list[str] | None = None) -> int:
     rs.add_argument("query")
     rs.add_argument("--limit", type=int, default=10)
     rs.add_argument("--source-id")
+    rs.add_argument(
+        "--match", choices=["all", "any"], default="all",
+        help="all: todas as palavras; any: qualquer palavra"
+    )
     research_sub.add_parser("status", help="contagens do repositório de pesquisa")
     rc = research_sub.add_parser("claims", help="lista afirmações extraídas")
     rc.add_argument("--claim-type", choices=["FACT", "INTERPRETATION"])
