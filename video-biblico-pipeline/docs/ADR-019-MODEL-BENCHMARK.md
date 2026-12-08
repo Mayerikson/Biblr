@@ -1,6 +1,6 @@
 # ADR-019 — Benchmark de modelos antes de adoção
 
-- **Status:** `PROPOSTA` — aguarda revisão/aprovação do owner.
+- **Status:** `APROVADA PARA EXPERIMENTO` — benchmark isolado; promoção de modelo continua pendente de resultados e aprovação do owner.
 - **Data:** 2026-12-07.
 - **Contexto:** o Biblr usa adaptadores e configuração de provedores. Novos modelos e serviços são anunciados continuamente, mas nome, tamanho ou benchmark externo não demonstram adequação às tarefas reais do pipeline.
 - **Problema:** adotar um provedor sem comparar qualidade, custo, latência, limites, privacidade e compatibilidade pode aumentar lock-in e custo operacional.
@@ -42,3 +42,14 @@ Revisar esta ADR quando houver relatório reproduzível, mudança de termos/pre�
 - **Risco:** benchmark pequeno ou enviesado pode favorecer um modelo.
 - **Mitigação:** casos fixos, diversidade de tarefas, avaliação humana amostral e publicação das limitações.
 - **Aprovador:** owner — pendente.
+
+
+## Experimento aprovado
+
+- Principal candidato: Gemini Developer API `gemini-3.8-flash`.
+- Comparadores: Gemma 4 31B e Nemotron 3 Ultra via OpenRouter com IDs fixos `:free`.
+- Harness: `scripts/benchmark_models.py`; fixtures sintéticas; relatório local em `workspace/benchmarks/`.
+- Não lê artefatos privados do DSS001, não altera `llm.cadeia` e não promove modelos automaticamente.
+- Até 9 chamadas na comparação completa; 3 chamadas na rodada Gemini isolada.
+- Credenciais locais: `GEMINI_API_KEY` e `OPENROUTER_API_KEY`; nenhuma chave versionada.
+- Métricas automáticas e rubrica humana documentadas em `docs/MODEL-BENCHMARK-RUNBOOK.md`.
