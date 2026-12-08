@@ -24,7 +24,7 @@ def test_event_contract_requires_version_and_bounds_payload():
 def test_voice_library_initializes_ten_profiles(tmp_path):
     root = voices.init_voice_library(tmp_path / "voices")
     assert (root / "catalogo.yaml").exists()
-    assert len(voices.PROFILES) == 10
+    assert len(voices.PROFILES) == 11
     for profile_id, *_ in voices.PROFILES:
         assert (root / profile_id / "ficha.json").exists()
         assert (root / profile_id / "ficha.yaml").exists()
@@ -109,11 +109,19 @@ def test_voice_selection_requires_listening_audit_and_rights(tmp_path):
         voices.select_reference(tmp_path / "voices", profile_id, "gemini", "licença", "revisor")
     voices.score_sample(tmp_path / "voices", profile_id, "gemini", naturalness=5, emotion=4,
                         style_match=5, cleanliness=5, reviewer="Revisor")
-    with pytest.raises(ValueError, match="direitos"):
-        voices.select_reference(tmp_path / "voices", profile_id, "gemini", "", "Revisor")
-    target = voices.select_reference(tmp_path / "voices", profile_id, "gemini",
-                                     "Termos comerciais revisados", "Revisor")
+    # Seleção de áudio não deve confirmar direitos nem exigir evidência de licença.
+    target = voices.select_reference(tmp_path / "voices", profile_id, "gemini", "", "Revisor")
     assert target.exists()
+    ficha = __import__("json").loads((target.parent / "ficha.json").read_text(encoding="utf-8"))
+    assert ficha["rights"]["confirmed"] is False
+    assert ficha["rights"]["status"] == "pending_verification"
+
+    # Mesmo quando uma evidência é registrada, a seleção não a transforma em licença confirmada.
+    target = voices.select_reference(tmp_path / "voices", profile_id, "gemini",
+                                     "Termos comerciais a verificar", "Revisor")
+    ficha = __import__("json").loads((target.parent / "ficha.json").read_text(encoding="utf-8"))
+    assert ficha["rights"]["confirmed"] is False
+    assert ficha["rights"]["evidence"] == "Termos comerciais a verificar"
     assert (target.parent / "ficha.yaml").exists()
     assert (target.parent / "referencia.txt").read_text(encoding="utf-8")
 
@@ -259,15 +267,18 @@ model="eleven_v4"
 pricing_unit="characters"
 estimated_usd_per_1k_units=0.08
 ''', encoding="utf-8")
-    gemini_voices = ["Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede", "Callirrhoe", "Autonoe"]
+    gemini_voices = ["Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede", "Callirrhoe", "Autonoe", "CharonTestVoice11"]
     for index, (profile_id, *_rest) in enumerate(voices.PROFILES):
         voices.bind_provider_voice(root, profile_id, "gemini", voice_name=gemini_voices[index])
         voices.bind_provider_voice(root, profile_id, "fish", voice_id=f"fish-dry-{index:02d}")
         voices.bind_provider_voice(root, profile_id, "elevenlabs", voice_id=f"eleven-dry-{index:02d}")
     ids = [profile_id for profile_id, *_rest in voices.PROFILES]
-    result = voices.generate_samples(root, ids, ["gemini", "fish", "elevenlabs"], 5.0, max_calls=30, dry_run=True)
+    with pytest.raises(ValueError, match="lote teria 33 chamadas; limite atual é 30"):
+        voices.generate_samples(root, ids, ["gemini", "fish", "elevenlabs"], 5.0, max_calls=30, dry_run=True)
+    batch_ids = ids[:10]
+    result = voices.generate_samples(root, batch_ids, ["gemini", "fish", "elevenlabs"], 5.0, max_calls=30, dry_run=True)
     assert result["status"] == "DRY_RUN"
     assert result["calls_planned"] == 30
     assert result["estimated_cost_usd"] < 5.0
     with pytest.raises(ValueError, match="limite atual é 29"):
-        voices.generate_samples(root, ids, ["gemini", "fish", "elevenlabs"], 5.0, max_calls=29, dry_run=True)
+        voices.generate_samples(root, batch_ids, ["gemini", "fish", "elevenlabs"], 5.0, max_calls=29, dry_run=True)

@@ -1,4 +1,10 @@
+import hashlib
 import json
+import math
+import shutil
+import struct
+import subprocess
+import wave
 
 import pytest
 
@@ -162,3 +168,145 @@ def test_paid_tts_opt_in_is_independent_from_live_publishing(cfg):
     pipeline = Pipeline(cfg, live=False, tts_live=True, echo=False)
     assert pipeline.tts_live is True
     assert pipeline.live is False
+
+
+def _gemini_context():
+    return {
+        "profile_id": "m-documentario-charon",
+        "provider": "gemini",
+        "settings": {
+            "enabled": True,
+            "model": "gemini-3.8-flash-tts",
+            "voice_name": "Charon",
+            "pricing_unit": "audio_seconds",
+        },
+        "api_key": "test-key-not-real",
+        "api_key_env": "GEMINI_API_KEY",
+        "voice_name": "Charon",
+        "style": "Narração documental grave, imponente e sóbria.",
+    }
+
+
+def test_gemini_requires_explicit_paid_tts_opt_in(tmp_path, cfg, monkeypatch):
+    cfg["geral"]["voice_library"] = str(tmp_path / "voices")
+    cfg["narracao"].update({"provedor": "gemini", "voice_profile": "m-documentario-charon"})
+    calls = []
+    monkeypatch.setattr(voices, "prepare_selected_voice", lambda *args: _gemini_context())
+    monkeypatch.setattr(voices, "estimate_selected_voice_cost", lambda text, context: 0.01)
+    monkeypatch.setattr(voices, "synthesize_selected_voice", lambda *args: calls.append(args) or (b"pcm", "audio/pcm"))
+
+    with pytest.raises(StageResult, match="--tts-live"):
+        media.make_narration(_board(), tmp_path / "EP001", cfg, allow_paid=False)
+
+    assert calls == []
+    assert not list((tmp_path / "EP001" / "audio").glob("*.wav"))
+
+
+def test_gemini_generates_documentary_wav_per_scene_and_reuses_cache(tmp_path, cfg, monkeypatch):
+    import shutil
+
+    cfg["geral"]["voice_library"] = str(tmp_path / "voices")
+    cfg["narracao"].update({"provedor": "gemini", "voice_profile": "m-documentario-charon"})
+    generated = []
+    monkeypatch.setattr(voices, "prepare_selected_voice", lambda *args: _gemini_context())
+    monkeypatch.setattr(voices, "estimate_selected_voice_cost", lambda text, context: 0.02)
+    monkeypatch.setattr(voices, "synthesize_selected_voice",
+                        lambda text, context: generated.append(text) or (b"fake-gemini-pcm", "audio/pcm"))
+    monkeypatch.setattr(voices, "_write_gemini_wav",
+                        lambda _data, path: path.write_bytes(b"fake-source-wav"))
+    monkeypatch.setattr(voices, "_validate_wav", lambda _path: None)
+    monkeypatch.setattr(media, "_apply_documentary_mastering",
+                        lambda source, target: shutil.copyfile(source, target))
+    monkeypatch.setattr(media, "require_ffmpeg", lambda: None)
+    monkeypatch.setattr(media, "probe_duration", lambda _path: 2.0)
+
+    first = media.make_narration(_board(), tmp_path / "EP001", cfg, allow_paid=True)
+    assert first["geradas"] == 2
+    assert first["chamadas"] == 2
+    assert first["custo_estimado_usd"] == 0.04
+    assert first["audio_preset"] == media.DOCUMENTARY_AUDIO_PRESET
+    assert len(generated) == 2
+    final_audio = tmp_path / "EP001" / "audio" / "cena_001.wav"
+    source_audio = tmp_path / "EP001" / "audio" / "cena_001.source.wav"
+    assert final_audio.read_bytes() == b"fake-source-wav"
+    assert source_audio.read_bytes() == b"fake-source-wav"
+    sidecar = json.loads(final_audio.with_suffix(".wav.json").read_text(encoding="utf-8"))
+    assert sidecar["provider"] == "gemini"
+    assert sidecar["voice_name"] == "Charon"
+    assert sidecar["audio_preset"] == media.DOCUMENTARY_AUDIO_PRESET
+    assert sidecar["cost_confirmed"] is False
+
+    second = media.make_narration(_board(), tmp_path / "EP001", cfg, allow_paid=True)
+    assert second["geradas"] == 0
+    assert second["reaproveitadas"] == 2
+    assert second["chamadas"] == 0
+    assert len(generated) == 2
+
+    # A direction change changes the performance and must invalidate the cache.
+    context = _gemini_context()
+    context["style"] = "Leitura mais pausada, solene e contemplativa."
+    monkeypatch.setattr(voices, "prepare_selected_voice", lambda *args: context)
+    third = media.make_narration(_board(), tmp_path / "EP001", cfg, allow_paid=True)
+    assert third["geradas"] == 2
+    assert third["reaproveitadas"] == 0
+    assert third["chamadas"] == 2
+    assert len(generated) == 4
+
+
+def test_gemini_cost_ceiling_blocks_before_any_api_call(tmp_path, cfg, monkeypatch):
+    cfg["geral"]["voice_library"] = str(tmp_path / "voices")
+    cfg["narracao"].update({"provedor": "gemini", "voice_profile": "m-documentario-charon", "max_cost_usd": 0.03})
+    calls = []
+    monkeypatch.setattr(voices, "prepare_selected_voice", lambda *args: _gemini_context())
+    monkeypatch.setattr(voices, "estimate_selected_voice_cost", lambda text, context: 0.02)
+    monkeypatch.setattr(voices, "synthesize_selected_voice", lambda *args: calls.append(args) or (b"pcm", "audio/pcm"))
+
+    with pytest.raises(StageResult, match="excede teto"):
+        media.make_narration(_board(), tmp_path / "EP001", cfg, allow_paid=True)
+    assert calls == []
+
+
+
+def test_documentary_mastering_uses_real_ffmpeg_and_preserves_source(tmp_path):
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        pytest.skip("FFmpeg e ffprobe são necessários para este teste de integração")
+
+    source = tmp_path / "source.wav"
+    target = tmp_path / "master.wav"
+    sample_rate = 24000
+    frames = bytearray()
+    for index in range(sample_rate):
+        # Sinal de teste determinístico, sem qualquer chamada de serviço externo.
+        value = int(5000 * math.sin(2 * math.pi * 220 * index / sample_rate))
+        frames.extend(struct.pack("<h", value))
+
+    with wave.open(str(source), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(sample_rate)
+        wav.writeframes(bytes(frames))
+
+    original_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+    media._apply_documentary_mastering(source, target)
+
+    assert source.is_file()
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == original_hash
+    assert target.is_file() and target.stat().st_size > 44
+
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "a:0",
+         "-show_entries", "stream=codec_name,sample_rate,channels,bits_per_sample",
+         "-of", "default=noprint_wrappers=1", str(target)],
+        check=True, capture_output=True, text=True,
+    )
+    metadata = dict(line.split("=", 1) for line in probe.stdout.splitlines() if "=" in line)
+    assert metadata["codec_name"] == "pcm_s24le"
+    assert metadata["sample_rate"] == "48000"
+    assert metadata["channels"] == "1"
+    assert metadata["bits_per_sample"] == "24"
+    assert media.probe_duration(target) > 0
+
+
+def test_documentary_preset_is_scoped_to_charon_profile():
+    assert media.DOCUMENTARY_AUDIO_PROFILE_ID == "m-documentario-charon"
+    assert media.DOCUMENTARY_AUDIO_PRESET == "charon-documentary-v1"

@@ -52,6 +52,11 @@ PROFILES = [
     ("m-jovem-shorts-25", "Jovem para Shorts", "Masculina adulta jovem; energética, direta, ritmo rápido controlado.",
      "Narração curta para vídeos verticais, energia alta, articulação limpa, sem gritar.",
      "Você já reparou como uma pequena escolha pode mudar completamente o resultado? Em menos de um minuto, vou mostrar o detalhe que quase todo mundo deixa passar."),
+
+    ("m-documentario-charon", "Documentário sério - Charon", "Masculina adulta madura; grave moderada, pausas deliberadas.",
+     "Narração documental sóbria, precisa, com emoção contida e sem dramatização excessiva.",
+     "Existem descobertas capazes de mudar para sempre a maneira como compreendemos o passado. Em 1947, nas proximidades do Mar Morto, uma descoberta extraordinária começaria a revelar segredos preservados durante quase dois mil anos. Em meio às montanhas áridas do deserto da Judeia, antigos manuscritos foram encontrados em cavernas. Seus fragmentos guardavam textos de importância extraordinária para a compreensão da história religiosa e da tradição bíblica. Mas aquela descoberta levantaria uma pergunta fascinante: como documentos tão antigos conseguiram atravessar tantos séculos escondidos do mundo? O que estava guardado naquelas cavernas era muito mais do que um conjunto de pergaminhos. Era uma janela para o passado."),
+
 ]
 
 
@@ -373,25 +378,31 @@ def generate_samples(voice_root: Path, profile_ids: list[str], providers: list[s
 
 
 def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> dict:
-    """Load an explicitly selected, audited, rights-cleared ElevenLabs voice.
+    """Load an explicitly selected, audited and rights-cleared production voice.
 
-    The API key is returned only in memory and must never be logged or serialized.
-    Missing keys are tolerated here so already-cached scene audio can be reused.
+    Supports Gemini and ElevenLabs. API keys stay in memory and are never
+    serialized. Missing keys are tolerated here so cached scene audio can be reused.
     """
-    if provider != "elevenlabs":
-        raise ValueError("integração de narração do pipeline suporta ElevenLabs nesta versão")
+    if provider not in {"gemini", "elevenlabs"}:
+        raise ValueError(f"provedor TTS não suportado na produção: {provider}")
     if not profile_id or not all(ch.isalnum() or ch in "-_" for ch in profile_id):
         raise ValueError("ID de perfil de voz inválido")
+
     root = Path(voice_root)
     profile = _profile(root, profile_id)
     if profile.get("winner") != provider:
         raise ValueError(f"perfil {profile_id} ainda não selecionou {provider} como voz vencedora")
+
     rights = profile.get("rights") or {}
-    if rights.get("confirmed") is not True or not str(rights.get("evidence", "")).strip() or not str(rights.get("reviewer", "")).strip():
+    if (rights.get("confirmed") is not True
+            or not str(rights.get("evidence", "")).strip()
+            or not str(rights.get("reviewer", "")).strip()):
         raise ValueError("direitos da voz não foram confirmados com evidência e revisor")
+
     reference = profile.get("reference_audio")
     if not reference or not (root / profile_id / reference).is_file():
         raise ValueError("áudio de referência selecionado não existe; refaça a seleção da voz")
+
     audit = (profile.get("audits") or {}).get(provider) or {}
     required_scores = ("naturalness_ptbr", "emotion", "style_match", "audio_cleanliness")
     if not audit.get("reviewer") or any(
@@ -405,13 +416,27 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
     overrides = (profile.get("provider_overrides") or {}).get(provider) or {}
     settings.update({key: value for key, value in overrides.items() if value not in (None, "")})
     if settings.get("enabled") is not True:
-        raise ValueError("ElevenLabs está desabilitado em config/voices.toml")
-    if not str(settings.get("voice_id", "")).strip():
-        raise ValueError("perfil sem voice_id; execute voice bind antes de gerar amostras")
-    env_name = str(settings.get("api_key_env", "ELEVENLABS_API_KEY")).strip()
+        raise ValueError(f"{provider} está desabilitado em config/voices.toml")
+
+    if provider == "gemini":
+        voice_name = str(settings.get("voice_name", "")).strip()
+        if not voice_name:
+            raise ValueError("perfil sem voice_name Gemini; execute voice bind antes de gerar amostras")
+        voice_field = {"voice_name": voice_name}
+        env_default = "GEMINI_API_KEY"
+    else:
+        voice_id = str(settings.get("voice_id", "")).strip()
+        if not voice_id:
+            raise ValueError("perfil sem voice_id; execute voice bind antes de gerar amostras")
+        voice_field = {"voice_id": voice_id}
+        env_default = "ELEVENLABS_API_KEY"
+
+    env_name = str(settings.get("api_key_env", env_default)).strip()
     api_key = os.environ.get(env_name, "").strip() if env_name else ""
     return {"profile_id": profile_id, "provider": provider, "settings": settings,
-            "api_key": api_key, "api_key_env": env_name, "voice_id": str(settings["voice_id"]).strip()}
+            "style": str(profile.get("direction", "")), "api_key": api_key,
+            "api_key_env": env_name, **voice_field}
+
 
 def estimate_selected_voice_cost(text: str, context: dict) -> float:
     """Return the configured estimate for one production scene."""
@@ -419,11 +444,18 @@ def estimate_selected_voice_cost(text: str, context: dict) -> float:
 
 def synthesize_selected_voice(text: str, context: dict) -> tuple[bytes, str]:
     """Generate one scene using the already approved provider/voice context."""
+    provider = str(context.get("provider", "")).strip()
     key = str(context.get("api_key", "")).strip()
     if not key:
-        env_name = context.get("api_key_env") or "ELEVENLABS_API_KEY"
+        env_name = context.get("api_key_env") or (
+            "GEMINI_API_KEY" if provider == "gemini" else "ELEVENLABS_API_KEY"
+        )
         raise RuntimeError(f"variável {env_name} ausente; configure-a no .env")
-    return _elevenlabs(text, context["settings"], key)
+    if provider == "gemini":
+        return _gemini(text, str(context.get("style", "")), context["settings"], key)
+    if provider == "elevenlabs":
+        return _elevenlabs(text, context["settings"], key)
+    raise ValueError(f"provedor TTS não suportado: {provider}")
 
 
 def bind_provider_voice(voice_root: Path, profile_id: str, provider: str,
@@ -486,9 +518,10 @@ def score_sample(voice_root: Path, profile_id: str, provider: str, *,
 
 
 def select_reference(voice_root: Path, profile_id: str, provider: str,
-                     rights_evidence: str, reviewer: str) -> Path:
-    if not rights_evidence.strip() or not reviewer.strip():
-        raise ValueError("revisor e evidência de direitos/licença são obrigatórios")
+                     rights_evidence: str, reviewer: str,
+                     source_path: str | Path | None = None) -> Path:
+    if not reviewer.strip():
+        raise ValueError("revisor é obrigatório")
     root = Path(voice_root)
     profile = _profile(root, profile_id)
     audit = profile.get("audits", {}).get(provider)
@@ -496,12 +529,27 @@ def select_reference(voice_root: Path, profile_id: str, provider: str,
             ("naturalness_ptbr", "emotion", "style_match", "audio_cleanliness")):
         raise ValueError("registre a auditoria auditiva antes de selecionar a referência")
     folder = root / profile_id
-    candidates = [folder / "amostras" / f"{provider}.wav", folder / "amostras" / f"{provider}.mp3"]
-    source = next((p for p in candidates if p.exists()), None)
-    if source is None:
-        raise FileNotFoundError(f"amostra de {provider} não encontrada para {profile_id}")
+
+    if source_path:
+        source = Path(source_path).expanduser()
+        if not source.is_absolute():
+            source = Path.cwd() / source
+        source = source.resolve()
+        if not source.is_file():
+            raise FileNotFoundError(f"arquivo de origem não encontrado: {source}")
+    else:
+        candidates = [folder / "amostras" / f"{provider}.wav",
+                      folder / "amostras" / f"{provider}.mp3"]
+        source = next((p for p in candidates if p.exists()), None)
+        if source is None:
+            raise FileNotFoundError(f"amostra de {provider} não encontrada para {profile_id}")
+
+    if source.suffix.lower() not in {".wav", ".mp3"}:
+        raise ValueError("formato de origem não suportado; use WAV ou MP3")
+
     target = folder / "referencia.wav"
     if source.suffix.lower() == ".wav":
+        # Copia byte a byte: preserva PCM, taxa de amostragem, canais e profundidade.
         shutil.copy2(source, target)
         try:
             _validate_wav(target)
@@ -521,10 +569,22 @@ def select_reference(voice_root: Path, profile_id: str, provider: str,
         except Exception:
             target.unlink(missing_ok=True)
             raise
+
     profile["winner"] = provider
     profile["reference_audio"] = "referencia.wav"
-    profile["rights"] = {"source_type": "provider_generated_or_licensed", "confirmed": True,
-                         "evidence": rights_evidence.strip()[:1200], "reviewer": reviewer.strip()[:120]}
+    # Selecionar uma referência de áudio NÃO comprova licença ou direitos de uso.
+    # A evidência pode ser registrada, mas a confirmação permanece pendente.
+    previous_rights = profile.get("rights", {})
+    if not isinstance(previous_rights, dict):
+        previous_rights = {}
+    profile["rights"] = {
+        **previous_rights,
+        "confirmed": False,
+        "evidence": rights_evidence.strip()[:1200] if rights_evidence.strip()
+                    else previous_rights.get("evidence", ""),
+        "reviewer": reviewer.strip()[:120],
+        "status": "pending_verification",
+    }
     (folder / "referencia.txt").write_text(profile["sample_text"], encoding="utf-8")
     serialized = json.dumps(profile, ensure_ascii=False, indent=2)
     (folder / "ficha.json").write_text(serialized, encoding="utf-8")

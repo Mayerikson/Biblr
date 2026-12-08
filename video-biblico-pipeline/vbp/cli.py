@@ -326,7 +326,7 @@ def cmd_voice(cfg, args) -> int:
         return 0
     if args.action == "select":
         target = voices.select_reference(cfg.voice_library, args.profile, args.provider,
-                                         args.rights_evidence, args.reviewer)
+                                         args.rights_evidence, args.reviewer, args.source)
         print(f"referência selecionada: {target}")
         return 0
     return 2
@@ -449,7 +449,7 @@ def main(argv: list[str] | None = None) -> int:
     vscore.add_argument("--auditor", required=True); vscore.add_argument("--notes")
     vs = voice_sub.add_parser("select", help="seleciona amostra como referência após auditoria e revisão de direitos")
     vs.add_argument("--profile", required=True); vs.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
-    vs.add_argument("--reviewer", required=True); vs.add_argument("--rights-evidence", required=True)
+    vs.add_argument("--reviewer", required=True); vs.add_argument("--rights-evidence", default=""); vs.add_argument("--source", default=None, help="arquivo WAV/MP3 específico para selecionar")
 
 
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
