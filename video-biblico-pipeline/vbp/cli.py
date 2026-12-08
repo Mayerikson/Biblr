@@ -361,7 +361,7 @@ def cmd_research(cfg, args) -> int:
         return 0
 
     if args.action == "build":
-        if not args.confirm_llm:
+        if not args.confirm_llm and not args.fake_llm:
             raise ValueError(
                 "a operação pode consumir orçamento de LLM; "
                 "repita com --confirm-llm após revisar os limites configurados"
