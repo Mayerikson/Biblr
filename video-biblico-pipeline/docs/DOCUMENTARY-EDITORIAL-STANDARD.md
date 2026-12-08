@@ -2,11 +2,11 @@
 
 ## Objetivo
 
-Definir o padrão mínimo para documentários do Biblr: narrativa cinematográfica e acessível, com rigor histórico, distinção entre fatos e interpretações e revisão humana.
+Definir o padrão mínimo para documentários do Biblr: narrativa cinematográfica e acessível, rigor histórico, distinção entre fatos e interpretações e revisão humana.
 
 ## Duração
 
-Alvo editorial: 10–12 minutos. A estimativa técnica deve considerar palavras efetivamente narradas e a velocidade configurada; duração por contagem de palavras é aproximação, não garantia.
+Alvo editorial: 10–12 minutos. A estimativa técnica considera palavras efetivamente narradas e velocidade configurada; contagem de palavras é aproximação, não garantia. A duração final só é confirmada após TTS e render.
 
 ## Roteiro
 
@@ -15,22 +15,33 @@ Alvo editorial: 10–12 minutos. A estimativa técnica deve considerar palavras 
 - Linguagem acessível; explicar termos técnicos na primeira ocorrência.
 - Distinguir evidência, interpretação acadêmica e hipótese.
 - Conclusão que retome a questão inicial.
-- CTA opcional, mas quando preenchido deve ser um convite explícito, específico e sem pressão.
+- CTA opcional; quando preenchido, deve ser convite explícito, específico e sem pressão.
+- Revisão humana de gramática, consistência terminológica, repetição e afirmações factuais antes da aprovação.
 
 ## Fontes e evidências
 
-Os nomes de referência atualmente aceitos pelo validador representam uma lista de permissões do episódio; não comprovam, por si só, a existência, qualidade ou pertinência de uma fonte. Para aprovação documental, o editor deve conferir os registros SOURCE/EVIDENCE/CLAIM/CITATION existentes e confirmar que cada afirmação histórica relevante possui sustentação identificável.
+Os nomes de referência aceitos pelo validador são uma lista de permissões do episódio; não comprovam, por si só, existência, qualidade ou pertinência da fonte. O editor deve conferir SOURCE/EVIDENCE/CLAIM/CITATION e confirmar sustentação identificável para afirmações históricas relevantes.
 
-Não declarar uma afirmação como verificada apenas porque o nome de uma referência aparece no JSON.
+Não declarar uma afirmação como verificada apenas porque o nome de uma referência aparece no JSON. Gancho e conclusão sem referência explícita não devem receber fontes inventadas pelo storyboard.
 
-## Storyboard
+## Storyboard híbrido
 
-Cada cena deve corresponder ao trecho narrado e indicar se o visual é documento/fotografia histórica, artefato, mapa, ilustração ou reconstrução artística. Reconstruções não podem ser apresentadas como registros históricos. Esta exigência é editorial e requer revisão humana; a geração atual do storyboard ainda usa regras de enquadramento determinísticas.
+Cada cena recebe um `tipo_visual` determinístico:
+- `representacao_de_artefato`: manuscritos, rolos, fragmentos e objetos arqueológicos;
+- `reconstrucao_artistica`: comunidades e contextos históricos;
+- `representacao_de_conservacao`: laboratório, preservação e técnicas científicas;
+- `visualizacao_geografica`: mapas e relações espaciais;
+- `paisagem_historica`: ambiente e geografia histórica;
+- `ilustracao_narrativa`: fallback para conteúdo sem gatilho específico.
 
-## Quality Gate implementado nesta entrega
+Esses rótulos orientam imagens geradas; não atestam autenticidade documental. Uma reconstrução artística nunca deve ser apresentada como fotografia histórica ou evidência primária. As fontes associadas à narração são preservadas e incluídas no contexto enviado ao gerador de descrições.
+
+O enquadramento não deve impor personagens em cenas de objetos, mapas ou ambientes vazios. A descrição deve seguir o sujeito real da cena. A variedade de planos e movimentos continua sob regras determinísticas e explicáveis.
+
+## Quality Gate implementado
 
 Para conteúdo configurado como `documental`, o validador verifica:
 - Gancho com pelo menos oito palavras e encerramento de frase.
 - CTA preenchido com convite explícito quando presente no campo.
 
-Essas verificações são salvaguardas determinísticas limitadas. Não avaliam verdade histórica, qualidade narrativa global, gramática completa ou licenciamento de mídia. A aprovação humana continua obrigatória.
+Essas salvaguardas não avaliam verdade histórica, gramática completa, licenciamento ou qualidade narrativa global. A aprovação humana continua obrigatória.
