@@ -19,12 +19,13 @@ def ingest(store: ResearchStore, root: Path, relative_path: str) -> dict:
 
 
 def search(store: ResearchStore, query: str, *, limit: int = 10,
-           source_id: str | None = None,
-           match: str = "all") -> list[dict]:
-    """Retrieve persisted evidence through the store's FTS5 index."""
-    return store.search(
-        query, limit=limit, source_id=source_id, match=match
-    )
+           source_id: str | None = None, match: str = "all",
+           expand: bool = False) -> list[dict]:
+    """Retrieve evidence, optionally using controlled lexical expansion."""
+    if expand:
+        from .research_query_expansion import search_expanded
+        return search_expanded(store, query, limit=limit, source_id=source_id, match=match)
+    return store.search(query, limit=limit, source_id=source_id, match=match)
 
 
 def build(store: ResearchStore, llm, evidence_ids: list[str], *,

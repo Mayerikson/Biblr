@@ -98,10 +98,8 @@ def _metrics(results: list[dict], relevant: dict, k_values: list[int]) -> dict:
 
 
 def evaluate_benchmark(
-    store: Any,
-    benchmark: dict,
-    *,
-    limit: int | None = None,
+    store: Any, benchmark: dict, *, limit: int | None = None,
+    expand: bool = False,
 ) -> dict:
     """Execute benchmark queries and calculate retrieval metrics."""
 
@@ -124,12 +122,13 @@ def evaluate_benchmark(
     query_results = []
 
     for item in benchmark["queries"]:
-        retrieved = store.search(
-            item["query"],
-            limit=effective_limit,
-            source_id=item.get("source_id"),
-            match=item.get("match", "all"),
-        )
+        if expand:
+            from .research_query_expansion import search_expanded
+            retrieved = search_expanded(store, item["query"], limit=effective_limit,
+                source_id=item.get("source_id"), match=item.get("match", "all"))
+        else:
+            retrieved = store.search(item["query"], limit=effective_limit,
+                source_id=item.get("source_id"), match=item.get("match", "all"))
 
         metrics = _metrics(
             retrieved,

@@ -347,16 +347,10 @@ def cmd_research(cfg, args) -> int:
             args.fixture.read_text(encoding="utf-8")
         )
 
-        result = research_benchmark.evaluate_benchmark(
-            store,
-            benchmark_data,
-        )
-
-        output_path = (
-            args.output
-            if args.output
-            else cfg.workspace / "reports" / "retrieval-v1.json"
-        )
+        result = research_benchmark.evaluate_benchmark(store, benchmark_data, expand=args.expand)
+        default_report = "retrieval-v1-expanded.json" if args.expand else "retrieval-v1.json"
+        output_path = args.output if args.output else cfg.workspace / "reports" / default_report
+        result["query_expansion"] = args.expand
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -372,8 +366,8 @@ def cmd_research(cfg, args) -> int:
     if args.action == "search":
         store = research_cli.ResearchStore(_state(cfg))
         _print(research_cli.search(
-            store, args.query, limit=args.limit,
-            source_id=args.source_id, match=args.match
+            store, args.query, limit=args.limit, source_id=args.source_id,
+            match=args.match, expand=args.expand,
         ))
         return 0
 
@@ -540,6 +534,7 @@ def main(argv: list[str] | None = None) -> int:
         "--match", choices=["all", "any"], default="all",
         help="all: todas as palavras; any: qualquer palavra"
     )
+    rs.add_argument("--expand", action="store_true", help="ativa expansão lexical controlada, sem LLM")
     rbench = research_sub.add_parser(
         "benchmark",
         help="avalia qualidade da recuperação documental",
@@ -555,6 +550,7 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="caminho opcional do relatório JSON",
     )
+    rbench.add_argument("--expand", action="store_true", help="avalia busca com expansão lexical controlada")
     research_sub.add_parser("status", help="contagens do repositório de pesquisa")
     rc = research_sub.add_parser("claims", help="lista afirmações extraídas")
     rc.add_argument("--claim-type", choices=["FACT", "INTERPRETATION"])
