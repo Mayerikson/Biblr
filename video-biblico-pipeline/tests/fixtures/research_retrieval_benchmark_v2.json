@@ -1,0 +1,83 @@
+{
+  "benchmark_id": "research-retrieval-v2",
+  "version": 2,
+  "description": "Benchmark de cobertura lexical com expansão controlada",
+  "corpus": "DSS001",
+  "queries": [
+    {
+      "id": "q_bedouin",
+      "query": "Bedouin",
+      "match": "any",
+      "relevant": {
+        "ev-dss001-loc-intro": 2
+      }
+    },
+    {
+      "id": "q_qumran",
+      "query": "Qumran",
+      "match": "any",
+      "relevant": {
+        "ev-dss001-iaa-sites": 2,
+        "ev-dss001-iaa-discovery": 2,
+        "ev-dss001-iaa-intro": 2
+      }
+    },
+    {
+      "id": "q_conservation",
+      "query": "conservation",
+      "match": "any",
+      "relevant": {
+        "ev-dss001-iaa-conservation": 2
+      }
+    },
+    {
+      "id": "q_preservation",
+      "query": "preservation",
+      "match": "any",
+      "relevant": {
+        "ev-dss001-iaa-conservation": 2
+      }
+    },
+    {
+      "id": "q_scrolls",
+      "query": "scrolls",
+      "match": "any",
+      "relevant": {
+        "ev-dss001-iaa-conservation": 2,
+        "ev-dss001-iaa-intro": 2,
+        "ev-dss001-loc-intro": 2
+      }
+    },
+    {
+      "id": "q_bedouins_expansion",
+      "query": "Bedouins",
+      "match": "any",
+      "relevant": {
+        "ev-dss001-loc-intro": 2
+      }
+    },
+    {
+      "id": "q_scroll_expansion",
+      "query": "Scroll",
+      "match": "any",
+      "relevant": {
+        "ev-dss001-iaa-conservation": 2,
+        "ev-dss001-iaa-intro": 2,
+        "ev-dss001-loc-intro": 2
+      }
+    }
+  ],
+  "evaluation": {
+    "k_values": [
+      1,
+      3,
+      5
+    ],
+    "metrics": [
+      "precision_at_k",
+      "recall_at_k",
+      "mrr",
+      "ndcg_at_k"
+    ]
+  }
+}
