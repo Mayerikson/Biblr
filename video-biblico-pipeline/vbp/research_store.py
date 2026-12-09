@@ -96,6 +96,7 @@ ON research_citations(evidence_id);
 CREATE VIRTUAL TABLE IF NOT EXISTS research_fts USING fts5(
     evidence_id UNINDEXED,
     source_id UNINDEXED,
+    locator_value,
     excerpt,
     tokenize='unicode61 remove_diacritics 2'
 );
@@ -103,8 +104,12 @@ CREATE VIRTUAL TABLE IF NOT EXISTS research_fts USING fts5(
 CREATE TRIGGER IF NOT EXISTS research_evidence_fts_insert
 AFTER INSERT ON research_evidences
 BEGIN
-    INSERT INTO research_fts(evidence_id, source_id, excerpt)
-    VALUES (new.evidence_id, new.source_id, new.excerpt);
+    INSERT INTO research_fts(
+        evidence_id, source_id, locator_value, excerpt
+    )
+    VALUES (
+        new.evidence_id, new.source_id, new.locator_value, new.excerpt
+    );
 END;
 
 CREATE TRIGGER IF NOT EXISTS research_evidence_fts_update
@@ -113,8 +118,12 @@ BEGIN
     DELETE FROM research_fts
     WHERE evidence_id = old.evidence_id;
 
-    INSERT INTO research_fts(evidence_id, source_id, excerpt)
-    VALUES (new.evidence_id, new.source_id, new.excerpt);
+    INSERT INTO research_fts(
+        evidence_id, source_id, locator_value, excerpt
+    )
+    VALUES (
+        new.evidence_id, new.source_id, new.locator_value, new.excerpt
+    );
 END;
 
 CREATE TRIGGER IF NOT EXISTS research_evidence_fts_delete
@@ -145,8 +154,74 @@ class ResearchStore:
         with self.state.conn() as conn:
             conn.executescript(SCHEMA)
 
+            # Migração compatível: amplia o índice FTS5 sem alterar evidências.
+            fts_columns = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(research_fts)")
+            }
+            if "locator_value" not in fts_columns:
+                conn.executescript("""
+                    BEGIN IMMEDIATE;
+                    DROP TRIGGER IF EXISTS research_evidence_fts_insert;
+                    DROP TRIGGER IF EXISTS research_evidence_fts_update;
+                    DROP TRIGGER IF EXISTS research_evidence_fts_delete;
+                    DROP TABLE IF EXISTS research_fts;
+
+                    CREATE VIRTUAL TABLE research_fts USING fts5(
+                        evidence_id UNINDEXED,
+                        source_id UNINDEXED,
+                        locator_value,
+                        excerpt,
+                        tokenize='unicode61 remove_diacritics 2'
+                    );
+
+                    INSERT INTO research_fts(
+                        evidence_id, source_id, locator_value, excerpt
+                    )
+                    SELECT
+                        evidence_id, source_id, locator_value, excerpt
+                    FROM research_evidences;
+
+                    CREATE TRIGGER research_evidence_fts_insert
+                    AFTER INSERT ON research_evidences
+                    BEGIN
+                        INSERT INTO research_fts(
+                            evidence_id, source_id, locator_value, excerpt
+                        )
+                        VALUES (
+                            new.evidence_id, new.source_id,
+                            new.locator_value, new.excerpt
+                        );
+                    END;
+
+                    CREATE TRIGGER research_evidence_fts_update
+                    AFTER UPDATE ON research_evidences
+                    BEGIN
+                        DELETE FROM research_fts
+                        WHERE evidence_id = old.evidence_id;
+
+                        INSERT INTO research_fts(
+                            evidence_id, source_id, locator_value, excerpt
+                        )
+                        VALUES (
+                            new.evidence_id, new.source_id,
+                            new.locator_value, new.excerpt
+                        );
+                    END;
+
+                    CREATE TRIGGER research_evidence_fts_delete
+                    AFTER DELETE ON research_evidences
+                    BEGIN
+                        DELETE FROM research_fts
+                        WHERE evidence_id = old.evidence_id;
+                    END;
+                    COMMIT;
+                """)
+
             row = conn.execute(
-                "SELECT value FROM research_store_meta WHERE key = ?",
+                """
+                SELECT value FROM research_store_meta WHERE key = ?
+                """,
                 ("schema_version",),
             ).fetchone()
 
