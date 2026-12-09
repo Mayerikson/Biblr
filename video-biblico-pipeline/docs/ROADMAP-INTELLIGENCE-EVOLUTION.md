@@ -164,3 +164,26 @@ Este documento complementa, não substitui:
 - `BIBLR-PERENNIAL-ADAPTIVE-ENTERPRISE.md`
 
 Se houver conflito, prevalecem os invariantes arquiteturais e decisões aceitas em `DECISIONS.md`; o conflito deve ser registrado para resolução, não corrigido silenciosamente.
+
+## Priorização vigente — 09/12/2026
+
+Este roadmap é subordinado ao caminho crítico do MVP audiovisual. Enquanto o MVP não estiver homologado em duas execuções consecutivas, as iniciativas de inteligência abaixo permanecem em planejamento, pesquisa isolada ou manutenção necessária; não devem abrir novas frentes de runtime que atrasem a produção do primeiro documentário.
+
+### Fase 2 — Trend Intelligence internacional (DEFERRED)
+
+**Estado:** planejado / adiado; não é requisito do MVP.
+
+**Objetivo futuro:** descobrir pautas com potencial brasileiro a partir de tendências locais e internacionais, considerando idioma, mercado, sazonalidade e velocidade de crescimento. O sistema deverá cruzar fontes independentes, distinguir hype passageiro de interesse recorrente e monitorar a relevância durante o ciclo de produção de aproximadamente 30 dias.
+
+**Fontes candidatas, sujeitas a validação de acesso, cobertura e custo:** Google Trends/YouTube para mercados atendidos; Baidu Index/Top para China; Yandex Wordstat para Rússia; Naver DataLab para Coreia do Sul; Bing e Brave Search como fontes complementares; notícias e comunidades públicas como sinais contextuais. Yahoo e DuckDuckGo não devem ser tratados automaticamente como fontes independentes quando seus resultados dependem de outros índices.
+
+**Histórico:** análise de até 15 anos somente quando houver série histórica comparável e exportável. Não inferir dados ausentes nem comparar índices normalizados de mercados diferentes sem metodologia explícita. Distinguir dados observados, estimativas, inferências e recomendações editoriais.
+
+**Gate para iniciar:** MVP audiovisual homologado; episódio real publicado ou pacote pronto para publicação; custos e tempo de produção medidos; capacidade de manter monitoramento sem interromper o pipeline.
+
+**Entrega futura:** ranking editorial com evidências, país, idioma, fonte, data, janela, confiança, potencial de adaptação ao Brasil, esforço de produção e risco de perda de relevância; revisão humana obrigatória. A branch `feature/trend-intelligence-v1` / PR #56 permanece isolada até nova decisão do owner.
+
+### Regra de precedência
+
+Até a aprovação do gate acima, a prioridade é concluir o P0 de produção audiovisual. Editorial Intelligence, Visual Intelligence, benchmarks ampliados, novos agentes e integrações de tendências não podem deslocar voz real, mídia licenciada, render 16:9, Shorts 9:16, QC e repetibilidade do MVP.
+
