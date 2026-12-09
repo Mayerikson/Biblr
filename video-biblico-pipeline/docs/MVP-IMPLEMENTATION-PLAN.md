@@ -71,3 +71,30 @@ Após integrar o patch de configuração:
 5. registrar custo real e direitos da voz.
 
 Não fazer lote de vozes nem chamadas pagas em massa. Uma amostra curta é suficiente para decidir o próximo passo.
+
+## Decisão de prioridade vigente — 09/12/2026
+
+Este plano é a **fonte operacional de verdade** para a sequência de implementação do MVP. A prioridade é um fluxo de produção audiovisual completo e repetível, não ampliar a camada de inteligência antes de existir um episódio real homologado.
+
+### Escopo obrigatório do primeiro MVP
+
+- Um vídeo documental em PT-BR, horizontal 16:9, com duração configurável entre 8 e 15 minutos.
+- Narração real aprovada, com custo e direitos registrados.
+- Imagens e vídeos reais, coerentes com as cenas, com procedência, licença e créditos registrados.
+- Legendas sincronizadas, thumbnail e pacote editorial.
+- De 3 a 5 Shorts verticais 9:16, com gancho, contexto, conclusão e CTA próprios.
+- Revisão audiovisual humana integral; publicação manual ou upload privado controlado, sem publicação automática multiplataforma obrigatória.
+- Duas execuções consecutivas reproduzíveis para homologação final, conforme o ciclo C7.
+
+### Ordem de execução e gates
+
+A ordem C0–C7 já definida na tabela acima é obrigatória. Não pular diretamente para agentes, tendências, analytics ou automação de distribuição. Cada ciclo só avança quando seu entregável/gate estiver demonstrado; bloqueios devem ser registrados, não mascarados por mocks ou placeholders.
+
+### Fase 2 — Trend Intelligence (adiada)
+
+A descoberta internacional de pautas — Google Trends, Baidu, Yandex, Naver, Bing, YouTube e fontes complementares — será retomada depois da homologação do MVP. A análise de sazonalidade histórica, cruzamento por país/idioma e monitoramento durante a janela de produção não são dependências para o primeiro documentário. O trabalho da branch `feature/trend-intelligence-v1` / PR #56 permanece isolado e não deve ser integrado ao caminho crítico neste momento.
+
+### Próxima tarefa operacional
+
+Executar C0 na cópia atual: confirmar branch/commit e estado do Git, rodar a suíte completa, `doctor`, renderers e demo segura; reconciliar os resultados com o baseline; então escolher uma única voz/provedor e produzir uma amostra real de narração de 1–2 minutos, com autorização de custo e direitos antes de qualquer chamada paga. Não gerar lote de vozes nem episódio completo antes da aprovação da amostra.
+

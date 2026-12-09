@@ -1,11 +1,11 @@
 # BIBLR — ROADMAP OFICIAL DO MVP
 
-**Versão:** 1.0
+**Versão:** 1.1
 **Projeto:** Biblr 0.3.0
 **Dedicação disponível:** 10 horas semanais
 **Equipe:** Desenvolvedor (proprietário do projeto) + IA
 **Modelo de desenvolvimento:** Local-first, incremental e com revisão humana
-**Prazo estimado:** 12 semanas + 4 semanas de contingência
+**Prazo operacional vigente:** 8 ciclos de 10 horas + 2–4 semanas de contingência
 
 ---
 
@@ -396,3 +396,18 @@ Elevar a qualidade verificável dos roteiros e dos artefatos audiovisuais, reduz
 - Treinar ou alterar pesos/logits de modelos comerciais.
 - Publicar automaticamente ou remover gates humanos.
 - Trocar framework, linguagem, banco ou provedor sem ADR e benchmark que demonstrem necessidade.
+
+> **DECISÃO DE PRIORIDADE VIGENTE — 09/12/2026**
+>
+> Este bloco atualiza a prioridade e o cronograma operacional do MVP. O objetivo, os critérios de aceite e os princípios deste documento permanecem válidos. Em caso de divergência de prazo ou sequência, prevalece o plano operacional de ciclos em `MVP-IMPLEMENTATION-PLAN.md`.
+>
+> **Prioridade P0:** concluir e homologar um fluxo audiovisual reproduzível: pauta aprovada → pesquisa rastreável → roteiro/storyboard → voz real → mídia licenciada → vídeo longo 16:9 de 8–15 minutos → 3–5 Shorts 9:16 com narrativa própria → legendas, thumbnails, créditos e pacote de publicação manual, sempre com revisão humana.
+>
+> **Estimativa operacional vigente:** 8 ciclos de 10 horas (80 horas), com reserva de 2–4 semanas para contingências, considerando aproximadamente 10 horas semanais. É uma estimativa de planejamento, não uma garantia. O cronograma anterior de 12 semanas/120 horas fica substituído como plano de execução, sem apagar seu histórico.
+>
+> **Fora do caminho crítico:** Trend Intelligence internacional, Google Trends, Baidu Index, Yandex Wordstat, Naver DataLab, monitoramento de concorrentes, analytics avançado, comércio/afiliados, publicação automática multiplataforma, novos agentes autônomos, ML próprio e migração ampla para cloud.
+>
+> **Fase 2 — Trend Intelligence:** permanece como evolução planejada, separada do MVP e sem dependência no pipeline de produção. A implementação iniciada na branch `feature/trend-intelligence-v1` e no PR #56 deve permanecer isolada até decisão explícita de retomada após a homologação do MVP.
+>
+> **Regra de avanço:** não iniciar uma nova frente estratégica enquanto o gate anterior do MVP não tiver evidência de execução e aceite. Código escrito, documentação ou teste unitário isolado não equivalem à homologação de um episódio real.
+
