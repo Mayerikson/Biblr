@@ -74,6 +74,7 @@ Toda issue deve conter problema, escopo, fora de escopo, dependências, critéri
 - DECISIONS.md: decisões arquiteturais e seus estados.
 - VERSIONING.md: versão do pacote e critérios de release.
 - BRANCH-AUDIT.md: situação das branches na auditoria de 2026-12-07.
+
 ## Estratégia transversal — Evals e governança de IA
 
 ## Estratégia transversal — Evals e governança de IA
@@ -112,3 +113,13 @@ Adotar um método reutilizável para avaliar agentes e fluxos de IA com evidênc
 - Segurança, revisão humana e aprovação para ações externas permanecem independentes dos scores de qualidade.
 
 **Critério de avanço:** só iniciar a Fase 2 após o piloto produzir resultados repetíveis e úteis no DSS001. A Fase 3 exige aprovação separada; não é compromisso de implementação.
+
+## Adoção de ideias e otimização incremental
+
+- Documento de adoção: [BIBLR-IDEAS-ADOPTION.md](BIBLR-IDEAS-ADOPTION.md).
+- Decisão: preservar o MVP audiovisual e reutilizar Bounded Efficiency e Explainability & Observability existentes.
+- P0: protocolo de decisão estruturada, evidências rastreáveis e baseline de avaliação.
+- P1: experimentos controlados com Few-shot, raciocínio contrastante e Skills especializadas por etapa.
+- P2: avaliar multiagentes, analytics pós-publicação e otimizações de renderer somente após evidência.
+- DEFERRED: runtime multiagente, nova plataforma de observabilidade, orçamento/cache paralelos e publicação autônoma.
+- Regra: nenhuma técnica entra em produção sem baseline, critérios de aceite, medição de custo/latência, evidência de ganho e plano de rollback.
