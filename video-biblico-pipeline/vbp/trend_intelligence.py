@@ -222,17 +222,18 @@ def import_history_csv(state, path: Path, *, geo: str = "BR") -> dict:
         dialect = csv.excel
     reader = csv.reader(io.StringIO(raw), dialect)
     rows = list(reader)
-    header_index = next((i for i, row in enumerate(rows)
-                         if row and _parse_period(row[0]) is not None), None)
-    if header_index is None:
-        raise TrendIntelligenceError("não encontrei linhas de data no CSV exportado pelo Google Trends")
+    first_data_index = next((i for i, row in enumerate(rows)
+                             if row and _parse_period(row[0]) is not None), None)
+    if first_data_index is None or first_data_index == 0:
+        raise TrendIntelligenceError("não encontrei cabeçalho e linhas de data no CSV exportado pelo Google Trends")
+    header_index = first_data_index - 1
     header = rows[header_index]
-    if len(header) < 2:
-        raise TrendIntelligenceError("CSV precisa conter ao menos um termo além da data")
+    if len(header) < 2 or _parse_period(header[0]) is not None:
+        raise TrendIntelligenceError("CSV precisa conter cabeçalho de data e ao menos um termo")
     terms = [cell.strip() for cell in header[1:]]
     imported_at = _iso()
     records = []
-    for row in rows[header_index + 1:]:
+    for row in rows[first_data_index:]:
         if len(row) < 2:
             continue
         period = _parse_period(row[0])
