@@ -1,11 +1,11 @@
 # BIBLR — ROADMAP OFICIAL DO MVP
 
-**Versão:** 1.0
+**Versão:** 1.1
 **Projeto:** Biblr 0.3.0
 **Dedicação disponível:** 10 horas semanais
 **Equipe:** Desenvolvedor (proprietário do projeto) + IA
 **Modelo de desenvolvimento:** Local-first, incremental e com revisão humana
-**Prazo estimado:** 12 semanas + 4 semanas de contingência
+**Prazo operacional vigente:** 8 ciclos de 10 horas + 2–4 semanas de contingência
 
 ---
 
