@@ -171,20 +171,21 @@ def collect(state, geos=DEFAULT_GEOS, *, fetcher: Callable[[str], bytes] | None 
                 snapshot_id = hashlib.sha256(
                     f"{geo}|{timestamp}|{digest}".encode("utf-8")
                 ).hexdigest()[:24]
-                conn.execute(
+                inserted = conn.execute(
                     """INSERT OR IGNORE INTO trend_snapshots
                     (snapshot_id, geo, fetched_at, source_url, item_count, payload_sha256)
                     VALUES (?, ?, ?, ?, ?, ?)""",
                     (snapshot_id, geo, timestamp, f"{RSS_URL}?geo={geo}", len(rows), digest),
-                )
-                conn.executemany(
-                    """INSERT INTO trend_items
-                    (snapshot_id, geo, title, traffic_label, published_at, news_json, normalized_title)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                    [(snapshot_id, geo, row["title"], row["traffic_label"],
-                      row["published_at"], json.dumps(row["news"], ensure_ascii=False),
-                      row["normalized_title"]) for row in rows],
-                )
+                ).rowcount
+                if inserted:
+                    conn.executemany(
+                        """INSERT INTO trend_items
+                        (snapshot_id, geo, title, traffic_label, published_at, news_json, normalized_title)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                        [(snapshot_id, geo, row["title"], row["traffic_label"],
+                          row["published_at"], json.dumps(row["news"], ensure_ascii=False),
+                          row["normalized_title"]) for row in rows],
+                    )
                 summary["countries"].append({"geo": geo, "snapshot_id": snapshot_id, "items": len(rows)})
                 summary["items"] += len(rows)
             except Exception as exc:
