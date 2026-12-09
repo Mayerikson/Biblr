@@ -66,3 +66,8 @@ Novos agentes, analytics avançado, comércio de afiliados, automação cross-pl
 ## Licença
 
 A licença do projeto ainda precisa ser definida pelo responsável.
+
+
+## Execução no portfólio 2027
+
+O Biblr mantém uma faixa de entrega protegida de 7 horas semanais no plano de portfólio. Consulte [Portfolio Execution Commitments 2027](video-biblico-pipeline/docs/PORTFOLIO-EXECUTION-COMMITMENTS-2027.md) e o contrato comum [Portfolio Execution Control](https://github.com/Mayerikson/Portfolio-Intelligence-Agent/blob/main/docs/PORTFOLIO-EXECUTION-CONTROL.md). A prioridade do MVP continua sendo homologar o primeiro episódio seguindo C0–C7; novas ideias não interrompem o ciclo ativo sem decisão explícita e registro do trade-off.
