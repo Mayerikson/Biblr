@@ -10,7 +10,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli
+from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark
 from .config import ROOT, load_config
 from .llm import FakeProvider
 from .pipeline import Pipeline
@@ -340,6 +340,34 @@ def cmd_research(cfg, args) -> int:
         result = research_cli.ingest(store, args.root, args.file)
         _print(result)
         return 0
+    if args.action == "benchmark":
+        store = research_cli.ResearchStore(_state(cfg))
+
+        benchmark_data = json.loads(
+            args.fixture.read_text(encoding="utf-8")
+        )
+
+        result = research_benchmark.evaluate_benchmark(
+            store,
+            benchmark_data,
+        )
+
+        output_path = (
+            args.output
+            if args.output
+            else cfg.workspace / "reports" / "retrieval-v1.json"
+        )
+
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+
+        output_path.write_text(
+            json.dumps(result, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+        result["report_path"] = str(output_path)
+        _print(result)
+        return 0
 
     if args.action == "search":
         store = research_cli.ResearchStore(_state(cfg))
@@ -511,6 +539,21 @@ def main(argv: list[str] | None = None) -> int:
     rs.add_argument(
         "--match", choices=["all", "any"], default="all",
         help="all: todas as palavras; any: qualquer palavra"
+    )
+    rbench = research_sub.add_parser(
+        "benchmark",
+        help="avalia qualidade da recuperação documental",
+    )
+    rbench.add_argument(
+        "--fixture",
+        type=Path,
+        default=Path("tests/fixtures/research_retrieval_benchmark_v1.json"),
+        help="arquivo JSON com consultas e relevância esperada",
+    )
+    rbench.add_argument(
+        "--output",
+        type=Path,
+        help="caminho opcional do relatório JSON",
     )
     research_sub.add_parser("status", help="contagens do repositório de pesquisa")
     rc = research_sub.add_parser("claims", help="lista afirmações extraídas")
