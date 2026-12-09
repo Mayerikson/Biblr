@@ -69,12 +69,12 @@ def test_import_history_csv_and_seasonal_report(tmp_path):
     state = State(tmp_path / "state.sqlite3")
     csv_path = tmp_path / "trends.csv"
     csv_path.write_text(
-        "Category: All categories\\n"
-        "Month,Ancient Rome\\n"
-        "2012-01,80\\n"
-        "2013-01,60\\n"
-        "2012-02,20\\n"
-        "2013-02,40\\n",
+        "Category: All categories\n"
+        "Month,Ancient Rome\n"
+        "2012-01,80\n"
+        "2013-01,60\n"
+        "2012-02,20\n"
+        "2013-02,40\n",
         encoding="utf-8",
     )
     imported = import_history_csv(state, csv_path, geo="BR")
@@ -95,7 +95,7 @@ def test_import_history_csv_and_seasonal_report(tmp_path):
 def test_import_history_rejects_out_of_range_index(tmp_path):
     state = State(tmp_path / "state.sqlite3")
     csv_path = tmp_path / "bad.csv"
-    csv_path.write_text("Month,Term\\n2020-01,101\\n", encoding="utf-8")
+    csv_path.write_text("Month,Term\n2020-01,101\n", encoding="utf-8")
     with pytest.raises(TrendIntelligenceError):
         import_history_csv(state, csv_path)
 
