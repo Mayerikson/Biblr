@@ -10,7 +10,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark
+from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence
 from .config import ROOT, load_config
 from .llm import FakeProvider
 from .pipeline import Pipeline
@@ -402,6 +402,30 @@ def cmd_research(cfg, args) -> int:
     return 2
 
 
+
+def cmd_trends(cfg, args) -> int:
+    """Trend Intelligence: coleta RSS, importa histórico e ranqueia pautas."""
+    state = _state(cfg)
+    if args.action == "collect":
+        _print(trend_intelligence.collect(state, geos=args.geo or trend_intelligence.DEFAULT_GEOS))
+        return 0
+    if args.action == "import-history":
+        _print(trend_intelligence.import_history_csv(state, args.file, geo=args.geo))
+        return 0
+    if args.action == "report":
+        result = trend_intelligence.report(state, target_month=args.target_month, limit=args.limit)
+        output = args.output or (cfg.workspace / "reports" / f"trend-intelligence-{args.target_month}.json")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        result["report_path"] = str(output)
+        _print(result)
+        return 0
+    if args.action == "status":
+        _print(trend_intelligence.status(state))
+        return 0
+    return 2
+
+
 def cmd_backup(cfg, args) -> int:
     backup_dir = cfg.workspace / "backups"
     database = cfg.workspace / "estado.sqlite3"
@@ -567,6 +591,20 @@ def main(argv: list[str] | None = None) -> int:
     rb.add_argument("--fake-llm", action="store_true",
                     help="usa o provedor fictício de demonstração, sem chamadas externas")
 
+
+    trends = sub.add_parser("trends", help="Trend Intelligence: tendências e sazonalidade editorial")
+    trends_sub = trends.add_subparsers(dest="action", required=True)
+    tc = trends_sub.add_parser("collect", help="coleta tendências atuais do Google Trends RSS")
+    tc.add_argument("--geo", action="append", help="país ISO-3166-1 alpha-2; pode repetir (padrão: BR, US, GB, CA, AU, IN, JP)")
+    ti = trends_sub.add_parser("import-history", help="importa CSV histórico exportado do Google Trends")
+    ti.add_argument("--file", type=Path, required=True)
+    ti.add_argument("--geo", default="BR", help="país do histórico (padrão: BR)")
+    trep = trends_sub.add_parser("report", help="gera ranking preliminar de oportunidades editoriais")
+    trep.add_argument("--target-month", default="2027-01", help="mês-alvo YYYY-MM (padrão: 2027-01)")
+    trep.add_argument("--limit", type=int, default=10)
+    trep.add_argument("--output", type=Path)
+    trends_sub.add_parser("status", help="mostra volume de coletas e histórico importado")
+
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)
     bk_sub.add_parser("create", help="cria backup consistente do banco SQLite")
@@ -592,7 +630,7 @@ def main(argv: list[str] | None = None) -> int:
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
                 "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
-                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research}
+                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends}
     return handlers[args.cmd](cfg, args)
 
 
