@@ -123,3 +123,17 @@ Adotar um método reutilizável para avaliar agentes e fluxos de IA com evidênc
 - P2: avaliar multiagentes, analytics pós-publicação e otimizações de renderer somente após evidência.
 - DEFERRED: runtime multiagente, nova plataforma de observabilidade, orçamento/cache paralelos e publicação autônoma.
 - Regra: nenhuma técnica entra em produção sem baseline, critérios de aceite, medição de custo/latência, evidência de ganho e plano de rollback.
+
+
+## Execução no portfólio — 2027
+
+- [ ] Proteger uma alocação-base de 7 horas semanais para Biblr, conforme o acordo de portfólio.
+- [ ] Manter um único ciclo principal C0–C7 ativo até evidência de aceite ou bloqueio formal.
+- [ ] Registrar diariamente plano, resultado, horas reais, evidência e impedimentos no check-in PEC.
+- [ ] Revisar semanalmente progresso, horas planejadas versus realizadas e impacto de desvios.
+- [ ] Encaminhar novas ideias para inbox; não ampliar escopo do MVP audiovisual antes da homologação do primeiro episódio.
+- [ ] Após o MVP, validar serviço audiovisual pago com conversas de compradores, preço, custo de entrega e margem de contribuição.
+
+Contrato comum: [Portfolio Execution Control (PIA)](https://github.com/Mayerikson/Portfolio-Intelligence-Agent/blob/main/docs/PORTFOLIO-EXECUTION-CONTROL.md). Compromissos específicos: [Portfolio Execution Commitments 2027](PORTFOLIO-EXECUTION-COMMITMENTS-2027.md).
+
+**Gate de execução:** uma entrega só é concluída com evidência verificável; commits, prompts ou branches isolados não comprovam aceite audiovisual.
