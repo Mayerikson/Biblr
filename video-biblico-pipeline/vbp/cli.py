@@ -407,8 +407,9 @@ def cmd_trends(cfg, args) -> int:
     """Trend Intelligence: coleta RSS, importa histórico e ranqueia pautas."""
     state = _state(cfg)
     if args.action == "collect":
-        _print(trend_intelligence.collect(state, geos=args.geo or trend_intelligence.DEFAULT_GEOS))
-        return 0
+        result = trend_intelligence.collect(state, geos=args.geo or trend_intelligence.DEFAULT_GEOS)
+        _print(result)
+        return 1 if result["status"] == "error" else 0
     if args.action == "import-history":
         _print(trend_intelligence.import_history_csv(state, args.file, geo=args.geo))
         return 0
