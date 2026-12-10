@@ -293,3 +293,13 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - **Documentos novos:** `docs/VERSIONING.md`, `docs/ROADMAP.md`, `docs/BRANCH-AUDIT.md`, `docs/REPOSITORY-GOVERNANCE.md`.
 
 > Regra de continuidade: nunca afirmar que testes foram executados localmente com base apenas no CI; nunca transformar proposta/roadmap em funcionalidade entregue; nunca excluir branches divergentes sem preservar seus commits exclusivos.
+
+## 4.2 Consolidação documental do episódio DSS001 (2026-12-10)
+
+- **Escopo:** consolidação exclusivamente documental dos artefatos de `docs/episodes/DSS001/`; nenhum código de runtime, configuração de provedor ou dependência foi alterado.
+- **Referências:** `roteiro.json` agora associa referências específicas do storyboard ao gancho, às seis seções e à conclusão. `roteiro.md` apresenta as mesmas fontes organizadas por seção.
+- **Auditoria:** `AUDITORIA-STORYBOARD.txt` foi regenerada a partir de `storyboard.json`; os 27 registros refletem os IDs, textos, enquadramentos, movimentos, referências, descrições e prompts atualmente versionados.
+- **Verificações estáticas:** JSON parseado; 27 IDs únicos; 27 prompts presentes; 27 cenas com referências; referências genéricas removidas dos campos editoriais do roteiro e da auditoria.
+- **Testes automatizados:** `NOT_RUN` nesta etapa de edição via GitHub; a validação CI do PR deve ser observada antes do merge. Nenhuma geração de imagem paga foi executada.
+- **Gate humano:** DSS001 permanece `AGUARDANDO_APROVACAO`; esta consolidação não aprova o episódio nem autoriza geração paga/publicação.
+- **Próxima ação:** revisar e aprovar o PR documental; após merge, retomar o primeiro lote controlado de imagens (cenas 1, 8 e 10), mantendo o gate humano e o Budget.
