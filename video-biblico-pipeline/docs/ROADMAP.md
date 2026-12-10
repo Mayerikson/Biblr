@@ -1,7 +1,7 @@
 # Biblr — Roadmap de Engenharia
 
 Status: backlog inicial consolidado a partir dos documentos existentes; prioridades propostas, sujeitas à aprovação do owner.
-Atualizado: 2026-12-07.
+Atualizado: 2026-12-10.
 Regra: roadmap não declara funcionalidades implementadas. Cada entrega exige issue, critérios de aceite, evidência e PR.
 
 ## P0 — Governança e baseline confiável
