@@ -10,7 +10,7 @@ CENA 1 | gancho
 PLANO: wide
 TIPO: paisagem_historica
 MOVIMENTO: pan_right
-TEXTO: Em 1947, em uma região árida próxima ao Mar Morto, uma descoberta casual levou a uma das mais importantes coleções de manuscritos antigos já encontradas. O que começou com uma busca em uma caverna revelou textos que ajudariam pesquisadores a compreender melhor o judaísmo do período do Segundo Templo — e a história da transmissão dos textos bíblicos.
+TEXTO: Em 1947, em uma região árida próxima ao Mar Morto, pastores beduínos encontraram uma caverna com antigos rolos guardados em jarros. A descoberta desencadearia uma investigação que revelaria milhares de fragmentos e ampliaria o estudo do judaísmo do período do Segundo Templo. Mas o que esses manuscritos realmente permitem afirmar — e quais perguntas continuam sem resposta?
 REFERENCIAS: ["Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)","Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"]
 DESCRICAO: Plano geral de estabelecimento das falésias calcárias do Deserto da Judeia junto ao Mar Morto; a abertura escura de uma caverna fica visível na encosta. Reconstrução paisagística, sem representar a descoberta como registro fotográfico.
 PROMPT: plano geral cinematográfico: Plano geral de estabelecimento das falésias calcárias do Deserto da Judeia junto ao Mar Morto; a abertura escura de uma caverna fica visível na encosta. Reconstrução paisagística, sem representar a descoberta como registro fotográfico. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
@@ -260,7 +260,7 @@ CENA 26 | conclusao
 PLANO: medium
 TIPO: representacao_de_artefato
 MOVIMENTO: zoom_in_slow
-TEXTO: Em 1947, uma caverna revelou muito mais do que rolos antigos. Revelou vestígios de comunidades, debates e tradições que atravessaram séculos.
+TEXTO: A descoberta de 1947 abriu uma janela para um mundo judaico muito mais diverso do que se imaginava. Entre rolos, fragmentos, hinos e textos comunitários, os manuscritos preservaram testemunhos de pessoas e tradições de um período decisivo da Antiguidade.
 REFERENCIAS: ["Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)","Israel Antiquities Authority — Conservation (https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)"]
 DESCRICAO: Manuscritos e fragmentos antigos apresentados em vitrine museológica com iluminação controlada e suportes de conservação; sem visitantes identificáveis e sem inscrições inventadas.
 PROMPT: plano médio documental: Manuscritos e fragmentos antigos apresentados em vitrine museológica com iluminação controlada e suportes de conservação; sem visitantes identificáveis e sem inscrições inventadas. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
@@ -270,9 +270,28 @@ CENA 27 | conclusao
 PLANO: wide
 TIPO: paisagem_historica
 MOVIMENTO: pan_right
-TEXTO: O Grande Rolo de Isaías, os textos comunitários, os hinos e os fragmentos preservados mostram que o passado é construído a partir de evidências — e que cada documento precisa ser lido com cuidado. Os Manuscritos do Mar Morto continuam sendo estudados porque ainda têm muito a dizer sobre a história dos textos e das pessoas que os produziram. Se esta descoberta ampliou sua visão sobre a história antiga, compartilhe o documentário e conte: qual desses achados mais despertou sua curiosidade?
+TEXTO: O Grande Rolo de Isaías e os demais manuscritos não oferecem uma história pronta: oferecem evidências que precisam ser comparadas, contextualizadas e interpretadas com cuidado. É por isso que continuam sendo estudados. Qual aspecto dessa descoberta mais despertou sua curiosidade? Compartilhe este documentário e conte nos comentários.
 REFERENCIAS: ["Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)"]
 DESCRICAO: Plano final amplo das falésias e cavernas de Qumran junto ao Mar Morto ao entardecer; composição documental serena, sem texto, sem elementos contemporâneos e sem dramatização sobrenatural.
 PROMPT: plano geral cinematográfico: Plano final amplo das falésias e cavernas de Qumran junto ao Mar Morto ao entardecer; composição documental serena, sem texto, sem elementos contemporâneos e sem dramatização sobrenatural. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
 
 ======================================================================
+
+
+======================================================================
+ADENDO V2 — 10/12/2026
+Branch: docs/dss001-editorial-visual-review-v2
+
+A revisão V2 preserva integralmente a auditoria cena a cena acima e registra as seguintes alterações:
+- CENA 1: gancho reescrito para introduzir a descoberta associada aos pastores beduínos, os rolos em jarros e a pergunta sobre o alcance das evidências. Conferir a formulação exata com as fontes institucionais antes da aprovação editorial.
+- CENA 26: texto passa a sintetizar a diversidade de testemunhos preservados, evitando repetir a abertura.
+- CENA 27: texto passa a concluir com a ideia de evidências que exigem comparação e contextualização, seguido de CTA.
+- CENAS 26 e 27: descrições e prompts foram alinhados às funções de síntese documental e encerramento paisagístico.
+
+PENDÊNCIAS
+- Verificação humana das afirmações e referências cena a cena.
+- Conferência das 27 imagens após geração.
+- Conferência de licenças/procedência dos ativos externos.
+- CI passou; isso não equivale a aprovação histórica, editorial ou jurídica.
+- Não executar aprovação do episódio nesta revisão.
+

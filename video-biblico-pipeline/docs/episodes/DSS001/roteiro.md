@@ -4,7 +4,7 @@
 
 ## Gancho
 
-Em 1947, em uma região árida próxima ao Mar Morto, uma descoberta casual levou a uma das mais importantes coleções de manuscritos antigos já encontradas. O que começou com uma busca em uma caverna revelou textos que ajudariam pesquisadores a compreender melhor o judaísmo do período do Segundo Templo — e a história da transmissão dos textos bíblicos.
+Em 1947, uma caverna nas falésias do deserto guardava algo que ninguém esperava: antigos rolos escondidos em jarros. A descoberta feita por pastores beduínos desencadearia uma investigação que revelaria milhares de fragmentos e mudaria o estudo do judaísmo do período do Segundo Templo. Mas o que esses manuscritos realmente permitem afirmar — e quais mistérios continuam sem resposta?
 
 ## 1. Um deserto, muitas histórias
 
@@ -68,13 +68,9 @@ Mas talvez seja justamente esse o legado mais importante: os manuscritos não en
 
 ## Conclusão
 
-Em 1947, uma caverna revelou muito mais do que rolos antigos. Revelou vestígios de comunidades, debates e tradições que atravessaram séculos.
+A descoberta de 1947 abriu uma janela para um mundo judaico muito mais diverso do que se imaginava. Entre rolos, fragmentos, hinos e textos comunitários, os manuscritos preservaram testemunhos de pessoas e tradições de um período decisivo da Antiguidade.
 
-O Grande Rolo de Isaías, os textos comunitários, os hinos e os fragmentos preservados mostram que o passado é construído a partir de evidências — e que cada documento precisa ser lido com cuidado.
-
-Os Manuscritos do Mar Morto continuam sendo estudados porque ainda têm muito a dizer sobre a história dos textos e das pessoas que os produziram.
-
-Se esta descoberta ampliou sua visão sobre a história antiga, compartilhe o documentário e conte: qual desses achados mais despertou sua curiosidade?
+O Grande Rolo de Isaías e os demais manuscritos não oferecem uma história pronta: oferecem evidências que precisam ser comparadas, contextualizadas e interpretadas com cuidado. É por isso que continuam sendo estudados. Qual aspecto dessa descoberta mais despertou sua curiosidade? Compartilhe este documentário e conte nos comentários.
 
 ## Descrição do YouTube
 
