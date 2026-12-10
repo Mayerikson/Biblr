@@ -377,9 +377,40 @@ def generate_samples(voice_root: Path, profile_ids: list[str], providers: list[s
             "cost_confirmed": False, "samples": completed}
 
 
-def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> dict:
-    """Load an explicitly selected, audited and rights-cleared production voice.
+def _validate_data_processing_acknowledgment(profile: dict, provider: str) -> None:
+    """Validate provider data-processing acknowledgment independently of voice rights.
 
+    The acknowledgment records the operator's acceptance of provider terms. It is
+    not a license, permission, or proof of rights to use a voice.
+    """
+    if provider != "gemini":
+        return
+    acknowledgment = profile.get("data_processing_acknowledgment") or {}
+    if (acknowledgment.get("provider") != "google_gemini_api"
+            or acknowledgment.get("service_tier") != "free_tier"
+            or acknowledgment.get("accepted") is not True
+            or not str(acknowledgment.get("accepted_by", "")).strip()
+            or not str(acknowledgment.get("accepted_at", "")).strip()):
+        raise ValueError(
+            "aceite das condições de tratamento de dados do Gemini Free Tier "
+            "não foi registrado; isso é separado dos direitos da voz"
+        )
+
+
+def _validate_voice_rights(profile: dict) -> None:
+    """Require independent evidence and reviewer for production voice rights."""
+    rights = profile.get("rights") or {}
+    if (rights.get("confirmed") is not True
+            or not str(rights.get("evidence", "")).strip()
+            or not str(rights.get("reviewer", "")).strip()):
+        raise ValueError("direitos da voz não foram confirmados com evidência e revisor")
+
+
+def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> dict:
+    """Load a selected, audited production voice after independent compliance gates.
+
+    Provider data-processing acknowledgment and voice usage rights are separate
+    requirements. Acknowledging Gemini Free Tier terms never confirms voice rights.
     Supports Gemini and ElevenLabs. API keys stay in memory and are never
     serialized. Missing keys are tolerated here so cached scene audio can be reused.
     """
@@ -393,11 +424,8 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
     if profile.get("winner") != provider:
         raise ValueError(f"perfil {profile_id} ainda não selecionou {provider} como voz vencedora")
 
-    rights = profile.get("rights") or {}
-    if (rights.get("confirmed") is not True
-            or not str(rights.get("evidence", "")).strip()
-            or not str(rights.get("reviewer", "")).strip()):
-        raise ValueError("direitos da voz não foram confirmados com evidência e revisor")
+    _validate_data_processing_acknowledgment(profile, provider)
+    _validate_voice_rights(profile)
 
     reference = profile.get("reference_audio")
     if not reference or not (root / profile_id / reference).is_file():

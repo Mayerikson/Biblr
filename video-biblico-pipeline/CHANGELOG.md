@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Voice Lab consent and rights separation (2026-12-10)
+
+- Separados os gates de aceite de tratamento de dados do Gemini API Free Tier e comprovação de direitos de uso da voz.
+- A preparação de voz Gemini exige registro documental de aceite; esse registro não libera nem substitui direitos de voz.
+- Direitos de uso continuam exigindo confirmação explícita, evidência e revisor.
+- Adicionados testes offline para aceite ausente, independência entre gates e validação de evidência.
+- Nenhuma chamada TTS, geração paga ou alteração no perfil local Charon foi executada.
+
 ## Unreleased — DSS001 source consolidation (2026-12-10)
 
 - Propagadas para `roteiro.json` as referências específicas do storyboard ao gancho, às seis seções e à conclusão.
