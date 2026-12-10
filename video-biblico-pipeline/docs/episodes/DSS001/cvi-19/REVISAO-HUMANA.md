@@ -1,8 +1,12 @@
 # DSS001 — registro de revisão humana do recorte CVI de 19 cenas
 
-Em 10/12/2026, o proprietário do projeto autorizou a transição **PENDENTE → REQUER AJUSTE** para as cinco cenas abaixo. A autorização é para revisão. O episódio segue sem aprovação editorial ou autorização de geração.
+## Histórico de decisões
 
-| Cena | Estado anterior | Estado vigente | Autoridade | Data |
+### DEC-001 — decisão inicial de revisão
+
+Em 10/12/2026, o proprietário do projeto autorizou a transição **PENDENTE → REQUER AJUSTE** para as cinco cenas abaixo. A decisão autorizava revisão das composições; não aprovava o episódio nem autorizava geração.
+
+| Cena | Estado anterior | Estado registrado | Autoridade | Data |
 |---:|---|---|---|---|
 | 1 | PENDENTE | REQUER AJUSTE | Proprietário do projeto | 10/12/2026 |
 | 8 | PENDENTE | REQUER AJUSTE | Proprietário do projeto | 10/12/2026 |
@@ -10,7 +14,25 @@ Em 10/12/2026, o proprietário do projeto autorizou a transição **PENDENTE →
 | 11 | PENDENTE | REQUER AJUSTE | Proprietário do projeto | 10/12/2026 |
 | 19 | PENDENTE | REQUER AJUSTE | Proprietário do projeto | 10/12/2026 |
 
-As outras 14 cenas ficam fora desta decisão. O campo `cvi` preserva as avaliações computacionais históricas, separadas do parecer humano.
+As outras 14 cenas ficaram fora dessa decisão. O campo `cvi` preserva as avaliações computacionais históricas, separadas do parecer humano.
+
+### DEC-002 — decisão editorial posterior do proprietário
+
+Em 10/12/2026, o proprietário registrou a seguinte decisão sobre as composições revisadas no storyboard CVI de 19 cenas:
+
+| Cena | Decisão vigente | Escopo e limite |
+|---:|---|---|
+| 1 | **APROVADA EDITORIALMENTE** | Aprovação da composição e do prompt revisados, sem autorização de geração. |
+| 8 | **MANTER REPRESENTAÇÃO GENÉRICA** | Não representar visualmente um fac-símile identificável de `1QIsaᵃ`. Uma representação específica exige referência visual autorizada e nova revisão humana. |
+| 10 | **APROVADA EDITORIALMENTE** | Aprovação da composição e do prompt revisados, sem autorização de geração. |
+| 11 | **APROVADA EDITORIALMENTE** | Aprovação da composição e do prompt revisados, sem autorização de geração. |
+| 19 | **APROVADA EDITORIALMENTE** | Aprovação da composição e do prompt revisados, sem autorização de geração. |
+
+Esta decisão posterior não apaga nem reescreve a decisão histórica DEC-001. Ela registra a deliberação subsequente e prevalece para o estado editorial atual das cinco composições.
+
+**Autorização operacional:** NÃO CONCEDIDA. A aprovação editorial dos prompts não autoriza geração de imagens, TTS/narração real, renderização, publicação, chamadas pagas ou qualquer outra produção de mídia. Cada uma dessas ações permanece sujeita ao gate operacional existente e a autorização explícita separada do proprietário.
+
+**Integridade vinculada:** a decisão refere-se à cópia revisada do storyboard CVI de 19 cenas, SHA-256 informado no registro de trabalho: `c2b2376e8e809ff964e895e4ea9ff833e36359ef3bd17da9fe31ab0fa2b958fa`. Esse hash identifica o storyboard revisado; não substitui a validação de hashes individuais de prompts nem a aprovação selada operacional do pipeline.
 
 ## Proveniência e integridade
 
