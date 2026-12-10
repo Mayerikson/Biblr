@@ -1,7 +1,7 @@
 # DSS001 — auditoria factual e documental preliminar
 
-**Data:** 10/12/2026  
-**Escopo:** roteiro oficial, storyboard editorial de 27 cenas, auditoria textual e recorte CVI de 19 cenas.  
+**Data:** 10/12/2026
+**Escopo:** roteiro oficial, storyboard editorial de 27 cenas, auditoria textual e recorte CVI de 19 cenas.
 **Natureza:** auditoria documental preliminar; não é revisão acadêmica independente nem aprovação teológica/editorial final.
 
 ## 1. Resultado executivo
