@@ -79,3 +79,51 @@ Se esta descoberta ampliou sua visão sobre a história antiga, compartilhe o do
 ## Descrição do YouTube
 
 Uma descoberta casual em 1947 levou pesquisadores às cavernas próximas ao Mar Morto e revelou uma coleção extraordinária de manuscritos antigos. Neste documentário, conheça o contexto histórico de Qumran, a descoberta dos rolos, o Grande Rolo de Isaías, a diversidade dos textos e os desafios de conservação. Entenda também o que os manuscritos permitem afirmar — e quais perguntas continuam abertas — sobre o judaísmo do período do Segundo Templo e a transmissão dos textos bíblicos.
+
+## Fontes editoriais e referências
+
+As fontes abaixo estão vinculadas às seções e cenas correspondentes do storyboard. As referências sustentam a pesquisa histórica; reconstruções visuais geradas não são registros fotográficos dos acontecimentos.
+
+### Gancho
+- [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
+- [Israel Antiquities Authority — Discovery and Publication](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)
+
+### 1. Um deserto, muitas histórias
+- [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
+- [Library of Congress — The Qumran Community](https://www.loc.gov/exhibits/scrolls/comm.html)
+- [Library of Congress — The Qumran Library](https://www.loc.gov/exhibits/scrolls/libr.html)
+
+### 2. A descoberta de 1947
+- [Israel Antiquities Authority — Discovery and Publication](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)
+- [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
+
+### 3. O Grande Rolo de Isaías
+- [Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll](https://dss.collections.imj.org.il/isaiah)
+- [Israel Museum — Great Isaiah Scroll exhibition information](https://www.imj.org.il/sites/default/files/IMJ%20Great%20Isaiah%20Scroll%20Exhibition.pdf)
+- [Israel Museum — Digital Dead Sea Scrolls](https://dss.collections.imj.org.il/)
+- [Israel Antiquities Authority — Conservation](https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)
+- [Library of Congress — The Qumran Library](https://www.loc.gov/exhibits/scrolls/libr.html)
+
+### 4. Uma biblioteca de vozes diferentes
+- [Library of Congress — The Qumran Library](https://www.loc.gov/exhibits/scrolls/libr.html)
+- [Library of Congress — The Qumran Community](https://www.loc.gov/exhibits/scrolls/comm.html)
+- [Library of Congress — The Psalms Scroll](https://www.loc.gov/exhibits/scrolls/scr1.html)
+- [Israel Antiquities Authority — Discovery and Publication](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)
+
+### 5. Como os manuscritos sobreviveram
+- [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
+- [The Metropolitan Museum of Art — Dead Sea Scroll Jar and Lid](https://www.metmuseum.org/art/collection/search/324055)
+- [Israel Antiquities Authority — Conservation](https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)
+- [Israel Antiquities Authority — Digital Dead Sea Scrolls Library](https://www.deadseascrolls.org.il/)
+
+### 6. O que mudou depois da descoberta
+- [Library of Congress — The Qumran Library](https://www.loc.gov/exhibits/scrolls/libr.html)
+- [Israel Antiquities Authority — Digital Dead Sea Scrolls Library](https://www.deadseascrolls.org.il/)
+- [Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll](https://dss.collections.imj.org.il/isaiah)
+- [Israel Antiquities Authority — Discovery and Publication](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)
+- [Library of Congress — The Qumran Community](https://www.loc.gov/exhibits/scrolls/comm.html)
+- [Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later](https://www.loc.gov/exhibits/scrolls/today.html)
+
+### Conclusão
+- [Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later](https://www.loc.gov/exhibits/scrolls/today.html)
+- [Israel Antiquities Authority — Conservation](https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)
