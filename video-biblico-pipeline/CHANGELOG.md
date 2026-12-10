@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Auditoria factual e documental do DSS001
+
+- Corrigida a URL do jarro de Qumran do Metropolitan Museum em quatro artefatos documentais.
+- Adicionado relatório de auditoria preliminar com ressalvas sobre o relato da pedra, identificação de papiro nos prompts CVI-19, rastreabilidade das fontes e procedimentos de conservação.
+- Preservada sem alteração a cópia CVI-19 já submetida à decisão humana; correções de prompt e referências exigem nova versão e revisão humana.
+- Nenhuma mídia ou alteração de runtime foi executada.
+
 ## Unreleased — CI sintético isolado
 
 - O check obrigatório `testes` executa a suíte completa e duas demos sintéticas em namespace sem rede, com verificação do gate humano e dos arquivos rastreados.
