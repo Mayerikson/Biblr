@@ -420,3 +420,21 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
   sockets e conexões. O namespace do GitHub Actions é validado no runner.
 - NOT_RUN: geração de mídia real, TTS, render final e publicação DSS001.
   Nenhum arquivo editorial ou fixture DSS001 foi alterado.
+
+## 4.11 DSS001 — revisão humana do recorte de 19 cenas
+
+- Em 10/12/2026, o proprietário autorizou registrar REQUER AJUSTE para as
+  cenas 1, 8, 10, 11 e 19. O registro preserva a transição do estado
+  PENDENTE e distingue o parecer humano do histórico CVI.
+- A cópia versionada altera apenas `descricao` e `prompt_imagem` dessas
+  cenas. O roteiro oficial, o storyboard editorial de 27 cenas, o fixture
+  CVI de 19 cenas e as demais 14 cenas do recorte permanecem intactos.
+- PASS: 54 testes direcionados, comparação de estrutura e hashes, e
+  `review-art` em DRY_RUN. A triagem passou de nove para seis indícios,
+  todos de repetição de câmera já presente. `independent: false`.
+- NOT_RUN: suíte com geração de mídia, demos, CI de mídia, chamadas a
+  provedores, publicação e aprovação editorial. O workflow padrão de
+  testes foi suprimido para este commit por incluir geração de mídia sintética.
+- Próxima ação: revisar as cinco versões e registrar a decisão humana.
+  [Registro](docs/episodes/DSS001/cvi-19/REVISAO-HUMANA.md) ·
+  [Relatório e prompts](docs/episodes/DSS001/cvi-19/RELATORIO-CENAS.md).
