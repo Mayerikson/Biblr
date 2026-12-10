@@ -85,10 +85,10 @@ descricao = "guerreiro filisteu gigantesco, armadura de bronze, lança enorme, e
 seed = 2045
 
 [narracao]
-provedor = "silencio"            # silencio | externo | piper | edge | elevenlabs
+provedor = "silencio"            # silencio | externo | piper | edge | elevenlabs | gemini
 edge_voz = "pt-BR-AntonioNeural" # só para "edge" (pip install edge-tts; envia o texto a um serviço online)
 piper_modelo = ""                # caminho do .onnx do Piper
-voice_profile = "m-documentario-45" # perfil Voice Lab já auditado e selecionado; só para ElevenLabs
+voice_profile = "m-documentario-45" # perfil Voice Lab já auditado e selecionado para Gemini ou ElevenLabs
 max_cost_usd = 2.0              # teto estimado por episódio; não é a fatura real
 max_calls = 60                  # máximo de cenas TTS cobradas por episódio
 

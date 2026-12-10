@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Referência de voz para produção
+
+- O Voice Lab valida que o áudio de referência pertence à pasta do perfil antes de preparar a narração.
+- O guia de produção registra Gemini Charon e os pré-requisitos da simulação de custo.
+
 ## Unreleased — CVI V1.2 local status and Charon voice profile documentation (2026-12-10)
 
 - Atualizado HANDOFF com o estado observado do CVI Híbrido V1.2 no worktree local, distinguindo explicitamente código ainda não publicado de conteúdo já versionado.

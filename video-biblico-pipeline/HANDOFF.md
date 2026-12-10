@@ -337,3 +337,21 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Esta branch registra HANDOFF, CHANGELOG e resumo documental do perfil Charon; não incorpora alterações de runtime CVI que ainda existem somente no worktree local do owner.
 - A versão do pacote permanece `0.3.0`; não foi criada tag ou release.
 - PR/CI devem ser revisados antes do merge. Revisão independente do CVI permanece `NOT_RUN`.
+
+## 4.6 Verificação de continuidade em ambiente Cloud — 2026-12-10
+
+- O PR #71 foi incorporado em `7b8985d`, com checks do PR e da main em PASS.
+- O CVI V1.2 do Windows continua pendente de recuperação. A baseline Cloud
+  paralela usa regras v5. Nela, a reconstrução determinística do roteiro
+  versionado produziu 19 cenas e preservou seu hash. Esse roteiro difere do
+  arquivo cujo hash foi registrado em 4.3. As decisões 14/5 e os cinco defeitos
+  visuais do Windows permanecem NOT_RUN nesta instância.
+- A pasta de Charon é o limite para o áudio de referência. A preparação de voz
+  rejeita caminhos absolutos e referências que escapam dessa pasta, inclusive
+  via symlink. O guia Voice Lab documenta a integração Gemini já disponível.
+- PASS: `python -m pytest -o addopts='' -q` executou 315 testes nesta branch
+  baseada em `7b8985d`. `git diff --check` passou. TTS real, imagens pagas,
+  render final do DSS001 e publicação permanecem NOT_RUN. `independent: false`.
+- Próxima ação: recuperar o diff v7 e o relatório de reconstrução do worktree
+  Windows. Usar os textos e IDs dessa execução para revisar as cenas 1, 8, 10,
+  11 e 19. Direitos da voz e aprovação do episódio continuam pendentes.
