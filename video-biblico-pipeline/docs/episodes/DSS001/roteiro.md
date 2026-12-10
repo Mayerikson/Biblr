@@ -108,7 +108,7 @@ As fontes abaixo estão vinculadas às seções e cenas correspondentes do story
 
 ### 5. Como os manuscritos sobreviveram
 - [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
-- [The Metropolitan Museum of Art — Dead Sea Scroll Jar and Lid](https://www.metmuseum.org/art/collection/search/324055)
+- [The Metropolitan Museum of Art — Dead Sea Scroll Jar and Lid](https://www.metmuseum.org/art/collection/search/325659)
 - [Israel Antiquities Authority — Conservation](https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)
 - [Israel Antiquities Authority — Digital Dead Sea Scrolls Library](https://www.deadseascrolls.org.il/)
 
