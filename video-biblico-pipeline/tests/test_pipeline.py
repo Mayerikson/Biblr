@@ -93,7 +93,7 @@ def test_hash_divergente_bloqueia_antes_de_chamar_llm(make_pipeline, episode):
     approval.approve(p.state, "EP001", d, "Revisor")
 
     board = json.loads((d / "storyboard.json").read_text(encoding="utf-8"))
-    board["cenas"][0]["prompt"] += " alteração após aprovação"
+    board["cenas"][0]["prompt_imagem"] += " alteração após aprovação"
     (d / "storyboard.json").write_text(json.dumps(board, ensure_ascii=False), encoding="utf-8")
 
     spy = SpyProvider()
