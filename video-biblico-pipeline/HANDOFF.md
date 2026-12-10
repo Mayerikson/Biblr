@@ -3,7 +3,7 @@
 > Documento de continuidade para qualquer pessoa ou IA (Claude, ChatGPT, Gemini, Codex, Cursor…) que assumir o projeto.
 > **Leia este arquivo inteiro antes de propor qualquer mudança.** Depois leia `AGENTS.md` e `docs/DECISIONS.md`.
 
-**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-07 · **Idioma:** português do Brasil
+**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-10 · **Idioma:** português do Brasil
 **Estado SDD:** PRD, TechSpec e plano em **rascunho — pendentes de aprovação do owner** (ver seção 9).
 
 ---
@@ -303,3 +303,37 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - **Testes automatizados:** `NOT_RUN` nesta etapa de edição via GitHub; a validação CI do PR deve ser observada antes do merge. Nenhuma geração de imagem paga foi executada.
 - **Gate humano:** DSS001 permanece `AGUARDANDO_APROVACAO`; esta consolidação não aprova o episódio nem autoriza geração paga/publicação.
 - **Próxima ação:** revisar e aprovar o PR documental; após merge, retomar o primeiro lote controlado de imagens (cenas 1, 8 e 10), mantendo o gate humano e o Budget.
+
+
+## 4.3 Estado local de CVI Híbrido V1.2 e storyboard DSS001 — 2026-12-10
+
+> **Escopo e proveniência:** este registro documenta resultados observados no worktree Windows do owner. Na coleta, a branch local era `feat/biblr-mvp-cvi-integration`, com HEAD `d876639` (mesmo commit-base informado para `main`). As alterações CVI estavam no worktree, ainda sem commit/push; portanto não são declaradas como incorporadas à `main` nem como entregues por este repositório remoto.
+
+- **Implementação local:** patch CVI Híbrido V1.2 aplicado em `vbp/storyboard.py`, `vbp/cvi.py`, `vbp/pipeline.py`, `prompts/storyboard.md` e testes/fixtures associados.
+- **Versionamento de cache:** `STORYBOARD_RULES_VERSION = "7"`; resolver identificado como `cvi-v1.1` nos metadados observados.
+- **Testes locais:** `uv run pytest -q` — PASS, suíte completa sem falhas, conforme saída apresentada pelo owner em 2026-12-10. A contagem exata não foi registrada; não inferir número.
+- **Diff:** `git diff --check` não apresentou erro de whitespace; exibiu avisos de conversão LF/CRLF do Git para arquivos modificados.
+- **Reconstrução DSS001:** `uv run python -m vbp.cli run --episode DSS001 --until STORYBOARD --rebuild-storyboard` — PASS (run `20261210-132754-c6227e`).
+- **Integridade do roteiro:** SHA-256 de `workspace/episodios/DSS001/roteiro.json` permaneceu `a96637d4afb7582b9ac5fe81848e0fc5a346e719cd86d665bf3721711af3a608` antes e depois da reconstrução; o roteiro não foi alterado.
+- **Storyboard resultante:** 19 cenas. No relatório apresentado, 14 descrições foram aceitas e 5 rejeitadas pelo validador. Permanecem problemas de composição repetitiva/genérica em cenas rejeitadas (1, 8, 10, 11 e 19); a qualidade visual do episódio ainda requer revisão e correção antes de aprovação.
+- **Gate:** DSS001 continua sem aprovação humana registrada. Não executar imagens pagas, TTS LIVE, render final ou publicação antes da revisão/aprovação exigida.
+- **Próxima ação técnica:** auditoria independente do CVI V1.2; corrigir composições rejeitadas; atualizar testes e documentação; só então preparar branch/PR de implementação. Não misturar esse código local não publicado com este registro documental.
+
+## 4.4 Perfil de voz documental Charon — 2026-12-10
+
+- **Perfil selecionado no Voice Lab:** `m-documentario-charon`; provedor `gemini`; voz `Charon`; preset de pós-processamento `charon-documentary-v1`.
+- **Ficha local:** `workspace/voices/m-documentario-charon/ficha.json`. O perfil identifica `referencia.wav` como referência aprovada. O arquivo de áudio e a ficha local permanecem no workspace e não são copiados para o Git por esta atualização.
+- **Caracterização aprovada pelo owner:** voz masculina adulta madura, grave moderada, com pausas deliberadas. Auditoria registrada: 4,0/5.
+- **Referência master:** `A-documentary-48k.wav`, WAV mono, PCM 24-bit, 48 kHz; SHA-256 `b7771ef820fade744e74238a0281b24cc4c5ddbc39919569750821abfd109c3d`.
+- **Masterização documental:** high-pass em 70 Hz; EQ em 140 Hz (+1,5 dB), 300 Hz (-1,5 dB) e 3.000 Hz (+1,5 dB); compressor (threshold 0,125; ratio 2,5; attack 15 ms; release 100 ms); loudness `I=-16 LUFS`, `TP=-1,5 dBTP`, `LRA=11`. Saída WAV mono, 48 kHz, PCM s24le. O original deve ser preservado.
+- **Aceite de dados Gemini:** o owner aceitou em 2026-12-10 as condições aplicáveis ao Gemini API Free Tier. Esse aceite é separado da licença/direitos de uso da voz e não os comprova.
+- **Direitos:** `confirmed=false`, status `pending_verification`. Não declarar licença comercial confirmada nem liberar produção com base apenas no aceite de dados.
+- **DSS001:** a configuração local informada aponta `narracao.provedor = "gemini"` e `voice_profile = "m-documentario-charon"`. Na verificação registrada, não havia WAVs em `workspace/episodios/DSS001` nem em `workspace/runs`; nenhuma narração real de DSS001 foi gerada nesta etapa.
+- **Controle de custo:** não foi executada chamada TTS nesta atualização. Manter DRY_RUN como padrão; qualquer chamada real depende de autorização explícita, orçamento e gates existentes.
+- **Documento de referência versionado:** `docs/VOICE-PROFILE-CHARON.md` contém o resumo não binário do perfil. A ficha JSON integral, referências WAV e amostras continuam locais, fora do commit.
+
+## 4.5 Estado desta atualização documental — 2026-12-10
+
+- Esta branch registra HANDOFF, CHANGELOG e resumo documental do perfil Charon; não incorpora alterações de runtime CVI que ainda existem somente no worktree local do owner.
+- A versão do pacote permanece `0.3.0`; não foi criada tag ou release.
+- PR/CI devem ser revisados antes do merge. Revisão independente do CVI permanece `NOT_RUN`.
