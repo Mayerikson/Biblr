@@ -12,10 +12,13 @@ from __future__ import annotations
 import base64
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
+import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .assets import Manifest
@@ -89,7 +92,7 @@ def _find(folder: Path, stem: str, exts: tuple[str, ...]) -> Path | None:
 
 
 # ------------------------------------------------------------------ imagens
-def make_images(board: dict, ep_dir: Path, cfg) -> dict:
+def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False) -> dict:
     folder = ep_dir / "imagens"
     folder.mkdir(parents=True, exist_ok=True)
     provider = cfg.get_path("imagens.provedor", "placeholder")
@@ -100,9 +103,15 @@ def make_images(board: dict, ep_dir: Path, cfg) -> dict:
     made, reused = 0, 0
     missing = []
     files = Manifest(folder)
+
+    if provider not in ("placeholder", "externo", "a1111", "cloudflare"):
+        raise StageResult("BLOCKED", f"provedor de imagens desconhecido: '{provider}'")
+
+    jobs = []
     for sc in board["cenas"]:
         stem = scene_name(sc["id"])
-        key = sha256_text(provider, sc["prompt_imagem"], str(sc["seed"]), f"{w}x{h}")
+        key = sha256_text(provider, sc["prompt_imagem"], str(sc["seed"]), f"{w}x{h}",
+                          str(cfg.get_path("imagens.cloudflare_model", "")) if provider == "cloudflare" else "")
         found = _find(folder, stem, IMG_EXT)
         if found and files.reusable(stem, found, key):
             reused += 1
@@ -115,13 +124,171 @@ def make_images(board: dict, ep_dir: Path, cfg) -> dict:
             _a1111(folder / f"{stem}.png", sc, cfg)
             files.record(stem, folder / f"{stem}.png", key, generated=True)
             made += 1
-        else:  # externo
+        elif provider == "cloudflare":
+            jobs.append((stem, sc, key))
+        else:
             missing.append(f"{stem}.png")
+
+    if provider == "cloudflare" and jobs:
+        if not allow_paid:
+            raise StageResult("BLOCKED", f"Cloudflare preparado: {len(jobs)} imagem(ns) pendente(s). "
+                                         "Nenhuma chamada foi feita. Autorize explicitamente com --images-live.")
+        max_episode = int(cfg.get_path("imagens.cloudflare_max_calls_episode", 3))
+        max_day = int(cfg.get_path("imagens.cloudflare_max_calls_day", 3))
+        if not 1 <= max_episode <= 20 or not 1 <= max_day <= 20:
+            raise StageResult("BLOCKED", "limites Cloudflare inválidos: use valores entre 1 e 20 chamadas")
+        account = _secret_from_config(cfg, "imagens.cloudflare_account_id_env", "CLOUDFLARE_ACCOUNT_ID")
+        token = _secret_from_config(cfg, "imagens.cloudflare_api_token_env", "CLOUDFLARE_API_TOKEN")
+        if not account or not token:
+            raise StageResult("BLOCKED", "credenciais Cloudflare ausentes. Configure CLOUDFLARE_ACCOUNT_ID e "
+                                         "CLOUDFLARE_API_TOKEN no .env; nenhuma chamada foi feita.")
+        ledger = _cloudflare_usage_path(cfg)
+        used = _read_cloudflare_daily_usage(ledger)
+        episode_ledger = ep_dir / "cloudflare-image-usage.json"
+        episode_used = _read_cloudflare_episode_usage(episode_ledger)
+        episode_remaining = max_episode - episode_used
+        day_remaining = max_day - used
+        if episode_remaining <= 0:
+            raise StageResult("BLOCKED", f"limite por episódio Cloudflare atingido ({episode_used}/{max_episode}).")
+        if day_remaining <= 0:
+            raise StageResult("BLOCKED", f"limite diário local Cloudflare atingido ({used}/{max_day}); "
+                                         "aguarde a próxima data UTC.")
+        batch = jobs[:min(len(jobs), episode_remaining, day_remaining)]
+        # Reserve before network calls: interruption/failure cannot accidentally overspend on a retry.
+        _write_cloudflare_daily_usage(ledger, used + len(batch))
+        _write_cloudflare_daily_usage(episode_ledger, episode_used + len(batch))
+        model = str(cfg.get_path("imagens.cloudflare_model", "@cf/black-forest-labs/flux-2-klein-4b"))
+        out_w = int(cfg.get_path("imagens.cloudflare_width", 1024))
+        out_h = int(cfg.get_path("imagens.cloudflare_height", 576))
+        if not (256 <= out_w <= 1920 and 256 <= out_h <= 1920 and out_w % 16 == 0 and out_h % 16 == 0):
+            raise StageResult("BLOCKED", "dimensões Cloudflare devem ficar entre 256 e 1920 e ser múltiplas de 16")
+        for stem, sc, key in batch:
+            target = folder / f"{stem}.jpg"
+            tmp = target.with_suffix(".jpg.tmp")
+            try:
+                image_bytes = _cloudflare_generate(
+                    account, token, model,
+                    _cloudflare_prompt(sc, cfg), out_w, out_h, int(sc.get("seed", 0))
+                )
+                _validate_generated_image(image_bytes)
+                tmp.write_bytes(image_bytes)
+                tmp.replace(target)
+                files.record(stem, target, key, generated=True)
+                sidecar = {
+                    "provider": "cloudflare_workers_ai", "model": model,
+                    "width": out_w, "height": out_h, "seed": int(sc.get("seed", 0)),
+                    "prompt_sha256": sha256_text(_cloudflare_prompt(sc, cfg)),
+                    "image_sha256": sha256_file(target), "generated_at": datetime.now(timezone.utc).isoformat(),
+                }
+                target.with_suffix(".jpg.json").write_text(
+                    json.dumps(sidecar, ensure_ascii=False, indent=2), encoding="utf-8")
+                made += 1
+            except Exception as exc:
+                tmp.unlink(missing_ok=True)
+                raise StageResult(f"Cloudflare falhou ao gerar {stem}: {exc}. "
+                                  "A reserva diária foi mantida por segurança; verifique o painel antes de tentar novamente.") from exc
+
+        if len(batch) < len(jobs):
+            raise StageResult("BLOCKED", f"Lote Cloudflare concluído: {made} imagem(ns) gerada(s), "
+                                         f"{reused} reaproveitada(s). Restam {len(jobs) - len(batch)} imagem(ns); "
+                                         "aguarde a renovação do limite diário UTC e execute novamente. "
+                                         "As imagens concluídas serão reaproveitadas pelo cache.")
     if missing:
         raise StageResult("BLOCKED", f"provedor 'externo': gere as imagens a partir de imagens/prompts.json e salve "
                                      f"{len(missing)} arquivo(s) em {folder} (ex.: {missing[0]})")
-    return {"provedor": provider, "geradas": made, "reaproveitadas": reused, "manifesto": str(folder / "prompts.json")}
+    return {"provedor": provider, "geradas": made, "reaproveitadas": reused,
+            "manifesto": str(folder / "prompts.json")}
 
+
+def _secret_from_config(cfg, key_path: str, default_env: str) -> str:
+    import os
+    env_name = str(cfg.get_path(key_path, default_env) or default_env)
+    return os.environ.get(env_name, "").strip()
+
+
+def _cloudflare_usage_path(cfg) -> Path:
+    return cfg.workspace / "cloudflare-image-usage.json"
+
+
+def _read_cloudflare_daily_usage(path: Path) -> int:
+    today = datetime.now(timezone.utc).date().isoformat()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return max(0, int(data.get("date") == today and data.get("calls", 0) or 0))
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return 0
+
+
+
+def _read_cloudflare_episode_usage(path: Path) -> int:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return max(0, int(data.get("calls", 0)))
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return 0
+
+def _write_cloudflare_daily_usage(path: Path, calls: int) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"date": datetime.now(timezone.utc).date().isoformat(),
+                               "calls": calls}, indent=2), encoding="utf-8")
+    tmp.replace(path)
+
+
+def _cloudflare_prompt(scene: dict, cfg) -> str:
+    style = str(cfg.get_path("imagens.estilo", "")).strip()
+    prompt = str(scene.get("prompt_imagem", "")).strip()
+    return ", ".join(part for part in (prompt, style, "sem texto, sem letras, sem marca d'água") if part)
+
+
+def _cloudflare_generate(account: str, token: str, model: str, prompt: str,
+                         width: int, height: int, seed: int) -> bytes:
+    """Call FLUX.2 Klein using Cloudflare's required multipart/form-data REST contract."""
+    boundary = "----BiblrCloudflare" + os.urandom(12).hex()
+    fields = {"prompt": prompt, "width": str(width), "height": str(height), "seed": str(seed)}
+    chunks = []
+    for name, value in fields.items():
+        chunks.append((f"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n"
+                       f"{value}\r\n").encode("utf-8"))
+    body = b"".join(chunks) + f"--{boundary}--\r\n".encode("ascii")
+    url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
+    req = urllib.request.Request(
+        url, data=body,
+        headers={"Authorization": f"Bearer {token}",
+                 "Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=int(180)) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:1200]
+        raise RuntimeError(f"HTTP {exc.code}: {detail}") from exc
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise RuntimeError(f"erro de conexão: {exc}") from exc
+    if not payload.get("success", True):
+        raise RuntimeError(json.dumps(payload.get("errors", payload), ensure_ascii=False)[:1200])
+    encoded = (payload.get("result") or {}).get("image")
+    if not isinstance(encoded, str) or not encoded:
+        raise RuntimeError("resposta da API não contém result.image")
+    try:
+        return base64.b64decode(encoded, validate=True)
+    except (ValueError, base64.binascii.Error) as exc:
+        raise RuntimeError("imagem Base64 inválida na resposta") from exc
+
+
+def _validate_generated_image(data: bytes) -> None:
+    if not data or not (data.startswith(bytes.fromhex("ffd8ff")) or data.startswith(bytes.fromhex("89504e470d0a1a0a"))):
+        raise RuntimeError("resposta não é JPEG/PNG válido")
+    try:
+        from PIL import Image
+        import io
+        with Image.open(io.BytesIO(data)) as image:
+            image.verify()
+    except ImportError:
+        return
+    except Exception as exc:
+        raise RuntimeError(f"arquivo de imagem corrompido: {exc}") from exc
 
 def _placeholder(path: Path, w: int, h: int, label: str) -> None:
     try:

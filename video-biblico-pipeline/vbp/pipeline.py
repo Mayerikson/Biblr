@@ -27,10 +27,11 @@ STORYBOARD_RULES_VERSION = "4"  # invalida storyboards sem classificação visua
 
 class Pipeline:
     def __init__(self, cfg: Config, providers: list[Provider] | None = None, live: bool = False, echo: bool = True,
-                 tts_live: bool = False):
+                 tts_live: bool = False, images_live: bool = False):
         self.cfg = cfg
         self.live = live
         self.tts_live = tts_live
+        self.images_live = images_live
         self.ws = cfg.workspace
         self.ws.mkdir(parents=True, exist_ok=True)
         self.state = State(self.ws / "estado.sqlite3")
@@ -72,7 +73,7 @@ class Pipeline:
                   ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
                   ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
                   ("PUBLICACAO", lambda e, i: self.stage_publish(e, i, publish_at))]
-        self.obs.event("run_start", episode=ep_id, until=until, live=self.live, tts_live=self.tts_live)
+        self.obs.event("run_start", episode=ep_id, until=until, live=self.live, tts_live=self.tts_live, images_live=self.images_live)
         for name, fn in stages:
             with self.obs.span(name, ep_id) as info:
                 try:
@@ -373,7 +374,7 @@ class Pipeline:
         return json.loads((self.ep_dir(ep_id) / "storyboard.json").read_text(encoding="utf-8"))
 
     def stage_images(self, ep: dict, info: dict) -> None:
-        result = media.make_images(self._board(ep["id"]), self.ep_dir(ep["id"]), self.cfg)
+        result = media.make_images(self._board(ep["id"]), self.ep_dir(ep["id"]), self.cfg, allow_paid=self.images_live)
         info["reason"] = f"{result['geradas']} geradas, {result['reaproveitadas']} reaproveitadas"
         self.obs.event("images_done", episode=ep["id"], stage="IMAGENS", **result)
         self.state.set_status(ep["id"], "IMAGENS")
