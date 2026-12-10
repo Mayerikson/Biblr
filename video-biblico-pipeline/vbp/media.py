@@ -110,9 +110,9 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     if selected_ids is not None:
         unknown = sorted(selected_ids - available_ids)
         if unknown:
-            raise StageResult(f"cenas solicitadas inexistentes no storyboard: {unknown}")
+            raise StageResult("BLOCKED", f"cenas solicitadas inexistentes no storyboard: {unknown}")
         if not selected_ids:
-            raise StageResult("nenhuma cena selecionada para geração de imagens")
+            raise StageResult("BLOCKED", "nenhuma cena selecionada para geração de imagens")
     selected_scenes = all_scenes if selected_ids is None else [
         scene for scene in all_scenes if int(scene["id"]) in selected_ids
     ]
