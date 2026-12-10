@@ -71,10 +71,29 @@ class Pipeline:
             raise ValueError(f"episódio {ep_id} não existe (use import-pauta ou add)")
         if self._llm is not None:
             self._llm.reset_run()
-        stages = [("ROTEIRO", self.stage_script), ("STORYBOARD", self.stage_storyboard),
-                  ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
-                  ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
-                  ("PUBLICACAO", lambda e, i: self.stage_publish(e, i, publish_at))]
+        # A human approval freezes the exact script + storyboard pair. Check it
+        # BEFORE any stage that can regenerate those files or spend LLM budget.
+        prior = self.state.latest_approval(ep_id)
+        if prior and prior.get("decision") == "APROVADO":
+            approved, approval_reason = approval.is_approved(self.state, ep_id, self.ep_dir(ep_id))
+            if not approved:
+                def block_stale_approval(_ep: dict, _info: dict) -> None:
+                    raise StageResult("BLOCKED", f"aprovação anterior inválida: {approval_reason}; revise o conteúdo e aprove novamente")
+                stages = [("APROVACAO", block_stale_approval)]
+            else:
+                def skip_frozen_script(_ep: dict, _info: dict) -> None:
+                    raise StageResult("SKIPPED", "conteúdo congelado por aprovação humana vigente")
+                def skip_frozen_storyboard(_ep: dict, _info: dict) -> None:
+                    raise StageResult("SKIPPED", "storyboard preservado pela aprovação humana vigente")
+                stages = [("ROTEIRO", skip_frozen_script), ("STORYBOARD", skip_frozen_storyboard),
+                          ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
+                          ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
+                          ("PUBLICACAO", lambda e, i: self.stage_publish(e, i, publish_at))]
+        else:
+            stages = [("ROTEIRO", self.stage_script), ("STORYBOARD", self.stage_storyboard),
+                      ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
+                      ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
+                      ("PUBLICACAO", lambda e, i: self.stage_publish(e, i, publish_at))]
         self.obs.event("run_start", episode=ep_id, until=until, live=self.live, tts_live=self.tts_live, images_live=self.images_live)
         for name, fn in stages:
             with self.obs.span(name, ep_id) as info:
