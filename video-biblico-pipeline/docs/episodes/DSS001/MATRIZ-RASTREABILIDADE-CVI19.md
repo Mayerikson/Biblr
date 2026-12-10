@@ -1,6 +1,6 @@
 # DSS001 — matriz provisória de rastreabilidade do CVI-19
 
-**Objetivo:** oferecer uma trilha de pesquisa para substituir os placeholders de referências na próxima versão do recorte CVI de 19 cenas.  
+**Objetivo:** oferecer uma trilha de pesquisa para substituir os placeholders de referências na próxima versão do recorte CVI de 19 cenas.
 **Status:** matriz provisória baseada na seção de origem de cada cena e nas referências registradas no roteiro oficial. Não representa validação frase a frase nem substitui leitura integral das fontes.
 
 ## Regras de uso
