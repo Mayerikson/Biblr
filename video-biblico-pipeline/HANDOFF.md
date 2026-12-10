@@ -431,3 +431,11 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Os prompts CVI-19 das cenas 4, 5, 6, 7, 12, 13 e 15 identificam papiro sem evidência individual. A IAA informa aproximadamente 80% couro/pergaminho e 20% papiro.
 - Nenhuma mídia, TTS, render, publicação ou chamada paga foi executada. Nenhuma alteração de runtime foi feita.
 - Estado: correção documental versionada nesta branch; CI/PR ainda pendentes. Revisão acadêmica independente e revisão teológica: NOT_RUN.
+
+
+## 4.14 Matriz provisória de rastreabilidade do CVI-19 — 2026-12-10
+
+- Criada MATRIZ-RASTREABILIDADE-CVI19.md com mapeamento das 19 cenas para fontes institucionais candidatas, temas e ressalvas editoriais.
+- A matriz é provisória e baseada na seção de origem de cada cena; ainda requer conferência frase a frase, trechos exatos e data de consulta.
+- A matriz não altera os placeholders do storyboard revisado nem revalida a decisão humana DEC-002. Uma nova versão do CVI-19 exige novo hash e revisão humana.
+- Gate de mídia permanece fechado.
