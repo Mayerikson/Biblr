@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — DSS001 source consolidation (2026-12-10)
+
+- Propagadas para `roteiro.json` as referências específicas do storyboard ao gancho, às seis seções e à conclusão.
+- Adicionada ao `roteiro.md` uma seção de fontes editoriais organizada por trecho.
+- Regenerada `AUDITORIA-STORYBOARD.txt` diretamente dos 27 registros atuais de `storyboard.json`, removendo referências genéricas obsoletas.
+- Alterações exclusivamente documentais; nenhuma geração de imagem, chamada paga, aprovação de episódio ou publicação foi executada.
+
 ## Unreleased — Repository Governance (2026-12-07)
 
 - Adicionada política de versionamento SemVer; versão declarada do pacote permanece 0.3.0, sem tag ou release criada.
