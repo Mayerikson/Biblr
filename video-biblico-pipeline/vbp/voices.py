@@ -399,8 +399,11 @@ def _validate_data_processing_acknowledgment(profile: dict, provider: str) -> No
 
 def _validate_voice_rights(profile: dict) -> None:
     """Require independent evidence and reviewer for production voice rights."""
-    _validate_data_processing_acknowledgment(profile, provider)
-    _validate_voice_rights(profile)
+    rights = profile.get("rights") or {}
+    if (rights.get("confirmed") is not True
+            or not str(rights.get("evidence", "")).strip()
+            or not str(rights.get("reviewer", "")).strip()):
+        raise ValueError("direitos da voz não foram confirmados com evidência e revisor")
 
 
 def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> dict:
@@ -421,11 +424,8 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
     if profile.get("winner") != provider:
         raise ValueError(f"perfil {profile_id} ainda não selecionou {provider} como voz vencedora")
 
-    rights = profile.get("rights") or {}
-    if (rights.get("confirmed") is not True
-            or not str(rights.get("evidence", "")).strip()
-            or not str(rights.get("reviewer", "")).strip()):
-        raise ValueError("direitos da voz não foram confirmados com evidência e revisor")
+    _validate_data_processing_acknowledgment(profile, provider)
+    _validate_voice_rights(profile)
 
     reference = profile.get("reference_audio")
     if not reference or not (root / profile_id / reference).is_file():
