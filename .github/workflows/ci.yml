@@ -20,8 +20,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Instalar ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Verificar ffmpeg e ffprobe
+        run: |
+          command -v ffmpeg
+          command -v ffprobe
+          ffmpeg -version
+          ffprobe -version
       - name: Instalar dependências de teste
         run: pip install -r requirements-dev.txt
       - name: Testes (offline, LLM fake, ffmpeg real)
