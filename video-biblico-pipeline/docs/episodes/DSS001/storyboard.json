@@ -6,7 +6,7 @@
     {
       "id": 1,
       "origem": "gancho",
-      "texto": "Em 1947, em uma região árida próxima ao Mar Morto, uma descoberta casual levou a uma das mais importantes coleções de manuscritos antigos já encontradas. O que começou com uma busca em uma caverna revelou textos que ajudariam pesquisadores a compreender melhor o judaísmo do período do Segundo Templo — e a história da transmissão dos textos bíblicos.",
+      "texto": "Em 1947, uma caverna nas falésias do deserto guardava algo que ninguém esperava: antigos rolos escondidos em jarros. A descoberta feita por pastores beduínos desencadearia uma investigação que revelaria milhares de fragmentos e mudaria o estudo do judaísmo do período do Segundo Templo. Mas o que esses manuscritos realmente permitem afirmar — e quais mistérios continuam sem resposta?",
       "referencias": [
         "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)",
         "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"
@@ -16,8 +16,8 @@
       "personagens": [],
       "tipo_visual": "paisagem_historica",
       "seed": 6101,
-      "descricao": "Plano geral de estabelecimento das falésias calcárias do Deserto da Judeia junto ao Mar Morto; a abertura escura de uma caverna fica visível na encosta. Reconstrução paisagística, sem representar a descoberta como registro fotográfico.",
-      "prompt_imagem": "plano geral cinematográfico: Plano geral de estabelecimento das falésias calcárias do Deserto da Judeia junto ao Mar Morto; a abertura escura de uma caverna fica visível na encosta. Reconstrução paisagística, sem representar a descoberta como registro fotográfico. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Plano geral das falésias calcárias do Deserto da Judeia junto ao Mar Morto; a abertura escura de uma caverna domina a composição. A imagem estabelece o mistério sem representar a descoberta como fotografia documental.",
+      "prompt_imagem": "Plano geral cinematográfico das falésias calcárias do Deserto da Judeia junto ao Mar Morto; uma abertura escura na rocha sugere o esconderijo dos manuscritos. Reconstrução paisagística, sem pessoas em pose heroica e sem representar o evento como registro fotográfico. Direção de arte: documentário histórico cinematográfico, realismo pictórico, luz natural dramática, paleta mineral e terrosa, sem texto, marcas d'água ou objetos modernos. Não inserir inscrições legíveis inventadas nem detalhes que afirmem como fato hipóteses debatidas."
     },
     {
       "id": 2,
@@ -397,7 +397,7 @@
     {
       "id": 26,
       "origem": "conclusao",
-      "texto": "Em 1947, uma caverna revelou muito mais do que rolos antigos. Revelou vestígios de comunidades, debates e tradições que atravessaram séculos.",
+      "texto": "A descoberta de 1947 abriu uma janela para um mundo judaico muito mais diverso do que se imaginava. Entre rolos, fragmentos, hinos e textos comunitários, os manuscritos preservaram testemunhos de pessoas e tradições de um período decisivo da Antiguidade.",
       "referencias": [
         "Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)",
         "Israel Antiquities Authority — Conservation (https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)"
@@ -407,13 +407,13 @@
       "personagens": [],
       "tipo_visual": "representacao_de_artefato",
       "seed": 6126,
-      "descricao": "Manuscritos e fragmentos antigos apresentados em vitrine museológica com iluminação controlada e suportes de conservação; sem visitantes identificáveis e sem inscrições inventadas.",
-      "prompt_imagem": "plano médio documental: Manuscritos e fragmentos antigos apresentados em vitrine museológica com iluminação controlada e suportes de conservação; sem visitantes identificáveis e sem inscrições inventadas. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Composição museológica sóbria de manuscritos e fragmentos preservados em suportes adequados, sugerindo a diversidade documental e o trabalho de conservação; sem etiquetas legíveis inventadas.",
+      "prompt_imagem": "Plano médio documental de manuscritos e fragmentos antigos em suportes de conservação dentro de ambiente museológico; luz controlada, textura realista do pergaminho, diversidade de tamanhos e estados de preservação, sem visitantes identificáveis e sem inscrições legíveis inventadas. Direção de arte cinematográfica sóbria, paleta terrosa, sem logotipos ou marcas d'água."
     },
     {
       "id": 27,
       "origem": "conclusao",
-      "texto": "O Grande Rolo de Isaías, os textos comunitários, os hinos e os fragmentos preservados mostram que o passado é construído a partir de evidências — e que cada documento precisa ser lido com cuidado. Os Manuscritos do Mar Morto continuam sendo estudados porque ainda têm muito a dizer sobre a história dos textos e das pessoas que os produziram. Se esta descoberta ampliou sua visão sobre a história antiga, compartilhe o documentário e conte: qual desses achados mais despertou sua curiosidade?",
+      "texto": "O Grande Rolo de Isaías e os demais manuscritos não oferecem uma história pronta: oferecem evidências que precisam ser comparadas, contextualizadas e interpretadas com cuidado. É por isso que continuam sendo estudados. Qual aspecto dessa descoberta mais despertou sua curiosidade? Compartilhe este documentário e conte nos comentários.",
       "referencias": [
         "Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)"
       ],
@@ -422,8 +422,8 @@
       "personagens": [],
       "tipo_visual": "paisagem_historica",
       "seed": 6127,
-      "descricao": "Plano final amplo das falésias e cavernas de Qumran junto ao Mar Morto ao entardecer; composição documental serena, sem texto, sem elementos contemporâneos e sem dramatização sobrenatural.",
-      "prompt_imagem": "plano geral cinematográfico: Plano final amplo das falésias e cavernas de Qumran junto ao Mar Morto ao entardecer; composição documental serena, sem texto, sem elementos contemporâneos e sem dramatização sobrenatural. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Plano final amplo das falésias e cavernas de Qumran junto ao Mar Morto ao entardecer; horizonte amplo e composição contemplativa que encerra o documentário sem texto na imagem.",
+      "prompt_imagem": "Plano geral cinematográfico das falésias e cavernas de Qumran junto ao Mar Morto ao entardecer; horizonte amplo, luz natural suave e composição contemplativa. Encerramento documental sereno, sem texto, sem elementos contemporâneos e sem dramatização sobrenatural. Reconstrução paisagística, sem alegar registro fotográfico."
     }
   ]
 }
