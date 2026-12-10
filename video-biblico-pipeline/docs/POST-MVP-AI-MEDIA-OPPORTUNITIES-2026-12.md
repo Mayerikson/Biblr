@@ -74,3 +74,104 @@ Every generated asset must have traceable provenance. Review:
 - Sending personal or third-party images without authorization.
 
 **Current decision:** keep these items in the post-MVP research backlog. No API, model or video service is approved for production use by this document.
+
+## 8. New candidates — December 2026
+
+The following candidates were added from the owner's December 10 review. They are research items only; listing them does not mean they are installed, integrated, benchmarked, or approved for production.
+
+### 8.1 HyperFrames — preferred first rendering experiment
+
+Reference: https://github.com/heygen-com/hyperframes
+
+Potential use:
+- HTML/CSS-based video composition, motion graphics, titles, captions and transitions.
+- Reusable documentary layouts and scene templates.
+- Agent-assisted authoring of video compositions.
+
+Validation:
+- Confirm current repository activity, license and runtime requirements.
+- Verify deterministic rendering, output formats, fonts, media handling and CLI behavior.
+- Compare a representative DSS001 sequence with the existing FFmpeg output.
+- Measure render time, output quality, reliability and integration/maintenance cost.
+- Keep the current renderer and production pipeline intact during the proof of concept.
+
+Decision boundary: first candidate to investigate; not a renderer replacement decision.
+
+### 8.2 Remotion — alternative, not a parallel adoption
+
+Reference: https://www.remotion.dev/
+
+Potential use:
+- React-based programmatic video templates, animation and data-driven compositions.
+
+Validation:
+- Confirm current license and eligibility for the intended commercial use.
+- Assess whether React adds a concrete capability that the existing stack and HyperFrames cannot provide.
+- Compare developer/runtime complexity and render performance.
+
+Decision boundary: evaluate only if a specific requirement justifies React. Avoid maintaining both HyperFrames and Remotion without a demonstrated benefit.
+
+### 8.3 Venice AI — multimodal provider candidate
+
+Reference: https://venice.ai/
+
+Potential use:
+- Explore image, video, text or audio generation through available models and API capabilities.
+
+Validation:
+- Verify official API documentation and which modalities/models are currently exposed.
+- Confirm pricing, rate limits, account requirements, commercial rights, privacy and data-retention terms.
+- Benchmark fixed prompts and assets against existing providers.
+- Keep each modality behind a provider adapter; do not couple Biblr's domain logic to a vendor SDK.
+
+Decision boundary: research API and costs first; no production dependency or paid calls authorized by this entry.
+
+### 8.4 PhAI-M1 — isolated video-generation experiment
+
+Reference: https://phai.phanthy.com/console
+
+Potential use:
+- Test reference-image, character/object and background conditioning for selected documentary shots.
+
+Validation:
+- Verify official documentation, API availability, access requirements and current limits.
+- Confirm export quality, resolution, duration, audio behavior, reference consistency, rights and commercial-use terms.
+- Use a small fixed set of non-sensitive, owner-approved test assets.
+- Compare output against the approved storyboard and existing production approach.
+
+Decision boundary: experimental candidate only; a web console is not evidence of a stable integration API.
+
+### 8.5 Voicebox — local voice workflow candidate
+
+Reference: https://voicebox.sh/
+
+Potential use:
+- Compare local or self-hosted TTS/voice workflows, multiple engines and voice project management.
+- Evaluate whether it can provide a reliable alternative or complement to the current narration provider.
+
+Validation:
+- Verify current engine list, language/locale support (especially Brazilian Portuguese), license, model provenance and commercial rights.
+- Test pronunciation, prosody, consistency, long-form narration, latency and audio quality against the current approved voice.
+- Measure GPU VRAM, system RAM and CPU requirements on the actual target machine.
+- Require explicit voice-owner consent for cloning or imitation; do not clone third-party voices without authorization.
+
+Decision boundary: compare before any migration; preserve the currently selected voice/provider unless the owner approves a change.
+
+## 9. Evaluation order and shared acceptance gates
+
+Recommended order:
+1. HyperFrames: isolated rendering proof of concept.
+2. PhAI-M1: isolated visual test with a few representative scenes.
+3. Venice AI: API, pricing, rights and provider-adapter research.
+4. Voicebox: voice quality and hardware benchmark.
+5. Remotion: only if HyperFrames fails a demonstrated requirement.
+
+Every candidate must pass:
+- Official-source verification with date, version and evidence.
+- License, commercial-use, privacy and retention review.
+- Reproducible benchmark against a current baseline.
+- Quality, consistency, latency, failure-rate and cost-per-approved-asset measurement.
+- Provenance, human review and rollback plan.
+- Separate implementation PR and explicit owner approval before integration.
+
+No candidate in this section changes the active priority: finish and validate the first complete audiovisual episode through the existing C0–C7 workflow. No installation, account connection, API activation, paid generation or production migration is authorized by this research register.

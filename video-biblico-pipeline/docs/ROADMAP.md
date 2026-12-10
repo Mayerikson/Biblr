@@ -1,7 +1,7 @@
 # Biblr — Roadmap de Engenharia
 
 Status: backlog inicial consolidado a partir dos documentos existentes; prioridades propostas, sujeitas à aprovação do owner.
-Atualizado: 2026-12-07.
+Atualizado: 2026-12-10.
 Regra: roadmap não declara funcionalidades implementadas. Cada entrega exige issue, critérios de aceite, evidência e PR.
 
 ## P0 — Governança e baseline confiável
@@ -141,3 +141,38 @@ Contrato comum: [Portfolio Execution Control (PIA)](https://github.com/Mayerikso
 ## Pós-MVP — avaliação de distribuição externa
 
 A avaliação do OpenPost está registrada em [OPENPOST-ADOPTION-BOUNDARY.md](OPENPOST-ADOPTION-BOUNDARY.md). Ela permanece fora do caminho crítico C0–C7: Biblr continua responsável pela produção e pelo pacote editorial; OpenPost é apenas candidato externo para distribuição. Nenhuma instalação, conexão de conta ou publicação automática está autorizada.
+
+## Pós-MVP — ferramentas de produção audiovisual e mídia
+
+**Status:** oportunidades registradas para pesquisa e prova isolada; não implementadas, não selecionadas para produção e não autorizadas a alterar o MVP ativo.
+
+- [ ] **HyperFrames:** avaliar como candidato preferencial para composição HTML/CSS, animação e renderização de vídeos; verificar compatibilidade com o pipeline FFmpeg atual, CLI, integração com agentes, requisitos de runtime, licença e qualidade do MP4 final.
+- [ ] **Remotion:** manter como alternativa comparativa ao HyperFrames; avaliar somente se houver necessidade concreta de composição React que HyperFrames não atenda. Evitar adotar os dois sem justificativa.
+- [ ] **Venice AI:** verificar API oficial, modelos realmente disponíveis, preço por modalidade, limites, direitos comerciais, privacidade e retenção; avaliar como possível provedor multimodal, não como dependência obrigatória.
+- [ ] **PhAI-M1:** validar disponibilidade e documentação da interface/API, limites, exportação, direitos, consistência de referências e qualidade em cenas de teste; manter como experimento isolado.
+- [ ] **Voicebox:** avaliar mecanismos de TTS/clonagem, suporte real ao português brasileiro, licença, qualidade, latência e consumo de VRAM/RAM; comparar com a voz e o provedor já escolhidos antes de qualquer migração.
+
+### Ordem de avaliação proposta
+1. HyperFrames em prova de conceito sem substituir FFmpeg nem tocar no caminho de produção.
+2. PhAI-M1 em teste isolado com cenas representativas, sem chamada paga não autorizada.
+3. Venice API em análise documental e benchmark de custo/qualidade.
+4. Voicebox em comparação de voz e desempenho local.
+5. Remotion apenas se HyperFrames não atender a um requisito demonstrado.
+
+### Gates obrigatórios
+- Registrar fonte oficial, data da verificação, versão, licença, preço, limites e política de dados.
+- Usar amostras fixas e comparar com o baseline atual de imagem, áudio e renderização.
+- Medir qualidade, consistência, latência, taxa de falha e custo por asset aprovado.
+- Preservar FFmpeg, storyboard, manifesto, cache, proveniência e gates humanos até decisão formal.
+- Não enviar imagens pessoais ou de terceiros sem autorização e não clonar voz sem consentimento.
+- Não instalar, conectar contas, habilitar APIs ou integrar em produção apenas por constar no roadmap.
+- Promover qualquer candidato somente por PR separado, com critérios de aceite, testes, rollback e aprovação do owner.
+
+Referências:
+- [HyperFrames](https://github.com/heygen-com/hyperframes)
+- [Venice AI](https://venice.ai/)
+- [PhAI-M1 Console](https://phai.phanthy.com/console)
+- [Remotion](https://www.remotion.dev/)
+- [Voicebox](https://voicebox.sh/)
+
+Documento detalhado: [POST-MVP-AI-MEDIA-OPPORTUNITIES-2026-12.md](POST-MVP-AI-MEDIA-OPPORTUNITIES-2026-12.md).
