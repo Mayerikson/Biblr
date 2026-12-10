@@ -92,7 +92,8 @@ def _find(folder: Path, stem: str, exts: tuple[str, ...]) -> Path | None:
 
 
 # ------------------------------------------------------------------ imagens
-def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False) -> dict:
+def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
+                scene_ids: list[int] | None = None) -> dict:
     folder = ep_dir / "imagens"
     folder.mkdir(parents=True, exist_ok=True)
     provider = cfg.get_path("imagens.provedor", "placeholder")
@@ -103,12 +104,24 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False) -> dic
     made, reused = 0, 0
     missing = []
     files = Manifest(folder)
+    all_scenes = board["cenas"]
+    available_ids = {int(scene["id"]) for scene in all_scenes}
+    selected_ids = None if scene_ids is None else {int(scene_id) for scene_id in scene_ids}
+    if selected_ids is not None:
+        unknown = sorted(selected_ids - available_ids)
+        if unknown:
+            raise StageResult(f"cenas solicitadas inexistentes no storyboard: {unknown}")
+        if not selected_ids:
+            raise StageResult("nenhuma cena selecionada para geração de imagens")
+    selected_scenes = all_scenes if selected_ids is None else [
+        scene for scene in all_scenes if int(scene["id"]) in selected_ids
+    ]
 
     if provider not in ("placeholder", "externo", "a1111", "cloudflare"):
         raise StageResult("BLOCKED", f"provedor de imagens desconhecido: '{provider}'")
 
     jobs = []
-    for sc in board["cenas"]:
+    for sc in selected_scenes:
         stem = scene_name(sc["id"])
         key = sha256_text(provider, sc["prompt_imagem"], str(sc["seed"]), f"{w}x{h}",
                           str(cfg.get_path("imagens.cloudflare_model", "")) if provider == "cloudflare" else "")
@@ -142,6 +155,10 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False) -> dic
         if not account or not token:
             raise StageResult("BLOCKED", "credenciais Cloudflare ausentes. Configure CLOUDFLARE_ACCOUNT_ID e "
                                          "CLOUDFLARE_API_TOKEN no .env; nenhuma chamada foi feita.")
+        out_w = int(cfg.get_path("imagens.cloudflare_width", 1024))
+        out_h = int(cfg.get_path("imagens.cloudflare_height", 576))
+        if not (256 <= out_w <= 1920 and 256 <= out_h <= 1920 and out_w % 16 == 0 and out_h % 16 == 0):
+            raise StageResult("BLOCKED", "dimensões Cloudflare devem ficar entre 256 e 1920 e ser múltiplas de 16")
         ledger = _cloudflare_usage_path(cfg)
         used = _read_cloudflare_daily_usage(ledger)
         episode_ledger = ep_dir / "cloudflare-image-usage.json"
@@ -158,10 +175,6 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False) -> dic
         _write_cloudflare_daily_usage(ledger, used + len(batch))
         _write_cloudflare_daily_usage(episode_ledger, episode_used + len(batch))
         model = str(cfg.get_path("imagens.cloudflare_model", "@cf/black-forest-labs/flux-2-klein-4b"))
-        out_w = int(cfg.get_path("imagens.cloudflare_width", 1024))
-        out_h = int(cfg.get_path("imagens.cloudflare_height", 576))
-        if not (256 <= out_w <= 1920 and 256 <= out_h <= 1920 and out_w % 16 == 0 and out_h % 16 == 0):
-            raise StageResult("BLOCKED", "dimensões Cloudflare devem ficar entre 256 e 1920 e ser múltiplas de 16")
         for stem, sc, key in batch:
             target = folder / f"{stem}.jpg"
             tmp = target.with_suffix(".jpg.tmp")
@@ -197,6 +210,7 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False) -> dic
         raise StageResult("BLOCKED", f"provedor 'externo': gere as imagens a partir de imagens/prompts.json e salve "
                                      f"{len(missing)} arquivo(s) em {folder} (ex.: {missing[0]})")
     return {"provedor": provider, "geradas": made, "reaproveitadas": reused,
+            "cenas_selecionadas": [int(scene["id"]) for scene in selected_scenes],
             "manifesto": str(folder / "prompts.json")}
 
 
