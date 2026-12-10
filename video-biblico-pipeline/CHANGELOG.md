@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — CVI híbrido V1.2 e estabilidade
+
+- Recuperado o classificador contextual, o resolver semântico auditável e o fixture DSS001 de 19 cenas.
+- Endurecida a validação de descrições, o fallback visual e o isolamento de respostas brutas do cache do storyboard.
+- A reconstrução exige episódio explícito, preserva o roteiro e respeita o gate humano.
+- Ctrl+C registra CANCELLED e encerra o lote. A reinicialização de compliance invalida revisões antigas após alterações de conteúdo.
+
 ## Unreleased — Referência de voz para produção
 
 - O Voice Lab valida que o áudio de referência pertence à pasta do perfil antes de preparar a narração.

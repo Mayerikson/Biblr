@@ -355,3 +355,23 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Próxima ação: recuperar o diff v7 e o relatório de reconstrução do worktree
   Windows. Usar os textos e IDs dessa execução para revisar as cenas 1, 8, 10,
   11 e 19. Direitos da voz e aprovação do episódio continuam pendentes.
+
+## 4.7 Recuperação CVI V1.2 a partir dos anexos Windows
+
+- Branch de integração baseada em `dea9f0e`; PRs #71 e #72 incorporados e
+  CI da base em PASS. O CVI recuperado usa regras 8 e resolver `cvi-v1.2`.
+- O patch e o payload comum foram reconciliados; somente código, testes,
+  fixture e prompt entraram. A implementação v5 Cloud continua separada.
+  A referência documentada da v7/v1.1 é histórica. O ZIP-base do manifesto
+  permanece indisponível.
+- Os guards de reconstrução exigem um episódio e roteiro existente,
+  bloqueiam aprovações registradas e impedem mídia e publicação na execução.
+  O pacote de estabilidade cobre CANCELLED/130 e reinicialização de compliance.
+- PASS: reconstrução determinística de 19 cenas do roteiro recuperado,
+  categorias e evidências conferidas, cinco fallbacks distintos e SHA-256
+  preservado. PASS: duas demos offline com FFmpeg e DRY_RUN.
+- PASS: suíte completa, 347 testes; `git diff --check` sem erros no diff da branch.
+- NOT_RUN: revisão editorial humana e homologação visual final do DSS001,
+  chamadas LIVE e produção de mídia do DSS001. `independent: false`.
+- Próxima ação: revisar os cinco fallbacks e a integração pela interface do PR.
+  O contrato e a procedência estão em [CVI híbrido](docs/CVI-HIBRIDO.md).

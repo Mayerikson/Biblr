@@ -99,8 +99,8 @@ def test_llm_nao_muda_plano(cfg):
               "secoes": [], "conclusao": ""}
     board, _ = build_storyboard(script, cfg)
     antes = board["cenas"][0]["plano"]
-    apply_llm_descriptions(board, {"cenas": [{"id": 1, "descricao": "nova", "plano": "wide"}]}, "estilo")
-    assert board["cenas"][0]["plano"] == antes and board["cenas"][0]["descricao"] == "nova"
+    apply_llm_descriptions(board, {"cenas": [{"id": 1, "descricao": "O gigante ocupa o primeiro plano diante do vale árido." , "plano": "wide"}]}, "estilo")
+    assert board["cenas"][0]["plano"] == antes and board["cenas"][0]["descricao"] == "O gigante ocupa o primeiro plano diante do vale árido."
 
 
 # ---------------------------------------------------------------- LLM (TU-04)
@@ -174,6 +174,18 @@ def test_span_registra_status_e_resumo(tmp_path):
     assert s["status"] == "FAIL" and "sk-abc" not in json.dumps(s)
     lines = (obs.dir / "events.jsonl").read_text().splitlines()
     assert all(json.loads(line)["run_id"] == obs.run_id for line in lines)
+
+
+def test_span_registra_cancelamento_por_ctrl_c_e_resumo(tmp_path):
+    obs = Observer(tmp_path, echo=False)
+    with obs.span("LLM", "E1"):
+        raise KeyboardInterrupt()
+    summary = obs.summary()
+    assert summary["stages"][0]["status"] == "CANCELLED"
+    assert summary["status"] == "CANCELLED"
+    events = [json.loads(line) for line in (obs.dir / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert events[-1]["event"] == "stage_end"
+    assert events[-1]["status"] == "CANCELLED"
 
 
 def test_srt_formato():

@@ -172,7 +172,7 @@ class LLMClient:
         self._stage_retries.clear()
 
     def json(self, prompt: str, *, temperature: float, stage: str, episode: str | None = None,
-             use_cache: bool = True) -> tuple[Any, dict]:
+             use_cache: bool = True, store_response: bool = True) -> tuple[Any, dict]:
         last_err = ""
         logical_stage = "ROTEIRO" if stage.startswith("ROTEIRO") else stage
         stage_key = (self.obs.run_id, episode or "", logical_stage)
@@ -233,7 +233,7 @@ class LLMClient:
                 except LLMError as exc:
                     self.broken.add(prov.name)
                     self.obs.count("llm_failures")
-                    last_err = str(exc)
+                    last_err = str(exc) if store_response else "provedor indisponível"
 
                     self.obs.event(
                         "llm_failure",
@@ -297,7 +297,8 @@ class LLMClient:
                     )
                     break
 
-                self.state.cache_put(key, prov.name, prov.model, raw)
+                if store_response:
+                    self.state.cache_put(key, prov.name, prov.model, raw)
 
                 self.obs.event(
                     "llm_call",
