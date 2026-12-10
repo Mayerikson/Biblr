@@ -137,3 +137,7 @@ Adotar um método reutilizável para avaliar agentes e fluxos de IA com evidênc
 Contrato comum: [Portfolio Execution Control (PIA)](https://github.com/Mayerikson/Portfolio-Intelligence-Agent/blob/main/docs/PORTFOLIO-EXECUTION-CONTROL.md). Compromissos específicos: [Portfolio Execution Commitments 2027](PORTFOLIO-EXECUTION-COMMITMENTS-2027.md).
 
 **Gate de execução:** uma entrega só é concluída com evidência verificável; commits, prompts ou branches isolados não comprovam aceite audiovisual.
+
+## Pós-MVP — avaliação de distribuição externa
+
+A avaliação do OpenPost está registrada em [OPENPOST-ADOPTION-BOUNDARY.md](OPENPOST-ADOPTION-BOUNDARY.md). Ela permanece fora do caminho crítico C0–C7: Biblr continua responsável pela produção e pelo pacote editorial; OpenPost é apenas candidato externo para distribuição. Nenhuma instalação, conexão de conta ou publicação automática está autorizada.
