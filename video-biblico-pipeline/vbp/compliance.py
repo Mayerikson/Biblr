@@ -62,11 +62,23 @@ def checklist_path(ep_dir: Path) -> Path:
     return ep_dir / "compliance.json"
 
 
+def _invalidate_if_changed(data: dict, current_hash: str) -> bool:
+    if data.get("content_hash") == current_hash:
+        return False
+    for item in data["checks"].values():
+        item.update({"status": "NOT_RUN", "evidence": ""})
+    data.update(content_hash=current_hash, approval=None)
+    return True
+
+
 def init_checklist(ep_dir: Path) -> dict:
     ep_dir.mkdir(parents=True, exist_ok=True)
     path = checklist_path(ep_dir)
     if path.exists():
-        return load_checklist(ep_dir)
+        data = load_checklist(ep_dir)
+        if _invalidate_if_changed(data, content_hash(ep_dir)):
+            path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        return data
     data = {
         "schema_version": SCHEMA_VERSION,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -104,9 +116,7 @@ def set_check(ep_dir: Path, key: str, status: str, evidence: str) -> dict:
             raise ValueError("registro de ativos inválido: " + "; ".join(errors))
     data = load_checklist(ep_dir)
     current_hash = content_hash(ep_dir)
-    if data.get("content_hash") != current_hash:
-        for item in data["checks"].values():
-            item.update({"status": "NOT_RUN", "evidence": ""})
+    _invalidate_if_changed(data, current_hash)
     data["checks"][key].update({"status": status, "evidence": evidence[:1200]})
     data["approval"] = None
     data["content_hash"] = current_hash

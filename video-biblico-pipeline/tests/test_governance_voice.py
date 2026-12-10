@@ -282,3 +282,20 @@ estimated_usd_per_1k_units=0.08
     assert result["estimated_cost_usd"] < 5.0
     with pytest.raises(ValueError, match="limite atual é 29"):
         voices.generate_samples(root, batch_ids, ["gemini", "fish", "elevenlabs"], 5.0, max_calls=29, dry_run=True)
+
+
+def test_compliance_init_discards_old_checks_when_artifact_changes(tmp_path):
+    from vbp import compliance
+
+    path = tmp_path / "storyboard.json"
+    path.write_text("{}", encoding="utf-8")
+    compliance.init_checklist(tmp_path)
+    old = compliance.set_check(tmp_path, "full_playback_review", "NOT_APPLICABLE", "fixture")
+    assert compliance.init_checklist(tmp_path) == old
+
+    path.write_text('{"cenas":[]}', encoding="utf-8")
+    new = compliance.init_checklist(tmp_path)
+    assert new["content_hash"] != old["content_hash"]
+    assert new["approval"] is None
+    assert all(item["status"] == "NOT_RUN" and item["evidence"] == "" for item in new["checks"].values())
+    assert compliance.load_checklist(tmp_path) == new

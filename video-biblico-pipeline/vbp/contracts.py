@@ -10,7 +10,7 @@ import re
 from datetime import datetime
 
 EVENT_CONTRACT_VERSION = "biblr.event.v1"
-_ALLOWED_STATUSES = {"PASS", "FAIL", "BLOCKED", "SKIPPED", "NOT_RUN", "NOT_APPLICABLE"}
+_ALLOWED_STATUSES = {"PASS", "FAIL", "BLOCKED", "SKIPPED", "NOT_RUN", "NOT_APPLICABLE", "CANCELLED"}
 _SAFE_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,96}$")
 
 
