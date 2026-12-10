@@ -1,10 +1,13 @@
 """Regression tests for independent voice consent and rights gates."""
 
+import json
+
 import pytest
 
 from vbp.voices import (
     _validate_data_processing_acknowledgment,
     _validate_voice_rights,
+    prepare_selected_voice,
 )
 
 
@@ -68,3 +71,30 @@ def test_voice_rights_confirmation_without_evidence_is_rejected():
     }
     with pytest.raises(ValueError, match="direitos da voz"):
         _validate_voice_rights(profile)
+
+@pytest.mark.parametrize("reference_kind", ["relative_escape", "absolute", "symlink"])
+def test_production_voice_rejects_reference_outside_its_profile(tmp_path, reference_kind):
+    profile_id = "m-documentario-charon"
+    profile_dir = tmp_path / profile_id
+    profile_dir.mkdir()
+    outside_audio = tmp_path / "outside.wav"
+    outside_audio.touch()
+    if reference_kind == "relative_escape":
+        reference = "../outside.wav"
+    elif reference_kind == "absolute":
+        reference = str(outside_audio)
+    else:
+        link = profile_dir / "referencia.wav"
+        try:
+            link.symlink_to(outside_audio)
+        except OSError:
+            pytest.skip("ambiente sem suporte à criação de symlinks")
+        reference = link.name
+
+    profile = _gemini_profile()
+    profile.update(winner="gemini", reference_audio=reference)
+    profile["rights"].update(confirmed=True, evidence="Fixture de autorização")
+    (profile_dir / "ficha.json").write_text(json.dumps(profile), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="dentro da pasta do perfil"):
+        prepare_selected_voice(tmp_path, profile_id, "gemini")

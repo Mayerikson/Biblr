@@ -123,5 +123,23 @@ direitos/licença. Alterar o `voice_id` invalida a seleção, a auditoria e a ev
 `--tts-live` é independente de `--live`: autoriza apenas chamadas pagas de TTS. Não autoriza upload/publicação.
 Cada cena é sintetizada em MP3 e cacheada por hash de texto, perfil, voice ID, modelo e formato.
 O custo gravado é estimado, não confirmado pela fatura; confira o painel ElevenLabs após a primeira execução.
-A integração de produção nesta etapa cobre ElevenLabs; Gemini e Fish Audio continuam disponíveis no Voice Lab
-para amostras e avaliação, mas ainda não estão ligados ao estágio NARRACAO.
+A etapa NARRACAO também integra Gemini. Fish Audio permanece no fluxo de amostras do Voice Lab.
+
+## Uso no pipeline de produção — Gemini Charon
+
+O DSS001 usa o perfil selecionado `m-documentario-charon`, com `narracao.provedor = "gemini"`
+e `narracao.voice_profile = "m-documentario-charon"` na configuração local. Confira o
+[perfil Charon](VOICE-PROFILE-CHARON.md) e os [gates de consentimento e direitos](VOICE-LAB-CONSENT-RIGHTS.md).
+
+Restaure a ficha e o áudio de referência a partir do workspace do owner. A referência deve
+estar dentro da pasta do perfil. Confira se a configuração do provedor está habilitada e
+seleciona Charon. O aceite Gemini Free Tier e a evidência dos direitos de voz são conferidos
+separadamente antes do planejamento das chamadas. Os direitos do perfil estão pendentes de
+verificação no último registro do DSS001.
+
+Para simular o orçamento no pipeline, use o episódio cadastrado e já aprovado com os
+insumos de imagem disponíveis, defina `narracao.max_cost_usd` e `narracao.max_calls` e
+execute `python scripts/vbp.py run --episode DSS001 --until NARRACAO` sem flags LIVE.
+A CLI pode percorrer as etapas anteriores à narração. Se houver cenas de áudio pendentes,
+a etapa informa o custo estimado ou o requisito que bloqueou a simulação. A autorização
+de TTS real é separada da aprovação editorial e da publicação.

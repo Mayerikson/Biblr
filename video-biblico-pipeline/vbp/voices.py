@@ -428,7 +428,14 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
     _validate_voice_rights(profile)
 
     reference = profile.get("reference_audio")
-    if not reference or not (root / profile_id / reference).is_file():
+    if not isinstance(reference, str) or not reference.strip():
+        raise ValueError("áudio de referência selecionado não existe; refaça a seleção da voz")
+    profile_dir = (root / profile_id).resolve()
+    reference_path = Path(reference)
+    resolved_reference = (profile_dir / reference_path).resolve()
+    if reference_path.is_absolute() or not resolved_reference.is_relative_to(profile_dir):
+        raise ValueError("áudio de referência deve ficar dentro da pasta do perfil")
+    if not resolved_reference.is_file():
         raise ValueError("áudio de referência selecionado não existe; refaça a seleção da voz")
 
     audit = (profile.get("audits") or {}).get(provider) or {}
