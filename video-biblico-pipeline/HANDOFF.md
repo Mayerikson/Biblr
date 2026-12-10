@@ -449,3 +449,20 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Integridade vinculada: storyboard revisado SHA-256 `c2b2376e8e809ff964e895e4ea9ff833e36359ef3bd17da9fe31ab0fa2b958fa`. O hash do storyboard não substitui a aprovação operacional selada pelo pipeline.
 - Verificação nesta atualização documental: registro humano versionado; nenhuma mídia ou chamada externa foi executada. A CI será observada no PR após este commit. Revisão independente: `NOT_RUN`.
 - Próxima ação: concluir a revisão factual/documental do DSS001 e preparar um plano de validação sem mídia. Só solicitar autorização específica quando houver um lote de teste delimitado, estimativa de custo e direitos de voz/assets verificados.
+
+## 4.13 Auditoria factual e documental preliminar do DSS001 — 2026-12-10
+
+- Corrigida a referência do jarro de Qumran do Metropolitan Museum: o ID 324055 apontava para um recipiente mesopotâmico; o registro correto é 325659 (Qumran, Caverna 1Q).
+- A URL foi corrigida em roteiro.json, roteiro.md, storyboard.json e AUDITORIA-STORYBOARD.txt. Somente a referência foi alterada nesses quatro arquivos.
+- Adicionado AUDITORIA-FACTUAL-DOCUMENTAL.md com achados sobre a narrativa da pedra (qualificar como relato tradicional), materiais dos artefatos nos prompts CVI-19, rastreabilidade de fontes e detalhes de procedimentos de conservação.
+- No recorte CVI-19, 16/19 cenas ainda usam placeholder de referências e 3/19 estão sem referências. A cópia aprovada não foi modificada para preservar a decisão humana e o hash vinculados; correções devem ocorrer em nova versão e passar por nova revisão humana.
+- Os prompts CVI-19 das cenas 4, 5, 6, 7, 12, 13 e 15 identificam papiro sem evidência individual. A IAA informa aproximadamente 80% couro/pergaminho e 20% papiro.
+- Nenhuma mídia, TTS, render, publicação ou chamada paga foi executada. Nenhuma alteração de runtime foi feita.
+- Estado: correção documental versionada nesta branch; CI/PR ainda pendentes. Revisão acadêmica independente e revisão teológica: NOT_RUN.
+
+## 4.14 Matriz provisória de rastreabilidade do CVI-19 — 2026-12-10
+
+- Criada MATRIZ-RASTREABILIDADE-CVI19.md com mapeamento das 19 cenas para fontes institucionais candidatas, temas e ressalvas editoriais.
+- A matriz é provisória e baseada na seção de origem de cada cena; ainda requer conferência frase a frase, trechos exatos e data de consulta.
+- A matriz não altera os placeholders do storyboard revisado nem revalida a decisão humana DEC-002. Uma nova versão do CVI-19 exige novo hash e revisão humana.
+- Gate de mídia permanece fechado.
