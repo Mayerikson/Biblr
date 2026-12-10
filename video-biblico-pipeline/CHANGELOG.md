@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — CVI V1.2 local status and Charon voice profile documentation (2026-12-10)
+
+- Atualizado HANDOFF com o estado observado do CVI Híbrido V1.2 no worktree local, distinguindo explicitamente código ainda não publicado de conteúdo já versionado.
+- Registrados os resultados locais apresentados: suíte `uv run pytest -q` PASS; reconstrução do storyboard DSS001 PASS; roteiro preservado pelo mesmo SHA-256; 19 cenas, 14 descrições aceitas e 5 rejeitadas.
+- Documentado o perfil `m-documentario-charon` (Gemini/Charon), preset, formato master e parâmetros de pós-processamento em `docs/VOICE-PROFILE-CHARON.md`.
+- Preservada a distinção entre aceite das condições do Gemini API Free Tier e direitos de uso da voz (`pending_verification`).
+- Ficha JSON integral, WAVs, amostras e workspace não foram adicionados ao Git. Nenhuma chamada TTS real, geração paga, aprovação de DSS001 ou publicação foi executada.
+- Versão do pacote permanece 0.3.0; esta atualização é documental.
+
+
 ## Unreleased — Voice Lab consent and rights separation (2026-12-10)
 
 - Separados os gates de aceite de tratamento de dados do Gemini API Free Tier e comprovação de direitos de uso da voz.
