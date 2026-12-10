@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — CI sintético isolado
+
+- O check obrigatório `testes` executa a suíte completa e duas demos sintéticas em namespace sem rede, com verificação do gate humano e dos arquivos rastreados.
+
 ## Unreleased — Triagem do Diretor de Arte
 
 - Adicionado `review-art`, inspeção offline de storyboard para repetição, conflito de plano, risco histórico e dependência de referência visual.

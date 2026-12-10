@@ -407,3 +407,16 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Próxima ação: revisar o PR separado. Sua base é a branch do PR #73,
   ainda aberto na verificação. Validade histórica, direitos visuais e
   aprovação do DSS001 continuam sujeitos à decisão humana.
+
+## 4.10 CI sintético para o gate do PR #74
+
+- A branch do Diretor de Arte incorpora a main `7a1d2a0` por merge local
+  sem conflito. Os commits `1bac602` e `e843f8a` continuam no histórico.
+- O check obrigatório `testes` usa namespace de rede próprio e ambiente
+  limpo após instalar as dependências. A suíte continua integral. O script
+  confere o gate do DEMO01, LLM fake, placeholders, silêncio, trilhas do
+  MP4, publicação DRY_RUN e integridade dos arquivos de trabalho.
+- PASS local: suíte e duas demos sob filtro seccomp herdado que bloqueou
+  sockets e conexões. O namespace do GitHub Actions é validado no runner.
+- NOT_RUN: geração de mídia real, TTS, render final e publicação DSS001.
+  Nenhum arquivo editorial ou fixture DSS001 foi alterado.
