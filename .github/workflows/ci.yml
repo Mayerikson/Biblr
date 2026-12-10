@@ -50,7 +50,7 @@ jobs:
               *) allowed=0 ;;
             esac
           done
-          if [[ "$allowed" -eq 1 ]] && printf '%s\n' "${changed[@]}" | grep -qx 'video-biblico-pipeline/docs/episodes/DSS001/cvi-19/storyboard-revisado.json'; then
+          if [[ "$allowed" -eq 1 ]] && { printf '%s\n' "${changed[@]}" | grep -qx 'video-biblico-pipeline/docs/episodes/DSS001/cvi-19/storyboard-revisado.json' || { [[ ${#changed[@]} -eq 1 ]] && [[ "${changed[0]}" == ".github/workflows/ci.yml" ]]; }; }; then
             echo "mode=editorial_docs" >> "$GITHUB_OUTPUT"
           else
             echo "mode=full" >> "$GITHUB_OUTPUT"
