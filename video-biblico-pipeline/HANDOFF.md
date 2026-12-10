@@ -420,3 +420,32 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
   sockets e conexões. O namespace do GitHub Actions é validado no runner.
 - NOT_RUN: geração de mídia real, TTS, render final e publicação DSS001.
   Nenhum arquivo editorial ou fixture DSS001 foi alterado.
+
+## 4.11 DSS001 — revisão humana do recorte de 19 cenas
+
+- Em 10/12/2026, o proprietário autorizou registrar REQUER AJUSTE para as
+  cenas 1, 8, 10, 11 e 19. O registro preserva a transição do estado
+  PENDENTE e distingue o parecer humano do histórico CVI.
+- A cópia versionada altera apenas `descricao` e `prompt_imagem` dessas
+  cenas. O roteiro oficial, o storyboard editorial de 27 cenas, o fixture
+  CVI de 19 cenas e as demais 14 cenas do recorte permanecem intactos.
+- PASS: 54 testes direcionados, comparação de estrutura e hashes, e
+  `review-art` em DRY_RUN. A triagem passou de nove para seis indícios,
+  todos de repetição de câmera já presente. `independent: false`.
+- NOT_RUN: suíte com geração de mídia, demos, CI de mídia, chamadas a
+  provedores, publicação e aprovação editorial. O workflow padrão de
+  testes foi suprimido para este commit por incluir geração de mídia sintética.
+- Próxima ação: revisar as cinco versões e registrar a decisão humana.
+  [Registro](docs/episodes/DSS001/cvi-19/REVISAO-HUMANA.md) ·
+  [Relatório e prompts](docs/episodes/DSS001/cvi-19/RELATORIO-CENAS.md).
+
+
+## 4.12 Decisão editorial posterior do DSS001 — 2026-12-10
+
+- O proprietário aprovou editorialmente as composições revisadas das cenas 1, 10, 11 e 19 do recorte CVI de 19 cenas.
+- A cena 8 permanece genérica; não representar um fac-símile identificável de `1QIsaᵃ` sem referência visual autorizada e nova revisão.
+- A decisão posterior foi registrada como DEC-002 em `docs/episodes/DSS001/cvi-19/REVISAO-HUMANA.md`, preservando DEC-001 (REQUER AJUSTE) como histórico.
+- A aprovação é estritamente editorial. Geração de imagens, TTS/narração real, render, publicação e chamadas pagas continuam NÃO AUTORIZADOS, dependendo de autorização operacional separada do proprietário.
+- Integridade vinculada: storyboard revisado SHA-256 `c2b2376e8e809ff964e895e4ea9ff833e36359ef3bd17da9fe31ab0fa2b958fa`. O hash do storyboard não substitui a aprovação operacional selada pelo pipeline.
+- Verificação nesta atualização documental: registro humano versionado; nenhuma mídia ou chamada externa foi executada. A CI será observada no PR após este commit. Revisão independente: `NOT_RUN`.
+- Próxima ação: concluir a revisão factual/documental do DSS001 e preparar um plano de validação sem mídia. Só solicitar autorização específica quando houver um lote de teste delimitado, estimativa de custo e direitos de voz/assets verificados.

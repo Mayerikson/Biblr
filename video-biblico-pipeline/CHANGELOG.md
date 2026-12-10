@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Revisão editorial do recorte CVI do DSS001
+
+- Registrada a decisão humana REQUER AJUSTE para as cenas 1, 8, 10, 11 e 19.
+- Versionada uma cópia do recorte de 19 cenas com cinco composições e prompts revisados, preservando os originais e o gate de aprovação.
+
 ## Unreleased — CI sintético isolado
 
 - O check obrigatório `testes` executa a suíte completa e duas demos sintéticas em namespace sem rede, com verificação do gate humano e dos arquivos rastreados.
