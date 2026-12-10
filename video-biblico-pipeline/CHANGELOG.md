@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — CI sintético isolado
+
+- O check obrigatório `testes` executa a suíte completa e duas demos sintéticas em namespace sem rede, com verificação do gate humano e dos arquivos rastreados.
+
+## Unreleased — Triagem do Diretor de Arte
+
+- Adicionado `review-art`, inspeção offline de storyboard para repetição, conflito de plano, risco histórico e dependência de referência visual.
+- A triagem identifica recorrências distantes e campos incompletos separadamente, com relatório em DRY_RUN e hash da entrada.
+
 ## Unreleased — CVI híbrido V1.2 e estabilidade
 
 - Recuperado o classificador contextual, o resolver semântico auditável e o fixture DSS001 de 19 cenas.

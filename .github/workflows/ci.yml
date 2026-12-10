@@ -17,6 +17,9 @@ jobs:
         working-directory: video-biblico-pipeline
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -28,7 +31,18 @@ jobs:
           ffprobe -version
       - name: Instalar dependências de teste
         run: pip install -r requirements-dev.txt
-      - name: Testes (offline, LLM fake, ffmpeg real)
-        run: python -m pytest -q
-      - name: Demo ponta a ponta
-        run: python scripts/vbp.py demo && python scripts/vbp.py demo
+      - name: Testes e demos sintéticas sem rede
+        env:
+          BIBLR_CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          host_net="$(readlink /proc/self/ns/net)"
+          sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
+            --reuid "$(id -u)" --regid "$(id -g)" --clear-groups --no-new-privs \
+            /usr/bin/env -i PATH="$PATH" HOME="$HOME" LC_ALL=C.UTF-8 \
+            BIBLR_CI_BASE_SHA="$BIBLR_CI_BASE_SHA" \
+            /bin/bash -euo pipefail -c '
+              test "$(readlink /proc/self/ns/net)" != "$1"
+              grep -q "lo:" /proc/net/dev
+              test "$(wc -l < /proc/net/dev)" -eq 3
+              bash scripts/ci-synthetic.sh
+            ' bash "$host_net"

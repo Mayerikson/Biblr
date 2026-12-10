@@ -375,3 +375,48 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
   chamadas LIVE e produção de mídia do DSS001. `independent: false`.
 - Próxima ação: revisar os cinco fallbacks e a integração pela interface do PR.
   O contrato e a procedência estão em [CVI híbrido](docs/CVI-HIBRIDO.md).
+
+## 4.8 Triagem do Diretor de Arte e propostas DSS001
+
+- A branch de triagem parte do PR #73 e oferece `review-art` para ler
+  um storyboard explícito e emitir indícios determinísticos em JSON.
+  O comando não carrega configurações nem instancia o pipeline.
+- PASS: 41 testes focados em triagem do Diretor de Arte, CVI e fontes;
+  `git diff --check` limpo. A inspeção do storyboard recuperado sinalizou
+  câmera repetida entre as cenas 9 e 10. A repetição temática entre as
+  cenas 18 e 19 continua como observação editorial.
+- NOT_RUN: suíte completa com fluxos de render, renderização, geração
+  de mídias e publicação. `independent: false`.
+- As propostas das cenas 1, 8, 10, 11 e 19 permanecem pendentes para
+  revisão humana no recorte CVI de 19 cenas. Próxima ação: confirmar a
+  direção de cada cena antes de editar o storyboard.
+
+## 4.9 Auditoria do preflight do Diretor de Arte
+
+- Base auditada: `1bac602`. A triagem agora distingue repetição adjacente
+  de motivo recorrente, sinaliza campos incompletos e identifica o modo
+  DRY_RUN. Câmera igual com assuntos diferentes recebe apenas o indício
+  de câmera. A decisão sobre continuidade continua humana.
+- PASS: 24 testes do comando e 371 testes na suíte completa. Duas demos
+  isoladas produziram vídeo, áudio e legendas em DRY_RUN após o gate
+  simulado. `git diff --check` passou. `independent: false`.
+- PASS: triagem do DSS001 recuperado de 19 cenas. Foram emitidos seis
+  indícios de câmera repetida, um de composição adjacente (10–11) e
+  dois de motivo recorrente (1–10 e 11–19). Hash inalterado; o storyboard
+  editorial de 27 cenas ficou fora da triagem.
+- Próxima ação: revisar o PR separado. Sua base é a branch do PR #73,
+  ainda aberto na verificação. Validade histórica, direitos visuais e
+  aprovação do DSS001 continuam sujeitos à decisão humana.
+
+## 4.10 CI sintético para o gate do PR #74
+
+- A branch do Diretor de Arte incorpora a main `7a1d2a0` por merge local
+  sem conflito. Os commits `1bac602` e `e843f8a` continuam no histórico.
+- O check obrigatório `testes` usa namespace de rede próprio e ambiente
+  limpo após instalar as dependências. A suíte continua integral. O script
+  confere o gate do DEMO01, LLM fake, placeholders, silêncio, trilhas do
+  MP4, publicação DRY_RUN e integridade dos arquivos de trabalho.
+- PASS local: suíte e duas demos sob filtro seccomp herdado que bloqueou
+  sockets e conexões. O namespace do GitHub Actions é validado no runner.
+- NOT_RUN: geração de mídia real, TTS, render final e publicação DSS001.
+  Nenhum arquivo editorial ou fixture DSS001 foi alterado.

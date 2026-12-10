@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 import platform
@@ -11,6 +12,7 @@ import sys
 from pathlib import Path
 
 from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark
+from .art_review import review_storyboard
 from .config import ROOT, load_config
 from .llm import FakeProvider
 from .pipeline import Pipeline
@@ -177,6 +179,24 @@ def cmd_approve(cfg, args) -> int:
 def cmd_reject(cfg, args) -> int:
     approval.request_changes(_state(cfg), args.id.upper(), cfg.workspace / "episodios" / args.id.upper(), args.por, args.motivo)
     print("ajuste registrado; no próximo `run` o roteiro será refeito com esse pedido")
+    return 0
+
+
+def cmd_review_art(args: argparse.Namespace) -> int:
+    try:
+        if not args.storyboard.is_file():
+            raise ValueError("a entrada deve ser um arquivo regular")
+        data = args.storyboard.read_bytes()
+        findings = review_storyboard(json.loads(data))
+    except (OSError, ValueError):
+        print("storyboard indisponível ou inválido para inspeção", file=sys.stderr)
+        return 2
+    _print({
+        "storyboard_sha256": hashlib.sha256(data).hexdigest(),
+        "tipo": "triagem_editorial",
+        "modo": "DRY_RUN",
+        "indicios": findings,
+    })
     return 0
 
 
@@ -479,6 +499,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--publicar-em", help="agendamento ISO 8601 UTC, ex.: 2026-12-01T21:00:00Z")
     r.add_argument("--fake-llm", action="store_true", help="usa o LLM de demonstração (sem custo)")
     r.add_argument("--rebuild-storyboard", action="store_true", help="reconstrói somente o storyboard, preservando o roteiro")
+    art = sub.add_parser("review-art", help="inspeciona um storyboard local para revisão editorial")
+    art.add_argument("storyboard", type=Path, help="arquivo storyboard.json")
     ap = sub.add_parser("approve", help="aprova roteiro+storyboard (revisão humana)")
     ap.add_argument("id"); ap.add_argument("--por", required=True); ap.add_argument("--nota")
     rj = sub.add_parser("reject", help="pede ajuste; o próximo run refaz o roteiro com o motivo")
@@ -615,6 +637,8 @@ def main(argv: list[str] | None = None) -> int:
     bkp.add_argument("--apply", action="store_true", help="executa exclusões; padrão é simulação")
 
     args = p.parse_args(argv)
+    if args.cmd == "review-art":
+        return cmd_review_art(args)
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
