@@ -42,7 +42,7 @@ def review_storyboard(board: object) -> list[dict]:
 
     findings = []
     previous_id = None
-    previous_description = ""
+    last_composition: dict[str, int] = {}
     previous_setup = None
     for scene in scenes:
         scene_id = scene["id"]
@@ -52,11 +52,28 @@ def review_storyboard(board: object) -> list[dict]:
         shot, movement = scene.get("plano"), scene.get("movimento")
         setup = ((shot, movement) if isinstance(shot, str) and isinstance(movement, str)
                  and shot in SHOT_MOTION and movement in SHOT_MOTION.values() else None)
-        if normalized and normalized == previous_description:
+        missing_fields = []
+        if not normalized:
+            missing_fields.append("descricao")
+        if not isinstance(shot, str) or shot not in SHOT_MOTION:
+            missing_fields.append("plano")
+        if not isinstance(movement, str) or movement not in SHOT_MOTION.values():
+            missing_fields.append("movimento")
+        if missing_fields:
             findings.append({
-                "criterio": "composicao_repetida", "cenas": [previous_id, scene_id],
-                "evidencia": "descrição visual equivalente após normalização",
+                "criterio": "cena_incompleta", "cenas": [scene_id],
+                "evidencia": ", ".join(missing_fields),
             })
+
+        if normalized:
+            last_id = last_composition.get(normalized)
+            if last_id is not None:
+                criterion = "composicao_repetida" if last_id == previous_id else "motivo_recorrente"
+                findings.append({
+                    "criterio": criterion, "cenas": [last_id, scene_id],
+                    "evidencia": "descrição visual equivalente após normalização",
+                })
+            last_composition[normalized] = scene_id
         if setup and setup == previous_setup:
             findings.append({
                 "criterio": "camera_repetida", "cenas": [previous_id, scene_id],
@@ -75,6 +92,6 @@ def review_storyboard(board: object) -> list[dict]:
             if pattern and (cue := _positive_cue(text, pattern)):
                 findings.append({"criterio": criterion, "cenas": [scene_id], "evidencia": cue})
 
-        previous_id, previous_description, previous_setup = scene_id, normalized, setup
+        previous_id, previous_setup = scene_id, setup
 
     return findings

@@ -390,3 +390,20 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - As propostas das cenas 1, 8, 10, 11 e 19 permanecem pendentes para
   revisão humana no recorte CVI de 19 cenas. Próxima ação: confirmar a
   direção de cada cena antes de editar o storyboard.
+
+## 4.9 Auditoria do preflight do Diretor de Arte
+
+- Base auditada: `1bac602`. A triagem agora distingue repetição adjacente
+  de motivo recorrente, sinaliza campos incompletos e identifica o modo
+  DRY_RUN. Câmera igual com assuntos diferentes recebe apenas o indício
+  de câmera. A decisão sobre continuidade continua humana.
+- PASS: 24 testes do comando e 371 testes na suíte completa. Duas demos
+  isoladas produziram vídeo, áudio e legendas em DRY_RUN após o gate
+  simulado. `git diff --check` passou. `independent: false`.
+- PASS: triagem do DSS001 recuperado de 19 cenas. Foram emitidos seis
+  indícios de câmera repetida, um de composição adjacente (10–11) e
+  dois de motivo recorrente (1–10 e 11–19). Hash inalterado; o storyboard
+  editorial de 27 cenas ficou fora da triagem.
+- Próxima ação: revisar o PR separado. Sua base é a branch do PR #73,
+  ainda aberto na verificação. Validade histórica, direitos visuais e
+  aprovação do DSS001 continuam sujeitos à decisão humana.

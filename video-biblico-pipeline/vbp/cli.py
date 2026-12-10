@@ -184,6 +184,8 @@ def cmd_reject(cfg, args) -> int:
 
 def cmd_review_art(args: argparse.Namespace) -> int:
     try:
+        if not args.storyboard.is_file():
+            raise ValueError("a entrada deve ser um arquivo regular")
         data = args.storyboard.read_bytes()
         findings = review_storyboard(json.loads(data))
     except (OSError, ValueError):
@@ -192,6 +194,7 @@ def cmd_review_art(args: argparse.Namespace) -> int:
     _print({
         "storyboard_sha256": hashlib.sha256(data).hexdigest(),
         "tipo": "triagem_editorial",
+        "modo": "DRY_RUN",
         "indicios": findings,
     })
     return 0

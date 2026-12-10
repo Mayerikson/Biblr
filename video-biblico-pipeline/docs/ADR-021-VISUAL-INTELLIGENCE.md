@@ -53,8 +53,8 @@ consome o JSON já produzido e retorna indícios para revisão humana.
 python scripts/vbp.py review-art caminho/para/storyboard.json
 ```
 
-O relatório JSON inclui SHA-256 dos bytes do storyboard, critério, IDs e
-indício textual. A CLI lê um arquivo explícito e escreve o JSON na saída
+O relatório JSON identifica o modo `DRY_RUN` e inclui SHA-256 dos bytes do
+storyboard, critério, IDs e indício textual. A CLI lê um arquivo explícito e escreve o JSON na saída
 padrão. A entrada, a configuração, o workspace e a aprovação ficam fora
 da operação. O código 0 indica que a inspeção foi executada; o código 2
 indica entrada inválida ou indisponível.
@@ -62,12 +62,15 @@ indica entrada inválida ou indisponível.
 | Critério | Aceite determinístico |
 |---|---|
 | `composicao_repetida` | Descrições adjacentes iguais após normalizar acentos, caixa e pontuação. |
+| `motivo_recorrente` | Uma descrição normalizada repete a última ocorrência em cena não adjacente. Revisar se a recorrência é intencional. |
+| `cena_incompleta` | Descrição ausente ou vazia, plano desconhecido ou movimento desconhecido. |
 | `camera_repetida` | Cenas adjacentes repetem o mesmo plano e movimento reconhecidos pelo pipeline. |
 | `conflito_de_plano` | Pedido explícito de escala incompatível. Objetos em primeiro plano podem aparecer em planos abertos. |
 | `risco_historico` | Indícios positivos de fotografia histórica autêntica, posição arqueológica exata ou inscrição inventada legível. |
 | `referencia_visual_externa` | Pedido positivo de fac-símile ou reprodução exata. A presença de fontes textuais não comprova licença visual. |
 
-A triagem utiliza descrições finais e indícios lexicais. Continuidade
-intencional, paráfrases visuais, negações complexas, autenticidade histórica
+A triagem compara cenas na ordem do arquivo. Mesma câmera com sujeitos
+diferentes é um indício de câmera repetida, sem julgamento de composição.
+Continuidade intencional, paráfrases visuais, negações complexas, autenticidade histórica
 e direitos de imagens exigem análise humana. A ausência de indícios não
 confirma fidelidade. O comando é opt-in e não interfere no gate humano.

@@ -3,6 +3,7 @@
 ## Unreleased — Triagem do Diretor de Arte
 
 - Adicionado `review-art`, inspeção offline de storyboard para repetição, conflito de plano, risco histórico e dependência de referência visual.
+- A triagem identifica recorrências distantes e campos incompletos separadamente, com relatório em DRY_RUN e hash da entrada.
 
 ## Unreleased — CVI híbrido V1.2 e estabilidade
 
