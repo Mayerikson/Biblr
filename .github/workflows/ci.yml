@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   testes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:
@@ -21,7 +21,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Instalar ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+          ffprobe -version
       - name: Instalar dependências de teste
         run: pip install -r requirements-dev.txt
       - name: Testes (offline, LLM fake, ffmpeg real)

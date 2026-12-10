@@ -69,6 +69,41 @@ def test_alterar_conteudo_invalida_aprovacao(make_pipeline, episode):  # TI-01
     assert _statuses(s).get("APROVACAO") == "BLOCKED" and "PUBLICACAO" not in _statuses(s)
 
 
+def test_aprovacao_vigente_congela_roteiro_e_storyboard(make_pipeline, episode):
+    p = make_pipeline()
+    p.state.add_episode(*episode)
+    p.run("EP001")
+    approval.approve(p.state, "EP001", p.ep_dir("EP001"), "Revisor")
+
+    spy = SpyProvider()
+    p2 = make_pipeline(providers=[spy])
+    p2.stage_script = lambda *_: pytest.fail("roteiro aprovado não pode ser regenerado")
+    p2.stage_storyboard = lambda *_: pytest.fail("storyboard aprovado não pode ser regenerado")
+    summary = p2.run("EP001", until="STORYBOARD")
+
+    assert _statuses(summary) == {"ROTEIRO": "SKIPPED", "STORYBOARD": "SKIPPED"}
+    assert spy.prompts == [] and summary["metrics"]["llm_calls"] == 0
+
+
+def test_hash_divergente_bloqueia_antes_de_chamar_llm(make_pipeline, episode):
+    p = make_pipeline()
+    p.state.add_episode(*episode)
+    p.run("EP001")
+    d = p.ep_dir("EP001")
+    approval.approve(p.state, "EP001", d, "Revisor")
+
+    board = json.loads((d / "storyboard.json").read_text(encoding="utf-8"))
+    board["cenas"][0]["prompt_imagem"] += " alteração após aprovação"
+    (d / "storyboard.json").write_text(json.dumps(board, ensure_ascii=False), encoding="utf-8")
+
+    spy = SpyProvider()
+    p2 = make_pipeline(providers=[spy])
+    summary = p2.run("EP001")
+
+    assert _statuses(summary) == {"APROVACAO": "BLOCKED"}
+    assert spy.prompts == [] and summary["metrics"]["llm_calls"] == 0
+
+
 def test_ajuste_humano_volta_como_feedback(make_pipeline, episode):  # TI-02
     p = make_pipeline()
     p.state.add_episode(*episode)
