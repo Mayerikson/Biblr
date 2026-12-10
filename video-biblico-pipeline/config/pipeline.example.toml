@@ -64,6 +64,14 @@ provedor = "placeholder"         # placeholder | externo | a1111
 estilo = "pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem"
 a1111_url = "http://127.0.0.1:7860"
 passos = 28
+# Cloudflare Workers AI: chamadas pagas somente com `vbp run --images-live`.
+cloudflare_model = "@cf/black-forest-labs/flux-2-klein-4b"
+cloudflare_account_id_env = "CLOUDFLARE_ACCOUNT_ID"
+cloudflare_api_token_env = "CLOUDFLARE_API_TOKEN"
+cloudflare_width = 1024
+cloudflare_height = 576
+cloudflare_max_calls_episode = 15
+cloudflare_max_calls_day = 3  # limite local conservador; não substitui o painel de uso da Cloudflare
 
 # Ficha de personagens: garante consistência visual entre cenas.
 [personagens.davi]
