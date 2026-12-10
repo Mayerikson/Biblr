@@ -127,11 +127,24 @@ def cmd_status(cfg, args) -> int:
     return 0
 
 
+def _parse_image_scenes(value: str) -> list[int]:
+    try:
+        ids = [int(part.strip()) for part in value.split(",") if part.strip()]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("use IDs numéricos separados por vírgula, por exemplo 1,8,10") from exc
+    if not ids or any(scene_id <= 0 for scene_id in ids):
+        raise argparse.ArgumentTypeError("informe IDs positivos, por exemplo 1,8,10")
+    if len(ids) != len(set(ids)):
+        raise argparse.ArgumentTypeError("não repita IDs de cena")
+    return ids
+
+
 def _pipeline(cfg, args, demo: bool = False) -> Pipeline:
     providers = [FakeProvider(__import__("vbp.demo", fromlist=["responder"]).responder)] if demo or args.fake_llm else None
     return Pipeline(cfg, providers=providers, live=getattr(args, "live", False),
                     tts_live=getattr(args, "tts_live", False),
-                    images_live=getattr(args, "images_live", False))
+                    images_live=getattr(args, "images_live", False),
+                    image_scene_ids=getattr(args, "image_scenes", None))
 
 
 def cmd_run(cfg, args) -> int:
@@ -452,6 +465,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="autoriza chamadas pagas de TTS (independente de --live; exige voz aprovada e teto de custo)")
     r.add_argument("--images-live", action="store_true",
                    help="autoriza geração paga de imagens Cloudflare (independente de --live e --tts-live; respeita limites)")
+    r.add_argument("--image-scenes", type=_parse_image_scenes,
+                   help="IDs das cenas a processar, separados por vírgula (ex.: 1,8,10); padrão: todas")
     r.add_argument("--publicar-em", help="agendamento ISO 8601 UTC, ex.: 2026-12-01T21:00:00Z")
     r.add_argument("--fake-llm", action="store_true", help="usa o LLM de demonstração (sem custo)")
     ap = sub.add_parser("approve", help="aprova roteiro+storyboard (revisão humana)")
