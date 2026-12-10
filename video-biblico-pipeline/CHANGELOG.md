@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Matriz de rastreabilidade do CVI-19
+
+- Criada matriz provisória das 19 cenas para orientar a substituição dos placeholders por referências específicas.
+- Registradas ressalvas de que a matriz ainda exige verificação frase a frase e não altera/revalida a aprovação humana do storyboard revisado.
+
 ## Unreleased — Auditoria factual e documental do DSS001
 
 - Corrigida a URL do jarro de Qumran do Metropolitan Museum em quatro artefatos documentais.
