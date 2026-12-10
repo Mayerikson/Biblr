@@ -375,3 +375,18 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
   chamadas LIVE e produção de mídia do DSS001. `independent: false`.
 - Próxima ação: revisar os cinco fallbacks e a integração pela interface do PR.
   O contrato e a procedência estão em [CVI híbrido](docs/CVI-HIBRIDO.md).
+
+## 4.8 Triagem do Diretor de Arte e propostas DSS001
+
+- A branch de triagem parte do PR #73 e oferece `review-art` para ler
+  um storyboard explícito e emitir indícios determinísticos em JSON.
+  O comando não carrega configurações nem instancia o pipeline.
+- PASS: 41 testes focados em triagem do Diretor de Arte, CVI e fontes;
+  `git diff --check` limpo. A inspeção do storyboard recuperado sinalizou
+  câmera repetida entre as cenas 9 e 10. A repetição temática entre as
+  cenas 18 e 19 continua como observação editorial.
+- NOT_RUN: suíte completa com fluxos de render, renderização, geração
+  de mídias e publicação. `independent: false`.
+- As propostas das cenas 1, 8, 10, 11 e 19 permanecem pendentes para
+  revisão humana no recorte CVI de 19 cenas. Próxima ação: confirmar a
+  direção de cada cena antes de editar o storyboard.

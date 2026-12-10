@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — Triagem do Diretor de Arte
+
+- Adicionado `review-art`, inspeção offline de storyboard para repetição, conflito de plano, risco histórico e dependência de referência visual.
+
 ## Unreleased — CVI híbrido V1.2 e estabilidade
 
 - Recuperado o classificador contextual, o resolver semântico auditável e o fixture DSS001 de 19 cenas.
