@@ -438,3 +438,14 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Próxima ação: revisar as cinco versões e registrar a decisão humana.
   [Registro](docs/episodes/DSS001/cvi-19/REVISAO-HUMANA.md) ·
   [Relatório e prompts](docs/episodes/DSS001/cvi-19/RELATORIO-CENAS.md).
+
+
+## 4.12 Decisão editorial posterior do DSS001 — 2026-12-10
+
+- O proprietário aprovou editorialmente as composições revisadas das cenas 1, 10, 11 e 19 do recorte CVI de 19 cenas.
+- A cena 8 permanece genérica; não representar um fac-símile identificável de `1QIsaᵃ` sem referência visual autorizada e nova revisão.
+- A decisão posterior foi registrada como DEC-002 em `docs/episodes/DSS001/cvi-19/REVISAO-HUMANA.md`, preservando DEC-001 (REQUER AJUSTE) como histórico.
+- A aprovação é estritamente editorial. Geração de imagens, TTS/narração real, render, publicação e chamadas pagas continuam NÃO AUTORIZADOS, dependendo de autorização operacional separada do proprietário.
+- Integridade vinculada: storyboard revisado SHA-256 `c2b2376e8e809ff964e895e4ea9ff833e36359ef3bd17da9fe31ab0fa2b958fa`. O hash do storyboard não substitui a aprovação operacional selada pelo pipeline.
+- Verificação nesta atualização documental: registro humano versionado; nenhuma mídia ou chamada externa foi executada. A CI será observada no PR após este commit. Revisão independente: `NOT_RUN`.
+- Próxima ação: concluir a revisão factual/documental do DSS001 e preparar um plano de validação sem mídia. Só solicitar autorização específica quando houver um lote de teste delimitado, estimativa de custo e direitos de voz/assets verificados.
