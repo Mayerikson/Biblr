@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Auditoria final Charon
+
+- Protege a referência e a transcrição contra substituição durante a seleção Charon; atrela a auditoria ao digest da referência.
+- Integra o orçamento cumulativo existente em SQLite e documenta a evidência Windows do proprietário.
+
 ## Unreleased — Configuração e homologação Charon
 
 - Adiciona inspeção somente leitura das fichas e do WAV Charon por SHA-256, contrato PCM e compatibilidade de encoding.

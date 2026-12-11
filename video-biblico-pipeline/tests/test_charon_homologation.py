@@ -33,7 +33,7 @@ def original(tmp_path, monkeypatch):
             "accepted": True, "accepted_by": "teste", "accepted_at": "2026-12-11",
             "provider": "google_gemini_api", "service_tier": "free_tier",
         },
-        "audits": {"gemini": {"reviewer": "teste", "naturalness_ptbr": 4,
+        "audits": {"gemini": {"reviewer": "teste", "reference_sha256": digest, "naturalness_ptbr": 4,
                               "emotion": 4, "style_match": 4, "audio_cleanliness": 4}},
     }
 
@@ -145,3 +145,46 @@ def test_reference_can_be_inspected_before_legacy_seal(original):
     profile.pop("reference_sha256")
     save()
     assert voices.inspect_charon_reference(root)["selection_seal"] == "NOT_RUN"
+
+
+def test_charon_rejects_any_other_source_even_if_bytes_match(original, tmp_path):
+    root, folder, profile, _ = original
+    reference = folder / "referencia.wav"
+    master = tmp_path / "A-documentary-48k.wav"
+    master.write_bytes(reference.read_bytes())
+    before = {file: sha256_file(file) for file in (reference, master, folder / "referencia.txt")}
+    for provider, source in [("gemini", None), ("gemini", master), ("elevenlabs", reference)]:
+        with pytest.raises(ValueError, match="referencia.wav original"):
+            voices._inspect_charon_audited_source(root, profile, provider, source)
+    assert voices._inspect_charon_audited_source(root, profile, "gemini", reference) == (
+        reference, before[reference],
+    )
+    assert before == {file: sha256_file(file) for file in before}
+
+
+def test_legacy_audit_cannot_authorize_charon_without_original_digest(original):
+    root, _, profile, save = original
+    profile["rights"].update(confirmed=True, status="verified", reviewer="teste", evidence="fixture")
+    del profile["audits"]["gemini"]["reference_sha256"]
+    save()
+    with pytest.raises(ValueError, match="auditoria Charon não está vinculada"):
+        voices.prepare_selected_voice(root, voices.CHARON_PROFILE, "gemini")
+
+
+def test_profile_reader_rejects_parent_path_and_mismatched_profile_id(original):
+    root, _, profile, save = original
+    with pytest.raises(ValueError, match="ID de perfil"):
+        voices._profile(root, "../outside")
+    profile["id"] = "m-documentario-45"
+    save()
+    with pytest.raises(ValueError, match="ID da ficha"):
+        voices._profile(root, voices.CHARON_PROFILE)
+
+
+def test_charon_rejects_duplicate_fields_even_in_identical_cards(original):
+    root, folder, profile, _ = original
+    raw = json.dumps(profile)
+    for name in ("ficha.json", "ficha.yaml"):
+        (folder / name).write_text('{"winner":"fish",' + raw[1:], encoding="utf-8")
+    with pytest.raises(ValueError, match="fichas Charon inválidas"):
+        voices.inspect_charon_reference(root)

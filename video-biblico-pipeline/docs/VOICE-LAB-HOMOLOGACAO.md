@@ -1,6 +1,6 @@
 # Homologação do Charon no Voice Lab
 
-Base: `main` em `6d37130`, que contém as proteções do PR #77. Esta entrega verifica a referência em leitura e permite a seleção explícita de Charon. O orçamento cumulativo segue no trabalho local independente `b86c54a`. Este PR preserva o controle de orçamento já presente na base e não introduz uma segunda implementação.
+Base: `main` em `6d37130`, que contém as proteções do PR #77. Esta entrega verifica a referência em leitura e permite a seleção explícita de Charon. A auditoria final integra o orçamento cumulativo de `b86c54a` no SQLite do workspace, sem alterar o checkout original desse trabalho.
 
 ## Situação da evidência original
 
@@ -41,3 +41,7 @@ O aceite de tratamento de dados, os direitos e o consentimento, a auditoria audi
 - 48 testes focados de Charon, integridade, direitos e integração passaram.
 - 398 testes da suíte completa passaram. As duas execuções usaram o bloqueio de sockets no kernel e nenhuma credencial real.
 - `git diff --check` e comparação dos caminhos editoriais DSS001 com a base passaram.
+
+## Evidência Windows recebida na auditoria final
+
+O proprietário confirmou o PASS do inspetor para a referência original. O selo legado continua NOT_RUN. A seleção Charon exige agora fonte explícita no próprio `referencia.wav` e auditoria auditiva vinculada ao SHA-256 desse WAV. O fluxo preserva o WAV e a transcrição, e deixa os direitos pendentes. Consulte a [matriz de auditoria e o inventário](VOICE-LAB-AUDITORIA-FINAL.md).

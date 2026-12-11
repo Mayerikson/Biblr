@@ -478,3 +478,9 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Base `6d37130`. Use `voice inspect-charon --library <biblioteca>` em modo somente leitura. A opção Charon fica em `config/pipeline.charon.example.toml`. O modelo efetivo e a voz são verificados na preparação. A síntese remota permanece bloqueada.
 - Originais Windows indisponíveis no Cloud. Nenhum dos 221 WAVs correspondeu ao digest registrado. A homologação original continua NOT_RUN. Veja o [relatório e procedimento Windows](docs/VOICE-LAB-HOMOLOGACAO.md).
 - O trabalho cumulativo `b86c54a` segue separado e preservado. Os originais e documentos editoriais DSS001 ficaram intactos.
+
+### Auditoria final do Charon
+
+- Evidência Windows recebida para referência PCM24 mono a 48 kHz, com 18,74 s e SHA-256 esperado. O selo segue NOT_RUN.
+- A branch do PR #78 incorpora o orçamento cumulativo já implementado em `b86c54a`. O Charon agora exige auditoria atrelada ao digest e fonte canônica na seleção. O transporte remoto continua bloqueado.
+- Submeter o [relatório de auditoria](docs/VOICE-LAB-AUDITORIA-FINAL.md) à revisão humana. Selo, procedência de mastering e direitos reais permanecem pendentes.

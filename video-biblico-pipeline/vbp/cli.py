@@ -363,7 +363,7 @@ def cmd_voice(cfg, args) -> int:
             cfg.voice_library, args.profile, args.provider,
             naturalness=args.naturalness, emotion=args.emotion,
             style_match=args.style_match, cleanliness=args.cleanliness,
-            reviewer=args.auditor, notes=args.notes or "",
+            reviewer=args.auditor, notes=args.notes or "", source_path=args.source,
         )
         _print(result)
         return 0
@@ -568,6 +568,7 @@ def main(argv: list[str] | None = None) -> int:
     vscore.add_argument("--naturalness", type=int, required=True); vscore.add_argument("--emotion", type=int, required=True)
     vscore.add_argument("--style-match", type=int, required=True); vscore.add_argument("--cleanliness", type=int, required=True)
     vscore.add_argument("--auditor", required=True); vscore.add_argument("--notes")
+    vscore.add_argument("--source", type=Path, help="referencia.wav original, obrigatório apenas para Charon")
     vs = voice_sub.add_parser("select", help="seleciona amostra como referência após auditoria e revisão de direitos")
     vs.add_argument("--profile", required=True); vs.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
     vs.add_argument("--reviewer", required=True); vs.add_argument("--rights-evidence", default=""); vs.add_argument("--source", default=None, help="arquivo WAV/MP3 específico para selecionar")

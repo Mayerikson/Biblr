@@ -158,13 +158,32 @@ def _load_provider_config(root: Path) -> dict:
     return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
+def _read_voice_card(path: Path) -> dict:
+    def unique_fields(pairs: list[tuple[str, Any]]) -> dict:
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("ficha de voz contém campos duplicados")
+        return fields
+
+    card = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
+    if not isinstance(card, dict):
+        raise ValueError("ficha de voz deve conter um objeto JSON")
+    return card
+
+
 def _profile(root: Path, profile_id: str) -> dict:
-    path = Path(root) / profile_id / "ficha.json"
+    if not profile_id or not all(ch.isalnum() or ch in "-_" for ch in profile_id):
+        raise ValueError("ID de perfil de voz inválido")
+    root = Path(root).resolve()
+    folder = root / profile_id
+    path = folder / "ficha.json"
+    if folder.resolve() != folder or path.resolve() != path:
+        raise ValueError("ficha de voz redirecionada para fora do perfil")
     if not path.exists():
         raise FileNotFoundError(f"perfil de voz não encontrado: {profile_id}; execute voice init")
-    profile = json.loads(path.read_text(encoding="utf-8-sig"))
-    if not isinstance(profile, dict):
-        raise ValueError("ficha de voz deve conter um objeto JSON")
+    profile = _read_voice_card(path)
+    if "id" in profile and profile["id"] != profile_id:
+        raise ValueError("ID da ficha diverge do perfil solicitado")
     return profile
 
 
@@ -446,7 +465,7 @@ def inspect_charon_reference(voice_root: Path, profile: dict | None = None) -> d
     yaml = original("ficha.yaml")
     try:
         current = _profile(root, CHARON_PROFILE)
-        mirror = json.loads(yaml.read_text(encoding="utf-8-sig"))
+        mirror = _read_voice_card(yaml)
     except (ValueError, UnicodeError):
         raise ValueError("fichas Charon inválidas no formato JSON do Voice Lab") from None
     serialized = json.dumps(current, sort_keys=True)
@@ -501,8 +520,6 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
     """
     if provider not in {"gemini", "elevenlabs"}:
         raise ValueError(f"provedor TTS não suportado na produção: {provider}")
-    if not profile_id or not all(ch.isalnum() or ch in "-_" for ch in profile_id):
-        raise ValueError("ID de perfil de voz inválido")
 
     root = Path(voice_root)
     profile = _profile(root, profile_id)
@@ -542,6 +559,9 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
         for key in required_scores
     ):
         raise ValueError("voz sem auditoria auditiva completa")
+
+    if profile_id == CHARON_PROFILE and audit.get("reference_sha256") != reference_hash:
+        raise ValueError("auditoria Charon não está vinculada ao SHA-256 da referência original")
 
     config = _load_provider_config(ROOT)
     settings = dict((config.get("providers") or {}).get(provider) or {})
@@ -611,8 +631,9 @@ def bind_provider_voice(voice_root: Path, profile_id: str, provider: str,
     if old_binding != new_binding:
         # A sample audit and rights selection belong to one exact provider voice.
         # Changing the binding invalidates them so an old approval cannot carry over.
-        profile["winner"] = None
-        profile["reference_audio"] = None
+        if profile_id != CHARON_PROFILE:
+            profile["winner"] = None
+            profile["reference_audio"] = None
         profile.pop("reference_sha256", None)
         profile["rights"] = {"source_type": "synthetic_or_licensed", "confirmed": False, "evidence": ""}
         profile.setdefault("audits", {}).pop(provider, None)
@@ -623,9 +644,19 @@ def bind_provider_voice(voice_root: Path, profile_id: str, provider: str,
     return overrides[provider]
 
 
+def _inspect_charon_audited_source(root: Path, profile: dict, provider: str,
+                                   source_path: str | Path | None) -> tuple[Path, str]:
+    """Charon is reviewed in place; provider samples cannot replace its original."""
+    target = root.resolve() / CHARON_PROFILE / "referencia.wav"
+    if provider != "gemini" or not source_path or Path(source_path).expanduser().resolve() != target:
+        raise ValueError("Charon exige Gemini e --source apontando para a referencia.wav original em uso")
+    return target, inspect_charon_reference(root, profile)["reference_sha256"]
+
+
 def score_sample(voice_root: Path, profile_id: str, provider: str, *,
                  naturalness: int, emotion: int, style_match: int,
-                 cleanliness: int, reviewer: str, notes: str = "") -> dict:
+                 cleanliness: int, reviewer: str, notes: str = "",
+                 source_path: str | Path | None = None) -> dict:
     if provider not in {"gemini", "fish", "elevenlabs"}:
         raise ValueError("provedor inválido")
     scores = [naturalness, emotion, style_match, cleanliness]
@@ -635,10 +666,18 @@ def score_sample(voice_root: Path, profile_id: str, provider: str, *,
         raise ValueError("auditor obrigatório")
     root = Path(voice_root)
     profile = _profile(root, profile_id)
-    sample_files = list((root / profile_id / "amostras").glob(f"{provider}.*"))
-    if not any(p.is_file() and p.suffix.lower() in {".wav", ".mp3"} for p in sample_files):
-        raise FileNotFoundError(f"amostra de {provider} não encontrada")
+    audited_reference = {}
+    if profile_id == CHARON_PROFILE:
+        _, digest = _inspect_charon_audited_source(root, profile, provider, source_path)
+        audited_reference["reference_sha256"] = digest
+    else:
+        if source_path is not None:
+            raise ValueError("--source em voice score é reservado ao Charon")
+        sample_files = (root / profile_id / "amostras").glob(f"{provider}.*")
+        if not any(p.is_file() and p.suffix.lower() in {".wav", ".mp3"} for p in sample_files):
+            raise FileNotFoundError(f"amostra de {provider} não encontrada")
     profile.setdefault("audits", {})[provider] = {
+        **audited_reference,
         "naturalness_ptbr": naturalness, "emotion": emotion, "style_match": style_match,
         "audio_cleanliness": cleanliness, "average": round(sum(scores) / len(scores), 2),
         "reviewer": reviewer.strip()[:120], "notes": notes.strip()[:1200],
@@ -655,56 +694,65 @@ def score_sample(voice_root: Path, profile_id: str, provider: str, *,
 def select_reference(voice_root: Path, profile_id: str, provider: str,
                      rights_evidence: str, reviewer: str,
                      source_path: str | Path | None = None) -> Path:
+    if provider not in {"gemini", "fish", "elevenlabs"}:
+        raise ValueError("provedor inválido")
     if not reviewer.strip():
         raise ValueError("revisor é obrigatório")
     root = Path(voice_root)
     profile = _profile(root, profile_id)
     audit = profile.get("audits", {}).get(provider)
-    if not audit or not audit.get("reviewer") or any(audit.get(k) not in range(1, 6) for k in
-            ("naturalness_ptbr", "emotion", "style_match", "audio_cleanliness")):
+    if not isinstance(audit, dict) or not _nonempty_text(audit.get("reviewer")) or any(
+        type(audit.get(k)) is not int or not 1 <= audit[k] <= 5
+        for k in ("naturalness_ptbr", "emotion", "style_match", "audio_cleanliness")
+    ):
         raise ValueError("registre a auditoria auditiva antes de selecionar a referência")
     folder = root / profile_id
 
-    if source_path:
-        source = Path(source_path).expanduser()
-        if not source.is_absolute():
-            source = Path.cwd() / source
-        source = source.resolve()
-        if not source.is_file():
-            raise FileNotFoundError(f"arquivo de origem não encontrado: {source}")
+    if profile_id == CHARON_PROFILE:
+        target, reference_hash = _inspect_charon_audited_source(root, profile, provider, source_path)
+        if audit.get("reference_sha256") != reference_hash:
+            raise ValueError("auditoria Charon não está vinculada ao SHA-256 da referência original")
     else:
-        candidates = [folder / "amostras" / f"{provider}.wav",
-                      folder / "amostras" / f"{provider}.mp3"]
-        source = next((p for p in candidates if p.exists()), None)
-        if source is None:
-            raise FileNotFoundError(f"amostra de {provider} não encontrada para {profile_id}")
+        if source_path:
+            source = Path(source_path).expanduser()
+            if not source.is_absolute():
+                source = Path.cwd() / source
+            source = source.resolve()
+            if not source.is_file():
+                raise FileNotFoundError(f"arquivo de origem não encontrado: {source}")
+        else:
+            candidates = [folder / "amostras" / f"{provider}.wav",
+                          folder / "amostras" / f"{provider}.mp3"]
+            source = next((p for p in candidates if p.exists()), None)
+            if source is None:
+                raise FileNotFoundError(f"amostra de {provider} não encontrada para {profile_id}")
 
-    if source.suffix.lower() not in {".wav", ".mp3"}:
-        raise ValueError("formato de origem não suportado; use WAV ou MP3")
+        if source.suffix.lower() not in {".wav", ".mp3"}:
+            raise ValueError("formato de origem não suportado; use WAV ou MP3")
 
-    target = folder / "referencia.wav"
-    # Stage and validate before replacing the destination. An existing selected
-    # WAV can be explicitly re-reviewed in place without rewriting its bytes.
-    if source.resolve() == target.resolve() and not target.is_symlink():
-        _validate_wav(target)
-        reference_hash = sha256_file(target)
-    else:
-        with tempfile.TemporaryDirectory(dir=folder) as staging:
-            staged = Path(staging) / target.name
-            if source.suffix.lower() == ".wav":
-                shutil.copy2(source, staged)
-            else:
-                if not shutil.which("ffmpeg"):
-                    raise RuntimeError("ffmpeg é necessário para converter MP3 para referencia.wav")
-                proc = subprocess.run(
-                    ["ffmpeg", "-y", "-loglevel", "error", "-i", str(source),
-                     "-ar", "24000", "-ac", "1", str(staged)], capture_output=True, text=True,
-                )
-                if proc.returncode:
-                    raise RuntimeError("falha ao converter amostra para WAV")
-            _validate_wav(staged)
-            reference_hash = sha256_file(staged)
-            staged.replace(target)
+        target = folder / "referencia.wav"
+        # Stage and validate before replacing the destination. An existing selected
+        # WAV can be explicitly re-reviewed in place without rewriting its bytes.
+        if source.resolve() == target.resolve() and not target.is_symlink():
+            _validate_wav(target)
+            reference_hash = sha256_file(target)
+        else:
+            with tempfile.TemporaryDirectory(dir=folder) as staging:
+                staged = Path(staging) / target.name
+                if source.suffix.lower() == ".wav":
+                    shutil.copy2(source, staged)
+                else:
+                    if not shutil.which("ffmpeg"):
+                        raise RuntimeError("ffmpeg é necessário para converter MP3 para referencia.wav")
+                    proc = subprocess.run(
+                        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(source),
+                         "-ar", "24000", "-ac", "1", str(staged)], capture_output=True, text=True,
+                    )
+                    if proc.returncode:
+                        raise RuntimeError("falha ao converter amostra para WAV")
+                _validate_wav(staged)
+                reference_hash = sha256_file(staged)
+                staged.replace(target)
 
     profile["winner"] = provider
     profile["reference_audio"] = "referencia.wav"
@@ -722,7 +770,8 @@ def select_reference(voice_root: Path, profile_id: str, provider: str,
         "reviewer": reviewer.strip()[:120],
         "status": "pending_verification",
     }
-    (folder / "referencia.txt").write_text(profile["sample_text"], encoding="utf-8")
+    if profile_id != CHARON_PROFILE:
+        (folder / "referencia.txt").write_text(profile["sample_text"], encoding="utf-8")
     serialized = json.dumps(profile, ensure_ascii=False, indent=2)
     (folder / "ficha.json").write_text(serialized, encoding="utf-8")
     (folder / "ficha.yaml").write_text(serialized, encoding="utf-8")
