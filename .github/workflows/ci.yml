@@ -31,26 +31,51 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "${BIBLR_CI_BASE_SHA:-}" || "${BIBLR_CI_BASE_SHA}" =~ ^0+$ ]]; then
+          base="${BIBLR_CI_BASE_SHA:-}"
+          if [[ "$base" =~ ^0+$ && "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/ci/dss001-editorial-docs ]]; then
+            # The initial push of this workflow-only PR has no previous SHA.
+            # Only permit the existing workflow-only check against main.
+            base="$(git -C .. rev-parse --verify refs/remotes/origin/main)"
+            if [[ "$(git -C .. diff --name-only --no-renames "$base"...HEAD)" != .github/workflows/ci.yml ]]; then
+              echo "mode=full" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
             echo "mode=full" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git -C .. cat-file -e "${BIBLR_CI_BASE_SHA}^{commit}"
-          merge_base="$(git -C .. merge-base "$BIBLR_CI_BASE_SHA" HEAD)"
-          mapfile -t changed < <(git -C .. diff --name-only "$merge_base" HEAD)
-          if [[ ${#changed[@]} -eq 0 ]]; then
-            echo "mode=full" >> "$GITHUB_OUTPUT"
+          merge_base="$(git -C .. merge-base "$base" HEAD)"
+          paths="$(git -C .. diff --name-only --no-renames "$merge_base" HEAD)"
+          mapfile -t changed <<< "$paths"
+          printf 'base=%s\n' "$merge_base" >> "$GITHUB_OUTPUT"
+          if [[ "$paths" == .github/workflows/ci.yml ]]; then
+            echo "mode=editorial_docs" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          allowed=1
+
+          legacy=0
+          dss001=0
+          legacy_storyboard=0
           for file in "${changed[@]}"; do
             case "$file" in
-              .github/workflows/ci.yml|              video-biblico-pipeline/CHANGELOG.md|              video-biblico-pipeline/HANDOFF.md|              video-biblico-pipeline/docs/episodes/DSS001/cvi-19/RELATORIO-CENAS.md|              video-biblico-pipeline/docs/episodes/DSS001/cvi-19/REVISAO-HUMANA.md|              video-biblico-pipeline/docs/episodes/DSS001/cvi-19/storyboard-revisado.json)
+              video-biblico-pipeline/HANDOFF.md)
                 ;;
-              *) allowed=0 ;;
+              video-biblico-pipeline/CHANGELOG.md|video-biblico-pipeline/docs/episodes/DSS001/cvi-19/RELATORIO-CENAS.md|video-biblico-pipeline/docs/episodes/DSS001/cvi-19/REVISAO-HUMANA.md)
+                legacy=1 ;;
+              video-biblico-pipeline/docs/episodes/DSS001/cvi-19/storyboard-revisado.json)
+                legacy=1; legacy_storyboard=1 ;;
+              video-biblico-pipeline/docs/episodes/DSS001/roteiro.json|video-biblico-pipeline/docs/episodes/DSS001/roteiro.md|video-biblico-pipeline/docs/episodes/DSS001/storyboard.json|video-biblico-pipeline/docs/episodes/DSS001/REVISAO-NARRACAO-CENA-01.md|video-biblico-pipeline/docs/episodes/DSS001/REVISAO-EDITORIAL-CENAS-06-20.md|video-biblico-pipeline/docs/episodes/DSS001/REVISAO-NARRACAO-CENAS-12-16.md)
+                dss001=1 ;;
+              *)
+                echo "mode=full" >> "$GITHUB_OUTPUT"
+                exit 0 ;;
             esac
           done
-          if [[ "$allowed" -eq 1 ]] && { printf '%s\n' "${changed[@]}" | grep -qx 'video-biblico-pipeline/docs/episodes/DSS001/cvi-19/storyboard-revisado.json' || { [[ ${#changed[@]} -eq 1 ]] && [[ "${changed[0]}" == ".github/workflows/ci.yml" ]]; }; }; then
+          if [[ "$dss001" == 1 && "$legacy" == 0 ]]; then
+            echo "mode=editorial_docs" >> "$GITHUB_OUTPUT"
+            echo "dss001=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$dss001" == 0 && "$legacy_storyboard" == 1 ]]; then
             echo "mode=editorial_docs" >> "$GITHUB_OUTPUT"
           else
             echo "mode=full" >> "$GITHUB_OUTPUT"
@@ -59,7 +84,7 @@ jobs:
       - name: Validar pacote editorial sem gerar mídia
         if: steps.scope.outputs.mode == 'editorial_docs'
         env:
-          BIBLR_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BIBLR_CI_BASE_SHA: ${{ steps.scope.outputs.base }}
         shell: bash
         run: |
           set -euo pipefail
@@ -105,6 +130,115 @@ jobs:
           assert "REQUER AJUSTE" in review
           print("PASS: JSON, 19 IDs, narração, categorias, cinco prompts e registro editorial.")
           print("PASS: validação documental sem FFmpeg, provedores, TTS, render ou publicação.")
+          PY
+
+      - name: Validar roteiro e storyboard editorial DSS001
+        if: steps.scope.outputs.dss001 == 'true'
+        env:
+          BIBLR_CI_BASE_SHA: ${{ steps.scope.outputs.base }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          episode = Path("docs/episodes/DSS001")
+          base = os.environ["BIBLR_CI_BASE_SHA"]
+
+          def previous(name):
+              return subprocess.check_output(
+                  ["git", "show", f"{base}:video-biblico-pipeline/{episode / name}"]
+              )
+
+          def normalized(text):
+              return " ".join(text.split())
+
+          narration_ids = {1, 6, 9, 12, 16, 18}
+          visual_ids = {6, 7, 8, 10, 11, 20}
+          files = {name: (episode / name).read_bytes()
+                   for name in ("roteiro.json", "roteiro.md", "storyboard.json")}
+          storyboard = json.loads(files["storyboard.json"])
+          expected_board = json.loads(previous("storyboard.json"))
+          script = json.loads(files["roteiro.json"])
+          expected_script = json.loads(previous("roteiro.json"))
+          markdown = normalized(files["roteiro.md"].decode())
+          expected_markdown = normalized(previous("roteiro.md").decode())
+          scenes = storyboard["cenas"]
+          assert [scene["id"] for scene in scenes] == list(range(1, 28))
+          assert len(expected_board["cenas"]) == 27
+
+          for scene, old in zip(scenes, expected_board["cenas"], strict=True):
+              scene_id = scene["id"]
+              assert old["id"] == scene_id
+              text = scene["texto"].strip()
+              assert text and scene["descricao"].strip() and scene["prompt_imagem"].strip()
+              if scene_id in visual_ids:
+                  for field in ("descricao", "prompt_imagem"):
+                      old[field] = scene[field]
+              if scene_id in narration_ids and text != old["texto"].strip():
+                  source = scene["origem"]
+                  assert source == old["origem"]
+                  if source == "gancho":
+                      section, key = expected_script, "gancho"
+                  else:
+                      number = int(source.removeprefix("secao_"))
+                      assert 1 <= number <= len(expected_script["secoes"])
+                      section, key = expected_script["secoes"][number - 1], "texto"
+                  old_text = normalized(old["texto"])
+                  new_text = normalized(text)
+                  old_section = normalized(section[key])
+                  assert old_section.count(old_text) == 1, f"Origem ambígua na cena {scene_id}"
+                  assert expected_markdown.count(old_text) == 1, f"Markdown ambíguo na cena {scene_id}"
+                  section[key] = old_section.replace(old_text, new_text, 1)
+                  expected_markdown = expected_markdown.replace(old_text, new_text, 1)
+                  old["texto"] = scene["texto"]
+              assert scene == old, f"Mudança não autorizada na cena {scene_id}"
+              source = scene["origem"]
+              actual = (script["secoes"][int(source.removeprefix("secao_")) - 1]["texto"]
+                        if source.startswith("secao_") else script[source])
+              assert normalized(text) in normalized(actual), f"JSON divergente na cena {scene_id}"
+              assert normalized(text) in markdown, f"Markdown divergente na cena {scene_id}"
+
+          assert storyboard == expected_board, "Metadados do storyboard alterados"
+          for document in (script, expected_script):
+              for section in document["secoes"]:
+                  section["texto"] = normalized(section["texto"])
+          assert script == expected_script, "Alterações no roteiro fora das narrações permitidas"
+          assert markdown == expected_markdown, "Alterações no Markdown fora das narrações permitidas"
+
+          records = (
+              "REVISAO-NARRACAO-CENA-01.md",
+              "REVISAO-EDITORIAL-CENAS-06-20.md",
+              "REVISAO-NARRACAO-CENAS-12-16.md",
+          )
+          expected_hashes = {name: hashlib.sha256(previous(name)).hexdigest() for name in files}
+          for name in records:
+              path = episode / name
+              current = path.read_bytes()
+              exists_at_base = subprocess.run(
+                  ["git", "cat-file", "-e", f"{base}:video-biblico-pipeline/{path}"],
+                  stderr=subprocess.DEVNULL,
+              ).returncode == 0
+              if exists_at_base:
+                  assert current == previous(name), f"Registro histórico alterado: {name}"
+                  continue
+              rows = re.findall(
+                  r"^\| (roteiro\.json|roteiro\.md|storyboard\.json) \| `?([a-f0-9]{64})`? \| `?([a-f0-9]{64})`? \|$",
+                  current.decode(), re.MULTILINE,
+              )
+              assert len(rows) == 3 and {row[0] for row in rows} == files.keys(), name
+              for artifact, before, after in rows:
+                  assert expected_hashes[artifact] == before, f"Hash anterior divergente: {name}/{artifact}"
+                  expected_hashes[artifact] = after
+          for name, data in files.items():
+              assert hashlib.sha256(data).hexdigest() == expected_hashes[name], name
+
+          print("PASS: 27 cenas, narrações sincronizadas, campos fora do escopo preservados e hashes conferidos.")
           PY
 
       - name: Instalar ffmpeg
