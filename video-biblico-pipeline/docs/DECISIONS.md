@@ -159,3 +159,13 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 - **Status:** `PROPOSTA` — aguarda revisão/aprovação do owner.
 - **Decisão proposta:** capabilities mínimas, allowlist, workspace confinado, limites, DRY_RUN, logs redigidos e aprovação proporcional ao risco. Materiais de pentest não são dependências do Biblr.
 - **Documento:** `docs/ADR-022-AGENT-TOOL-SECURITY.md`.
+
+
+## ADR-023 — Autoridade de procedência e direitos independente dos backups
+
+- **Status:** `PROPOSTA` para provisionamento operacional. O padrão bloqueia operações que exigem essa autoridade.
+- **Contexto:** restaurar SQLite e marcador conjuntamente pode reverter identidades de captura. Restaurar TOML pode reativar uma autorização vocal.
+- **Contrato:** head autenticado atual, sequência monotônica, cadeia verificável e compare-e-troque. Um backend aprovado deve operar fora do domínio de restauração local, aplicar credenciais por tipo de evento e preservar revogações.
+- **Alternativas:** serviço append-only ou storage imutável com CAS. Contador de hardware só se acompanhado por registro autenticado. Nenhuma alternativa real foi instalada.
+- **Verificação:** simulações de rollback, corrida CAS, interrupção entre gravações, revogação e recuperação. O adapter e as políticas reais são gates de homologação separados.
+- **Referência:** [Quinta e sexta rodadas do PR #79](PR-79-SIXTH-ROUND-FIXES.md).

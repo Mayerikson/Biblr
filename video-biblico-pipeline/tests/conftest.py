@@ -54,3 +54,38 @@ def fish_quote_clock(monkeypatch):
     from vbp import voices
 
     monkeypatch.setattr(voices, "_fish_today", lambda: date(2026, 12, 11))
+
+
+
+@pytest.fixture
+def voice_authority(monkeypatch):
+    """Synthetic authority outside restored fixture directories."""
+    from copy import deepcopy
+    from threading import Lock
+
+    from vbp import voice_authority as module
+
+    class MemoryAuthority:
+        def __init__(self):
+            self.streams = {}
+            self.actor = "teste"
+            self.lock = Lock()
+
+        def snapshot(self, stream):
+            with self.lock:
+                events = tuple(deepcopy(self.streams.get(stream, [])))
+                return module.Snapshot(events[-1].digest if events else module.GENESIS, events)
+
+        def append(self, stream, expected_head, kind, payload):
+            with self.lock:
+                events = self.streams.setdefault(stream, [])
+                head = events[-1].digest if events else module.GENESIS
+                if head != expected_head:
+                    raise module.AuthorityError("fixture CAS conflict")
+                event = module.Event(len(events) + 1, head, kind, self.actor, deepcopy(payload))
+                events.append(event)
+                return deepcopy(event)
+
+    authority = MemoryAuthority()
+    monkeypatch.setattr(module, "get_authority", lambda: authority)
+    return authority

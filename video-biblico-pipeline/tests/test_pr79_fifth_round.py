@@ -10,6 +10,8 @@ from vbp import voices
 from vbp.tts_providers import effective_identity
 from vbp.voice_capture import CAPTURE_AUTHORITY, manage_capture_ledger, trusted_capture
 
+pytestmark = pytest.mark.usefixtures("voice_authority")
+
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -97,7 +99,7 @@ def test_capture_with_no_authority_cannot_infer_fresh_installation(tmp_path):
     ledger.rename(tmp_path / "ledger-backup.sqlite3")
     with pytest.raises(ValueError, match="sem autoridade"):
         trusted_capture(tmp_path, pins, *item)
-    with pytest.raises(ValueError, match="inicialização vazia recusada"):
+    with pytest.raises(ValueError, match="ledger já provisionado"):
         manage_capture_ledger(tmp_path, "initialize", "fixture", "ambiguous import")
     with pytest.raises(ValueError, match="não aprovado"):
         trusted_capture(tmp_path, {}, *item)

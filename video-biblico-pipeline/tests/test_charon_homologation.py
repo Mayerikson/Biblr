@@ -11,6 +11,9 @@ from vbp.config import ROOT, load_config
 from vbp.state import sha256_file
 
 
+pytestmark = pytest.mark.usefixtures("voice_authority")
+
+
 @pytest.fixture
 def original(tmp_path, monkeypatch):
     root = tmp_path / "Produção Biblr" / "Biblioteca de vozes"
@@ -66,6 +69,9 @@ def pin_charon_approval(root, profile, text="teste", **changes):
     pin = hashlib.sha256(raw).hexdigest()
     (directory / (evidence_hash + ".evidence")).write_bytes(evidence)
     (directory / (pin + ".json")).write_bytes(raw)
+    from vbp.voice_authority import record_charon_decision
+
+    record_charon_decision(pin, "approve", "fixture")
     return {"status": "approved", "sha256": pin}
 
 

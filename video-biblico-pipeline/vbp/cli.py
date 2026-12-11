@@ -350,6 +350,16 @@ def cmd_voice(cfg, args) -> int:
         return int(any(row["status"] in ("FAIL", "BLOCKED")
                        or (args.captures is not None and row.get("origin", {}).get("status") != "verified_external")
                        for row in result["providers"].values()))
+    if args.action == "charon-decision":
+        from .voice_authority import record_charon_decision
+
+        try:
+            event = record_charon_decision(args.decision, args.sha256, args.reference)
+            _print({"status": "PASS", "sequence": event.sequence, "actor": event.actor, "sha256": event.digest})
+        except ValueError as exc:
+            print(f"charon-decision: {exc}", file=sys.stderr)
+            return 1
+        return 0
     if args.action == "capture-ledger":
         from .voice_capture import manage_capture_ledger
 
@@ -603,6 +613,10 @@ def main(argv: list[str] | None = None) -> int:
     vb = voice_sub.add_parser("benchmark", help="planeja ou compara capturas locais sem síntese")
     vb.add_argument("--captures", type=Path)
     vb.add_argument("--output", type=Path)
+    decision = voice_sub.add_parser("charon-decision", help="registra decisão na autoridade externa")
+    decision.add_argument("decision", choices=("approve", "revoke"))
+    decision.add_argument("--sha256", required=True)
+    decision.add_argument("--reference", required=True)
     ledger = voice_sub.add_parser("capture-ledger", help="provisiona ou verifica o histórico de procedência")
     ledger.add_argument("operation", choices=("initialize", "adopt", "verify-restored"))
     ledger.add_argument("--reviewer", required=True)

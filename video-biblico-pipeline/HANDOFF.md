@@ -115,6 +115,12 @@ A proposta é documental e ainda não implementada em código. Não importar o s
 - Charon exige aprovação humana vinculada ao texto, à referência, à voz e ao modelo. Journals não podem promover direitos.
 - Procedimentos, testes offline e pendências no [relatório da quinta rodada](docs/PR-79-FIFTH-ROUND-FIXES.md). Próxima etapa: revisão independente por terceiro.
 
+### Sexta rodada do PR #79 — 2026-12-11
+
+- Capturas e autorizações Charon exigem autoridade externa com sequência monotônica e CAS. O pacote não inclui backend local de contingência.
+- O contrato e os ensaios sintéticos estão prontos para revisão por terceiro. O adapter e o provisionamento real continuam NOT_RUN.
+- Consulte o [relatório da sexta rodada](docs/PR-79-SIXTH-ROUND-FIXES.md) para recuperação e revogação.
+
 ## 5. Estrutura do repositório
 
 ```

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Sexta rodada do PR #79
+
+- Verifica a continuidade da procedência Fish/Chirp em uma autoridade independente do backup local.
+- Exige decisão Charon ativa na mesma autoridade, com revogação terminal por pin. Operações ficam bloqueadas sem um adapter provisionado.
+
 ## Unreleased — Quinta rodada do PR #79
 
 - Bloqueia capturas quando o histórico SQLite falta ou diverge da autoridade da biblioteca.

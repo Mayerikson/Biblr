@@ -15,7 +15,7 @@ from vbp.tts_providers import effective_identity
 from vbp.voice_capture import capture_origin, trusted_capture
 
 
-pytestmark = pytest.mark.usefixtures("fish_quote_clock")
+pytestmark = pytest.mark.usefixtures("fish_quote_clock", "voice_authority")
 
 
 

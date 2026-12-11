@@ -15,6 +15,8 @@ from vbp.local_files import LocalDirectory
 from vbp.state import State
 from vbp.tts_providers import effective_identity
 
+pytestmark = pytest.mark.usefixtures("voice_authority")
+
 
 def _digest(raw):
     return hashlib.sha256(raw).hexdigest()

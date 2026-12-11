@@ -29,6 +29,7 @@ from .tts_providers import NEW_PROVIDERS, PROVIDERS, effective_identity
 from .local_files import LocalDirectory, pinned_directory
 from .state import sha256_file
 from .voice_capture import capture_origin, trusted_capture
+from .voice_authority import require_charon_decision
 
 DOCUMENTARY_PROFILE = "m-documentario-45"
 CHARON_PROFILE = "m-documentario-charon"
@@ -680,6 +681,7 @@ def _charon_authorization(profile: dict, voice: str, model: str, reference_sha25
     if (not isinstance(contents, list) or not contents or any(
             not isinstance(item, str) or not re.fullmatch(r"[a-f0-9]{64}", item) for item in contents)):
         raise ValueError("aprovação humana Charon sem escopo de conteúdo válido")
+    require_charon_decision(pin, reviewer)
     return {"sha256": pin, "text_sha256": frozenset(contents)}
 
 

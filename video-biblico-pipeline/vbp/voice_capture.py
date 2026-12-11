@@ -6,6 +6,8 @@ import re
 import sqlite3
 from contextlib import closing
 
+from .voice_authority import AuthorityError, CAPTURE_STREAM, append_authority, read_authority
+
 
 def _document(raw: bytes) -> dict:
     def unique(pairs):
@@ -103,6 +105,30 @@ def _mark_capture_recovery(directory, authority: dict) -> None:
         _save_authority(directory, authority)
 
 
+def _anchored_history(snapshot) -> str | None:
+    history = None
+    capture_ids, audio_digests = set(), set()
+    for event in snapshot.events:
+        if event.kind not in {"initialize", "adopt", "capture"}:
+            continue
+        value = event.payload.get("history_sha256")
+        if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value):
+            raise CaptureLedgerError("histórico ancorado de captura inválido")
+        if event.kind == "capture":
+            capture_id = event.payload.get("capture_id")
+            audio = event.payload.get("audio_sha256")
+            if (history is None or event.payload.get("prior_history_sha256") != history
+                    or not isinstance(capture_id, str) or capture_id in capture_ids
+                    or not isinstance(audio, str) or audio in audio_digests):
+                raise CaptureLedgerError("continuidade ou unicidade da autoridade de captura inválida")
+            capture_ids.add(capture_id)
+            audio_digests.add(audio)
+        elif history is not None:
+            raise CaptureLedgerError("reinicialização da autoridade de captura recusada")
+        history = value
+    return history
+
+
 def manage_capture_ledger(root, action: str, reviewer: str, reference: str,
                           expected_history_sha256: str | None = None) -> dict:
     """Explicit owner operations; never discard an existing ledger or history."""
@@ -120,13 +146,21 @@ def manage_capture_ledger(root, action: str, reviewer: str, reference: str,
             directory_path = root / "capture-evidence"
             ledger = directory_path / CAPTURE_LEDGER
             with pinned_directory(directory_path) as directory, directory.lock(".capture-ledger.lock"):
+                if action == "verify-restored":
+                    attempt = read_authority(CAPTURE_STREAM)
+                    append_authority(CAPTURE_STREAM, attempt, "restore-attempt",
+                                     {"reviewer": reviewer.strip(), "reference": reference.strip()})
+                snapshot = read_authority(CAPTURE_STREAM)
+                anchored = _anchored_history(snapshot)
                 existing = _check_ledger_entries(directory)
                 if action == "verify-restored":
-                    authority = _capture_authority(library)
-                    if not existing or _validate_capture_ledger(ledger) != authority["history_sha256"]:
-                        raise CaptureLedgerError("ledger restaurado ausente ou com histórico divergente")
+                    if not existing or anchored is None or _validate_capture_ledger(ledger) != anchored:
+                        raise CaptureLedgerError("ledger restaurado ausente ou com histórico divergente da âncora externa")
+                    authority = (_capture_authority(library) if library.check(CAPTURE_AUTHORITY) is not None
+                                 else {"schema": 1, "events": []})
+                    authority["history_sha256"] = anchored
                 else:
-                    if library.check(CAPTURE_AUTHORITY) is not None:
+                    if anchored is not None or library.check(CAPTURE_AUTHORITY) is not None:
                         raise CaptureLedgerError("ledger já provisionado; use verificação de restauração")
                     if action == "initialize":
                         if existing or any(directory_path.glob("*.json")):
@@ -146,8 +180,11 @@ def manage_capture_ledger(root, action: str, reviewer: str, reference: str,
                     "history_sha256": authority["history_sha256"],
                     "at": datetime.now(timezone.utc).isoformat(),
                 })
+                append_authority(CAPTURE_STREAM, snapshot, action, authority["events"][-1])
                 _save_authority(library, authority)
                 return {"status": "PASS", "history_sha256": authority["history_sha256"]}
+    except AuthorityError as exc:
+        raise CaptureLedgerError(f"ledger: {exc}") from exc
     except (sqlite3.Error, OSError) as exc:
         raise CaptureLedgerError("ledger de procedência indisponível para recuperação") from exc
 
@@ -183,20 +220,28 @@ def trusted_capture(root, approved: dict, receipt_hash: str, capture_id: str, di
             authority = _capture_authority(library)
             if authority.get("recovery_required"):
                 raise CaptureLedgerError("ledger de procedência bloqueado até verificação da restauração")
+            snapshot = read_authority(CAPTURE_STREAM)
             try:
                 if _check_ledger_entries(directory) is None:
                     raise CaptureLedgerError("ledger de procedência ausente; restaure o histórico verificado")
                 history = _validate_capture_ledger(ledger)
-                if history != authority["history_sha256"]:
-                    raise CaptureLedgerError("histórico do ledger divergente; procedência indisponível")
+                if history != authority["history_sha256"] or history != _anchored_history(snapshot):
+                    raise CaptureLedgerError("histórico do ledger divergente da âncora externa; procedência indisponível")
             except (CaptureLedgerError, sqlite3.Error, OSError):
                 _mark_capture_recovery(library, authority)
                 raise
             State(ledger).record_capture(capture_id, digest, receipt_hash, pin)
             updated = _validate_capture_ledger(ledger)
             if updated != history:
+                append_authority(CAPTURE_STREAM, snapshot, "capture", {
+                    "capture_id": capture_id, "audio_sha256": digest, "receipt_sha256": receipt_hash,
+                    "external_sha256": pin, "identity": identity,
+                    "prior_history_sha256": history, "history_sha256": updated,
+                })
                 authority["history_sha256"] = updated
                 _save_authority(library, authority)
+    except AuthorityError as exc:
+        raise CaptureLedgerError(f"ledger: {exc}") from exc
     except (sqlite3.Error, OSError) as exc:
         raise CaptureLedgerError("ledger de procedência ilegível, indisponível ou corrompido") from exc
     return verified
