@@ -69,8 +69,9 @@ def pin_charon_approval(root, profile, text="teste", **changes):
     pin = hashlib.sha256(raw).hexdigest()
     (directory / (evidence_hash + ".evidence")).write_bytes(evidence)
     (directory / (pin + ".json")).write_bytes(raw)
-    from vbp.voice_authority import record_charon_decision
+    from vbp.voice_authority import get_authority, record_charon_decision
 
+    get_authority().add_approval(pin, raw)
     record_charon_decision(pin, "approve", "fixture")
     return {"status": "approved", "sha256": pin}
 

@@ -20,6 +20,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import wave
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,6 +30,7 @@ from .budget import Budget
 from .tts_providers import NEW_PROVIDERS, PROVIDERS, effective_identity
 from .obs import StageResult
 from .state import State, sha256_file, sha256_text
+from .voice_authority import AudioStream, MAX_CHARON_AUDIO_BYTES, read_charon_audio
 
 IMG_EXT = (".png", ".jpg", ".jpeg", ".webp")
 AUD_EXT = (".wav", ".mp3", ".m4a", ".ogg")
@@ -437,8 +439,14 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         if entry.get("gerado") is True and isinstance(entry.get("entrada"), str):
             try:
                 prior, recorded_digest = _render_audio_source(files, stem, "")
-                intact = prior.is_file() and recorded_digest == sha256_file(prior)
+                prior_size = prior.stat().st_size
             except (StageResult, OSError):
+                prior_size = None
+            if prior_size is not None and profile_id == voices.CHARON_PROFILE and prior_size > MAX_CHARON_AUDIO_BYTES:
+                raise StageResult("BLOCKED", f"áudio Charon em cache excedeu o limite da {stem}")
+            try:
+                intact = prior_size is not None and prior.is_file() and recorded_digest == sha256_file(prior)
+            except OSError:
                 intact = False
             if intact:
                 if entry["entrada"] == input_hash and prior.suffix == spec.extension:
@@ -547,6 +555,10 @@ def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
                         "charon_operation_id": sha256_text(folder.parent.name, job["stem"], job["input_hash"]),
                     }
                 audio, mime = voices.synthesize_selected_voice(job["text"], dispatch_context)
+                if profile_id == voices.CHARON_PROFILE:
+                    read_charon_audio((audio, mime))
+                    if not audio.startswith(b"RIFF") and len(audio) + 44 > MAX_CHARON_AUDIO_BYTES:
+                        raise ValueError("PCM Charon excede o limite após cabeçalho WAV")
                 latency_ms = round((time.monotonic() - started) * 1000)
             except voices.TTSProductionBlocked as exc:
                 state.mark_tts_job(execution_id, job["stem"], "STARTED", "RELEASED")
@@ -565,12 +577,18 @@ def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
                         raise RuntimeError("Google Cloud retornou áudio fora do contrato WAV")
                     raw_tmp.write_bytes(audio)
                 voices._validate_wav(raw_tmp)
+                if profile_id == voices.CHARON_PROFILE:
+                    with wave.open(str(raw_tmp), "rb") as wav:
+                        if wav.getnframes() * 144_000 > (MAX_CHARON_AUDIO_BYTES - 44) * wav.getframerate():
+                            raise ValueError("áudio Charon excederia o limite na normalização")
                 if preset == DOCUMENTARY_AUDIO_PRESET:
                     _apply_documentary_mastering(raw_tmp, tmp)
                 elif provider == "google_cloud":
                     _normalize_gemini_wav(raw_tmp, tmp, speaking_rate=context["settings"].get("speaking_rate", 1.0))
                 else:
                     _normalize_gemini_wav(raw_tmp, tmp)
+                if profile_id == voices.CHARON_PROFILE and tmp.stat().st_size > MAX_CHARON_AUDIO_BYTES:
+                    raise ValueError("master Charon excedeu o limite de áudio")
                 voices._validate_wav(tmp)
                 if probe_duration(tmp) <= 0:
                     raise RuntimeError("Gemini/FFmpeg produziu master sem duração válida")
@@ -768,6 +786,7 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
     audio_inputs = {}
     manifest = Manifest(ep_dir / "audio")
     provider = cfg.get_path("narracao.provedor", "silencio")
+    charon = provider == "gemini" and cfg.get_path("narracao.voice_profile") == DOCUMENTARY_AUDIO_PROFILE_ID
     for sc in board["cenas"]:
         stem = scene_name(sc["id"])
         img = _find(ep_dir / "imagens", stem, IMG_EXT)
@@ -781,8 +800,12 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
             try:
                 if source.is_symlink() or not source.is_file():
                     raise OSError("áudio ausente ou simbólico")
-                shutil.copyfile(source, aud)
-            except OSError as exc:
+                if charon:
+                    audio, _ = read_charon_audio(AudioStream(source.open("rb"), "audio/wav"))
+                    aud.write_bytes(audio)
+                else:
+                    shutil.copyfile(source, aud)
+            except (OSError, ValueError) as exc:
                 raise StageResult("BLOCKED", f"não foi possível ler áudio validado da {stem}") from exc
             if sha256_file(aud) != digest:
                 raise StageResult("BLOCKED", f"SHA-256 do áudio da {stem} diverge do manifesto")

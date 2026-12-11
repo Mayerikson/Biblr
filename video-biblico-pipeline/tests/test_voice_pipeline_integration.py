@@ -212,17 +212,16 @@ def test_gemini_requires_explicit_paid_tts_opt_in(tmp_path, cfg, monkeypatch):
 
 def test_gemini_generates_documentary_wav_per_scene_and_reuses_cache(tmp_path, cfg, monkeypatch):
     import shutil
+    import wave
 
     cfg["geral"]["voice_library"] = str(tmp_path / "voices")
     cfg["narracao"].update({"provedor": "gemini", "voice_profile": "m-documentario-charon"})
     generated = []
     monkeypatch.setattr(voices, "prepare_selected_voice", lambda *args: _gemini_context())
     monkeypatch.setattr(voices, "estimate_selected_voice_cost", lambda text, context: 0.02)
+    pcm = bytes(2400)
     monkeypatch.setattr(voices, "synthesize_selected_voice",
-                        lambda text, context: generated.append(text) or (b"fake-gemini-pcm", "audio/pcm"))
-    monkeypatch.setattr(voices, "_write_gemini_wav",
-                        lambda _data, path: path.write_bytes(b"fake-source-wav"))
-    monkeypatch.setattr(voices, "_validate_wav", lambda _path: None)
+                        lambda text, context: generated.append(text) or (pcm, "audio/pcm"))
     monkeypatch.setattr(media, "_apply_documentary_mastering",
                         lambda source, target: shutil.copyfile(source, target))
     monkeypatch.setattr(media, "require_ffmpeg", lambda: None)
@@ -236,8 +235,9 @@ def test_gemini_generates_documentary_wav_per_scene_and_reuses_cache(tmp_path, c
     assert len(generated) == 2
     final_audio = tmp_path / "EP001" / "audio" / "cena_001.wav"
     source_audio = tmp_path / "EP001" / "audio" / "cena_001.source.wav"
-    assert final_audio.read_bytes() == b"fake-source-wav"
-    assert source_audio.read_bytes() == b"fake-source-wav"
+    assert final_audio.read_bytes() == source_audio.read_bytes()
+    with wave.open(str(source_audio), "rb") as source:
+        assert source.readframes(source.getnframes()) == pcm
     sidecar = json.loads(final_audio.with_suffix(".wav.json").read_text(encoding="utf-8"))
     assert sidecar["provider"] == "gemini"
     assert sidecar["voice_name"] == "Charon"

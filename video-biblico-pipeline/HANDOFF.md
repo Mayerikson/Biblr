@@ -127,6 +127,12 @@ A proposta é documental e ainda não implementada em código. Não importar o s
 - Revogação anterior ao início bloqueia. Resultado incerto mantém a reserva para reconciliação. Veja [o relatório da sétima rodada](docs/PR-79-SEVENTH-ROUND-FIXES.md).
 - Próxima etapa: revisão por terceiro e validação do backend quando houver provisionamento autorizado.
 
+### Oitava rodada do PR #79 — 2026-12-11
+
+- O contrato do gateway verifica o escopo aprovado antes de emitir tickets e limita o áudio por bytes recebidos.
+- Um ensaio com subprocessos validou tickets, revogação e idempotência depois de encerrar o gateway sintético abruptamente.
+- Evidências e pendências estão no [relatório da oitava rodada](docs/PR-79-EIGHTH-ROUND-FIXES.md). O backend real permanece indisponível.
+
 ## 5. Estrutura do repositório
 
 ```

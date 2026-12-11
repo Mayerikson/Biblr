@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Oitava rodada do PR #79
+
+- Confere escopo e vigência da aprovação Charon na emissão e no uso do ticket do gateway.
+- Limita o áudio Charon a 30.000.000 bytes na recepção, persistência e processamento.
+- Valida reinício do gateway sintético em processos separados com estado SQLite persistente.
+
 ## Unreleased — Sétima rodada do PR #79
 
 - Charon exige que a autoridade ordene atomicamente o início do envio e a revogação. Tickets ficam vinculados à operação e ao escopo.
