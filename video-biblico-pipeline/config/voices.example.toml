@@ -22,8 +22,14 @@ model = "s3-pro" # modelo de referência; confirme a tarifa caso mude o modelo
 format = "mp3"
 reference_id = ""
 language_code = "pt-BR"
-pricing_unit = "utf8_bytes"
-estimated_usd_per_1k_units = 0.015 # S3 Pro: US$ 15 / 1 milhão de bytes UTF-8
+# Sem desconto promocional. Revise a tabela antes de renovar a vigência.
+[providers.fish.tariffs.s3-pro]
+estimated_usd_per_1k_units = 0.015
+pricing_valid_before = "2027-01-01"
+
+[providers.fish.tariffs.drama-3]
+estimated_usd_per_1k_units = 0.050
+pricing_valid_before = "2027-01-01"
 
 [providers.elevenlabs]
 enabled = false

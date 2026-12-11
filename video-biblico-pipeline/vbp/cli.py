@@ -347,7 +347,28 @@ def cmd_voice(cfg, args) -> int:
             print(f"benchmark: {exc}", file=sys.stderr)
             return 1
         _print(result)
-        return int(any(row["status"] in ("FAIL", "BLOCKED") for row in result["providers"].values()))
+        return int(any(row["status"] in ("FAIL", "BLOCKED")
+                       or (args.captures is not None and row.get("origin", {}).get("status") != "verified_by_reviewer")
+                       for row in result["providers"].values()))
+    if args.action == "reconcile":
+        from hashlib import sha256
+
+        try:
+            with args.evidence.open("rb") as stream:
+                raw = stream.read(65_537)
+            if len(raw) > 65_536:
+                raise ValueError("comprovante TTS excede limite")
+            receipt = json.loads(raw)
+            fields = ("run_id", "scene", "provider", "model", "receipt_id", "effective_microusd")
+            if not isinstance(receipt, dict) or set(receipt) != set(fields) or any(
+                    not isinstance(receipt[field], str) or not receipt[field] for field in fields[:-1]):
+                raise ValueError("contrato do comprovante TTS inválido")
+            _print(State(cfg.workspace / "estado.sqlite3").reconcile_tts(
+                *(receipt[field] for field in fields), sha256(raw).hexdigest()))
+        except (OSError, ValueError):
+            print("reconcile: comprovante inválido, conflitante ou sem tentativa correspondente", file=sys.stderr)
+            return 1
+        return 0
     if args.action == "generate":
         if args.all_profiles:
             profile_ids = [p[0] for p in voices.PROFILES]
@@ -564,6 +585,8 @@ def main(argv: list[str] | None = None) -> int:
     vb = voice_sub.add_parser("benchmark", help="planeja ou compara capturas locais sem síntese")
     vb.add_argument("--captures", type=Path)
     vb.add_argument("--output", type=Path)
+    vr = voice_sub.add_parser("reconcile", help="registra um comprovante TTS revisado localmente")
+    vr.add_argument("--evidence", required=True, type=Path)
     vg = voice_sub.add_parser("generate", help="gera amostras com orçamento; padrão DRY_RUN")
     vg.add_argument("--profile", action="append", help="ID de perfil; pode repetir")
     vg.add_argument("--all-profiles", action="store_true")

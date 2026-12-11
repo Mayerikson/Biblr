@@ -133,6 +133,11 @@ def test_selected_voice_requires_rights_audit_and_existing_reference(tmp_path, m
     }}})
     monkeypatch.setenv("ELEVENLABS_API_KEY", "test-key-not-real")
 
+    identity = voices.effective_identity("elevenlabs", voices._effective_settings(profile, "elevenlabs"))
+    for review in (profile["rights"], profile["audits"]["elevenlabs"]):
+        review.update(binding=identity, reference_sha256=profile["reference_sha256"])
+    (profile_dir / "ficha.json").write_text(json.dumps(profile), encoding="utf-8")
+
     context = voices.prepare_selected_voice(root, "m-documentario-45", "elevenlabs")
     assert context["voice_id"] == "voice-test-123"
     assert voices.estimate_selected_voice_cost("texto de teste", context) > 0

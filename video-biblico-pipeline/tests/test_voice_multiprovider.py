@@ -19,7 +19,8 @@ def settings(provider):
         return {**common, "model": "chirp3-hd", "format": "LINEAR16", "speaking_rate": 1.15,
                 "voice_name": "pt-BR-Chirp3-HD-Achernar", "pricing_unit": "characters"}
     return {**common, "model": "s3-pro", "format": "mp3",
-            "reference_id": "authorized-id", "pricing_unit": "utf8_bytes"}
+            "reference_id": "authorized-id", "pricing_unit": "utf8_bytes",
+            "tariffs": {"s3-pro": {"estimated_usd_per_1k_units": .03, "pricing_valid_before": "2099-01-01"}}}
 
 
 def pcm():
@@ -28,6 +29,20 @@ def pcm():
         wav.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
         wav.writeframes(bytes(4800))
     return output.getvalue()
+
+
+def write_capture_evidence(sample, identity, *, capture_id="fixture-request"):
+    record = {
+        "audio_sha256": hashlib.sha256(sample.read_bytes()).hexdigest(), "identity": identity,
+        "capture_id": capture_id, "captured_at": "2026-12-11T11:00:00Z", "context": "fixture offline",
+    }
+    receipt = json.dumps(record).encode()
+    sample.with_suffix(sample.suffix + ".receipt.json").write_bytes(receipt)
+    sample.with_suffix(sample.suffix + ".origin.json").write_text(json.dumps({
+        "receipt_sha256": hashlib.sha256(receipt).hexdigest(), "status": "verified_by_reviewer",
+        "reviewer": "fixture",
+    }))
+    return record
 
 
 def test_registry_has_four_providers_and_chirp_character_price():
@@ -119,6 +134,7 @@ def test_new_provider_uses_rights_audit_cache_and_sqlite(tmp_path, cfg, monkeypa
     card = folder / "ficha.json"
     card.write_text(json.dumps(profile))
     monkeypatch.setattr(voices, "_load_provider_config", lambda _: {"providers": {provider: configuration}})
+    write_capture_evidence(sample, effective_identity(provider, configuration))
     voices.score_sample(root, folder.name, provider, naturalness=4, emotion=4, style_match=4,
                         cleanliness=4, reviewer="fixture", source_path=sample)
     voices.select_reference(root, folder.name, provider, "fixture", "fixture", source_path=sample)
@@ -199,12 +215,15 @@ def test_benchmark_validates_capture_identity_and_preserves_bytes(tmp_path, monk
     }))
     def normalize(args, **kwargs):
         from pathlib import Path
-        Path(args[-1]).write_bytes(pcm())
+        with wave.open(str(Path(args[-1])), "wb") as wav:
+            wav.setparams((1, 3, 48000, 0, "NONE", "not compressed"))
+            wav.writeframes(bytes(4800 * 3))
         return SimpleNamespace(returncode=0)
     monkeypatch.setattr(voice_benchmark.subprocess, "run", normalize)
     output = tmp_path / "results"
     report = voice_benchmark.benchmark(root, captures, output)
     assert report["providers"]["google_cloud"]["status"] == "PASS"
+    assert report["providers"]["google_cloud"]["origin"]["status"] == "UNKNOWN"
     assert report["providers"]["google_cloud"]["review"]["naturalidade_ptbr"] is None
     assert report["providers"]["fish"]["status"] == "BLOCKED"
     assert wav.read_bytes() == pcm()

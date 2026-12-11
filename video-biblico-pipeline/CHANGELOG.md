@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Correções HIGH do PR #79
+
+- Vincula a tarifa Fish vigente ao modelo efetivo e preserva a reserva conservadora por episódio.
+- Exige evidência local revisada para capturas Fish e Chirp e vincula auditoria e direitos do perfil m-documentario-45 à identidade e à referência.
+- Limita e normaliza as cópias do benchmark, separa origem revisada de origem desconhecida e registra comprovantes TTS idempotentes no SQLite.
+
 ## Unreleased — Voice Lab multiprovedor
 
 - Integra Fish Audio e Google Cloud Chirp ao pipeline condicionado aos gates de voz, com credenciais, cache, custos estimados e origem dos artefatos registrados.

@@ -16,18 +16,18 @@ No cache, Gemini e ElevenLabs conservam as chaves existentes. Fish e Google Clou
 | --- | --- | --- |
 | Gemini | `gemini` | API Interactions e `GEMINI_API_KEY`. O perfil reservado Charon exige a voz e o selo originais. |
 | ElevenLabs | `elevenlabs` | Endpoint existente por ID de voz. Chave `ELEVENLABS_API_KEY`. |
-| Fish Audio | `fish` | `POST /v1/tts`, modelo no header, ID explícito no perfil e `FISH_API_KEY`. O template usa `s3-pro`. O modelo permanece configurável; revise a tarifa associada ao mudar o ID. MP3 é o formato aceito nesta integração. |
+| Fish Audio | `fish` | `POST /v1/tts`, modelo no header, ID explícito no perfil e `FISH_API_KEY`. O template usa `s3-pro`. O modelo permanece configurável; cadastre uma tarifa vigente para cada modelo usado. MP3 é o formato aceito nesta integração. |
 | Google Cloud Chirp | `google_cloud` | SDK oficial `google-cloud-texttospeech` no extra opcional `voz-google-cloud`. REST com Application Default Credentials. Voz `pt-BR-Chirp3-HD-...`, origem LINEAR16 e normalização local para WAV PCM24 mono/48 kHz. Velocidade explícita de 0,5 a 2,0 aplicada localmente pelo FFmpeg. |
 
 As configurações locais são preservadas. O template traz os provedores desligados. Para configurar uma futura homologação autorizada de Chirp, instale o extra com `pip install ".[voz-google-cloud]"` e prepare ADC no projeto autorizado, fora do pacote e do Git. O adaptador não usa a chave do Gemini. O gate bloqueia antes de importar o SDK ou resolver ADC. A capacidade de autenticação real, os modelos e latências remotas permanecem NOT_RUN.
 
 ## Direitos e aprovação
 
-Fish e Chirp exigem aceite de processamento identificado pelo provedor. A amostra WAV para auditoria e seleção precisa estar em `amostras` do próprio perfil e ser indicada por `--source`. A auditoria grava SHA-256 e vínculo efetivo. A seleção preserva esses bytes na referência e deixa os direitos pendentes. A preparação exige que a evidência de direitos confirme o mesmo vínculo e hash, e Fish exige evidência documental de consentimento da voz. Mudanças de modelo, voz, formato ou velocidade que alterem o vínculo exigem nova revisão. Nenhuma ficha real foi modificada. O gate humano editorial permanece independente.
+Fish e Chirp exigem aceite de processamento identificado pelo provedor. A amostra WAV para auditoria e seleção precisa estar em `amostras` do próprio perfil e ser indicada por `--source`. A auditoria exige o registro de captura e a atestação revisada descritos em [Correções HIGH do PR #79](PR-79-HIGH-FIXES.md). Ela grava SHA-256, identidade e procedência. A seleção preserva esses bytes na referência e deixa os direitos pendentes. A preparação exige que a evidência de direitos confirme o mesmo vínculo e hash, e Fish exige evidência documental de consentimento da voz. Mudanças de modelo, voz, formato ou velocidade que alterem o vínculo exigem nova revisão. Nenhuma ficha real foi modificada. O gate humano editorial permanece independente.
 
 ## Tarifas e limites
 
-Fish S3 Pro publica US$ 15 por milhão de bytes UTF-8, equivalente a US$ 0,015 por mil bytes. O template usa essa estimativa para S3 Pro. Chirp usa caracteres para orçamento e o limite de conteúdo do request é separado, em bytes UTF-8. A tarifa no exemplo fica zerada para exigir valor aprovado antes do planejamento; não é uma estimativa de custo gratuito. Franquias não são deduzidas automaticamente. Gemini e ElevenLabs preservam as estimativas legadas.
+Fish S3 Pro publica US$ 15 por milhão de bytes UTF-8, equivalente a US$ 0,015 por mil bytes. O template registra essa estimativa em `[providers.fish.tariffs.s3-pro]`, com vigência obrigatória. Movimente tarifas legadas para as tabelas do modelo correspondente após a revisão da fonte. Chirp usa caracteres para orçamento e o limite de conteúdo do request é separado, em bytes UTF-8. A tarifa no exemplo fica zerada para exigir valor aprovado antes do planejamento; não é uma estimativa de custo gratuito. Franquias não são deduzidas automaticamente. Gemini e ElevenLabs preservam as estimativas legadas.
 
 O registro histórico de 02/12/2026 indica alteração da tarifa de Gemini 3.8 Flash TTS em 01/01/2027. O Cloud recebeu 403 do proxy ao consultar a página de preços. Valores novos, moeda do plano e vigência seguem pendentes de verificação documental. O template carrega a data de expiração `pricing_valid_before = "2027-01-01"`, que bloqueia o planejamento pela tarifa legada nessa data. A adição é opcional para configurações locais que ainda não têm esse campo. Atualize os campos de texto e áudio com a tabela oficial vigente antes de qualquer futura autorização de gasto. A integração offline não mediu cobrança.
 
@@ -50,7 +50,7 @@ git diff --check
 ```
 
 
-Para rollback, volte o código e os exemplos pelo revert do PR. Deixe Gemini/ElevenLabs como seleção operacional existente. Preserve a biblioteca, hashes, manifestos e ledger SQLite; as alterações não adicionam tabelas nem migrações. Guarde o material novo de benchmark separado da biblioteca. Não reconcilie reservas incertas automaticamente.
+Para rollback, volte o código e os exemplos pelo revert do PR. Deixe Gemini/ElevenLabs como seleção operacional existente. Preserve a biblioteca, hashes, manifestos e ledger SQLite; o esquema adicional de reconciliação é aditivo e preserva as tabelas anteriores. Guarde o material novo de benchmark separado da biblioteca. A reconciliação de tentativas encerradas é local e requer comprovante revisado. Consulte o procedimento no relatório de correções.
 
 ## Evidência de validação
 

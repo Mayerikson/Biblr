@@ -133,6 +133,38 @@ CREATE TABLE IF NOT EXISTS tts_jobs (
     PRIMARY KEY (run_id, scene)
 );
 
+CREATE TABLE IF NOT EXISTS tts_run_models (
+    run_id TEXT PRIMARY KEY REFERENCES tts_runs(id),
+    model TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS tts_receipts (
+    run_id TEXT NOT NULL,
+    scene TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    receipt_id TEXT NOT NULL,
+    evidence_sha256 TEXT NOT NULL,
+    effective_microusd INTEGER NOT NULL CHECK (effective_microusd >= 0),
+    recorded_at TEXT NOT NULL,
+    PRIMARY KEY (run_id, scene),
+    UNIQUE (provider, receipt_id),
+    UNIQUE (provider, evidence_sha256),
+    FOREIGN KEY (run_id, scene) REFERENCES tts_jobs(run_id, scene)
+);
+CREATE TRIGGER IF NOT EXISTS tts_receipts_no_update
+BEFORE UPDATE ON tts_receipts BEGIN SELECT RAISE(ABORT, 'tts_receipts append-only'); END;
+CREATE TRIGGER IF NOT EXISTS tts_receipts_no_delete
+BEFORE DELETE ON tts_receipts BEGIN SELECT RAISE(ABORT, 'tts_receipts append-only'); END;
+
+CREATE VIEW IF NOT EXISTS tts_job_costs AS
+SELECT j.run_id, j.scene, r.episode_id, r.provider, m.model, j.status,
+       j.estimated_microusd, p.effective_microusd,
+       p.effective_microusd - j.estimated_microusd AS delta_microusd,
+       p.receipt_id, p.evidence_sha256, p.recorded_at
+FROM tts_jobs j JOIN tts_runs r ON r.id = j.run_id
+LEFT JOIN tts_run_models m ON m.run_id = r.id
+LEFT JOIN tts_receipts p ON p.run_id = j.run_id AND p.scene = j.scene;
+
 """
 
 
@@ -190,15 +222,17 @@ class State:
 
     def plan_tts(self, episode_id: str, provider: str, observer_run_id: str | None,
                  jobs: list[tuple[str, str, int]], ceiling: int,
-                 status: str, reason: str | None) -> tuple[str, str, str | None]:
+                 status: str, reason: str | None, *, model: str = "") -> tuple[str, str, str | None]:
         """Record an estimate and atomically reserve eligible work."""
         run_id = uuid4().hex
         estimate = sum(cost for _, _, cost in jobs)
         with self.conn() as conn:
             conn.execute("BEGIN IMMEDIATE")
             history = conn.execute(
-                """SELECT j.scene, j.input_hash, j.estimated_microusd, j.status
+                """SELECT j.scene, j.input_hash, j.status, p.receipt_id,
+                          MAX(j.estimated_microusd, COALESCE(p.effective_microusd, 0)) AS booked_microusd
                    FROM tts_jobs j JOIN tts_runs r ON r.id = j.run_id
+                   LEFT JOIN tts_receipts p ON p.run_id = j.run_id AND p.scene = j.scene
                    WHERE r.episode_id = ? AND j.status IN ('RESERVED', 'STARTED', 'COMMITTED')""",
                 (episode_id,),
             ).fetchall()
@@ -209,8 +243,12 @@ class State:
             if active:
                 status, reason = "BLOCKED", "episódio com reserva TTS ativa ou interrompida"
             elif status in ("RESERVED", "DRY_RUN"):
-                if sum(row["estimated_microusd"] for row in history) + estimate > ceiling:
+                if sum(row["booked_microusd"] for row in history) + estimate > ceiling:
                     status, reason = "BLOCKED", "estimativa cumulativa de TTS excede teto do episódio"
+                elif {scene for scene, _, _ in jobs} & {
+                    row["scene"] for row in history if row["status"] == "STARTED" and row["receipt_id"] is None
+                }:
+                    status, reason = "BLOCKED", "tentativa anterior sem cache verificável; reconciliação necessária"
                 elif {(scene, key) for scene, key, _ in jobs} & {
                     (row["scene"], row["input_hash"]) for row in history
                 }:
@@ -224,6 +262,8 @@ class State:
                 (run_id, episode_id, provider, observer_run_id, now, None if status == "RESERVED" else now,
                  status, reason, estimate, ceiling, len(jobs)),
             )
+            if model:
+                conn.execute("INSERT INTO tts_run_models VALUES (?, ?)", (run_id, model))
             if status == "RESERVED":
                 conn.executemany(
                     """INSERT INTO tts_jobs (run_id, scene, input_hash, estimated_microusd, status)
@@ -231,6 +271,45 @@ class State:
                     [(run_id, scene, key, cost) for scene, key, cost in jobs],
                 )
         return run_id, status, reason
+
+    def reconcile_tts(self, run_id: str, scene: str, provider: str, model: str,
+                      receipt_id: str, effective_microusd: int, evidence_sha256: str) -> dict:
+        """Record one observed charge per attempt. Reimport of identical evidence is idempotent."""
+        if (not isinstance(receipt_id, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", receipt_id)
+                or type(effective_microusd) is not int or not 0 <= effective_microusd < 2**63
+                or not isinstance(evidence_sha256, str) or not re.fullmatch(r"[a-f0-9]{64}", evidence_sha256)):
+            raise ValueError("comprovante TTS inválido")
+        with self.conn() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            job = conn.execute(
+                """SELECT j.estimated_microusd, r.provider, m.model
+                   FROM tts_jobs j JOIN tts_runs r ON r.id = j.run_id
+                   JOIN tts_run_models m ON m.run_id = r.id
+                   WHERE j.run_id = ? AND j.scene = ? AND j.status IN ('STARTED', 'COMMITTED')
+                     AND r.status <> 'RESERVED'""", (run_id, scene),
+            ).fetchone()
+            if job is None or (job["provider"], job["model"]) != (provider, model):
+                raise ValueError("tentativa TTS encerrada com provedor/modelo correspondente não encontrada")
+            receipt = (provider, receipt_id, evidence_sha256, effective_microusd)
+            previous = conn.execute(
+                """SELECT provider, receipt_id, evidence_sha256, effective_microusd
+                   FROM tts_receipts WHERE run_id = ? AND scene = ?""", (run_id, scene),
+            ).fetchone()
+            if previous is None:
+                duplicate = conn.execute(
+                    """SELECT 1 FROM tts_receipts WHERE provider = ?
+                       AND (receipt_id = ? OR evidence_sha256 = ?)""", (provider, receipt_id, evidence_sha256),
+                ).fetchone()
+                if duplicate:
+                    raise ValueError("comprovante já usado em outra tentativa")
+                conn.execute("INSERT INTO tts_receipts VALUES (?, ?, ?, ?, ?, ?, ?)",
+                             (run_id, scene, *receipt, now_iso()))
+            elif tuple(previous) != receipt:
+                raise ValueError("tentativa já reconciliada com outro comprovante")
+        estimate = job["estimated_microusd"]
+        return {"run_id": run_id, "scene": scene, "provider": provider, "model": model,
+                "estimated_microusd": estimate, "effective_microusd": effective_microusd,
+                "delta_microusd": effective_microusd - estimate, "evidence_sha256": evidence_sha256}
 
     def mark_tts_job(self, run_id: str, scene: str, previous: str, status: str) -> None:
         with self.conn() as conn:

@@ -52,12 +52,13 @@ NEW_PROVIDERS = frozenset({"fish", "google_cloud"})
 
 def effective_identity(name: str, settings: dict) -> dict:
     spec = PROVIDERS[name]
+    output_format = {"gemini": "wav", "elevenlabs": settings.get("output_format", "mp3_44100_128"),
+                     "fish": settings.get("format", "mp3"), "google_cloud": settings.get("format")}
     return {
         "provider": name,
         "voice": spec.validate(name, settings),
         "model": settings.get("model", ""),
         "language": settings.get("language_code", spec.default_language),
-        "format": settings.get("format", "wav" if name == "gemini" else
-                               settings.get("output_format", "mp3_44100_128") if name == "elevenlabs" else "mp3"),
+        "format": output_format[name],
         "speaking_rate": settings.get("speaking_rate", 1.0) if name == "google_cloud" else None,
     }

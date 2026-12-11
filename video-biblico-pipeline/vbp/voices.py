@@ -27,7 +27,9 @@ from .config import ROOT
 from .tts_providers import NEW_PROVIDERS, PROVIDERS, effective_identity
 from .local_files import LocalDirectory, pinned_directory
 from .state import sha256_file
+from .voice_capture import capture_origin
 
+DOCUMENTARY_PROFILE = "m-documentario-45"
 CHARON_PROFILE = "m-documentario-charon"
 CHARON_REFERENCE_SHA256 = "b7771ef820fade744e74238a0281b24cc4c5ddbc39919569750821abfd109c3d"
 CHARON_MODEL = "gemini-3.8-flash-tts"
@@ -459,12 +461,15 @@ def generate_samples(voice_root: Path, profile_ids: list[str], providers: list[s
                 raise ValueError(f"provedor desconhecido: {provider}")
             settings = dict(provider_cfg.get(provider, {}))
             profile_overrides = profile.get("provider_overrides", {}).get(provider, {})
+            if provider in NEW_PROVIDERS:
+                profile_overrides = {key: value for key, value in profile_overrides.items()
+                                     if key in _provider_override_fields(provider)}
             settings.update({key: value for key, value in profile_overrides.items() if value not in (None, "")})
             if not settings.get("enabled", False):
                 raise ValueError(f"provedor {provider} não habilitado em config/voices.toml")
             text_to_generate = profile["sample_text"]
             try:
-                job_cost = _estimate_job_cost(text_to_generate, settings)
+                job_cost = estimate_selected_voice_cost(text_to_generate, {"provider": provider, "settings": settings})
             except ValueError as exc:
                 raise ValueError(f"preço de {provider} não configurado ou inválido; geração bloqueada: {exc}") from exc
             estimate += job_cost
@@ -640,8 +645,7 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
 
     Provider data-processing acknowledgment and voice usage rights are separate
     requirements. Acknowledging Gemini Free Tier terms never confirms voice rights.
-    Supports Gemini and ElevenLabs. API keys stay in memory and are never
-    serialized. Missing keys are tolerated here so cached scene audio can be reused.
+    API keys stay in memory and are never serialized. Missing keys are tolerated here so cached scene audio can be reused.
     """
     if provider not in PROVIDERS:
         raise ValueError("provedor TTS não suportado na produção")
@@ -697,12 +701,19 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
         voice != "Charon" or settings.get("model") != CHARON_MODEL
     ):
         raise ValueError("perfil Charon exige vínculo efetivo com Charon e o modelo registrado")
-    if provider in NEW_PROVIDERS:
+    if provider in NEW_PROVIDERS or profile_id == DOCUMENTARY_PROFILE:
         identity = effective_identity(provider, settings)
         rights = profile["rights"]
         if (audit.get("reference_sha256") != reference_hash or audit.get("binding") != identity
                 or rights.get("binding") != identity or rights.get("reference_sha256") != reference_hash):
             raise ValueError("referência, direitos ou auditoria não correspondem ao vínculo atual")
+        origin = audit.get("capture_origin")
+        if provider in NEW_PROVIDERS and (not isinstance(origin, dict)
+                                          or origin.get("status") != "verified_by_reviewer"
+                                          or origin.get("identity") != identity
+                                          or origin.get("audio_sha256") != reference_hash
+                                          or rights.get("capture_origin") != origin):
+            raise ValueError("amostra sem procedência registrada; refaça a auditoria e a seleção")
         if provider == "fish" and not _nonempty_text(rights.get("consent_evidence")):
             raise ValueError("Fish Audio exige evidência de consentimento da voz vinculada")
 
@@ -713,15 +724,19 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
             "api_key_env": env_name, "reference_sha256": reference_hash, spec.binding: voice}
 
 
-def _effective_settings(profile: dict, provider: str) -> dict:
+def _provider_override_fields(provider: str) -> set[str]:
+    return {PROVIDERS[provider].binding, "model", "language_code", "format", "speaking_rate"}
+
+
+def _effective_settings(profile: dict, provider: str, *, require_enabled: bool = True) -> dict:
     config = _load_provider_config(ROOT)
     settings = dict((config.get("providers") or {}).get(provider) or {})
     overrides = (profile.get("provider_overrides") or {}).get(provider) or {}
     if provider in NEW_PROVIDERS:
-        allowed = {PROVIDERS[provider].binding, "model", "language_code", "format", "speaking_rate"}
+        allowed = _provider_override_fields(provider)
         overrides = {key: value for key, value in overrides.items() if key in allowed}
     settings.update({key: value for key, value in overrides.items() if value not in (None, "")})
-    if settings.get("enabled") is not True:
+    if require_enabled and settings.get("enabled") is not True:
         raise ValueError(f"{provider} está desabilitado em config/voices.toml")
     return settings
 
@@ -733,8 +748,15 @@ def estimate_selected_voice_cost(text: str, context: dict) -> float:
         if not text.strip() or len(text.encode("utf-8")) > 5000:
             raise ValueError("texto Chirp excede o limite de 5.000 bytes ou está vazio")
         PROVIDERS[provider].validate(provider, settings)
-    if provider == "fish" and settings.get("pricing_unit") != "utf8_bytes":
-        raise ValueError("Fish Audio requer tarifa por byte UTF-8")
+    if provider == "fish":
+        PROVIDERS[provider].validate(provider, settings)
+        model = settings["model"]
+        tariffs = settings.get("tariffs")
+        tariff = tariffs.get(model) if isinstance(tariffs, dict) else None
+        if (not isinstance(tariff, dict) or not tariff.get("pricing_valid_before")
+                or type(tariff.get("estimated_usd_per_1k_units")) not in (int, float)):
+            raise ValueError("Fish Audio exige tarifa vigente cadastrada para o modelo efetivo")
+        return _estimate_job_cost(text, {**tariff, "pricing_unit": "utf8_bytes"})
     return _estimate_job_cost(text, settings)
 
 def synthesize_selected_voice(text: str, context: dict) -> tuple[bytes, str]:
@@ -775,6 +797,7 @@ def bind_provider_voice(voice_root: Path, profile_id: str, provider: str,
         if old_binding != new_binding:
             # A sample audit and rights selection belong to one exact provider voice.
             # Changing the binding invalidates them so an old approval cannot carry over.
+            _archive_review(profile, provider)
             if profile_id != CHARON_PROFILE:
                 profile["winner"] = None
                 profile["reference_audio"] = None
@@ -793,23 +816,49 @@ def _inspect_charon_audited_source(root: Path, profile: dict, provider: str,
     return target, inspect_charon_reference(root, profile)["reference_sha256"]
 
 
+def _archive_review(profile: dict, provider: str) -> None:
+    audit = profile.get("audits", {}).get(provider)
+    if audit is None and profile.get("winner") is None:
+        return
+    snapshot = {"provider": provider, "audit": audit, "winner": profile.get("winner"),
+                "reference_sha256": profile.get("reference_sha256"), "rights": profile.get("rights")}
+    history = profile.setdefault("review_history", [])
+    if not history or history[-1] != snapshot:
+        history.append(snapshot)
+
+
 def _reviewed_provider_sample(root: Path, profile_id: str, source_path, profile: dict, provider: str):
     folder = _voice_folder(root, profile_id) / "amostras"
-    source = Path(source_path).expanduser().absolute() if source_path else None
-    if source is None or source.parent.resolve() != folder.resolve() or source.suffix.lower() != ".wav":
+    if provider in NEW_PROVIDERS and source_path is None:
+        raise ValueError("forneça --source com a amostra cuja procedência foi revisada")
+    source = Path(source_path).expanduser().absolute() if source_path else folder / f"{provider}.wav"
+    if source.parent.resolve() != folder.resolve() or source.suffix.lower() != ".wav":
         raise ValueError("forneça --source com o WAV aprovado dentro de amostras do perfil")
     with pinned_directory(folder) as samples:
-        data = samples.read(source.name)
+        data = samples.read(source.name, limit=30_000_000)
+        attestation = receipt = None
+        if provider in NEW_PROVIDERS:
+            attestation = samples.read(source.name + ".origin.json", limit=65_536)
+            receipt = samples.read(source.name + ".receipt.json", limit=65_536)
     if data is None:
         raise FileNotFoundError("amostra WAV auditada ausente")
-    with wave.open(io.BytesIO(data), "rb") as wav:
-        if wav.getnframes() <= 0:
-            raise ValueError("amostra WAV sem quadros")
-    settings = _effective_settings(profile, provider)
-    binding = PROVIDERS[provider].binding
-    if profile.get("provider_overrides", {}).get(provider, {}).get(binding) != settings.get(binding):
+    try:
+        with wave.open(io.BytesIO(data), "rb") as wav:
+            frames = wav.getnframes()
+            if frames <= 0 or frames * wav.getsampwidth() * wav.getnchannels() != len(wav.readframes(frames)):
+                raise ValueError("WAV inválido: PCM vazio ou truncado")
+    except (EOFError, wave.Error) as exc:
+        raise ValueError("WAV inválido") from exc
+    digest = hashlib.sha256(data).hexdigest()
+    settings = _effective_settings(profile, provider, require_enabled=False)
+    binding_key = PROVIDERS[provider].binding
+    if provider in NEW_PROVIDERS and (
+        not profile.get("provider_overrides", {}).get(provider, {}).get(binding_key)
+        or profile["provider_overrides"][provider][binding_key] != settings.get(binding_key)
+    ):
         raise ValueError("vínculo explícito por perfil é obrigatório")
-    return data, hashlib.sha256(data).hexdigest(), effective_identity(provider, settings)
+    binding = effective_identity(provider, settings)
+    return data, digest, binding, capture_origin(attestation, receipt, digest, binding) if provider in NEW_PROVIDERS else None
 
 
 def score_sample(voice_root: Path, profile_id: str, provider: str, *,
@@ -829,15 +878,16 @@ def score_sample(voice_root: Path, profile_id: str, provider: str, *,
         if profile_id == CHARON_PROFILE:
             _, digest = _inspect_charon_audited_source(root, profile, provider, source_path)
             audited_reference["reference_sha256"] = digest
-        elif provider in NEW_PROVIDERS:
-            _, digest, binding = _reviewed_provider_sample(root, profile_id, source_path, profile, provider)
-            audited_reference.update(reference_sha256=digest, binding=binding)
+        elif provider in NEW_PROVIDERS or profile_id == DOCUMENTARY_PROFILE:
+            _, digest, binding, origin = _reviewed_provider_sample(root, profile_id, source_path, profile, provider)
+            audited_reference.update(reference_sha256=digest, binding=binding, capture_origin=origin)
         else:
             if source_path is not None:
                 raise ValueError("--source em voice score é reservado ao Charon")
             sample_files = (root / profile_id / "amostras").glob(f"{provider}.*")
             if not any(p.is_file() and p.suffix.lower() in {".wav", ".mp3"} for p in sample_files):
                 raise FileNotFoundError(f"amostra de {provider} não encontrada")
+        _archive_review(profile, provider)
         profile.setdefault("audits", {})[provider] = {
             **audited_reference,
             "naturalness_ptbr": naturalness, "emotion": emotion, "style_match": style_match,
@@ -870,9 +920,10 @@ def select_reference(voice_root: Path, profile_id: str, provider: str,
             target, reference_hash = _inspect_charon_audited_source(root, profile, provider, source_path)
             if audit.get("reference_sha256") != reference_hash:
                 raise ValueError("auditoria Charon não está vinculada ao SHA-256 da referência original")
-        elif provider in NEW_PROVIDERS:
-            data, reference_hash, binding = _reviewed_provider_sample(root, profile_id, source_path, profile, provider)
-            if audit.get("reference_sha256") != reference_hash or audit.get("binding") != binding:
+        elif provider in NEW_PROVIDERS or profile_id == DOCUMENTARY_PROFILE:
+            data, reference_hash, binding, origin = _reviewed_provider_sample(root, profile_id, source_path, profile, provider)
+            if (audit.get("reference_sha256") != reference_hash or audit.get("binding") != binding
+                    or audit.get("capture_origin") != origin):
                 raise ValueError("a amostra ou o vínculo divergem da auditoria")
             target = folder / "referencia.wav"
             directory.replace(target.name, data)
@@ -918,6 +969,7 @@ def select_reference(voice_root: Path, profile_id: str, provider: str,
                     reference_hash = sha256_file(staged)
                     directory.replace(target.name, staged.read_bytes())
 
+        _archive_review(profile, provider)
         profile["winner"] = provider
         profile["reference_audio"] = "referencia.wav"
         profile["reference_sha256"] = reference_hash
@@ -926,8 +978,9 @@ def select_reference(voice_root: Path, profile_id: str, provider: str,
         previous_rights = profile.get("rights", {})
         if not isinstance(previous_rights, dict):
             previous_rights = {}
-        if provider in NEW_PROVIDERS and (
+        if (provider in NEW_PROVIDERS or profile_id == DOCUMENTARY_PROFILE) and (
             previous_rights.get("binding") != binding or previous_rights.get("reference_sha256") != reference_hash
+            or previous_rights.get("capture_origin") != origin
         ):
             previous_rights = {}
         profile["rights"] = {
@@ -938,9 +991,9 @@ def select_reference(voice_root: Path, profile_id: str, provider: str,
             "reviewer": reviewer.strip()[:120],
             "status": "pending_verification",
         }
-        if provider in NEW_PROVIDERS:
+        if provider in NEW_PROVIDERS or profile_id == DOCUMENTARY_PROFILE:
             profile["rights"].pop("consent_evidence", None)
-            profile["rights"].update(binding=binding, reference_sha256=reference_hash)
+            profile["rights"].update(binding=binding, reference_sha256=reference_hash, capture_origin=origin)
         if profile_id != CHARON_PROFILE:
             directory.replace("referencia.txt", profile["sample_text"].encode("utf-8"))
         return target

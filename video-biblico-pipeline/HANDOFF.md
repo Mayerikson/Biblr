@@ -91,6 +91,12 @@ Auditoria da cópia atual: `vbp/obs.py`, `vbp/budget.py`, `vbp/asset_registry.py
 
 A proposta é documental e ainda não implementada em código. Não importar o stack Django/EpochDB/infraestrutura multi-tenant do Batente-Harness; aproveitar apenas padrões conceituais, sujeito à análise de licença antes de qualquer cópia literal. A `main` não deve ser alterada diretamente: implementar em branch e PR após aprovação do owner.
 
+### Correções HIGH do PR #79 — 2026-12-11
+
+- Branch local `codex/pr79-high-fixes` baseada em `31512af`. Tarifa Fish por modelo, procedência Fish/Chirp, nova revisão do perfil documental legado e reconciliação local de pagamentos registrados.
+- Os três defeitos foram reproduzidos na base, em isolamento de rede. Use `docs/PR-79-HIGH-FIXES.md` para comandos e resultados.
+- Próxima etapa: revisar as correções em segunda auditoria independente. Validação Windows nativa, documentação comercial de voz, captura e faturamento reais continuam NOT_RUN. Transporte remoto bloqueado.
+
 ## 5. Estrutura do repositório
 
 ```

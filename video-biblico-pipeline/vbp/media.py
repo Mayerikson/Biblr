@@ -465,7 +465,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
 
     state = State(cfg.workspace / "estado.sqlite3")
     execution_id, status, reason = state.plan_tts(
-        folder.parent.name, provider, observer_run_id, costs, ceiling, status, reason,
+        folder.parent.name, provider, observer_run_id, costs, ceiling, status, reason, model=model,
     )
     if status in ("BLOCKED", "DRY_RUN"):
         raise StageResult("BLOCKED", f"{reason}; nenhuma chamada foi feita (TTS {execution_id})")

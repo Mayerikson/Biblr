@@ -77,11 +77,14 @@ class LocalDirectory:
             raise
         return fd
 
-    def read(self, name: str) -> bytes | None:
+    def read(self, name: str, *, limit: int | None = None) -> bytes | None:
         if self.check(name) is None:
             return None
         with os.fdopen(self._open(name, os.O_RDONLY), "rb") as stream:
-            return stream.read()
+            data = stream.read() if limit is None else stream.read(limit + 1)
+        if limit is not None and len(data) > limit:
+            raise ValueError(f"{name}: arquivo excede limite de leitura")
+        return data
 
     def ensure_directory(self, name: str) -> None:
         entry = self._entry(name)

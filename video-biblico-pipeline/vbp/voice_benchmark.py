@@ -8,9 +8,12 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import wave
 
 from . import voices
 from .state import sha256_file
+from .local_files import pinned_directory
+from .voice_capture import capture_origin
 from .tts_providers import PROVIDERS, effective_identity
 
 PROFILE_ID = "m-documentario-45"
@@ -18,6 +21,10 @@ TEXT = ("Os registros antigos ajudam a reconstruir a história. "
         "Ao comparar as fontes, podemos distinguir os fatos das interpretações "
         "e compreender por que essa descoberta ainda importa.")
 TEXT_DIGEST = hashlib.sha256(TEXT.encode("utf-8")).hexdigest()
+MAX_SAMPLE_BYTES = 30_000_000
+MAX_BATCH_BYTES = 60_000_000
+MAX_SAMPLE_SECONDS = 45
+MAX_BATCH_SECONDS = 120
 REVIEW_FIELDS = ("naturalidade_ptbr", "emocao", "aderencia", "limpeza", "consistencia")
 
 
@@ -30,16 +37,18 @@ def _metric(value: object, field: str) -> float | None:
     return float(value)
 
 
-def _read_capture(root: Path, provider: str, expected: dict, output: Path) -> dict:
+def _read_capture(root: Path, provider: str, expected: dict, output: Path, accepted: list[dict]) -> dict:
     name = provider + PROVIDERS[provider].extension
-    sample = root / name
-    descriptor = root / (name + ".json")
-    for path in (sample, descriptor):
-        if path.resolve().parent != root or path.is_symlink() or not path.is_file():
-            raise FileNotFoundError("captura ou sidecar indisponível")
-    if descriptor.stat().st_size > 65_536 or not 0 < sample.stat().st_size <= 30_000_000:
-        raise ValueError("captura ou sidecar fora do limite de tamanho")
-    data = json.loads(descriptor.read_text(encoding="utf-8"))
+    with pinned_directory(root) as directory:
+        audio = directory.read(name, limit=MAX_SAMPLE_BYTES)
+        descriptor = directory.read(name + ".json", limit=65_536)
+        attestation = directory.read(name + ".origin.json", limit=65_536)
+        receipt = directory.read(name + ".receipt.json", limit=65_536)
+    if not audio or descriptor is None:
+        raise FileNotFoundError("captura ou sidecar indisponível")
+    if len(audio) + sum(row["input_bytes"] for row in accepted) > MAX_BATCH_BYTES:
+        raise ValueError("lote excede limite de tamanho")
+    data = json.loads(descriptor)
     if not isinstance(data, dict) or (
         data.get("provider") != provider or data.get("text_sha256") != TEXT_DIGEST
         or data.get("language_code") != "pt-BR" or data.get("voice") != expected["voice"]
@@ -56,25 +65,42 @@ def _read_capture(root: Path, provider: str, expected: dict, output: Path) -> di
     with tempfile.TemporaryDirectory(dir=output) as work:
         stage = Path(work)
         original = stage / name
-        original.write_bytes(sample.read_bytes())
-        digest = sha256_file(original)
+        original.write_bytes(audio)
+        digest = hashlib.sha256(audio).hexdigest()
         if data.get("audio_sha256") != digest:
             raise ValueError("SHA-256 da captura diverge do sidecar")
+        if any(row["original_sha256"] == digest for row in accepted):
+            raise ValueError("captura binária duplicada")
+        origin = {"status": "UNKNOWN"}
+        if attestation is not None or receipt is not None:
+            origin = capture_origin(attestation, receipt, digest, expected, text_sha256=TEXT_DIGEST)
+            if any(row["origin"].get("capture_id") == origin["capture_id"] for row in accepted):
+                raise ValueError("identificador de captura duplicado")
         normalized = stage / "normalized.wav"
         proc = subprocess.run(
             ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file",
              "-f", "wav" if original.suffix == ".wav" else "mp3", "-i", str(original),
-             "-map", "0:a:0", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s24le", str(normalized)],
+             "-map", "0:a:0", "-t", str(MAX_SAMPLE_SECONDS + 1), "-ac", "1", "-ar", "48000",
+             "-af", "loudnorm=I=-23:TP=-2:LRA=7", "-c:a", "pcm_s24le", str(normalized)],
             capture_output=True, timeout=60,
         )
         if proc.returncode:
             raise RuntimeError("FFmpeg não conseguiu normalizar a captura")
-        voices._validate_wav(normalized)
+        with wave.open(str(normalized), "rb") as wav:
+            if (wav.getnchannels(), wav.getframerate(), wav.getsampwidth()) != (1, 48000, 3):
+                raise ValueError("normalização retornou formato PCM inesperado")
+            duration = wav.getnframes() / 48000
+            if not 0 < duration <= MAX_SAMPLE_SECONDS or duration + sum(
+                    row["duration_s"] for row in accepted) > MAX_BATCH_SECONDS:
+                raise ValueError("duração excede limite por captura ou por lote")
         normalized_sha256 = sha256_file(normalized)
+        if any(row["normalized_sha256"] == normalized_sha256 for row in accepted):
+            raise ValueError("captura normalizada duplicada")
         normalized.replace(final)
     return {"status": "PASS", "original": name, "original_sha256": digest,
             "normalized": final.name, "normalized_sha256": normalized_sha256,
-            "normalized_format": "wav_pcm_s24le_mono_48000",
+            "normalized_format": "wav_pcm_s24le_mono_48000", "loudness_target_lufs": -23,
+            "true_peak_target_dbtp": -2, "origin": origin, "input_bytes": len(audio), "duration_s": duration,
             "model_version": version, "latency_ms": latency, "effective_cost_usd": effective,
             "metrics_origin": "captura informada pelo operador"}
 
@@ -101,17 +127,18 @@ def benchmark(voice_root: Path, captures: Path | None = None, output: Path | Non
                 raise ValueError("benchmark exige voz vinculada explicitamente ao perfil documental")
             identity = effective_identity(provider, settings)
             row["configuration"] = identity
-            row["estimated_cost_usd"] = voices._estimate_job_cost(TEXT, settings)
+            row["estimated_cost_usd"] = voices.estimate_selected_voice_cost(TEXT, {"provider": provider, "settings": settings})
         except (ValueError, OSError, TypeError):
             row.update(status="BLOCKED", reason="configuração, vínculo ou tarifa indisponível")
         else:
             if captures is not None:
                 try:
-                    row.update(_read_capture(captures, provider, identity, output))
+                    row.update(_read_capture(captures, provider, identity, output,
+                                             [item for item in rows.values() if item["status"] == "PASS"]))
                 except FileNotFoundError:
                     row["reason"] = "captura, sidecar ou FFmpeg indisponível"
-                except (ValueError, OSError, RuntimeError, subprocess.SubprocessError, EOFError):
-                    row.update(status="FAIL", reason="captura inválida ou falha de normalização")
+                except (ValueError, OSError, RuntimeError, subprocess.SubprocessError, EOFError, wave.Error) as exc:
+                    row.update(status="FAIL", reason=f"captura inválida ou falha de normalização ({type(exc).__name__})")
         if output is not None:
             (output / f"{provider}.json").write_text(json.dumps(row, ensure_ascii=False, indent=2), encoding="utf-8")
         rows[provider] = row

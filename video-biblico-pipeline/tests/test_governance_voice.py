@@ -258,7 +258,8 @@ estimated_usd_per_1m_text_tokens=0.50
 enabled=true
 api_key_env="FISH_API_KEY"
 model="drama-3"
-pricing_unit="utf8_bytes"
+[providers.fish.tariffs.drama-3]
+pricing_valid_before="2099-01-01"
 estimated_usd_per_1k_units=0.05
 [providers.elevenlabs]
 enabled=true
