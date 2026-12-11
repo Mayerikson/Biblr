@@ -1,0 +1,7 @@
+# Uso explícito: --config config/pipeline.charon.example.toml
+# Para uma instalação existente, mescle apenas os dois campos abaixo no TOML local.
+# O vínculo Charon deve constar na configuração efetiva da ficha Gemini selecionada.
+# Gate de direitos e bloqueio de transporte continuam obrigatórios.
+[narracao]
+provedor = "gemini"
+voice_profile = "m-documentario-charon"

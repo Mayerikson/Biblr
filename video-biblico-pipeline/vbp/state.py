@@ -17,6 +17,7 @@ import json
 import re
 import sqlite3
 import unicodedata
+from uuid import uuid4
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
@@ -108,6 +109,30 @@ CREATE TABLE IF NOT EXISTS kv (
     k TEXT PRIMARY KEY,
     v TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS tts_runs (
+    id TEXT PRIMARY KEY,
+    episode_id TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    observer_run_id TEXT,
+    created_at TEXT NOT NULL,
+    finished_at TEXT,
+    status TEXT NOT NULL,
+    reason TEXT,
+    estimated_microusd INTEGER NOT NULL,
+    ceiling_microusd INTEGER NOT NULL,
+    planned_calls INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS tts_runs_episode ON tts_runs(episode_id);
+CREATE TABLE IF NOT EXISTS tts_jobs (
+    run_id TEXT NOT NULL REFERENCES tts_runs(id),
+    scene TEXT NOT NULL,
+    input_hash TEXT NOT NULL,
+    estimated_microusd INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    PRIMARY KEY (run_id, scene)
+);
+
 """
 
 
@@ -162,6 +187,71 @@ class State:
             raise
         finally:
             conn.close()
+
+    def plan_tts(self, episode_id: str, provider: str, observer_run_id: str | None,
+                 jobs: list[tuple[str, str, int]], ceiling: int,
+                 status: str, reason: str | None) -> tuple[str, str, str | None]:
+        """Record an estimate and atomically reserve eligible work."""
+        run_id = uuid4().hex
+        estimate = sum(cost for _, _, cost in jobs)
+        with self.conn() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            history = conn.execute(
+                """SELECT j.scene, j.input_hash, j.estimated_microusd, j.status
+                   FROM tts_jobs j JOIN tts_runs r ON r.id = j.run_id
+                   WHERE r.episode_id = ? AND j.status IN ('RESERVED', 'STARTED', 'COMMITTED')""",
+                (episode_id,),
+            ).fetchall()
+            active = status in ("RESERVED", "DRY_RUN", "PASS") and conn.execute(
+                "SELECT 1 FROM tts_runs WHERE episode_id = ? AND status = 'RESERVED'",
+                (episode_id,),
+            ).fetchone()
+            if active:
+                status, reason = "BLOCKED", "episódio com reserva TTS ativa ou interrompida"
+            elif status in ("RESERVED", "DRY_RUN"):
+                if sum(row["estimated_microusd"] for row in history) + estimate > ceiling:
+                    status, reason = "BLOCKED", "estimativa cumulativa de TTS excede teto do episódio"
+                elif {(scene, key) for scene, key, _ in jobs} & {
+                    (row["scene"], row["input_hash"]) for row in history
+                }:
+                    status, reason = "BLOCKED", "tentativa anterior sem cache verificável; reconciliação necessária"
+            now = now_iso()
+            conn.execute(
+                """INSERT INTO tts_runs
+                   (id, episode_id, provider, observer_run_id, created_at, finished_at, status, reason,
+                    estimated_microusd, ceiling_microusd, planned_calls)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (run_id, episode_id, provider, observer_run_id, now, None if status == "RESERVED" else now,
+                 status, reason, estimate, ceiling, len(jobs)),
+            )
+            if status == "RESERVED":
+                conn.executemany(
+                    """INSERT INTO tts_jobs (run_id, scene, input_hash, estimated_microusd, status)
+                       VALUES (?, ?, ?, ?, 'RESERVED')""",
+                    [(run_id, scene, key, cost) for scene, key, cost in jobs],
+                )
+        return run_id, status, reason
+
+    def mark_tts_job(self, run_id: str, scene: str, previous: str, status: str) -> None:
+        with self.conn() as conn:
+            updated = conn.execute(
+                "UPDATE tts_jobs SET status = ? WHERE run_id = ? AND scene = ? AND status = ?",
+                (status, run_id, scene, previous),
+            )
+            if updated.rowcount != 1:
+                raise RuntimeError("transição inválida no orçamento TTS")
+
+    def finish_tts(self, run_id: str, status: str, reason: str | None) -> None:
+        with self.conn() as conn:
+            conn.execute(
+                "UPDATE tts_jobs SET status = 'RELEASED' WHERE run_id = ? AND status = 'RESERVED'",
+                (run_id,),
+            )
+            conn.execute(
+                """UPDATE tts_runs SET status = ?, reason = ?, finished_at = ?
+                   WHERE id = ? AND status = 'RESERVED'""",
+                (status, reason, now_iso(), run_id),
+            )
 
     # ---- episódios -----------------------------------------------------
 

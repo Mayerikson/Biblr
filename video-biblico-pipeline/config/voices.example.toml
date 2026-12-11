@@ -7,7 +7,7 @@
 enabled = false
 api_key_env = "GEMINI_API_KEY"
 model = "gemini-3.8-flash-tts"
-voice_name = "Kore"
+voice_name = "Kore" # padrão geral; Charon requer vínculo específico no perfil
 pricing_unit = "audio_seconds"
 estimated_usd_per_10_seconds = 0.00225
 estimated_words_per_minute = 150

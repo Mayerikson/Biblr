@@ -16,14 +16,16 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import urllib.error
 import urllib.request
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .assets import Manifest
 from .obs import StageResult
-from .state import sha256_file, sha256_text
+from .state import State, sha256_file, sha256_text
 
 IMG_EXT = (".png", ".jpg", ".jpeg", ".webp")
 AUD_EXT = (".wav", ".mp3", ".m4a", ".ogg")
@@ -382,7 +384,8 @@ def _normalize_gemini_wav(source: Path, target: Path) -> None:
 
 
 def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
-                             files: Manifest, allow_paid: bool, provider: str) -> dict:
+                             files: Manifest, allow_paid: bool, provider: str,
+                             *, observer_run_id: str | None = None) -> dict:
     from . import voices
 
     profile_id = str(cfg.get_path("narracao.voice_profile", "")).strip()
@@ -433,19 +436,61 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         jobs.append({"stem": stem, "text": text, "input_hash": input_hash, "estimate": estimate})
 
     estimated_total = sum(job["estimate"] for job in jobs)
-    if len(jobs) > max_calls:
-        raise StageResult("BLOCKED", f"TTS exigiria {len(jobs)} chamadas; limite por episódio: {max_calls}")
-    if not math.isfinite(estimated_total) or estimated_total > max_cost:
-        raise StageResult("BLOCKED", f"custo estimado US${estimated_total:.4f} excede teto US${max_cost:.2f}; nenhuma chamada foi feita")
-    if jobs and not allow_paid:
-        raise StageResult("BLOCKED", f"{provider} preparado: {len(jobs)} chamadas, estimativa US${estimated_total:.4f}. "
-                                     "Confirme o custo e execute novamente com --tts-live; nenhuma chamada foi feita")
-    if jobs and not context.get("api_key"):
-        env_name = context.get("api_key_env") or ("GEMINI_API_KEY" if is_gemini else "ELEVENLABS_API_KEY")
-        raise StageResult("BLOCKED", f"variável {env_name} ausente; nenhuma chamada foi feita")
-    if jobs:
-        require_ffmpeg()
+    def microusd(value: float, rounding) -> int:
+        return int((Decimal(str(value)) * 1_000_000).to_integral_value(rounding=rounding))
 
+    ceiling = microusd(max_cost, ROUND_FLOOR)
+    costs = [(job["stem"], job["input_hash"], microusd(job["estimate"], ROUND_CEILING)) for job in jobs]
+    if max(ceiling, sum(cost for _, _, cost in costs)) >= 2**63:
+        raise StageResult("BLOCKED", "estimativa ou teto de TTS excede o formato do orçamento")
+    status, reason = "RESERVED", None
+    if len(jobs) > max_calls:
+        status, reason = "BLOCKED", f"TTS exigiria {len(jobs)} chamadas; limite por episódio: {max_calls}"
+    elif not math.isfinite(estimated_total) or estimated_total > max_cost:
+        status, reason = "BLOCKED", "estimativa de TTS excede teto do episódio"
+    elif not jobs:
+        status = "PASS"
+    elif not allow_paid:
+        status, reason = "DRY_RUN", f"{provider} preparado: {len(jobs)} chamadas, estimativa US${estimated_total:.4f}. Confirme com --tts-live"
+    elif not context.get("api_key"):
+        env_name = context.get("api_key_env") or ("GEMINI_API_KEY" if is_gemini else "ELEVENLABS_API_KEY")
+        status, reason = "BLOCKED", f"variável {env_name} ausente"
+
+    state = State(cfg.workspace / "estado.sqlite3")
+    execution_id, status, reason = state.plan_tts(
+        folder.parent.name, provider, observer_run_id, costs, ceiling, status, reason,
+    )
+    if status in ("BLOCKED", "DRY_RUN"):
+        raise StageResult("BLOCKED", f"{reason}; nenhuma chamada foi feita (TTS {execution_id})")
+
+    try:
+        if jobs:
+            require_ffmpeg()
+        made = _render_tts_jobs(jobs, folder, Manifest(folder), provider, context, profile_id,
+                                model, voice_identity, output_format, language_code, preset,
+                                state, execution_id)
+    except BaseException as exc:
+        final_status = exc.status if isinstance(exc, StageResult) else (
+            "CANCELLED" if isinstance(exc, KeyboardInterrupt) else "FAIL"
+        )
+        state.finish_tts(execution_id, final_status, "execução interrompida antes da conclusão")
+        raise
+    else:
+        state.finish_tts(execution_id, "PASS", None)
+
+    return {"provedor": provider, "perfil": profile_id, "geradas": made,
+            "reaproveitadas": reused, "chamadas": len(jobs), "tts_execution_id": execution_id,
+            "custo_estimado_usd": round(estimated_total, 6), "custo_confirmado": False,
+            "audio_preset": preset}
+
+
+def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
+                     model, voice_identity, output_format, language_code, preset,
+                     state, execution_id) -> int:
+    from . import voices
+
+    is_gemini = provider == "gemini"
+    reference_hash = context["reference_sha256"]
     made = 0
     for job in jobs:
         ext = ".wav" if is_gemini else ".mp3"
@@ -454,13 +499,16 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         raw_target = folder / f"{job['stem']}.source.wav" if is_gemini else None
         raw_tmp = raw_target.with_suffix(raw_target.suffix + ".tmp") if raw_target else None
         try:
+            state.mark_tts_job(execution_id, job["stem"], "RESERVED", "STARTED")
             try:
                 audio, _mime = voices.synthesize_selected_voice(job["text"], context)
             except voices.TTSProductionBlocked as exc:
+                state.mark_tts_job(execution_id, job["stem"], "STARTED", "RELEASED")
                 raise StageResult("BLOCKED", str(exc)) from None
             except Exception:
                 # Provider responses and exceptions can echo credentials or request data.
                 raise StageResult("FAIL", f"falha no provedor TTS {provider}") from None
+            state.mark_tts_job(execution_id, job["stem"], "STARTED", "COMMITTED")
             if not isinstance(audio, bytes) or not audio:
                 raise RuntimeError(f"{provider} retornou áudio vazio ou inválido")
             if is_gemini:
@@ -492,7 +540,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
             if raw_tmp:
                 raw_tmp.replace(raw_target)
             tmp.replace(target)
-        except Exception:
+        except BaseException:
             tmp.unlink(missing_ok=True)
             if raw_tmp:
                 raw_tmp.unlink(missing_ok=True)
@@ -503,6 +551,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
             "voice_name" if is_gemini else "voice_id": voice_identity,
             "model": model, "output_format": output_format, "language_code": language_code,
             "reference_sha256": reference_hash, "input_sha256": job["input_hash"],
+            "tts_execution_id": execution_id,
             "text_sha256": sha256_text(job["text"]), "audio_sha256": sha256_file(target),
             "mime_type": "audio/wav" if is_gemini else "audio/mpeg",
             "estimated_cost_usd": round(job["estimate"], 6), "cost_confirmed": False,
@@ -515,10 +564,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         files.record(job["stem"], target, job["input_hash"], generated=True)
         made += 1
 
-    return {"provedor": provider, "perfil": profile_id, "geradas": made,
-            "reaproveitadas": reused, "chamadas": len(jobs),
-            "custo_estimado_usd": round(estimated_total, 6), "custo_confirmado": False,
-            "audio_preset": preset}
+    return made
 
 
 def _make_elevenlabs_narration(board: dict, folder: Path, cfg, texts: dict,
@@ -527,7 +573,8 @@ def _make_elevenlabs_narration(board: dict, folder: Path, cfg, texts: dict,
     return _make_paid_tts_narration(board, folder, cfg, texts, files, allow_paid, "elevenlabs")
 
 
-def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False) -> dict:
+def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
+                   *, observer_run_id: str | None = None) -> dict:
     folder = ep_dir / "audio"
     folder.mkdir(parents=True, exist_ok=True)
     provider = cfg.get_path("narracao.provedor", "silencio")
@@ -546,7 +593,8 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False) -> 
         ensure_ascii=False, indent=2), encoding="utf-8")
     files = Manifest(folder)
     if provider in ("elevenlabs", "gemini"):
-        return _make_paid_tts_narration(board, folder, cfg, texts, files, allow_paid, provider)
+        return _make_paid_tts_narration(board, folder, cfg, texts, files, allow_paid, provider,
+                                         observer_run_id=observer_run_id)
 
     voice = {"piper": cfg.get_path("narracao.piper_modelo", ""),
              "edge": cfg.get_path("narracao.edge_voz", "pt-BR-AntonioNeural")}.get(provider, "")
@@ -630,6 +678,29 @@ def _motion_filter(motion: str, frames: int, w: int, h: int, fps: int) -> str:
     return f"{pre},zoompan={z}:d={d}:s={w}x{h}:fps={fps},format=yuv420p"
 
 
+def _render_audio_source(manifest: Manifest, stem: str, provider: str) -> tuple[Path, str]:
+    entry = manifest.data.get(stem)
+    if entry is None:
+        if manifest.path.exists() or provider in ("gemini", "elevenlabs"):
+            raise StageResult("BLOCKED", f"manifesto sem áudio validado da {stem}")
+        # Legacy local render workspaces can contain a single untracked audio.
+        matches = [manifest.folder / (stem + suffix) for suffix in AUD_EXT
+                   if (manifest.folder / (stem + suffix)).is_file()]
+        if len(matches) != 1:
+            raise StageResult("BLOCKED", f"áudio ausente ou ambíguo da {stem}")
+        return matches[0], sha256_file(matches[0])
+
+    name = entry.get("arquivo") if isinstance(entry, dict) else None
+    digest = entry.get("arquivo_hash") if isinstance(entry, dict) else None
+    if name not in [stem + suffix for suffix in AUD_EXT] or not isinstance(digest, str):
+        raise StageResult("BLOCKED", f"manifesto de áudio inválido da {stem}")
+    if provider in ("gemini", "elevenlabs"):
+        extension = ".wav" if provider == "gemini" else ".mp3"
+        if name != stem + extension or entry.get("gerado") is not True:
+            raise StageResult("BLOCKED", f"áudio da {stem} incompatível com {provider}")
+    return manifest.folder / name, digest
+
+
 def render(board: dict, ep_dir: Path, cfg) -> dict:
     require_ffmpeg()
     w, h = int(cfg.get_path("video.largura")), int(cfg.get_path("video.altura"))
@@ -638,28 +709,44 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
     clips = ep_dir / "clipes"
     clips.mkdir(parents=True, exist_ok=True)
     durations: list[tuple[str, float]] = []
+    audio_inputs = {}
+    manifest = Manifest(ep_dir / "audio")
+    provider = cfg.get_path("narracao.provedor", "silencio")
     for sc in board["cenas"]:
         stem = scene_name(sc["id"])
         img = _find(ep_dir / "imagens", stem, IMG_EXT)
-        aud = _find(ep_dir / "audio", stem, AUD_EXT)
-        if not img or not aud:
-            raise StageResult("BLOCKED", f"faltando imagem ou áudio da {stem}")
-        dur = probe_duration(aud)
-        durations.append((sc["texto"], dur))
-        out = clips / f"{stem}.mp4"
-        motion = "dutch" if sc["plano"] == "dutch_angle" else sc["movimento"]
-        key = sha256_text("ffmpeg-builtin-1", sha256_file(img), sha256_file(aud), motion,
-                          f"{w}x{h}", str(fps), crf, str(preset))
-        stamp = clips / f"{stem}.hash"
-        if out.exists() and stamp.exists() and stamp.read_text() == key:
-            continue  # clipe já renderizado com as mesmas entradas
-        stamp.unlink(missing_ok=True)
-        vf = _motion_filter(motion, math.ceil(dur * fps), w, h, fps)
-        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
-             "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a",
-             "-c:v", "libx264", "-preset", preset, "-crf", crf, "-r", str(fps),
-             "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", str(out)])
-        stamp.write_text(key)
+        source, digest = _render_audio_source(manifest, stem, provider)
+        if not img:
+            raise StageResult("BLOCKED", f"faltando imagem da {stem}")
+        # Feed FFmpeg the actual bytes validated by SHA-256. Validating a
+        # path and letting FFmpeg reopen that path allows an intervening swap.
+        with tempfile.TemporaryDirectory(prefix="biblr-render-audio-") as staging:
+            aud = Path(staging) / source.name
+            try:
+                if source.is_symlink() or not source.is_file():
+                    raise OSError("áudio ausente ou simbólico")
+                shutil.copyfile(source, aud)
+            except OSError as exc:
+                raise StageResult("BLOCKED", f"não foi possível ler áudio validado da {stem}") from exc
+            if sha256_file(aud) != digest:
+                raise StageResult("BLOCKED", f"SHA-256 do áudio da {stem} diverge do manifesto")
+            audio_inputs[stem] = {"arquivo": source.name, "sha256": digest}
+            dur = probe_duration(aud)
+            durations.append((sc["texto"], dur))
+            out = clips / f"{stem}.mp4"
+            motion = "dutch" if sc["plano"] == "dutch_angle" else sc["movimento"]
+            key = sha256_text("ffmpeg-builtin-1", sha256_file(img), digest, motion,
+                              f"{w}x{h}", str(fps), crf, str(preset))
+            stamp = clips / f"{stem}.hash"
+            if out.exists() and stamp.exists() and stamp.read_text() == key:
+                continue  # clipe já renderizado com as mesmas entradas
+            stamp.unlink(missing_ok=True)
+            vf = _motion_filter(motion, math.ceil(dur * fps), w, h, fps)
+            run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
+                 "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a",
+                 "-c:v", "libx264", "-preset", preset, "-crf", crf, "-r", str(fps),
+                 "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", str(out)])
+            stamp.write_text(key)
     concat_list = clips / "lista.txt"
     concat_list.write_text("".join(f"file '{scene_name(s['id'])}.mp4'\n" for s in board["cenas"]), encoding="utf-8")
     raw = ep_dir / "video_sem_legenda.mp4"
@@ -673,7 +760,7 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
     thumb = make_thumbnail(board, ep_dir)
     total = sum(d for _, d in durations)
     return {"video": str(final), "legendas": str(srt), "thumbnail": thumb, "duracao_s": round(total, 2),
-            "cenas": len(durations), "preset": preset, "crf": crf}
+            "cenas": len(durations), "preset": preset, "crf": crf, "audio_inputs": audio_inputs}
 
 
 def make_thumbnail(board: dict, ep_dir: Path) -> str | None:

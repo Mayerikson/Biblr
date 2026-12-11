@@ -363,7 +363,7 @@ def cmd_voice(cfg, args) -> int:
             cfg.voice_library, args.profile, args.provider,
             naturalness=args.naturalness, emotion=args.emotion,
             style_match=args.style_match, cleanliness=args.cleanliness,
-            reviewer=args.auditor, notes=args.notes or "",
+            reviewer=args.auditor, notes=args.notes or "", source_path=args.source,
         )
         _print(result)
         return 0
@@ -550,6 +550,8 @@ def main(argv: list[str] | None = None) -> int:
     voice_sub = voice.add_subparsers(dest="action", required=True)
     voice_sub.add_parser("init", help="cria os 10 perfis de voz PT-BR")
     voice_sub.add_parser("list", help="lista os perfis disponíveis")
+    charon = voice_sub.add_parser("inspect-charon", help="verifica os originais Charon em modo somente leitura")
+    charon.add_argument("--library", type=Path, required=True, help="diretório que contém o perfil Charon")
     vg = voice_sub.add_parser("generate", help="gera amostras com orçamento; padrão DRY_RUN")
     vg.add_argument("--profile", action="append", help="ID de perfil; pode repetir")
     vg.add_argument("--all-profiles", action="store_true")
@@ -566,6 +568,7 @@ def main(argv: list[str] | None = None) -> int:
     vscore.add_argument("--naturalness", type=int, required=True); vscore.add_argument("--emotion", type=int, required=True)
     vscore.add_argument("--style-match", type=int, required=True); vscore.add_argument("--cleanliness", type=int, required=True)
     vscore.add_argument("--auditor", required=True); vscore.add_argument("--notes")
+    vscore.add_argument("--source", type=Path, help="referencia.wav original, obrigatório apenas para Charon")
     vs = voice_sub.add_parser("select", help="seleciona amostra como referência após auditoria e revisão de direitos")
     vs.add_argument("--profile", required=True); vs.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
     vs.add_argument("--reviewer", required=True); vs.add_argument("--rights-evidence", default=""); vs.add_argument("--source", default=None, help="arquivo WAV/MP3 específico para selecionar")
@@ -639,6 +642,13 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     if args.cmd == "review-art":
         return cmd_review_art(args)
+    if args.cmd == "voice" and args.action == "inspect-charon":
+        try:
+            _print(voices.inspect_charon_reference(args.library))
+            return 0
+        except (ValueError, OSError) as exc:
+            _print({"status": "FAIL", "reason": str(exc)})
+            return 1
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
