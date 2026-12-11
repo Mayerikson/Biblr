@@ -4,7 +4,7 @@
 
 ## Gancho
 
-Em 1947, uma caverna nas falésias do deserto guardava algo que ninguém esperava: antigos rolos escondidos em jarros. A descoberta feita por pastores beduínos desencadearia uma investigação que revelaria milhares de fragmentos e mudaria o estudo do judaísmo do período do Segundo Templo. Mas o que esses manuscritos realmente permitem afirmar — e quais mistérios continuam sem resposta?
+Em 1947, antigos rolos vieram à luz numa caverna perto de Qumran, junto ao Mar Morto. Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros manuscritos. Nos anos seguintes, novas buscas revelaram milhares de fragmentos e mudaram o estudo do judaísmo do período do Segundo Templo. Mas o que esses textos realmente permitem afirmar?
 
 ## 1. Um deserto, muitas histórias
 
