@@ -11,6 +11,7 @@ Cada etapa:
 from __future__ import annotations
 
 import json
+import tempfile
 from pathlib import Path
 
 from . import approval, media, publish, script as script_mod, storyboard as sb_mod
@@ -22,15 +23,18 @@ from .state import State, sha256_text
 from .renderers import RenderRequest, load_renderer
 from .policy import ActionRequest, DecisionStatus, PolicyEngine, RiskClass, ToolRegistry, ToolSpec
 
-STORYBOARD_RULES_VERSION = "4"  # invalida storyboards sem classificação visual híbrida
+STORYBOARD_RULES_VERSION = "8"  # invalida storyboards sem classificação visual híbrida
 
 
 class Pipeline:
     def __init__(self, cfg: Config, providers: list[Provider] | None = None, live: bool = False, echo: bool = True,
-                 tts_live: bool = False):
+                 tts_live: bool = False, images_live: bool = False,
+                 image_scene_ids: list[int] | None = None):
         self.cfg = cfg
         self.live = live
         self.tts_live = tts_live
+        self.images_live = images_live
+        self.image_scene_ids = image_scene_ids
         self.ws = cfg.workspace
         self.ws.mkdir(parents=True, exist_ok=True)
         self.state = State(self.ws / "estado.sqlite3")
@@ -62,17 +66,47 @@ class Pipeline:
         return sha256_text(*[json.dumps(self.cfg.get_path(p), sort_keys=True, ensure_ascii=False) for p in paths])
 
     # ------------------------------------------------------------ execução
-    def run(self, ep_id: str, until: str | None = None, publish_at: str | None = None) -> dict:
+    def run(self, ep_id: str, until: str | None = None, publish_at: str | None = None, rebuild_storyboard: bool = False) -> dict:
         ep = self.state.episode(ep_id)
         if not ep:
             raise ValueError(f"episódio {ep_id} não existe (use import-pauta ou add)")
         if self._llm is not None:
             self._llm.reset_run()
-        stages = [("ROTEIRO", self.stage_script), ("STORYBOARD", self.stage_storyboard),
-                  ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
-                  ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
-                  ("PUBLICACAO", lambda e, i: self.stage_publish(e, i, publish_at))]
-        self.obs.event("run_start", episode=ep_id, until=until, live=self.live, tts_live=self.tts_live)
+        # A human approval freezes the exact script + storyboard pair. Check it
+        # BEFORE any stage that can regenerate those files or spend LLM budget.
+        prior = self.state.latest_approval(ep_id)
+        if prior and prior.get("decision") == "APROVADO":
+            approved, approval_reason = approval.is_approved(self.state, ep_id, self.ep_dir(ep_id))
+            if not approved:
+                def block_stale_approval(_ep: dict, _info: dict) -> None:
+                    raise StageResult("BLOCKED", f"aprovação anterior inválida: {approval_reason}; revise o conteúdo e aprove novamente")
+                stages = [("APROVACAO", block_stale_approval)]
+            else:
+                def skip_frozen_script(_ep: dict, _info: dict) -> None:
+                    raise StageResult("SKIPPED", "conteúdo congelado por aprovação humana vigente")
+                def skip_frozen_storyboard(_ep: dict, _info: dict) -> None:
+                    raise StageResult("SKIPPED", "storyboard preservado pela aprovação humana vigente")
+                stages = [("ROTEIRO", skip_frozen_script), ("STORYBOARD", skip_frozen_storyboard),
+                          ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
+                          ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
+                          ("PUBLICACAO", lambda e, i: self.stage_publish(e, i, publish_at))]
+        else:
+            stages = [("ROTEIRO", self.stage_script), ("STORYBOARD", self.stage_storyboard),
+                      ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
+                      ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
+                      ("PUBLICACAO", lambda e, i: self.stage_publish(e, i, publish_at))]
+        if rebuild_storyboard:
+            def rebuild(e: dict, info: dict) -> None:
+                if ((until and until.upper() != "STORYBOARD") or publish_at
+                        or self.live or self.images_live or self.tts_live or self.image_scene_ids):
+                    raise StageResult("BLOCKED", "reconstrução aceita apenas STORYBOARD, sem opções LIVE")
+                if prior and prior.get("decision") == "APROVADO":
+                    raise StageResult("BLOCKED", "aprovação registrada; solicite revisão humana antes de reconstruir")
+                self.stage_storyboard(e, info, force=True)
+                self.state.set_status(ep_id, "AGUARDANDO_APROVACAO")
+
+            stages = [("STORYBOARD", rebuild)]
+        self.obs.event("run_start", episode=ep_id, until=until, live=self.live, tts_live=self.tts_live, images_live=self.images_live)
         for name, fn in stages:
             with self.obs.span(name, ep_id) as info:
                 try:
@@ -84,6 +118,12 @@ class Pipeline:
                 except BudgetExceeded as exc:
                     self._diagnose(ep_id, name, f"orçamento: {exc}")
                     raise StageResult("BLOCKED", f"orçamento estourado: {exc}") from exc
+            if info["status"] == "CANCELLED":
+                self.obs.event(
+                    "run_interrupted", episode=ep_id, stage=name,
+                    status="CANCELLED", reason="execução interrompida pelo usuário (Ctrl+C)",
+                )
+                break
             if info["status"] in ("FAIL", "BLOCKED"):
                 if info["status"] == "FAIL":
                     self._diagnose(ep_id, name, info["reason"])
@@ -329,29 +369,62 @@ class Pipeline:
         raise StageResult("BLOCKED", f"roteiro reprovado na validação após {max_try} tentativas")
 
     # ------------------------------------------------------------ STORYBOARD
-    def stage_storyboard(self, ep: dict, info: dict) -> None:
+    def stage_storyboard(self, ep: dict, info: dict, force: bool = False) -> None:
         d = self.ep_dir(ep["id"])
         roteiro = d / "roteiro.json"
-        in_hash = sha256_text(roteiro.read_text(encoding="utf-8"), STORYBOARD_RULES_VERSION,
-                              self._cfg_hash("personagens", "imagens.estilo", "video.palavras_por_cena", "storyboard"),
-                              self._prompt_files_hash("storyboard.md"))
-        if self.state.is_fresh(ep["id"], "STORYBOARD", in_hash):
+        if not roteiro.is_file():
+            raise StageResult("BLOCKED", "roteiro.json ausente; a reconstrução exige um roteiro existente")
+        script_text = roteiro.read_text(encoding="utf-8")
+        character_order = list(self.cfg.get_path("personagens", {}) or {})
+        in_hash = sha256_text(
+            script_text, STORYBOARD_RULES_VERSION, json.dumps(character_order, ensure_ascii=False),
+            self._cfg_hash("personagens", "imagens.estilo", "video.palavras_por_cena",
+                           "roteiro.tipo_conteudo", "storyboard", "llm", "orcamento"),
+            self._prompt_files_hash("storyboard.md"),
+        )
+        if not force and self.state.is_fresh(ep["id"], "STORYBOARD", in_hash):
             raise StageResult("SKIPPED", "storyboard já existe para o roteiro atual")
-        script = json.loads(roteiro.read_text(encoding="utf-8"))
-        board, explain = sb_mod.build_storyboard(script, self.cfg)
+        board, explain = sb_mod.build_storyboard(json.loads(script_text), self.cfg)
         self.budget.check_scenes(len(board["cenas"]))
-        explain["llm_descricoes"] = "desligado"
+        explain["versao_regras"] = STORYBOARD_RULES_VERSION
+        explain["llm_descricoes"] = {"status": "NOT_RUN", "motivo": "desligado"}
         if self.cfg.get_path("storyboard.usar_llm", True):
             try:
-                desc, prov = self.llm.json(sb_mod.storyboard_prompt(board, self.cfg, ROOT),
-                                           temperature=float(self.cfg.get_path("llm.temperatura_storyboard", 0.3)),
-                                           stage="STORYBOARD", episode=ep["id"])
-                n = sb_mod.apply_llm_descriptions(board, desc, self.cfg.get_path("imagens.estilo", ""))
-                explain["llm_descricoes"] = {"cenas_atualizadas": n, "proveniencia": prov}
-            except (LLMError, BudgetExceeded, AttributeError, TypeError, ValueError) as exc:  # degradação graciosa: regras continuam valendo
-                explain["llm_descricoes"] = f"falhou, mantidas descrições por regra: {exc}"
+                desc, prov = self.llm.json(
+                    sb_mod.storyboard_prompt(board, self.cfg, ROOT),
+                    temperature=float(self.cfg.get_path("llm.temperatura_storyboard", 0.3)),
+                    stage="STORYBOARD", episode=ep["id"], use_cache=False, store_response=False,
+                )
+                n = sb_mod.apply_llm_descriptions(board, desc, board["estilo"])
+                explain["llm_descricoes"] = {
+                    "cenas_atualizadas": n, "cenas_por_regra": len(board["cenas"]) - n,
+                    "proveniencia": {key: prov[key] for key in ("provider", "model") if key in prov},
+                }
+            except (LLMError, BudgetExceeded) as exc:
+                reason = "orcamento" if isinstance(exc, BudgetExceeded) else "llm_indisponivel"
+                explain["llm_descricoes"] = {"status": "BLOCKED", "motivo": reason}
+                for scene in board["cenas"]:
+                    scene["cvi"]["description_fallback_reason"] = reason
+        cvi_scenes = [scene["cvi"] for scene in board["cenas"]]
+        for decision, scene in zip(explain["decisoes"], board["cenas"], strict=True):
+            decision["tipo_visual"] = scene["tipo_visual"]
+            decision["cvi"] = scene["cvi"]
+        explain["cvi"] = sb_mod.summarize_cvi(cvi_scenes)
+        if script_text != roteiro.read_text(encoding="utf-8"):
+            raise StageResult("BLOCKED", "roteiro mudou durante a geração; revise e reexecute")
+        latest = self.state.latest_approval(ep["id"])
+        if latest and latest.get("decision") == "APROVADO":
+            raise StageResult("BLOCKED", "aprovação registrada; storyboard preservado")
         path = d / "storyboard.json"
-        path.write_text(json.dumps(board, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=d, delete=False) as stream:
+                temporary = Path(stream.name)
+                json.dump(board, stream, ensure_ascii=False, indent=2, allow_nan=False)
+            temporary.replace(path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
         Observer.explain(path, {"etapa": "STORYBOARD", "run_id": self.obs.run_id, **explain})
         self.state.save_artifact(ep["id"], "STORYBOARD", path, in_hash)
         self.state.set_status(ep["id"], "STORYBOARD")
@@ -373,7 +446,10 @@ class Pipeline:
         return json.loads((self.ep_dir(ep_id) / "storyboard.json").read_text(encoding="utf-8"))
 
     def stage_images(self, ep: dict, info: dict) -> None:
-        result = media.make_images(self._board(ep["id"]), self.ep_dir(ep["id"]), self.cfg)
+        result = media.make_images(
+            self._board(ep["id"]), self.ep_dir(ep["id"]), self.cfg,
+            allow_paid=self.images_live, scene_ids=self.image_scene_ids,
+        )
         info["reason"] = f"{result['geradas']} geradas, {result['reaproveitadas']} reaproveitadas"
         self.obs.event("images_done", episode=ep["id"], stage="IMAGENS", **result)
         self.state.set_status(ep["id"], "IMAGENS")

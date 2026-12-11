@@ -224,3 +224,14 @@ humana.
 prazo do fluxo audiovisual, ela é documentada e adiada. Resultado
 esperado do MVP: um episódio longo e um pacote de derivados com
 qualidade, rastreabilidade, controle de custos e revisão humana.
+
+## Decisão de prioridade vigente — 09/12/2026
+
+**O MVP audiovisual tem precedência sobre todas as iniciativas de evolução.** A sequência operacional é a dos ciclos C0–C7 em `MVP-IMPLEMENTATION-PLAN.md`: baseline; amostra de voz real; mídia real e procedência; episódio longo 16:9; Shorts 9:16; pacote editorial; publicação privada/controlada quando autorizada; estabilização em duas execuções consecutivas.
+
+O plano anterior de 12 semanas/120 horas permanece como referência histórica de planejamento estratégico, mas a execução deve usar a estimativa operacional atual de 80 horas em oito ciclos, mais 2–4 semanas de contingência. Reestimar após C0 com base em bloqueios reais.
+
+**Trend Intelligence internacional é Fase 2, fora do MVP.** A branch `feature/trend-intelligence-v1` e o PR #56 permanecem isolados. Não integrar conectores de Google Trends, Baidu Index, Yandex Wordstat, Naver DataLab ou monitoramento internacional ao caminho crítico antes da homologação do primeiro MVP. A proposta deve ser preservada para retomada posterior, com fontes, disponibilidade, custo e limitações verificados.
+
+A primeira meta de produto é entregar um documentário real, revisado integralmente, com ativos licenciados, narração aprovada e 3–5 derivados verticais autônomos. A demo sintética não conta como esse resultado.
+

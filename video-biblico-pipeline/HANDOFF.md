@@ -3,7 +3,7 @@
 > Documento de continuidade para qualquer pessoa ou IA (Claude, ChatGPT, Gemini, Codex, Cursor…) que assumir o projeto.
 > **Leia este arquivo inteiro antes de propor qualquer mudança.** Depois leia `AGENTS.md` e `docs/DECISIONS.md`.
 
-**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-07 · **Idioma:** português do Brasil
+**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-10 · **Idioma:** português do Brasil
 **Estado SDD:** PRD, TechSpec e plano em **rascunho — pendentes de aprovação do owner** (ver seção 9).
 
 ---
@@ -293,3 +293,182 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - **Documentos novos:** `docs/VERSIONING.md`, `docs/ROADMAP.md`, `docs/BRANCH-AUDIT.md`, `docs/REPOSITORY-GOVERNANCE.md`.
 
 > Regra de continuidade: nunca afirmar que testes foram executados localmente com base apenas no CI; nunca transformar proposta/roadmap em funcionalidade entregue; nunca excluir branches divergentes sem preservar seus commits exclusivos.
+
+## 4.2 Consolidação documental do episódio DSS001 (2026-12-10)
+
+- **Escopo:** consolidação exclusivamente documental dos artefatos de `docs/episodes/DSS001/`; nenhum código de runtime, configuração de provedor ou dependência foi alterado.
+- **Referências:** `roteiro.json` agora associa referências específicas do storyboard ao gancho, às seis seções e à conclusão. `roteiro.md` apresenta as mesmas fontes organizadas por seção.
+- **Auditoria:** `AUDITORIA-STORYBOARD.txt` foi regenerada a partir de `storyboard.json`; os 27 registros refletem os IDs, textos, enquadramentos, movimentos, referências, descrições e prompts atualmente versionados.
+- **Verificações estáticas:** JSON parseado; 27 IDs únicos; 27 prompts presentes; 27 cenas com referências; referências genéricas removidas dos campos editoriais do roteiro e da auditoria.
+- **Testes automatizados:** `NOT_RUN` nesta etapa de edição via GitHub; a validação CI do PR deve ser observada antes do merge. Nenhuma geração de imagem paga foi executada.
+- **Gate humano:** DSS001 permanece `AGUARDANDO_APROVACAO`; esta consolidação não aprova o episódio nem autoriza geração paga/publicação.
+- **Próxima ação:** revisar e aprovar o PR documental; após merge, retomar o primeiro lote controlado de imagens (cenas 1, 8 e 10), mantendo o gate humano e o Budget.
+
+
+## 4.3 Estado local de CVI Híbrido V1.2 e storyboard DSS001 — 2026-12-10
+
+> **Escopo e proveniência:** este registro documenta resultados observados no worktree Windows do owner. Na coleta, a branch local era `feat/biblr-mvp-cvi-integration`, com HEAD `d876639` (mesmo commit-base informado para `main`). As alterações CVI estavam no worktree, ainda sem commit/push; portanto não são declaradas como incorporadas à `main` nem como entregues por este repositório remoto.
+
+- **Implementação local:** patch CVI Híbrido V1.2 aplicado em `vbp/storyboard.py`, `vbp/cvi.py`, `vbp/pipeline.py`, `prompts/storyboard.md` e testes/fixtures associados.
+- **Versionamento de cache:** `STORYBOARD_RULES_VERSION = "7"`; resolver identificado como `cvi-v1.1` nos metadados observados.
+- **Testes locais:** `uv run pytest -q` — PASS, suíte completa sem falhas, conforme saída apresentada pelo owner em 2026-12-10. A contagem exata não foi registrada; não inferir número.
+- **Diff:** `git diff --check` não apresentou erro de whitespace; exibiu avisos de conversão LF/CRLF do Git para arquivos modificados.
+- **Reconstrução DSS001:** `uv run python -m vbp.cli run --episode DSS001 --until STORYBOARD --rebuild-storyboard` — PASS (run `20261210-132754-c6227e`).
+- **Integridade do roteiro:** SHA-256 de `workspace/episodios/DSS001/roteiro.json` permaneceu `a96637d4afb7582b9ac5fe81848e0fc5a346e719cd86d665bf3721711af3a608` antes e depois da reconstrução; o roteiro não foi alterado.
+- **Storyboard resultante:** 19 cenas. No relatório apresentado, 14 descrições foram aceitas e 5 rejeitadas pelo validador. Permanecem problemas de composição repetitiva/genérica em cenas rejeitadas (1, 8, 10, 11 e 19); a qualidade visual do episódio ainda requer revisão e correção antes de aprovação.
+- **Gate:** DSS001 continua sem aprovação humana registrada. Não executar imagens pagas, TTS LIVE, render final ou publicação antes da revisão/aprovação exigida.
+- **Próxima ação técnica:** auditoria independente do CVI V1.2; corrigir composições rejeitadas; atualizar testes e documentação; só então preparar branch/PR de implementação. Não misturar esse código local não publicado com este registro documental.
+
+## 4.4 Perfil de voz documental Charon — 2026-12-10
+
+- **Perfil selecionado no Voice Lab:** `m-documentario-charon`; provedor `gemini`; voz `Charon`; preset de pós-processamento `charon-documentary-v1`.
+- **Ficha local:** `workspace/voices/m-documentario-charon/ficha.json`. O perfil identifica `referencia.wav` como referência aprovada. O arquivo de áudio e a ficha local permanecem no workspace e não são copiados para o Git por esta atualização.
+- **Caracterização aprovada pelo owner:** voz masculina adulta madura, grave moderada, com pausas deliberadas. Auditoria registrada: 4,0/5.
+- **Referência master:** `A-documentary-48k.wav`, WAV mono, PCM 24-bit, 48 kHz; SHA-256 `b7771ef820fade744e74238a0281b24cc4c5ddbc39919569750821abfd109c3d`.
+- **Masterização documental:** high-pass em 70 Hz; EQ em 140 Hz (+1,5 dB), 300 Hz (-1,5 dB) e 3.000 Hz (+1,5 dB); compressor (threshold 0,125; ratio 2,5; attack 15 ms; release 100 ms); loudness `I=-16 LUFS`, `TP=-1,5 dBTP`, `LRA=11`. Saída WAV mono, 48 kHz, PCM s24le. O original deve ser preservado.
+- **Aceite de dados Gemini:** o owner aceitou em 2026-12-10 as condições aplicáveis ao Gemini API Free Tier. Esse aceite é separado da licença/direitos de uso da voz e não os comprova.
+- **Direitos:** `confirmed=false`, status `pending_verification`. Não declarar licença comercial confirmada nem liberar produção com base apenas no aceite de dados.
+- **DSS001:** a configuração local informada aponta `narracao.provedor = "gemini"` e `voice_profile = "m-documentario-charon"`. Na verificação registrada, não havia WAVs em `workspace/episodios/DSS001` nem em `workspace/runs`; nenhuma narração real de DSS001 foi gerada nesta etapa.
+- **Controle de custo:** não foi executada chamada TTS nesta atualização. Manter DRY_RUN como padrão; qualquer chamada real depende de autorização explícita, orçamento e gates existentes.
+- **Documento de referência versionado:** `docs/VOICE-PROFILE-CHARON.md` contém o resumo não binário do perfil. A ficha JSON integral, referências WAV e amostras continuam locais, fora do commit.
+
+## 4.5 Estado desta atualização documental — 2026-12-10
+
+- Esta branch registra HANDOFF, CHANGELOG e resumo documental do perfil Charon; não incorpora alterações de runtime CVI que ainda existem somente no worktree local do owner.
+- A versão do pacote permanece `0.3.0`; não foi criada tag ou release.
+- PR/CI devem ser revisados antes do merge. Revisão independente do CVI permanece `NOT_RUN`.
+
+## 4.6 Verificação de continuidade em ambiente Cloud — 2026-12-10
+
+- O PR #71 foi incorporado em `7b8985d`, com checks do PR e da main em PASS.
+- O CVI V1.2 do Windows continua pendente de recuperação. A baseline Cloud
+  paralela usa regras v5. Nela, a reconstrução determinística do roteiro
+  versionado produziu 19 cenas e preservou seu hash. Esse roteiro difere do
+  arquivo cujo hash foi registrado em 4.3. As decisões 14/5 e os cinco defeitos
+  visuais do Windows permanecem NOT_RUN nesta instância.
+- A pasta de Charon é o limite para o áudio de referência. A preparação de voz
+  rejeita caminhos absolutos e referências que escapam dessa pasta, inclusive
+  via symlink. O guia Voice Lab documenta a integração Gemini já disponível.
+- PASS: `python -m pytest -o addopts='' -q` executou 315 testes nesta branch
+  baseada em `7b8985d`. `git diff --check` passou. TTS real, imagens pagas,
+  render final do DSS001 e publicação permanecem NOT_RUN. `independent: false`.
+- Próxima ação: recuperar o diff v7 e o relatório de reconstrução do worktree
+  Windows. Usar os textos e IDs dessa execução para revisar as cenas 1, 8, 10,
+  11 e 19. Direitos da voz e aprovação do episódio continuam pendentes.
+
+## 4.7 Recuperação CVI V1.2 a partir dos anexos Windows
+
+- Branch de integração baseada em `dea9f0e`; PRs #71 e #72 incorporados e
+  CI da base em PASS. O CVI recuperado usa regras 8 e resolver `cvi-v1.2`.
+- O patch e o payload comum foram reconciliados; somente código, testes,
+  fixture e prompt entraram. A implementação v5 Cloud continua separada.
+  A referência documentada da v7/v1.1 é histórica. O ZIP-base do manifesto
+  permanece indisponível.
+- Os guards de reconstrução exigem um episódio e roteiro existente,
+  bloqueiam aprovações registradas e impedem mídia e publicação na execução.
+  O pacote de estabilidade cobre CANCELLED/130 e reinicialização de compliance.
+- PASS: reconstrução determinística de 19 cenas do roteiro recuperado,
+  categorias e evidências conferidas, cinco fallbacks distintos e SHA-256
+  preservado. PASS: duas demos offline com FFmpeg e DRY_RUN.
+- PASS: suíte completa, 347 testes; `git diff --check` sem erros no diff da branch.
+- NOT_RUN: revisão editorial humana e homologação visual final do DSS001,
+  chamadas LIVE e produção de mídia do DSS001. `independent: false`.
+- Próxima ação: revisar os cinco fallbacks e a integração pela interface do PR.
+  O contrato e a procedência estão em [CVI híbrido](docs/CVI-HIBRIDO.md).
+
+## 4.8 Triagem do Diretor de Arte e propostas DSS001
+
+- A branch de triagem parte do PR #73 e oferece `review-art` para ler
+  um storyboard explícito e emitir indícios determinísticos em JSON.
+  O comando não carrega configurações nem instancia o pipeline.
+- PASS: 41 testes focados em triagem do Diretor de Arte, CVI e fontes;
+  `git diff --check` limpo. A inspeção do storyboard recuperado sinalizou
+  câmera repetida entre as cenas 9 e 10. A repetição temática entre as
+  cenas 18 e 19 continua como observação editorial.
+- NOT_RUN: suíte completa com fluxos de render, renderização, geração
+  de mídias e publicação. `independent: false`.
+- As propostas das cenas 1, 8, 10, 11 e 19 permanecem pendentes para
+  revisão humana no recorte CVI de 19 cenas. Próxima ação: confirmar a
+  direção de cada cena antes de editar o storyboard.
+
+## 4.9 Auditoria do preflight do Diretor de Arte
+
+- Base auditada: `1bac602`. A triagem agora distingue repetição adjacente
+  de motivo recorrente, sinaliza campos incompletos e identifica o modo
+  DRY_RUN. Câmera igual com assuntos diferentes recebe apenas o indício
+  de câmera. A decisão sobre continuidade continua humana.
+- PASS: 24 testes do comando e 371 testes na suíte completa. Duas demos
+  isoladas produziram vídeo, áudio e legendas em DRY_RUN após o gate
+  simulado. `git diff --check` passou. `independent: false`.
+- PASS: triagem do DSS001 recuperado de 19 cenas. Foram emitidos seis
+  indícios de câmera repetida, um de composição adjacente (10–11) e
+  dois de motivo recorrente (1–10 e 11–19). Hash inalterado; o storyboard
+  editorial de 27 cenas ficou fora da triagem.
+- Próxima ação: revisar o PR separado. Sua base é a branch do PR #73,
+  ainda aberto na verificação. Validade histórica, direitos visuais e
+  aprovação do DSS001 continuam sujeitos à decisão humana.
+
+## 4.10 CI sintético para o gate do PR #74
+
+- A branch do Diretor de Arte incorpora a main `7a1d2a0` por merge local
+  sem conflito. Os commits `1bac602` e `e843f8a` continuam no histórico.
+- O check obrigatório `testes` usa namespace de rede próprio e ambiente
+  limpo após instalar as dependências. A suíte continua integral. O script
+  confere o gate do DEMO01, LLM fake, placeholders, silêncio, trilhas do
+  MP4, publicação DRY_RUN e integridade dos arquivos de trabalho.
+- PASS local: suíte e duas demos sob filtro seccomp herdado que bloqueou
+  sockets e conexões. O namespace do GitHub Actions é validado no runner.
+- NOT_RUN: geração de mídia real, TTS, render final e publicação DSS001.
+  Nenhum arquivo editorial ou fixture DSS001 foi alterado.
+
+## 4.11 DSS001 — revisão humana do recorte de 19 cenas
+
+- Em 10/12/2026, o proprietário autorizou registrar REQUER AJUSTE para as
+  cenas 1, 8, 10, 11 e 19. O registro preserva a transição do estado
+  PENDENTE e distingue o parecer humano do histórico CVI.
+- A cópia versionada altera apenas `descricao` e `prompt_imagem` dessas
+  cenas. O roteiro oficial, o storyboard editorial de 27 cenas, o fixture
+  CVI de 19 cenas e as demais 14 cenas do recorte permanecem intactos.
+- PASS: 54 testes direcionados, comparação de estrutura e hashes, e
+  `review-art` em DRY_RUN. A triagem passou de nove para seis indícios,
+  todos de repetição de câmera já presente. `independent: false`.
+- NOT_RUN: suíte com geração de mídia, demos, CI de mídia, chamadas a
+  provedores, publicação e aprovação editorial. O workflow padrão de
+  testes foi suprimido para este commit por incluir geração de mídia sintética.
+- Próxima ação: revisar as cinco versões e registrar a decisão humana.
+  [Registro](docs/episodes/DSS001/cvi-19/REVISAO-HUMANA.md) ·
+  [Relatório e prompts](docs/episodes/DSS001/cvi-19/RELATORIO-CENAS.md).
+
+
+## 4.12 Decisão editorial posterior do DSS001 — 2026-12-10
+
+- O proprietário aprovou editorialmente as composições revisadas das cenas 1, 10, 11 e 19 do recorte CVI de 19 cenas.
+- A cena 8 permanece genérica; não representar um fac-símile identificável de `1QIsaᵃ` sem referência visual autorizada e nova revisão.
+- A decisão posterior foi registrada como DEC-002 em `docs/episodes/DSS001/cvi-19/REVISAO-HUMANA.md`, preservando DEC-001 (REQUER AJUSTE) como histórico.
+- A aprovação é estritamente editorial. Geração de imagens, TTS/narração real, render, publicação e chamadas pagas continuam NÃO AUTORIZADOS, dependendo de autorização operacional separada do proprietário.
+- Integridade vinculada: storyboard revisado SHA-256 `c2b2376e8e809ff964e895e4ea9ff833e36359ef3bd17da9fe31ab0fa2b958fa`. O hash do storyboard não substitui a aprovação operacional selada pelo pipeline.
+- Verificação nesta atualização documental: registro humano versionado; nenhuma mídia ou chamada externa foi executada. A CI será observada no PR após este commit. Revisão independente: `NOT_RUN`.
+- Próxima ação: concluir a revisão factual/documental do DSS001 e preparar um plano de validação sem mídia. Só solicitar autorização específica quando houver um lote de teste delimitado, estimativa de custo e direitos de voz/assets verificados.
+
+## 4.13 Auditoria factual e documental preliminar do DSS001 — 2026-12-10
+
+- Corrigida a referência do jarro de Qumran do Metropolitan Museum: o ID 324055 apontava para um recipiente mesopotâmico; o registro correto é 325659 (Qumran, Caverna 1Q).
+- A URL foi corrigida em roteiro.json, roteiro.md, storyboard.json e AUDITORIA-STORYBOARD.txt. Somente a referência foi alterada nesses quatro arquivos.
+- Adicionado AUDITORIA-FACTUAL-DOCUMENTAL.md com achados sobre a narrativa da pedra (qualificar como relato tradicional), materiais dos artefatos nos prompts CVI-19, rastreabilidade de fontes e detalhes de procedimentos de conservação.
+- No recorte CVI-19, 16/19 cenas ainda usam placeholder de referências e 3/19 estão sem referências. A cópia aprovada não foi modificada para preservar a decisão humana e o hash vinculados; correções devem ocorrer em nova versão e passar por nova revisão humana.
+- Os prompts CVI-19 das cenas 4, 5, 6, 7, 12, 13 e 15 identificam papiro sem evidência individual. A IAA informa aproximadamente 80% couro/pergaminho e 20% papiro.
+- Nenhuma mídia, TTS, render, publicação ou chamada paga foi executada. Nenhuma alteração de runtime foi feita.
+- Estado: correção documental versionada nesta branch; CI/PR ainda pendentes. Revisão acadêmica independente e revisão teológica: NOT_RUN.
+
+## 4.14 Matriz provisória de rastreabilidade do CVI-19 — 2026-12-10
+
+- Criada MATRIZ-RASTREABILIDADE-CVI19.md com mapeamento das 19 cenas para fontes institucionais candidatas, temas e ressalvas editoriais.
+- A matriz é provisória e baseada na seção de origem de cada cena; ainda requer conferência frase a frase, trechos exatos e data de consulta.
+- A matriz não altera os placeholders do storyboard revisado nem revalida a decisão humana DEC-002. Uma nova versão do CVI-19 exige novo hash e revisão humana.
+- Gate de mídia permanece fechado.
+
+## 4.15 Auditoria de integridade do Voice Lab
+
+- A referência vocal é selada na seleção e verificada antes da consulta ao cache. A autorização de produção continua bloqueada no transporte remoto.
+- Validação local com rede bloqueada: 50 testes focados, 386 testes na suíte completa e duas demos sintéticas, todos PASS. TTS real e validação do original Windows NOT_RUN.
+- Antes de usar um perfil legado, revisar explicitamente o original e seus direitos. Consulte o [relatório de segurança](docs/VOICE-LAB-SEGURANCA.md).

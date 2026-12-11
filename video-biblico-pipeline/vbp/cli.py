@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 import platform
@@ -11,6 +12,7 @@ import sys
 from pathlib import Path
 
 from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence
+from .art_review import review_storyboard
 from .config import ROOT, load_config
 from .llm import FakeProvider
 from .pipeline import Pipeline
@@ -127,21 +129,44 @@ def cmd_status(cfg, args) -> int:
     return 0
 
 
+def _parse_image_scenes(value: str) -> list[int]:
+    try:
+        ids = [int(part.strip()) for part in value.split(",") if part.strip()]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("use IDs numéricos separados por vírgula, por exemplo 1,8,10") from exc
+    if not ids or any(scene_id <= 0 for scene_id in ids):
+        raise argparse.ArgumentTypeError("informe IDs positivos, por exemplo 1,8,10")
+    if len(ids) != len(set(ids)):
+        raise argparse.ArgumentTypeError("não repita IDs de cena")
+    return ids
+
+
 def _pipeline(cfg, args, demo: bool = False) -> Pipeline:
     providers = [FakeProvider(__import__("vbp.demo", fromlist=["responder"]).responder)] if demo or args.fake_llm else None
     return Pipeline(cfg, providers=providers, live=getattr(args, "live", False),
-                    tts_live=getattr(args, "tts_live", False))
+                    tts_live=getattr(args, "tts_live", False),
+                    images_live=getattr(args, "images_live", False),
+                    image_scene_ids=getattr(args, "image_scenes", None))
 
 
 def cmd_run(cfg, args) -> int:
+    rebuild = getattr(args, "rebuild_storyboard", False)
+    if rebuild and (not args.episode or (args.until and args.until.upper() != "STORYBOARD")
+                    or args.live or args.tts_live or args.images_live or args.image_scenes
+                    or args.publicar_em):
+        print("--rebuild-storyboard exige --episode e aceita apenas a etapa STORYBOARD, sem opções de mídia ou publicação", file=sys.stderr)
+        return 2
     pipe = _pipeline(cfg, args)
     ids = [args.episode.upper()] if args.episode else [e["id"] for e in pipe.state.episodes()
                                                        if e["status"] not in ("PUBLICADO",)]
     rc = 0
     for ep_id in ids:
-        summary = pipe.run(ep_id, until=args.until, publish_at=args.publicar_em)
+        summary = pipe.run(ep_id, until=args.until, publish_at=args.publicar_em, rebuild_storyboard=rebuild)
         print(f"\n{ep_id}: {summary['status']}  (run {summary['run_id']}, resumo em {pipe.obs.dir / 'run_summary.json'})")
-        rc = rc or (1 if summary["status"] == "FAIL" else 0)
+        if summary["status"] == "CANCELLED":
+            return 130
+        if summary["status"] == "FAIL" or (rebuild and summary["status"] == "BLOCKED"):
+            rc = 1
     return rc
 
 
@@ -154,6 +179,24 @@ def cmd_approve(cfg, args) -> int:
 def cmd_reject(cfg, args) -> int:
     approval.request_changes(_state(cfg), args.id.upper(), cfg.workspace / "episodios" / args.id.upper(), args.por, args.motivo)
     print("ajuste registrado; no próximo `run` o roteiro será refeito com esse pedido")
+    return 0
+
+
+def cmd_review_art(args: argparse.Namespace) -> int:
+    try:
+        if not args.storyboard.is_file():
+            raise ValueError("a entrada deve ser um arquivo regular")
+        data = args.storyboard.read_bytes()
+        findings = review_storyboard(json.loads(data))
+    except (OSError, ValueError):
+        print("storyboard indisponível ou inválido para inspeção", file=sys.stderr)
+        return 2
+    _print({
+        "storyboard_sha256": hashlib.sha256(data).hexdigest(),
+        "tipo": "triagem_editorial",
+        "modo": "DRY_RUN",
+        "indicios": findings,
+    })
     return 0
 
 
@@ -474,8 +517,15 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--live", action="store_true", help="publica de verdade (exige aprovação); padrão é DRY_RUN")
     r.add_argument("--tts-live", action="store_true",
                    help="autoriza chamadas pagas de TTS (independente de --live; exige voz aprovada e teto de custo)")
+    r.add_argument("--images-live", action="store_true",
+                   help="autoriza geração paga de imagens Cloudflare (independente de --live e --tts-live; respeita limites)")
+    r.add_argument("--image-scenes", type=_parse_image_scenes,
+                   help="IDs das cenas a processar, separados por vírgula (ex.: 1,8,10); padrão: todas")
     r.add_argument("--publicar-em", help="agendamento ISO 8601 UTC, ex.: 2026-12-01T21:00:00Z")
     r.add_argument("--fake-llm", action="store_true", help="usa o LLM de demonstração (sem custo)")
+    r.add_argument("--rebuild-storyboard", action="store_true", help="reconstrói somente o storyboard, preservando o roteiro")
+    art = sub.add_parser("review-art", help="inspeciona um storyboard local para revisão editorial")
+    art.add_argument("storyboard", type=Path, help="arquivo storyboard.json")
     ap = sub.add_parser("approve", help="aprova roteiro+storyboard (revisão humana)")
     ap.add_argument("id"); ap.add_argument("--por", required=True); ap.add_argument("--nota")
     rj = sub.add_parser("reject", help="pede ajuste; o próximo run refaz o roteiro com o motivo")
@@ -626,6 +676,8 @@ def main(argv: list[str] | None = None) -> int:
     bkp.add_argument("--apply", action="store_true", help="executa exclusões; padrão é simulação")
 
     args = p.parse_args(argv)
+    if args.cmd == "review-art":
+        return cmd_review_art(args)
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,

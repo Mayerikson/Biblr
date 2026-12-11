@@ -4,7 +4,7 @@
 
 O Biblr é um projeto local-first que transforma uma pauta em uma produção audiovisual revisável: pesquisa e evidências, roteiro, storyboard, preparação de mídia, narração, renderização, controle de qualidade e preparação para publicação.
 
-A prioridade atual é **homologar e publicar o primeiro episódio bíblico completo**. A arquitetura deve servir a essa entrega; novas frentes de produto permanecem congeladas quando não forem necessárias para desbloquear a produção.
+A prioridade atual é **homologar e publicar o primeiro episódio bíblico completo**. A arquitetura deve servir a essa entrega; novas frentes de produto permanecem congeladas quando não forem necessárias para desbloquear a produção do episódio.
 
 ## Estado do projeto
 
@@ -66,3 +66,11 @@ Novos agentes, analytics avançado, comércio de afiliados, automação cross-pl
 ## Licença
 
 A licença do projeto ainda precisa ser definida pelo responsável.
+
+## Execução no portfólio 2027
+
+O Biblr mantém uma faixa de entrega protegida de 7 horas semanais no plano de portfólio. Consulte [Portfolio Execution Commitments 2027](video-biblico-pipeline/docs/PORTFOLIO-EXECUTION-COMMITMENTS-2027.md) e o contrato comum [Portfolio Execution Control](https://github.com/Mayerikson/Portfolio-Intelligence-Agent/blob/main/docs/PORTFOLIO-EXECUTION-CONTROL.md). A prioridade do MVP continua sendo homologar o primeiro episódio seguindo C0–C7; novas ideias não interrompem o ciclo ativo sem decisão explícita e registro do trade-off.
+
+## Pesquisa pós-MVP
+
+- [Estratégia de provedores de imagem](video-biblico-pipeline/docs/IMAGE-PROVIDER-STRATEGY.md): avaliação de Prodia e alternativas, custos, cotas, cache, proveniência e gates. Documento de oportunidade; não altera a prioridade C0–C7 nem autoriza integração.

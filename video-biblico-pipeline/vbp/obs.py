@@ -25,9 +25,9 @@ from .contracts import EVENT_CONTRACT_VERSION, validate_event
 
 TZ = ZoneInfo("America/Sao_Paulo")
 SECRET_KEY = re.compile(r"(key|token|secret|senha|password|authorization)", re.I)
-SECRET_VALUE = re.compile(r"(AIza[0-9A-Za-z_\-]{20,}|gsk_[0-9A-Za-z]{20,}|sk-[0-9A-Za-z_\-]{20,}|\d{8,10}:[A-Za-z0-9_\-]{30,})")
+SECRET_VALUE = re.compile(r"((?i:bearer)\s+[^\s,;]+|AIza[0-9A-Za-z_\-]{20,}|gsk_[0-9A-Za-z]{20,}|sk-[0-9A-Za-z_\-]{20,}|\d{8,10}:[A-Za-z0-9_\-]{30,})")
 
-STATUS = ("PASS", "FAIL", "BLOCKED", "SKIPPED", "NOT_RUN", "NOT_APPLICABLE")
+STATUS = ("PASS", "FAIL", "BLOCKED", "SKIPPED", "NOT_RUN", "NOT_APPLICABLE", "CANCELLED")
 
 
 def now_iso() -> str:
@@ -113,10 +113,14 @@ class Observer:
             yield info
         except StageResult as res:
             info["status"], info["reason"] = res.status, res.reason
+        except KeyboardInterrupt:
+            info["status"] = "CANCELLED"
+            info["reason"] = "execução interrompida pelo usuário (Ctrl+C)"
         except Exception as exc:  # erro inesperado: registra tipo e mensagem redigida, sem stack de segredos
             info["status"], info["reason"] = "FAIL", f"{type(exc).__name__}: {redact(str(exc))[:500]}"
         finally:
             info["duration_ms"] = int((time.monotonic() - t0) * 1000)
+            info["reason"] = redact(info["reason"])
             self.stages.append(dict(info))
             self.event("stage_end", episode=episode, stage=stage, status=info["status"],
                        duration_ms=info["duration_ms"], reason=info["reason"])
@@ -136,7 +140,9 @@ class Observer:
         for st in self.stages:
             counts[st["status"]] = counts.get(st["status"], 0) + 1
         overall = "PASS"
-        if counts.get("FAIL"):
+        if counts.get("CANCELLED"):
+            overall = "CANCELLED"
+        elif counts.get("FAIL"):
             overall = "FAIL"
         elif counts.get("BLOCKED"):
             overall = "BLOCKED"

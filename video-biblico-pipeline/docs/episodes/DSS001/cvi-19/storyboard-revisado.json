@@ -1,0 +1,1142 @@
+{
+  "titulo": "Os Manuscritos do Mar Morto: o que as cavernas revelaram",
+  "texto_thumbnail": "O SEGREDO DOS ROLOS",
+  "estilo": "pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem",
+  "cenas": [
+    {
+      "origem": "gancho",
+      "texto": "Em 1947, em uma região árida próxima ao Mar Morto, uma descoberta casual levou a uma das mais importantes coleções de manuscritos antigos já encontradas. O que começou com uma busca em uma caverna revelou textos que ajudariam pesquisadores a compreender melhor o judaísmo do período do Segundo Templo — e a história da transmissão dos textos bíblicos.",
+      "id": 1,
+      "referencias": [],
+      "plano": "wide",
+      "movimento": "pan_right",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 14,
+          "reconstrucao_artistica": 0,
+          "paisagem_historica": 8,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 0.6364,
+        "rule_margin": 6,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "regiao arida",
+            "peso": 8
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": true,
+        "description_accepted": false,
+        "description_rejection_reason": "descrição genérica, fora do limite de palavras ou incompatível com a categoria visual resolvida",
+        "description_fallback_reason": "descrição genérica, fora do limite de palavras ou incompatível com a categoria visual resolvida",
+        "semantic_rationale": "Narração destaca descoberta em região árida e caverna, indicando foco em artefato físico."
+      },
+      "seed": 1001,
+      "descricao": "Manuscrito genérico ocupa o primeiro plano sobre base neutra, separado por uma transição de luz da caverna evocada ao fundo.",
+      "prompt_imagem": "Plano aberto. Divida a composição em dois planos visivelmente separados. Sobre uma base neutra de apresentação, à esquerda, mostre a silhueta parcial de um manuscrito antigo genérico, sem inscrição visível. Em outro plano, à direita e ao fundo, evoque uma abertura de caverna em falésia calcária árida. Use uma transição de luz e espaço negativo para deixar inequívoco que o objeto não está dentro da caverna nem no lugar do achado. A distribuição da esquerda para a direita prepara a panorâmica. Sem pessoas e sem simular a disposição arqueológica de 1947. Pintura digital cinematográfica assumidamente ilustrativa, iluminação dramática controlada, paleta terrosa, texturas materiais convincentes e profundidade coerente com o enquadramento. Sem texto, legendas, inscrições inventadas, marcas d’água ou logotipos. A imagem deve ser reconhecível como ilustração artística."
+    },
+    {
+      "origem": "secao_1",
+      "texto": "Às margens do Mar Morto, no Deserto da Judeia, falésias de calcário e cavernas formam uma paisagem marcada pelo clima seco. Próximo dali está Qumran, um sítio arqueológico cuja relação com os manuscritos se tornou uma das grandes questões da pesquisa. Os textos encontrados nessa região pertencem a um período muito anterior à descoberta moderna.",
+      "id": 2,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "wide",
+      "movimento": "pan_right",
+      "personagens": [],
+      "tipo_visual": "paisagem_historica",
+      "cvi": {
+        "rule_type": "paisagem_historica",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 14,
+          "reconstrucao_artistica": 0,
+          "paisagem_historica": 41,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 0.7455,
+        "rule_margin": 27,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "deserto da judeia",
+            "peso": 10
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "falesias",
+            "peso": 9
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "falesia",
+            "peso": 9
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "margens do mar morto",
+            "peso": 8
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "sitio arqueologico",
+            "peso": 5
+          }
+        ],
+        "semantic_type": "paisagem_historica",
+        "semantic_confidence": 0.95,
+        "semantic_accepted": true,
+        "decision": "paisagem_historica",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Enfatiza paisagem, falésias e clima, justificando paisagem histórica."
+      },
+      "seed": 1002,
+      "descricao": "Falésias calcárias escarpadas ao lado do Mar Morto, céu claro, vegetação escassa, horizonte amplo.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano aberto de ambientação, mostrando a geografia e os elementos relevantes sem exigir personagens. CATEGORIA: paisagem histórica ilustrativa guiada pela geografia descrita, relevo, clima e vegetação plausíveis; sem elementos modernos. AÇÃO/COMPOSIÇÃO: Falésias calcárias escarpadas ao lado do Mar Morto, céu claro, vegetação escassa, horizonte amplo.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_1",
+      "texto": "Muitos foram produzidos ou copiados durante os séculos finais antes da era comum e os primeiros anos da era comum, em uma época de profundas transformações políticas e religiosas na Judeia. Era o período do Segundo Templo, quando diferentes grupos judaicos interpretavam as Escrituras, organizavam suas comunidades e discutiam questões de lei, culto e esperança futura.",
+      "id": 3,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "medium",
+      "movimento": "zoom_in_slow",
+      "personagens": [],
+      "tipo_visual": "reconstrucao_artistica",
+      "cvi": {
+        "rule_type": "reconstrucao_artistica",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 0,
+          "reconstrucao_artistica": 14,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 1.0,
+        "rule_margin": 14,
+        "evidence": [
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "comunidade",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "organizavam suas comunidades",
+            "peso": 8
+          }
+        ],
+        "semantic_type": "reconstrucao_artistica",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "reconstrucao_artistica",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Descreve período do Segundo Templo, necessidade de reconstrução artística de comunidade."
+      },
+      "seed": 1003,
+      "descricao": "Grupo de jovens pastores e estudos em túnica bege, sentados ao redor de fogueira, discutindo textos antigos sobre pergaminho.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: reconstrução historicamente plausível; roupas, arquitetura e objetos coerentes com a época; evitar anacronismos; não apresentar como fotografia real. AÇÃO/COMPOSIÇÃO: Grupo de jovens pastores e estudos em túnica bege, sentados ao redor de fogueira, discutindo textos antigos sobre pergaminho.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_1",
+      "texto": "Os manuscritos encontrados nas cavernas preservaram parte dessa diversidade. Mas uma pergunta permaneceu: quem reuniu esses textos e por que eles foram guardados nas cavernas? A resposta não é simples. A associação dos manuscritos a uma comunidade essênia de Qumran é uma hipótese influente, mas a identidade dos grupos envolvidos e a relação exata entre o assentamento e todos os manuscritos continuam em debate.",
+      "id": 4,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "medium",
+      "movimento": "zoom_in_slow",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 14,
+          "reconstrucao_artistica": 11,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 0.56,
+        "rule_margin": 3,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "comunidade",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "debate",
+            "peso": 5
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Questão sobre quem reuniu textos, artefato representa coleção e debate."
+      },
+      "seed": 1004,
+      "descricao": "Mesa de pedra com rolos de papiro abertos, luz suave, mãos de diferentes idades segurando fragmentos, detalhes de textura.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: representação artística de artefato antigo; priorizar material, escala, textura e conservação; não inserir escrita legível inventada. AÇÃO/COMPOSIÇÃO: Mesa de pedra com rolos de papiro abertos, luz suave, mãos de diferentes idades segurando fragmentos, detalhes de textura.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_2",
+      "texto": "Em 1947, pastores beduínos procuravam um animal nas proximidades de Qumran. Um deles lançou uma pedra em uma abertura na rocha e ouviu o som de cerâmica se quebrando. Ao investigar a caverna, encontrou recipientes antigos e rolos. A notícia da descoberta chegou a comerciantes e estudiosos. Os primeiros manuscritos passaram por diferentes mãos antes que pesquisadores reconhecessem a dimensão histórica do achado.",
+      "id": 5,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "close_up",
+      "movimento": "zoom_in",
+      "personagens": [],
+      "tipo_visual": "reconstrucao_artistica",
+      "cvi": {
+        "rule_type": "reconstrucao_artistica",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 24,
+          "reconstrucao_artistica": 48,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 0.6667,
+        "rule_margin": 24,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "ceramica",
+            "peso": 4
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "rolo",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "pastores beduinos",
+            "peso": 10
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "pastores",
+            "peso": 8
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "lancou uma pedra",
+            "peso": 10
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "procuravam um animal",
+            "peso": 9
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "episódio de descoberta com ação humana",
+            "peso": 8
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "atividade humana explícita",
+            "peso": 3
+          }
+        ],
+        "semantic_type": "reconstrucao_artistica",
+        "semantic_confidence": 0.95,
+        "semantic_accepted": true,
+        "decision": "reconstrucao_artistica",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Descreve descoberta acidental por pastores, artefato visualiza ação de encontrar rolos."
+      },
+      "seed": 1005,
+      "descricao": "Pastor beduíno de túnica simples lança pedra contra abertura rochosa, luz de lanterna revela rolos de papiro dentro da caverna escura.",
+      "prompt_imagem": "DIREÇÃO VISUAL: close-up detalhado do objeto, gesto ou elemento narrativo central. CATEGORIA: reconstrução historicamente plausível; roupas, arquitetura e objetos coerentes com a época; evitar anacronismos; não apresentar como fotografia real. AÇÃO/COMPOSIÇÃO: Pastor beduíno de túnica simples lança pedra contra abertura rochosa, luz de lanterna revela rolos de papiro dentro da caverna escura.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_2",
+      "texto": "A descoberta não aconteceu de uma só vez. Entre 1947 e 1956, outras cavernas da região foram exploradas, revelando milhares de fragmentos e manuscritos. Alguns estavam relativamente preservados; muitos outros chegaram até nós em pedaços pequenos, que exigiram trabalho minucioso de identificação e reconstrução. Imagine entrar naquela caverna sem saber o que havia ali. À luz limitada, diante de recipientes antigos e rolos frágeis, seria impossível imaginar imediatamente que aqueles objetos se tornariam peças centrais para o estudo da Antiguidade.",
+      "id": 6,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "medium",
+      "movimento": "zoom_in_slow",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 32,
+          "reconstrucao_artistica": 0,
+          "paisagem_historica": 6,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 0.8421,
+        "rule_margin": 26,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "fragmento",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "fragmentos",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "rolo",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "cavernas da regiao",
+            "peso": 6
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Menciona múltiplas cavernas e fragmentos, artefato mostra trabalho de identificação."
+      },
+      "seed": 1006,
+      "descricao": "Caverna iluminada por lanterna, prateleira de pedra com dezenas de fragmentos de papiro espalhados, mãos glovedas organizando cuidadosamente.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: representação artística de artefato antigo; priorizar material, escala, textura e conservação; não inserir escrita legível inventada. AÇÃO/COMPOSIÇÃO: Caverna iluminada por lanterna, prateleira de pedra com dezenas de fragmentos de papiro espalhados, mãos glovedas organizando cuidadosamente.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_2",
+      "texto": "O impacto da descoberta só se tornaria claro com o trabalho de conservação, comparação e pesquisa.",
+      "id": 7,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "medium",
+      "movimento": "zoom_in_slow",
+      "personagens": [],
+      "tipo_visual": "representacao_de_conservacao",
+      "cvi": {
+        "rule_type": "representacao_de_conservacao",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 8,
+          "representacao_de_artefato": 0,
+          "reconstrucao_artistica": 0,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 1.0,
+        "rule_margin": 8,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_conservacao",
+            "termo": "trabalho de conservacao",
+            "peso": 8
+          }
+        ],
+        "semantic_type": "representacao_de_conservacao",
+        "semantic_confidence": 0.95,
+        "semantic_accepted": true,
+        "decision": "representacao_de_conservacao",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Foca em conservação, procedimentos de pesquisa, justifica representação de conservação."
+      },
+      "seed": 1007,
+      "descricao": "Laboratório de conservação com mesas de aço inox, luz fria, conservador usando luvas manipulando fragmento de papiro sobre suporte anti‑estático.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: cena ilustrativa de conservação científica contemporânea; mostrar procedimentos compatíveis com o contexto; não simular fotografia documental autêntica. AÇÃO/COMPOSIÇÃO: Laboratório de conservação com mesas de aço inox, luz fria, conservador usando luvas manipulando fragmento de papiro sobre suporte anti‑estático.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_3",
+      "texto": "Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado como 1QIsaᵃ. Encontrado na Caverna 1, ele preserva praticamente todo o livro de Isaías e é um dos manuscritos bíblicos mais importantes do conjunto. Sua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico.",
+      "id": 8,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "wide",
+      "movimento": "pan_right",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 43,
+          "reconstrucao_artistica": 0,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 1.0,
+        "rule_margin": 43,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "grande rolo de isaias",
+            "peso": 12
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "rolo de isaias",
+            "peso": 11
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "rolo",
+            "peso": 6
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": true,
+        "description_accepted": false,
+        "description_rejection_reason": "descrição genérica, fora do limite de palavras ou incompatível com a categoria visual resolvida",
+        "description_fallback_reason": "descrição genérica, fora do limite de palavras ou incompatível com a categoria visual resolvida",
+        "semantic_rationale": "Grande Rolo de Isaías, artefato central, justifica representação de artefato."
+      },
+      "seed": 1008,
+      "descricao": "Um único rolo genérico parcialmente desenrolado repousa sobre suporte neutro, com a superfície sem inscrição e o restante fora da parte exposta.",
+      "prompt_imagem": "Plano aberto de apresentação de objeto. Mostre um único rolo de pergaminho genérico sobre um suporte neutro de exposição, em eixo horizontal que permita uma panorâmica da esquerda para a direita. Revele somente uma porção central desenrolada, lisa e sem inscrições, com textura difusa e natural. As voltas fechadas sugerem continuidade sem mostrar o comprimento integral. Iluminação lateral suave, fundo neutro, sem objetos de comparação. Use o rolo como representação simbólica do tema, sem copiar bordas, proporções, marcas, caligrafia ou a aparência específica de 1QIsaᵃ. Pintura digital cinematográfica assumidamente ilustrativa, iluminação dramática controlada, paleta terrosa, texturas materiais convincentes e profundidade coerente com o enquadramento. Sem texto, legendas, inscrições inventadas, marcas d’água ou logotipos. A imagem deve ser reconhecível como ilustração artística."
+    },
+    {
+      "origem": "secao_3",
+      "texto": "Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças. Essas diferenças não devem ser escondidas nem tratadas como prova de que os textos são idênticos. Há variações de grafia, escolhas de palavras, omissões, acréscimos e outras características de transmissão manuscrita. Cada caso precisa ser analisado em seu contexto. O Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão bíblica.",
+      "id": 9,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "medium",
+      "movimento": "zoom_in_slow",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 29,
+          "reconstrucao_artistica": 5,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 0.8529,
+        "rule_margin": 24,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "grande rolo de isaias",
+            "peso": 12
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "rolo de isaias",
+            "peso": 11
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "rolo",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "debate",
+            "peso": 5
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Comparação de documentos, artefato mostra variações, justifica representação."
+      },
+      "seed": 1009,
+      "descricao": "Várias folhas de pergaminho sobre mesa, cada uma com diferentes grafias e omissões, luz direta realça variações de tinta.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: representação artística de artefato antigo; priorizar material, escala, textura e conservação; não inserir escrita legível inventada. AÇÃO/COMPOSIÇÃO: Várias folhas de pergaminho sobre mesa, cada uma com diferentes grafias e omissões, luz direta realça variações de tinta.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_3",
+      "texto": "Ele oferece uma testemunha antiga e concreta, permitindo observar como um texto foi copiado, preservado e transmitido ao longo do tempo.",
+      "id": 10,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "medium",
+      "movimento": "zoom_in_slow",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 12,
+          "reconstrucao_artistica": 0,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 1.0,
+        "rule_margin": 12,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "testemunha antiga",
+            "peso": 5
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "texto foi copiado",
+            "peso": 7
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": true,
+        "description_accepted": false,
+        "description_rejection_reason": "descrição genérica, fora do limite de palavras ou incompatível com a categoria visual resolvida",
+        "description_fallback_reason": "descrição genérica, fora do limite de palavras ou incompatível com a categoria visual resolvida",
+        "semantic_rationale": "Testemunha antiga, artefato mostra cópia e preservação, justifica representação."
+      },
+      "seed": 1010,
+      "descricao": "Um único testemunho de pergaminho ocupa o plano médio, com foco suave na borda, nas dobras e no desgaste genérico do material.",
+      "prompt_imagem": "Plano médio de um único testemunho manuscrito genérico em pergaminho, sobre base neutra. Preserve contexto suficiente ao redor do objeto para evitar macro. Oriente o foco para uma borda parcialmente visível e para dobras suaves, com desgaste genérico e sem padrões reconhecíveis. Deixe o fundo discreto e livre de outros documentos. A distribuição do quadro deve permitir aproximação lenta à borda. Mantenha continuidade material com o pergaminho do bloco anterior, sem sugerir o mesmo espécime, texto ou variante. Pintura digital cinematográfica assumidamente ilustrativa, iluminação dramática controlada, paleta terrosa, texturas materiais convincentes e profundidade coerente com o enquadramento. Sem texto, legendas, inscrições inventadas, marcas d’água ou logotipos. A imagem deve ser reconhecível como ilustração artística."
+    },
+    {
+      "origem": "secao_4",
+      "texto": "Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras comunitárias, hinos, orações, escritos apocalípticos e documentos relacionados à vida religiosa e jurídica judaica. Essa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir.",
+      "id": 11,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "wide",
+      "movimento": "pan_right",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 23,
+          "reconstrucao_artistica": 6,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 0.7931,
+        "rule_margin": 17,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos do mar morto",
+            "peso": 9
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "vida religiosa",
+            "peso": 6
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": true,
+        "description_accepted": false,
+        "description_rejection_reason": "descrição genérica, fora do limite de palavras ou incompatível com a categoria visual resolvida",
+        "description_fallback_reason": "descrição genérica, fora do limite de palavras ou incompatível com a categoria visual resolvida",
+        "semantic_rationale": "Diversidade de textos, artefato mostra variedade, justifica representação."
+      },
+      "seed": 1011,
+      "descricao": "Conjuntos de rolos e fragmentos genéricos de formatos variados aparecem em suportes separados, com intervalos de espaço entre os objetos.",
+      "prompt_imagem": "Plano aberto de um arranjo expositivo ilustrativo. Organize dois ou três pequenos grupos de rolos e fragmentos genéricos, com diferenças relativas de forma e tamanho, cada grupo separado por espaços vazios e seus próprios suportes discretos. Preserve nitidez suficiente para distinguir as formas. Distribua os grupos da esquerda para a direita para apoiar a panorâmica, sem eleger um fragmento como exemplar representativo. Superfícies sem inscrições visíveis, sem legendas, rótulos ou marcas que associem qualquer objeto a um gênero documental. Pintura digital cinematográfica assumidamente ilustrativa, iluminação dramática controlada, paleta terrosa, texturas materiais convincentes e profundidade coerente com o enquadramento. Sem texto, legendas, inscrições inventadas, marcas d’água ou logotipos. A imagem deve ser reconhecível como ilustração artística."
+    },
+    {
+      "origem": "secao_4",
+      "texto": "Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro. Alguns documentos apresentam regras rigorosas para a comunidade a que se destinavam. Outros reinterpretam passagens bíblicas ou descrevem conflitos cósmicos entre forças do bem e do mal. A presença desses escritos ajuda a estudar as correntes do judaísmo antigo.",
+      "id": 12,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "medium",
+      "movimento": "zoom_in_slow",
+      "personagens": [],
+      "tipo_visual": "reconstrucao_artistica",
+      "cvi": {
+        "rule_type": "reconstrucao_artistica",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 0,
+          "reconstrucao_artistica": 20,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 1.0,
+        "rule_margin": 20,
+        "evidence": [
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "comunidade",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "vida coletiva",
+            "peso": 8
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "interpretar tradicoes",
+            "peso": 6
+          }
+        ],
+        "semantic_type": "reconstrucao_artistica",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "reconstrucao_artistica",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Interpretações e regras comunitárias, reconstrução artística de comunidade."
+      },
+      "seed": 1012,
+      "descricao": "Comunidade reunida ao redor de fogueira, líderes apontando para papiros sobre pedra, vestes simples, ambiente desértico ao fundo.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: reconstrução historicamente plausível; roupas, arquitetura e objetos coerentes com a época; evitar anacronismos; não apresentar como fotografia real. AÇÃO/COMPOSIÇÃO: Comunidade reunida ao redor de fogueira, líderes apontando para papiros sobre pedra, vestes simples, ambiente desértico ao fundo.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_4",
+      "texto": "Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.",
+      "id": 13,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "medium",
+      "movimento": "zoom_in_slow",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 7,
+          "reconstrucao_artistica": 0,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 1.0,
+        "rule_margin": 7,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Separação de informação do manuscrito, artefato foco em fragmento, justifica representação."
+      },
+      "seed": 1013,
+      "descricao": "Mão segurando fragmento de papiro antigo, luz focal, fundo desfocado com estantes de documentos, foco na escrita.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: representação artística de artefato antigo; priorizar material, escala, textura e conservação; não inserir escrita legível inventada. AÇÃO/COMPOSIÇÃO: Mão segurando fragmento de papiro antigo, luz focal, fundo desfocado com estantes de documentos, foco na escrita.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_5",
+      "texto": "A preservação dos documentos está relacionada às condições naturais da região. O clima árido e a baixa umidade de áreas próximas ao Mar Morto favoreceram a sobrevivência de materiais orgânicos que, em ambientes mais úmidos, se degradariam com maior rapidez. Isso não significa que os manuscritos tenham permanecido intactos. Muitos chegaram fragmentados, e a exposição ao ambiente depois da descoberta trouxe novos desafios.",
+      "id": 14,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "wide",
+      "movimento": "pan_right",
+      "personagens": [],
+      "tipo_visual": "paisagem_historica",
+      "cvi": {
+        "rule_type": "paisagem_historica",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 14,
+          "reconstrucao_artistica": 0,
+          "paisagem_historica": 38,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 0.7308,
+        "rule_margin": 24,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "areas proximas ao mar morto",
+            "peso": 8
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "condicoes naturais da regiao",
+            "peso": 8
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "clima arido",
+            "peso": 8
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "baixa umidade",
+            "peso": 8
+          },
+          {
+            "tipo_visual": "paisagem_historica",
+            "termo": "ambientes mais umidos",
+            "peso": 6
+          }
+        ],
+        "semantic_type": "paisagem_historica",
+        "semantic_confidence": 0.95,
+        "semantic_accepted": true,
+        "decision": "paisagem_historica",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Preservação ligada ao clima e geografia, paisagem histórica justifica."
+      },
+      "seed": 1014,
+      "descricao": "Paisagem árida ao redor do Mar Morto, falésias de calcário, céu claro, vegetação escassa, luz quente do entardecer.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano aberto de ambientação, mostrando a geografia e os elementos relevantes sem exigir personagens. CATEGORIA: paisagem histórica ilustrativa guiada pela geografia descrita, relevo, clima e vegetação plausíveis; sem elementos modernos. AÇÃO/COMPOSIÇÃO: Paisagem árida ao redor do Mar Morto, falésias de calcário, céu claro, vegetação escassa, luz quente do entardecer.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_5",
+      "texto": "Luz, umidade, temperatura, manipulação e o próprio estado de fragilidade dos materiais exigem cuidados especializados. Hoje, conservar esses documentos significa controlar as condições de armazenamento, limitar a manipulação e utilizar técnicas de documentação e digitalização. A tecnologia permite que pesquisadores examinem imagens detalhadas sem precisar manusear continuamente os originais. Cada fragmento exige atenção: sua forma, material, escrita, posição e relação com outros pedaços podem contribuir para reconstruir um documento antigo.",
+      "id": 15,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "medium",
+      "movimento": "zoom_in_slow",
+      "personagens": [],
+      "tipo_visual": "representacao_de_conservacao",
+      "cvi": {
+        "rule_type": "representacao_de_conservacao",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 7,
+          "representacao_de_artefato": 6,
+          "reconstrucao_artistica": 0,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 0.5385,
+        "rule_margin": 1,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_conservacao",
+            "termo": "digitalizacao",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "fragmento",
+            "peso": 6
+          }
+        ],
+        "semantic_type": "representacao_de_conservacao",
+        "semantic_confidence": 0.95,
+        "semantic_accepted": true,
+        "decision": "representacao_de_conservacao",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Procedimentos de conservação, digitalização, justifica representação de conservação."
+      },
+      "seed": 1015,
+      "descricao": "Laboratório de conservação com prateleiras de vidro, luz controlada, pesquisador usando lupa para examinar fragmento de papiro sobre bancada.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: cena ilustrativa de conservação científica contemporânea; mostrar procedimentos compatíveis com o contexto; não simular fotografia documental autêntica. AÇÃO/COMPOSIÇÃO: Laboratório de conservação com prateleiras de vidro, luz controlada, pesquisador usando lupa para examinar fragmento de papiro sobre bancada.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_6",
+      "texto": "Os Manuscritos do Mar Morto ampliaram o conhecimento sobre o judaísmo do período do Segundo Templo e ofereceram testemunhos fundamentais para a história dos textos bíblicos. Eles permitem comparar versões antigas de livros, observar práticas de escrita e conhecer obras que circularam entre comunidades judaicas. Também mostram que a transmissão textual na Antiguidade envolvia continuidade e variação — algo que só pode ser compreendido por meio da análise cuidadosa dos manuscritos.",
+      "id": 16,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "wide",
+      "movimento": "pan_right",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 23,
+          "reconstrucao_artistica": 13,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 0.6389,
+        "rule_margin": 10,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos do mar morto",
+            "peso": 9
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "comunidades judaicas",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "comunidade",
+            "peso": 6
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Expansão de conhecimento, artefato mostra estudo e comparação, justifica representação."
+      },
+      "seed": 1016,
+      "descricao": "Várias caixas de arquivo abertas sobre mesa, contendo rolos, fragmentos e notas de pesquisa, luz natural de janela.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano aberto de ambientação, mostrando a geografia e os elementos relevantes sem exigir personagens. CATEGORIA: representação artística de artefato antigo; priorizar material, escala, textura e conservação; não inserir escrita legível inventada. AÇÃO/COMPOSIÇÃO: Várias caixas de arquivo abertas sobre mesa, contendo rolos, fragmentos e notas de pesquisa, luz natural de janela.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "secao_6",
+      "texto": "A descoberta não resolveu todas as perguntas. Permanecem discussões sobre a origem de determinados documentos, a identidade de seus autores, a relação entre Qumran e as cavernas e o significado de algumas passagens. Mas talvez seja justamente esse o legado mais importante: os manuscritos não entregaram uma história pronta. Eles abriram novas perguntas e deram aos pesquisadores evidências materiais para investigá-las.",
+      "id": 17,
+      "referencias": [
+        "Fontes de pesquisa do DSS001 — ver notas editoriais"
+      ],
+      "plano": "medium",
+      "movimento": "zoom_in_slow",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 14,
+          "reconstrucao_artistica": 0,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 1.0,
+        "rule_margin": 14,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos",
+            "peso": 7
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Questões ainda abertas, artefato mostra mistura de descoberta e mistério, justifica representação."
+      },
+      "seed": 1017,
+      "descricao": "Caverna escura com luz de lanterna, prateleira de pedra exibindo dezenas de rolos e fragmentos, atmosfera de mistura de descoberta e mistério.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: representação artística de artefato antigo; priorizar material, escala, textura e conservação; não inserir escrita legível inventada. AÇÃO/COMPOSIÇÃO: Caverna escura com luz de lanterna, prateleira de pedra exibindo dezenas de rolos e fragmentos, atmosfera de mistura de descoberta e mistério.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "conclusao",
+      "texto": "Em 1947, uma caverna revelou muito mais do que rolos antigos. Revelou vestígios de comunidades, debates e tradições que atravessaram séculos. O Grande Rolo de Isaías, os textos comunitários, os hinos e os fragmentos preservados mostram que o passado é construído a partir de evidências — e que cada documento precisa ser lido com cuidado.",
+      "id": 18,
+      "referencias": [],
+      "plano": "medium",
+      "movimento": "zoom_in_slow",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 41,
+          "reconstrucao_artistica": 11,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 0.7885,
+        "rule_margin": 30,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "grande rolo de isaias",
+            "peso": 12
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "rolo de isaias",
+            "peso": 11
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "fragmento",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "fragmentos",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "rolo",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "comunidade",
+            "peso": 6
+          },
+          {
+            "tipo_visual": "reconstrucao_artistica",
+            "termo": "debate",
+            "peso": 5
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": false,
+        "description_accepted": true,
+        "semantic_rationale": "Conclusão resume legado, artefato mostra exposição, justifica representação."
+      },
+      "seed": 1018,
+      "descricao": "Visão ampla de museu com vitrines iluminadas, rolos de Isaías e outros manuscritos expostos, visitantes observando, luz suave.",
+      "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: representação artística de artefato antigo; priorizar material, escala, textura e conservação; não inserir escrita legível inventada. AÇÃO/COMPOSIÇÃO: Visão ampla de museu com vitrines iluminadas, rolos de Isaías e outros manuscritos expostos, visitantes observando, luz suave.. ESTILO: pintura digital cinematográfica, luz dramática, paleta terrosa, antigo Oriente Médio, sem texto na imagem. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica"
+    },
+    {
+      "origem": "conclusao",
+      "texto": "Os Manuscritos do Mar Morto continuam sendo estudados porque ainda têm muito a dizer sobre a história dos textos e das pessoas que os produziram. Se esta descoberta ampliou sua visão sobre a história antiga, compartilhe o documentário e conte: qual desses achados mais despertou sua curiosidade?",
+      "id": 19,
+      "referencias": [],
+      "plano": "wide",
+      "movimento": "pan_right",
+      "personagens": [],
+      "tipo_visual": "representacao_de_artefato",
+      "cvi": {
+        "rule_type": "representacao_de_artefato",
+        "rule_scores": {
+          "visualizacao_geografica": 0,
+          "representacao_de_conservacao": 0,
+          "representacao_de_artefato": 23,
+          "reconstrucao_artistica": 0,
+          "paisagem_historica": 0,
+          "ilustracao_narrativa": 0
+        },
+        "rule_confidence": 1.0,
+        "rule_margin": 23,
+        "evidence": [
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos do mar morto",
+            "peso": 9
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscrito",
+            "peso": 7
+          },
+          {
+            "tipo_visual": "representacao_de_artefato",
+            "termo": "manuscritos",
+            "peso": 7
+          }
+        ],
+        "semantic_type": "representacao_de_artefato",
+        "semantic_confidence": 0.9,
+        "semantic_accepted": true,
+        "decision": "representacao_de_artefato",
+        "reason": "concordância entre regras e análise semântica",
+        "resolver_version": "cvi-v1.2",
+        "description_fallback": true,
+        "description_accepted": false,
+        "description_rejection_reason": "descrição genérica, fora do limite de palavras ou incompatível com a categoria visual resolvida",
+        "description_fallback_reason": "descrição genérica, fora do limite de palavras ou incompatível com a categoria visual resolvida",
+        "semantic_rationale": "Chamado ao público, artefato mostra material de estudo, justifica representação."
+      },
+      "seed": 1019,
+      "descricao": "Manuscrito genérico à esquerda sobre base neutra, com espaço vazio e luz suave à direita para sustentar a pergunta final.",
+      "prompt_imagem": "Composição aberta e contemplativa. Coloque o contorno discreto de um manuscrito genérico sobre base neutra no terço esquerdo, sem sinais distintivos. Reserve à direita uma área ampla e vazia com gradação suave de luz, suficiente para prolongar a leitura visual durante a pergunta final. Distribua o peso do quadro para que a panorâmica lenta à direita conduza o olhar do objeto ao espaço vazio. Fundo simples, sem vitrines, visitantes, outros rolos ou indicação de que o manuscrito seja um objeto visto antes. Não use a área vazia para inserir texto. Pintura digital cinematográfica assumidamente ilustrativa, iluminação dramática controlada, paleta terrosa, texturas materiais convincentes e profundidade coerente com o enquadramento. Sem texto, legendas, inscrições inventadas, marcas d’água ou logotipos. A imagem deve ser reconhecível como ilustração artística."
+    }
+  ]
+}

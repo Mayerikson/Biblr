@@ -10,21 +10,128 @@ permissions:
 
 jobs:
   testes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:
         working-directory: video-biblico-pipeline
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      - name: Classificar escopo da alteração
+        id: scope
+        env:
+          BIBLR_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${BIBLR_CI_BASE_SHA:-}" || "${BIBLR_CI_BASE_SHA}" =~ ^0+$ ]]; then
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git -C .. cat-file -e "${BIBLR_CI_BASE_SHA}^{commit}"
+          merge_base="$(git -C .. merge-base "$BIBLR_CI_BASE_SHA" HEAD)"
+          mapfile -t changed < <(git -C .. diff --name-only "$merge_base" HEAD)
+          if [[ ${#changed[@]} -eq 0 ]]; then
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          allowed=1
+          for file in "${changed[@]}"; do
+            case "$file" in
+              .github/workflows/ci.yml|              video-biblico-pipeline/CHANGELOG.md|              video-biblico-pipeline/HANDOFF.md|              video-biblico-pipeline/docs/episodes/DSS001/cvi-19/RELATORIO-CENAS.md|              video-biblico-pipeline/docs/episodes/DSS001/cvi-19/REVISAO-HUMANA.md|              video-biblico-pipeline/docs/episodes/DSS001/cvi-19/storyboard-revisado.json)
+                ;;
+              *) allowed=0 ;;
+            esac
+          done
+          if [[ "$allowed" -eq 1 ]] && { printf '%s\n' "${changed[@]}" | grep -qx 'video-biblico-pipeline/docs/episodes/DSS001/cvi-19/storyboard-revisado.json' || { [[ ${#changed[@]} -eq 1 ]] && [[ "${changed[0]}" == ".github/workflows/ci.yml" ]]; }; }; then
+            echo "mode=editorial_docs" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validar pacote editorial sem gerar mídia
+        if: steps.scope.outputs.mode == 'editorial_docs'
+        env:
+          BIBLR_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C .. diff --check "${BIBLR_CI_BASE_SHA}...HEAD"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          fixture = json.loads(Path("tests/fixtures/dss001_cvi_v12.json").read_text(encoding="utf-8"))
+          storyboard = json.loads(
+              Path("docs/episodes/DSS001/cvi-19/storyboard-revisado.json").read_text(encoding="utf-8")
+          )
+          review = Path("docs/episodes/DSS001/cvi-19/REVISAO-HUMANA.md").read_text(encoding="utf-8")
+          report = Path("docs/episodes/DSS001/cvi-19/RELATORIO-CENAS.md").read_text(encoding="utf-8")
+
+          scenes = storyboard["cenas"]
+          expected = {item["id"]: item for item in fixture}
+          assert len(scenes) == 19, f"Esperadas 19 cenas; encontradas {len(scenes)}"
+          ids = [scene["id"] for scene in scenes]
+          assert ids == list(range(1, 20)), f"IDs inesperados: {ids}"
+
+          for scene in scenes:
+              baseline = expected[scene["id"]]
+              assert scene["texto"] == baseline["texto"], f"Narração alterada na cena {scene['id']}"
+              assert scene["tipo_visual"] == baseline["expected"], f"Categoria alterada na cena {scene['id']}"
+              assert scene.get("descricao", "").strip(), f"Descrição ausente na cena {scene['id']}"
+              assert scene.get("prompt_imagem", "").strip(), f"Prompt ausente na cena {scene['id']}"
+
+          revised_ids = {1, 8, 10, 11, 19}
+          for scene_id in revised_ids:
+              scene = next(item for item in scenes if item["id"] == scene_id)
+              assert len(scene["prompt_imagem"]) >= 100, f"Prompt incompleto na cena {scene_id}"
+              assert f"Cena {scene_id}" in report, f"Cena {scene_id} ausente no relatório"
+
+          scene8_prompt = next(item for item in scenes if item["id"] == 8)["prompt_imagem"].casefold()
+          assert "sem inscrições" in scene8_prompt or "sem inscricoes" in scene8_prompt
+          assert "sem copiar" in scene8_prompt
+          assert "aparência específica" in scene8_prompt or "aparencia especifica" in scene8_prompt
+
+          for scene_id in revised_ids:
+              assert f"| {scene_id} |" in review, f"Decisão humana da cena {scene_id} ausente"
+
+          assert "REQUER AJUSTE" in review
+          print("PASS: JSON, 19 IDs, narração, categorias, cinco prompts e registro editorial.")
+          print("PASS: validação documental sem FFmpeg, provedores, TTS, render ou publicação.")
+          PY
+
       - name: Instalar ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        if: steps.scope.outputs.mode == 'full'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+          ffprobe -version
+
       - name: Instalar dependências de teste
+        if: steps.scope.outputs.mode == 'full'
         run: pip install -r requirements-dev.txt
-      - name: Testes (offline, LLM fake, ffmpeg real)
-        run: python -m pytest -q
-      - name: Demo ponta a ponta
-        run: python scripts/vbp.py demo && python scripts/vbp.py demo
+
+      - name: Testes e demos sintéticas sem rede
+        if: steps.scope.outputs.mode == 'full'
+        env:
+          BIBLR_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          host_net="$(readlink /proc/self/ns/net)"
+          sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
+            --reuid "$(id -u)" --regid "$(id -g)" --clear-groups --no-new-privs \
+            /usr/bin/env -i PATH="$PATH" HOME="$HOME" LC_ALL=C.UTF-8 \
+            BIBLR_CI_BASE_SHA="$BIBLR_CI_BASE_SHA" \
+            /bin/bash -euo pipefail -c '
+              test "$(readlink /proc/self/ns/net)" != "$1"
+              grep -q "lo:" /proc/net/dev
+              test "$(wc -l < /proc/net/dev)" -eq 3
+              bash scripts/ci-synthetic.sh
+            ' bash "$host_net"

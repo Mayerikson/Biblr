@@ -69,6 +69,41 @@ def test_alterar_conteudo_invalida_aprovacao(make_pipeline, episode):  # TI-01
     assert _statuses(s).get("APROVACAO") == "BLOCKED" and "PUBLICACAO" not in _statuses(s)
 
 
+def test_aprovacao_vigente_congela_roteiro_e_storyboard(make_pipeline, episode):
+    p = make_pipeline()
+    p.state.add_episode(*episode)
+    p.run("EP001")
+    approval.approve(p.state, "EP001", p.ep_dir("EP001"), "Revisor")
+
+    spy = SpyProvider()
+    p2 = make_pipeline(providers=[spy])
+    p2.stage_script = lambda *_: pytest.fail("roteiro aprovado não pode ser regenerado")
+    p2.stage_storyboard = lambda *_: pytest.fail("storyboard aprovado não pode ser regenerado")
+    summary = p2.run("EP001", until="STORYBOARD")
+
+    assert _statuses(summary) == {"ROTEIRO": "SKIPPED", "STORYBOARD": "SKIPPED"}
+    assert spy.prompts == [] and summary["metrics"]["llm_calls"] == 0
+
+
+def test_hash_divergente_bloqueia_antes_de_chamar_llm(make_pipeline, episode):
+    p = make_pipeline()
+    p.state.add_episode(*episode)
+    p.run("EP001")
+    d = p.ep_dir("EP001")
+    approval.approve(p.state, "EP001", d, "Revisor")
+
+    board = json.loads((d / "storyboard.json").read_text(encoding="utf-8"))
+    board["cenas"][0]["prompt_imagem"] += " alteração após aprovação"
+    (d / "storyboard.json").write_text(json.dumps(board, ensure_ascii=False), encoding="utf-8")
+
+    spy = SpyProvider()
+    p2 = make_pipeline(providers=[spy])
+    summary = p2.run("EP001")
+
+    assert _statuses(summary) == {"APROVACAO": "BLOCKED"}
+    assert spy.prompts == [] and summary["metrics"]["llm_calls"] == 0
+
+
 def test_ajuste_humano_volta_como_feedback(make_pipeline, episode):  # TI-02
     p = make_pipeline()
     p.state.add_episode(*episode)
@@ -189,3 +224,64 @@ def test_pipeline_reinicia_retries_em_execucoes_consecutivas(make_pipeline, epis
         client._stage_retries[key] = 1
         p.run("EP001", until="ROTEIRO")
         assert key not in client._stage_retries
+
+
+def test_rebuild_storyboard_only_preserves_script_and_gate(make_pipeline, episode):
+    p = make_pipeline()
+    p.state.add_episode(*episode)
+    p.run("EP001", until="ROTEIRO")
+    directory = p.ep_dir("EP001")
+    original = (directory / "roteiro.json").read_bytes()
+
+    p = make_pipeline()
+    result = p.run("EP001", rebuild_storyboard=True)
+    assert result["status"] == "PASS"
+    assert _statuses(result) == {"STORYBOARD": "PASS"}
+    assert (directory / "roteiro.json").read_bytes() == original
+    assert p.state.episode("EP001")["status"] == "AGUARDANDO_APROVACAO"
+    for output in ("imagens", "audio", "video.mp4", "publish_plan.json"):
+        assert not (directory / output).exists()
+
+    p = make_pipeline()
+    assert _statuses(p.run("EP001"))["APROVACAO"] == "BLOCKED"
+    board = (directory / "storyboard.json").read_bytes()
+    approval.approve(p.state, "EP001", directory, "Revisor")
+    spy = SpyProvider()
+    p = make_pipeline(providers=[spy])
+    assert _statuses(p.run("EP001", rebuild_storyboard=True)) == {"STORYBOARD": "BLOCKED"}
+    assert (directory / "storyboard.json").read_bytes() == board
+    assert (directory / "roteiro.json").read_bytes() == original
+    assert approval.is_approved(p.state, "EP001", directory)[0]
+    assert spy.prompts == []
+
+
+@pytest.mark.parametrize("options", [[], ["-e", "EP001", "--tts-live"],
+                                      ["-e", "EP001", "--until", "RENDER"]])
+def test_cli_rebuild_requires_single_episode_and_refuses_media_options(monkeypatch, cfg, options):
+    from vbp import cli
+
+    monkeypatch.setattr(cli, "load_config", lambda *a, **kw: cfg)
+    monkeypatch.setattr(cli, "_pipeline", lambda *a, **kw: pytest.fail("pipeline instanciado"))
+    assert cli.main(["run", "--rebuild-storyboard", *options]) == 2
+
+
+def test_cli_cancellation_stops_batch_and_records_event(make_pipeline, episode, cfg, monkeypatch):
+    from vbp import cli
+
+    p = make_pipeline()
+    p.state.add_episode(*episode)
+    p.state.add_episode("EP002", "Segundo episódio", *episode[2:])
+
+    def interrupt(ep, _):
+        assert ep["id"] == "EP001"
+        raise KeyboardInterrupt
+
+    p.stage_script = interrupt
+    monkeypatch.setattr(cli, "load_config", lambda *a, **kw: cfg)
+    monkeypatch.setattr(cli, "_pipeline", lambda *a, **kw: p)
+    assert cli.main(["run"]) == 130
+    summary = json.loads((p.obs.dir / "run_summary.json").read_text())
+    assert summary["status"] == "CANCELLED"
+    assert _statuses(summary) == {"ROTEIRO": "CANCELLED"}
+    assert p.state.timeline("EP001")[-1]["event"] == "run_interrupted"
+    assert p.state.timeline("EP002") == []

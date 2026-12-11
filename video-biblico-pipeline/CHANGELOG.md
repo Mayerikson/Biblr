@@ -1,5 +1,74 @@
 # Changelog
 
+## Unreleased — Integridade do Voice Lab
+
+- Sela a referência vocal por SHA-256 na seleção e verifica o arquivo antes da preparação. Perfis legados sem digest exigem revisão explícita.
+- Invalida cache de narração por referência e parâmetros efetivos. Preserva arquivos anteriores e registra falhas do provedor sem propagar conteúdo sensível.
+- Bloqueia o transporte TTS remoto do Voice Lab enquanto não houver autorização de produção.
+
+## Unreleased — Matriz de rastreabilidade do CVI-19
+
+- Criada matriz provisória das 19 cenas para orientar a substituição dos placeholders por referências específicas.
+- Registradas ressalvas de que a matriz ainda exige verificação frase a frase e não altera/revalida a aprovação humana do storyboard revisado.
+
+## Unreleased — Auditoria factual e documental do DSS001
+
+- Corrigida a URL do jarro de Qumran do Metropolitan Museum em quatro artefatos documentais.
+- Adicionado relatório de auditoria preliminar com ressalvas sobre o relato da pedra, identificação de papiro nos prompts CVI-19, rastreabilidade das fontes e procedimentos de conservação.
+- Preservada sem alteração a cópia CVI-19 já submetida à decisão humana; correções de prompt e referências exigem nova versão e revisão humana.
+- Nenhuma mídia ou alteração de runtime foi executada.
+
+## Unreleased — Revisão editorial do recorte CVI do DSS001
+
+- Registrada a decisão humana REQUER AJUSTE para as cenas 1, 8, 10, 11 e 19.
+- Versionada uma cópia do recorte de 19 cenas com cinco composições e prompts revisados, preservando os originais e o gate de aprovação.
+
+## Unreleased — CI sintético isolado
+
+- O check obrigatório `testes` executa a suíte completa e duas demos sintéticas em namespace sem rede, com verificação do gate humano e dos arquivos rastreados.
+
+## Unreleased — Triagem do Diretor de Arte
+
+- Adicionado `review-art`, inspeção offline de storyboard para repetição, conflito de plano, risco histórico e dependência de referência visual.
+- A triagem identifica recorrências distantes e campos incompletos separadamente, com relatório em DRY_RUN e hash da entrada.
+
+## Unreleased — CVI híbrido V1.2 e estabilidade
+
+- Recuperado o classificador contextual, o resolver semântico auditável e o fixture DSS001 de 19 cenas.
+- Endurecida a validação de descrições, o fallback visual e o isolamento de respostas brutas do cache do storyboard.
+- A reconstrução exige episódio explícito, preserva o roteiro e respeita o gate humano.
+- Ctrl+C registra CANCELLED e encerra o lote. A reinicialização de compliance invalida revisões antigas após alterações de conteúdo.
+
+## Unreleased — Referência de voz para produção
+
+- O Voice Lab valida que o áudio de referência pertence à pasta do perfil antes de preparar a narração.
+- O guia de produção registra Gemini Charon e os pré-requisitos da simulação de custo.
+
+## Unreleased — CVI V1.2 local status and Charon voice profile documentation (2026-12-10)
+
+- Atualizado HANDOFF com o estado observado do CVI Híbrido V1.2 no worktree local, distinguindo explicitamente código ainda não publicado de conteúdo já versionado.
+- Registrados os resultados locais apresentados: suíte `uv run pytest -q` PASS; reconstrução do storyboard DSS001 PASS; roteiro preservado pelo mesmo SHA-256; 19 cenas, 14 descrições aceitas e 5 rejeitadas.
+- Documentado o perfil `m-documentario-charon` (Gemini/Charon), preset, formato master e parâmetros de pós-processamento em `docs/VOICE-PROFILE-CHARON.md`.
+- Preservada a distinção entre aceite das condições do Gemini API Free Tier e direitos de uso da voz (`pending_verification`).
+- Ficha JSON integral, WAVs, amostras e workspace não foram adicionados ao Git. Nenhuma chamada TTS real, geração paga, aprovação de DSS001 ou publicação foi executada.
+- Versão do pacote permanece 0.3.0; esta atualização é documental.
+
+
+## Unreleased — Voice Lab consent and rights separation (2026-12-10)
+
+- Separados os gates de aceite de tratamento de dados do Gemini API Free Tier e comprovação de direitos de uso da voz.
+- A preparação de voz Gemini exige registro documental de aceite; esse registro não libera nem substitui direitos de voz.
+- Direitos de uso continuam exigindo confirmação explícita, evidência e revisor.
+- Adicionados testes offline para aceite ausente, independência entre gates e validação de evidência.
+- Nenhuma chamada TTS, geração paga ou alteração no perfil local Charon foi executada.
+
+## Unreleased — DSS001 source consolidation (2026-12-10)
+
+- Propagadas para `roteiro.json` as referências específicas do storyboard ao gancho, às seis seções e à conclusão.
+- Adicionada ao `roteiro.md` uma seção de fontes editoriais organizada por trecho.
+- Regenerada `AUDITORIA-STORYBOARD.txt` diretamente dos 27 registros atuais de `storyboard.json`, removendo referências genéricas obsoletas.
+- Alterações exclusivamente documentais; nenhuma geração de imagem, chamada paga, aprovação de episódio ou publicação foi executada.
+
 ## Unreleased — Repository Governance (2026-12-07)
 
 - Adicionada política de versionamento SemVer; versão declarada do pacote permanece 0.3.0, sem tag ou release criada.

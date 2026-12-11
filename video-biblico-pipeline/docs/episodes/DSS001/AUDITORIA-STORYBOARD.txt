@@ -1,0 +1,297 @@
+AUDITORIA DSS001
+TITULO: Os Manuscritos do Mar Morto: o que as cavernas revelaram
+SECOES: 6
+CENAS: 27
+CENAS_COM_PROMPT: 27
+CENAS_COM_REFERENCIAS: 27
+
+======================================================================
+CENA 1 | gancho
+PLANO: wide
+TIPO: paisagem_historica
+MOVIMENTO: pan_right
+TEXTO: Em 1947, em uma região árida próxima ao Mar Morto, pastores beduínos encontraram uma caverna com antigos rolos guardados em jarros. A descoberta desencadearia uma investigação que revelaria milhares de fragmentos e ampliaria o estudo do judaísmo do período do Segundo Templo. Mas o que esses manuscritos realmente permitem afirmar — e quais perguntas continuam sem resposta?
+REFERENCIAS: ["Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)","Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"]
+DESCRICAO: Plano geral de estabelecimento das falésias calcárias do Deserto da Judeia junto ao Mar Morto; a abertura escura de uma caverna fica visível na encosta. Reconstrução paisagística, sem representar a descoberta como registro fotográfico.
+PROMPT: plano geral cinematográfico: Plano geral de estabelecimento das falésias calcárias do Deserto da Judeia junto ao Mar Morto; a abertura escura de uma caverna fica visível na encosta. Reconstrução paisagística, sem representar a descoberta como registro fotográfico. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 2 | secao_1
+PLANO: wide
+TIPO: visualizacao_geografica
+MOVIMENTO: pan_left
+TEXTO: Às margens do Mar Morto, no Deserto da Judeia, falésias de calcário e cavernas formam uma paisagem marcada pelo clima seco. Próximo dali está Qumran, um sítio arqueológico cuja relação com os manuscritos se tornou uma das grandes questões da pesquisa.
+REFERENCIAS: ["Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)"]
+DESCRICAO: Mapa cartográfico ilustrado, visto de cima, mostrando a bacia do Mar Morto, o Deserto da Judeia e a localização relativa de Qumran; sem rótulos, legendas ou nomes gerados dentro da imagem.
+PROMPT: plano geral cinematográfico: Mapa cartográfico ilustrado, visto de cima, mostrando a bacia do Mar Morto, o Deserto da Judeia e a localização relativa de Qumran; sem rótulos, legendas ou nomes gerados dentro da imagem. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 3 | secao_1
+PLANO: wide
+TIPO: paisagem_historica
+MOVIMENTO: pan_right
+TEXTO: Os textos encontrados nessa região pertencem a um período muito anterior à descoberta moderna. Muitos foram produzidos ou copiados durante os séculos finais antes da era comum e os primeiros anos da era comum, em uma época de profundas transformações políticas e religiosas na Judeia.
+REFERENCIAS: ["Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)"]
+DESCRICAO: Reconstrução panorâmica da Judeia no período do Segundo Templo, com colinas áridas, caminhos de terra e construções de pedra compatíveis com a Antiguidade; sem monumentos identificáveis não documentados.
+PROMPT: plano geral cinematográfico: Reconstrução panorâmica da Judeia no período do Segundo Templo, com colinas áridas, caminhos de terra e construções de pedra compatíveis com a Antiguidade; sem monumentos identificáveis não documentados. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 4 | secao_1
+PLANO: medium
+TIPO: ilustracao_narrativa
+MOVIMENTO: zoom_in_slow
+TEXTO: Era o período do Segundo Templo, quando diferentes grupos judaicos interpretavam as Escrituras, organizavam suas comunidades e discutiam questões de lei, culto e esperança futura. Os manuscritos encontrados nas cavernas preservaram parte dessa diversidade. Mas uma pergunta permaneceu: quem reuniu esses textos e por que eles foram guardados nas cavernas?
+REFERENCIAS: ["Library of Congress — The Qumran Community (https://www.loc.gov/exhibits/scrolls/comm.html)","Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)"]
+DESCRICAO: Vista ao nível dos olhos de um pequeno grupo de pessoas em um espaço de estudo judaico antigo, reunidas em torno de rolos e recipientes; representação genérica da diversidade do período, sem insígnias sectárias nem afirmar que sejam essênios.
+PROMPT: plano médio documental: Vista ao nível dos olhos de um pequeno grupo de pessoas em um espaço de estudo judaico antigo, reunidas em torno de rolos e recipientes; representação genérica da diversidade do período, sem insígnias sectárias nem afirmar que sejam essênios. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 5 | secao_1
+PLANO: close_up
+TIPO: representacao_de_artefato
+MOVIMENTO: static
+TEXTO: A resposta não é simples. A associação dos manuscritos a uma comunidade essênia de Qumran é uma hipótese influente, mas a identidade dos grupos envolvidos e a relação exata entre o assentamento e todos os manuscritos continuam em debate.
+REFERENCIAS: ["Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)","Library of Congress — The Qumran Community (https://www.loc.gov/exhibits/scrolls/comm.html)"]
+DESCRICAO: Detalhe de fragmentos de pergaminho e um fragmento de cerâmica sobre superfície neutra de conservação; composição sugere evidências incompletas e debate acadêmico, sem símbolos que identifiquem uma comunidade específica.
+PROMPT: close-up de detalhe: Detalhe de fragmentos de pergaminho e um fragmento de cerâmica sobre superfície neutra de conservação; composição sugere evidências incompletas e debate acadêmico, sem símbolos que identifiquem uma comunidade específica. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 6 | secao_2
+PLANO: wide
+TIPO: paisagem_historica
+MOVIMENTO: pan_left
+TEXTO: Em 1947, pastores beduínos procuravam um animal nas proximidades de Qumran. Um deles lançou uma pedra em uma abertura na rocha e ouviu o som de cerâmica se quebrando. Ao investigar a caverna, encontrou recipientes antigos e rolos.
+REFERENCIAS: ["Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)","Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)"]
+DESCRICAO: Reconstituição artística de dois pastores beduínos caminhando com pequeno rebanho junto às falésias de Qumran em 1947; roupas simples e ambiente plausíveis para a região, sem dramatização heroica ou detalhes não documentados.
+PROMPT: plano geral cinematográfico: Reconstituição artística de dois pastores beduínos caminhando com pequeno rebanho junto às falésias de Qumran em 1947; roupas simples e ambiente plausíveis para a região, sem dramatização heroica ou detalhes não documentados. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 7 | secao_2
+PLANO: medium
+TIPO: representacao_de_artefato
+MOVIMENTO: zoom_in_slow
+TEXTO: A notícia da descoberta chegou a comerciantes e estudiosos. Os primeiros manuscritos passaram por diferentes mãos antes que pesquisadores reconhecessem a dimensão histórica do achado. A descoberta não aconteceu de uma só vez.
+REFERENCIAS: ["Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"]
+DESCRICAO: Recipiente antigo de cerâmica parcialmente visível na entrada de uma caverna calcária; enquadramento médio que liga o objeto ao ambiente, sem mostrar uma ação inventada como fato.
+PROMPT: plano médio documental: Recipiente antigo de cerâmica parcialmente visível na entrada de uma caverna calcária; enquadramento médio que liga o objeto ao ambiente, sem mostrar uma ação inventada como fato. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 8 | secao_2
+PLANO: wide
+TIPO: representacao_de_artefato
+MOVIMENTO: pan_right
+TEXTO: Entre 1947 e 1956, outras cavernas da região foram exploradas, revelando milhares de fragmentos e manuscritos. Alguns estavam relativamente preservados; muitos outros chegaram até nós em pedaços pequenos, que exigiram trabalho minucioso de identificação e reconstrução.
+REFERENCIAS: ["Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)","Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)"]
+DESCRICAO: Interior amplo de caverna desértica com alguns jarros de cerâmica e pequenos rolos ou fragmentos parcialmente visíveis; evitar fileiras excessivas de objetos ou manuscritos intactos em quantidade irreal.
+PROMPT: plano geral cinematográfico: Interior amplo de caverna desértica com alguns jarros de cerâmica e pequenos rolos ou fragmentos parcialmente visíveis; evitar fileiras excessivas de objetos ou manuscritos intactos em quantidade irreal. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 9 | secao_2
+PLANO: close_up
+TIPO: ilustracao_narrativa
+MOVIMENTO: static
+TEXTO: Imagine entrar naquela caverna sem saber o que havia ali. À luz limitada, diante de recipientes antigos e rolos frágeis, seria impossível imaginar imediatamente que aqueles objetos se tornariam peças centrais para o estudo da Antiguidade. O impacto da descoberta só se tornaria claro com o trabalho de conservação, comparação e pesquisa.
+REFERENCIAS: ["Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"]
+DESCRICAO: Detalhe de mãos de pesquisador organizando notas e observando um fragmento sobre uma mesa de trabalho histórica do século XX; sem transações comerciais, sem documentos com texto legível inventado.
+PROMPT: close-up de detalhe: Detalhe de mãos de pesquisador organizando notas e observando um fragmento sobre uma mesa de trabalho histórica do século XX; sem transações comerciais, sem documentos com texto legível inventado. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 10 | secao_3
+PLANO: wide
+TIPO: representacao_de_artefato
+MOVIMENTO: pan_left
+TEXTO: Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado como 1QIsaᵃ. Encontrado na Caverna 1, ele preserva praticamente todo o livro de Isaías e é um dos manuscritos bíblicos mais importantes do conjunto.
+REFERENCIAS: ["Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll (https://dss.collections.imj.org.il/isaiah)","Israel Museum — Great Isaiah Scroll exhibition information (https://www.imj.org.il/sites/default/files/IMJ%20Great%20Isaiah%20Scroll%20Exhibition.pdf)"]
+DESCRICAO: O Grande Rolo de Isaías 1QIsaᵃ apresentado longitudinalmente em suporte museológico de conservação, mostrando a extensão do manuscrito sem tentar reproduzir letras ou colunas legíveis falsas.
+PROMPT: plano geral cinematográfico: O Grande Rolo de Isaías 1QIsaᵃ apresentado longitudinalmente em suporte museológico de conservação, mostrando a extensão do manuscrito sem tentar reproduzir letras ou colunas legíveis falsas. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 11 | secao_3
+PLANO: close_up
+TIPO: representacao_de_artefato
+MOVIMENTO: zoom_in_slow
+TEXTO: Sua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico. Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças.
+REFERENCIAS: ["Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll (https://dss.collections.imj.org.il/isaiah)"]
+DESCRICAO: Macro de uma pequena área de pergaminho antigo com colunas de escrita hebraica manuscrita apenas como textura visual não legível; não imitar uma passagem específica nem afirmar reprodução fac-similar.
+PROMPT: close-up de detalhe: Macro de uma pequena área de pergaminho antigo com colunas de escrita hebraica manuscrita apenas como textura visual não legível; não imitar uma passagem específica nem afirmar reprodução fac-similar. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 12 | secao_3
+PLANO: medium
+TIPO: ilustracao_narrativa
+MOVIMENTO: pan_right
+TEXTO: Essas diferenças não devem ser escondidas nem tratadas como prova de que os textos são idênticos. Há variações de grafia, escolhas de palavras, omissões, acréscimos e outras características de transmissão manuscrita. Cada caso precisa ser analisado em seu contexto.
+REFERENCIAS: ["Israel Museum — Digital Dead Sea Scrolls (https://dss.collections.imj.org.il/)","Israel Antiquities Authority — Conservation (https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)"]
+DESCRICAO: Pesquisadores em ambiente acadêmico contemporâneo comparando reproduções ampliadas de manuscritos em monitores; foco nas pessoas e na comparação, telas sem texto legível inventado.
+PROMPT: plano médio documental: Pesquisadores em ambiente acadêmico contemporâneo comparando reproduções ampliadas de manuscritos em monitores; foco nas pessoas e na comparação, telas sem texto legível inventado. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 13 | secao_3
+PLANO: close_up
+TIPO: representacao_de_artefato
+MOVIMENTO: static
+TEXTO: O Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão bíblica. Ele oferece uma testemunha antiga e concreta, permitindo observar como um texto foi copiado, preservado e transmitido ao longo do tempo.
+REFERENCIAS: ["Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll (https://dss.collections.imj.org.il/isaiah)","Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)"]
+DESCRICAO: Detalhe de dois testemunhos manuscritos ou reproduções lado a lado sobre mesa neutra, com pequenas diferenças visuais de conservação e escrita não legível; não sugerir que as variantes específicas estejam sendo exibidas.
+PROMPT: close-up de detalhe: Detalhe de dois testemunhos manuscritos ou reproduções lado a lado sobre mesa neutra, com pequenas diferenças visuais de conservação e escrita não legível; não sugerir que as variantes específicas estejam sendo exibidas. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 14 | secao_4
+PLANO: wide
+TIPO: representacao_de_artefato
+MOVIMENTO: pan_left
+TEXTO: Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras comunitárias, hinos, orações, escritos apocalípticos e documentos relacionados à vida religiosa e jurídica judaica.
+REFERENCIAS: ["Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)"]
+DESCRICAO: Composição organizada de diferentes tipos de documentos antigos: rolos, fragmentos, pequenas peças de pergaminho e recipientes; variedade material sem adicionar objetos modernos ou textos inventados.
+PROMPT: plano geral cinematográfico: Composição organizada de diferentes tipos de documentos antigos: rolos, fragmentos, pequenas peças de pergaminho e recipientes; variedade material sem adicionar objetos modernos ou textos inventados. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 15 | secao_4
+PLANO: medium
+TIPO: ilustracao_narrativa
+MOVIMENTO: zoom_in_slow
+TEXTO: Essa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir. Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro.
+REFERENCIAS: ["Library of Congress — The Qumran Community (https://www.loc.gov/exhibits/scrolls/comm.html)","Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)"]
+DESCRICAO: Cena de vida comunitária judaica antiga em pátio de pedra, com pessoas lendo e conversando em pequenos grupos; reconstrução genérica do período do Segundo Templo, sem identificar o grupo como essênio.
+PROMPT: plano médio documental: Cena de vida comunitária judaica antiga em pátio de pedra, com pessoas lendo e conversando em pequenos grupos; reconstrução genérica do período do Segundo Templo, sem identificar o grupo como essênio. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 16 | secao_4
+PLANO: close_up
+TIPO: representacao_de_artefato
+MOVIMENTO: static
+TEXTO: Alguns documentos apresentam regras rigorosas para a comunidade a que se destinavam. Outros reinterpretam passagens bíblicas ou descrevem conflitos cósmicos entre forças do bem e do mal. A presença desses escritos ajuda a estudar as correntes do judaísmo antigo.
+REFERENCIAS: ["Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)","Library of Congress — The Psalms Scroll (https://www.loc.gov/exhibits/scrolls/scr1.html)"]
+DESCRICAO: Close-up de manuscrito antigo aberto sobre mesa, acompanhado por outro pequeno fragmento; a cena evoca regras, hinos e comentários sem inserir símbolos religiosos específicos ou escrita falsa legível.
+PROMPT: close-up de detalhe: Close-up de manuscrito antigo aberto sobre mesa, acompanhado por outro pequeno fragmento; a cena evoca regras, hinos e comentários sem inserir símbolos religiosos específicos ou escrita falsa legível. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 17 | secao_4
+PLANO: medium
+TIPO: ilustracao_narrativa
+MOVIMENTO: pan_left
+TEXTO: Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.
+REFERENCIAS: ["Library of Congress — The Qumran Community (https://www.loc.gov/exhibits/scrolls/comm.html)","Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"]
+DESCRICAO: Pesquisador em laboratório de manuscritos examinando fragmentos com lupa e fichas de catalogação; expressão concentrada, ambiente acadêmico neutro, sem conclusões visuais definitivas sobre autoria.
+PROMPT: plano médio documental: Pesquisador em laboratório de manuscritos examinando fragmentos com lupa e fichas de catalogação; expressão concentrada, ambiente acadêmico neutro, sem conclusões visuais definitivas sobre autoria. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 18 | secao_5
+PLANO: wide
+TIPO: paisagem_historica
+MOVIMENTO: pan_right
+TEXTO: A preservação dos documentos está relacionada às condições naturais da região. O clima árido e a baixa umidade de áreas próximas ao Mar Morto favoreceram a sobrevivência de materiais orgânicos que, em ambientes mais úmidos, se degradariam com maior rapidez.
+REFERENCIAS: ["Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)","The Metropolitan Museum of Art — Dead Sea Scroll Jar and Lid (https://www.metmuseum.org/art/collection/search/325659)"]
+DESCRICAO: Vista ampla de caverna natural nas falésias áridas do Deserto da Judeia, com luz diurna entrando pela abertura e interior sombreado; representação sóbria das condições ambientais, sem alegar microclima exato.
+PROMPT: plano geral cinematográfico: Vista ampla de caverna natural nas falésias áridas do Deserto da Judeia, com luz diurna entrando pela abertura e interior sombreado; representação sóbria das condições ambientais, sem alegar microclima exato. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 19 | secao_5
+PLANO: close_up
+TIPO: representacao_de_artefato
+MOVIMENTO: zoom_in_slow
+TEXTO: Isso não significa que os manuscritos tenham permanecido intactos. Muitos chegaram fragmentados, e a exposição ao ambiente depois da descoberta trouxe novos desafios.
+REFERENCIAS: ["Israel Antiquities Authority — Conservation (https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)"]
+DESCRICAO: Macro de fragmento de pergaminho antigo com bordas irregulares, fissuras e textura ressecada; material frágil isolado sobre suporte de conservação, sem dramatização de dano.
+PROMPT: close-up de detalhe: Macro de fragmento de pergaminho antigo com bordas irregulares, fissuras e textura ressecada; material frágil isolado sobre suporte de conservação, sem dramatização de dano. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 20 | secao_5
+PLANO: medium
+TIPO: ilustracao_narrativa
+MOVIMENTO: pan_left
+TEXTO: Luz, umidade, temperatura, manipulação e o próprio estado de fragilidade dos materiais exigem cuidados especializados. Hoje, conservar esses documentos significa controlar as condições de armazenamento, limitar a manipulação e utilizar técnicas de documentação e digitalização.
+REFERENCIAS: ["Israel Antiquities Authority — Conservation (https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)"]
+DESCRICAO: Conservador especializado trabalhando em bancada limpa, com instrumentos delicados e fragmento apoiado em suporte apropriado; luvas apenas se compatíveis com o procedimento representado, sem tocar diretamente o manuscrito.
+PROMPT: plano médio documental: Conservador especializado trabalhando em bancada limpa, com instrumentos delicados e fragmento apoiado em suporte apropriado; luvas apenas se compatíveis com o procedimento representado, sem tocar diretamente o manuscrito. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 21 | secao_5
+PLANO: close_up
+TIPO: ilustracao_narrativa
+MOVIMENTO: static
+TEXTO: A tecnologia permite que pesquisadores examinem imagens detalhadas sem precisar manusear continuamente os originais. Cada fragmento exige atenção: sua forma, material, escrita, posição e relação com outros pedaços podem contribuir para reconstruir um documento antigo.
+REFERENCIAS: ["Israel Antiquities Authority — Conservation (https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)","Israel Antiquities Authority — Digital Dead Sea Scrolls Library (https://www.deadseascrolls.org.il/)"]
+DESCRICAO: Detalhe de sistema fotográfico de documentação digital capturando um fragmento sem contato físico; foco no manuscrito e no equipamento óptico, monitor desfocado e sem interface ou texto inventado.
+PROMPT: close-up de detalhe: Detalhe de sistema fotográfico de documentação digital capturando um fragmento sem contato físico; foco no manuscrito e no equipamento óptico, monitor desfocado e sem interface ou texto inventado. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 22 | secao_6
+PLANO: wide
+TIPO: ilustracao_narrativa
+MOVIMENTO: pan_right
+TEXTO: Os Manuscritos do Mar Morto ampliaram o conhecimento sobre o judaísmo do período do Segundo Templo e ofereceram testemunhos fundamentais para a história dos textos bíblicos. Eles permitem comparar versões antigas de livros, observar práticas de escrita e conhecer obras que circularam entre comunidades judaicas.
+REFERENCIAS: ["Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)","Israel Antiquities Authority — Digital Dead Sea Scrolls Library (https://www.deadseascrolls.org.il/)"]
+DESCRICAO: Sala de pesquisa contemporânea com estudiosos consultando reproduções digitais e documentação de manuscritos; composição ampla que comunica o alcance acadêmico do acervo sem mostrar marcas institucionais inventadas.
+PROMPT: plano geral cinematográfico: Sala de pesquisa contemporânea com estudiosos consultando reproduções digitais e documentação de manuscritos; composição ampla que comunica o alcance acadêmico do acervo sem mostrar marcas institucionais inventadas. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 23 | secao_6
+PLANO: medium
+TIPO: ilustracao_narrativa
+MOVIMENTO: zoom_in_slow
+TEXTO: Também mostram que a transmissão textual na Antiguidade envolvia continuidade e variação — algo que só pode ser compreendido por meio da análise cuidadosa dos manuscritos. A descoberta não resolveu todas as perguntas.
+REFERENCIAS: ["Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)","Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll (https://dss.collections.imj.org.il/isaiah)"]
+DESCRICAO: Dois pesquisadores comparam reproduções de testemunhos textuais em mesa de estudo; enquadramento médio nas mãos, documentos e diálogo, sem apresentar uma conclusão absoluta.
+PROMPT: plano médio documental: Dois pesquisadores comparam reproduções de testemunhos textuais em mesa de estudo; enquadramento médio nas mãos, documentos e diálogo, sem apresentar uma conclusão absoluta. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 24 | secao_6
+PLANO: close_up
+TIPO: representacao_de_artefato
+MOVIMENTO: static
+TEXTO: Permanecem discussões sobre a origem de determinados documentos, a identidade de seus autores, a relação entre Qumran e as cavernas e o significado de algumas passagens.
+REFERENCIAS: ["Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)","Library of Congress — The Qumran Community (https://www.loc.gov/exhibits/scrolls/comm.html)"]
+DESCRICAO: Pequenos fragmentos catalogados em sequência sobre fundo neutro, com etiquetas discretas sem caracteres legíveis; a composição destaca que os documentos e suas atribuições são objeto de pesquisa.
+PROMPT: close-up de detalhe: Pequenos fragmentos catalogados em sequência sobre fundo neutro, com etiquetas discretas sem caracteres legíveis; a composição destaca que os documentos e suas atribuições são objeto de pesquisa. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 25 | secao_6
+PLANO: wide
+TIPO: paisagem_historica
+MOVIMENTO: pan_left
+TEXTO: Mas talvez seja justamente esse o legado mais importante: os manuscritos não entregaram uma história pronta. Eles abriram novas perguntas e deram aos pesquisadores evidências materiais para investigá-las.
+REFERENCIAS: ["Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)"]
+DESCRICAO: Plano geral contemplativo das cavernas de Qumran e da paisagem do Mar Morto sob luz do fim da tarde; horizonte amplo e escala humana ausente, sugerindo perguntas ainda abertas.
+PROMPT: plano geral cinematográfico: Plano geral contemplativo das cavernas de Qumran e da paisagem do Mar Morto sob luz do fim da tarde; horizonte amplo e escala humana ausente, sugerindo perguntas ainda abertas. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 26 | conclusao
+PLANO: medium
+TIPO: representacao_de_artefato
+MOVIMENTO: zoom_in_slow
+TEXTO: A descoberta de 1947 abriu uma janela para um mundo judaico muito mais diverso do que se imaginava. Entre rolos, fragmentos, hinos e textos comunitários, os manuscritos preservaram testemunhos de pessoas e tradições de um período decisivo da Antiguidade.
+REFERENCIAS: ["Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)","Israel Antiquities Authority — Conservation (https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)"]
+DESCRICAO: Manuscritos e fragmentos antigos apresentados em vitrine museológica com iluminação controlada e suportes de conservação; sem visitantes identificáveis e sem inscrições inventadas.
+PROMPT: plano médio documental: Manuscritos e fragmentos antigos apresentados em vitrine museológica com iluminação controlada e suportes de conservação; sem visitantes identificáveis e sem inscrições inventadas. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+CENA 27 | conclusao
+PLANO: wide
+TIPO: paisagem_historica
+MOVIMENTO: pan_right
+TEXTO: O Grande Rolo de Isaías e os demais manuscritos não oferecem uma história pronta: oferecem evidências que precisam ser comparadas, contextualizadas e interpretadas com cuidado. É por isso que continuam sendo estudados. Qual aspecto dessa descoberta mais despertou sua curiosidade? Compartilhe este documentário e conte nos comentários.
+REFERENCIAS: ["Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)"]
+DESCRICAO: Plano final amplo das falésias e cavernas de Qumran junto ao Mar Morto ao entardecer; composição documental serena, sem texto, sem elementos contemporâneos e sem dramatização sobrenatural.
+PROMPT: plano geral cinematográfico: Plano final amplo das falésias e cavernas de Qumran junto ao Mar Morto ao entardecer; composição documental serena, sem texto, sem elementos contemporâneos e sem dramatização sobrenatural. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental.
+
+======================================================================
+
+
+======================================================================
+ADENDO V2 — 10/12/2026
+Branch: docs/dss001-editorial-visual-review-v2
+
+A revisão V2 preserva integralmente a auditoria cena a cena acima e registra as seguintes alterações:
+- CENA 1: gancho reescrito para introduzir a descoberta associada aos pastores beduínos, os rolos em jarros e a pergunta sobre o alcance das evidências. Conferir a formulação exata com as fontes institucionais antes da aprovação editorial.
+- CENA 26: texto passa a sintetizar a diversidade de testemunhos preservados, evitando repetir a abertura.
+- CENA 27: texto passa a concluir com a ideia de evidências que exigem comparação e contextualização, seguido de CTA.
+- CENAS 26 e 27: descrições e prompts foram alinhados às funções de síntese documental e encerramento paisagístico.
+
+PENDÊNCIAS
+- Verificação humana das afirmações e referências cena a cena.
+- Conferência das 27 imagens após geração.
+- Conferência de licenças/procedência dos ativos externos.
+- CI passou; isso não equivale a aprovação histórica, editorial ou jurídica.
+- Não executar aprovação do episódio nesta revisão.
+
