@@ -1,0 +1,106 @@
+diff --git a/video-biblico-pipeline/HANDOFF.md b/video-biblico-pipeline/HANDOFF.md
+index 067d141..a66ef80 100644
+--- a/video-biblico-pipeline/HANDOFF.md
++++ b/video-biblico-pipeline/HANDOFF.md
+@@ -500,3 +500,8 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
+ 
+ - Aplicadas somente as oito cenas autorizadas a partir de ffce063. A [rastreabilidade](docs/episodes/DSS001/REVISAO-EDITORIAL-CENAS-06-20.md) registra as decisões e os hashes. Cenas 12 e 16 mantidas até aprovação das referências específicas.
+ - Rede bloqueada: 59 testes editoriais, storyboard, CVI e revisão de arte aprovados. A comparação estrutural confirmou 19 cenas intactas, referências preservadas e CVI-19 intacto. Gate de produção pendente.
++
++### DSS001 — Aplicação editorial das cenas 12 e 16
++
++- As duas redações aprovadas foram sincronizadas no roteiro e no storyboard de 27 cenas. O [registro da revisão](docs/episodes/DSS001/REVISAO-NARRACAO-CENAS-12-16.md) identifica testemunhos, fontes e hashes. Conferência direta das fichas do Israel Museum e das edições impressas NOT_RUN.
++- Validação local com rede bloqueada: 59 testes editoriais, storyboard, CVI e revisão de arte. Comparação estrutural confirmou as outras 25 cenas intactas. Revisão do diff pelo proprietário e gate de produção pendentes.
+diff --git a/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-NARRACAO-CENAS-12-16.md b/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-NARRACAO-CENAS-12-16.md
+new file mode 100644
+index 0000000..d2a4a02
+--- /dev/null
++++ b/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-NARRACAO-CENAS-12-16.md
+@@ -0,0 +1,18 @@
++# DSS001 — Aprovação editorial das cenas 12 e 16
++
++O proprietário aprovou expressamente as duas redações nesta conversa. O commit pai 573d5a41187cfd9547c1f2340aa898cb37d66e46 preserva a redação anterior. Apenas as falas das cenas 12 e 16 foram sincronizadas entre roteiro JSON, Markdown e storyboard oficial. As referências e os campos visuais existentes foram mantidos. Na cena 16, a divisão de parágrafos do roteiro foi preservada.
++
++## Testemunhos e rastreabilidade
++
++- **Cena 12.** Cotejo do Grande Rolo de Isaías (1QIsaᵃ) com o texto massorético do Westminster Leningrad Codex (WLC). Em Is 53:11, a palavra אור está presente em 1QIsaᵃ e ausente no mesmo ponto do WLC. Em Is 2:9–10, a parte final de 2:9 e a passagem correspondente a 2:10 estão no WLC e não aparecem na sequência de 1QIsaᵃ consultada. A redação não decide prioridade textual nem atribui intenção aos copistas. [Alinhamento ETCBC](https://github.com/ETCBC/dss/blob/f19fb19da4c3d5210c1cc4ca99c53d7cb04d1399/alignment/1Qisaa.csv) · [WLC digital](https://github.com/openscriptures/morphhb/blob/db6c5c9b46b8f39346f10915ddb1a70dcd429901/wlc/Isa.xml)
++- **Cena 16.** Regra da Comunidade = 1QS, col. V, regras de organização coletiva. Comentário de Habacuque = 1QpHab, col. I, comentário interpretativo. Rolo da Guerra = 1QM, col. I, oposição dos Filhos da Luz e das Trevas. A locução descreve conteúdos dessas obras. A identificação não se estende a todo o acervo nem a fragmentos genéricos mostrados em tela. [Corpus ETCBC, transcrições de Abegg e colaboradores](https://github.com/ETCBC/dss/tree/f19fb19da4c3d5210c1cc4ca99c53d7cb04d1399/import)
++
++Cotejo digital consultado diretamente. Conferência das fichas do Israel Museum e das páginas das edições impressas: NOT_RUN. As transcrições servem de evidência documental. Licenças, fac-símiles, grafia em tela e ativos de produção exigem revisão própria.
++
++| Artefato | SHA-256 anterior | SHA-256 revisado |
++| --- | --- | --- |
++| roteiro.json | 2bce42421a6fbbeaa64da4d897b28b0c6f940ed1efe68b76e4c9e8ec4e786f15 | d48631a81b62aaae85b864ecae67405c75267e8ff13c0791090cc61934c77f09 |
++| roteiro.md | 3e614e9349bed1acded3b1c7d6b53ad86e16ccd7cabcbb8fd20eda8441352b3c | dd93046d9c681bb5ff99e604fa65013ad6ca3c15681b7ca78eb8b65041f23796 |
++| storyboard.json | 8d524d5ffec9993f0261c98ab2418c17340065981964f8d22a4275d47591909e | 410dcfe59b83475508d707bc5a4bdda9acdc9d52a65a48c6bf14021dacdf5ac2 |
++
++Cenas restantes, CVI-19 e DEC-002 preservados. Aprovação restrita à redação. Revalidar os hashes e o gate operacional antes de produção.
+diff --git a/video-biblico-pipeline/docs/episodes/DSS001/roteiro.json b/video-biblico-pipeline/docs/episodes/DSS001/roteiro.json
+index b3992fb..a398524 100644
+--- a/video-biblico-pipeline/docs/episodes/DSS001/roteiro.json
++++ b/video-biblico-pipeline/docs/episodes/DSS001/roteiro.json
+@@ -26,7 +26,7 @@
+     },
+     {
+       "titulo": "O Grande Rolo de Isaías",
+-      "texto": "Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado como 1QIsaᵃ. Encontrado na Caverna 1, ele preserva praticamente todo o livro de Isaías e é um dos manuscritos bíblicos mais importantes do conjunto.\n\nSua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico. Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças.\n\nEssas diferenças não devem ser escondidas nem tratadas como prova de que os textos são idênticos. Há variações de grafia, escolhas de palavras, omissões, acréscimos e outras características de transmissão manuscrita. Cada caso precisa ser analisado em seu contexto.\n\nO Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão bíblica. Ele oferece uma testemunha antiga e concreta, permitindo observar como um texto foi copiado, preservado e transmitido ao longo do tempo.",
++      "texto": "Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado como 1QIsaᵃ. Encontrado na Caverna 1, ele preserva praticamente todo o livro de Isaías e é um dos manuscritos bíblicos mais importantes do conjunto.\n\nSua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico. Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças.\n\nAo comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53, o rolo traz a palavra 'luz' numa passagem em que o texto massorético não a traz. No capítulo 2, parte de uma passagem do texto massorético não aparece no rolo. Cada diferença precisa ser analisada em seu contexto.\n\nO Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão bíblica. Ele oferece uma testemunha antiga e concreta, permitindo observar como um texto foi copiado, preservado e transmitido ao longo do tempo.",
+       "referencias": [
+         "Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll (https://dss.collections.imj.org.il/isaiah)",
+         "Israel Museum — Great Isaiah Scroll exhibition information (https://www.imj.org.il/sites/default/files/IMJ%20Great%20Isaiah%20Scroll%20Exhibition.pdf)",
+@@ -37,7 +37,7 @@
+     },
+     {
+       "titulo": "Uma biblioteca de vozes diferentes",
+-      "texto": "Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras comunitárias, hinos, orações, escritos apocalípticos e documentos relacionados à vida religiosa e jurídica judaica.\n\nEssa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir. Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro.\n\nAlguns documentos apresentam regras rigorosas para a comunidade a que se destinavam. Outros reinterpretam passagens bíblicas ou descrevem conflitos cósmicos entre forças do bem e do mal.\n\nA presença desses escritos ajuda a estudar as correntes do judaísmo antigo. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.",
++      "texto": "Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras comunitárias, hinos, orações, escritos apocalípticos e documentos relacionados à vida religiosa e jurídica judaica.\n\nEssa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir. Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro.\n\nA Regra da Comunidade descreve como um grupo organizava a vida coletiva. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto entre os Filhos da Luz e os Filhos das Trevas.\n\nEsses documentos dão uma ideia da diversidade de escritos preservados. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.",
+       "referencias": [
+         "Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)",
+         "Library of Congress — The Qumran Community (https://www.loc.gov/exhibits/scrolls/comm.html)",
+diff --git a/video-biblico-pipeline/docs/episodes/DSS001/roteiro.md b/video-biblico-pipeline/docs/episodes/DSS001/roteiro.md
+index 7847027..8f237f7 100644
+--- a/video-biblico-pipeline/docs/episodes/DSS001/roteiro.md
++++ b/video-biblico-pipeline/docs/episodes/DSS001/roteiro.md
+@@ -32,7 +32,7 @@ Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado
+ 
+ Sua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico. Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças.
+ 
+-Essas diferenças não devem ser escondidas nem tratadas como prova de que os textos são idênticos. Há variações de grafia, escolhas de palavras, omissões, acréscimos e outras características de transmissão manuscrita. Cada caso precisa ser analisado em seu contexto.
++Ao comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53, o rolo traz a palavra 'luz' numa passagem em que o texto massorético não a traz. No capítulo 2, parte de uma passagem do texto massorético não aparece no rolo. Cada diferença precisa ser analisada em seu contexto.
+ 
+ O Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão bíblica. Ele oferece uma testemunha antiga e concreta, permitindo observar como um texto foi copiado, preservado e transmitido ao longo do tempo.
+ 
+@@ -42,9 +42,9 @@ Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias d
+ 
+ Essa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir. Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro.
+ 
+-Alguns documentos apresentam regras rigorosas para a comunidade a que se destinavam. Outros reinterpretam passagens bíblicas ou descrevem conflitos cósmicos entre forças do bem e do mal.
++A Regra da Comunidade descreve como um grupo organizava a vida coletiva. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto entre os Filhos da Luz e os Filhos das Trevas.
+ 
+-A presença desses escritos ajuda a estudar as correntes do judaísmo antigo. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.
++Esses documentos dão uma ideia da diversidade de escritos preservados. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.
+ 
+ ## 5. Como os manuscritos sobreviveram
+ 
+diff --git a/video-biblico-pipeline/docs/episodes/DSS001/storyboard.json b/video-biblico-pipeline/docs/episodes/DSS001/storyboard.json
+index ba5dce7..ec678bd 100644
+--- a/video-biblico-pipeline/docs/episodes/DSS001/storyboard.json
++++ b/video-biblico-pipeline/docs/episodes/DSS001/storyboard.json
+@@ -177,7 +177,7 @@
+     {
+       "id": 12,
+       "origem": "secao_3",
+-      "texto": "Essas diferenças não devem ser escondidas nem tratadas como prova de que os textos são idênticos. Há variações de grafia, escolhas de palavras, omissões, acréscimos e outras características de transmissão manuscrita. Cada caso precisa ser analisado em seu contexto.",
++      "texto": "Ao comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53, o rolo traz a palavra 'luz' numa passagem em que o texto massorético não a traz. No capítulo 2, parte de uma passagem do texto massorético não aparece no rolo. Cada diferença precisa ser analisada em seu contexto.",
+       "referencias": [
+         "Israel Museum — Digital Dead Sea Scrolls (https://dss.collections.imj.org.il/)",
+         "Israel Antiquities Authority — Conservation (https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)"
+@@ -240,7 +240,7 @@
+     {
+       "id": 16,
+       "origem": "secao_4",
+-      "texto": "Alguns documentos apresentam regras rigorosas para a comunidade a que se destinavam. Outros reinterpretam passagens bíblicas ou descrevem conflitos cósmicos entre forças do bem e do mal. A presença desses escritos ajuda a estudar as correntes do judaísmo antigo.",
++      "texto": "A Regra da Comunidade descreve como um grupo organizava a vida coletiva. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto entre os Filhos da Luz e os Filhos das Trevas. Esses documentos dão uma ideia da diversidade de escritos preservados.",
+       "referencias": [
+         "Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)",
+         "Library of Congress — The Psalms Scroll (https://www.loc.gov/exhibits/scrolls/scr1.html)"

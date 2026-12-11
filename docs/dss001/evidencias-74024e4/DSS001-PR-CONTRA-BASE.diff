@@ -1,0 +1,313 @@
+diff --git a/video-biblico-pipeline/HANDOFF.md b/video-biblico-pipeline/HANDOFF.md
+index 23dc4ac..a66ef80 100644
+--- a/video-biblico-pipeline/HANDOFF.md
++++ b/video-biblico-pipeline/HANDOFF.md
+@@ -490,3 +490,18 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
+ - Destinos de fichas ancorados no diretório, commit por arquivo com registro de recuperação e serialização por perfil. Preservada a invalidação de direitos e selo.
+ - FFmpeg usa a cópia verificada do áudio identificado no manifesto. O pipeline protege o episódio entre cache e render, e o SQLite bloqueia PASS concorrente enquanto houver reserva ativa.
+ - Rede bloqueada: 60 testes focados e 419 na suíte passaram. Windows nativo NOT_RUN. PR aberto para revisão, sem merge. Veja [reproduções e recuperação](docs/VOICE-LAB-CORRECOES-P1-P2.md).
++
++### DSS001 — Narração da cena 1 editorial
++
++- A alternativa 1 aprovada pelo proprietário foi aplicada ao gancho do roteiro e ao campo texto da cena 1 do storyboard de 27 cenas. O [registro da revisão](docs/episodes/DSS001/REVISAO-NARRACAO-CENA-01.md) guarda os hashes e a base anterior.
++- Validação local com rede bloqueada: 40 casos editoriais, de storyboard, invalidação e revisão de arte passaram. A comparação estrutural confirmou as cenas 2–27 e as referências preservadas. A autorização operacional segue pendente para os novos hashes.
++
++### DSS001 — Ajustes editoriais das cenas 6 a 20
++
++- Aplicadas somente as oito cenas autorizadas a partir de ffce063. A [rastreabilidade](docs/episodes/DSS001/REVISAO-EDITORIAL-CENAS-06-20.md) registra as decisões e os hashes. Cenas 12 e 16 mantidas até aprovação das referências específicas.
++- Rede bloqueada: 59 testes editoriais, storyboard, CVI e revisão de arte aprovados. A comparação estrutural confirmou 19 cenas intactas, referências preservadas e CVI-19 intacto. Gate de produção pendente.
++
++### DSS001 — Aplicação editorial das cenas 12 e 16
++
++- As duas redações aprovadas foram sincronizadas no roteiro e no storyboard de 27 cenas. O [registro da revisão](docs/episodes/DSS001/REVISAO-NARRACAO-CENAS-12-16.md) identifica testemunhos, fontes e hashes. Conferência direta das fichas do Israel Museum e das edições impressas NOT_RUN.
++- Validação local com rede bloqueada: 59 testes editoriais, storyboard, CVI e revisão de arte. Comparação estrutural confirmou as outras 25 cenas intactas. Revisão do diff pelo proprietário e gate de produção pendentes.
+diff --git a/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-EDITORIAL-CENAS-06-20.md b/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-EDITORIAL-CENAS-06-20.md
+new file mode 100644
+index 0000000..6179053
+--- /dev/null
++++ b/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-EDITORIAL-CENAS-06-20.md
+@@ -0,0 +1,15 @@
++# DSS001 — Aplicação editorial aprovada
++
++Base preservada no commit ffce0631228d7902f5c89dee4410740cff79ab6e. O proprietário autorizou nesta conversa oito ajustes no storyboard editorial de 27 cenas. As cenas 12 e 16 seguem congeladas até aprovação das fontes.
++
++- Cenas 6, 9 e 18. Narração sincronizada no roteiro JSON, Markdown e storyboard. A cena 6 atribui o achado à versão mais difundida e omite a pedra e a quebra de cerâmica. A cena 9 passa da descoberta à pesquisa. A cena 18 apresenta as condições secas como um dos fatores de preservação.
++- Cenas 6, 7, 8, 10, 11 e 20. Descrição e prompt ajustados. A reconstituição da cena 6 ficou genérica. As cenas 7 e 8 deixam de atribuir posição a objetos. A cena 10 mantém a identificação de 1QIsaᵃ na narração e usa ilustração genérica no visual. A cena 11 remove escrita simulada. A cena 20 elimina a demonstração de protocolo.
++- Cenas 1, 12 e 16 e demais cenas fora do conjunto aprovado mantidas. Referências originais, campos estruturais, CVI-19, DEC-002 e fixture preservados. A conferência de licenças e a revisão do ativo visual concreto ainda são gates de produção.
++
++| Artefato | SHA-256 anterior | SHA-256 revisado |
++| --- | --- | --- |
++| roteiro.json | b3ddd5dd4363fbdf5ce93aa052338fecd12dfd0d061d7b6ebbe37caedaa03e21 | 2bce42421a6fbbeaa64da4d897b28b0c6f940ed1efe68b76e4c9e8ec4e786f15 |
++| roteiro.md | da5e2a86c74a6444d944f49ab9ff8f19d6f2db12624ee9b6025860cc80086715 | 3e614e9349bed1acded3b1c7d6b53ad86e16ccd7cabcbb8fd20eda8441352b3c |
++| storyboard.json | 5e52f5a4eb15d42d56acc521b221adb1cbda2653e6760672f99c38b87b3a0b39 | 8d524d5ffec9993f0261c98ab2418c17340065981964f8d22a4275d47591909e |
++
++A aprovação editorial não libera produção de mídia. Qualquer autorização operacional vinculada aos hashes anteriores deve ser revalidada pelo gate vigente.
+diff --git a/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-NARRACAO-CENA-01.md b/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-NARRACAO-CENA-01.md
+new file mode 100644
+index 0000000..0699edd
+--- /dev/null
++++ b/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-NARRACAO-CENA-01.md
+@@ -0,0 +1,17 @@
++# DSS001 — Revisão da narração editorial da cena 1
++
++O proprietário aprovou a alternativa 1 nesta conversa. Base anterior preservada no commit `6f1f99bafe4360a72c1539a51220241554c8e1f7`.
++
++> Em 1947, antigos rolos vieram à luz numa caverna perto de Qumran, junto ao Mar Morto. Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros manuscritos. Nos anos seguintes, novas buscas revelaram milhares de fragmentos e mudaram o estudo do judaísmo do período do Segundo Templo. Mas o que esses textos realmente permitem afirmar?
++
++A abertura atribui o encontro aos pastores conforme a versão mais difundida e omite a sequência da pedra e do jarro quebrado. A qualificação segue o achado F-01 da [auditoria documental](AUDITORIA-FACTUAL-DOCUMENTAL.md). As referências históricas originais foram preservadas.
++
++O gancho no roteiro JSON e Markdown e o campo texto da cena 1 no storyboard oficial de 27 cenas passaram à mesma redação. A mudança do storyboard é necessária porque a etapa de narração consome o texto dessa cena. A descrição visual já apresenta a abertura como reconstituição, e o prompt permanece válido para a composição. As cenas 2–27, o recorte CVI de 19 cenas e DEC-002 permanecem intactos. AUDITORIA-STORYBOARD.txt é um registro histórico. A passagem da pedra na seção posterior do roteiro e sua cena correspondente permanecem como pendência editorial fora desta aprovação.
++
++| Artefato | SHA-256 anterior | SHA-256 revisado |
++| --- | --- | --- |
++| roteiro.json | `be27b92b0a18fb478540a4aa0b23fe3f6ee48f4bda14edc78f419a223b4de33a` | `b3ddd5dd4363fbdf5ce93aa052338fecd12dfd0d061d7b6ebbe37caedaa03e21` |
++| roteiro.md | `9d05e14eed6b0d06d7f3430b867b9c4ffc0de21705bfbd57fb535af4dca91829` | `da5e2a86c74a6444d944f49ab9ff8f19d6f2db12624ee9b6025860cc80086715` |
++| storyboard.json | `9f25bfee1b0e4a4d8751058bfe04afa830d52fd093f09da67c7f9c68602c129c` | `5e52f5a4eb15d42d56acc521b221adb1cbda2653e6760672f99c38b87b3a0b39` |
++
++A decisão é editorial e se limita à narração da cena 1. Qualquer aprovação operacional selada pelos hashes anteriores deve ser revalidada antes de produção.
+diff --git a/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-NARRACAO-CENAS-12-16.md b/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-NARRACAO-CENAS-12-16.md
+new file mode 100644
+index 0000000..d2a4a02
+--- /dev/null
++++ b/video-biblico-pipeline/docs/episodes/DSS001/REVISAO-NARRACAO-CENAS-12-16.md
+@@ -0,0 +1,18 @@
++# DSS001 — Aprovação editorial das cenas 12 e 16
++
++O proprietário aprovou expressamente as duas redações nesta conversa. O commit pai 573d5a41187cfd9547c1f2340aa898cb37d66e46 preserva a redação anterior. Apenas as falas das cenas 12 e 16 foram sincronizadas entre roteiro JSON, Markdown e storyboard oficial. As referências e os campos visuais existentes foram mantidos. Na cena 16, a divisão de parágrafos do roteiro foi preservada.
++
++## Testemunhos e rastreabilidade
++
++- **Cena 12.** Cotejo do Grande Rolo de Isaías (1QIsaᵃ) com o texto massorético do Westminster Leningrad Codex (WLC). Em Is 53:11, a palavra אור está presente em 1QIsaᵃ e ausente no mesmo ponto do WLC. Em Is 2:9–10, a parte final de 2:9 e a passagem correspondente a 2:10 estão no WLC e não aparecem na sequência de 1QIsaᵃ consultada. A redação não decide prioridade textual nem atribui intenção aos copistas. [Alinhamento ETCBC](https://github.com/ETCBC/dss/blob/f19fb19da4c3d5210c1cc4ca99c53d7cb04d1399/alignment/1Qisaa.csv) · [WLC digital](https://github.com/openscriptures/morphhb/blob/db6c5c9b46b8f39346f10915ddb1a70dcd429901/wlc/Isa.xml)
++- **Cena 16.** Regra da Comunidade = 1QS, col. V, regras de organização coletiva. Comentário de Habacuque = 1QpHab, col. I, comentário interpretativo. Rolo da Guerra = 1QM, col. I, oposição dos Filhos da Luz e das Trevas. A locução descreve conteúdos dessas obras. A identificação não se estende a todo o acervo nem a fragmentos genéricos mostrados em tela. [Corpus ETCBC, transcrições de Abegg e colaboradores](https://github.com/ETCBC/dss/tree/f19fb19da4c3d5210c1cc4ca99c53d7cb04d1399/import)
++
++Cotejo digital consultado diretamente. Conferência das fichas do Israel Museum e das páginas das edições impressas: NOT_RUN. As transcrições servem de evidência documental. Licenças, fac-símiles, grafia em tela e ativos de produção exigem revisão própria.
++
++| Artefato | SHA-256 anterior | SHA-256 revisado |
++| --- | --- | --- |
++| roteiro.json | 2bce42421a6fbbeaa64da4d897b28b0c6f940ed1efe68b76e4c9e8ec4e786f15 | d48631a81b62aaae85b864ecae67405c75267e8ff13c0791090cc61934c77f09 |
++| roteiro.md | 3e614e9349bed1acded3b1c7d6b53ad86e16ccd7cabcbb8fd20eda8441352b3c | dd93046d9c681bb5ff99e604fa65013ad6ca3c15681b7ca78eb8b65041f23796 |
++| storyboard.json | 8d524d5ffec9993f0261c98ab2418c17340065981964f8d22a4275d47591909e | 410dcfe59b83475508d707bc5a4bdda9acdc9d52a65a48c6bf14021dacdf5ac2 |
++
++Cenas restantes, CVI-19 e DEC-002 preservados. Aprovação restrita à redação. Revalidar os hashes e o gate operacional antes de produção.
+diff --git a/video-biblico-pipeline/docs/episodes/DSS001/roteiro.json b/video-biblico-pipeline/docs/episodes/DSS001/roteiro.json
+index e261f46..a398524 100644
+--- a/video-biblico-pipeline/docs/episodes/DSS001/roteiro.json
++++ b/video-biblico-pipeline/docs/episodes/DSS001/roteiro.json
+@@ -1,7 +1,7 @@
+ {
+   "titulo": "Os Manuscritos do Mar Morto: o que as cavernas revelaram",
+   "texto_thumbnail": "O SEGREDO DOS ROLOS",
+-  "gancho": "Em 1947, uma caverna nas falésias do deserto guardava algo que ninguém esperava: antigos rolos escondidos em jarros. A descoberta feita por pastores beduínos desencadearia uma investigação que revelaria milhares de fragmentos e mudaria o estudo do judaísmo do período do Segundo Templo. Mas o que esses manuscritos realmente permitem afirmar — e quais mistérios continuam sem resposta?",
++  "gancho": "Em 1947, antigos rolos vieram à luz numa caverna perto de Qumran, junto ao Mar Morto. Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros manuscritos. Nos anos seguintes, novas buscas revelaram milhares de fragmentos e mudaram o estudo do judaísmo do período do Segundo Templo. Mas o que esses textos realmente permitem afirmar?",
+   "momento_pov": "Imagine entrar em uma caverna sem saber que os recipientes guardavam documentos capazes de transformar o estudo da Antiguidade. Esta reconstituição é ilustrativa; não representa o testemunho literal de uma pessoa identificada.",
+   "cta_compartilhamento": "Se esta descoberta ampliou sua visão sobre a história antiga, compartilhe o documentário.",
+   "conclusao": "A descoberta de 1947 abriu uma janela para um mundo judaico muito mais diverso do que se imaginava. Entre rolos, fragmentos, hinos e textos comunitários, os manuscritos preservaram testemunhos de pessoas e tradições de um período decisivo da Antiguidade.\n\nO Grande Rolo de Isaías e os demais manuscritos não oferecem uma história pronta: oferecem evidências que precisam ser comparadas, contextualizadas e interpretadas com cuidado. É por isso que continuam sendo estudados. Qual aspecto dessa descoberta mais despertou sua curiosidade? Compartilhe este documentário e conte nos comentários.",
+@@ -18,7 +18,7 @@
+     },
+     {
+       "titulo": "A descoberta de 1947",
+-      "texto": "Em 1947, pastores beduínos procuravam um animal nas proximidades de Qumran. Um deles lançou uma pedra em uma abertura na rocha e ouviu o som de cerâmica se quebrando. Ao investigar a caverna, encontrou recipientes antigos e rolos.\n\nA notícia da descoberta chegou a comerciantes e estudiosos. Os primeiros manuscritos passaram por diferentes mãos antes que pesquisadores reconhecessem a dimensão histórica do achado.\n\nA descoberta não aconteceu de uma só vez. Entre 1947 e 1956, outras cavernas da região foram exploradas, revelando milhares de fragmentos e manuscritos. Alguns estavam relativamente preservados; muitos outros chegaram até nós em pedaços pequenos, que exigiram trabalho minucioso de identificação e reconstrução.\n\nImagine entrar naquela caverna sem saber o que havia ali. À luz limitada, diante de recipientes antigos e rolos frágeis, seria impossível imaginar imediatamente que aqueles objetos se tornariam peças centrais para o estudo da Antiguidade. O impacto da descoberta só se tornaria claro com o trabalho de conservação, comparação e pesquisa.",
++      "texto": "Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros rolos numa caverna perto de Qumran, em 1947.\n\nA notícia da descoberta chegou a comerciantes e estudiosos. Os primeiros manuscritos passaram por diferentes mãos antes que pesquisadores reconhecessem a dimensão histórica do achado.\n\nA descoberta não aconteceu de uma só vez. Entre 1947 e 1956, outras cavernas da região foram exploradas, revelando milhares de fragmentos e manuscritos. Alguns estavam relativamente preservados; muitos outros chegaram até nós em pedaços pequenos, que exigiram trabalho minucioso de identificação e reconstrução.\n\nA importância dos rolos tornou-se mais clara à medida que estudiosos passaram a examiná-los. O trabalho de conservação e comparação ajudou a revelar o que aqueles fragmentos podiam contar sobre a Antiguidade.",
+       "referencias": [
+         "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)",
+         "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)"
+@@ -26,7 +26,7 @@
+     },
+     {
+       "titulo": "O Grande Rolo de Isaías",
+-      "texto": "Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado como 1QIsaᵃ. Encontrado na Caverna 1, ele preserva praticamente todo o livro de Isaías e é um dos manuscritos bíblicos mais importantes do conjunto.\n\nSua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico. Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças.\n\nEssas diferenças não devem ser escondidas nem tratadas como prova de que os textos são idênticos. Há variações de grafia, escolhas de palavras, omissões, acréscimos e outras características de transmissão manuscrita. Cada caso precisa ser analisado em seu contexto.\n\nO Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão bíblica. Ele oferece uma testemunha antiga e concreta, permitindo observar como um texto foi copiado, preservado e transmitido ao longo do tempo.",
++      "texto": "Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado como 1QIsaᵃ. Encontrado na Caverna 1, ele preserva praticamente todo o livro de Isaías e é um dos manuscritos bíblicos mais importantes do conjunto.\n\nSua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico. Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças.\n\nAo comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53, o rolo traz a palavra 'luz' numa passagem em que o texto massorético não a traz. No capítulo 2, parte de uma passagem do texto massorético não aparece no rolo. Cada diferença precisa ser analisada em seu contexto.\n\nO Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão bíblica. Ele oferece uma testemunha antiga e concreta, permitindo observar como um texto foi copiado, preservado e transmitido ao longo do tempo.",
+       "referencias": [
+         "Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll (https://dss.collections.imj.org.il/isaiah)",
+         "Israel Museum — Great Isaiah Scroll exhibition information (https://www.imj.org.il/sites/default/files/IMJ%20Great%20Isaiah%20Scroll%20Exhibition.pdf)",
+@@ -37,7 +37,7 @@
+     },
+     {
+       "titulo": "Uma biblioteca de vozes diferentes",
+-      "texto": "Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras comunitárias, hinos, orações, escritos apocalípticos e documentos relacionados à vida religiosa e jurídica judaica.\n\nEssa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir. Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro.\n\nAlguns documentos apresentam regras rigorosas para a comunidade a que se destinavam. Outros reinterpretam passagens bíblicas ou descrevem conflitos cósmicos entre forças do bem e do mal.\n\nA presença desses escritos ajuda a estudar as correntes do judaísmo antigo. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.",
++      "texto": "Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras comunitárias, hinos, orações, escritos apocalípticos e documentos relacionados à vida religiosa e jurídica judaica.\n\nEssa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir. Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro.\n\nA Regra da Comunidade descreve como um grupo organizava a vida coletiva. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto entre os Filhos da Luz e os Filhos das Trevas.\n\nEsses documentos dão uma ideia da diversidade de escritos preservados. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.",
+       "referencias": [
+         "Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)",
+         "Library of Congress — The Qumran Community (https://www.loc.gov/exhibits/scrolls/comm.html)",
+@@ -47,7 +47,7 @@
+     },
+     {
+       "titulo": "Como os manuscritos sobreviveram",
+-      "texto": "A preservação dos documentos está relacionada às condições naturais da região. O clima árido e a baixa umidade de áreas próximas ao Mar Morto favoreceram a sobrevivência de materiais orgânicos que, em ambientes mais úmidos, se degradariam com maior rapidez.\n\nIsso não significa que os manuscritos tenham permanecido intactos. Muitos chegaram fragmentados, e a exposição ao ambiente depois da descoberta trouxe novos desafios. Luz, umidade, temperatura, manipulação e o próprio estado de fragilidade dos materiais exigem cuidados especializados.\n\nHoje, conservar esses documentos significa controlar as condições de armazenamento, limitar a manipulação e utilizar técnicas de documentação e digitalização. A tecnologia permite que pesquisadores examinem imagens detalhadas sem precisar manusear continuamente os originais.\n\nCada fragmento exige atenção: sua forma, material, escrita, posição e relação com outros pedaços podem contribuir para reconstruir um documento antigo.",
++      "texto": "As condições secas da região foram um dos fatores que ajudaram a preservar materiais orgânicos. O estado de conservação variou de um manuscrito para outro.\n\nIsso não significa que os manuscritos tenham permanecido intactos. Muitos chegaram fragmentados, e a exposição ao ambiente depois da descoberta trouxe novos desafios. Luz, umidade, temperatura, manipulação e o próprio estado de fragilidade dos materiais exigem cuidados especializados.\n\nHoje, conservar esses documentos significa controlar as condições de armazenamento, limitar a manipulação e utilizar técnicas de documentação e digitalização. A tecnologia permite que pesquisadores examinem imagens detalhadas sem precisar manusear continuamente os originais.\n\nCada fragmento exige atenção: sua forma, material, escrita, posição e relação com outros pedaços podem contribuir para reconstruir um documento antigo.",
+       "referencias": [
+         "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)",
+         "The Metropolitan Museum of Art — Dead Sea Scroll Jar and Lid (https://www.metmuseum.org/art/collection/search/325659)",
+diff --git a/video-biblico-pipeline/docs/episodes/DSS001/roteiro.md b/video-biblico-pipeline/docs/episodes/DSS001/roteiro.md
+index 6850cc7..8f237f7 100644
+--- a/video-biblico-pipeline/docs/episodes/DSS001/roteiro.md
++++ b/video-biblico-pipeline/docs/episodes/DSS001/roteiro.md
+@@ -4,7 +4,7 @@
+ 
+ ## Gancho
+ 
+-Em 1947, uma caverna nas falésias do deserto guardava algo que ninguém esperava: antigos rolos escondidos em jarros. A descoberta feita por pastores beduínos desencadearia uma investigação que revelaria milhares de fragmentos e mudaria o estudo do judaísmo do período do Segundo Templo. Mas o que esses manuscritos realmente permitem afirmar — e quais mistérios continuam sem resposta?
++Em 1947, antigos rolos vieram à luz numa caverna perto de Qumran, junto ao Mar Morto. Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros manuscritos. Nos anos seguintes, novas buscas revelaram milhares de fragmentos e mudaram o estudo do judaísmo do período do Segundo Templo. Mas o que esses textos realmente permitem afirmar?
+ 
+ ## 1. Um deserto, muitas histórias
+ 
+@@ -18,13 +18,13 @@ Mas uma pergunta permaneceu: quem reuniu esses textos e por que eles foram guard
+ 
+ ## 2. A descoberta de 1947
+ 
+-Em 1947, pastores beduínos procuravam um animal nas proximidades de Qumran. Um deles lançou uma pedra em uma abertura na rocha e ouviu o som de cerâmica se quebrando. Ao investigar a caverna, encontrou recipientes antigos e rolos.
++Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros rolos numa caverna perto de Qumran, em 1947.
+ 
+ A notícia da descoberta chegou a comerciantes e estudiosos. Os primeiros manuscritos passaram por diferentes mãos antes que pesquisadores reconhecessem a dimensão histórica do achado.
+ 
+ A descoberta não aconteceu de uma só vez. Entre 1947 e 1956, outras cavernas da região foram exploradas, revelando milhares de fragmentos e manuscritos. Alguns estavam relativamente preservados; muitos outros chegaram até nós em pedaços pequenos, que exigiram trabalho minucioso de identificação e reconstrução.
+ 
+-Imagine entrar naquela caverna sem saber o que havia ali. À luz limitada, diante de recipientes antigos e rolos frágeis, seria impossível imaginar imediatamente que aqueles objetos se tornariam peças centrais para o estudo da Antiguidade. O impacto da descoberta só se tornaria claro com o trabalho de conservação, comparação e pesquisa.
++A importância dos rolos tornou-se mais clara à medida que estudiosos passaram a examiná-los. O trabalho de conservação e comparação ajudou a revelar o que aqueles fragmentos podiam contar sobre a Antiguidade.
+ 
+ ## 3. O Grande Rolo de Isaías
+ 
+@@ -32,7 +32,7 @@ Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado
+ 
+ Sua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico. Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças.
+ 
+-Essas diferenças não devem ser escondidas nem tratadas como prova de que os textos são idênticos. Há variações de grafia, escolhas de palavras, omissões, acréscimos e outras características de transmissão manuscrita. Cada caso precisa ser analisado em seu contexto.
++Ao comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53, o rolo traz a palavra 'luz' numa passagem em que o texto massorético não a traz. No capítulo 2, parte de uma passagem do texto massorético não aparece no rolo. Cada diferença precisa ser analisada em seu contexto.
+ 
+ O Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão bíblica. Ele oferece uma testemunha antiga e concreta, permitindo observar como um texto foi copiado, preservado e transmitido ao longo do tempo.
+ 
+@@ -42,13 +42,13 @@ Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias d
+ 
+ Essa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir. Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro.
+ 
+-Alguns documentos apresentam regras rigorosas para a comunidade a que se destinavam. Outros reinterpretam passagens bíblicas ou descrevem conflitos cósmicos entre forças do bem e do mal.
++A Regra da Comunidade descreve como um grupo organizava a vida coletiva. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto entre os Filhos da Luz e os Filhos das Trevas.
+ 
+-A presença desses escritos ajuda a estudar as correntes do judaísmo antigo. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.
++Esses documentos dão uma ideia da diversidade de escritos preservados. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.
+ 
+ ## 5. Como os manuscritos sobreviveram
+ 
+-A preservação dos documentos está relacionada às condições naturais da região. O clima árido e a baixa umidade de áreas próximas ao Mar Morto favoreceram a sobrevivência de materiais orgânicos que, em ambientes mais úmidos, se degradariam com maior rapidez.
++As condições secas da região foram um dos fatores que ajudaram a preservar materiais orgânicos. O estado de conservação variou de um manuscrito para outro.
+ 
+ Isso não significa que os manuscritos tenham permanecido intactos. Muitos chegaram fragmentados, e a exposição ao ambiente depois da descoberta trouxe novos desafios. Luz, umidade, temperatura, manipulação e o próprio estado de fragilidade dos materiais exigem cuidados especializados.
+ 
+diff --git a/video-biblico-pipeline/docs/episodes/DSS001/storyboard.json b/video-biblico-pipeline/docs/episodes/DSS001/storyboard.json
+index 4994a45..ec678bd 100644
+--- a/video-biblico-pipeline/docs/episodes/DSS001/storyboard.json
++++ b/video-biblico-pipeline/docs/episodes/DSS001/storyboard.json
+@@ -6,7 +6,7 @@
+     {
+       "id": 1,
+       "origem": "gancho",
+-      "texto": "Em 1947, uma caverna nas falésias do deserto guardava algo que ninguém esperava: antigos rolos escondidos em jarros. A descoberta feita por pastores beduínos desencadearia uma investigação que revelaria milhares de fragmentos e mudaria o estudo do judaísmo do período do Segundo Templo. Mas o que esses manuscritos realmente permitem afirmar — e quais mistérios continuam sem resposta?",
++      "texto": "Em 1947, antigos rolos vieram à luz numa caverna perto de Qumran, junto ao Mar Morto. Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros manuscritos. Nos anos seguintes, novas buscas revelaram milhares de fragmentos e mudaram o estudo do judaísmo do período do Segundo Templo. Mas o que esses textos realmente permitem afirmar?",
+       "referencias": [
+         "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)",
+         "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"
+@@ -84,7 +84,7 @@
+     {
+       "id": 6,
+       "origem": "secao_2",
+-      "texto": "Em 1947, pastores beduínos procuravam um animal nas proximidades de Qumran. Um deles lançou uma pedra em uma abertura na rocha e ouviu o som de cerâmica se quebrando. Ao investigar a caverna, encontrou recipientes antigos e rolos.",
++      "texto": "Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros rolos numa caverna perto de Qumran, em 1947.",
+       "referencias": [
+         "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)",
+         "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)"
+@@ -94,8 +94,8 @@
+       "personagens": [],
+       "tipo_visual": "paisagem_historica",
+       "seed": 6106,
+-      "descricao": "Reconstituição artística de dois pastores beduínos caminhando com pequeno rebanho junto às falésias de Qumran em 1947; roupas simples e ambiente plausíveis para a região, sem dramatização heroica ou detalhes não documentados.",
+-      "prompt_imagem": "plano geral cinematográfico: Reconstituição artística de dois pastores beduínos caminhando com pequeno rebanho junto às falésias de Qumran em 1947; roupas simples e ambiente plausíveis para a região, sem dramatização heroica ou detalhes não documentados. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
++      "descricao": "Reconstituição artística genérica de pastores beduínos na paisagem árida de Qumran, sem indicar número ou identidade dos descobridores e sem encenar o instante do achado.",
++      "prompt_imagem": "plano geral cinematográfico: Reconstituição artística genérica de pastores beduínos na paisagem árida de Qumran, sem indicar número ou identidade dos descobridores e sem encenar o instante do achado. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+     },
+     {
+       "id": 7,
+@@ -109,8 +109,8 @@
+       "personagens": [],
+       "tipo_visual": "representacao_de_artefato",
+       "seed": 6107,
+-      "descricao": "Recipiente antigo de cerâmica parcialmente visível na entrada de uma caverna calcária; enquadramento médio que liga o objeto ao ambiente, sem mostrar uma ação inventada como fato.",
+-      "prompt_imagem": "plano médio documental: Recipiente antigo de cerâmica parcialmente visível na entrada de uma caverna calcária; enquadramento médio que liga o objeto ao ambiente, sem mostrar uma ação inventada como fato. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
++      "descricao": "Recipiente cerâmico antigo ilustrativo em fundo neutro, sem identificar um objeto específico nem atribuir posição arqueológica ao recipiente.",
++      "prompt_imagem": "plano médio documental: Recipiente cerâmico antigo ilustrativo em fundo neutro, sem identificar um objeto específico nem atribuir posição arqueológica ao recipiente. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+     },
+     {
+       "id": 8,
+@@ -125,13 +125,13 @@
+       "personagens": [],
+       "tipo_visual": "representacao_de_artefato",
+       "seed": 6108,
+-      "descricao": "Interior amplo de caverna desértica com alguns jarros de cerâmica e pequenos rolos ou fragmentos parcialmente visíveis; evitar fileiras excessivas de objetos ou manuscritos intactos em quantidade irreal.",
+-      "prompt_imagem": "plano geral cinematográfico: Interior amplo de caverna desértica com alguns jarros de cerâmica e pequenos rolos ou fragmentos parcialmente visíveis; evitar fileiras excessivas de objetos ou manuscritos intactos em quantidade irreal. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
++      "descricao": "Vista ilustrativa das falésias desérticas da região, com várias aberturas naturais; sem mostrar o conteúdo ou a disposição de objetos em qualquer caverna.",
++      "prompt_imagem": "plano geral cinematográfico: Vista ilustrativa das falésias desérticas da região, com várias aberturas naturais; sem mostrar o conteúdo ou a disposição de objetos em qualquer caverna. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+     },
+     {
+       "id": 9,
+       "origem": "secao_2",
+-      "texto": "Imagine entrar naquela caverna sem saber o que havia ali. À luz limitada, diante de recipientes antigos e rolos frágeis, seria impossível imaginar imediatamente que aqueles objetos se tornariam peças centrais para o estudo da Antiguidade. O impacto da descoberta só se tornaria claro com o trabalho de conservação, comparação e pesquisa.",
++      "texto": "A importância dos rolos tornou-se mais clara à medida que estudiosos passaram a examiná-los. O trabalho de conservação e comparação ajudou a revelar o que aqueles fragmentos podiam contar sobre a Antiguidade.",
+       "referencias": [
+         "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"
+       ],
+@@ -156,8 +156,8 @@
+       "personagens": [],
+       "tipo_visual": "representacao_de_artefato",
+       "seed": 6110,
+-      "descricao": "O Grande Rolo de Isaías 1QIsaᵃ apresentado longitudinalmente em suporte museológico de conservação, mostrando a extensão do manuscrito sem tentar reproduzir letras ou colunas legíveis falsas.",
+-      "prompt_imagem": "plano geral cinematográfico: O Grande Rolo de Isaías 1QIsaᵃ apresentado longitudinalmente em suporte museológico de conservação, mostrando a extensão do manuscrito sem tentar reproduzir letras ou colunas legíveis falsas. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
++      "descricao": "Ilustração genérica de um rolo antigo de pergaminho parcialmente desenrolado em suporte neutro, enquadrado sem revelar sua extensão total; sem escrita, colunas, marcas ou dimensões atribuíveis a qualquer manuscrito identificado.",
++      "prompt_imagem": "plano geral cinematográfico: Ilustração genérica de um rolo antigo de pergaminho parcialmente desenrolado em suporte neutro, enquadrado sem revelar sua extensão total; sem escrita, colunas, marcas ou dimensões atribuíveis a qualquer manuscrito identificado. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+     },
+     {
+       "id": 11,
+@@ -171,13 +171,13 @@
+       "personagens": [],
+       "tipo_visual": "representacao_de_artefato",
+       "seed": 6111,
+-      "descricao": "Macro de uma pequena área de pergaminho antigo com colunas de escrita hebraica manuscrita apenas como textura visual não legível; não imitar uma passagem específica nem afirmar reprodução fac-similar.",
+-      "prompt_imagem": "close-up de detalhe: Macro de uma pequena área de pergaminho antigo com colunas de escrita hebraica manuscrita apenas como textura visual não legível; não imitar uma passagem específica nem afirmar reprodução fac-similar. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
++      "descricao": "Macro ilustrativo de pergaminho genérico sob luz rasante, sem escrita, colunas ou marcas que sugiram detalhe de um manuscrito identificado.",
++      "prompt_imagem": "close-up de detalhe: Macro ilustrativo de pergaminho genérico sob luz rasante, sem escrita, colunas ou marcas que sugiram detalhe de um manuscrito identificado. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+     },
+     {
+       "id": 12,
+       "origem": "secao_3",
+-      "texto": "Essas diferenças não devem ser escondidas nem tratadas como prova de que os textos são idênticos. Há variações de grafia, escolhas de palavras, omissões, acréscimos e outras características de transmissão manuscrita. Cada caso precisa ser analisado em seu contexto.",
++      "texto": "Ao comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53, o rolo traz a palavra 'luz' numa passagem em que o texto massorético não a traz. No capítulo 2, parte de uma passagem do texto massorético não aparece no rolo. Cada diferença precisa ser analisada em seu contexto.",
+       "referencias": [
+         "Israel Museum — Digital Dead Sea Scrolls (https://dss.collections.imj.org.il/)",
+         "Israel Antiquities Authority — Conservation (https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)"
+@@ -240,7 +240,7 @@
+     {
+       "id": 16,
+       "origem": "secao_4",
+-      "texto": "Alguns documentos apresentam regras rigorosas para a comunidade a que se destinavam. Outros reinterpretam passagens bíblicas ou descrevem conflitos cósmicos entre forças do bem e do mal. A presença desses escritos ajuda a estudar as correntes do judaísmo antigo.",
++      "texto": "A Regra da Comunidade descreve como um grupo organizava a vida coletiva. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto entre os Filhos da Luz e os Filhos das Trevas. Esses documentos dão uma ideia da diversidade de escritos preservados.",
+       "referencias": [
+         "Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)",
+         "Library of Congress — The Psalms Scroll (https://www.loc.gov/exhibits/scrolls/scr1.html)"
+@@ -272,7 +272,7 @@
+     {
+       "id": 18,
+       "origem": "secao_5",
+-      "texto": "A preservação dos documentos está relacionada às condições naturais da região. O clima árido e a baixa umidade de áreas próximas ao Mar Morto favoreceram a sobrevivência de materiais orgânicos que, em ambientes mais úmidos, se degradariam com maior rapidez.",
++      "texto": "As condições secas da região foram um dos fatores que ajudaram a preservar materiais orgânicos. O estado de conservação variou de um manuscrito para outro.",
+       "referencias": [
+         "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)",
+         "The Metropolitan Museum of Art — Dead Sea Scroll Jar and Lid (https://www.metmuseum.org/art/collection/search/325659)"
+@@ -312,8 +312,8 @@
+       "personagens": [],
+       "tipo_visual": "ilustracao_narrativa",
+       "seed": 6120,
+-      "descricao": "Conservador especializado trabalhando em bancada limpa, com instrumentos delicados e fragmento apoiado em suporte apropriado; luvas apenas se compatíveis com o procedimento representado, sem tocar diretamente o manuscrito.",
+-      "prompt_imagem": "plano médio documental: Conservador especializado trabalhando em bancada limpa, com instrumentos delicados e fragmento apoiado em suporte apropriado; luvas apenas se compatíveis com o procedimento representado, sem tocar diretamente o manuscrito. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
++      "descricao": "Fragmento apoiado em suporte neutro sobre bancada de conservação contemporânea, com uma pessoa observando sem manipulação visível; sem luvas ou instrumentos em uso e sem representar um protocolo específico.",
++      "prompt_imagem": "plano médio documental: Fragmento apoiado em suporte neutro sobre bancada de conservação contemporânea, com uma pessoa observando sem manipulação visível; sem luvas ou instrumentos em uso e sem representar um protocolo específico. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+     },
+     {
+       "id": 21,
