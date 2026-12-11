@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Integridade do Voice Lab
+
+- Sela a referência vocal por SHA-256 na seleção e verifica o arquivo antes da preparação. Perfis legados sem digest exigem revisão explícita.
+- Invalida cache de narração por referência e parâmetros efetivos. Preserva arquivos anteriores e registra falhas do provedor sem propagar conteúdo sensível.
+- Bloqueia o transporte TTS remoto do Voice Lab enquanto não houver autorização de produção.
+
 ## Unreleased — Matriz de rastreabilidade do CVI-19
 
 - Criada matriz provisória das 19 cenas para orientar a substituição dos placeholders por referências específicas.

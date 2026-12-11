@@ -390,7 +390,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         raise StageResult("BLOCKED", "narracao.voice_profile não configurado")
     try:
         context = voices.prepare_selected_voice(cfg.voice_library, profile_id, provider)
-    except (ValueError, FileNotFoundError, RuntimeError) as exc:
+    except (ValueError, OSError, RuntimeError) as exc:
         raise StageResult("BLOCKED", f"Voice Lab não está pronto: {exc}") from exc
 
     try:
@@ -408,16 +408,20 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
     output_format = "wav_pcm_s24le_48000" if is_gemini else str(settings.get("output_format", "mp3_44100_128"))
     language_code = "pt-BR" if is_gemini else str(settings.get("language_code", "pt"))
     preset = DOCUMENTARY_AUDIO_PRESET if is_gemini and profile_id == DOCUMENTARY_AUDIO_PROFILE_ID else "none"
+    reference_hash = context["reference_sha256"]
+    style = context.get("style", "")
     jobs, reused = [], 0
 
     for scene in board["cenas"]:
         stem, text = scene_name(scene["id"]), texts[scene["id"]]
-        # Style/direction changes alter the spoken performance and must invalidate cache.
-        style = str(context.get("style", "")) if is_gemini else ""
-        input_hash = sha256_text(provider, profile_id, str(voice_identity), model,
-                                 output_format, language_code, style, preset, text)
+        input_hash = sha256_text(json.dumps([
+            provider, profile_id, voice_identity, model, output_format,
+            language_code, style, text, preset, reference_hash,
+        ], ensure_ascii=False, separators=(",", ":")))
         found = _find(folder, stem, (".wav",) if is_gemini else (".mp3",))
-        if found and files.reusable(stem, found, input_hash):
+        entry = files.data.get(stem, {})
+        if (found and entry.get("gerado") is True and entry.get("arquivo") == found.name
+                and entry.get("entrada") == input_hash and entry.get("arquivo_hash") == sha256_file(found)):
             reused += 1
             continue
         try:
@@ -450,7 +454,13 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         raw_target = folder / f"{job['stem']}.source.wav" if is_gemini else None
         raw_tmp = raw_target.with_suffix(raw_target.suffix + ".tmp") if raw_target else None
         try:
-            audio, mime = voices.synthesize_selected_voice(job["text"], context)
+            try:
+                audio, _mime = voices.synthesize_selected_voice(job["text"], context)
+            except voices.TTSProductionBlocked as exc:
+                raise StageResult("BLOCKED", str(exc)) from None
+            except Exception:
+                # Provider responses and exceptions can echo credentials or request data.
+                raise StageResult("FAIL", f"falha no provedor TTS {provider}") from None
             if not isinstance(audio, bytes) or not audio:
                 raise RuntimeError(f"{provider} retornou áudio vazio ou inválido")
             if is_gemini:
@@ -463,11 +473,24 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
                 voices._validate_wav(tmp)
                 if probe_duration(tmp) <= 0:
                     raise RuntimeError("Gemini/FFmpeg produziu master sem duração válida")
-                raw_tmp.replace(raw_target)
             else:
                 tmp.write_bytes(audio)
                 if probe_duration(tmp) <= 0:
                     raise RuntimeError("ElevenLabs retornou áudio sem duração válida")
+            # Render searches the supported extensions in order. Archive older
+            # alternatives too, so a provider switch cannot render a stale WAV.
+            for suffix in AUD_EXT:
+                prior = folder / f"{job['stem']}{suffix}"
+                if prior.exists():
+                    files._archive(prior)
+                prior_sidecar = prior.with_suffix(prior.suffix + ".json")
+                if prior_sidecar.exists():
+                    files._archive(prior_sidecar)
+            previous_source = folder / f"{job['stem']}.source.wav"
+            if previous_source.exists():
+                files._archive(previous_source)
+            if raw_tmp:
+                raw_tmp.replace(raw_target)
             tmp.replace(target)
         except Exception:
             tmp.unlink(missing_ok=True)
@@ -475,13 +498,13 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
                 raw_tmp.unlink(missing_ok=True)
             raise
 
-        files.record(job["stem"], target, job["input_hash"], generated=True)
         sidecar = {
             "provider": provider, "profile_id": profile_id,
             "voice_name" if is_gemini else "voice_id": voice_identity,
             "model": model, "output_format": output_format, "language_code": language_code,
+            "reference_sha256": reference_hash, "input_sha256": job["input_hash"],
             "text_sha256": sha256_text(job["text"]), "audio_sha256": sha256_file(target),
-            "mime_type": "audio/wav" if is_gemini else mime,
+            "mime_type": "audio/wav" if is_gemini else "audio/mpeg",
             "estimated_cost_usd": round(job["estimate"], 6), "cost_confirmed": False,
             "audio_preset": preset,
             "source_audio": raw_target.name if raw_target else None,
@@ -489,6 +512,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         }
         target.with_suffix(target.suffix + ".json").write_text(
             json.dumps(sidecar, ensure_ascii=False, indent=2), encoding="utf-8")
+        files.record(job["stem"], target, job["input_hash"], generated=True)
         made += 1
 
     return {"provedor": provider, "perfil": profile_id, "geradas": made,
