@@ -1,0 +1,73 @@
+82	open	true		docs/dss001-integracao-editorial	fb648492679b87816fbc227f09c76ea9949ed474	DSS001: fechamento editorial das 27 cenas
+81	closed	false	2026-12-11T22:27:46Z	ci/dss001-editorial-docs	83be8d107ba302e86f904bb783df9ad6f56d2873	CI seletiva para revisão editorial do DSS001
+80	closed	false	2026-12-11T22:10:04Z	docs/roadmap-theme-agnostic-pipeline	0ad0358d95ae9b1fd48fa4174a2806d5b13f3082	docs(roadmap): registrar pipeline audiovisual independente de tema
+79	open	false		feature/voice-lab-multi-provider	31512af44156f9e8239b5028ec1e6aacaa2a3fb8	Integra Voice Lab multiprovedor com benchmark offline
+78	closed	false	2026-12-11T04:34:19Z	codex/charon-config-homologacao	055cd3590373c2859cbe08e57a43d6dfe7ffdbb1	Adiciona configuração explícita e inspeção do Charon
+77	closed	false	2026-12-11T02:47:24Z	codex/voice-lab-integridade	57cb3495f1393e1c1ef304f331f5818b391c5cf6	Endurece integridade e gates do Voice Lab
+76	closed	false	2026-12-10T19:17:57Z	docs/dss001-auditoria-factual	0c12b35f909ae3df32519d5cffb4d927cd5378c1	Auditar fatos e corrigir referência arqueológica do DSS001
+75	closed	false	2026-12-10T19:10:56Z	docs/dss001-cvi19-ajustes-editoriais	9d22ffedb78e4df4b51226b27450c0053992d4b7	Registrar revisão humana e ajustar cinco composições do DSS001
+74	closed	false	2026-12-10T18:16:41Z	feat/diretor-arte-preflight	3c51d93b627499edd5ac176d96d57a94475e6c68	Auditar e validar o preflight do Diretor de Arte
+73	closed	false	2026-12-10T18:06:54Z	feat/cvi-v12-recovery	2d3e9230401d9aeb3b6420b6dc9e93712efafc0f	Recuperar CVI V1.2 e proteger reconstrução do storyboard
+72	closed	false	2026-12-10T17:33:14Z	docs/charon-production-runbook	4c8a7a42e92156b546a66a7d7a6548d7455e5a7f	Validar áudio de referência do Voice Lab e documentar Charon
+71	closed	false	2026-12-10T17:22:27Z	docs/handoff-charon-cvi-status-2026-12-10	41e5126cb8879e87942e860882fc8f966d31d208	docs: atualizar HANDOFF com CVI V1.2 e voz Charon
+70	closed	false	2026-12-10T13:10:47Z	fix/preserve-human-approval-before-regeneration	c856cbd2ba934c3d6a31077ace7caa313a8981a6	fix: preserve human approval before artifact regeneration
+69	closed	false	2026-12-10T12:56:02Z	docs/dss001-editorial-visual-review-v2	768dec7008a78464da23ce2f298a6809c31a6eaa	DSS001 editorial and storyboard review V2
+68	closed	false	2026-12-10T12:42:19Z	feature/voice-lab-consent-rights-separation	93691ef61bcd155a5cb17e23638823106efc596a	Separate Voice Lab data consent from voice usage rights
+67	closed	false	2026-12-10T12:17:01Z	docs/dss001-reference-consolidation	2c9502d9374226bb15a280cd17259f9c281947a7	docs(dss001): consolidate editorial references and storyboard audit
+66	closed	false	2026-12-10T12:04:50Z	docs/post-mvp-media-tools-roadmap-2026-12	cb68f655aaa02123830ae7b3da5269d9cefe0be7	docs(roadmap): register post-MVP audiovisual tool candidates
+65	closed	false	2026-12-10T11:50:46Z	feature/dss001-cloudflare-image-validation	1a2abdb2adc7e14962b54f19a3c96bdf3a882181	feat(images): validate selective Cloudflare generation
+64	closed	false	2026-12-10T02:02:30Z	docs/openpost-adoption-boundary-2026-12	f40d533c4ed5217eda83a19330ecb07cb937bf55	docs(biblr): define post-MVP OpenPost adoption boundary
+63	closed	false	2026-12-10T01:47:07Z	checkpoint/dss001-cloudflare-preservacao	53c31efd01b5b811bfe02b7054ae7ca22f6eebaf	Checkpoint/dss001 cloudflare preservacao
+62	closed	false	2026-12-09T23:40:07Z	docs/image-budget-mvp-plan-2026-12-09	ec397c42d573171cb62af461751eef6318527bb1	docs(biblr): define image budget and provider MVP plan
+61	closed	false	2026-12-09T21:31:49Z	docs/post-mvp-ai-media-opportunities-2026-12	95500f07ff4d75ad850a4b2b0ec69f4e7158029f	docs(biblr): record post-MVP AI media opportunities
+60	closed	false	2026-12-09T20:31:23Z	docs/ideas/2026-12-image-provider-strategy	d9036a8da2786ab62c81f3c508ab246408d73ebd	docs(biblr): register image provider strategy and Prodia evaluation
+59	closed	false	2026-12-09T16:01:34Z	docs/portfolio-execution-control-2027	ce2da0552af9bddad05126d06a3af635ea7093b8	docs(biblr): add 2027 portfolio execution commitments
+58	closed	false	2026-12-09T15:35:51Z	docs/ideas-adoption-roadmap-2026-12	6b262edaf297338a3e6a24d6ca924ea323e02bfc	docs(biblr): document ideas adoption and bounded engineering roadmap
+57	closed	false	2026-12-09T13:57:44Z	docs/mvp-priority-roadmap-v1	5e88b1487dc5b414cb76bc51ad3c07e9f1a4d697	docs(mvp): prioritize production pipeline and defer Trend Intelligence
+56	open	true		feature/trend-intelligence-v1	4a5cdf16bb123443641c425a7ee3432287b823ab	feat(trends): add Trend Intelligence V1
+55	closed	false	2026-12-09T13:25:48Z	feature/research-query-expansion-v1	02e9425e8a0af93ea4e2c822b4589e5cfc9ca76e	feat(research): add deterministic query expansion v1
+54	closed	false	2026-12-09T12:35:58Z	feature/research-retrieval-quality-v2	545ef2b6100873598ab0d98e066298bd39a13ffb	feat(research): improve retrieval quality v2
+53	closed	false	2026-12-09T11:50:05Z	feature/research-retrieval-benchmark-v1	abc229313fbaca63ee0cd76a5ae04770f9aec7e9	feat(research): add retrieval benchmark v1
+52	closed	false	2026-12-08T21:12:44Z	feature/research-retrieval-quality-v1	ad1b45582d6cbb854d2d2e1625b1e78ae6baea7c	feat(research): improve FTS5 retrieval matching
+51	closed	false	2026-12-08T20:35:16Z	feature/research-pipeline-integration-v1	80ade80b496e8b049b0c853178323c20e97cc6fc	feat(research): integrar Research Pipeline à CLI
+50	closed	false	2026-12-08T19:05:02Z	feature/biblr-audio-identity-v1	734bcb9e3faef2910e7d1ca2ba95251bbe37b834	feat(audio): integrate Gemini TTS and documentary mastering
+49	closed	false	2026-12-08T01:25:48Z	feat/model-benchmark-gemini	a4d1701030ff9098db5e53f8ff4b62a67209698d	feat(benchmark): compare Gemini with free OpenRouter models
+48	closed	false	2026-12-08T00:54:32Z	docs/roadmap-evals-governance	e8948a04b030ea2017e5112b5efa02d984765560	docs(roadmap): add phased AI evals and governance strategy
+47	closed	false	2026-12-08T00:20:25Z	feat/documentary-hybrid-storyboard-dss001	71f754e592ad23db5369d24d33e9c44915db14bf	feat(editorial): hybrid documentary storyboard for DSS001
+46	closed	false	2026-12-08T00:03:53Z	fix/invalidate-old-storyboards	b1fe0be4ad275f5b7368e3ddf075f6dc81c16bfc	fix(storyboard): invalidate stale artifacts after source fix
+45	closed	false	2026-12-07T23:53:28Z	fix/documentary-storyboard-source-attribution	b6e4bfe3d6b25b0b291cdc12642f20d4b3ee4bfa	fix(storyboard): preserve documentary source attribution
+44	closed	false	2026-12-07T23:40:17Z	feat/editorial-quality-gate-dss001	d852e5c5ceb7d4e0318305a06d5c5a2ea51be2da	feat(editorial): quality gate documental mínimo para o DSS001
+43	closed	false	2026-12-07T22:57:44Z	chore/repository-organization-and-readme	038c12d8dbd8952831037d1b830b090e85102130	chore(repo): organize repository and refresh project README
+42	closed	false	2026-12-07T22:48:57Z	docs/adr-025-multi-editorial-architecture	a28789c55713c523f0be53f73dd5e4ef6ae781ba	docs(adr): define multi-editorial architecture boundaries
+41	closed	false	2026-12-07T22:36:51Z	feat/action-authorization-core	2e5d4ade4439ee6028f23ad7bb14b88371556b2c	feat(governance): add payload-bound action authorization core
+40	closed	false	2026-12-07T22:21:47Z	audit/agentic-gap-analysis-post-pr39	f091ab65af885abca7e572f6a43ef9de80ab3bcb	docs(audit): update agentic gap analysis after Policy Core
+39	closed	false	2026-12-07T22:05:08Z	feat/governance-policy-core	0261a00bc5a4284b6062d18947054f8982ebe476	feat(governance): enforce policy at live publication boundary
+38	closed	false	2026-12-07T21:39:27Z	docs/adr-024-human-governability	b2f75dfd8fa9ffad5e8e47dbb4fe1d2c2b35c200	docs(adr): add Human Governability and Knowledge Preservation
+37	closed	false	2026-12-07T20:49:23Z	docs/distribution-architecture-boundary	a9cf493b70cf55e1ecdeb0ac40536f40f6ba79c5	docs(architecture): separate audiovisual production from distribution
+36	closed	false	2026-12-07T20:34:25Z	test/research-e2e-baseline	66cb2b239950a319d531ee83f3c60d57d58cbda8	test(research): validate evidence pipeline end to end
+35	closed	false	2026-12-07T20:05:13Z	chore/openrouter-benchmark-and-local-artifacts	f5cb0a55cacb4306225e3f5d5b1a0674f9d569fb	chore(repository): consolidate local artifacts and OpenRouter benchmark
+34	closed	false	2026-12-07T19:39:42Z	fix/windows-tzdata-dev-requirements	95cd3f8aa231053f44530814fa37e467657ee896	fix(deps): include tzdata in development requirements
+33	closed	false	2026-12-07T19:17:08Z	chore/repository-governance-phase-1	de1d12300ca0a9c04b5047bf1419d4b526ee6871	chore(governance): consolidate repository continuity and backlog
+23	closed	false	2026-12-07T19:06:28Z	docs/roadmap-intelligence-evolution	4b2b9300ac832e22bdc7d00f5544903272e151eb	docs: roadmap de evolução da inteligência do Biblr
+22	closed	false	2026-12-05T14:26:57Z	feat/biblr-v0153-openrouter	71ff0724497038109663d8604afe293fd502bced	feat(benchmark): integrate OpenRouter and strengthen LLM retry handlingFeat/biblr v0153 openrouter
+21	closed	false	2026-12-04T22:44:57Z	docs/biblr-enterprise-governance	927e2b7e9c487147a620eec92c9a9b4b9cf38742	docs(governance): establish Biblr enterprise principles
+20	closed	false	2026-12-03T15:35:32Z	docs/biblr-perennial-adaptive-enterprise	31c6a399ef468f1594a4226662e715b89a30999a	docs(strategy): establish perennial adaptive enterprise principles
+19	closed	false	2026-12-03T14:55:35Z	feat/biblr-e1-reliability-foundation	cefa860ff52a69abb7ec75b7fbd724c819c06397	feat(reliability): add verified SQLite backup and retention
+18	closed	false	2026-12-03T13:32:09Z	docs/biblr-enterprise-architecture	baec5302f5ec75cf33692a65742a7e113a0e4a35	docs: add Biblr enterprise architecture and governance
+17	closed	false	2026-12-03T12:57:40Z	fix/biblr-0.4.0-c-research-store-tests	5816d04959d7a52ae33307573b9e118e617ffb6b	test: restore FTS5 search coverage and remove duplicate test
+16	closed	false	2026-12-03T12:37:05Z	feature/biblr-0.4.0-c-claim-citations	dd5733c0296abf7eeb5fcdb090b9755a853109d3	feat: add claim and citation management with integrity protection
+15	closed	false	2026-12-03T02:57:57Z	feature/biblr-0.4.0-b-research-store	14e7c877eb7ab5b2d4ea383c044d49f8cf9753b3	feat: Biblr 0.4.0-B — Persistent Research Store
+14	closed	false	2026-12-03T01:47:01Z	feature/biblr-0.4.0-b-ingestion	61326bf4ef704d6dbb922f3dcd0985c93f1ac09a	feat: add safe research ingestion and deterministic chunking
+13	closed	false	2026-12-03T01:09:53Z	feature/biblr-0.4.0-b-research-engine	c94ab7078a9e5126fc7b4e71a9178ae439a8b38c	fix: harden evidence bundle against symlink traversal
+12	closed	false	2026-12-03T00:27:31Z	feature/biblr-0.4.0-a-contracts	36c5fdeff9dfc49f28d8a3708dc219214b006758	feat: Biblr 0.4.0-A — versioned editorial research contracts
+11	closed	false	2026-12-03T00:07:44Z	docs/biblr-audio-post-production	989ff27631ea012f6af7aa3cbc3e9be77c320beb	docs: specify audio post-production engine
+10	closed	false	2026-12-02T23:26:05Z	feature/biblr-0.4.0-architecture	a23e5cfd92e00e17dbd1b38c4c1b58828894e813	docs: specify Biblr 0.4.0 architecture extension
+9	closed	false	2026-12-02T22:58:19Z	docs/biblr-baseline-audit	38a1e233a60f569023fa2f0a7ed2a2e91e5f0492	docs: add Biblr baseline audit
+8	closed	false	2026-12-02T21:51:56Z	feat/elevenlabs-voice-pipeline	4a7bfa268a4bbdd69859d1424252eda77c22eeef	Integrate Voice Lab with production pipeline
+7	closed	false	2026-12-02T21:23:41Z	fix/biblr-baseline-config	c2ba7de107e650e40cf0720038558e01d36980b6	Fix baseline configuration and validate MVP pipeline
+6	closed	false	2026-12-02T19:56:40Z	docs/biblr-strategic-evolution	3638c996f9890dbaec84c3f227a7ffd1f10b7e5b	Add Biblr strategic agentic evolution
+5	closed	false	2026-12-02T17:05:36Z	docs/biblr-cognitive-framework	8c2749e169db7daae6776b6420e8ba0d777abe42	Add Bloom-based cognitive framework for agents
+4	closed	false	2026-12-02T16:48:27Z	docs/biblr-agentic-architecture	6fcdb093f2bc43584cd5efe1efda3ffbc1e87926	Add supervised agentic architecture and MVP roadmap
+3	closed	false	2026-12-02T16:13:49Z	cleanup-biblr-0.3.0	125f16f48cadd87f5b7fa27f80637f71d44f7166	Add official Biblr MVP development roadmap
+2	closed	false	2026-12-02T15:23:50Z	cleanup-biblr-0.3.0	9a385196d2490563101e63e45953996f4739b4ac	Clean repository structure and update Biblr to 0.3.0
+1	closed	false	2026-11-27T20:08:51Z	v0.2.0	2b505cf49990655739b19f5c84ed77b0c7a48794	v0.2.0: correções, pronúncia, licenças e CI
