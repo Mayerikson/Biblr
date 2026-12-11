@@ -58,7 +58,8 @@ Somente `collect` acessa a rede. Saídas da CLI: **0** sucesso, **1** falha tota
 ## Evidências de verificação
 
 - Baseline `6835601`: 7 testes existentes passaram. Nas 11 regressões selecionadas, 9 falharam e 2 passaram, confirmando problemas de RSS, idempotência, CSV, identidade de termos e cobertura.
-- Resultado posterior: 35 testes do Trend Intelligence e 421 na suíte completa, com sockets bloqueados e RSS simulado. Coleta Google real ficou NOT_RUN.
+- Resultado posterior: 35 testes do Trend Intelligence e 421 na suíte completa, com sockets bloqueados e RSS simulado. A sondagem do RSS oficial para BR e US foi bloqueada pelo proxy HTTP 403. A validação de conteúdo com coleta real segue pendente.
+- O check do primeiro push após o merge da base detectou espaços e linhas em branco já presentes na main, no intervalo entre o antigo head do PR e o novo. O diff do PR contra a main passou em `git diff --check`. Os documentos herdados ficaram preservados.
 - Limitações para homologação: séries históricas importadas dependem do recorte e da preparação humana. Paridade com exportações reais ainda não verificadas nesta rodada e cobertura mundial do RSS segue fora da garantia de V1.
 
 `independent: false`
