@@ -121,6 +121,12 @@ A proposta é documental e ainda não implementada em código. Não importar o s
 - O contrato e os ensaios sintéticos estão prontos para revisão por terceiro. O adapter e o provisionamento real continuam NOT_RUN.
 - Consulte o [relatório da sexta rodada](docs/PR-79-SIXTH-ROUND-FIXES.md) para recuperação e revogação.
 
+### Sétima rodada do PR #79 — 2026-12-11
+
+- A última decisão de envio do Charon passa pelo gateway atômico da autoridade, com transporte local vedado e sem backend provisionado.
+- Revogação anterior ao início bloqueia. Resultado incerto mantém a reserva para reconciliação. Veja [o relatório da sétima rodada](docs/PR-79-SEVENTH-ROUND-FIXES.md).
+- Próxima etapa: revisão por terceiro e validação do backend quando houver provisionamento autorizado.
+
 ## 5. Estrutura do repositório
 
 ```

@@ -2,9 +2,10 @@
 
 A deployment must supply a trusted client. There is deliberately no local store.
 """
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import hashlib
 import json
+import time
 from typing import Protocol
 
 
@@ -15,6 +16,40 @@ GENESIS = "0" * 64
 
 class AuthorityError(ValueError):
     """The authority refused an operation or continuity cannot be established."""
+
+
+class DispatchDenied(AuthorityError):
+    """Authoritative refusal that proves the operation did not start."""
+
+
+class DispatchUncertain(RuntimeError):
+    """The gateway might have started the operation; never retry automatically."""
+
+
+@dataclass(frozen=True)
+class CharonDispatch:
+    operation_id: str
+    pin: str
+    reviewer: str
+    provider: str
+    voice: str
+    model: str
+    reference_sha256: str
+    purpose: str
+    text: str
+    style: str
+
+    @property
+    def scope_sha256(self) -> str:
+        raw = json.dumps(asdict(self), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class DispatchTicket:
+    token: str
+    scope_sha256: str
+    expires_at: float
 
 
 @dataclass(frozen=True)
@@ -49,6 +84,19 @@ class VoiceAuthority(Protocol):
     def snapshot(self, stream: str) -> Snapshot: ...
 
     def append(self, stream: str, expected_head: str, kind: str, payload: dict) -> Event: ...
+
+    def issue_charon_dispatch(self, request: CharonDispatch) -> DispatchTicket:
+        """Create a short-lived pending ticket. This operation cannot send media."""
+        ...
+
+    def dispatch_charon(self, ticket: DispatchTicket, request: CharonDispatch) -> tuple[bytes, str]:
+        """Atomically consume a ticket and start the send, ordered with revocations.
+
+        Under the same serialization as revoke, authenticate the caller, verify
+        the current pin and scope, and durably claim the operation exactly once.
+        The gateway owns the transport. Never return permission for a local send.
+        """
+        ...
 
 
 def get_authority() -> VoiceAuthority:
@@ -110,3 +158,27 @@ def require_charon_decision(pin: str, reviewer: str) -> None:
         return
     append_authority(CHARON_STREAM, snapshot, "denied", {"pin": pin})
     raise AuthorityError("aprovação Charon ausente, revogada ou de revisor incompatível na autoridade externa")
+
+
+
+def dispatch_charon(request: CharonDispatch) -> tuple[bytes, str]:
+    try:
+        backend = get_authority()
+        ticket = backend.issue_charon_dispatch(request)
+        if (not isinstance(ticket, DispatchTicket) or not isinstance(ticket.token, str)
+                or not ticket.token or ticket.scope_sha256 != request.scope_sha256
+                or type(ticket.expires_at) not in (int, float) or not time.time() < ticket.expires_at <= time.time() + 60):
+            raise DispatchDenied("ticket Charon inválido, incompatível ou expirado")
+    except DispatchUncertain:
+        raise
+    except (AuthorityError, OSError, RuntimeError, TypeError, AttributeError):
+        raise DispatchDenied("autoridade Charon recusou ou não emitiu ticket válido") from None
+    try:
+        audio, mime = backend.dispatch_charon(ticket, request)
+        if not isinstance(audio, bytes) or not audio or mime not in {"audio/wav", "audio/pcm"}:
+            raise ValueError("resultado de áudio inválido")
+    except DispatchDenied:
+        raise DispatchDenied("autoridade Charon bloqueou o despacho") from None
+    except (AuthorityError, OSError, RuntimeError, ValueError, TypeError, AttributeError):
+        raise DispatchUncertain("resultado do despacho Charon incerto; reconciliação necessária") from None
+    return audio, mime

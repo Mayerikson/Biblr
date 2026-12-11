@@ -132,14 +132,17 @@ def test_charon_rejects_incompatible_human_approval(reviewed_charon, tmp_path, c
     assert (folder / "referencia.wav").read_bytes() == reference
 
 
-def test_charon_requires_verifiable_evidence_and_content_scope(reviewed_charon, tmp_path, monkeypatch):
+def test_charon_requires_verifiable_evidence_and_content_scope(reviewed_charon, tmp_path, voice_authority):
     root, folder, profile, _, config, reference = reviewed_charon
     with pytest.raises(ValueError, match="sem aprovação"):
         voices.prepare_selected_voice(root, voices.CHARON_PROFILE, "gemini")
     config["charon_authorization"] = pin_charon_approval(tmp_path, profile, "conteúdo permitido")
     context = voices.prepare_selected_voice(root, voices.CHARON_PROFILE, "gemini")
     calls = []
-    monkeypatch.setattr(voices, "_dispatch_voice", lambda text, _: calls.append(text))
+    def transport(request):
+        calls.append(request.text)
+        return b"synthetic", "audio/wav"
+    voice_authority.transport = transport
     with pytest.raises(voices.TTSProductionBlocked, match="fora do escopo"):
         voices.synthesize_selected_voice("outro conteúdo", context)
     voices.synthesize_selected_voice("conteúdo permitido", context)

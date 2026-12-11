@@ -470,7 +470,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         status = "PASS"
     elif not allow_paid:
         status, reason = "DRY_RUN", f"{provider} preparado: {len(jobs)} chamadas, estimativa US${estimated_total:.4f}. Confirme com --tts-live"
-    elif spec.key_env and not context.get("api_key"):
+    elif profile_id != voices.CHARON_PROFILE and spec.key_env and not context.get("api_key"):
         env_name = context.get("api_key_env") or spec.key_env
         status, reason = "BLOCKED", f"variável {env_name} ausente"
 
@@ -540,7 +540,13 @@ def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
             state.mark_tts_job(execution_id, job["stem"], "RESERVED", "STARTED")
             try:
                 started = time.monotonic()
-                audio, mime = voices.synthesize_selected_voice(job["text"], context)
+                dispatch_context = context
+                if profile_id == voices.CHARON_PROFILE:
+                    dispatch_context = {
+                        **context,
+                        "charon_operation_id": sha256_text(folder.parent.name, job["stem"], job["input_hash"]),
+                    }
+                audio, mime = voices.synthesize_selected_voice(job["text"], dispatch_context)
                 latency_ms = round((time.monotonic() - started) * 1000)
             except voices.TTSProductionBlocked as exc:
                 state.mark_tts_job(execution_id, job["stem"], "STARTED", "RELEASED")

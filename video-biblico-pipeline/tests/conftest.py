@@ -62,6 +62,8 @@ def voice_authority(monkeypatch):
     """Synthetic authority outside restored fixture directories."""
     from copy import deepcopy
     from threading import Lock
+    from time import time
+    from uuid import uuid4
 
     from vbp import voice_authority as module
 
@@ -70,6 +72,9 @@ def voice_authority(monkeypatch):
             self.streams = {}
             self.actor = "teste"
             self.lock = Lock()
+            self.tickets = {}
+            self.operations = {}
+            self.transport = None
 
         def snapshot(self, stream):
             with self.lock:
@@ -85,6 +90,41 @@ def voice_authority(monkeypatch):
                 event = module.Event(len(events) + 1, head, kind, self.actor, deepcopy(payload))
                 events.append(event)
                 return deepcopy(event)
+
+        def _check_charon(self, request):
+            decisions = [e for e in self.streams.get(module.CHARON_STREAM, [])
+                         if e.payload.get("pin") == request.pin and e.kind in {"approve", "revoke"}]
+            if len(decisions) != 1 or decisions[0].kind != "approve" or decisions[0].actor != request.reviewer:
+                raise module.DispatchDenied("fixture revocation or missing approval")
+            return decisions[0].digest
+
+        def issue_charon_dispatch(self, request):
+            with self.lock:
+                version = self._check_charon(request)
+                if request.operation_id in self.operations:
+                    raise module.DispatchUncertain("fixture operation already claimed")
+                for ticket, issued_version in self.tickets.values():
+                    if ticket.scope_sha256 == request.scope_sha256 and issued_version == version:
+                        return ticket
+                ticket = module.DispatchTicket(uuid4().hex, request.scope_sha256, time() + 30)
+                self.tickets[ticket.token] = (ticket, version)
+                return ticket
+
+        def dispatch_charon(self, ticket, request):
+            with self.lock:
+                version = self._check_charon(request)
+                if request.operation_id in self.operations:
+                    raise module.DispatchUncertain("fixture operation already claimed")
+                if (self.tickets.get(ticket.token) != (ticket, version)
+                        or ticket.scope_sha256 != request.scope_sha256 or ticket.expires_at <= time()
+                        or self.transport is None):
+                    raise module.DispatchDenied("fixture ticket rejected or transport unavailable")
+                del self.tickets[ticket.token]
+                self.operations[request.operation_id] = "STARTED"
+            result = self.transport(request)
+            with self.lock:
+                self.operations[request.operation_id] = "COMPLETED"
+            return result
 
     authority = MemoryAuthority()
     monkeypatch.setattr(module, "get_authority", lambda: authority)

@@ -29,7 +29,7 @@ from .tts_providers import NEW_PROVIDERS, PROVIDERS, effective_identity
 from .local_files import LocalDirectory, pinned_directory
 from .state import sha256_file
 from .voice_capture import capture_origin, trusted_capture
-from .voice_authority import require_charon_decision
+from .voice_authority import CharonDispatch, DispatchDenied, dispatch_charon, require_charon_decision
 
 DOCUMENTARY_PROFILE = "m-documentario-45"
 CHARON_PROFILE = "m-documentario-charon"
@@ -682,7 +682,7 @@ def _charon_authorization(profile: dict, voice: str, model: str, reference_sha25
             not isinstance(item, str) or not re.fullmatch(r"[a-f0-9]{64}", item) for item in contents)):
         raise ValueError("aprovação humana Charon sem escopo de conteúdo válido")
     require_charon_decision(pin, reviewer)
-    return {"sha256": pin, "text_sha256": frozenset(contents)}
+    return {"sha256": pin, "reviewer": reviewer, "text_sha256": frozenset(contents)}
 
 
 def inspect_charon_reference(voice_root: Path, profile: dict | None = None) -> dict:
@@ -838,7 +838,7 @@ def _prepare_voice(root: Path, profile_id: str, provider: str, profile: dict) ->
     if config_revision != _provider_config_revision():
         raise ValueError("configuração de voz mudou durante a preparação")
     env_name = str(settings.get("api_key_env", spec.key_env or "")).strip() if spec.key_env else ""
-    api_key = os.environ.get(env_name, "").strip() if env_name else ""
+    api_key = os.environ.get(env_name, "").strip() if env_name and profile_id != CHARON_PROFILE else ""
     version = hashlib.sha256(json.dumps(profile, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     return {"profile_id": profile_id, "provider": provider, "settings": settings,
             "voice_root": root, "profile_version": version, "config_revision": config_revision,
@@ -956,6 +956,22 @@ def synthesize_selected_voice(text: str, context: dict) -> tuple[bytes, str]:
     """Revalidate the persisted approval under the profile lock before dispatch."""
     with current_voice(context) as current:
         validate_charon_text(text, current)
+        if current["profile_id"] == CHARON_PROFILE:
+            approval = current["charon_authorization"]
+            operation = context.get("charon_operation_id")
+            if operation is None:
+                operation = hashlib.sha256(json.dumps(
+                    [approval["sha256"], current["style"], text], ensure_ascii=False
+                ).encode("utf-8")).hexdigest()
+            request = CharonDispatch(
+                operation, approval["sha256"], approval["reviewer"], current["provider"],
+                current["voice_name"], current["settings"]["model"], current["reference_sha256"],
+                "episode_narration", text, current["style"],
+            )
+            try:
+                return dispatch_charon(request)
+            except DispatchDenied as exc:
+                raise TTSProductionBlocked(str(exc)) from None
         if current["provider"] == "fish":
             try:
                 confirm_fish_tariff(current, context.get("reserved_tariff"))
@@ -965,6 +981,8 @@ def synthesize_selected_voice(text: str, context: dict) -> tuple[bytes, str]:
 
 
 def _dispatch_voice(text: str, context: dict) -> tuple[bytes, str]:
+    if context.get("profile_id") == CHARON_PROFILE:
+        raise TTSProductionBlocked("Charon exige despacho atômico pela autoridade")
     provider = context.get("provider")
     if provider not in PROVIDERS:
         raise ValueError("provedor TTS não suportado")

@@ -169,3 +169,6 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 - **Alternativas:** serviço append-only ou storage imutável com CAS. Contador de hardware só se acompanhado por registro autenticado. Nenhuma alternativa real foi instalada.
 - **Verificação:** simulações de rollback, corrida CAS, interrupção entre gravações, revogação e recuperação. O adapter e as políticas reais são gates de homologação separados.
 - **Referência:** [Quinta e sexta rodadas do PR #79](PR-79-SIXTH-ROUND-FIXES.md).
+
+
+**Refinamento de despacho Charon:** emissão de ticket pendente e consumo atômico com o início do envio, ordenados com a revogação. O gateway detém o transporte e persiste a identidade da operação para impedir reenvio. Revogação posterior ao início não retroage. O adapter real permanece pendente. [Contrato de despacho e recuperação](PR-79-SEVENTH-ROUND-FIXES.md)

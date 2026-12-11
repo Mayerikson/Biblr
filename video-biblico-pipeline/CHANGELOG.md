@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Sétima rodada do PR #79
+
+- Charon exige que a autoridade ordene atomicamente o início do envio e a revogação. Tickets ficam vinculados à operação e ao escopo.
+- Respostas incertas do gateway preservam a tentativa financeira para reconciliação, sem reenvio automático.
+
 ## Unreleased — Sexta rodada do PR #79
 
 - Verifica a continuidade da procedência Fish/Chirp em uma autoridade independente do backup local.
