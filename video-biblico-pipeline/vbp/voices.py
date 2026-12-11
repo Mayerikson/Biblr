@@ -136,16 +136,15 @@ explícita e confirmação de direitos/licença.
 
 ## Provedores
 Configure `config/voices.toml` a partir de `config/voices.example.toml`.
-Os preços por 1.000 caracteres são parâmetros locais e devem ser atualizados
-com a tabela oficial do provedor antes de gerar. Sem preço configurado, geração
-LIVE fica bloqueada.
+A unidade da tarifa depende do provedor. Use o template e confirme a tabela
+vigente antes de planejar. O transporte remoto permanece bloqueado.
 
 ## Fluxo
 1. `python scripts/vbp.py voice init`
-2. Configure os provedores e suas variáveis de ambiente.
-3. `python scripts/vbp.py voice generate --profile m-documentario-45 --providers gemini,fish,elevenlabs --max-cost-usd 5 --live`
-4. Escute as amostras e registre as notas em `ficha.json`.
-5. Selecione o vencedor somente após confirmar os direitos: `voice select ... --rights-confirmed --rights-evidence "..."`.
+2. Configure os provedores, suas tarifas e vínculos por perfil.
+3. `python scripts/vbp.py voice benchmark` para obter o plano offline.
+4. Escute as capturas autorizadas e registre as notas com `voice score`.
+5. Use `voice select` para registrar a referência revisada. A confirmação de direitos exige revisão separada.
 
 A biblioteca é local ao workspace e não deve conter chaves, contratos privados ou
 áudios sem autorização. Para comparar 10 perfis x 3 provedores, o limite padrão

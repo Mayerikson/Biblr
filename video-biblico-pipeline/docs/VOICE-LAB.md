@@ -18,7 +18,7 @@ Veja [arquitetura e tarifas](VOICE-LAB-MULTIPROVIDER.md) e [benchmark offline](V
 Os IDs de modelo, vozes, preços e termos mudam. O projeto não presume que os
 modelos citados em mensagens de grupo são atuais nem que US$ 0,34 seja um custo
 reproduzível. Antes de cada lote, confira as páginas oficiais, atualize o preço
-estimado por 1.000 caracteres em `config/voices.toml` e confirme as condições
+estimado na unidade do provedor em `config/voices.toml` e confirme as condições
 de uso comercial/retention. O limite é aplicado ao custo estimado configurado;
 não é garantia de cobrança final.
 
@@ -40,7 +40,7 @@ oficiais atuais antes de escolher modelo e preço.
 
 ## Avaliação
 
-Ouça todas as amostras e preencha `audit` em `ficha.json` (naturalidade PT-BR,
+Ouça todas as amostras e registre uma avaliação por provedor com `voice score` (naturalidade PT-BR,
 emoção, aderência ao perfil e limpeza, escala 1–5, revisor e notas). Um modelo
 multimodal pode auxiliar a pontuar, mas não deve declarar uma amostra vencedora
 sem evidência de escuta real. Selecione manualmente a vencedora.
