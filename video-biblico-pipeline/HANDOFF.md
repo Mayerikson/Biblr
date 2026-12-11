@@ -484,3 +484,9 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Evidência Windows recebida para referência PCM24 mono a 48 kHz, com 18,74 s e SHA-256 esperado. O selo segue NOT_RUN.
 - A branch do PR #78 incorpora o orçamento cumulativo já implementado em `b86c54a`. O Charon agora exige auditoria atrelada ao digest e fonte canônica na seleção. O transporte remoto continua bloqueado.
 - Submeter o [relatório de auditoria](docs/VOICE-LAB-AUDITORIA-FINAL.md) à revisão humana. Selo, procedência de mastering e direitos reais permanecem pendentes.
+
+### PR #78 — Correção dos quatro achados P1/P2
+
+- Destinos de fichas ancorados no diretório, commit por arquivo com registro de recuperação e serialização por perfil. Preservada a invalidação de direitos e selo.
+- FFmpeg usa a cópia verificada do áudio identificado no manifesto. O pipeline protege o episódio entre cache e render, e o SQLite bloqueia PASS concorrente enquanto houver reserva ativa.
+- Rede bloqueada: 60 testes focados e 419 na suíte passaram. Windows nativo NOT_RUN. PR aberto para revisão, sem merge. Veja [reproduções e recuperação](docs/VOICE-LAB-CORRECOES-P1-P2.md).

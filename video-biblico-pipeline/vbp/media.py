@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import urllib.error
 import urllib.request
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
@@ -677,6 +678,29 @@ def _motion_filter(motion: str, frames: int, w: int, h: int, fps: int) -> str:
     return f"{pre},zoompan={z}:d={d}:s={w}x{h}:fps={fps},format=yuv420p"
 
 
+def _render_audio_source(manifest: Manifest, stem: str, provider: str) -> tuple[Path, str]:
+    entry = manifest.data.get(stem)
+    if entry is None:
+        if manifest.path.exists() or provider in ("gemini", "elevenlabs"):
+            raise StageResult("BLOCKED", f"manifesto sem áudio validado da {stem}")
+        # Legacy local render workspaces can contain a single untracked audio.
+        matches = [manifest.folder / (stem + suffix) for suffix in AUD_EXT
+                   if (manifest.folder / (stem + suffix)).is_file()]
+        if len(matches) != 1:
+            raise StageResult("BLOCKED", f"áudio ausente ou ambíguo da {stem}")
+        return matches[0], sha256_file(matches[0])
+
+    name = entry.get("arquivo") if isinstance(entry, dict) else None
+    digest = entry.get("arquivo_hash") if isinstance(entry, dict) else None
+    if name not in [stem + suffix for suffix in AUD_EXT] or not isinstance(digest, str):
+        raise StageResult("BLOCKED", f"manifesto de áudio inválido da {stem}")
+    if provider in ("gemini", "elevenlabs"):
+        extension = ".wav" if provider == "gemini" else ".mp3"
+        if name != stem + extension or entry.get("gerado") is not True:
+            raise StageResult("BLOCKED", f"áudio da {stem} incompatível com {provider}")
+    return manifest.folder / name, digest
+
+
 def render(board: dict, ep_dir: Path, cfg) -> dict:
     require_ffmpeg()
     w, h = int(cfg.get_path("video.largura")), int(cfg.get_path("video.altura"))
@@ -685,28 +709,44 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
     clips = ep_dir / "clipes"
     clips.mkdir(parents=True, exist_ok=True)
     durations: list[tuple[str, float]] = []
+    audio_inputs = {}
+    manifest = Manifest(ep_dir / "audio")
+    provider = cfg.get_path("narracao.provedor", "silencio")
     for sc in board["cenas"]:
         stem = scene_name(sc["id"])
         img = _find(ep_dir / "imagens", stem, IMG_EXT)
-        aud = _find(ep_dir / "audio", stem, AUD_EXT)
-        if not img or not aud:
-            raise StageResult("BLOCKED", f"faltando imagem ou áudio da {stem}")
-        dur = probe_duration(aud)
-        durations.append((sc["texto"], dur))
-        out = clips / f"{stem}.mp4"
-        motion = "dutch" if sc["plano"] == "dutch_angle" else sc["movimento"]
-        key = sha256_text("ffmpeg-builtin-1", sha256_file(img), sha256_file(aud), motion,
-                          f"{w}x{h}", str(fps), crf, str(preset))
-        stamp = clips / f"{stem}.hash"
-        if out.exists() and stamp.exists() and stamp.read_text() == key:
-            continue  # clipe já renderizado com as mesmas entradas
-        stamp.unlink(missing_ok=True)
-        vf = _motion_filter(motion, math.ceil(dur * fps), w, h, fps)
-        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
-             "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a",
-             "-c:v", "libx264", "-preset", preset, "-crf", crf, "-r", str(fps),
-             "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", str(out)])
-        stamp.write_text(key)
+        source, digest = _render_audio_source(manifest, stem, provider)
+        if not img:
+            raise StageResult("BLOCKED", f"faltando imagem da {stem}")
+        # Feed FFmpeg the actual bytes validated by SHA-256. Validating a
+        # path and letting FFmpeg reopen that path allows an intervening swap.
+        with tempfile.TemporaryDirectory(prefix="biblr-render-audio-") as staging:
+            aud = Path(staging) / source.name
+            try:
+                if source.is_symlink() or not source.is_file():
+                    raise OSError("áudio ausente ou simbólico")
+                shutil.copyfile(source, aud)
+            except OSError as exc:
+                raise StageResult("BLOCKED", f"não foi possível ler áudio validado da {stem}") from exc
+            if sha256_file(aud) != digest:
+                raise StageResult("BLOCKED", f"SHA-256 do áudio da {stem} diverge do manifesto")
+            audio_inputs[stem] = {"arquivo": source.name, "sha256": digest}
+            dur = probe_duration(aud)
+            durations.append((sc["texto"], dur))
+            out = clips / f"{stem}.mp4"
+            motion = "dutch" if sc["plano"] == "dutch_angle" else sc["movimento"]
+            key = sha256_text("ffmpeg-builtin-1", sha256_file(img), digest, motion,
+                              f"{w}x{h}", str(fps), crf, str(preset))
+            stamp = clips / f"{stem}.hash"
+            if out.exists() and stamp.exists() and stamp.read_text() == key:
+                continue  # clipe já renderizado com as mesmas entradas
+            stamp.unlink(missing_ok=True)
+            vf = _motion_filter(motion, math.ceil(dur * fps), w, h, fps)
+            run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
+                 "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a",
+                 "-c:v", "libx264", "-preset", preset, "-crf", crf, "-r", str(fps),
+                 "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", str(out)])
+            stamp.write_text(key)
     concat_list = clips / "lista.txt"
     concat_list.write_text("".join(f"file '{scene_name(s['id'])}.mp4'\n" for s in board["cenas"]), encoding="utf-8")
     raw = ep_dir / "video_sem_legenda.mp4"
@@ -720,7 +760,7 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
     thumb = make_thumbnail(board, ep_dir)
     total = sum(d for _, d in durations)
     return {"video": str(final), "legendas": str(srt), "thumbnail": thumb, "duracao_s": round(total, 2),
-            "cenas": len(durations), "preset": preset, "crf": crf}
+            "cenas": len(durations), "preset": preset, "crf": crf, "audio_inputs": audio_inputs}
 
 
 def make_thumbnail(board: dict, ep_dir: Path) -> str | None:

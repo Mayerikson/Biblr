@@ -202,14 +202,15 @@ class State:
                    WHERE r.episode_id = ? AND j.status IN ('RESERVED', 'STARTED', 'COMMITTED')""",
                 (episode_id,),
             ).fetchall()
-            if status in ("RESERVED", "DRY_RUN"):
+            active = status in ("RESERVED", "DRY_RUN", "PASS") and conn.execute(
+                "SELECT 1 FROM tts_runs WHERE episode_id = ? AND status = 'RESERVED'",
+                (episode_id,),
+            ).fetchone()
+            if active:
+                status, reason = "BLOCKED", "episódio com reserva TTS ativa ou interrompida"
+            elif status in ("RESERVED", "DRY_RUN"):
                 if sum(row["estimated_microusd"] for row in history) + estimate > ceiling:
                     status, reason = "BLOCKED", "estimativa cumulativa de TTS excede teto do episódio"
-                elif jobs and conn.execute(
-                    "SELECT 1 FROM tts_runs WHERE episode_id = ? AND status = 'RESERVED'",
-                    (episode_id,),
-                ).fetchone():
-                    status, reason = "BLOCKED", "episódio com reserva TTS ativa ou interrompida"
                 elif {(scene, key) for scene, key, _ in jobs} & {
                     (row["scene"], row["input_hash"]) for row in history
                 }:

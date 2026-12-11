@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Proteções de integridade do Voice Lab
+
+- Serializa e recupera a atualização das fichas JSON/YAML, com substituição segura de arquivos e rejeição de destinos redirecionados.
+- Vincula o render ao áudio verificado no manifesto e bloqueia execuções concorrentes do mesmo episódio, inclusive com cache integral.
+
 ## Unreleased — Auditoria final Charon
 
 - Protege a referência e a transcrição contra substituição durante a seleção Charon; atrela a auditoria ao digest da referência.

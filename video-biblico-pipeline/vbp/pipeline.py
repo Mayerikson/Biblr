@@ -10,8 +10,11 @@ Cada etapa:
 """
 from __future__ import annotations
 
+import errno
 import json
+import os
 import tempfile
+from contextlib import ExitStack
 from pathlib import Path
 
 from . import approval, media, publish, script as script_mod, storyboard as sb_mod
@@ -20,6 +23,7 @@ from .config import ROOT, Config
 from .llm import LLMClient, LLMError, Provider, build_providers
 from .obs import Observer, StageResult
 from .state import State, sha256_text
+from .local_files import pinned_directory
 from .renderers import RenderRequest, load_renderer
 from .policy import ActionRequest, DecisionStatus, PolicyEngine, RiskClass, ToolRegistry, ToolSpec
 
@@ -67,6 +71,24 @@ class Pipeline:
 
     # ------------------------------------------------------------ execução
     def run(self, ep_id: str, until: str | None = None, publish_at: str | None = None, rebuild_storyboard: bool = False) -> dict:
+        # Cover cache validation through render, not only the reservation
+        # transaction. Locks are released by the OS after a process exit.
+        with pinned_directory(self.ws) as directory:
+            directory.ensure_directory(".episode-locks")
+        key = sha256_text(os.path.normcase(str(self.ep_dir(ep_id).resolve())))
+        with pinned_directory(self.ws / ".episode-locks") as directory:
+            with ExitStack() as stack:
+                try:
+                    stack.enter_context(directory.lock(key, wait=False))
+                except OSError as exc:
+                    if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EBUSY, errno.EDEADLK):
+                        raise
+                    with self.obs.span("EXECUCAO", ep_id):
+                        raise StageResult("BLOCKED", "episódio já está em execução")
+                    return self.obs.summary(self.budget.report())
+                return self._run_episode(ep_id, until, publish_at, rebuild_storyboard)
+
+    def _run_episode(self, ep_id: str, until: str | None, publish_at: str | None, rebuild_storyboard: bool) -> dict:
         ep = self.state.episode(ep_id)
         if not ep:
             raise ValueError(f"episódio {ep_id} não existe (use import-pauta ou add)")

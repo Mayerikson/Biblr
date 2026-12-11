@@ -129,3 +129,59 @@ def test_local_transport_block_releases_reservation_for_safe_retry(narration, mo
             run("Primeira.")
     with state.conn() as conn:
         assert [row[0] for row in conn.execute("SELECT status FROM tts_jobs")] == ["RELEASED", "RELEASED"]
+
+
+def test_cache_only_plan_blocks_concurrently_with_active_reservation(tmp_path):
+    db = tmp_path / "state.sqlite3"
+    state = State(db)
+    reserved = Barrier(2)
+
+    def writer():
+        result = _plan(State(db), "new-audio")
+        reserved.wait(timeout=5)
+        return result
+
+    def reader():
+        reserved.wait(timeout=5)
+        return State(db).plan_tts("EP", "gemini", "cache", [], 100, "PASS", None)
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        owner = workers.submit(writer)
+        cache = workers.submit(reader)
+        run_id, status, _ = owner.result()
+        assert status == "RESERVED"
+        _, status, reason = cache.result()
+    assert status == "BLOCKED"
+    assert "reserva TTS ativa" in reason
+    with state.conn() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM tts_jobs").fetchone()[0] == 1
+    state.finish_tts(run_id, "CANCELLED", None)
+    assert state.plan_tts("EP", "gemini", "cache", [], 100, "PASS", None)[1] == "PASS"
+
+
+def test_pipeline_holds_episode_lock_until_run_finishes(cfg, monkeypatch):
+    from threading import Event
+
+    from vbp.pipeline import Pipeline
+
+    active = Event()
+    release = Event()
+    first = Pipeline(cfg, echo=False)
+    second = Pipeline(cfg, echo=False)
+
+    def in_render(*args):
+        active.set()
+        assert release.wait(timeout=5)
+        return {"status": "PASS"}
+
+    monkeypatch.setattr(first, "_run_episode", in_render)
+    monkeypatch.setattr(second, "_run_episode", lambda *args: pytest.fail("episode lock bypassed"))
+    with ThreadPoolExecutor(1) as pool:
+        run = pool.submit(first.run, "EP")
+        try:
+            assert active.wait(timeout=5)
+            denied = second.run("EP")
+            assert denied["status"] == "BLOCKED"
+        finally:
+            release.set()
+        assert run.result(timeout=5)["status"] == "PASS"
