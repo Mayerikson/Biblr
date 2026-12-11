@@ -472,3 +472,9 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - A referência vocal é selada na seleção e verificada antes da consulta ao cache. A autorização de produção continua bloqueada no transporte remoto.
 - Validação local com rede bloqueada: 50 testes focados, 386 testes na suíte completa e duas demos sintéticas, todos PASS. TTS real e validação do original Windows NOT_RUN.
 - Antes de usar um perfil legado, revisar explicitamente o original e seus direitos. Consulte o [relatório de segurança](docs/VOICE-LAB-SEGURANCA.md).
+
+### Configuração explícita e inspeção do Charon
+
+- Base `6d37130`. Use `voice inspect-charon --library <biblioteca>` em modo somente leitura. A opção Charon fica em `config/pipeline.charon.example.toml`. O modelo efetivo e a voz são verificados na preparação. A síntese remota permanece bloqueada.
+- Originais Windows indisponíveis no Cloud. Nenhum dos 221 WAVs correspondeu ao digest registrado. A homologação original continua NOT_RUN. Veja o [relatório e procedimento Windows](docs/VOICE-LAB-HOMOLOGACAO.md).
+- O trabalho cumulativo `b86c54a` segue separado e preservado. Os originais e documentos editoriais DSS001 ficaram intactos.

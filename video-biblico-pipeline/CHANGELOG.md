@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Configuração e homologação Charon
+
+- Adiciona inspeção somente leitura das fichas e do WAV Charon por SHA-256, contrato PCM e compatibilidade de encoding.
+- Adiciona configuração explícita e valida o vínculo Charon sem substituir o perfil documental independente.
+
 ## Unreleased — Integridade do Voice Lab
 
 - Sela a referência vocal por SHA-256 na seleção e verifica o arquivo antes da preparação. Perfis legados sem digest exigem revisão explícita.

@@ -1,0 +1,147 @@
+"""Read-only Charon validation using disposable PCM fixtures."""
+import json
+import wave
+from pathlib import Path, PureWindowsPath
+
+import pytest
+
+from vbp import cli, voices
+from vbp.config import ROOT, load_config
+from vbp.state import sha256_file
+
+
+@pytest.fixture
+def original(tmp_path, monkeypatch):
+    root = tmp_path / "Produção Biblr" / "Biblioteca de vozes"
+    folder = root / voices.CHARON_PROFILE
+    folder.mkdir(parents=True)
+    reference = folder / "referencia.wav"
+    with wave.open(str(reference), "wb") as wav:
+        wav.setparams((1, 3, 48000, 0, "NONE", "not compressed"))
+        wav.writeframes(bytes(899520 * 3))
+    digest = sha256_file(reference)
+    monkeypatch.setattr(voices, "CHARON_REFERENCE_SHA256", digest)
+    profile = {
+        "id": voices.CHARON_PROFILE,
+        "winner": "gemini",
+        "reference_audio": "referencia.wav",
+        "reference_sha256": digest,
+        "direction": "Narração documental",
+        "provider_overrides": {"gemini": {"voice_name": "Charon"}},
+        "rights": {"confirmed": False, "status": "pending_verification"},
+        "data_processing_acknowledgment": {
+            "accepted": True, "accepted_by": "teste", "accepted_at": "2026-12-11",
+            "provider": "google_gemini_api", "service_tier": "free_tier",
+        },
+        "audits": {"gemini": {"reviewer": "teste", "naturalness_ptbr": 4,
+                              "emotion": 4, "style_match": 4, "audio_cleanliness": 4}},
+    }
+
+    def save():
+        text = json.dumps(profile, ensure_ascii=False)
+        for name in ("ficha.json", "ficha.yaml"):
+            (folder / name).write_text(text, encoding="utf-8-sig")
+
+    save()
+    (folder / "referencia.txt").write_text("Narração em português", encoding="utf-8-sig")
+    return root, folder, profile, save
+
+
+def test_cli_inspects_correct_hash_without_config_or_writes(original, monkeypatch, capsys):
+    root, folder, _, _ = original
+    monkeypatch.setattr(cli, "load_config", lambda *args: pytest.fail("leu configuração"))
+    before = {file.name: sha256_file(file) for file in folder.iterdir()}
+    assert cli.main(["voice", "inspect-charon", "--library", str(root)]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["reference_sha256"] == before["referencia.wav"]
+    assert result["selection_seal"] == "PASS"
+    assert result["duration_seconds"] == 18.74
+    assert result["bits_per_sample"] == 24
+    assert before == {file.name: sha256_file(file) for file in folder.iterdir()}
+
+
+@pytest.mark.parametrize(("change", "reason"), [
+    ("hash", "SHA-256"),
+    ("missing", "referencia.wav ausente"),
+    ("corrupt", "WAV Charon inválido"),
+    ("incomplete", "ficha Charon incompleta"),
+    ("yaml", "fichas Charon divergentes"),
+    ("encoding", "transcrição Charon deve usar UTF-8"),
+])
+def test_audit_rejects_damaged_or_mismatched_input(original, monkeypatch, change, reason):
+    root, folder, profile, save = original
+    reference = folder / "referencia.wav"
+    if change == "hash":
+        monkeypatch.setattr(voices, "CHARON_REFERENCE_SHA256", "1" * 64)
+    elif change == "missing":
+        reference.unlink()
+    elif change == "corrupt":
+        reference.write_bytes(b"corrupted")
+        digest = sha256_file(reference)
+        monkeypatch.setattr(voices, "CHARON_REFERENCE_SHA256", digest)
+        profile["reference_sha256"] = digest
+        save()
+    elif change == "incomplete":
+        profile.pop("reference_audio")
+        save()
+    elif change == "yaml":
+        (folder / "ficha.yaml").write_text("{}", encoding="utf-8")
+    else:
+        (folder / "referencia.txt").write_bytes(b"\xff")
+    with pytest.raises(ValueError, match=reason):
+        voices.inspect_charon_reference(root)
+
+
+@pytest.mark.parametrize("reference", [
+    r"C:\Biblioteca\referencia.wav", r"\\servidor\voz\referencia.wav", r"..\referencia.wav",
+])
+def test_windows_reference_spellings_cannot_escape_profile(original, reference):
+    root, _, profile, save = original
+    assert PureWindowsPath(reference) != PureWindowsPath("referencia.wav")
+    profile["reference_audio"] = reference
+    save()
+    with pytest.raises(ValueError, match="caminho esperado"):
+        voices.inspect_charon_reference(Path(root))
+
+
+def test_explicit_opt_in_preserves_other_profile_and_production_gates(original, monkeypatch):
+    root, _, profile, save = original
+    cfg = load_config(ROOT / "config" / "pipeline.charon.example.toml")
+    default = load_config(ROOT / "config" / "pipeline.example.toml")
+    assert cfg.get_path("narracao.voice_profile") == voices.CHARON_PROFILE
+    assert cfg.get_path("narracao.provedor") == "gemini"
+    assert default.get_path("narracao.voice_profile") == "m-documentario-45"
+    assert default.get_path("narracao.provedor") == "silencio"
+    monkeypatch.setattr(voices, "_load_provider_config", lambda _: {"providers": {"gemini": {
+        "enabled": True, "voice_name": "Kore", "model": voices.CHARON_MODEL,
+    }}})
+    assert voices.inspect_charon_reference(root)["status"] == "PASS"
+    with pytest.raises(ValueError, match="direitos"):
+        voices.prepare_selected_voice(root, voices.CHARON_PROFILE, "gemini")
+
+    profile["rights"].update(confirmed=True, status="verified", reviewer="teste", evidence="fixture")
+    profile["data_processing_acknowledgment"]["accepted"] = False
+    save()
+    with pytest.raises(ValueError, match="aceite"):
+        voices.prepare_selected_voice(root, voices.CHARON_PROFILE, "gemini")
+
+    profile["data_processing_acknowledgment"]["accepted"] = True
+    save()
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture-key")
+    context = voices.prepare_selected_voice(root, voices.CHARON_PROFILE, "gemini")
+    assert context["voice_name"] == "Charon"
+    monkeypatch.setattr(voices.urllib.request, "urlopen", lambda *args: pytest.fail("provedor chamado"))
+    with pytest.raises(voices.TTSProductionBlocked):
+        voices.synthesize_selected_voice("teste", context)
+
+    profile.pop("provider_overrides")
+    save()
+    with pytest.raises(ValueError, match="vínculo efetivo"):
+        voices.prepare_selected_voice(root, voices.CHARON_PROFILE, "gemini")
+
+
+def test_reference_can_be_inspected_before_legacy_seal(original):
+    root, _, profile, save = original
+    profile.pop("reference_sha256")
+    save()
+    assert voices.inspect_charon_reference(root)["selection_seal"] == "NOT_RUN"

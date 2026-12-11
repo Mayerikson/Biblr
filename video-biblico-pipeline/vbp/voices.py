@@ -23,6 +23,11 @@ from typing import Any
 from .config import ROOT
 from .state import sha256_file
 
+CHARON_PROFILE = "m-documentario-charon"
+CHARON_REFERENCE_SHA256 = "b7771ef820fade744e74238a0281b24cc4c5ddbc39919569750821abfd109c3d"
+CHARON_MODEL = "gemini-3.8-flash-tts"
+
+
 PROFILES = [
     ("m-didatico-35", "Narrador didático", "Masculina adulta; clara, didática, ritmo médio.",
      "Explique com clareza, como um professor experiente. Dicção natural em português brasileiro.",
@@ -157,7 +162,10 @@ def _profile(root: Path, profile_id: str) -> dict:
     path = Path(root) / profile_id / "ficha.json"
     if not path.exists():
         raise FileNotFoundError(f"perfil de voz não encontrado: {profile_id}; execute voice init")
-    return json.loads(path.read_text(encoding="utf-8"))
+    profile = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(profile, dict):
+        raise ValueError("ficha de voz deve conter um objeto JSON")
+    return profile
 
 
 def _estimate_job_cost(text: str, settings: dict) -> float:
@@ -421,6 +429,68 @@ def _validate_voice_rights(profile: dict) -> None:
         raise ValueError("direitos da voz não foram confirmados com evidência e revisor")
 
 
+def inspect_charon_reference(voice_root: Path, profile: dict | None = None) -> dict:
+    """Read the recovered Charon reference without changing approval or workspace state."""
+    root = Path(voice_root).resolve()
+    folder = (root / CHARON_PROFILE).resolve()
+    if folder != root / CHARON_PROFILE or not folder.is_dir():
+        raise ValueError("pasta original Charon ausente ou fora da biblioteca")
+
+    def original(name: str) -> Path:
+        path = folder / name
+        if path.resolve() != path or not path.is_file():
+            raise ValueError(f"{name} ausente ou redirecionado")
+        return path
+
+    card = original("ficha.json")
+    yaml = original("ficha.yaml")
+    try:
+        current = _profile(root, CHARON_PROFILE)
+        mirror = json.loads(yaml.read_text(encoding="utf-8-sig"))
+    except (ValueError, UnicodeError):
+        raise ValueError("fichas Charon inválidas no formato JSON do Voice Lab") from None
+    serialized = json.dumps(current, sort_keys=True)
+    if (serialized != json.dumps(mirror, sort_keys=True)
+            or (profile is not None and serialized != json.dumps(profile, sort_keys=True))):
+        raise ValueError("fichas Charon divergentes")
+    if (current.get("id") != CHARON_PROFILE or current.get("winner") != "gemini"
+            or current.get("reference_audio") != "referencia.wav"):
+        raise ValueError("ficha Charon incompleta ou referência fora do caminho esperado")
+
+    reference = original("referencia.wav")
+    digest = sha256_file(reference)
+    if digest != CHARON_REFERENCE_SHA256:
+        raise ValueError("SHA-256 da referência Charon diverge do original registrado")
+    selection_seal = current.get("reference_sha256")
+    if selection_seal is not None and selection_seal != digest:
+        raise ValueError("SHA-256 da ficha Charon diverge da referência")
+
+    transcript = original("referencia.txt")
+    try:
+        if not transcript.read_text(encoding="utf-8-sig").strip():
+            raise ValueError("transcrição Charon vazia")
+    except UnicodeError:
+        raise ValueError("transcrição Charon deve usar UTF-8") from None
+
+    try:
+        with wave.open(str(reference), "rb") as wav:
+            frames = wav.getnframes()
+            if (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) != (1, 3, 48000):
+                raise ValueError("referência Charon precisa de PCM24 mono a 48 kHz")
+            duration = frames / wav.getframerate()
+            if abs(duration - 18.74) > 0.05 or len(wav.readframes(frames)) != frames * 3:
+                raise ValueError("referência Charon truncada ou com duração divergente")
+    except (wave.Error, EOFError):
+        raise ValueError("WAV Charon inválido; WAV PCM extensível requer Python 3.12+") from None
+    return {
+        "profile": CHARON_PROFILE, "status": "PASS", "reference_sha256": digest,
+        "selection_seal": "PASS" if selection_seal else "NOT_RUN",
+        "files_sha256": {p.name: sha256_file(p) for p in (card, yaml, transcript)},
+        "channels": 1, "sample_rate_hz": 48000, "bits_per_sample": 24,
+        "duration_seconds": round(duration, 4),
+    }
+
+
 def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> dict:
     """Load a selected, audited production voice after independent compliance gates.
 
@@ -457,7 +527,10 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
     if (not isinstance(selected_hash, str) or len(selected_hash) != 64
             or any(char not in "0123456789abcdef" for char in selected_hash)):
         raise ValueError("referência sem SHA-256 de seleção válido; revise e selecione novamente a referência")
-    reference_hash = sha256_file(resolved_reference)
+    if profile_id == CHARON_PROFILE:
+        reference_hash = inspect_charon_reference(root, profile)["reference_sha256"]
+    else:
+        reference_hash = sha256_file(resolved_reference)
     if reference_hash != selected_hash:
         raise ValueError("SHA-256 da referência diverge da seleção; áudio alterado ou substituído")
 
@@ -481,6 +554,8 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
         voice_name = str(settings.get("voice_name", "")).strip()
         if not voice_name:
             raise ValueError("perfil sem voice_name Gemini; execute voice bind antes de gerar amostras")
+        if profile_id == CHARON_PROFILE and (voice_name != "Charon" or settings.get("model") != CHARON_MODEL):
+            raise ValueError("perfil Charon exige vínculo efetivo com Charon e o modelo registrado")
         voice_field = {"voice_name": voice_name}
         env_default = "GEMINI_API_KEY"
     else:
