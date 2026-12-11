@@ -64,7 +64,11 @@ def pin_capture(root, sample, approved):
     }).encode()
     digest = hashlib.sha256(external).hexdigest()
     directory = root / "capture-evidence"
-    directory.mkdir(parents=True, exist_ok=True)
+    root.mkdir(parents=True, exist_ok=True)
+    from vbp.voice_capture import CAPTURE_AUTHORITY, manage_capture_ledger
+
+    if not (root / CAPTURE_AUTHORITY).exists():
+        manage_capture_ledger(root, "initialize", "fixture", "isolated test")
     (directory / (digest + ".json")).write_bytes(external)
     approved[receipt_hash] = digest
     return digest

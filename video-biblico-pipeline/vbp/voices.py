@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import math
 import shutil
 import subprocess
@@ -197,6 +198,8 @@ def _decode_voice_card(data: bytes) -> dict:
 def _voice_folder(root: Path, profile_id: str) -> Path:
     if not profile_id or not all(ch.isalnum() or ch in "-_" for ch in profile_id):
         raise ValueError("ID de perfil de voz inválido")
+    if profile_id.casefold() == CHARON_PROFILE and profile_id != CHARON_PROFILE:
+        raise ValueError("use o ID canônico do perfil Charon")
     return Path(root) / profile_id
 
 
@@ -247,7 +250,8 @@ def _recover_voice_cards(directory: LocalDirectory) -> None:
     profile_id = directory.path.name
     profile = _decode_profile(content, profile_id)
     digest = _card_digest(content)
-    current = [_card_digest(directory.read(name)) for name in CARD_NAMES]
+    current_cards = [directory.read(name) for name in CARD_NAMES]
+    current = [_card_digest(card) for card in current_cards]
     if any(actual not in (previous, digest) for actual, previous in zip(current, before)):
         raise ValueError("não é seguro recuperar fichas alteradas fora da transação")
     assets = transaction.get("assets", {})
@@ -256,6 +260,11 @@ def _recover_voice_cards(directory: LocalDirectory) -> None:
     if profile_id.casefold() == CHARON_PROFILE.casefold():
         if assets:
             raise ValueError("conflito: journal não pode publicar WAV ou transcrição canônicos do Charon")
+        rights = profile.get("rights")
+        if isinstance(rights, dict) and rights.get("confirmed") is True:
+            for old, actual in zip(current_cards, current):
+                if actual != digest and (old is None or _decode_voice_card(old).get("rights") != rights):
+                    raise ValueError("conflito: journal não pode promover ou substituir direitos do Charon")
         if profile.get("reference_audio") not in (None, "referencia.wav"):
             raise ValueError("conflito: journal aponta para referência não canônica do Charon")
         seal = profile.get("reference_sha256")
@@ -628,6 +637,52 @@ def _validate_voice_rights(profile: dict) -> None:
         raise ValueError("direitos da voz não foram confirmados com evidência e revisor")
 
 
+def _charon_authorization(profile: dict, voice: str, model: str, reference_sha256: str) -> dict:
+    """Read an owner-pinned review from the configuration trust boundary."""
+    configured = _load_provider_config(ROOT).get("charon_authorization")
+    if not isinstance(configured, dict) or configured.get("status") != "approved":
+        raise ValueError("direitos Charon sem aprovação humana ativa")
+    pin = configured.get("sha256")
+    if not isinstance(pin, str) or not re.fullmatch(r"[a-f0-9]{64}", pin):
+        raise ValueError("pin de aprovação humana Charon inválido")
+    try:
+        with pinned_directory(ROOT / "config" / "charon-authorizations") as directory:
+            record = directory.read(pin + ".json", limit=65_536)
+            if record is None or _card_digest(record) != pin:
+                raise ValueError("registro de aprovação humana Charon ausente ou divergente")
+            approval = _decode_voice_card(record)
+            evidence_pin = approval.get("evidence_sha256")
+            if not isinstance(evidence_pin, str) or not re.fullmatch(r"[a-f0-9]{64}", evidence_pin):
+                raise ValueError("digest de evidência da aprovação Charon inválido")
+            evidence = directory.read(evidence_pin + ".evidence", limit=2_000_000)
+            if not evidence or _card_digest(evidence) != evidence_pin:
+                raise ValueError("evidência da aprovação Charon ausente ou divergente")
+    except FileNotFoundError:
+        raise ValueError("direitos Charon sem registro de aprovação acessível") from None
+
+    scope = {"profile": CHARON_PROFILE, "provider": "gemini", "voice": voice,
+             "model": model, "reference_sha256": reference_sha256, "purpose": "episode_narration"}
+    if any(approval.get(key) != value for key, value in scope.items()):
+        raise ValueError("aprovação humana Charon incompatível com voz, modelo, referência ou finalidade")
+    reviewer = approval.get("reviewer")
+    if (not _nonempty_text(reviewer) or reviewer != profile["rights"]["reviewer"]
+            or not _nonempty_text(approval.get("evidence_reference"))):
+        raise ValueError("identidade ou referência documental da aprovação Charon inválida")
+    try:
+        approved_at = datetime.fromisoformat(approval["approved_at"])
+        expires_at = datetime.fromisoformat(approval["expires_at"])
+        now = datetime.now(timezone.utc)
+        if approved_at.utcoffset() is None or expires_at.utcoffset() is None or not approved_at <= now < expires_at:
+            raise ValueError
+    except (KeyError, TypeError, ValueError):
+        raise ValueError("aprovação humana Charon fora da vigência") from None
+    contents = approval.get("text_sha256")
+    if (not isinstance(contents, list) or not contents or any(
+            not isinstance(item, str) or not re.fullmatch(r"[a-f0-9]{64}", item) for item in contents)):
+        raise ValueError("aprovação humana Charon sem escopo de conteúdo válido")
+    return {"sha256": pin, "text_sha256": frozenset(contents)}
+
+
 def inspect_charon_reference(voice_root: Path, profile: dict | None = None) -> dict:
     """Read the recovered Charon reference without changing approval or workspace state."""
     folder = _voice_folder(voice_root, CHARON_PROFILE)
@@ -775,6 +830,9 @@ def _prepare_voice(root: Path, profile_id: str, provider: str, profile: dict) ->
         if provider == "fish" and not _nonempty_text(rights.get("consent_evidence")):
             raise ValueError("Fish Audio exige evidência de consentimento da voz vinculada")
 
+    authorization = None
+    if profile_id == CHARON_PROFILE:
+        authorization = _charon_authorization(profile, voice, settings["model"], reference_hash)
     if config_revision != _provider_config_revision():
         raise ValueError("configuração de voz mudou durante a preparação")
     env_name = str(settings.get("api_key_env", spec.key_env or "")).strip() if spec.key_env else ""
@@ -782,6 +840,7 @@ def _prepare_voice(root: Path, profile_id: str, provider: str, profile: dict) ->
     version = hashlib.sha256(json.dumps(profile, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     return {"profile_id": profile_id, "provider": provider, "settings": settings,
             "voice_root": root, "profile_version": version, "config_revision": config_revision,
+            "charon_authorization": authorization,
             "style": str(profile.get("direction", "")), "api_key": api_key,
             "api_key_env": env_name, "reference_sha256": reference_hash, spec.binding: voice}
 
@@ -877,7 +936,7 @@ def current_voice(context: dict):
                 raise ValueError("atualização de ficha interrompida")
             profile, _ = _read_profile_cards(directory, profile_id)
             current = _prepare_voice(root, profile_id, provider, profile)
-            fields = ("profile_version", "config_revision", "settings", "reference_sha256")
+            fields = ("profile_version", "config_revision", "settings", "reference_sha256", "charon_authorization")
             if any(context.get(field) != current[field] for field in fields):
                 raise ValueError("ficha, configuração ou referência mudou")
         except (ValueError, OSError, RuntimeError) as exc:
@@ -885,9 +944,16 @@ def current_voice(context: dict):
         yield current
 
 
+def validate_charon_text(text: str, context: dict) -> None:
+    authorization = context.get("charon_authorization")
+    if authorization is not None and hashlib.sha256(text.encode("utf-8")).hexdigest() not in authorization["text_sha256"]:
+        raise TTSProductionBlocked("texto fora do escopo da aprovação humana Charon")
+
+
 def synthesize_selected_voice(text: str, context: dict) -> tuple[bytes, str]:
     """Revalidate the persisted approval under the profile lock before dispatch."""
     with current_voice(context) as current:
+        validate_charon_text(text, current)
         if current["provider"] == "fish":
             try:
                 confirm_fish_tariff(current, context.get("reserved_tariff"))

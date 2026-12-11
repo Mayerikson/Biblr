@@ -1,4 +1,5 @@
 """Read-only Charon validation using disposable PCM fixtures."""
+import hashlib
 import json
 import wave
 from pathlib import Path, PureWindowsPath
@@ -45,6 +46,27 @@ def original(tmp_path, monkeypatch):
     save()
     (folder / "referencia.txt").write_text("Narração em português", encoding="utf-8-sig")
     return root, folder, profile, save
+
+
+def pin_charon_approval(root, profile, text="teste", **changes):
+    directory = root / "config" / "charon-authorizations"
+    directory.mkdir(parents=True, exist_ok=True)
+    evidence = b"synthetic rights decision"
+    evidence_hash = hashlib.sha256(evidence).hexdigest()
+    approval = {
+        "profile": voices.CHARON_PROFILE, "provider": "gemini", "voice": "Charon",
+        "model": voices.CHARON_MODEL, "purpose": "episode_narration",
+        "reference_sha256": profile["reference_sha256"], "reviewer": "teste",
+        "approved_at": "2000-01-01T00:00:00+00:00", "expires_at": "2099-01-01T00:00:00+00:00",
+        "evidence_reference": "synthetic fixture decision", "evidence_sha256": evidence_hash,
+        "text_sha256": [hashlib.sha256(text.encode()).hexdigest()],
+        **changes,
+    }
+    raw = json.dumps(approval).encode()
+    pin = hashlib.sha256(raw).hexdigest()
+    (directory / (evidence_hash + ".evidence")).write_bytes(evidence)
+    (directory / (pin + ".json")).write_bytes(raw)
+    return {"status": "approved", "sha256": pin}
 
 
 def test_cli_inspects_correct_hash_without_config_or_writes(original, monkeypatch, capsys):
@@ -104,7 +126,7 @@ def test_windows_reference_spellings_cannot_escape_profile(original, reference):
         voices.inspect_charon_reference(Path(root))
 
 
-def test_explicit_opt_in_preserves_other_profile_and_production_gates(original, monkeypatch):
+def test_explicit_opt_in_preserves_other_profile_and_production_gates(original, monkeypatch, tmp_path):
     root, _, profile, save = original
     cfg = load_config(ROOT / "config" / "pipeline.charon.example.toml")
     default = load_config(ROOT / "config" / "pipeline.example.toml")
@@ -112,9 +134,13 @@ def test_explicit_opt_in_preserves_other_profile_and_production_gates(original, 
     assert cfg.get_path("narracao.provedor") == "gemini"
     assert default.get_path("narracao.voice_profile") == "m-documentario-45"
     assert default.get_path("narracao.provedor") == "silencio"
-    monkeypatch.setattr(voices, "_load_provider_config", lambda _: {"providers": {"gemini": {
-        "enabled": True, "voice_name": "Kore", "model": voices.CHARON_MODEL,
-    }}})
+    authority = pin_charon_approval(tmp_path, profile)
+    monkeypatch.setattr(voices, "ROOT", tmp_path)
+    monkeypatch.setattr(voices, "_load_provider_config", lambda _: {
+        "charon_authorization": authority, "providers": {"gemini": {
+            "enabled": True, "voice_name": "Kore", "model": voices.CHARON_MODEL,
+        }},
+    })
     assert voices.inspect_charon_reference(root)["status"] == "PASS"
     with pytest.raises(ValueError, match="direitos"):
         voices.prepare_selected_voice(root, voices.CHARON_PROFILE, "gemini")

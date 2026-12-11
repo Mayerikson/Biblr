@@ -350,6 +350,16 @@ def cmd_voice(cfg, args) -> int:
         return int(any(row["status"] in ("FAIL", "BLOCKED")
                        or (args.captures is not None and row.get("origin", {}).get("status") != "verified_external")
                        for row in result["providers"].values()))
+    if args.action == "capture-ledger":
+        from .voice_capture import manage_capture_ledger
+
+        try:
+            _print(manage_capture_ledger(cfg.voice_library, args.operation, args.reviewer,
+                                         args.reference, args.history_sha256))
+        except (OSError, ValueError) as exc:
+            print(f"capture-ledger: {exc}", file=sys.stderr)
+            return 1
+        return 0
     if args.action == "recover-reservation":
         try:
             _print(State(cfg.workspace / "estado.sqlite3").recover_tts(args.run_id, args.reviewer))
@@ -593,6 +603,11 @@ def main(argv: list[str] | None = None) -> int:
     vb = voice_sub.add_parser("benchmark", help="planeja ou compara capturas locais sem síntese")
     vb.add_argument("--captures", type=Path)
     vb.add_argument("--output", type=Path)
+    ledger = voice_sub.add_parser("capture-ledger", help="provisiona ou verifica o histórico de procedência")
+    ledger.add_argument("operation", choices=("initialize", "adopt", "verify-restored"))
+    ledger.add_argument("--reviewer", required=True)
+    ledger.add_argument("--reference", required=True)
+    ledger.add_argument("--history-sha256")
     recover = voice_sub.add_parser("recover-reservation", help="registra recuperação manual de reserva interrompida")
     recover.add_argument("run_id")
     recover.add_argument("--reviewer", required=True)

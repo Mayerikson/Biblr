@@ -1,5 +1,5 @@
 """Validate the local evidence accompanying an imported voice capture."""
-from datetime import datetime
+from datetime import datetime, timezone
 import hashlib
 import json
 import re
@@ -55,12 +55,101 @@ class CaptureLedgerError(ValueError):
     """The capture ledger could not be verified without repair."""
 
 
-def _validate_capture_ledger(path) -> None:
+CAPTURE_LEDGER = "capture-ledger.sqlite3"
+CAPTURE_AUTHORITY = ".capture-ledger-authority.json"
+
+
+def _validate_capture_ledger(path) -> str:
+    """Digest the identity history rather than SQLite's mutable page layout."""
     with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)) as conn:
+        conn.execute("BEGIN")
         if conn.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
             raise CaptureLedgerError("ledger de procedência com verificação de integridade reprovada")
-        conn.execute("SELECT capture_id, audio_sha256, receipt_sha256, external_sha256 "
-                     "FROM voice_capture_evidence LIMIT 0")
+        rows = conn.execute("SELECT capture_id, audio_sha256, receipt_sha256, external_sha256 "
+                            "FROM voice_capture_evidence ORDER BY capture_id").fetchall()
+    return hashlib.sha256(json.dumps(rows, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+
+
+def _check_ledger_entries(directory):
+    try:
+        existing = directory.check(CAPTURE_LEDGER)
+        for suffix in ("-wal", "-shm"):
+            directory.check(CAPTURE_LEDGER + suffix)
+        return existing
+    except ValueError as exc:
+        raise CaptureLedgerError("ledger de procedência em caminho irregular") from exc
+
+
+def _capture_authority(directory) -> dict:
+    raw = directory.read(CAPTURE_AUTHORITY)
+    if raw is None:
+        raise CaptureLedgerError("ledger de procedência sem autoridade provisionada")
+    authority = _document(raw)
+    if (authority.get("schema") != 1
+            or not isinstance(authority.get("history_sha256"), str)
+            or not re.fullmatch(r"[a-f0-9]{64}", authority["history_sha256"])
+            or not isinstance(authority.get("events"), list)):
+        raise CaptureLedgerError("autoridade do ledger de procedência inválida")
+    return authority
+
+
+def _save_authority(directory, authority: dict) -> None:
+    directory.replace(CAPTURE_AUTHORITY, json.dumps(authority, ensure_ascii=False).encode())
+
+
+def _mark_capture_recovery(directory, authority: dict) -> None:
+    if not authority.get("recovery_required"):
+        authority["recovery_required"] = True
+        _save_authority(directory, authority)
+
+
+def manage_capture_ledger(root, action: str, reviewer: str, reference: str,
+                          expected_history_sha256: str | None = None) -> dict:
+    """Explicit owner operations; never discard an existing ledger or history."""
+    from .local_files import pinned_directory
+    from .state import State
+
+    if action not in {"initialize", "adopt", "verify-restored"}:
+        raise ValueError("ação de autoridade do ledger inválida")
+    if not reviewer.strip() or not reference.strip() or len(reviewer) > 120 or len(reference) > 500:
+        raise ValueError("informe responsável e referência da autoridade do ledger")
+    root = root.absolute()
+    try:
+        with pinned_directory(root) as library:
+            library.ensure_directory("capture-evidence")
+            directory_path = root / "capture-evidence"
+            ledger = directory_path / CAPTURE_LEDGER
+            with pinned_directory(directory_path) as directory, directory.lock(".capture-ledger.lock"):
+                existing = _check_ledger_entries(directory)
+                if action == "verify-restored":
+                    authority = _capture_authority(library)
+                    if not existing or _validate_capture_ledger(ledger) != authority["history_sha256"]:
+                        raise CaptureLedgerError("ledger restaurado ausente ou com histórico divergente")
+                else:
+                    if library.check(CAPTURE_AUTHORITY) is not None:
+                        raise CaptureLedgerError("ledger já provisionado; use verificação de restauração")
+                    if action == "initialize":
+                        if existing or any(directory_path.glob("*.json")):
+                            raise CaptureLedgerError("biblioteca com evidências; inicialização vazia recusada")
+                        State(ledger)
+                        history_hash = _validate_capture_ledger(ledger)
+                    else:
+                        if not existing or not expected_history_sha256:
+                            raise CaptureLedgerError("adoção exige ledger existente e digest de autoridade externo")
+                        history_hash = _validate_capture_ledger(ledger)
+                        if history_hash != expected_history_sha256:
+                            raise CaptureLedgerError("histórico do ledger diverge da autoridade externa")
+                    authority = {"schema": 1, "history_sha256": history_hash, "events": []}
+                authority.pop("recovery_required", None)
+                authority["events"].append({
+                    "action": action, "reviewer": reviewer.strip(), "reference": reference.strip(),
+                    "history_sha256": authority["history_sha256"],
+                    "at": datetime.now(timezone.utc).isoformat(),
+                })
+                _save_authority(library, authority)
+                return {"status": "PASS", "history_sha256": authority["history_sha256"]}
+    except (sqlite3.Error, OSError) as exc:
+        raise CaptureLedgerError("ledger de procedência indisponível para recuperação") from exc
 
 
 def trusted_capture(root, approved: dict, receipt_hash: str, capture_id: str, digest: str,
@@ -87,18 +176,27 @@ def trusted_capture(root, approved: dict, receipt_hash: str, capture_id: str, di
     verified = {"status": "verified_external", "external_sha256": pin}
     if expected_origin is not None and any(expected_origin.get(k) != v for k, v in verified.items()):
         raise ValueError("procedência externa mudou após a seleção")
-    ledger = (root / "capture-evidence" / "capture-ledger.sqlite3").absolute()
+    ledger = (root / "capture-evidence" / CAPTURE_LEDGER).absolute()
     try:
-        with pinned_directory(ledger.parent) as directory, directory.lock(".capture-ledger.lock"):
+        with (pinned_directory(root) as library, pinned_directory(ledger.parent) as directory,
+              directory.lock(".capture-ledger.lock")):
+            authority = _capture_authority(library)
+            if authority.get("recovery_required"):
+                raise CaptureLedgerError("ledger de procedência bloqueado até verificação da restauração")
             try:
-                existing = directory.check(ledger.name)
-                for suffix in ("-wal", "-shm"):
-                    directory.check(ledger.name + suffix)
-            except ValueError as exc:
-                raise CaptureLedgerError("ledger de procedência em caminho irregular") from exc
-            if existing is not None:
-                _validate_capture_ledger(ledger)
+                if _check_ledger_entries(directory) is None:
+                    raise CaptureLedgerError("ledger de procedência ausente; restaure o histórico verificado")
+                history = _validate_capture_ledger(ledger)
+                if history != authority["history_sha256"]:
+                    raise CaptureLedgerError("histórico do ledger divergente; procedência indisponível")
+            except (CaptureLedgerError, sqlite3.Error, OSError):
+                _mark_capture_recovery(library, authority)
+                raise
             State(ledger).record_capture(capture_id, digest, receipt_hash, pin)
+            updated = _validate_capture_ledger(ledger)
+            if updated != history:
+                authority["history_sha256"] = updated
+                _save_authority(library, authority)
     except (sqlite3.Error, OSError) as exc:
         raise CaptureLedgerError("ledger de procedência ilegível, indisponível ou corrompido") from exc
     return verified

@@ -8,6 +8,11 @@
 # [capture_trust.receipts]
 # "<sha256 do recibo local>" = "<sha256 do registro externo>"
 
+# Pin mantido pelo responsável, fora da biblioteca importada.
+# [charon_authorization]
+# status = "approved"
+# sha256 = "<sha256 do registro de autorização humana>"
+
 [providers.gemini]
 enabled = false
 api_key_env = "GEMINI_API_KEY"

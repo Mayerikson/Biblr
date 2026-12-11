@@ -109,6 +109,12 @@ A proposta é documental e ainda não implementada em código. Não importar o s
 - O SQLite bloqueia reenvio de cenas já comprometidas em execuções interrompidas. O benchmark registra falhas do ledger por captura.
 - A branch local `codex/pr79-high-fixes` segue para nova revisão independente. Evidências, testes e pendências estão no [relatório da quarta rodada](docs/PR-79-FOURTH-ROUND-FIXES.md).
 
+### Quinta rodada do PR #79 — 2026-12-11
+
+- O ledger Fish/Chirp passa a exigir provisionamento explícito e conferência do histórico quando restaurado.
+- Charon exige aprovação humana vinculada ao texto, à referência, à voz e ao modelo. Journals não podem promover direitos.
+- Procedimentos, testes offline e pendências no [relatório da quinta rodada](docs/PR-79-FIFTH-ROUND-FIXES.md). Próxima etapa: revisão independente por terceiro.
+
 ## 5. Estrutura do repositório
 
 ```

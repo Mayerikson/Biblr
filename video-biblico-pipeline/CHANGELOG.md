@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Quinta rodada do PR #79
+
+- Bloqueia capturas quando o histórico SQLite falta ou diverge da autoridade da biblioteca.
+- Exige autorização humana Charon separada da ficha e veta promoção de direitos por journal.
+
 ## Unreleased — Quarta rodada do PR #79
 
 - Protege o WAV e a transcrição canônicos do Charon durante recuperação de journals.

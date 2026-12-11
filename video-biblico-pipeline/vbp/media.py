@@ -425,6 +425,10 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
 
     for scene in board["cenas"]:
         stem, text = scene_name(scene["id"]), texts[scene["id"]]
+        try:
+            voices.validate_charon_text(text, context)
+        except voices.TTSProductionBlocked as exc:
+            raise StageResult("BLOCKED", str(exc)) from None
         input_hash = sha256_text(json.dumps([
             provider, profile_id, voice_identity, model, output_format,
             language_code, style, text, preset, reference_hash, *extra_identity,

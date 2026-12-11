@@ -243,6 +243,7 @@ def test_ledger_failure_modes_are_isolated(tmp_path, monkeypatch, problem):
 
         monkeypatch.setattr(capture_module, "_validate_capture_ledger", unavailable)
     elif problem == "wrong-schema":
+        ledger.rename(tmp_path / "original-fixture-ledger.sqlite3")
         with sqlite3.connect(ledger) as conn:
             conn.execute("CREATE TABLE unrelated (a TEXT)")
     else:
