@@ -472,3 +472,9 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - A referência vocal é selada na seleção e verificada antes da consulta ao cache. A autorização de produção continua bloqueada no transporte remoto.
 - Validação local com rede bloqueada: 50 testes focados, 386 testes na suíte completa e duas demos sintéticas, todos PASS. TTS real e validação do original Windows NOT_RUN.
 - Antes de usar um perfil legado, revisar explicitamente o original e seus direitos. Consulte o [relatório de segurança](docs/VOICE-LAB-SEGURANCA.md).
+
+### PR #56 — Auditoria do Trend Intelligence V1
+
+- Branch atualizada por merge da main em `6d37130`, com conflito de imports da CLI reconciliado. Ranking, CSV, RSS e rastreabilidade foram endurecidos sem alteração editorial em DSS001.
+- Baseline: 7 testes existentes passaram e 9 regressões selecionadas reproduziram falhas. Pós-correção: 35 testes focados e 421 da suíte passaram com rede bloqueada.
+- Antes da homologação, conferir o RSS e amostras exportadas oficiais autorizadas. Consulte a [auditoria, operação e critérios editoriais](docs/TREND-INTELLIGENCE-V1.md).
