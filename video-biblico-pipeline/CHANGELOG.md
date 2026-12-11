@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Nona rodada do PR #79
+
+- Serializa emissão, revogação e início no SQLite compartilhado do gateway sintético.
+- Recusa WAV Charon truncado ou inconsistente antes de gerar e publicar o master.
+
 ## Unreleased — Oitava rodada do PR #79
 
 - Confere escopo e vigência da aprovação Charon na emissão e no uso do ticket do gateway.

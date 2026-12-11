@@ -20,7 +20,6 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
-import wave
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,7 +29,7 @@ from .budget import Budget
 from .tts_providers import NEW_PROVIDERS, PROVIDERS, effective_identity
 from .obs import StageResult
 from .state import State, sha256_file, sha256_text
-from .voice_authority import AudioStream, MAX_CHARON_AUDIO_BYTES, read_charon_audio
+from .voice_authority import AudioStream, MAX_CHARON_AUDIO_BYTES, charon_wav_frames, read_charon_audio
 
 IMG_EXT = (".png", ".jpg", ".jpeg", ".webp")
 AUD_EXT = (".wav", ".mp3", ".m4a", ".ogg")
@@ -449,6 +448,12 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
             except OSError:
                 intact = False
             if intact:
+                if profile_id == voices.CHARON_PROFILE:
+                    try:
+                        cached_audio, _ = read_charon_audio(AudioStream(prior.open("rb"), "audio/wav"))
+                        charon_wav_frames(cached_audio)
+                    except (OSError, ValueError) as exc:
+                        raise StageResult("BLOCKED", f"áudio Charon em cache inválido da {stem}") from exc
                 if entry["entrada"] == input_hash and prior.suffix == spec.extension:
                     reused += 1
                     continue
@@ -557,8 +562,12 @@ def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
                 audio, mime = voices.synthesize_selected_voice(job["text"], dispatch_context)
                 if profile_id == voices.CHARON_PROFILE:
                     read_charon_audio((audio, mime))
-                    if not audio.startswith(b"RIFF") and len(audio) + 44 > MAX_CHARON_AUDIO_BYTES:
-                        raise ValueError("PCM Charon excede o limite após cabeçalho WAV")
+                    if mime == "audio/wav" or audio.startswith(b"RIFF"):
+                        charon_frames, charon_rate = charon_wav_frames(audio)
+                    else:
+                        if len(audio) % 2 or len(audio) + 44 > MAX_CHARON_AUDIO_BYTES:
+                            raise ValueError("PCM Charon tem quadro incompleto ou excede o limite do WAV")
+                        charon_frames, charon_rate = len(audio) // 2, 24_000
                 latency_ms = round((time.monotonic() - started) * 1000)
             except voices.TTSProductionBlocked as exc:
                 state.mark_tts_job(execution_id, job["stem"], "STARTED", "RELEASED")
@@ -578,17 +587,21 @@ def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
                     raw_tmp.write_bytes(audio)
                 voices._validate_wav(raw_tmp)
                 if profile_id == voices.CHARON_PROFILE:
-                    with wave.open(str(raw_tmp), "rb") as wav:
-                        if wav.getnframes() * 144_000 > (MAX_CHARON_AUDIO_BYTES - 44) * wav.getframerate():
-                            raise ValueError("áudio Charon excederia o limite na normalização")
+                    if charon_frames * 144_000 > (MAX_CHARON_AUDIO_BYTES - 44) * charon_rate:
+                        raise ValueError("áudio Charon excederia o limite na normalização")
                 if preset == DOCUMENTARY_AUDIO_PRESET:
                     _apply_documentary_mastering(raw_tmp, tmp)
                 elif provider == "google_cloud":
                     _normalize_gemini_wav(raw_tmp, tmp, speaking_rate=context["settings"].get("speaking_rate", 1.0))
                 else:
                     _normalize_gemini_wav(raw_tmp, tmp)
-                if profile_id == voices.CHARON_PROFILE and tmp.stat().st_size > MAX_CHARON_AUDIO_BYTES:
-                    raise ValueError("master Charon excedeu o limite de áudio")
+                if profile_id == voices.CHARON_PROFILE:
+                    if tmp.stat().st_size > MAX_CHARON_AUDIO_BYTES:
+                        raise ValueError("master Charon excedeu o limite de áudio")
+                    master, _ = read_charon_audio(AudioStream(tmp.open("rb"), "audio/wav"))
+                    master_frames, master_rate = charon_wav_frames(master)
+                    if abs(master_frames * charon_rate - charon_frames * master_rate) * 50 > master_rate * charon_rate:
+                        raise ValueError("duração do master Charon diverge da origem")
                 voices._validate_wav(tmp)
                 if probe_duration(tmp) <= 0:
                     raise RuntimeError("Gemini/FFmpeg produziu master sem duração válida")
@@ -802,6 +815,7 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                     raise OSError("áudio ausente ou simbólico")
                 if charon:
                     audio, _ = read_charon_audio(AudioStream(source.open("rb"), "audio/wav"))
+                    charon_wav_frames(audio)
                     aud.write_bytes(audio)
                 else:
                     shutil.copyfile(source, aud)

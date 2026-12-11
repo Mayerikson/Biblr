@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
+import struct
 import time
 from typing import BinaryIO, Protocol
 
@@ -87,6 +88,57 @@ def read_charon_audio(response: tuple[bytes, str] | AudioStream) -> tuple[bytes,
     if not isinstance(audio, bytes) or not 0 < len(audio) <= MAX_CHARON_AUDIO_BYTES or mime not in ("audio/wav", "audio/pcm"):
         raise ValueError("resultado de áudio Charon inválido ou acima do limite")
     return audio, mime
+
+
+def _riff_chunks(data: memoryview, start: int, end: int):
+    while start < end:
+        if end - start < 8:
+            raise ValueError("chunk WAV com cabeçalho truncado")
+        name, size = struct.unpack_from("<4sI", data, start)
+        offset = start + 8
+        start = offset + size + (size & 1)
+        if start > end:
+            raise ValueError("chunk WAV excede os bytes disponíveis")
+        yield name, offset, size
+
+
+def charon_wav_frames(audio: bytes) -> tuple[int, int]:
+    """Validate a complete little-endian PCM RIFF/WAVE and return frames and rate."""
+    if not 12 <= len(audio) <= MAX_CHARON_AUDIO_BYTES or audio[:4] != b"RIFF" or audio[8:12] != b"WAVE":
+        raise ValueError("container RIFF/WAV Charon inválido")
+    if struct.unpack_from("<I", audio, 4)[0] + 8 != len(audio):
+        raise ValueError("tamanho RIFF diverge dos bytes recebidos")
+    data = memoryview(audio)
+    fmt, frames = None, None
+    for name, offset, size in _riff_chunks(data, 12, len(data)):
+        if name == b"fmt ":
+            if fmt is not None or size not in (16, 18, 40):
+                raise ValueError("bloco fmt WAV ausente, duplicado ou incompatível")
+            codec, channels, rate, byte_rate, align, bits = struct.unpack_from("<HHIIHH", data, offset)
+            if codec == 0xFFFE and size == 40:
+                extra, valid_bits = struct.unpack_from("<HH", data, offset + 16)
+                pcm_guid = bytes.fromhex("0100000000001000800000aa00389b71")
+                if extra != 22 or not 0 < valid_bits <= bits or data[offset + 24:offset + 40] != pcm_guid:
+                    raise ValueError("subtipo PCM extensível WAV inválido")
+            elif (codec != 1 or size == 40
+                  or size == 18 and struct.unpack_from("<H", data, offset + 16)[0] != 0):
+                raise ValueError("codec WAV Charon incompatível com PCM")
+            if (channels not in (1, 2) or not 0 < rate <= 384_000 or bits not in (8, 16, 24, 32)
+                    or align != channels * (bits // 8) or byte_rate != rate * align):
+                raise ValueError("taxa ou alinhamento PCM WAV inconsistente")
+            fmt = (rate, align)
+        elif name == b"data":
+            if fmt is None or frames is not None or not size or size % fmt[1]:
+                raise ValueError("dados WAV ausentes, duplicados ou com quadro PCM incompleto")
+            frames = size // fmt[1]
+        elif name == b"LIST":
+            if size < 4:
+                raise ValueError("lista de metadados WAV incompleta")
+            for _ in _riff_chunks(data, offset + 4, offset + size):
+                pass
+    if fmt is None or frames is None:
+        raise ValueError("WAV sem formato e dados completos")
+    return frames, fmt[0]
 
 
 @dataclass(frozen=True)

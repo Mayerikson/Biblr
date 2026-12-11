@@ -133,6 +133,11 @@ A proposta é documental e ainda não implementada em código. Não importar o s
 - Um ensaio com subprocessos validou tickets, revogação e idempotência depois de encerrar o gateway sintético abruptamente.
 - Evidências e pendências estão no [relatório da oitava rodada](docs/PR-79-EIGHTH-ROUND-FIXES.md). O backend real permanece indisponível.
 
+### Nona rodada do PR #79 — 2026-12-11
+
+- Instâncias sintéticas do gateway usam transações SQLite compartilhadas. O pipeline valida RIFF/WAV antes de publicar áudio Charon.
+- Veja [o relatório da nona rodada](docs/PR-79-NINTH-ROUND-FIXES.md) para testes e pendências. A revisão independente e a homologação do backend real seguem pendentes.
+
 ## 5. Estrutura do repositório
 
 ```

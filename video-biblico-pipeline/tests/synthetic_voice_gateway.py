@@ -1,5 +1,5 @@
-"""Synthetic gateway, with optional SQLite checkpoint for sequential process-restart tests."""
-from contextlib import closing
+"""Synthetic gateway, with optional SQLite storage for concurrent instances and process restarts."""
+from contextlib import closing, contextmanager
 from copy import deepcopy
 from dataclasses import asdict
 import json
@@ -25,48 +25,58 @@ class SyntheticAuthority:
         if db_path is not None:
             with closing(sqlite3.connect(db_path)) as db, db:
                 db.execute("CREATE TABLE IF NOT EXISTS fixture_state (id INTEGER PRIMARY KEY, payload TEXT)")
-                row = db.execute("SELECT payload FROM fixture_state WHERE id=1").fetchone()
-            if row:
-                data = json.loads(row[0])
-                self.streams = {stream: [module.Event(**item) for item in events]
-                                for stream, events in data["streams"].items()}
-                self.tickets = {key: (module.DispatchTicket(**ticket), version)
-                                for key, (ticket, version) in data["tickets"].items()}
-                self.operations = data["operations"]
-                self.pending_scopes = data["pending_scopes"]
-                self.approvals = {key: raw.encode("utf-8") for key, raw in data["approvals"].items()}
 
-    def _persist(self):
-        if self.db_path is not None:
-            payload = json.dumps({
-                "streams": {key: [asdict(event) for event in events] for key, events in self.streams.items()},
-                "tickets": {key: (asdict(ticket), version) for key, (ticket, version) in self.tickets.items()},
-                "operations": self.operations,
-                "pending_scopes": self.pending_scopes,
-                "approvals": {key: raw.decode("utf-8") for key, raw in self.approvals.items()},
-            })
+    def _load(self, db):
+        row = db.execute("SELECT payload FROM fixture_state WHERE id=1").fetchone()
+        data = json.loads(row[0]) if row else {}
+        self.streams = {stream: [module.Event(**item) for item in events]
+                        for stream, events in data.get("streams", {}).items()}
+        self.tickets = {key: (module.DispatchTicket(**ticket), version)
+                        for key, (ticket, version) in data.get("tickets", {}).items()}
+        self.operations = data.get("operations", {})
+        self.pending_scopes = data.get("pending_scopes", {})
+        self.approvals = {key: raw.encode("utf-8") for key, raw in data.get("approvals", {}).items()}
+
+    def _persist(self, db):
+        payload = json.dumps({
+            "streams": {key: [asdict(event) for event in events] for key, events in self.streams.items()},
+            "tickets": {key: (asdict(ticket), version) for key, (ticket, version) in self.tickets.items()},
+            "operations": self.operations,
+            "pending_scopes": self.pending_scopes,
+            "approvals": {key: raw.decode("utf-8") for key, raw in self.approvals.items()},
+        })
+        db.execute("INSERT OR REPLACE INTO fixture_state VALUES (1, ?)", (payload,))
+
+    @contextmanager
+    def _state(self, *, write=False):
+        with self.lock:
+            if self.db_path is None:
+                yield
+                return
             with closing(sqlite3.connect(self.db_path)) as db, db:
-                db.execute("INSERT OR REPLACE INTO fixture_state VALUES (1, ?)", (payload,))
+                db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+                self._load(db)
+                yield
+                if write:
+                    self._persist(db)
 
     def add_approval(self, pin, raw):
-        with self.lock:
+        with self._state(write=True):
             self.approvals[pin] = raw
-            self._persist()
 
     def snapshot(self, stream):
-        with self.lock:
+        with self._state():
             events = tuple(deepcopy(self.streams.get(stream, [])))
             return module.Snapshot(events[-1].digest if events else module.GENESIS, events)
 
     def append(self, stream, expected_head, kind, payload):
-        with self.lock:
+        with self._state(write=True):
             events = self.streams.setdefault(stream, [])
             head = events[-1].digest if events else module.GENESIS
             if head != expected_head:
                 raise module.AuthorityError("fixture CAS conflict")
             event = module.Event(len(events) + 1, head, kind, self.actor, deepcopy(payload))
             events.append(event)
-            self._persist()
             return deepcopy(event)
 
     def _check_charon(self, request):
@@ -81,7 +91,7 @@ class SyntheticAuthority:
         return decisions[0].digest
 
     def issue_charon_dispatch(self, request):
-        with self.lock:
+        with self._state(write=True):
             if request.operation_id in self.operations:
                 raise module.DispatchUncertain("fixture operation already claimed")
             version = self._check_charon(request)
@@ -94,11 +104,10 @@ class SyntheticAuthority:
             ticket = module.DispatchTicket(uuid4().hex, request.scope_sha256, time() + 30)
             self.tickets[ticket.token] = (ticket, version)
             self.pending_scopes[request.operation_id] = request.scope_sha256
-            self._persist()
             return ticket
 
     def dispatch_charon(self, ticket, request):
-        with self.lock:
+        with self._state(write=True):
             if request.operation_id in self.operations:
                 raise module.DispatchUncertain("fixture operation already claimed")
             version = self._check_charon(request)
@@ -108,16 +117,14 @@ class SyntheticAuthority:
                 raise module.DispatchDenied("fixture ticket rejected or transport unavailable")
             del self.tickets[ticket.token]
             self.operations[request.operation_id] = "STARTED"
-            self._persist()
         try:
             result = module.read_charon_audio(self.transport(request))
         except (OSError, ValueError) as exc:
             raise module.DispatchUncertain("fixture result was not received within the audio contract") from exc
-        with self.lock:
+        with self._state(write=True):
             self.operations[request.operation_id] = "COMPLETED"
-            self._persist()
         return result
 
     def charon_operation_status(self, operation_id):
-        with self.lock:
+        with self._state():
             return self.operations.get(operation_id)
