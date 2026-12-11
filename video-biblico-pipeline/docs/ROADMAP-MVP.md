@@ -411,3 +411,73 @@ Elevar a qualidade verificável dos roteiros e dos artefatos audiovisuais, reduz
 >
 > **Regra de avanço:** não iniciar uma nova frente estratégica enquanto o gate anterior do MVP não tiver evidência de execução e aceite. Código escrito, documentação ou teste unitário isolado não equivalem à homologação de um episódio real.
 
+## Diretriz arquitetural — Pipeline audiovisual independente de tema
+
+**Status:** princípio aprovado para orientar a arquitetura; a capacidade universal ainda precisa ser demonstrada por homologação. Esta diretriz não amplia o escopo crítico do primeiro MVP nem autoriza uma reescrita arquitetural.
+
+### Objetivo
+
+Construir um motor audiovisual reutilizável que possa produzir vídeos sobre temas e nichos diferentes sem reconstruir o pipeline central. O tema deve ser tratado como dado de entrada e configuração editorial, enquanto as regras específicas de domínio ficam em perfis especializados e gates verificáveis.
+
+### Separação arquitetural
+
+**Núcleo reutilizável (theme-agnostic):**
+- ingestão da pauta e orquestração do fluxo;
+- pesquisa, armazenamento e rastreabilidade de fontes;
+- estruturação de afirmações, citações e evidências;
+- roteiro, storyboard e contratos de cena;
+- gestão de ativos, hashes, procedência e licenças;
+- seleção e geração autorizada de voz e mídia;
+- montagem, sincronização, legendas e renderização FFmpeg;
+- observabilidade, orçamento, cache, recuperação e pacote de publicação;
+- revisão humana e gates de qualidade.
+
+**Perfis especializados por domínio:**
+- regras de pesquisa e hierarquia de fontes adequadas ao tema;
+- rubricas de validação factual e tratamento de incerteza;
+- vocabulário, contexto e restrições editoriais;
+- critérios de representação visual e identificação de reconstituições;
+- requisitos adicionais de direitos, segurança e revisão especializada.
+
+Exemplos de perfis futuros: história/arqueologia, conteúdo bíblico e religioso, ciência, biografias e educação. A lista é ilustrativa, não uma obrigação de implementação no MVP.
+
+### Garantia de qualidade — limite explícito
+
+A reutilização do pipeline **não significa que qualquer vídeo será automaticamente correto**. A confiabilidade depende da qualidade das fontes, da cobertura das evidências, das regras do perfil, da procedência/licença dos ativos e das aprovações humanas. O sistema deve:
+- vincular afirmações relevantes às fontes e aos localizadores disponíveis;
+- distinguir fato documentado, interpretação, hipótese, tradição e reconstrução artística;
+- sinalizar ausência ou insuficiência de evidência em vez de preencher lacunas por inferência;
+- conferir a correspondência entre narração, cena e mídia utilizada;
+- bloquear ou encaminhar para revisão humana conflitos factuais, direitos não comprovados e conteúdo ambíguo;
+- registrar o perfil, a versão das regras, as evidências, os resultados e as decisões aplicadas a cada produção.
+
+Nenhuma pontuação automática, saída de LLM ou render concluído substitui revisão humana e critérios de aceite.
+
+### Estratégia de validação incremental
+
+1. **Primeiro caso de referência — DSS001:** concluir o MVP audiovisual existente, sem criar uma nova arquitetura. Usar o episódio para validar ponta a ponta pesquisa, evidências, roteiro, storyboard, voz, ativos, render, Shorts, pacote editorial e homologação.
+2. **Congelar o contrato reutilizável após o aceite do DSS001:** documentar quais contratos e etapas são realmente independentes do tema e quais regras pertencem ao perfil bíblico/histórico.
+3. **Segundo tema de validação — pós-MVP:** selecionar um tema de domínio diferente e executar o mesmo fluxo com outro perfil editorial. Medir o que foi reutilizado, o que exigiu configuração e quais lacunas foram encontradas.
+4. **Generalização:** somente após o segundo caso demonstrar reutilização, promover os contratos e perfis a uma capacidade comprovada. Criar abstrações adicionais apenas quando uma diferença real entre domínios exigir isso.
+
+### Gates de aceite da capacidade reutilizável
+
+- DSS001 aprovado nos critérios de aceite do MVP e reproduzível.
+- Segundo tema processado pelo mesmo núcleo, sem fork ou cópia do pipeline.
+- Diferenças de domínio isoladas em perfis/configurações versionados, quando possível.
+- Fontes, afirmações, licenças, hashes e decisões rastreáveis em ambos os casos.
+- Gates factuais, editoriais, visuais, de direitos e humanos demonstrados separadamente.
+- Custos, latência, falhas e recuperação medidos e comparáveis.
+- Testes de regressão demonstram que a adição do segundo perfil não quebra o perfil DSS001.
+
+### Restrições de prioridade
+
+- **Não atrasar C0–C7 nem a primeira entrega do DSS001** para antecipar abstrações genéricas.
+- Não criar um segundo pipeline, framework de agentes ou sistema paralelo de validação.
+- Reutilizar os módulos e contratos existentes; propor alterações mínimas somente com evidência.
+- Não declarar o Biblr "agnóstico a qualquer tema" antes do segundo caso de validação.
+- Manter aprovação humana, DRY_RUN, controle de custos e autorização para operações externas.
+- Qualquer implementação futura deve passar por issue/PR separado, testes, critérios de aceite e rollback.
+
+**Resultado esperado:** um único motor audiovisual com perfis de domínio configuráveis, cuja reutilização e confiabilidade sejam demonstradas por produções reais — não presumidas pela existência da arquitetura.
+
