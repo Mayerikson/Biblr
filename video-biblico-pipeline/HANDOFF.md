@@ -495,3 +495,8 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 
 - A alternativa 1 aprovada pelo proprietário foi aplicada ao gancho do roteiro e ao campo texto da cena 1 do storyboard de 27 cenas. O [registro da revisão](docs/episodes/DSS001/REVISAO-NARRACAO-CENA-01.md) guarda os hashes e a base anterior.
 - Validação local com rede bloqueada: 40 casos editoriais, de storyboard, invalidação e revisão de arte passaram. A comparação estrutural confirmou as cenas 2–27 e as referências preservadas. A autorização operacional segue pendente para os novos hashes.
+
+### DSS001 — Ajustes editoriais das cenas 6 a 20
+
+- Aplicadas somente as oito cenas autorizadas a partir de ffce063. A [rastreabilidade](docs/episodes/DSS001/REVISAO-EDITORIAL-CENAS-06-20.md) registra as decisões e os hashes. Cenas 12 e 16 mantidas até aprovação das referências específicas.
+- Rede bloqueada: 59 testes editoriais, storyboard, CVI e revisão de arte aprovados. A comparação estrutural confirmou 19 cenas intactas, referências preservadas e CVI-19 intacto. Gate de produção pendente.

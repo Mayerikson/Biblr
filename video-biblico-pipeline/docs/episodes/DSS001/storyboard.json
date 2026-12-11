@@ -84,7 +84,7 @@
     {
       "id": 6,
       "origem": "secao_2",
-      "texto": "Em 1947, pastores beduínos procuravam um animal nas proximidades de Qumran. Um deles lançou uma pedra em uma abertura na rocha e ouviu o som de cerâmica se quebrando. Ao investigar a caverna, encontrou recipientes antigos e rolos.",
+      "texto": "Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros rolos numa caverna perto de Qumran, em 1947.",
       "referencias": [
         "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)",
         "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)"
@@ -94,8 +94,8 @@
       "personagens": [],
       "tipo_visual": "paisagem_historica",
       "seed": 6106,
-      "descricao": "Reconstituição artística de dois pastores beduínos caminhando com pequeno rebanho junto às falésias de Qumran em 1947; roupas simples e ambiente plausíveis para a região, sem dramatização heroica ou detalhes não documentados.",
-      "prompt_imagem": "plano geral cinematográfico: Reconstituição artística de dois pastores beduínos caminhando com pequeno rebanho junto às falésias de Qumran em 1947; roupas simples e ambiente plausíveis para a região, sem dramatização heroica ou detalhes não documentados. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Reconstituição artística genérica de pastores beduínos na paisagem árida de Qumran, sem indicar número ou identidade dos descobridores e sem encenar o instante do achado.",
+      "prompt_imagem": "plano geral cinematográfico: Reconstituição artística genérica de pastores beduínos na paisagem árida de Qumran, sem indicar número ou identidade dos descobridores e sem encenar o instante do achado. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
     },
     {
       "id": 7,
@@ -109,8 +109,8 @@
       "personagens": [],
       "tipo_visual": "representacao_de_artefato",
       "seed": 6107,
-      "descricao": "Recipiente antigo de cerâmica parcialmente visível na entrada de uma caverna calcária; enquadramento médio que liga o objeto ao ambiente, sem mostrar uma ação inventada como fato.",
-      "prompt_imagem": "plano médio documental: Recipiente antigo de cerâmica parcialmente visível na entrada de uma caverna calcária; enquadramento médio que liga o objeto ao ambiente, sem mostrar uma ação inventada como fato. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Recipiente cerâmico antigo ilustrativo em fundo neutro, sem identificar um objeto específico nem atribuir posição arqueológica ao recipiente.",
+      "prompt_imagem": "plano médio documental: Recipiente cerâmico antigo ilustrativo em fundo neutro, sem identificar um objeto específico nem atribuir posição arqueológica ao recipiente. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
     },
     {
       "id": 8,
@@ -125,13 +125,13 @@
       "personagens": [],
       "tipo_visual": "representacao_de_artefato",
       "seed": 6108,
-      "descricao": "Interior amplo de caverna desértica com alguns jarros de cerâmica e pequenos rolos ou fragmentos parcialmente visíveis; evitar fileiras excessivas de objetos ou manuscritos intactos em quantidade irreal.",
-      "prompt_imagem": "plano geral cinematográfico: Interior amplo de caverna desértica com alguns jarros de cerâmica e pequenos rolos ou fragmentos parcialmente visíveis; evitar fileiras excessivas de objetos ou manuscritos intactos em quantidade irreal. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Vista ilustrativa das falésias desérticas da região, com várias aberturas naturais; sem mostrar o conteúdo ou a disposição de objetos em qualquer caverna.",
+      "prompt_imagem": "plano geral cinematográfico: Vista ilustrativa das falésias desérticas da região, com várias aberturas naturais; sem mostrar o conteúdo ou a disposição de objetos em qualquer caverna. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
     },
     {
       "id": 9,
       "origem": "secao_2",
-      "texto": "Imagine entrar naquela caverna sem saber o que havia ali. À luz limitada, diante de recipientes antigos e rolos frágeis, seria impossível imaginar imediatamente que aqueles objetos se tornariam peças centrais para o estudo da Antiguidade. O impacto da descoberta só se tornaria claro com o trabalho de conservação, comparação e pesquisa.",
+      "texto": "A importância dos rolos tornou-se mais clara à medida que estudiosos passaram a examiná-los. O trabalho de conservação e comparação ajudou a revelar o que aqueles fragmentos podiam contar sobre a Antiguidade.",
       "referencias": [
         "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"
       ],
@@ -156,8 +156,8 @@
       "personagens": [],
       "tipo_visual": "representacao_de_artefato",
       "seed": 6110,
-      "descricao": "O Grande Rolo de Isaías 1QIsaᵃ apresentado longitudinalmente em suporte museológico de conservação, mostrando a extensão do manuscrito sem tentar reproduzir letras ou colunas legíveis falsas.",
-      "prompt_imagem": "plano geral cinematográfico: O Grande Rolo de Isaías 1QIsaᵃ apresentado longitudinalmente em suporte museológico de conservação, mostrando a extensão do manuscrito sem tentar reproduzir letras ou colunas legíveis falsas. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Ilustração genérica de um rolo antigo de pergaminho parcialmente desenrolado em suporte neutro, enquadrado sem revelar sua extensão total; sem escrita, colunas, marcas ou dimensões atribuíveis a qualquer manuscrito identificado.",
+      "prompt_imagem": "plano geral cinematográfico: Ilustração genérica de um rolo antigo de pergaminho parcialmente desenrolado em suporte neutro, enquadrado sem revelar sua extensão total; sem escrita, colunas, marcas ou dimensões atribuíveis a qualquer manuscrito identificado. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
     },
     {
       "id": 11,
@@ -171,8 +171,8 @@
       "personagens": [],
       "tipo_visual": "representacao_de_artefato",
       "seed": 6111,
-      "descricao": "Macro de uma pequena área de pergaminho antigo com colunas de escrita hebraica manuscrita apenas como textura visual não legível; não imitar uma passagem específica nem afirmar reprodução fac-similar.",
-      "prompt_imagem": "close-up de detalhe: Macro de uma pequena área de pergaminho antigo com colunas de escrita hebraica manuscrita apenas como textura visual não legível; não imitar uma passagem específica nem afirmar reprodução fac-similar. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Macro ilustrativo de pergaminho genérico sob luz rasante, sem escrita, colunas ou marcas que sugiram detalhe de um manuscrito identificado.",
+      "prompt_imagem": "close-up de detalhe: Macro ilustrativo de pergaminho genérico sob luz rasante, sem escrita, colunas ou marcas que sugiram detalhe de um manuscrito identificado. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
     },
     {
       "id": 12,
@@ -272,7 +272,7 @@
     {
       "id": 18,
       "origem": "secao_5",
-      "texto": "A preservação dos documentos está relacionada às condições naturais da região. O clima árido e a baixa umidade de áreas próximas ao Mar Morto favoreceram a sobrevivência de materiais orgânicos que, em ambientes mais úmidos, se degradariam com maior rapidez.",
+      "texto": "As condições secas da região foram um dos fatores que ajudaram a preservar materiais orgânicos. O estado de conservação variou de um manuscrito para outro.",
       "referencias": [
         "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)",
         "The Metropolitan Museum of Art — Dead Sea Scroll Jar and Lid (https://www.metmuseum.org/art/collection/search/325659)"
@@ -312,8 +312,8 @@
       "personagens": [],
       "tipo_visual": "ilustracao_narrativa",
       "seed": 6120,
-      "descricao": "Conservador especializado trabalhando em bancada limpa, com instrumentos delicados e fragmento apoiado em suporte apropriado; luvas apenas se compatíveis com o procedimento representado, sem tocar diretamente o manuscrito.",
-      "prompt_imagem": "plano médio documental: Conservador especializado trabalhando em bancada limpa, com instrumentos delicados e fragmento apoiado em suporte apropriado; luvas apenas se compatíveis com o procedimento representado, sem tocar diretamente o manuscrito. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Fragmento apoiado em suporte neutro sobre bancada de conservação contemporânea, com uma pessoa observando sem manipulação visível; sem luvas ou instrumentos em uso e sem representar um protocolo específico.",
+      "prompt_imagem": "plano médio documental: Fragmento apoiado em suporte neutro sobre bancada de conservação contemporânea, com uma pessoa observando sem manipulação visível; sem luvas ou instrumentos em uso e sem representar um protocolo específico. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
     },
     {
       "id": 21,
