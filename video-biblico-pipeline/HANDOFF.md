@@ -500,3 +500,8 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 
 - Aplicadas somente as oito cenas autorizadas a partir de ffce063. A [rastreabilidade](docs/episodes/DSS001/REVISAO-EDITORIAL-CENAS-06-20.md) registra as decisões e os hashes. Cenas 12 e 16 mantidas até aprovação das referências específicas.
 - Rede bloqueada: 59 testes editoriais, storyboard, CVI e revisão de arte aprovados. A comparação estrutural confirmou 19 cenas intactas, referências preservadas e CVI-19 intacto. Gate de produção pendente.
+
+### DSS001 — Aplicação editorial das cenas 12 e 16
+
+- As duas redações aprovadas foram sincronizadas no roteiro e no storyboard de 27 cenas. O [registro da revisão](docs/episodes/DSS001/REVISAO-NARRACAO-CENAS-12-16.md) identifica testemunhos, fontes e hashes. Conferência direta das fichas do Israel Museum e das edições impressas NOT_RUN.
+- Validação local com rede bloqueada: 59 testes editoriais, storyboard, CVI e revisão de arte. Comparação estrutural confirmou as outras 25 cenas intactas. Revisão do diff pelo proprietário e gate de produção pendentes.
