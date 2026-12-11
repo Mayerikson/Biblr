@@ -97,6 +97,12 @@ A proposta é documental e ainda não implementada em código. Não importar o s
 - Os três defeitos foram reproduzidos na base, em isolamento de rede. Use `docs/PR-79-HIGH-FIXES.md` para comandos e resultados.
 - Próxima etapa: revisar as correções em segunda auditoria independente. Validação Windows nativa, documentação comercial de voz, captura e faturamento reais continuam NOT_RUN. Transporte remoto bloqueado.
 
+### Segunda rodada do PR #79 — 2026-12-11
+
+- A cotação Fish usa uma referência de preços versionada e um piso conservador. O contexto de narração é revalidado sob o lock da ficha antes do despacho.
+- Fish e Chirp exigem evidência externa aprovada pelo responsável. A recuperação de reservas interrompidas é manual e preserva cobranças incertas.
+- A segunda rodada está na branch local `codex/pr79-high-fixes`. Comandos, evidências e condições operacionais estão em [PR-79-SECOND-ROUND-FIXES](docs/PR-79-SECOND-ROUND-FIXES.md). Próxima etapa: revisão independente.
+
 ## 5. Estrutura do repositório
 
 ```

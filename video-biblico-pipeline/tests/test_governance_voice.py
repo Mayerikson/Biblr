@@ -8,6 +8,10 @@ from vbp import compliance, voices
 from vbp.contracts import EVENT_CONTRACT_VERSION, validate_event
 
 
+pytestmark = pytest.mark.usefixtures("fish_quote_clock")
+
+
+
 def test_event_contract_requires_version_and_bounds_payload():
     event = {
         "schema_version": EVENT_CONTRACT_VERSION, "event_id": "evt-001",
@@ -260,6 +264,8 @@ api_key_env="FISH_API_KEY"
 model="drama-3"
 [providers.fish.tariffs.drama-3]
 pricing_valid_before="2099-01-01"
+pricing_version="fish-list-5e76ddb-2026-12"
+source="https://github.com/fishaudio/docs/blob/5e76ddb42fa2cc0f7e0cf1989f253ddf31053e93/developer-guide/models-pricing/pricing-and-rate-limits.mdx"
 estimated_usd_per_1k_units=0.05
 [providers.elevenlabs]
 enabled=true

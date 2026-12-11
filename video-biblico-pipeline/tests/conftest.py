@@ -44,3 +44,13 @@ def make_pipeline(cfg):
 @pytest.fixture
 def episode():
     return ("EP001", "Davi e Golias", "coragem", "1 Samuel 17:4-11; 1 Samuel 17:45-47", "Davi; Golias")
+
+
+
+@pytest.fixture
+def fish_quote_clock(monkeypatch):
+    from datetime import date
+
+    from vbp import voices
+
+    monkeypatch.setattr(voices, "_fish_today", lambda: date(2026, 12, 11))

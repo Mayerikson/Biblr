@@ -1,5 +1,6 @@
 """Reproduce the PR #79 audit findings without access to providers or original voices."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import hashlib
 import json
 import shutil
@@ -7,11 +8,15 @@ import wave
 
 import pytest
 
-from test_voice_multiprovider import pcm, settings, write_capture_evidence
+from test_voice_multiprovider import pcm, pin_capture, settings, tariff, write_capture_evidence
 from vbp import media, voice_benchmark, voices
 from vbp.obs import StageResult
 from vbp.state import State
 from vbp.tts_providers import effective_identity
+
+
+pytestmark = pytest.mark.usefixtures("fish_quote_clock")
+
 
 
 def test_fish_model_switch_reloads_tariff_and_returns_to_original(tmp_path, monkeypatch):
@@ -26,9 +31,13 @@ estimated_usd_per_1k_units = 0.001
 [providers.fish.tariffs.s3-pro]
 estimated_usd_per_1k_units = 0.015
 pricing_valid_before = "2099-01-01"
+pricing_version = "fish-list-5e76ddb-2026-12"
+source = "https://github.com/fishaudio/docs/blob/5e76ddb42fa2cc0f7e0cf1989f253ddf31053e93/developer-guide/models-pricing/pricing-and-rate-limits.mdx"
 [providers.fish.tariffs.drama-3]
 estimated_usd_per_1k_units = 0.050
 pricing_valid_before = "2099-01-01"
+pricing_version = "fish-list-5e76ddb-2026-12"
+source = "https://github.com/fishaudio/docs/blob/5e76ddb42fa2cc0f7e0cf1989f253ddf31053e93/developer-guide/models-pricing/pricing-and-rate-limits.mdx"
 """)
     monkeypatch.setattr(voices, "ROOT", tmp_path)
     expected = {"s3-pro": 0.015, "drama-3": 0.050}
@@ -45,7 +54,7 @@ pricing_valid_before = "2099-01-01"
     ("bad model", {}, "modelo inválido"),
     ("s3-pro", {"estimated_usd_per_1k_units": .015, "pricing_valid_before": "2000-01-01"}, "expirada"),
     ("s3-pro", {"estimated_usd_per_1k_units": .015}, "tarifa vigente"),
-    ("s3-pro", {"estimated_usd_per_1k_units": True, "pricing_valid_before": "2099-01-01"}, "tarifa vigente"),
+    ("s3-pro", tariff(True), "tarifa vigente"),
 ])
 def test_fish_rejects_unpriced_expired_and_invalid_models(model, tariff, error):
     effective = dict(settings("fish"), model=model, tariffs={model: tariff})
@@ -55,13 +64,15 @@ def test_fish_rejects_unpriced_expired_and_invalid_models(model, tariff, error):
 
 def test_fish_changed_model_reservation_uses_its_tariff(tmp_path, cfg, monkeypatch):
     effective = settings("fish")
-    effective["tariffs"] = {model: {"estimated_usd_per_1k_units": rate, "pricing_valid_before": "2099-01-01"}
+    effective["tariffs"] = {model: tariff(rate)
                             for model, rate in {"s3-pro": .015, "drama-3": .050}.items()}
     effective["model"] = "drama-3"
     monkeypatch.setattr(voices, "prepare_selected_voice", lambda *_: {
-        "provider": "fish", "settings": effective, "reference_id": "authorized-id", "reference_sha256": "0" * 64,
+        "provider": "fish", "settings": effective, "config_revision": voices._provider_config_revision(),
+        "reference_id": "authorized-id", "reference_sha256": "0" * 64,
         "api_key": "fixture",
     })
+    monkeypatch.setattr(voices, "current_voice", lambda ctx: nullcontext(ctx))
     monkeypatch.setattr(voices, "synthesize_selected_voice", lambda *_: pytest.fail("chamada indevida"))
     cfg["narracao"].update(provedor="fish", voice_profile="m-documentario-45", max_cost_usd=.03)
     ep = cfg.workspace / "episodios" / "TEST001"
@@ -88,7 +99,10 @@ def test_capture_requires_evidence_of_identity_and_exact_bytes(tmp_path, monkeyp
     profile = {"provider_overrides": {provider: {voice_key: config[voice_key]}}, "sample_text": "fixture"}
     card = folder.parent / "ficha.json"
     card.write_text(json.dumps(profile))
-    monkeypatch.setattr(voices, "_load_provider_config", lambda _: {"providers": {provider: config}})
+    approved = {}
+    monkeypatch.setattr(voices, "_load_provider_config", lambda _: {
+        "providers": {provider: config}, "capture_trust": {"receipts": approved},
+    })
 
     def score():
         return voices.score_sample(root, profile_id, provider, naturalness=4, emotion=4, style_match=4,
@@ -100,6 +114,7 @@ def test_capture_requires_evidence_of_identity_and_exact_bytes(tmp_path, monkeyp
     with pytest.raises(ValueError, match="identidade configurada"):
         score()
     write_capture_evidence(sample, identity)
+    pin_capture(root, sample, approved)
     origin = score()["capture_origin"]
     assert origin["identity"] == identity
     receipt = sample.with_suffix(".wav.receipt.json")
@@ -107,7 +122,8 @@ def test_capture_requires_evidence_of_identity_and_exact_bytes(tmp_path, monkeyp
     with pytest.raises(ValueError, match="atestação"):
         score()
     write_capture_evidence(sample, identity, capture_id="different-execution")
-    with pytest.raises(ValueError, match="divergem da auditoria"):
+    pin_capture(root, sample, approved)
+    with pytest.raises(ValueError, match="já vinculado"):
         voices.select_reference(root, profile_id, provider, "fixture", "fixture", sample)
     sample.write_bytes(pcm() + b"other")
     with pytest.raises(ValueError, match="identidade configurada"):
@@ -240,6 +256,10 @@ def test_benchmark_bounds_and_preserves_verified_captures(tmp_path, monkeypatch,
         "receipt_sha256": hashlib.sha256(receipt).hexdigest(), "status": "verified_by_reviewer",
         "reviewer": "fixture",
     }))
+    approved = {}
+    library = tmp_path / "voices"
+    pin_capture(library, sample, approved)
+    monkeypatch.setattr(voices, "_load_provider_config", lambda _: {"capture_trust": {"receipts": approved}})
     accepted = []
     if limit == "bytes":
         monkeypatch.setattr(voice_benchmark, "MAX_BATCH_BYTES", len(raw) - 1)
@@ -248,13 +268,13 @@ def test_benchmark_bounds_and_preserves_verified_captures(tmp_path, monkeypatch,
     elif limit == "duplicate":
         accepted = [{"input_bytes": len(raw), "original_sha256": fields["audio_sha256"]}]
     if limit == "normal":
-        report = voice_benchmark._read_capture(capture, provider, identity, output, accepted)
-        assert report["origin"]["status"] == "verified_by_reviewer"
+        report = voice_benchmark._read_capture(capture, provider, identity, output, accepted, voice_root=library)
+        assert report["origin"]["status"] == "verified_external"
         with wave.open(str(output / "google_cloud.wav"), "rb") as wav:
             assert (wav.getnchannels(), wav.getframerate(), wav.getsampwidth()) == (1, 48000, 3)
     else:
         with pytest.raises(ValueError, match="duração|tamanho|duplicada"):
-            voice_benchmark._read_capture(capture, provider, identity, output, accepted)
+            voice_benchmark._read_capture(capture, provider, identity, output, accepted, voice_root=library)
         assert not list(output.iterdir())
     assert sample.read_bytes() == raw
 

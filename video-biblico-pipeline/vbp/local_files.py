@@ -177,3 +177,15 @@ def pinned_directory(path: Path):
             fd = os.open(part, flags, dir_fd=fd)
             stack.callback(os.close, fd)
         yield LocalDirectory(path, fd)
+
+
+@contextmanager
+def lock_episode(workspace: Path, episode_id: str):
+    """Share the pipeline's nonblocking lock with manual episode recovery."""
+    from .state import sha256_text
+
+    with pinned_directory(workspace) as directory:
+        directory.ensure_directory(".episode-locks")
+    key = sha256_text(os.path.normcase(str((workspace / "episodios" / episode_id).resolve())))
+    with pinned_directory(workspace / ".episode-locks") as directory, directory.lock(key, wait=False):
+        yield

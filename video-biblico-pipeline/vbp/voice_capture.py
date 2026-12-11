@@ -44,6 +44,37 @@ def capture_origin(attestation: bytes | None, receipt: bytes | None, digest: str
             raise ValueError
     except (KeyError, TypeError, ValueError):
         raise ValueError("registro de captura sem data com fuso horário") from None
-    return {"status": "verified_by_reviewer", "reviewer": review["reviewer"], "capture_id": capture_id,
+    return {"status": "ATTESTED_LOCAL", "reviewer": review["reviewer"], "capture_id": capture_id,
             "captured_at": captured_at.isoformat(), "context": context, "receipt_sha256": receipt_hash,
             "audio_sha256": digest, "identity": identity}
+
+
+def trusted_capture(root, approved: dict, receipt_hash: str, capture_id: str, digest: str,
+                    identity: dict, *, expected_origin: dict | None = None) -> dict:
+    """Match the local receipt to an external record pinned by the operator."""
+    from .local_files import pinned_directory
+    from .state import State
+
+    pin = approved.get(receipt_hash) if isinstance(approved, dict) else None
+    if not isinstance(pin, str) or not re.fullmatch(r"[a-f0-9]{64}", pin):
+        raise ValueError("procedência não comprovada: registro externo não aprovado")
+    with pinned_directory(root / "capture-evidence") as directory:
+        raw = directory.read(pin + ".json", limit=65_536)
+        for name in ("capture-ledger.sqlite3", "capture-ledger.sqlite3-wal", "capture-ledger.sqlite3-shm"):
+            directory.check(name)
+    if raw is None or hashlib.sha256(raw).hexdigest() != pin:
+        raise ValueError("registro externo ausente ou SHA-256 divergente")
+    evidence = _document(raw)
+    expected = {"receipt_sha256": receipt_hash, "capture_id": capture_id,
+                "audio_sha256": digest, "identity": identity}
+    if any(evidence.get(key) != value for key, value in expected.items()):
+        raise ValueError("registro externo não corresponde à execução")
+    source = evidence.get("source")
+    if not isinstance(source, str) or not source.strip() or len(source) > 500:
+        raise ValueError("registro externo sem identificação de origem")
+    verified = {"status": "verified_external", "external_sha256": pin}
+    if expected_origin is not None and any(expected_origin.get(k) != v for k, v in verified.items()):
+        raise ValueError("procedência externa mudou após a seleção")
+    State(root / "capture-evidence" / "capture-ledger.sqlite3").record_capture(
+        capture_id, digest, receipt_hash, pin)
+    return verified

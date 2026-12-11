@@ -348,17 +348,25 @@ def cmd_voice(cfg, args) -> int:
             return 1
         _print(result)
         return int(any(row["status"] in ("FAIL", "BLOCKED")
-                       or (args.captures is not None and row.get("origin", {}).get("status") != "verified_by_reviewer")
+                       or (args.captures is not None and row.get("origin", {}).get("status") != "verified_external")
                        for row in result["providers"].values()))
+    if args.action == "recover-reservation":
+        try:
+            _print(State(cfg.workspace / "estado.sqlite3").recover_tts(args.run_id, args.reviewer))
+        except (ValueError, OSError) as exc:
+            print(f"recover-reservation: {exc}", file=sys.stderr)
+            return 1
+        return 0
     if args.action == "reconcile":
         from hashlib import sha256
+        from .voice_capture import _document
 
         try:
             with args.evidence.open("rb") as stream:
                 raw = stream.read(65_537)
             if len(raw) > 65_536:
                 raise ValueError("comprovante TTS excede limite")
-            receipt = json.loads(raw)
+            receipt = _document(raw)
             fields = ("run_id", "scene", "provider", "model", "receipt_id", "effective_microusd")
             if not isinstance(receipt, dict) or set(receipt) != set(fields) or any(
                     not isinstance(receipt[field], str) or not receipt[field] for field in fields[:-1]):
@@ -585,6 +593,9 @@ def main(argv: list[str] | None = None) -> int:
     vb = voice_sub.add_parser("benchmark", help="planeja ou compara capturas locais sem síntese")
     vb.add_argument("--captures", type=Path)
     vb.add_argument("--output", type=Path)
+    recover = voice_sub.add_parser("recover-reservation", help="registra recuperação manual de reserva interrompida")
+    recover.add_argument("run_id")
+    recover.add_argument("--reviewer", required=True)
     vr = voice_sub.add_parser("reconcile", help="registra um comprovante TTS revisado localmente")
     vr.add_argument("--evidence", required=True, type=Path)
     vg = voice_sub.add_parser("generate", help="gera amostras com orçamento; padrão DRY_RUN")

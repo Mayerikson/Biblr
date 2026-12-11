@@ -464,9 +464,25 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         status, reason = "BLOCKED", f"variável {env_name} ausente"
 
     state = State(cfg.workspace / "estado.sqlite3")
-    execution_id, status, reason = state.plan_tts(
-        folder.parent.name, provider, observer_run_id, costs, ceiling, status, reason, model=model,
-    )
+    tariff = None
+    if provider == "fish" and jobs:
+        try:
+            with voices.current_voice(context) as current:
+                tariff = voices.fish_tariff(current["settings"])
+                if any(voices.estimate_selected_voice_cost(job["text"], current) != job["estimate"] for job in jobs):
+                    raise ValueError("tarifa Fish mudou durante o planejamento")
+                execution_id, status, reason = state.plan_tts(
+                    folder.parent.name, provider, observer_run_id, costs, ceiling, status, reason,
+                    model=model, tariff=tariff,
+                    validate_tariff=lambda: voices.confirm_fish_tariff(current, tariff),
+                )
+        except (ValueError, RuntimeError, OSError) as exc:
+            raise StageResult("BLOCKED", f"reserva Fish bloqueada: {exc}") from None
+        context["reserved_tariff"] = tariff
+    else:
+        execution_id, status, reason = state.plan_tts(
+            folder.parent.name, provider, observer_run_id, costs, ceiling, status, reason, model=model,
+        )
     if status in ("BLOCKED", "DRY_RUN"):
         raise StageResult("BLOCKED", f"{reason}; nenhuma chamada foi feita (TTS {execution_id})")
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Segunda rodada do PR #79
+
+- Valida e registra a versão da tarifa Fish na reserva e revalida o contexto de voz antes de cada despacho.
+- Exige evidência externa aprovada para procedência e registra vínculos imutáveis de captura.
+- Isola métricas inválidas no benchmark e registra a recuperação manual de reservas interrompidas.
+
 ## Unreleased — Correções HIGH do PR #79
 
 - Vincula a tarifa Fish vigente ao modelo efetivo e preserva a reserva conservadora por episódio.

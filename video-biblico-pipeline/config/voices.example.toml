@@ -4,6 +4,10 @@
 # Gemini usa estimativa de duração/tokens; ElevenLabs e Chirp usam caracteres.
 # Fish usa bytes UTF-8. Tarifas são parâmetros locais, sem crédito gratuito automático.
 
+# Cadastre apenas evidência externa previamente conferida pelo responsável.
+# [capture_trust.receipts]
+# "<sha256 do recibo local>" = "<sha256 do registro externo>"
+
 [providers.gemini]
 enabled = false
 api_key_env = "GEMINI_API_KEY"
@@ -26,10 +30,14 @@ language_code = "pt-BR"
 [providers.fish.tariffs.s3-pro]
 estimated_usd_per_1k_units = 0.015
 pricing_valid_before = "2027-01-01"
+pricing_version = "fish-list-5e76ddb-2026-12"
+source = "https://github.com/fishaudio/docs/blob/5e76ddb42fa2cc0f7e0cf1989f253ddf31053e93/developer-guide/models-pricing/pricing-and-rate-limits.mdx"
 
 [providers.fish.tariffs.drama-3]
 estimated_usd_per_1k_units = 0.050
 pricing_valid_before = "2027-01-01"
+pricing_version = "fish-list-5e76ddb-2026-12"
+source = "https://github.com/fishaudio/docs/blob/5e76ddb42fa2cc0f7e0cf1989f253ddf31053e93/developer-guide/models-pricing/pricing-and-rate-limits.mdx"
 
 [providers.elevenlabs]
 enabled = false

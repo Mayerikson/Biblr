@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 from pathlib import Path
 import re
 import subprocess
@@ -13,7 +12,7 @@ import wave
 from . import voices
 from .state import sha256_file
 from .local_files import pinned_directory
-from .voice_capture import capture_origin
+from .voice_capture import _document, capture_origin
 from .tts_providers import PROVIDERS, effective_identity
 
 PROFILE_ID = "m-documentario-45"
@@ -31,13 +30,14 @@ REVIEW_FIELDS = ("naturalidade_ptbr", "emocao", "aderencia", "limpeza", "consist
 def _metric(value: object, field: str) -> float | None:
     if value is None:
         return None
-    if (isinstance(value, bool) or not isinstance(value, (int, float))
-            or not math.isfinite(value) or value < 0):
+    maximum = {"latency_ms": 300_000, "effective_cost_usd": 100}[field]
+    if type(value) not in (int, float) or not 0 <= value <= maximum:
         raise ValueError(f"{field} inválido")
     return float(value)
 
 
-def _read_capture(root: Path, provider: str, expected: dict, output: Path, accepted: list[dict]) -> dict:
+def _read_capture(root: Path, provider: str, expected: dict, output: Path, accepted: list[dict],
+                  *, voice_root: Path | None = None) -> dict:
     name = provider + PROVIDERS[provider].extension
     with pinned_directory(root) as directory:
         audio = directory.read(name, limit=MAX_SAMPLE_BYTES)
@@ -48,7 +48,7 @@ def _read_capture(root: Path, provider: str, expected: dict, output: Path, accep
         raise FileNotFoundError("captura ou sidecar indisponível")
     if len(audio) + sum(row["input_bytes"] for row in accepted) > MAX_BATCH_BYTES:
         raise ValueError("lote excede limite de tamanho")
-    data = json.loads(descriptor)
+    data = _document(descriptor)
     if not isinstance(data, dict) or (
         data.get("provider") != provider or data.get("text_sha256") != TEXT_DIGEST
         or data.get("language_code") != "pt-BR" or data.get("voice") != expected["voice"]
@@ -58,8 +58,8 @@ def _read_capture(root: Path, provider: str, expected: dict, output: Path, accep
     version = data.get("model_version")
     if version is not None and (not isinstance(version, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", version)):
         raise ValueError("versão de modelo inválida")
-    latency = _metric(data.get("latency_ms"), "latência")
-    effective = _metric(data.get("effective_cost_usd"), "custo efetivo")
+    latency = _metric(data.get("latency_ms"), "latency_ms")
+    effective = _metric(data.get("effective_cost_usd"), "effective_cost_usd")
 
     final = output / f"{provider}.wav"
     with tempfile.TemporaryDirectory(dir=output) as work:
@@ -74,6 +74,9 @@ def _read_capture(root: Path, provider: str, expected: dict, output: Path, accep
         origin = {"status": "UNKNOWN"}
         if attestation is not None or receipt is not None:
             origin = capture_origin(attestation, receipt, digest, expected, text_sha256=TEXT_DIGEST)
+            if voice_root is not None:
+                origin.update(voices._capture_trust(
+                    voice_root, origin["receipt_sha256"], origin["capture_id"], digest, expected))
             if any(row["origin"].get("capture_id") == origin["capture_id"] for row in accepted):
                 raise ValueError("identificador de captura duplicado")
         normalized = stage / "normalized.wav"
@@ -134,10 +137,11 @@ def benchmark(voice_root: Path, captures: Path | None = None, output: Path | Non
             if captures is not None:
                 try:
                     row.update(_read_capture(captures, provider, identity, output,
-                                             [item for item in rows.values() if item["status"] == "PASS"]))
+                                             [item for item in rows.values() if item["status"] == "PASS"],
+                                             voice_root=voice_root))
                 except FileNotFoundError:
                     row["reason"] = "captura, sidecar ou FFmpeg indisponível"
-                except (ValueError, OSError, RuntimeError, subprocess.SubprocessError, EOFError, wave.Error) as exc:
+                except (ValueError, OSError, RuntimeError, subprocess.SubprocessError, EOFError, wave.Error, OverflowError) as exc:
                     row.update(status="FAIL", reason=f"captura inválida ou falha de normalização ({type(exc).__name__})")
         if output is not None:
             (output / f"{provider}.json").write_text(json.dumps(row, ensure_ascii=False, indent=2), encoding="utf-8")

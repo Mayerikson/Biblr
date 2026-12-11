@@ -13,6 +13,15 @@ from vbp.state import State
 from vbp.tts_providers import PROVIDERS, effective_identity
 
 
+pytestmark = pytest.mark.usefixtures("fish_quote_clock")
+
+
+
+def tariff(rate, end="2099-01-01"):
+    return {"estimated_usd_per_1k_units": rate, "pricing_valid_before": end,
+            "pricing_version": voices.FISH_PRICE_VERSION, "source": voices.FISH_PRICE_SOURCE}
+
+
 def settings(provider):
     common = {"enabled": True, "language_code": "pt-BR", "estimated_usd_per_1k_units": .03}
     if provider == "google_cloud":
@@ -20,7 +29,7 @@ def settings(provider):
                 "voice_name": "pt-BR-Chirp3-HD-Achernar", "pricing_unit": "characters"}
     return {**common, "model": "s3-pro", "format": "mp3",
             "reference_id": "authorized-id", "pricing_unit": "utf8_bytes",
-            "tariffs": {"s3-pro": {"estimated_usd_per_1k_units": .03, "pricing_valid_before": "2099-01-01"}}}
+            "tariffs": {"s3-pro": tariff(.03)}}
 
 
 def pcm():
@@ -43,6 +52,22 @@ def write_capture_evidence(sample, identity, *, capture_id="fixture-request"):
         "reviewer": "fixture",
     }))
     return record
+
+
+def pin_capture(root, sample, approved):
+    receipt = sample.with_suffix(sample.suffix + ".receipt.json").read_bytes()
+    receipt_hash = hashlib.sha256(receipt).hexdigest()
+    record = json.loads(receipt)
+    external = json.dumps({
+        **{key: record[key] for key in ("capture_id", "identity", "audio_sha256")},
+        "receipt_sha256": receipt_hash, "source": "export externo de fixture",
+    }).encode()
+    digest = hashlib.sha256(external).hexdigest()
+    directory = root / "capture-evidence"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / (digest + ".json")).write_bytes(external)
+    approved[receipt_hash] = digest
+    return digest
 
 
 def test_registry_has_four_providers_and_chirp_character_price():
@@ -84,10 +109,10 @@ def test_chirp_uses_adc_rest_and_does_not_retry(monkeypatch):
     monkeypatch.setitem(sys.modules, "google", google)
     monkeypatch.setitem(sys.modules, "google.cloud", cloud)
     with pytest.raises(voices.TTSProductionBlocked):
-        voices.synthesize_selected_voice("fala", {"provider": "google_cloud", "settings": settings("google_cloud")})
+        voices._dispatch_voice("fala", {"provider": "google_cloud", "settings": settings("google_cloud")})
     assert not observed
     monkeypatch.setattr(voices, "_require_remote_transport", lambda: None)
-    assert voices.synthesize_selected_voice("fala", {
+    assert voices._dispatch_voice("fala", {
         "provider": "google_cloud", "settings": settings("google_cloud"),
     }) == (pcm(), "audio/wav")
     assert observed["client"] == {"transport": "rest",
@@ -133,8 +158,12 @@ def test_new_provider_uses_rights_audit_cache_and_sqlite(tmp_path, cfg, monkeypa
     }}
     card = folder / "ficha.json"
     card.write_text(json.dumps(profile))
-    monkeypatch.setattr(voices, "_load_provider_config", lambda _: {"providers": {provider: configuration}})
+    approved = {}
+    monkeypatch.setattr(voices, "_load_provider_config", lambda _: {
+        "providers": {provider: configuration}, "capture_trust": {"receipts": approved},
+    })
     write_capture_evidence(sample, effective_identity(provider, configuration))
+    pin_capture(root, sample, approved)
     voices.score_sample(root, folder.name, provider, naturalness=4, emotion=4, style_match=4,
                         cleanliness=4, reviewer="fixture", source_path=sample)
     voices.select_reference(root, folder.name, provider, "fixture", "fixture", source_path=sample)
