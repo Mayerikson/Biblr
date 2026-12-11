@@ -93,7 +93,7 @@ def test_production_voice_rejects_reference_outside_its_profile(tmp_path, refere
 
     profile = _gemini_profile()
     profile.update(winner="gemini", reference_audio=reference)
-    profile["rights"].update(confirmed=True, evidence="Fixture de autorização")
+    profile["rights"].update(confirmed=True, status="verified", evidence="Fixture de autorização")
     (profile_dir / "ficha.json").write_text(json.dumps(profile), encoding="utf-8")
 
     with pytest.raises(ValueError, match="dentro da pasta do perfil"):

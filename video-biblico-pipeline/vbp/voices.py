@@ -12,6 +12,7 @@ import os
 import math
 import shutil
 import subprocess
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -20,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import ROOT
+from .state import sha256_file
 
 PROFILES = [
     ("m-didatico-35", "Narrador didático", "Masculina adulta; clara, didática, ritmo médio.",
@@ -187,7 +189,15 @@ def _estimate_job_cost(text: str, settings: dict) -> float:
     return units * rate / 1000.0
 
 
+class TTSProductionBlocked(RuntimeError):
+    """A live narration request has no production authorization."""
+
+
 def _http(url: str, headers: dict, body: bytes, timeout: int = 120, max_bytes: int = 30_000_000) -> bytes:
+    if urllib.parse.urlsplit(url).hostname in {
+        "generativelanguage.googleapis.com", "api.elevenlabs.io", "api.fish.audio",
+    }:
+        raise TTSProductionBlocked("TTS remoto do Voice Lab bloqueado: produção não autorizada")
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
@@ -196,8 +206,7 @@ def _http(url: str, headers: dict, body: bytes, timeout: int = 120, max_bytes: i
                 raise RuntimeError("resposta de áudio excedeu 30 MB")
             return data
     except urllib.error.HTTPError as exc:
-        detail = exc.read(1200).decode("utf-8", "replace")
-        raise RuntimeError(f"provedor TTS retornou HTTP {exc.code}: {detail}") from exc
+        raise RuntimeError(f"provedor TTS retornou HTTP {exc.code}") from None
 
 
 def _gemini(text: str, style: str, config: dict, key: str) -> tuple[bytes, str]:
@@ -377,6 +386,10 @@ def generate_samples(voice_root: Path, profile_ids: list[str], providers: list[s
             "cost_confirmed": False, "samples": completed}
 
 
+def _nonempty_text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
 def _validate_data_processing_acknowledgment(profile: dict, provider: str) -> None:
     """Validate provider data-processing acknowledgment independently of voice rights.
 
@@ -386,11 +399,12 @@ def _validate_data_processing_acknowledgment(profile: dict, provider: str) -> No
     if provider != "gemini":
         return
     acknowledgment = profile.get("data_processing_acknowledgment") or {}
-    if (acknowledgment.get("provider") != "google_gemini_api"
+    if (not isinstance(acknowledgment, dict)
+            or acknowledgment.get("provider") != "google_gemini_api"
             or acknowledgment.get("service_tier") != "free_tier"
             or acknowledgment.get("accepted") is not True
-            or not str(acknowledgment.get("accepted_by", "")).strip()
-            or not str(acknowledgment.get("accepted_at", "")).strip()):
+            or not _nonempty_text(acknowledgment.get("accepted_by"))
+            or not _nonempty_text(acknowledgment.get("accepted_at"))):
         raise ValueError(
             "aceite das condições de tratamento de dados do Gemini Free Tier "
             "não foi registrado; isso é separado dos direitos da voz"
@@ -400,9 +414,10 @@ def _validate_data_processing_acknowledgment(profile: dict, provider: str) -> No
 def _validate_voice_rights(profile: dict) -> None:
     """Require independent evidence and reviewer for production voice rights."""
     rights = profile.get("rights") or {}
-    if (rights.get("confirmed") is not True
-            or not str(rights.get("evidence", "")).strip()
-            or not str(rights.get("reviewer", "")).strip()):
+    if (not isinstance(rights, dict) or rights.get("confirmed") is not True
+            or rights.get("status") in ("pending_verification", "revoked")
+            or not _nonempty_text(rights.get("evidence"))
+            or not _nonempty_text(rights.get("reviewer"))):
         raise ValueError("direitos da voz não foram confirmados com evidência e revisor")
 
 
@@ -438,9 +453,18 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
     if not resolved_reference.is_file():
         raise ValueError("áudio de referência selecionado não existe; refaça a seleção da voz")
 
-    audit = (profile.get("audits") or {}).get(provider) or {}
+    selected_hash = profile.get("reference_sha256")
+    if (not isinstance(selected_hash, str) or len(selected_hash) != 64
+            or any(char not in "0123456789abcdef" for char in selected_hash)):
+        raise ValueError("referência sem SHA-256 de seleção válido; revise e selecione novamente a referência")
+    reference_hash = sha256_file(resolved_reference)
+    if reference_hash != selected_hash:
+        raise ValueError("SHA-256 da referência diverge da seleção; áudio alterado ou substituído")
+
+    audits = profile.get("audits")
+    audit = audits.get(provider) if isinstance(audits, dict) else None
     required_scores = ("naturalness_ptbr", "emotion", "style_match", "audio_cleanliness")
-    if not audit.get("reviewer") or any(
+    if not isinstance(audit, dict) or not _nonempty_text(audit.get("reviewer")) or any(
         isinstance(audit.get(key), bool) or not isinstance(audit.get(key), int) or not 1 <= audit[key] <= 5
         for key in required_scores
     ):
@@ -470,7 +494,7 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
     api_key = os.environ.get(env_name, "").strip() if env_name else ""
     return {"profile_id": profile_id, "provider": provider, "settings": settings,
             "style": str(profile.get("direction", "")), "api_key": api_key,
-            "api_key_env": env_name, **voice_field}
+            "api_key_env": env_name, "reference_sha256": reference_hash, **voice_field}
 
 
 def estimate_selected_voice_cost(text: str, context: dict) -> float:
@@ -514,6 +538,7 @@ def bind_provider_voice(voice_root: Path, profile_id: str, provider: str,
         # Changing the binding invalidates them so an old approval cannot carry over.
         profile["winner"] = None
         profile["reference_audio"] = None
+        profile.pop("reference_sha256", None)
         profile["rights"] = {"source_type": "synthetic_or_licensed", "confirmed": False, "evidence": ""}
         profile.setdefault("audits", {}).pop(provider, None)
     folder = root / profile_id
@@ -583,30 +608,32 @@ def select_reference(voice_root: Path, profile_id: str, provider: str,
         raise ValueError("formato de origem não suportado; use WAV ou MP3")
 
     target = folder / "referencia.wav"
-    if source.suffix.lower() == ".wav":
-        # Copia byte a byte: preserva PCM, taxa de amostragem, canais e profundidade.
-        shutil.copy2(source, target)
-        try:
-            _validate_wav(target)
-        except Exception:
-            target.unlink(missing_ok=True)
-            raise
+    # Stage and validate before replacing the destination. An existing selected
+    # WAV can be explicitly re-reviewed in place without rewriting its bytes.
+    if source.resolve() == target.resolve() and not target.is_symlink():
+        _validate_wav(target)
+        reference_hash = sha256_file(target)
     else:
-        if not shutil.which("ffmpeg"):
-            raise RuntimeError("ffmpeg é necessário para converter MP3 para referencia.wav")
-        proc = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(source),
-                               "-ar", "24000", "-ac", "1", str(target)], capture_output=True, text=True)
-        if proc.returncode:
-            target.unlink(missing_ok=True)
-            raise RuntimeError("falha ao converter amostra para WAV: " + proc.stderr[-500:])
-        try:
-            _validate_wav(target)
-        except Exception:
-            target.unlink(missing_ok=True)
-            raise
+        with tempfile.TemporaryDirectory(dir=folder) as staging:
+            staged = Path(staging) / target.name
+            if source.suffix.lower() == ".wav":
+                shutil.copy2(source, staged)
+            else:
+                if not shutil.which("ffmpeg"):
+                    raise RuntimeError("ffmpeg é necessário para converter MP3 para referencia.wav")
+                proc = subprocess.run(
+                    ["ffmpeg", "-y", "-loglevel", "error", "-i", str(source),
+                     "-ar", "24000", "-ac", "1", str(staged)], capture_output=True, text=True,
+                )
+                if proc.returncode:
+                    raise RuntimeError("falha ao converter amostra para WAV")
+            _validate_wav(staged)
+            reference_hash = sha256_file(staged)
+            staged.replace(target)
 
     profile["winner"] = provider
     profile["reference_audio"] = "referencia.wav"
+    profile["reference_sha256"] = reference_hash
     # Selecionar uma referência de áudio NÃO comprova licença ou direitos de uso.
     # A evidência pode ser registrada, mas a confirmação permanece pendente.
     previous_rights = profile.get("rights", {})
