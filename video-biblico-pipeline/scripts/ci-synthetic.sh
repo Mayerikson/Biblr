@@ -13,7 +13,7 @@ trap 'rm -rf -- "$scratch"' EXIT
 git status --porcelain=v1 --untracked-files=all > "$scratch/status.before"
 git diff --binary HEAD > "$scratch/tracked.before"
 git diff --check HEAD
-if [[ -n "${BIBLR_CI_BASE_SHA:-}" ]]; then
+if [[ -n "${BIBLR_CI_BASE_SHA:-}" && ! "${BIBLR_CI_BASE_SHA}" =~ ^0+$ ]]; then
     git diff --check "${BIBLR_CI_BASE_SHA}...HEAD"
 fi
 
