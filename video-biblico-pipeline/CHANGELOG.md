@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Trend Intelligence V1
+
+- Valida RSS e CSV, mantém observações e procedência no SQLite e deduplica coletas por conteúdo.
+- Explicita cobertura, pesos do ranking e resultados parciais da CLI. O ranking é preliminar e exige revisão editorial.
+
 ## Unreleased — Integridade do Voice Lab
 
 - Sela a referência vocal por SHA-256 na seleção e verifica o arquivo antes da preparação. Perfis legados sem digest exigem revisão explícita.
