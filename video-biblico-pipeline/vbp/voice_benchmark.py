@@ -12,7 +12,7 @@ import wave
 from . import voices
 from .state import sha256_file
 from .local_files import pinned_directory
-from .voice_capture import _document, capture_origin
+from .voice_capture import CaptureLedgerError, _document, capture_origin
 from .tts_providers import PROVIDERS, effective_identity
 
 PROFILE_ID = "m-documentario-45"
@@ -139,6 +139,8 @@ def benchmark(voice_root: Path, captures: Path | None = None, output: Path | Non
                     row.update(_read_capture(captures, provider, identity, output,
                                              [item for item in rows.values() if item["status"] == "PASS"],
                                              voice_root=voice_root))
+                except CaptureLedgerError as exc:
+                    row.update(status="FAIL", reason=str(exc), error_code="CAPTURE_LEDGER")
                 except FileNotFoundError:
                     row["reason"] = "captura, sidecar ou FFmpeg indisponível"
                 except (ValueError, OSError, RuntimeError, subprocess.SubprocessError, EOFError, wave.Error, OverflowError) as exc:
@@ -148,6 +150,13 @@ def benchmark(voice_root: Path, captures: Path | None = None, output: Path | Non
         rows[provider] = row
     report = {"profile": PROFILE_ID, "language_code": "pt-BR", "text": TEXT, "text_sha256": TEXT_DIGEST,
               "status": "OFFLINE", "providers": rows, "human_review_required": True}
+    if captures is not None:
+        processed = [name for name, row in rows.items() if row["status"] == "PASS"]
+        rejected = [name for name, row in rows.items() if row["status"] == "FAIL"]
+        report.update(completion="COMPLETE" if all(
+            row["status"] == "PASS" and row["origin"]["status"] == "verified_external"
+            for row in rows.values()
+        ) else "PARTIAL", processed=processed, rejected=rejected)
     if output is not None:
         (output / "benchmark.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report

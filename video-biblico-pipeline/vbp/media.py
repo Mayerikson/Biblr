@@ -421,6 +421,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
     reference_hash = context["reference_sha256"]
     style = context.get("style", "")
     jobs, reused = [], 0
+    completed_artifacts = {}
 
     for scene in board["cenas"]:
         stem, text = scene_name(scene["id"]), texts[scene["id"]]
@@ -428,12 +429,18 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
             provider, profile_id, voice_identity, model, output_format,
             language_code, style, text, preset, reference_hash, *extra_identity,
         ], ensure_ascii=False, separators=(",", ":")))
-        found = _find(folder, stem, (spec.extension,))
         entry = files.data.get(stem, {})
-        if (found and entry.get("gerado") is True and entry.get("arquivo") == found.name
-                and entry.get("entrada") == input_hash and entry.get("arquivo_hash") == sha256_file(found)):
-            reused += 1
-            continue
+        if entry.get("gerado") is True and isinstance(entry.get("entrada"), str):
+            try:
+                prior, recorded_digest = _render_audio_source(files, stem, "")
+                intact = prior.is_file() and recorded_digest == sha256_file(prior)
+            except (StageResult, OSError):
+                intact = False
+            if intact:
+                if entry["entrada"] == input_hash and prior.suffix == spec.extension:
+                    reused += 1
+                    continue
+                completed_artifacts[stem] = entry["entrada"]
         try:
             estimate = voices.estimate_selected_voice_cost(text, context)
         except (TypeError, ValueError) as exc:
@@ -473,7 +480,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
                     raise ValueError("tarifa Fish mudou durante o planejamento")
                 execution_id, status, reason = state.plan_tts(
                     folder.parent.name, provider, observer_run_id, costs, ceiling, status, reason,
-                    model=model, tariff=tariff,
+                    model=model, tariff=tariff, completed_artifacts=completed_artifacts,
                     validate_tariff=lambda: voices.confirm_fish_tariff(current, tariff),
                 )
         except (ValueError, RuntimeError, OSError) as exc:
@@ -482,6 +489,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
     else:
         execution_id, status, reason = state.plan_tts(
             folder.parent.name, provider, observer_run_id, costs, ceiling, status, reason, model=model,
+            completed_artifacts=completed_artifacts,
         )
     if status in ("BLOCKED", "DRY_RUN"):
         raise StageResult("BLOCKED", f"{reason}; nenhuma chamada foi feita (TTS {execution_id})")

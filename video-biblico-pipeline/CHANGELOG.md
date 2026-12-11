@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Quarta rodada do PR #79
+
+- Protege o WAV e a transcrição canônicos do Charon durante recuperação de journals.
+- Impede nova reserva de uma cena já comprometida em execução interrompida, mesmo se o hash mudar.
+- Reporta falhas de integridade do ledger de procedência por captura e preserva relatórios parciais.
+
 ## Unreleased — Segunda rodada do PR #79
 
 - Valida e registra a versão da tarifa Fish na reserva e revalida o contexto de voz antes de cada despacho.

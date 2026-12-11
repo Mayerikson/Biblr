@@ -244,7 +244,8 @@ def _recover_voice_cards(directory: LocalDirectory) -> None:
     if not isinstance(after, str) or not isinstance(before, list) or len(before) != len(CARD_NAMES):
         raise ValueError("registro de recuperação das fichas inválido")
     content = after.encode("utf-8")
-    _decode_voice_card(content)
+    profile_id = directory.path.name
+    profile = _decode_profile(content, profile_id)
     digest = _card_digest(content)
     current = [_card_digest(directory.read(name)) for name in CARD_NAMES]
     if any(actual not in (previous, digest) for actual, previous in zip(current, before)):
@@ -252,13 +253,28 @@ def _recover_voice_cards(directory: LocalDirectory) -> None:
     assets = transaction.get("assets", {})
     if not isinstance(assets, dict) or set(assets) - {"referencia.wav", "referencia.txt"}:
         raise ValueError("registro de recuperação de referência inválido")
+    if profile_id.casefold() == CHARON_PROFILE.casefold():
+        if assets:
+            raise ValueError("conflito: journal não pode publicar WAV ou transcrição canônicos do Charon")
+        if profile.get("reference_audio") not in (None, "referencia.wav"):
+            raise ValueError("conflito: journal aponta para referência não canônica do Charon")
+        seal = profile.get("reference_sha256")
+        if seal is not None and (
+            seal != CHARON_REFERENCE_SHA256
+            or _card_digest(directory.read("referencia.wav", limit=30_000_000)) != seal
+        ):
+            raise ValueError("conflito: referência canônica do Charon ausente ou divergente")
     pending_assets = {}
     for name, asset in assets.items():
+        if (not isinstance(asset, dict) or "before" not in asset
+                or not isinstance(asset.get("after"), str)):
+            raise ValueError("registro de recuperação de referência inválido")
         data = base64.b64decode(asset["after"], validate=True)
         actual = _card_digest(directory.read(name, limit=30_000_000))
-        if actual not in (asset["before"], _card_digest(data)):
+        desired = _card_digest(data)
+        if actual not in (asset["before"], desired):
             raise ValueError("referência alterada fora da transação")
-        if actual != _card_digest(data):
+        if actual != desired:
             pending_assets[name] = data
     for name, data in pending_assets.items():
         directory.replace(name, data)
@@ -279,6 +295,8 @@ def _commit_voice_cards(directory: LocalDirectory, before: list[bytes | None], p
     content = json.dumps(profile, ensure_ascii=False, indent=2)
     transaction = {"before": [_card_digest(card) for card in before], "after": content}
     if assets:
+        if directory.path.name.casefold() == CHARON_PROFILE.casefold():
+            raise ValueError("conflito: journal não pode publicar WAV ou transcrição canônicos do Charon")
         transaction["assets"] = {
             name: {"before": _card_digest(directory.read(name, limit=30_000_000)),
                    "after": base64.b64encode(data).decode("ascii")}

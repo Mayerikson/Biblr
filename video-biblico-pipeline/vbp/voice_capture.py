@@ -3,6 +3,8 @@ from datetime import datetime
 import hashlib
 import json
 import re
+import sqlite3
+from contextlib import closing
 
 
 def _document(raw: bytes) -> dict:
@@ -49,6 +51,18 @@ def capture_origin(attestation: bytes | None, receipt: bytes | None, digest: str
             "audio_sha256": digest, "identity": identity}
 
 
+class CaptureLedgerError(ValueError):
+    """The capture ledger could not be verified without repair."""
+
+
+def _validate_capture_ledger(path) -> None:
+    with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)) as conn:
+        if conn.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+            raise CaptureLedgerError("ledger de procedência com verificação de integridade reprovada")
+        conn.execute("SELECT capture_id, audio_sha256, receipt_sha256, external_sha256 "
+                     "FROM voice_capture_evidence LIMIT 0")
+
+
 def trusted_capture(root, approved: dict, receipt_hash: str, capture_id: str, digest: str,
                     identity: dict, *, expected_origin: dict | None = None) -> dict:
     """Match the local receipt to an external record pinned by the operator."""
@@ -60,8 +74,6 @@ def trusted_capture(root, approved: dict, receipt_hash: str, capture_id: str, di
         raise ValueError("procedência não comprovada: registro externo não aprovado")
     with pinned_directory(root / "capture-evidence") as directory:
         raw = directory.read(pin + ".json", limit=65_536)
-        for name in ("capture-ledger.sqlite3", "capture-ledger.sqlite3-wal", "capture-ledger.sqlite3-shm"):
-            directory.check(name)
     if raw is None or hashlib.sha256(raw).hexdigest() != pin:
         raise ValueError("registro externo ausente ou SHA-256 divergente")
     evidence = _document(raw)
@@ -75,6 +87,18 @@ def trusted_capture(root, approved: dict, receipt_hash: str, capture_id: str, di
     verified = {"status": "verified_external", "external_sha256": pin}
     if expected_origin is not None and any(expected_origin.get(k) != v for k, v in verified.items()):
         raise ValueError("procedência externa mudou após a seleção")
-    State(root / "capture-evidence" / "capture-ledger.sqlite3").record_capture(
-        capture_id, digest, receipt_hash, pin)
+    ledger = (root / "capture-evidence" / "capture-ledger.sqlite3").absolute()
+    try:
+        with pinned_directory(ledger.parent) as directory, directory.lock(".capture-ledger.lock"):
+            try:
+                existing = directory.check(ledger.name)
+                for suffix in ("-wal", "-shm"):
+                    directory.check(ledger.name + suffix)
+            except ValueError as exc:
+                raise CaptureLedgerError("ledger de procedência em caminho irregular") from exc
+            if existing is not None:
+                _validate_capture_ledger(ledger)
+            State(ledger).record_capture(capture_id, digest, receipt_hash, pin)
+    except (sqlite3.Error, OSError) as exc:
+        raise CaptureLedgerError("ledger de procedência ilegível, indisponível ou corrompido") from exc
     return verified

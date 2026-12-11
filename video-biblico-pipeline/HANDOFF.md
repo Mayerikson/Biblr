@@ -103,6 +103,12 @@ A proposta é documental e ainda não implementada em código. Não importar o s
 - Fish e Chirp exigem evidência externa aprovada pelo responsável. A recuperação de reservas interrompidas é manual e preserva cobranças incertas.
 - A segunda rodada está na branch local `codex/pr79-high-fixes`. Comandos, evidências e condições operacionais estão em [PR-79-SECOND-ROUND-FIXES](docs/PR-79-SECOND-ROUND-FIXES.md). Próxima etapa: revisão independente.
 
+### Quarta rodada do PR #79 — 2026-12-11
+
+- A recuperação de fichas preserva os arquivos canônicos Charon e mantém journals incompatíveis para inspeção.
+- O SQLite bloqueia reenvio de cenas já comprometidas em execuções interrompidas. O benchmark registra falhas do ledger por captura.
+- A branch local `codex/pr79-high-fixes` segue para nova revisão independente. Evidências, testes e pendências estão no [relatório da quarta rodada](docs/PR-79-FOURTH-ROUND-FIXES.md).
+
 ## 5. Estrutura do repositório
 
 ```

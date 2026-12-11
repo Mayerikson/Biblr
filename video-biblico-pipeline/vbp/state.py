@@ -273,7 +273,8 @@ class State:
     def plan_tts(self, episode_id: str, provider: str, observer_run_id: str | None,
                  jobs: list[tuple[str, str, int]], ceiling: int,
                  status: str, reason: str | None, *, model: str = "", tariff: dict | None = None,
-                 validate_tariff: Callable[[], None] | None = None) -> tuple[str, str, str | None]:
+                 validate_tariff: Callable[[], None] | None = None,
+                 completed_artifacts: dict[str, str] | None = None) -> tuple[str, str, str | None]:
         """Record an estimate and atomically reserve eligible work."""
         run_id = uuid4().hex
         estimate = sum(cost for _, _, cost in jobs)
@@ -282,11 +283,12 @@ class State:
             if validate_tariff is not None:
                 validate_tariff()
             history = conn.execute(
-                """SELECT j.scene, j.input_hash, j.status, p.receipt_id,
+                """SELECT j.scene, j.input_hash, j.status, r.status AS run_status,
                           MAX(j.estimated_microusd, COALESCE(p.effective_microusd, 0)) AS booked_microusd
                    FROM tts_jobs j JOIN tts_runs r ON r.id = j.run_id
                    LEFT JOIN tts_receipts p ON p.run_id = j.run_id AND p.scene = j.scene
-                   WHERE r.episode_id = ? AND j.status IN ('RESERVED', 'STARTED', 'COMMITTED')""",
+                   WHERE r.episode_id = ? AND j.status IN ('RESERVED', 'STARTED', 'COMMITTED')
+                   ORDER BY r.rowid""",
                 (episode_id,),
             ).fetchall()
             active = status in ("RESERVED", "DRY_RUN", "PASS") and conn.execute(
@@ -299,13 +301,21 @@ class State:
                 if sum(row["booked_microusd"] for row in history) + estimate > ceiling:
                     status, reason = "BLOCKED", "estimativa cumulativa de TTS excede teto do episódio"
                 elif {scene for scene, _, _ in jobs} & {
-                    row["scene"] for row in history if row["status"] == "STARTED" and row["receipt_id"] is None
+                    row["scene"] for row in history
+                    if row["status"] == "STARTED" or (row["status"] == "COMMITTED" and row["run_status"] != "PASS")
                 }:
-                    status, reason = "BLOCKED", "tentativa anterior sem cache verificável; reconciliação necessária"
+                    status, reason = "BLOCKED", "tentativa anterior interrompida para a mesma cena; verifique a reconciliação"
                 elif {(scene, key) for scene, key, _ in jobs} & {
                     (row["scene"], row["input_hash"]) for row in history
                 }:
                     status, reason = "BLOCKED", "tentativa anterior sem cache verificável; reconciliação necessária"
+                else:
+                    # Episode and scene identify the operation across hashes and providers. A new
+                    # revision needs the artifact of the latest normally completed operation.
+                    completed = {row["scene"]: row["input_hash"] for row in history if row["status"] == "COMMITTED"}
+                    artifacts = completed_artifacts or {}
+                    if any(scene in completed and completed[scene] != artifacts.get(scene) for scene, _, _ in jobs):
+                        status, reason = "BLOCKED", "cena já comprometida sem artefato anterior verificável"
             now = now_iso()
             conn.execute(
                 """INSERT INTO tts_runs
