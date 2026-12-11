@@ -1,0 +1,30 @@
+Rede bloqueada no kernel
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /workspace/Biblr/video-biblico-pipeline/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/biblr-voice-multi/video-biblico-pipeline
+configfile: pyproject.toml
+collecting ... collected 19 items
+
+tests/test_pr79_ninth_round.py::test_two_durable_instances_cannot_start_same_ticket PASSED [  5%]
+tests/test_pr79_ninth_round.py::test_stale_instance_refuses_ticket_after_external_revocation PASSED [ 10%]
+tests/test_pr79_ninth_round.py::test_wav_silent_truncation_does_not_publish_master PASSED [ 15%]
+tests/test_pr79_ninth_round.py::test_stale_append_cannot_overwrite_current_head PASSED [ 21%]
+tests/test_pr79_ninth_round.py::test_completion_does_not_erase_revocation_after_started PASSED [ 26%]
+tests/test_pr79_ninth_round.py::test_malformed_wav_fields_are_rejected[4-1-tamanho RIFF] PASSED [ 31%]
+tests/test_pr79_ninth_round.py::test_malformed_wav_fields_are_rejected[40-48001-bytes dispon\xedveis] PASSED [ 36%]
+tests/test_pr79_ninth_round.py::test_malformed_wav_fields_are_rejected[28-0-alinhamento] PASSED [ 42%]
+tests/test_pr79_ninth_round.py::test_malformed_wav_fields_are_rejected[32-1-alinhamento] PASSED [ 47%]
+tests/test_pr79_ninth_round.py::test_malformed_wav_fields_are_rejected[24-0-alinhamento] PASSED [ 52%]
+tests/test_pr79_ninth_round.py::test_malformed_wav_fields_are_rejected[40-47999-quadro PCM] PASSED [ 57%]
+tests/test_pr79_ninth_round.py::test_valid_wav_at_exact_byte_limit_without_content_length PASSED [ 63%]
+tests/test_pr79_ninth_round.py::test_valid_stream_without_content_length_publishes_complete_master PASSED [ 68%]
+tests/test_pr79_ninth_round.py::test_wav_accepts_matching_fact[before-data] PASSED [ 73%]
+tests/test_pr79_ninth_round.py::test_wav_accepts_matching_fact[after-data] PASSED [ 78%]
+tests/test_pr79_ninth_round.py::test_wav_rejects_incomplete_fact PASSED  [ 84%]
+tests/test_pr79_ninth_round.py::test_wav_rejects_duplicate_fact PASSED   [ 89%]
+tests/test_pr79_ninth_round.py::test_wav_fact_mismatch_without_content_length_publishes_nothing[too-many] PASSED [ 94%]
+tests/test_pr79_ninth_round.py::test_wav_fact_mismatch_without_content_length_publishes_nothing[too-few] PASSED [100%]
+
+------- generated xml file: /workspace/shared/PR79-WAV-fact/focados.xml --------
+============================== 19 passed in 0.54s ==============================

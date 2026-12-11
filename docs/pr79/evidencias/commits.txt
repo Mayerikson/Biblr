@@ -1,0 +1,11 @@
+946bdfabe99bb75970786a30e176bb49798ed0df Integrate Fish and Chirp through the Voice Lab provider contract
+31512af44156f9e8239b5028ec1e6aacaa2a3fb8 Align local Voice Lab guidance with offline operation
+b1a671321422efd9d446202171bf630f9656823f Fix PR 79 tariff and voice evidence bindings
+a612fe2fe700e71154cfba768b6967d5a2eec7f9 Harden PR 79 voice authorization and recovery
+00200016769c346305b6add26970a2c2efde4ac4 Protect Charon recovery and isolate TTS ledger failures
+069e802f915a1f89d579cc1b7b34e53be5e0ed64 Preserve capture authority and require separate Charon approval
+afbd9d6002feac73fd4881c6cb5e62b2fbab6ff6 Require external monotonic authority for Voice Lab
+21c94046d879aa6dcc737c3ea23d6a3e5e5458fd Serialize Charon revocation and dispatch at the gateway
+580396c1e7213989d1daac46ddb941823876373e Validate gateway approval scope and bound Charon audio
+c2e2bc1a819b4cb889fade1b8c5c1486d5b4c8d4 Serialize synthetic gateway state and reject incomplete Charon WAV
+8dfcdc164f8f3182334b209b6dcaedf2f49baca6 Reject WAV fact counts inconsistent with PCM data
