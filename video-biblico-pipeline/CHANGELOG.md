@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — Integridade WAV do PR #79
+
+- Bloqueia WAV PCM com contagem `fact` divergente, incompleta ou duplicada antes da publicação do master e do sidecar.
+
 ## Unreleased — Nona rodada do PR #79
 
 - Serializa emissão, revogação e início no SQLite compartilhado do gateway sintético.

@@ -544,3 +544,8 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Fish S3 Pro tem estimativa por byte UTF-8 baseada na tabela publicada. Chirp usa caracteres e SDK opcional com ADC. Tarifas Chirp e Gemini de janeiro de 2027 precisam de verificação antes de qualquer autorização futura. Transporte remoto continua bloqueado.
 - O benchmark aceita capturas locais e registra hashes, normalização e revisão humana. Consulte [arquitetura e homologação](docs/VOICE-LAB-MULTIPROVIDER.md) e [benchmark](docs/VOICE-LAB-BENCHMARK.md). Windows e provedores reais NOT_RUN.
 - Evidência local offline: 80 testes focados e 430 na suíte final. Baseline: 419. Sem chamadas reais.
+
+### PR #79 — Contagem de quadros WAV
+
+- O validador PCM compara o chunk `fact` aos quadros do payload `data` e recusa contagens incompatíveis ou ambíguas. O fluxo existente valida antes de publicar áudio ou sidecar.
+- Veja o [relatório técnico](docs/PR-79-WAV-FACT-FIX.md) para os testes offline e as reproduções. Nova auditoria independente e homologação do backend real continuam pendentes. Manter o PR bloqueado.

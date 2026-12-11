@@ -175,3 +175,50 @@ def test_valid_stream_without_content_length_publishes_complete_master(active, c
     frames, rate = authority.charon_wav_frames(master.read_bytes())
     assert frames / rate == pytest.approx(1, abs=.02)
     assert media.make_narration(board, ep, cfg)["reaproveitadas"] == 1
+
+
+def wav_with_fact(payload: bytes, *, after_data: bool = False) -> bytes:
+    raw = wav_bytes()
+    chunk = b"fact" + struct.pack("<I", len(payload)) + payload + bytes(len(payload) & 1)
+    offset = len(raw) if after_data else 36
+    return raw[:4] + struct.pack("<I", len(raw) + len(chunk) - 8) + raw[8:offset] + chunk + raw[offset:]
+
+
+@pytest.mark.parametrize("after_data", [False, True], ids=["before-data", "after-data"])
+def test_wav_accepts_matching_fact(after_data):
+    raw = wav_with_fact(struct.pack("<I", 24_000), after_data=after_data)
+    assert authority.charon_wav_frames(raw) == (24_000, 24_000)
+
+
+def test_wav_rejects_incomplete_fact():
+    with pytest.raises(ValueError, match="bloco fact"):
+        authority.charon_wav_frames(wav_with_fact(bytes(3)))
+
+
+def test_wav_rejects_duplicate_fact():
+    raw = wav_with_fact(struct.pack("<I", 24_000))
+    raw = raw[:4] + struct.pack("<I", len(raw) + 12 - 8) + raw[8:48] + raw[36:]
+    with pytest.raises(ValueError, match="bloco fact"):
+        authority.charon_wav_frames(raw)
+
+
+@pytest.mark.parametrize("declared_frames", [48_000, 12_000], ids=["too-many", "too-few"])
+def test_wav_fact_mismatch_without_content_length_publishes_nothing(
+    active, cfg, voice_authority, monkeypatch, declared_frames,
+):
+    from vbp import voices
+
+    root, profile, _, _ = active
+    cfg["geral"]["voice_library"] = str(root)
+    cfg["narracao"].update(provedor="gemini", voice_profile=profile, max_cost_usd=.50)
+    monkeypatch.setattr(voices, "estimate_selected_voice_cost", lambda *_: .01)
+    raw = wav_with_fact(struct.pack("<I", declared_frames))
+    voice_authority.transport = lambda _: authority.AudioStream(io.BytesIO(raw), "audio/wav")
+    ep = cfg.workspace / "episodios" / "EP001"
+
+    with pytest.raises(StageResult, match="falha no provedor"):
+        media.make_narration({"cenas": [{"id": 1, "texto": "teste"}]}, ep, cfg, True)
+
+    assert {path.name for path in (ep / "audio").iterdir()} == {"textos.json"}
+    with pytest.raises(ValueError, match="contagem fact"):
+        authority.charon_wav_frames(raw)

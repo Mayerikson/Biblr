@@ -109,7 +109,7 @@ def charon_wav_frames(audio: bytes) -> tuple[int, int]:
     if struct.unpack_from("<I", audio, 4)[0] + 8 != len(audio):
         raise ValueError("tamanho RIFF diverge dos bytes recebidos")
     data = memoryview(audio)
-    fmt, frames = None, None
+    fmt, frames, declared_frames = None, None, None
     for name, offset, size in _riff_chunks(data, 12, len(data)):
         if name == b"fmt ":
             if fmt is not None or size not in (16, 18, 40):
@@ -131,6 +131,10 @@ def charon_wav_frames(audio: bytes) -> tuple[int, int]:
             if fmt is None or frames is not None or not size or size % fmt[1]:
                 raise ValueError("dados WAV ausentes, duplicados ou com quadro PCM incompleto")
             frames = size // fmt[1]
+        elif name == b"fact":
+            if declared_frames is not None or size < 4:
+                raise ValueError("bloco fact WAV duplicado ou incompleto")
+            declared_frames = struct.unpack_from("<I", data, offset)[0]
         elif name == b"LIST":
             if size < 4:
                 raise ValueError("lista de metadados WAV incompleta")
@@ -138,6 +142,8 @@ def charon_wav_frames(audio: bytes) -> tuple[int, int]:
                 pass
     if fmt is None or frames is None:
         raise ValueError("WAV sem formato e dados completos")
+    if declared_frames is not None and declared_frames != frames:
+        raise ValueError("contagem fact WAV diverge dos quadros PCM recebidos")
     return frames, fmt[0]
 
 
