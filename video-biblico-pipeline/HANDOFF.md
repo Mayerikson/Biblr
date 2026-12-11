@@ -490,3 +490,10 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Destinos de fichas ancorados no diretório, commit por arquivo com registro de recuperação e serialização por perfil. Preservada a invalidação de direitos e selo.
 - FFmpeg usa a cópia verificada do áudio identificado no manifesto. O pipeline protege o episódio entre cache e render, e o SQLite bloqueia PASS concorrente enquanto houver reserva ativa.
 - Rede bloqueada: 60 testes focados e 419 na suíte passaram. Windows nativo NOT_RUN. PR aberto para revisão, sem merge. Veja [reproduções e recuperação](docs/VOICE-LAB-CORRECOES-P1-P2.md).
+
+### Voice Lab multiprovedor
+
+- Base do PR #78 em `6f1f99b`. Contrato compartilhado para Gemini, ElevenLabs, Fish e Google Cloud Chirp. O caminho de render, o ledger por episódio, o perfil Charon e os gates anteriores foram preservados.
+- Fish S3 Pro tem estimativa por byte UTF-8 baseada na tabela publicada. Chirp usa caracteres e SDK opcional com ADC. Tarifas Chirp e Gemini de janeiro de 2027 precisam de verificação antes de qualquer autorização futura. Transporte remoto continua bloqueado.
+- O benchmark aceita capturas locais e registra hashes, normalização e revisão humana. Consulte [arquitetura e homologação](docs/VOICE-LAB-MULTIPROVIDER.md) e [benchmark](docs/VOICE-LAB-BENCHMARK.md). Windows e provedores reais NOT_RUN.
+- Evidência local offline: 80 testes focados e 430 na suíte final. Baseline: 419. Sem chamadas reais.

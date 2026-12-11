@@ -339,6 +339,15 @@ def cmd_voice(cfg, args) -> int:
             rows.append({"id": profile_id, "name": name, "style": style})
         _print(rows)
         return 0
+    if args.action == "benchmark":
+        from .voice_benchmark import benchmark
+        try:
+            result = benchmark(cfg.voice_library, args.captures, args.output)
+        except (ValueError, OSError) as exc:
+            print(f"benchmark: {exc}", file=sys.stderr)
+            return 1
+        _print(result)
+        return int(any(row["status"] in ("FAIL", "BLOCKED") for row in result["providers"].values()))
     if args.action == "generate":
         if args.all_profiles:
             profile_ids = [p[0] for p in voices.PROFILES]
@@ -552,25 +561,28 @@ def main(argv: list[str] | None = None) -> int:
     voice_sub.add_parser("list", help="lista os perfis disponíveis")
     charon = voice_sub.add_parser("inspect-charon", help="verifica os originais Charon em modo somente leitura")
     charon.add_argument("--library", type=Path, required=True, help="diretório que contém o perfil Charon")
+    vb = voice_sub.add_parser("benchmark", help="planeja ou compara capturas locais sem síntese")
+    vb.add_argument("--captures", type=Path)
+    vb.add_argument("--output", type=Path)
     vg = voice_sub.add_parser("generate", help="gera amostras com orçamento; padrão DRY_RUN")
     vg.add_argument("--profile", action="append", help="ID de perfil; pode repetir")
     vg.add_argument("--all-profiles", action="store_true")
     vg.add_argument("--providers", default="gemini,fish,elevenlabs")
     vg.add_argument("--max-cost-usd", type=float, default=5.0)
     vg.add_argument("--max-calls", type=int, default=30)
-    vg.add_argument("--live", action="store_true", help="faz chamadas pagas; exige preço configurado e chave")
+    vg.add_argument("--live", action="store_true", help="solicita LIVE; o transporte remoto permanece bloqueado")
     vbind = voice_sub.add_parser("bind", help="associa uma voz/modelo específico ao perfil")
     vbind.add_argument("--profile", required=True)
-    vbind.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
+    vbind.add_argument("--provider", required=True, choices=tuple(voices.PROVIDERS))
     vbind.add_argument("--voice-id"); vbind.add_argument("--voice-name")
     vscore = voice_sub.add_parser("score", help="registra auditoria auditiva de uma amostra")
-    vscore.add_argument("--profile", required=True); vscore.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
+    vscore.add_argument("--profile", required=True); vscore.add_argument("--provider", required=True, choices=tuple(voices.PROVIDERS))
     vscore.add_argument("--naturalness", type=int, required=True); vscore.add_argument("--emotion", type=int, required=True)
     vscore.add_argument("--style-match", type=int, required=True); vscore.add_argument("--cleanliness", type=int, required=True)
     vscore.add_argument("--auditor", required=True); vscore.add_argument("--notes")
-    vscore.add_argument("--source", type=Path, help="referencia.wav original, obrigatório apenas para Charon")
+    vscore.add_argument("--source", type=Path, help="referencia.wav original, obrigatório para Charon, Fish e Google Cloud")
     vs = voice_sub.add_parser("select", help="seleciona amostra como referência após auditoria e revisão de direitos")
-    vs.add_argument("--profile", required=True); vs.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
+    vs.add_argument("--profile", required=True); vs.add_argument("--provider", required=True, choices=tuple(voices.PROVIDERS))
     vs.add_argument("--reviewer", required=True); vs.add_argument("--rights-evidence", default=""); vs.add_argument("--source", default=None, help="arquivo WAV/MP3 específico para selecionar")
 
 

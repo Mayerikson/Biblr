@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
@@ -24,6 +25,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .assets import Manifest
+from .budget import Budget
+from .tts_providers import NEW_PROVIDERS, PROVIDERS, effective_identity
 from .obs import StageResult
 from .state import State, sha256_file, sha256_text
 
@@ -373,10 +376,11 @@ def _apply_documentary_mastering(source: Path, target: Path) -> None:
         raise RuntimeError("FFmpeg não produziu um master Documentary válido")
 
 
-def _normalize_gemini_wav(source: Path, target: Path) -> None:
+def _normalize_gemini_wav(source: Path, target: Path, *, speaking_rate: float = 1.0) -> None:
     """Normalize non-Documentary Gemini profiles to the production WAV contract."""
     run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(source),
+        *(["-af", f"atempo={speaking_rate}"] if speaking_rate != 1.0 else []),
         "-ar", "48000", "-ac", "1", "-c:a", "pcm_s24le", "-f", "wav", str(target),
     ])
     if not target.is_file() or target.stat().st_size <= 44:
@@ -385,7 +389,7 @@ def _normalize_gemini_wav(source: Path, target: Path) -> None:
 
 def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
                              files: Manifest, allow_paid: bool, provider: str,
-                             *, observer_run_id: str | None = None) -> dict:
+                             *, observer_run_id: str | None = None, budget: Budget | None = None) -> dict:
     from . import voices
 
     profile_id = str(cfg.get_path("narracao.voice_profile", "")).strip()
@@ -407,9 +411,12 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
     settings = context["settings"]
     model = str(settings.get("model", ""))
     is_gemini = provider == "gemini"
-    voice_identity = context.get("voice_name") if is_gemini else context.get("voice_id")
-    output_format = "wav_pcm_s24le_48000" if is_gemini else str(settings.get("output_format", "mp3_44100_128"))
-    language_code = "pt-BR" if is_gemini else str(settings.get("language_code", "pt"))
+    spec = PROVIDERS[provider]
+    is_wav = spec.extension == ".wav"
+    voice_identity = context.get(spec.binding)
+    output_format = "wav_pcm_s24le_48000" if is_wav else str(settings.get("output_format", "mp3_44100_128"))
+    language_code = "pt-BR" if is_gemini else str(settings.get("language_code", spec.default_language))
+    extra_identity = [effective_identity(provider, settings)] if provider in NEW_PROVIDERS else []
     preset = DOCUMENTARY_AUDIO_PRESET if is_gemini and profile_id == DOCUMENTARY_AUDIO_PROFILE_ID else "none"
     reference_hash = context["reference_sha256"]
     style = context.get("style", "")
@@ -419,9 +426,9 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         stem, text = scene_name(scene["id"]), texts[scene["id"]]
         input_hash = sha256_text(json.dumps([
             provider, profile_id, voice_identity, model, output_format,
-            language_code, style, text, preset, reference_hash,
+            language_code, style, text, preset, reference_hash, *extra_identity,
         ], ensure_ascii=False, separators=(",", ":")))
-        found = _find(folder, stem, (".wav",) if is_gemini else (".mp3",))
+        found = _find(folder, stem, (spec.extension,))
         entry = files.data.get(stem, {})
         if (found and entry.get("gerado") is True and entry.get("arquivo") == found.name
                 and entry.get("entrada") == input_hash and entry.get("arquivo_hash") == sha256_file(found)):
@@ -452,8 +459,8 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         status = "PASS"
     elif not allow_paid:
         status, reason = "DRY_RUN", f"{provider} preparado: {len(jobs)} chamadas, estimativa US${estimated_total:.4f}. Confirme com --tts-live"
-    elif not context.get("api_key"):
-        env_name = context.get("api_key_env") or ("GEMINI_API_KEY" if is_gemini else "ELEVENLABS_API_KEY")
+    elif spec.key_env and not context.get("api_key"):
+        env_name = context.get("api_key_env") or spec.key_env
         status, reason = "BLOCKED", f"variável {env_name} ausente"
 
     state = State(cfg.workspace / "estado.sqlite3")
@@ -468,7 +475,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
             require_ffmpeg()
         made = _render_tts_jobs(jobs, folder, Manifest(folder), provider, context, profile_id,
                                 model, voice_identity, output_format, language_code, preset,
-                                state, execution_id)
+                                state, execution_id, budget)
     except BaseException as exc:
         final_status = exc.status if isinstance(exc, StageResult) else (
             "CANCELLED" if isinstance(exc, KeyboardInterrupt) else "FAIL"
@@ -486,22 +493,27 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
 
 def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
                      model, voice_identity, output_format, language_code, preset,
-                     state, execution_id) -> int:
+                     state, execution_id, budget: Budget | None) -> int:
     from . import voices
 
-    is_gemini = provider == "gemini"
+    spec = PROVIDERS[provider]
+    is_wav = spec.extension == ".wav"
     reference_hash = context["reference_sha256"]
     made = 0
     for job in jobs:
-        ext = ".wav" if is_gemini else ".mp3"
+        if budget is not None:
+            budget.check_time()
+        ext = spec.extension
         target = folder / f"{job['stem']}{ext}"
         tmp = target.with_suffix(target.suffix + ".tmp")
-        raw_target = folder / f"{job['stem']}.source.wav" if is_gemini else None
+        raw_target = folder / f"{job['stem']}.source.wav" if is_wav else None
         raw_tmp = raw_target.with_suffix(raw_target.suffix + ".tmp") if raw_target else None
         try:
             state.mark_tts_job(execution_id, job["stem"], "RESERVED", "STARTED")
             try:
-                audio, _mime = voices.synthesize_selected_voice(job["text"], context)
+                started = time.monotonic()
+                audio, mime = voices.synthesize_selected_voice(job["text"], context)
+                latency_ms = round((time.monotonic() - started) * 1000)
             except voices.TTSProductionBlocked as exc:
                 state.mark_tts_job(execution_id, job["stem"], "STARTED", "RELEASED")
                 raise StageResult("BLOCKED", str(exc)) from None
@@ -511,11 +523,18 @@ def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
             state.mark_tts_job(execution_id, job["stem"], "STARTED", "COMMITTED")
             if not isinstance(audio, bytes) or not audio:
                 raise RuntimeError(f"{provider} retornou áudio vazio ou inválido")
-            if is_gemini:
-                voices._write_gemini_wav(audio, raw_tmp)
+            if is_wav:
+                if provider == "gemini":
+                    voices._write_gemini_wav(audio, raw_tmp)
+                else:
+                    if mime != "audio/wav" or not audio.startswith(b"RIFF"):
+                        raise RuntimeError("Google Cloud retornou áudio fora do contrato WAV")
+                    raw_tmp.write_bytes(audio)
                 voices._validate_wav(raw_tmp)
                 if preset == DOCUMENTARY_AUDIO_PRESET:
                     _apply_documentary_mastering(raw_tmp, tmp)
+                elif provider == "google_cloud":
+                    _normalize_gemini_wav(raw_tmp, tmp, speaking_rate=context["settings"].get("speaking_rate", 1.0))
                 else:
                     _normalize_gemini_wav(raw_tmp, tmp)
                 voices._validate_wav(tmp)
@@ -548,17 +567,20 @@ def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
 
         sidecar = {
             "provider": provider, "profile_id": profile_id,
-            "voice_name" if is_gemini else "voice_id": voice_identity,
+            spec.binding: voice_identity,
             "model": model, "output_format": output_format, "language_code": language_code,
             "reference_sha256": reference_hash, "input_sha256": job["input_hash"],
             "tts_execution_id": execution_id,
             "text_sha256": sha256_text(job["text"]), "audio_sha256": sha256_file(target),
-            "mime_type": "audio/wav" if is_gemini else "audio/mpeg",
+            "mime_type": "audio/wav" if is_wav else "audio/mpeg",
+            "latency_ms": latency_ms, "effective_cost_usd": None,
             "estimated_cost_usd": round(job["estimate"], 6), "cost_confirmed": False,
             "audio_preset": preset,
             "source_audio": raw_target.name if raw_target else None,
             "source_audio_sha256": sha256_file(raw_target) if raw_target else None,
         }
+        if provider in NEW_PROVIDERS:
+            sidecar["provider_settings"] = effective_identity(provider, context["settings"])
         target.with_suffix(target.suffix + ".json").write_text(
             json.dumps(sidecar, ensure_ascii=False, indent=2), encoding="utf-8")
         files.record(job["stem"], target, job["input_hash"], generated=True)
@@ -574,27 +596,27 @@ def _make_elevenlabs_narration(board: dict, folder: Path, cfg, texts: dict,
 
 
 def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
-                   *, observer_run_id: str | None = None) -> dict:
+                   *, observer_run_id: str | None = None, budget: Budget | None = None) -> dict:
     folder = ep_dir / "audio"
     folder.mkdir(parents=True, exist_ok=True)
     provider = cfg.get_path("narracao.provedor", "silencio")
     wpm = float(cfg.get_path("video.palavras_por_minuto", 140))
     dictionary = cfg.get_path("pronuncia", {}) or {}
     made, reused, missing = 0, 0, []
-    if provider not in ("silencio", "piper", "edge", "externo", "elevenlabs", "gemini"):
+    if provider not in ("silencio", "piper", "edge", "externo", *PROVIDERS):
         raise StageResult("BLOCKED", f"provedor de narração desconhecido: '{provider}'")
     exe = {"piper": "piper", "edge": "edge-tts"}.get(provider)
     if exe and not shutil.which(exe):
         raise StageResult("BLOCKED", f"provedor '{provider}' escolhido mas o executável '{exe}' não está no PATH")
     texts = {sc["id"]: spoken_for_tts(sc, dictionary) for sc in board["cenas"]}
-    ext = ".mp3" if provider in ("edge", "elevenlabs") else ".wav"
+    ext = PROVIDERS[provider].extension if provider in PROVIDERS else (".mp3" if provider == "edge" else ".wav")
     (folder / "textos.json").write_text(json.dumps(
         [{"arquivo": scene_name(s["id"]) + ext, "texto": texts[s["id"]]} for s in board["cenas"]],
         ensure_ascii=False, indent=2), encoding="utf-8")
     files = Manifest(folder)
-    if provider in ("elevenlabs", "gemini"):
+    if provider in PROVIDERS:
         return _make_paid_tts_narration(board, folder, cfg, texts, files, allow_paid, provider,
-                                         observer_run_id=observer_run_id)
+                                         observer_run_id=observer_run_id, budget=budget)
 
     voice = {"piper": cfg.get_path("narracao.piper_modelo", ""),
              "edge": cfg.get_path("narracao.edge_voz", "pt-BR-AntonioNeural")}.get(provider, "")
@@ -681,7 +703,7 @@ def _motion_filter(motion: str, frames: int, w: int, h: int, fps: int) -> str:
 def _render_audio_source(manifest: Manifest, stem: str, provider: str) -> tuple[Path, str]:
     entry = manifest.data.get(stem)
     if entry is None:
-        if manifest.path.exists() or provider in ("gemini", "elevenlabs"):
+        if manifest.path.exists() or provider in PROVIDERS:
             raise StageResult("BLOCKED", f"manifesto sem áudio validado da {stem}")
         # Legacy local render workspaces can contain a single untracked audio.
         matches = [manifest.folder / (stem + suffix) for suffix in AUD_EXT
@@ -694,8 +716,8 @@ def _render_audio_source(manifest: Manifest, stem: str, provider: str) -> tuple[
     digest = entry.get("arquivo_hash") if isinstance(entry, dict) else None
     if name not in [stem + suffix for suffix in AUD_EXT] or not isinstance(digest, str):
         raise StageResult("BLOCKED", f"manifesto de áudio inválido da {stem}")
-    if provider in ("gemini", "elevenlabs"):
-        extension = ".wav" if provider == "gemini" else ".mp3"
+    if provider in PROVIDERS:
+        extension = PROVIDERS[provider].extension
         if name != stem + extension or entry.get("gerado") is not True:
             raise StageResult("BLOCKED", f"áudio da {stem} incompatível com {provider}")
     return manifest.folder / name, digest
