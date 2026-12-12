@@ -1,0 +1,23 @@
+{
+  "git": "fb648492679b87816fbc227f09c76ea9949ed474",
+  "sha256_storyboard_origem": "410dcfe59b83475508d707bc5a4bdda9acdc9d52a65a48c6bf14021dacdf5ac2",
+  "sha256_texto_proposto": "898ae82e08f07572968e4b733a1deb80d7824f5ec50f398c8ccf008904dd3f1f",
+  "estimativa_renderer": {
+    "scene_count": 4,
+    "width": 1920,
+    "height": 1080,
+    "fps": 25,
+    "duration_seconds": null,
+    "cost": "local_cpu_gpu_usage_not_priced"
+  },
+  "pendencias": [
+    "image_missing:cena_001",
+    "audio_missing:cena_001",
+    "image_missing:cena_002",
+    "audio_missing:cena_002",
+    "image_missing:cena_003",
+    "audio_missing:cena_003",
+    "image_missing:cena_004",
+    "audio_missing:cena_004"
+  ]
+}

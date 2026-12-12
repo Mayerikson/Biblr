@@ -9,6 +9,14 @@
 
 ---
 
+## Estado executivo — 2026-12-11
+
+- **Concluído e testado:** CI seletiva na main pelo PR #81. Integridade editorial do PR #82 e reexecução offline dos 59 testes por segunda IA, sem divergir do JUnit anterior. O parecer técnico não é revisão humana.
+- **Em andamento:** PR #82 congelado em Draft. Fechar a decisão de merge; não misturar PR #79, PR #80 ou outras iniciativas.
+- **Bloqueios externos:** biblioteca Charon, direitos, consentimento, seleção e rota efetiva; inventário Cloudflare, licenças e custos reais.
+- **Próximos marcos:** aprovar os quatro pares de cena/ativo, fechar orçamento e autorização, produzir amostra de 60–120 s e homologar o renderer em duas execuções rastreáveis. Só então avançar para documentário, Shorts e publicação.
+- **Critérios e evidências:** [fechamento executivo, mapa de reaproveitamento e gates](mvp/2026-12-11/FECHAMENTO.md). A regra permanente de rastreabilidade consta em [AGENTS.md](../../AGENTS.md) na raiz do repositório.
+
 # 1. VISÃO DO PRODUTO
 
 O Biblr será uma plataforma inteligente de produção audiovisual e distribuição de conteúdo, inicialmente voltada para narrativas bíblicas e conteúdos educativos.
