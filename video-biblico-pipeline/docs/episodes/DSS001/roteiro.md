@@ -4,7 +4,7 @@
 
 ## Gancho
 
-Em 1947, uma caverna nas falésias do deserto guardava algo que ninguém esperava: antigos rolos escondidos em jarros. A descoberta feita por pastores beduínos desencadearia uma investigação que revelaria milhares de fragmentos e mudaria o estudo do judaísmo do período do Segundo Templo. Mas o que esses manuscritos realmente permitem afirmar — e quais mistérios continuam sem resposta?
+Em 1947, antigos rolos vieram à luz numa caverna perto de Qumran, junto ao Mar Morto. Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros manuscritos. Nos anos seguintes, novas buscas revelaram milhares de fragmentos e mudaram o estudo do judaísmo do período do Segundo Templo. Mas o que esses textos realmente permitem afirmar?
 
 ## 1. Um deserto, muitas histórias
 
@@ -18,13 +18,13 @@ Mas uma pergunta permaneceu: quem reuniu esses textos e por que eles foram guard
 
 ## 2. A descoberta de 1947
 
-Em 1947, pastores beduínos procuravam um animal nas proximidades de Qumran. Um deles lançou uma pedra em uma abertura na rocha e ouviu o som de cerâmica se quebrando. Ao investigar a caverna, encontrou recipientes antigos e rolos.
+Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros rolos numa caverna perto de Qumran, em 1947.
 
 A notícia da descoberta chegou a comerciantes e estudiosos. Os primeiros manuscritos passaram por diferentes mãos antes que pesquisadores reconhecessem a dimensão histórica do achado.
 
 A descoberta não aconteceu de uma só vez. Entre 1947 e 1956, outras cavernas da região foram exploradas, revelando milhares de fragmentos e manuscritos. Alguns estavam relativamente preservados; muitos outros chegaram até nós em pedaços pequenos, que exigiram trabalho minucioso de identificação e reconstrução.
 
-Imagine entrar naquela caverna sem saber o que havia ali. À luz limitada, diante de recipientes antigos e rolos frágeis, seria impossível imaginar imediatamente que aqueles objetos se tornariam peças centrais para o estudo da Antiguidade. O impacto da descoberta só se tornaria claro com o trabalho de conservação, comparação e pesquisa.
+A importância dos rolos tornou-se mais clara à medida que estudiosos passaram a examiná-los. O trabalho de conservação e comparação ajudou a revelar o que aqueles fragmentos podiam contar sobre a Antiguidade.
 
 ## 3. O Grande Rolo de Isaías
 
@@ -32,7 +32,7 @@ Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado
 
 Sua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico. Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças.
 
-Essas diferenças não devem ser escondidas nem tratadas como prova de que os textos são idênticos. Há variações de grafia, escolhas de palavras, omissões, acréscimos e outras características de transmissão manuscrita. Cada caso precisa ser analisado em seu contexto.
+Ao comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53, o rolo traz a palavra 'luz' numa passagem em que o texto massorético não a traz. No capítulo 2, parte de uma passagem do texto massorético não aparece no rolo. Cada diferença precisa ser analisada em seu contexto.
 
 O Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão bíblica. Ele oferece uma testemunha antiga e concreta, permitindo observar como um texto foi copiado, preservado e transmitido ao longo do tempo.
 
@@ -42,13 +42,13 @@ Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias d
 
 Essa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir. Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro.
 
-Alguns documentos apresentam regras rigorosas para a comunidade a que se destinavam. Outros reinterpretam passagens bíblicas ou descrevem conflitos cósmicos entre forças do bem e do mal.
+A Regra da Comunidade descreve como um grupo organizava a vida coletiva. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto entre os Filhos da Luz e os Filhos das Trevas.
 
-A presença desses escritos ajuda a estudar as correntes do judaísmo antigo. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.
+Esses documentos dão uma ideia da diversidade de escritos preservados. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.
 
 ## 5. Como os manuscritos sobreviveram
 
-A preservação dos documentos está relacionada às condições naturais da região. O clima árido e a baixa umidade de áreas próximas ao Mar Morto favoreceram a sobrevivência de materiais orgânicos que, em ambientes mais úmidos, se degradariam com maior rapidez.
+As condições secas da região foram um dos fatores que ajudaram a preservar materiais orgânicos. O estado de conservação variou de um manuscrito para outro.
 
 Isso não significa que os manuscritos tenham permanecido intactos. Muitos chegaram fragmentados, e a exposição ao ambiente depois da descoberta trouxe novos desafios. Luz, umidade, temperatura, manipulação e o próprio estado de fragilidade dos materiais exigem cuidados especializados.
 
