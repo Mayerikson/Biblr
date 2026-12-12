@@ -1,7 +1,7 @@
 # Biblr — Registro da Auditoria Estratégica, Fase 5
 
-**Data:** 2026-12-12  
-**Status:** proposta de direção estratégica para revisão do owner  
+**Data:** 2026-12-12
+**Status:** proposta de direção estratégica para revisão do owner
 **Origem:** auditoria estratégica do portfólio; registro documental, não autorização para ampliar escopo.
 
 ## 1. Veredito para o Biblr
