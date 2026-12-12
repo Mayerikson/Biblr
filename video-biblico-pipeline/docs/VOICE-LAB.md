@@ -11,11 +11,14 @@ referência selecionada.
 - Gemini TTS via Gemini API Interactions (`POST /v1beta/interactions`, saída `audio`); este adaptador usa a chave `GEMINI_API_KEY`.
 - Fish Audio via `POST /v1/tts`.
 - ElevenLabs via `POST /v1/text-to-speech/{voice_id}`.
+- Google Cloud Text-to-Speech Chirp 3 HD via SDK opcional e ADC.
+
+Veja [arquitetura e tarifas](VOICE-LAB-MULTIPROVIDER.md) e [benchmark offline](VOICE-LAB-BENCHMARK.md).
 
 Os IDs de modelo, vozes, preços e termos mudam. O projeto não presume que os
 modelos citados em mensagens de grupo são atuais nem que US$ 0,34 seja um custo
 reproduzível. Antes de cada lote, confira as páginas oficiais, atualize o preço
-estimado por 1.000 caracteres em `config/voices.toml` e confirme as condições
+estimado na unidade do provedor em `config/voices.toml` e confirme as condições
 de uso comercial/retention. O limite é aplicado ao custo estimado configurado;
 não é garantia de cobrança final.
 
@@ -25,19 +28,19 @@ não é garantia de cobrança final.
 python scripts/vbp.py voice init
 python scripts/vbp.py voice list
 python scripts/vbp.py voice generate --profile m-documentario-45 --providers gemini,fish,elevenlabs --max-cost-usd 5
-python scripts/vbp.py voice generate --all-profiles --providers gemini,fish,elevenlabs --max-cost-usd 5 --max-calls 30 --live
+python scripts/vbp.py voice benchmark
 python scripts/vbp.py voice select --profile m-documentario-45 --provider gemini --reviewer "Seu nome" --rights-evidence "Licença/consentimento conferido em ..."
 ```
 
-`generate` é DRY_RUN por padrão. Para geração real, configure `config/voices.toml`
-e as variáveis de ambiente. Sem preço estimado positivo, o lote é bloqueado.
+`generate` é DRY_RUN por padrão. O transporte remoto permanece bloqueado,
+inclusive com `--live`. Sem preço estimado positivo, o planejamento é bloqueado.
 A execução é sequencial, no máximo 30 chamadas por lote, e cada amostra tem
 texto curto. Não existe pesquisa automática de mercado embutida: use os links
 oficiais atuais antes de escolher modelo e preço.
 
 ## Avaliação
 
-Ouça todas as amostras e preencha `audit` em `ficha.json` (naturalidade PT-BR,
+Ouça todas as amostras e registre uma avaliação por provedor com `voice score` (naturalidade PT-BR,
 emoção, aderência ao perfil e limpeza, escala 1–5, revisor e notas). Um modelo
 multimodal pode auxiliar a pontuar, mas não deve declarar uma amostra vencedora
 sem evidência de escuta real. Selecione manualmente a vencedora.
@@ -64,7 +67,7 @@ Prompts de apoio ao agente com navegação/áudio:
 - ElevenLabs modelos/API: https://elevenlabs.io/docs/overview/models e https://elevenlabs.io/docs/overview/capabilities/text-to-speech
 
 O modelo ElevenLabs padrão foi atualizado para `eleven_v4`; o Fish é configurável
-(`drama-3` no exemplo). Confirme modelo, endpoint, preço e licença no dia do lote.
+(`s3-pro` no exemplo atual). Confirme modelo, endpoint, preço e licença no dia do lote.
 
 
 ### Unidade de orçamento e limites

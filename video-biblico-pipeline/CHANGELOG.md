@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Voice Lab multiprovedor
+
+- Integra Fish Audio e Google Cloud Chirp ao pipeline condicionado aos gates de voz, com credenciais, cache, custos estimados e origem dos artefatos registrados.
+- Mantém transporte remoto bloqueado e adiciona benchmark offline de capturas autorizadas.
+
 ## Unreleased — Proteções de integridade do Voice Lab
 
 - Serializa e recupera a atualização das fichas JSON/YAML, com substituição segura de arquivos e rejeição de destinos redirecionados.

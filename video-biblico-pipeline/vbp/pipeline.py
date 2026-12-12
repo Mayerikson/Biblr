@@ -478,7 +478,7 @@ class Pipeline:
 
     def stage_narration(self, ep: dict, info: dict) -> None:
         result = media.make_narration(self._board(ep["id"]), self.ep_dir(ep["id"]), self.cfg,
-                                      allow_paid=self.tts_live, observer_run_id=self.obs.run_id)
+                                      allow_paid=self.tts_live, observer_run_id=self.obs.run_id, budget=self.budget)
         info["reason"] = f"{result['geradas']} geradas, {result['reaproveitadas']} reaproveitadas"
         self.obs.event("narration_done", episode=ep["id"], stage="NARRACAO", **result)
         self.state.set_status(ep["id"], "NARRACAO")

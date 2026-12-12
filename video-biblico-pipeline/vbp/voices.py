@@ -19,10 +19,12 @@ import urllib.parse
 import urllib.request
 import wave
 from contextlib import contextmanager
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .config import ROOT
+from .tts_providers import NEW_PROVIDERS, PROVIDERS, effective_identity
 from .local_files import LocalDirectory, pinned_directory
 from .state import sha256_file
 
@@ -134,16 +136,15 @@ explícita e confirmação de direitos/licença.
 
 ## Provedores
 Configure `config/voices.toml` a partir de `config/voices.example.toml`.
-Os preços por 1.000 caracteres são parâmetros locais e devem ser atualizados
-com a tabela oficial do provedor antes de gerar. Sem preço configurado, geração
-LIVE fica bloqueada.
+A unidade da tarifa depende do provedor. Use o template e confirme a tabela
+vigente antes de planejar. O transporte remoto permanece bloqueado.
 
 ## Fluxo
 1. `python scripts/vbp.py voice init`
-2. Configure os provedores e suas variáveis de ambiente.
-3. `python scripts/vbp.py voice generate --profile m-documentario-45 --providers gemini,fish,elevenlabs --max-cost-usd 5 --live`
-4. Escute as amostras e registre as notas em `ficha.json`.
-5. Selecione o vencedor somente após confirmar os direitos: `voice select ... --rights-confirmed --rights-evidence "..."`.
+2. Configure os provedores, suas tarifas e vínculos por perfil.
+3. `python scripts/vbp.py voice benchmark` para obter o plano offline.
+4. Escute as capturas autorizadas e registre as notas com `voice score`.
+5. Use `voice select` para registrar a referência revisada. A confirmação de direitos exige revisão separada.
 
 A biblioteca é local ao workspace e não deve conter chaves, contratos privados ou
 áudios sem autorização. Para comparar 10 perfis x 3 provedores, o limite padrão
@@ -267,6 +268,14 @@ def _estimate_job_cost(text: str, settings: dict) -> float:
     `audio_seconds` is used for Gemini TTS: estimate duration from word count
     and speech rate, then add the text-token component when configured.
     """
+    valid_before = settings.get("pricing_valid_before")
+    if valid_before is not None:
+        try:
+            deadline = date.fromisoformat(valid_before)
+        except (TypeError, ValueError):
+            raise ValueError("pricing_valid_before deve ser uma data YYYY-MM-DD entre aspas") from None
+        if datetime.now(timezone.utc).date() >= deadline:
+            raise ValueError("tarifa expirada; confirme a tabela vigente antes de planejar")
     unit = settings.get("pricing_unit", "characters")
     if unit == "audio_seconds":
         per_10_seconds = float(settings.get("estimated_usd_per_10_seconds", 0) or 0)
@@ -294,11 +303,12 @@ class TTSProductionBlocked(RuntimeError):
     """A live narration request has no production authorization."""
 
 
+def _require_remote_transport() -> None:
+    raise TTSProductionBlocked("TTS remoto do Voice Lab bloqueado: produção não autorizada")
+
+
 def _http(url: str, headers: dict, body: bytes, timeout: int = 120, max_bytes: int = 30_000_000) -> bytes:
-    if urllib.parse.urlsplit(url).hostname in {
-        "generativelanguage.googleapis.com", "api.elevenlabs.io", "api.fish.audio",
-    }:
-        raise TTSProductionBlocked("TTS remoto do Voice Lab bloqueado: produção não autorizada")
+    _require_remote_transport()
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
@@ -350,9 +360,14 @@ def _fish(text: str, config: dict, key: str) -> tuple[bytes, str]:
     body = {"text": text, "format": config.get("format", "mp3")}
     if config.get("reference_id"):
         body["reference_id"] = config["reference_id"]
+    if config.get("language_code"):
+        body["language"] = config["language_code"]
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                "model": config.get("model", "drama-3")}
-    return _http("https://api.fish.audio/v1/tts", headers, json.dumps(body).encode("utf-8")), "audio/mpeg"
+    data = _http("https://api.fish.audio/v1/tts", headers, json.dumps(body).encode("utf-8"))
+    if len(data) < 4 or not (data.startswith(b"ID3") or data[0] == 0xff and data[1] & 0xe0 == 0xe0):
+        raise RuntimeError("Fish Audio retornou conteúdo que não é MP3")
+    return data, "audio/mpeg"
 
 
 def _elevenlabs(text: str, config: dict, key: str) -> tuple[bytes, str]:
@@ -368,6 +383,37 @@ def _elevenlabs(text: str, config: dict, key: str) -> tuple[bytes, str]:
         body["language_code"] = language_code
     return _http(url, {"xi-api-key": key, "Content-Type": "application/json"},
                  json.dumps(body).encode("utf-8")), "audio/mpeg"
+
+
+def _google_cloud(text: str, settings: dict) -> tuple[bytes, str]:
+    # Block before loading the optional SDK or resolving ADC.
+    _require_remote_transport()
+    PROVIDERS["google_cloud"].validate("google_cloud", settings)
+    if not text.strip() or len(text.encode("utf-8")) > 5000:
+        raise ValueError("texto Chirp excede o limite de 5.000 bytes ou está vazio")
+    try:
+        from google.cloud import texttospeech
+    except ImportError:
+        raise RuntimeError("instale o extra voz-google-cloud para usar ADC") from None
+
+    try:
+        client = texttospeech.TextToSpeechClient(
+            transport="rest", client_options={"api_endpoint": "texttospeech.googleapis.com"},
+        )
+        response = client.synthesize_speech(
+            request={
+                "input": {"text": text},
+                "voice": {"language_code": "pt-BR", "name": settings["voice_name"]},
+                "audio_config": {"audio_encoding": texttospeech.AudioEncoding.LINEAR16},
+            },
+            retry=None, timeout=30,
+        )
+        data = response.audio_content
+    except Exception:
+        raise RuntimeError("Google Cloud TTS: falha de ADC, autenticação ou requisição") from None
+    if not isinstance(data, bytes) or not 44 < len(data) <= 30_000_000 or not data.startswith(b"RIFF"):
+        raise RuntimeError("Google Cloud TTS retornou áudio LINEAR16 inválido")
+    return data, "audio/wav"
 
 
 def _validate_wav(path: Path) -> None:
@@ -395,6 +441,8 @@ def generate_samples(voice_root: Path, profile_ids: list[str], providers: list[s
                      max_cost_usd: float, max_calls: int = 30, dry_run: bool = True) -> dict:
     if not math.isfinite(max_cost_usd) or max_cost_usd <= 0 or max_calls < 1 or max_calls > 30:
         raise ValueError("limites inválidos: max_cost_usd finito > 0 e max_calls entre 1 e 30")
+    if not dry_run:
+        _require_remote_transport()
     profile_ids = list(dict.fromkeys(profile_ids))
     providers = list(dict.fromkeys(providers))
     cfg = _load_provider_config(ROOT)
@@ -407,7 +455,7 @@ def generate_samples(voice_root: Path, profile_ids: list[str], providers: list[s
     for profile_id in profile_ids:
         profile = _profile(root, profile_id)
         for provider in providers:
-            if provider not in {"gemini", "fish", "elevenlabs"}:
+            if provider not in PROVIDERS:
                 raise ValueError(f"provedor desconhecido: {provider}")
             settings = dict(provider_cfg.get(provider, {}))
             profile_overrides = profile.get("provider_overrides", {}).get(provider, {})
@@ -423,7 +471,7 @@ def generate_samples(voice_root: Path, profile_ids: list[str], providers: list[s
             jobs.append((profile, provider, settings, job_cost))
     if len(profile_ids) > 1:
         for provider in providers:
-            key = {"gemini": "voice_name", "fish": "reference_id", "elevenlabs": "voice_id"}[provider]
+            key = PROVIDERS[provider].binding
             bound = []
             for profile_id in profile_ids:
                 profile = _profile(root, profile_id)
@@ -443,20 +491,14 @@ def generate_samples(voice_root: Path, profile_ids: list[str], providers: list[s
     completed = []
     spent_estimate = 0.0
     for profile, provider, settings, job_cost in jobs:
-        env_name = settings.get("api_key_env", "")
-        key = os.environ.get(env_name, "") if env_name else ""
-        if not key:
-            raise RuntimeError(f"variável {env_name or '(não definida)'} ausente para {provider}")
+        spec = PROVIDERS[provider]
+        env_name = settings.get("api_key_env", spec.key_env or "")
         text = profile["sample_text"]
-        if provider == "gemini":
-            data, mime = _gemini(text, profile["direction"], settings, key)
-            ext = ".wav"
-        elif provider == "fish":
-            data, mime = _fish(text, settings, key)
-            ext = ".mp3"
-        else:
-            data, mime = _elevenlabs(text, settings, key)
-            ext = ".mp3"
+        data, mime = synthesize_selected_voice(text, {
+            "provider": provider, "settings": settings, "style": profile["direction"],
+            "api_key": os.environ.get(env_name, ""),
+        })
+        ext = spec.extension
         folder = root / profile["id"] / "amostras"
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / f"{provider}{ext}"
@@ -476,7 +518,7 @@ def generate_samples(voice_root: Path, profile_ids: list[str], providers: list[s
             "generated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
             "text_sha256": hashlib.sha256(text.encode()).hexdigest(),
             "style_direction": profile["direction"],
-            "audio_sha256": hashlib.sha256(data).hexdigest(), "mime_type": mime,
+            "audio_sha256": sha256_file(target), "mime_type": mime,
             "estimated_cost_usd": round(job_cost, 6), "cost_confirmed": False,
         }
         target.with_suffix(target.suffix + ".json").write_text(json.dumps(sidecar, indent=2), encoding="utf-8")
@@ -497,6 +539,14 @@ def _validate_data_processing_acknowledgment(profile: dict, provider: str) -> No
     The acknowledgment records the operator's acceptance of provider terms. It is
     not a license, permission, or proof of rights to use a voice.
     """
+    if provider in NEW_PROVIDERS:
+        acknowledgment = profile.get("data_processing_acknowledgment")
+        if (not isinstance(acknowledgment, dict) or acknowledgment.get("provider") != provider
+                or acknowledgment.get("accepted") is not True
+                or not _nonempty_text(acknowledgment.get("accepted_by"))
+                or not _nonempty_text(acknowledgment.get("accepted_at"))):
+            raise ValueError(f"{provider}: aceite de processamento de dados ausente")
+        return
     if provider != "gemini":
         return
     acknowledgment = profile.get("data_processing_acknowledgment") or {}
@@ -593,8 +643,10 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
     Supports Gemini and ElevenLabs. API keys stay in memory and are never
     serialized. Missing keys are tolerated here so cached scene audio can be reused.
     """
-    if provider not in {"gemini", "elevenlabs"}:
-        raise ValueError(f"provedor TTS não suportado na produção: {provider}")
+    if provider not in PROVIDERS:
+        raise ValueError("provedor TTS não suportado na produção")
+    if profile_id == CHARON_PROFILE and provider != "gemini":
+        raise ValueError("o perfil Charon exige Gemini")
 
     root = Path(voice_root)
     profile = _profile(root, profile_id)
@@ -638,69 +690,86 @@ def prepare_selected_voice(voice_root: Path, profile_id: str, provider: str) -> 
     if profile_id == CHARON_PROFILE and audit.get("reference_sha256") != reference_hash:
         raise ValueError("auditoria Charon não está vinculada ao SHA-256 da referência original")
 
-    config = _load_provider_config(ROOT)
-    settings = dict((config.get("providers") or {}).get(provider) or {})
-    overrides = (profile.get("provider_overrides") or {}).get(provider) or {}
-    settings.update({key: value for key, value in overrides.items() if value not in (None, "")})
-    if settings.get("enabled") is not True:
-        raise ValueError(f"{provider} está desabilitado em config/voices.toml")
+    settings = _effective_settings(profile, provider)
+    spec = PROVIDERS[provider]
+    voice = spec.validate(provider, settings)
+    if provider == "gemini" and profile_id == CHARON_PROFILE and (
+        voice != "Charon" or settings.get("model") != CHARON_MODEL
+    ):
+        raise ValueError("perfil Charon exige vínculo efetivo com Charon e o modelo registrado")
+    if provider in NEW_PROVIDERS:
+        identity = effective_identity(provider, settings)
+        rights = profile["rights"]
+        if (audit.get("reference_sha256") != reference_hash or audit.get("binding") != identity
+                or rights.get("binding") != identity or rights.get("reference_sha256") != reference_hash):
+            raise ValueError("referência, direitos ou auditoria não correspondem ao vínculo atual")
+        if provider == "fish" and not _nonempty_text(rights.get("consent_evidence")):
+            raise ValueError("Fish Audio exige evidência de consentimento da voz vinculada")
 
-    if provider == "gemini":
-        voice_name = str(settings.get("voice_name", "")).strip()
-        if not voice_name:
-            raise ValueError("perfil sem voice_name Gemini; execute voice bind antes de gerar amostras")
-        if profile_id == CHARON_PROFILE and (voice_name != "Charon" or settings.get("model") != CHARON_MODEL):
-            raise ValueError("perfil Charon exige vínculo efetivo com Charon e o modelo registrado")
-        voice_field = {"voice_name": voice_name}
-        env_default = "GEMINI_API_KEY"
-    else:
-        voice_id = str(settings.get("voice_id", "")).strip()
-        if not voice_id:
-            raise ValueError("perfil sem voice_id; execute voice bind antes de gerar amostras")
-        voice_field = {"voice_id": voice_id}
-        env_default = "ELEVENLABS_API_KEY"
-
-    env_name = str(settings.get("api_key_env", env_default)).strip()
+    env_name = str(settings.get("api_key_env", spec.key_env or "")).strip() if spec.key_env else ""
     api_key = os.environ.get(env_name, "").strip() if env_name else ""
     return {"profile_id": profile_id, "provider": provider, "settings": settings,
             "style": str(profile.get("direction", "")), "api_key": api_key,
-            "api_key_env": env_name, "reference_sha256": reference_hash, **voice_field}
+            "api_key_env": env_name, "reference_sha256": reference_hash, spec.binding: voice}
+
+
+def _effective_settings(profile: dict, provider: str) -> dict:
+    config = _load_provider_config(ROOT)
+    settings = dict((config.get("providers") or {}).get(provider) or {})
+    overrides = (profile.get("provider_overrides") or {}).get(provider) or {}
+    if provider in NEW_PROVIDERS:
+        allowed = {PROVIDERS[provider].binding, "model", "language_code", "format", "speaking_rate"}
+        overrides = {key: value for key, value in overrides.items() if key in allowed}
+    settings.update({key: value for key, value in overrides.items() if value not in (None, "")})
+    if settings.get("enabled") is not True:
+        raise ValueError(f"{provider} está desabilitado em config/voices.toml")
+    return settings
 
 
 def estimate_selected_voice_cost(text: str, context: dict) -> float:
     """Return the configured estimate for one production scene."""
-    return _estimate_job_cost(text, context["settings"])
+    provider, settings = context.get("provider"), context["settings"]
+    if provider == "google_cloud":
+        if not text.strip() or len(text.encode("utf-8")) > 5000:
+            raise ValueError("texto Chirp excede o limite de 5.000 bytes ou está vazio")
+        PROVIDERS[provider].validate(provider, settings)
+    if provider == "fish" and settings.get("pricing_unit") != "utf8_bytes":
+        raise ValueError("Fish Audio requer tarifa por byte UTF-8")
+    return _estimate_job_cost(text, settings)
 
 def synthesize_selected_voice(text: str, context: dict) -> tuple[bytes, str]:
     """Generate one scene using the already approved provider/voice context."""
-    provider = str(context.get("provider", "")).strip()
-    key = str(context.get("api_key", "")).strip()
+    provider = context.get("provider")
+    if provider not in PROVIDERS:
+        raise ValueError("provedor TTS não suportado")
+    settings = context["settings"]
+    spec = PROVIDERS[provider]
+    if provider == "fish":
+        spec.validate(provider, settings)
+    if spec.key_env is None:
+        return _google_cloud(text, settings)
+    key = context.get("api_key")
     if not key:
-        env_name = context.get("api_key_env") or (
-            "GEMINI_API_KEY" if provider == "gemini" else "ELEVENLABS_API_KEY"
-        )
-        raise RuntimeError(f"variável {env_name} ausente; configure-a no .env")
+        raise RuntimeError(f"credencial de {provider} ausente")
     if provider == "gemini":
-        return _gemini(text, str(context.get("style", "")), context["settings"], key)
-    if provider == "elevenlabs":
-        return _elevenlabs(text, context["settings"], key)
-    raise ValueError(f"provedor TTS não suportado: {provider}")
+        return _gemini(text, str(context.get("style", "")), settings, key)
+    adapter = {"elevenlabs": _elevenlabs, "fish": _fish}[provider]
+    return adapter(text, settings, key)
 
 
 def bind_provider_voice(voice_root: Path, profile_id: str, provider: str,
                         voice_id: str = "", voice_name: str = "") -> dict:
-    if provider not in {"gemini", "fish", "elevenlabs"}:
+    if provider not in PROVIDERS:
         raise ValueError("provedor inválido")
-    if provider == "gemini" and not voice_name.strip():
-        raise ValueError("Gemini exige --voice-name")
-    if provider in {"fish", "elevenlabs"} and not voice_id.strip():
-        raise ValueError(f"{provider} exige --voice-id")
+    binding_key = PROVIDERS[provider].binding
+    binding = voice_name.strip() if binding_key == "voice_name" else voice_id.strip()
+    if not binding:
+        raise ValueError(f"{provider} exige {binding_key}")
     root = Path(voice_root)
     with _edit_voice_profile(root, profile_id) as (profile, _):
         overrides = profile.setdefault("provider_overrides", {})
         overrides.setdefault(provider, {})
-        binding_key = "voice_name" if provider == "gemini" else ("voice_id" if provider == "elevenlabs" else "reference_id")
-        new_binding = voice_name.strip()[:80] if provider == "gemini" else voice_id.strip()[:160]
+        new_binding = binding[:80 if binding_key == "voice_name" else 160]
         old_binding = str(overrides[provider].get(binding_key, ""))
         overrides[provider][binding_key] = new_binding
         if old_binding != new_binding:
@@ -724,11 +793,30 @@ def _inspect_charon_audited_source(root: Path, profile: dict, provider: str,
     return target, inspect_charon_reference(root, profile)["reference_sha256"]
 
 
+def _reviewed_provider_sample(root: Path, profile_id: str, source_path, profile: dict, provider: str):
+    folder = _voice_folder(root, profile_id) / "amostras"
+    source = Path(source_path).expanduser().absolute() if source_path else None
+    if source is None or source.parent.resolve() != folder.resolve() or source.suffix.lower() != ".wav":
+        raise ValueError("forneça --source com o WAV aprovado dentro de amostras do perfil")
+    with pinned_directory(folder) as samples:
+        data = samples.read(source.name)
+    if data is None:
+        raise FileNotFoundError("amostra WAV auditada ausente")
+    with wave.open(io.BytesIO(data), "rb") as wav:
+        if wav.getnframes() <= 0:
+            raise ValueError("amostra WAV sem quadros")
+    settings = _effective_settings(profile, provider)
+    binding = PROVIDERS[provider].binding
+    if profile.get("provider_overrides", {}).get(provider, {}).get(binding) != settings.get(binding):
+        raise ValueError("vínculo explícito por perfil é obrigatório")
+    return data, hashlib.sha256(data).hexdigest(), effective_identity(provider, settings)
+
+
 def score_sample(voice_root: Path, profile_id: str, provider: str, *,
                  naturalness: int, emotion: int, style_match: int,
                  cleanliness: int, reviewer: str, notes: str = "",
                  source_path: str | Path | None = None) -> dict:
-    if provider not in {"gemini", "fish", "elevenlabs"}:
+    if provider not in PROVIDERS:
         raise ValueError("provedor inválido")
     scores = [naturalness, emotion, style_match, cleanliness]
     if any(isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= 5 for v in scores):
@@ -741,6 +829,9 @@ def score_sample(voice_root: Path, profile_id: str, provider: str, *,
         if profile_id == CHARON_PROFILE:
             _, digest = _inspect_charon_audited_source(root, profile, provider, source_path)
             audited_reference["reference_sha256"] = digest
+        elif provider in NEW_PROVIDERS:
+            _, digest, binding = _reviewed_provider_sample(root, profile_id, source_path, profile, provider)
+            audited_reference.update(reference_sha256=digest, binding=binding)
         else:
             if source_path is not None:
                 raise ValueError("--source em voice score é reservado ao Charon")
@@ -761,7 +852,7 @@ def score_sample(voice_root: Path, profile_id: str, provider: str, *,
 def select_reference(voice_root: Path, profile_id: str, provider: str,
                      rights_evidence: str, reviewer: str,
                      source_path: str | Path | None = None) -> Path:
-    if provider not in {"gemini", "fish", "elevenlabs"}:
+    if provider not in PROVIDERS:
         raise ValueError("provedor inválido")
     if not reviewer.strip():
         raise ValueError("revisor é obrigatório")
@@ -779,6 +870,12 @@ def select_reference(voice_root: Path, profile_id: str, provider: str,
             target, reference_hash = _inspect_charon_audited_source(root, profile, provider, source_path)
             if audit.get("reference_sha256") != reference_hash:
                 raise ValueError("auditoria Charon não está vinculada ao SHA-256 da referência original")
+        elif provider in NEW_PROVIDERS:
+            data, reference_hash, binding = _reviewed_provider_sample(root, profile_id, source_path, profile, provider)
+            if audit.get("reference_sha256") != reference_hash or audit.get("binding") != binding:
+                raise ValueError("a amostra ou o vínculo divergem da auditoria")
+            target = folder / "referencia.wav"
+            directory.replace(target.name, data)
         else:
             if source_path:
                 source = Path(source_path).expanduser()
@@ -829,6 +926,10 @@ def select_reference(voice_root: Path, profile_id: str, provider: str,
         previous_rights = profile.get("rights", {})
         if not isinstance(previous_rights, dict):
             previous_rights = {}
+        if provider in NEW_PROVIDERS and (
+            previous_rights.get("binding") != binding or previous_rights.get("reference_sha256") != reference_hash
+        ):
+            previous_rights = {}
         profile["rights"] = {
             **previous_rights,
             "confirmed": False,
@@ -837,6 +938,9 @@ def select_reference(voice_root: Path, profile_id: str, provider: str,
             "reviewer": reviewer.strip()[:120],
             "status": "pending_verification",
         }
+        if provider in NEW_PROVIDERS:
+            profile["rights"].pop("consent_evidence", None)
+            profile["rights"].update(binding=binding, reference_sha256=reference_hash)
         if profile_id != CHARON_PROFILE:
             directory.replace("referencia.txt", profile["sample_text"].encode("utf-8"))
         return target

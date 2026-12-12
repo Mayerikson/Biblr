@@ -1,7 +1,8 @@
 # TTS providers for the Biblr voice lab.
 # Copy to config/voices.toml. Keep API keys in .env / environment variables only.
 # estimated_usd_per_1k_units is an operator-maintained conservative estimate.
-# Gemini/ElevenLabs use character estimates; Fish uses UTF-8 byte estimates.
+# Gemini usa estimativa de duração/tokens; ElevenLabs e Chirp usam caracteres.
+# Fish usa bytes UTF-8. Tarifas são parâmetros locais, sem crédito gratuito automático.
 
 [providers.gemini]
 enabled = false
@@ -9,6 +10,7 @@ api_key_env = "GEMINI_API_KEY"
 model = "gemini-3.8-flash-tts"
 voice_name = "Kore" # padrão geral; Charon requer vínculo específico no perfil
 pricing_unit = "audio_seconds"
+pricing_valid_before = "2027-01-01" # tarifa legada; confirme os novos valores antes de estender
 estimated_usd_per_10_seconds = 0.00225
 estimated_words_per_minute = 150
 estimated_usd_per_1m_text_tokens = 0.50
@@ -16,11 +18,12 @@ estimated_usd_per_1m_text_tokens = 0.50
 [providers.fish]
 enabled = false
 api_key_env = "FISH_API_KEY"
-model = "drama-3"
+model = "s3-pro" # modelo de referência; confirme a tarifa caso mude o modelo
 format = "mp3"
 reference_id = ""
+language_code = "pt-BR"
 pricing_unit = "utf8_bytes"
-estimated_usd_per_1k_units = 0.05 # drama-3: $50 / 1M UTF-8 bytes após 30/11/2026
+estimated_usd_per_1k_units = 0.015 # S3 Pro: US$ 15 / 1 milhão de bytes UTF-8
 
 [providers.elevenlabs]
 enabled = false
@@ -31,3 +34,13 @@ output_format = "mp3_44100_128"
 language_code = "pt"
 pricing_unit = "characters"
 estimated_usd_per_1k_units = 0.08 # eleven_v4: $0.08 / 1K characters; confirmar plano/API
+
+[providers.google_cloud]
+enabled = false
+model = "chirp3-hd"
+voice_name = "" # vínculo por perfil, por exemplo pt-BR-Chirp3-HD-Achernar
+language_code = "pt-BR"
+format = "LINEAR16"
+speaking_rate = 1.0 # aplicada localmente, não enviada na requisição Chirp
+pricing_unit = "characters"
+estimated_usd_per_1k_units = 0.0 # tarifa oficial vigente, sem dedução de franquia
