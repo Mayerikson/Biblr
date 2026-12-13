@@ -1,5 +1,9 @@
 # BIBLR — ROADMAP OFICIAL DO MVP
 
+**Diretriz vigente · 13/12/2026 — P1 / QUEUED.** O desenvolvimento aguarda o marco prioritário do ICS e autorização expressa do proprietário. Não iniciar funcionalidades, produção de mídia ou integrações enquanto estiver na fila. Roadmap, backlog, candidatos e critérios C0–C7 permanecem preservados. O plano de esforço abaixo é histórico e não representa capacidade alocada.
+
+A base observada é `66677c54ec8085adfaf9dbe5ba07b00373162df7`. Preservar o [fechamento editorial #82 (Draft)](https://github.com/Mayerikson/Biblr/pull/82), a [#83 (Draft)](https://github.com/Mayerikson/Biblr/pull/83), o [handoff #84](https://github.com/Mayerikson/Biblr/pull/84), o [checkpoint #86](https://github.com/Mayerikson/Biblr/pull/86) e o [Voice Lab #79](https://github.com/Mayerikson/Biblr/pull/79). Direitos de voz, ativos licenciados e autorização de orçamento continuam como gates do DSS001. [Decisão institucional](https://github.com/Mayerikson/ai-venture-powerhouse/blob/8282116e9b3d7182804c92dfef70686a88289209/decisions/ADR-0005-PORTFOLIO-PRIORITY-2027.md).
+
 **Versão:** 1.1
 **Projeto:** Biblr 0.3.0
 **Dedicação disponível:** 10 horas semanais
