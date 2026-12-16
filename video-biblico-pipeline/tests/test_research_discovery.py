@@ -140,6 +140,40 @@ def test_discovery_records_partial_failures_without_losing_successful_sources(tm
     assert result["failures"][0]["stage"] == "fetch_or_ingest"
 
 
+def test_safe_web_fetcher_accepts_bounded_pdf_response():
+    from email.message import Message
+    from vbp.research_discovery import SafeWebFetcher
+
+    class FakeResponse:
+        def __init__(self):
+            self.headers = Message()
+            self.headers["Content-Type"] = "application/pdf"
+            self.headers["Content-Length"] = "12"
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def geturl(self):
+            return "https://archive.example.org/paper.pdf"
+        def read(self, limit):
+            assert limit == 1025
+            return b"%PDF-1.7test"
+
+    class FakeOpener:
+        def open(self, request, timeout):
+            assert request.full_url == "https://archive.example.org/paper.pdf"
+            return FakeResponse()
+
+    fetcher = SafeWebFetcher(
+        max_bytes=1024,
+        resolver=lambda host, port: ["93.184.216.34"],
+    )
+    fetcher.opener = FakeOpener()
+    result = fetcher.fetch("https://archive.example.org/paper.pdf")
+    assert result.content_type == "application/pdf"
+    assert result.data.startswith(b"%PDF-")
+
+
 def test_public_url_validator_rejects_local_and_private_addresses():
     resolver = lambda host, port: ["93.184.216.34"]
     _validate_public_url("https://example.org/path", resolver)
