@@ -212,10 +212,21 @@ function base64ToBytes(value) {
 }
 
 export function ttsEnabled(env) {
-  return env?.TTS_ENABLED === "true"
-    && env?.TTS_BILLING_ACKNOWLEDGED === "I_ACKNOWLEDGE_BILLABLE_TTS"
-    && typeof env?.GCP_PROJECT_ID === "string" && env.GCP_PROJECT_ID.length > 0
-    && typeof env?.GOOGLE_SERVICE_ACCOUNT_JSON === "string" && env.GOOGLE_SERVICE_ACCOUNT_JSON.length > 0;
+  if (env?.TTS_ENABLED !== "true"
+      || env?.TTS_BILLING_ACKNOWLEDGED !== "I_ACKNOWLEDGE_BILLABLE_TTS"
+      || typeof env?.GCP_PROJECT_ID !== "string" || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(env.GCP_PROJECT_ID)
+      || typeof env?.GOOGLE_SERVICE_ACCOUNT_JSON !== "string" || !env.GOOGLE_SERVICE_ACCOUNT_JSON) return false;
+  try {
+    const account = JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+    return plainObject(account)
+      && typeof account.client_email === "string" && /^[^\s@]+@[^\s@]+$/.test(account.client_email)
+      && typeof account.private_key === "string"
+      && account.private_key.includes("-----BEGIN PRIVATE KEY-----")
+      && account.private_key.includes("-----END PRIVATE KEY-----")
+      && (account.token_uri === undefined || typeof account.token_uri === "string" && account.token_uri.startsWith("https://"));
+  } catch {
+    return false;
+  }
 }
 
 export class AuthorityService {
