@@ -634,3 +634,11 @@ Branch de desenvolvimento: `feat/charon-external-authority-worker`.
 - Dois testes determinísticos cobrem a expiração entre validação e commit, provando que não há ticket nem chamada ao provedor quando a aprovação expira.
 - HEAD: `dd66f0ea6789f89300dcf03dd527fff3e66d4bd8`. CI push e pull_request: `testes` e `authority-worker` SUCCESS. Núcleo Worker: 12 passed; suíte Python Biblr: 595 passed; smoke test SQLite local: PASS; Wrangler dry-run: PASS.
 - PR #91 continua draft; merge, deploy, provisionamento de segredos e TTS real não foram executados.
+
+
+### Contrato exato do áudio de saída — 2026-12-16
+
+- O Worker agora rejeita qualquer resposta que não seja WAV RIFF completo, PCM linear, mono, 16 bits, 48 kHz, com alinhamento e tamanhos de chunks consistentes. Não aceita fallback silencioso para 24 kHz, estéreo ou outra profundidade.
+- Testes adicionados para rejeitar 24 kHz, estéreo e PCM 8 bits; saídas inválidas deixam a operação em `UNCERTAIN` e nunca são repetidas.
+- HEAD: `4b438c11c04888026121621071819daa1d3d9f09`. CI push e pull_request: todos os checks SUCCESS. Worker: 13 passed; suíte Python: 595 passed; smoke test SQLite local e Wrangler dry-run: PASS.
+- A tentativa intermediária em `c054113` falhou somente porque um assert de teste ainda esperava o fixture WAV antigo de 44 bytes; o fixture correto de 46 bytes foi aplicado em `4b438c1` e os checks finais passaram.
