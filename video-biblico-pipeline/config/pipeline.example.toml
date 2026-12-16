@@ -20,6 +20,12 @@ palavras_por_cena = 55           # ~20–25 s por imagem
 engine = "ffmpeg"               # ffmpeg | ID de plugin instalado
 allowed_plugins = []            # IDs de plugins Python explicitamente confiáveis
 
+[research]
+require_evidence = false        # true: roteiro documental só usa claims com suporte direto no perfil selecionado
+editorial_profile_id = "biblr-biblical"
+max_evidence = 100
+max_claims = 80
+
 [roteiro]
 geracao_segmentada = true       # plano + seções + metadados em chamadas menores, com retomada
 tipo_conteudo = "biblico"      # biblico | documental
