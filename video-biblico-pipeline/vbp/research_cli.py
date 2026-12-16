@@ -13,29 +13,41 @@ from .research_store import ResearchStore
 from .research_workflow import ingest_local_document
 
 
-def ingest(store: ResearchStore, root: Path, relative_path: str) -> dict:
-    """Ingest one explicitly selected local document."""
-    return ingest_local_document(store, root, relative_path)
+def ingest(store: ResearchStore, root: Path, relative_path: str,
+           *, editorial_profile_id: str = "biblr-biblical") -> dict:
+    """Ingest one explicitly selected local document into one editorial namespace."""
+    return ingest_local_document(
+        store, root, relative_path, editorial_profile_id=editorial_profile_id
+    )
 
 
 def search(store: ResearchStore, query: str, *, limit: int = 10,
            source_id: str | None = None, match: str = "all",
-           expand: bool = False) -> list[dict]:
+           expand: bool = False,
+           editorial_profile_id: str | None = None) -> list[dict]:
     """Retrieve evidence, optionally using controlled lexical expansion."""
     if expand:
         from .research_query_expansion import search_expanded
-        return search_expanded(store, query, limit=limit, source_id=source_id, match=match)
-    return store.search(query, limit=limit, source_id=source_id, match=match)
+        rows = search_expanded(store, query, limit=limit, source_id=source_id, match=match)
+    else:
+        rows = store.search(query, limit=limit, source_id=source_id, match=match)
+    if editorial_profile_id is None:
+        return rows
+    return [row for row in rows if store.get_source(row["source_id"]).get(
+        "editorial_profile_id", "biblr-biblical"
+    ) == editorial_profile_id]
 
 
 def build(store: ResearchStore, llm, evidence_ids: list[str], *,
-          episode: str | None = None, temperature: float = 0.0) -> dict:
+          episode: str | None = None, temperature: float = 0.0,
+          editorial_profile_id: str | None = None) -> dict:
     """Extract claims and assess their evidence using the shared LLM client."""
     builder = KnowledgeBuilder(store, llm)
     return builder.extract_and_assess(
         evidence_ids,
         episode=episode,
         temperature=temperature,
+        editorial_profile_id=editorial_profile_id,
     )
 
 
