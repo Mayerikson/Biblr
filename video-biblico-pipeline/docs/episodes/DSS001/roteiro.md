@@ -38,13 +38,13 @@ O Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão b
 
 ## 4. Uma biblioteca de vozes diferentes
 
-Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras comunitárias, hinos, orações, escritos apocalípticos e documentos relacionados à vida religiosa e jurídica judaica.
+Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras e normas comunitárias, hinos, orações, escritos apocalípticos e outros textos relacionados à vida religiosa judaica.
 
 Essa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir. Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro.
 
-A Regra da Comunidade descreve como um grupo organizava a vida coletiva. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto entre os Filhos da Luz e os Filhos das Trevas.
+A Regra da Comunidade apresenta normas para a vida do grupo chamado yahad. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto escatológico entre os Filhos da Luz e os Filhos das Trevas.
 
-Esses documentos dão uma ideia da diversidade de escritos preservados. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.
+Esses documentos ilustram a diversidade de escritos preservados. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.
 
 ## 5. Como os manuscritos sobreviveram
 
@@ -110,6 +110,9 @@ As fontes abaixo estão vinculadas às seções e cenas correspondentes do story
 - [Israel Antiquities Authority — Discovery and Publication](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)
 - [Israel Antiquities Authority — Discovery Sites](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites)
 - [Library of Congress — Two Thousand Years Later](https://www.loc.gov/exhibits/scrolls/today.html)
+- [Israel Museum — Rule of Community Scroll (1QS)](https://www.imj.org.il/en/node/6594062)
+- [Israel Museum — The War Scroll (1QM)](https://dss.collections.imj.org.il/war)
+- [Library of Congress — Translation of The Community Rule Scroll](https://www.loc.gov/exhibits/scrolls/trans3.html)
 
 ### 5. Como os manuscritos sobreviveram
 - [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
