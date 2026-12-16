@@ -135,3 +135,33 @@ def test_environment_adapter_fails_closed_and_requires_https(monkeypatch):
     monkeypatch.setenv("BIBLR_VOICE_AUTHORITY_URL","https://authority.example")
     client = adapter.from_environment()
     assert client.base_url == "https://authority.example/"
+
+
+def test_operation_status_reads_only_and_reports_uncertain(monkeypatch):
+    seen = {}
+
+    def fake(req, timeout):
+        seen.update(
+            method=req.get_method(),
+            url=req.full_url,
+            auth=req.get_header("Authorization"),
+            timeout=timeout,
+        )
+        return Response({
+            "operation_id": "DSS001-scene-001",
+            "status": "UNCERTAIN",
+            "failure_code": "provider_or_response_uncertain",
+        })
+
+    monkeypatch.setattr(adapter, "urlopen", fake)
+    client = adapter.CloudflareVoiceAuthority(
+        "https://authority.example", "app-secret", "reviewer-secret"
+    )
+
+    status = client.charon_operation_status("DSS001-scene-001")
+
+    assert status == "UNCERTAIN"
+    assert seen["method"] == "GET"
+    assert seen["url"] == "https://authority.example/v1/charon/operations/DSS001-scene-001"
+    assert seen["auth"] == "Bearer app-secret"
+    assert seen["timeout"] == 20
