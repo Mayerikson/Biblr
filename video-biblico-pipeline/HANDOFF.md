@@ -613,6 +613,7 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Criado MATRIZ-EVIDENCIAS-DSS001-27-CENAS.md. A matriz mapeia as afirmações centrais de cada uma das 27 cenas para fontes e localizadores específicos (página/linhas/seções), com limites explícitos de interpretação.
 - Referências do storyboard JSON e do roteiro JSON/Markdown foram refinadas para melhorar a correspondência entre afirmação e fonte; a seção de conservação usa o endereço canônico da IAA.
 - Cena 12 continua sincronizada em roteiro e storyboard. A matriz registra os limites das variantes de Isaías 53:11 e 2:9b–10 e evita concluir qual forma é original.
+- Revisão adicional da seção 4: “documentos jurídicos” foi substituído por “regras e normas comunitárias” para não sugerir um corpus de registros legais não demonstrado. A Regra da Comunidade agora é descrita como texto normativo do yahad; o Rolo da Guerra é qualificado como confronto escatológico. Fontes diretas do Israel Museum, Library of Congress e Oxford Academic foram adicionadas à cena 16 e à matriz.
 - A matriz é uma primeira cobertura claim-level das afirmações centrais, não uma edição crítica completa nem parecer independente. Afirmações secundárias e a revisão humana final continuam necessárias.
 - CVI-19 V2 permanece a versão de trabalho, SHA-256 3667b78b552b471f33abc5a748eb9805b4bf6f3947d93f1c8885fe8cf271d372. V1 e DEC-002 preservados.
 - CI do HEAD anterior: run #675 ainda queued na última consulta. Não atribuir os 586 testes do HEAD anterior ao HEAD que inclui a matriz.
