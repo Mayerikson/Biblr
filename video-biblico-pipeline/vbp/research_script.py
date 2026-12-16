@@ -1,0 +1,221 @@
+"""Evidence context builder for documentary script generation.
+
+Only directly supported claims in the selected editorial namespace are exposed
+to the script generator. All included claims remain pending human review.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+
+from .editorial_profiles import load_profile
+from .research_store import ResearchStore
+
+
+class ResearchScriptError(ValueError):
+    """Raised when the research corpus cannot safely ground a script."""
+
+
+def _table_exists(conn, name: str) -> bool:
+    return conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+        (name,),
+    ).fetchone() is not None
+
+
+def build_script_research_context(
+    store: ResearchStore,
+    topic: str,
+    editorial_profile_id: str = "biblr-biblical",
+    *,
+    max_evidence: int = 100,
+    max_claims: int = 80,
+) -> dict:
+    """Build a compact, deterministic claim/evidence context for one episode."""
+    if not isinstance(store, ResearchStore):
+        raise TypeError("store deve ser uma instância de ResearchStore")
+    if not isinstance(topic, str) or not topic.strip():
+        raise ResearchScriptError("tema do episódio vazio")
+    if isinstance(max_evidence, bool) or not isinstance(max_evidence, int) or not 1 <= max_evidence <= 200:
+        raise ResearchScriptError("max_evidence deve estar entre 1 e 200")
+    if isinstance(max_claims, bool) or not isinstance(max_claims, int) or not 1 <= max_claims <= 200:
+        raise ResearchScriptError("max_claims deve estar entre 1 e 200")
+    profile = load_profile(editorial_profile_id, require_active=True)
+    hits = store.search(
+        topic,
+        limit=max_evidence,
+        match="any",
+        editorial_profile_id=profile.profile_id,
+    )
+    evidence_ids = list(dict.fromkeys(
+        item["evidence_id"] for item in hits if item.get("evidence_id")
+    ))
+    if not evidence_ids:
+        return {
+            "status": "BLOCKED",
+            "reason": "nenhuma evidência indexada corresponde ao tema no perfil selecionado",
+            "editorial_profile_id": profile.profile_id,
+            "topic": topic,
+            "claims": [],
+            "allowed_references": [],
+            "sources": [],
+            "context_sha256": hashlib.sha256(b"").hexdigest(),
+            "pending_human_review": True,
+        }
+
+    placeholders = ",".join("?" for _ in evidence_ids)
+    with store.state.conn() as conn:
+        if not _table_exists(conn, "research_claim_assessments"):
+            return {
+                "status": "BLOCKED",
+                "reason": "ainda não existem avaliações de suporte no Knowledge Engine",
+                "editorial_profile_id": profile.profile_id,
+                "topic": topic,
+                "claims": [],
+                "allowed_references": [],
+                "sources": [],
+                "context_sha256": hashlib.sha256(b"").hexdigest(),
+                "pending_human_review": True,
+            }
+        rows = conn.execute(
+            f"""
+            SELECT
+                c.record_json AS claim_json,
+                e.record_json AS evidence_json,
+                s.record_json AS source_json,
+                a.record_json AS assessment_json
+            FROM research_citations AS cit
+            JOIN research_claims AS c ON c.claim_id = cit.claim_id
+            JOIN research_evidences AS e ON e.evidence_id = cit.evidence_id
+            JOIN research_sources AS s ON s.source_id = cit.source_id
+            JOIN research_source_scopes AS scope ON scope.source_id = s.source_id
+            JOIN research_claim_assessments AS a
+                ON a.claim_id = cit.claim_id
+                AND a.evidence_id = cit.evidence_id
+            WHERE scope.editorial_profile_id = ?
+                AND e.evidence_id IN ({placeholders})
+                AND a.support_status = 'DIRECT'
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM research_claim_assessments AS contradictory
+                    WHERE contradictory.claim_id = c.claim_id
+                        AND contradictory.support_status = 'CONTRADICTORY'
+                )
+            ORDER BY c.claim_id, s.title, e.evidence_id
+            """,
+            [profile.profile_id, *evidence_ids],
+        ).fetchall()
+
+    grouped: dict[str, dict] = {}
+    source_map: dict[str, dict] = {}
+    for row in rows:
+        claim = json.loads(row["claim_json"])
+        evidence = json.loads(row["evidence_json"])
+        source = json.loads(row["source_json"])
+        assessment = json.loads(row["assessment_json"])
+        claim_id = claim["claim_id"]
+        source_id = source["source_id"]
+        source_map[source_id] = {
+            "source_id": source_id,
+            "title": source["title"],
+            "canonical_url": source.get("canonical_url"),
+            "verification_status": source.get("verification_status", "UNVERIFIED"),
+            "content_sha256": source.get("content_sha256"),
+            "author": source.get("author"),
+            "organization": source.get("organization"),
+        }
+        item = grouped.setdefault(claim_id, {
+            "claim_id": claim_id,
+            "text": claim["text"],
+            "claim_type": claim["claim_type"],
+            "editorial_profile_id": profile.profile_id,
+            "evidence": [],
+            "references": [],
+            "review_status": "PENDING_HUMAN",
+        })
+        item["evidence"].append({
+            "evidence_id": evidence["evidence_id"],
+            "source_id": source_id,
+            "source_title": source["title"],
+            "canonical_url": source.get("canonical_url"),
+            "locator": evidence["locator"],
+            "excerpt": evidence["excerpt"],
+            "excerpt_sha256": evidence["excerpt_sha256"],
+            "support_status": assessment["support_status"],
+            "assessment_id": assessment["assessment_id"],
+            "assessment_reasoning": assessment["reasoning"],
+            "review_status": assessment["review_status"],
+            "source_verification_status": source.get("verification_status", "UNVERIFIED"),
+        })
+        if source["title"] not in item["references"]:
+            item["references"].append(source["title"])
+
+    claims = list(grouped.values())[:max_claims]
+    for item in claims:
+        item["evidence"].sort(key=lambda entry: (entry["source_title"], entry["evidence_id"]))
+        item["references"].sort()
+    sources = sorted(
+        [item for item in source_map.values()
+         if any(item["source_id"] in {e["source_id"] for e in claim["evidence"]} for claim in claims)],
+        key=lambda item: (item["title"], item["source_id"]),
+    )
+    allowed_references = sorted({
+        reference
+        for claim in claims
+        for reference in claim["references"]
+    })
+    canonical = json.dumps({
+        "editorial_profile_id": profile.profile_id,
+        "topic": topic,
+        "claims": claims,
+        "sources": sources,
+    }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return {
+        "status": "PASS" if claims else "BLOCKED",
+        "reason": None if claims else "nenhuma afirmação com suporte direto foi encontrada para o tema",
+        "editorial_profile_id": profile.profile_id,
+        "topic": topic,
+        "claims": claims,
+        "allowed_references": allowed_references,
+        "sources": sources,
+        "context_sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+        "pending_human_review": True,
+    }
+
+
+def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
+    """Create the script's traceability manifest without relying on LLM output."""
+    by_id = {item["claim_id"]: item for item in context.get("claims", [])}
+    used_ids = sorted({
+        claim_id
+        for section in sections
+        for claim_id in section.get("claim_ids", [])
+        if claim_id in by_id
+    })
+    used_claims = [by_id[claim_id] for claim_id in used_ids]
+    used_sources = sorted({
+        source_id
+        for claim in used_claims
+        for evidence in claim["evidence"]
+        for source_id in [evidence["source_id"]]
+    })
+    source_by_id = {item["source_id"]: item for item in context.get("sources", [])}
+    return {
+        "schema_version": "biblr.script_research_manifest.v1",
+        "editorial_profile_id": context["editorial_profile_id"],
+        "context_sha256": context["context_sha256"],
+        "pending_human_review": True,
+        "claim_ids": used_ids,
+        "source_ids": used_sources,
+        "claims": [
+            {
+                "claim_id": claim["claim_id"],
+                "text": claim["text"],
+                "claim_type": claim["claim_type"],
+                "evidence_ids": sorted({item["evidence_id"] for item in claim["evidence"]}),
+                "references": claim["references"],
+            }
+            for claim in used_claims
+        ],
+        "sources": [source_by_id[source_id] for source_id in used_sources if source_id in source_by_id],
+    }
