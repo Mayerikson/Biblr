@@ -280,3 +280,10 @@ Novidades:
 - Criado `CINEMATIC-QUALITY-STANDARD.md` como padrão proposto.
 - Preservados o orquestrador supervisionado, os gates humanos, Bounded Efficiency e Explain Observability existentes.
 - Nenhuma alteração de código, stack, configuração de produção ou dependência foi incluída.
+
+
+## Unreleased — PR #79 Voice Lab multiprovedor (2026-12-16)
+
+- Sincronizada a branch com `main`; CI de push e pull request aprovados no HEAD final `8bbae4e` (**586 testes PASS**).
+- Registradas as correções e regressões dos achados da terceira auditoria nas rodadas posteriores, incluindo integridade da recuperação Charon, bloqueio de reenvio de cena comprometida e isolamento de falhas do ledger no benchmark.
+- PR permanece sem merge até revisão independente por terceiro. Backend externo de autoridade, TTS real, Windows nativo, faturamento e licenciamento permanecem NOT_RUN; nenhum transporte pago foi liberado.
