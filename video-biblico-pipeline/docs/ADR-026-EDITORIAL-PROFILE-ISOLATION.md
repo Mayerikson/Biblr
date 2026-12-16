@@ -99,7 +99,7 @@ Perfis futuros não serão ativados apenas por existirem como arquivos. Exigem r
 - Migração do Research Store.
 - Maior exigência de qualidade e revisão editorial.
 - A pesquisa web inicial depende de um adaptador HTML que pode mudar; a interface de provedor permite substituição.
-- O comando research run já orquestra planejamento, descoberta, ingestão, extração e avaliação em uma operação limitada. A integração automática dessa operação como etapa interna de vbp run permanece posterior; por enquanto o operador inicia a pesquisa explicitamente.
+- O comando research run orquestra planejamento, descoberta, ingestão, extração e avaliação em uma operação limitada. O estágio ROTEIRO também pode disparar esse fluxo quando research.auto_run, research.allow_network e research.allow_llm estiverem explicitamente ativos. Todos são false por padrão; uma tentativa é persistida para impedir repetição automática e gasto recorrente.
 
 ## Critérios de conclusão desta ADR
 
