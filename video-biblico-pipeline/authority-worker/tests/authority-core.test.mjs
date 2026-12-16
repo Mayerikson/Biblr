@@ -133,6 +133,13 @@ test("approval upload rejects changed pin, duplicate JSON keys and changed evide
     error => error.code === "pin_mismatch");
 });
 
+test("approval and evidence bytes are re-hashed before a dispatch ticket is issued", async () => {
+  const {service,store,request,pin} = await setup();
+  store.state.approvals[pin].evidence_b64 = "ZmFrZS1ldmlkZW5jZQ==";
+  await assert.rejects(service.issueTicket(request,"app"),
+    error => error.status === 503 && error.code === "evidence_corrupt");
+});
+
 test("TTS remains blocked unless both explicit gates and Google credentials are configured", async () => {
   let calls = 0;
   const {service,request} = await setup({enabled:false,transport:async()=>{calls++;return {audio:makeWav(),mime:"audio/wav"};}});
