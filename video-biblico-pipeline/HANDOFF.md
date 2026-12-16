@@ -589,3 +589,14 @@ Branch de desenvolvimento: `feat/charon-external-authority-worker`.
 - CI acrescenta testes Node para CAS, concorrência, precedência da revogação, uso único, incerteza sem retry e bloqueio do TTS. A execução CI desta branch ainda precisa concluir.
 
 **Não homologado:** deploy Cloudflare, provisionamento dos tokens, backend externo real, Google OAuth/service account, faturamento, resposta e reconciliação após perda HTTP, Windows nativo e síntese real. O backend não armazena áudio; após COMPLETED, guarda apenas hash/metadados. Se a resposta se perder, não há reenvio automático e o áudio deve ser reconciliado externamente.
+
+
+### Validação final da implementação de referência — 2026-12-16
+
+- HEAD da branch: `8737141aadf24c9c3b81860a3ed599865f6d308c`.
+- CI push e pull request: `testes` e `authority-worker` concluídos em SUCCESS.
+- Suíte Python Biblr: 595 passed.
+- Núcleo Worker: 10 testes Node passed.
+- Smoke test local com Wrangler dev e Durable Object SQLite: PASS; validou CAS concorrente, separação de papéis, aprovação/evidência e gate TTS fechado.
+- Wrangler 4.175.0 deploy --dry-run: PASS.
+- PR #91 permanece draft; nenhum merge ou deploy foi executado.
