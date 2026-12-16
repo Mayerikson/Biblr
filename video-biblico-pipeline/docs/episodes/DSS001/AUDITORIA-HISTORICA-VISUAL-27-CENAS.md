@@ -1,8 +1,8 @@
 # DSS001 — auditoria histórica e visual do storyboard
 
-**Data:** 16/12/2026  
-**Escopo:** storyboard oficial de 27 cenas + recorte CVI-19 de 19 cenas.  
-**Base:** branch docs/dss001-editorial-reconciliation-2026-12-16; storyboard oficial e roteiro JSON atuais.  
+**Data:** 16/12/2026
+**Escopo:** storyboard oficial de 27 cenas + recorte CVI-19 de 19 cenas.
+**Base:** branch docs/dss001-editorial-reconciliation-2026-12-16; storyboard oficial e roteiro JSON atuais.
 **Natureza:** auditoria documental e de direção de arte; não equivale a parecer acadêmico independente, aprovação teológica final ou autorização de mídia.
 
 ## 1. Resultado executivo
@@ -13,7 +13,7 @@ A auditoria confirma uma distinção importante:
 - O **recorte CVI-19** concentra os problemas visuais mais sérios. Dez cenas têm descrições/prompts que acrescentam ações, objetos, materiais ou procedimentos sem sustentação específica. Esses prompts não devem ser usados para gerar mídia antes da revisão.
 - A matriz CVI-19 anterior era provisória e não rastreava afirmações por trecho. Esta auditoria inicia a trilha por cena, mas não substitui a validação final de cada afirmação e a revisão humana.
 
-**Resultado do storyboard oficial após as correções desta revisão:** 27 PASS, 0 WARN, 0 FAIL.  
+**Resultado do storyboard oficial após as correções desta revisão:** 27 PASS, 0 WARN, 0 FAIL.
 **Resultado visual CVI-19 V1 (antes da revisão):** 7 PASS, 2 WARN, 10 FAIL. FAIL significa bloquear o prompt V1 para geração; não significa que a narração inteira da cena seja falsa. **V2:** os 12 prompts sinalizados foram reescritos e as 19 cenas receberam referências; a V2 ainda não foi reclassificada nem aprovada por revisão humana.
 
 Nenhuma imagem, TTS, render ou publicação foi executada.
