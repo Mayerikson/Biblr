@@ -100,7 +100,10 @@ def _canonical_search_url(value: str) -> str | None:
     if not isinstance(value, str) or not value.strip():
         return None
     candidate = value.strip()
-    parsed = urlparse(candidate)
+    try:
+        parsed = urlparse(candidate)
+    except ValueError:
+        return None
     if parsed.hostname and parsed.hostname.lower().endswith("duckduckgo.com"):
         target = parse_qs(parsed.query).get("uddg", [])
         if target:
@@ -380,11 +383,16 @@ def discover_web_sources(
                 except (KeyError, TypeError):
                     failures.append({"stage": "search_result", "query": query, "reason": "invalid_result"})
                     continue
-            canonical = _canonical_search_url(hit.url)
-            if not canonical or canonical in seen_urls:
+            try:
+                canonical = _canonical_search_url(hit.url)
+            except ValueError:
+                canonical = None
+            title = str(hit.title).strip()[:500]
+            snippet = str(hit.snippet).strip()[:1000]
+            if not canonical or not title or canonical in seen_urls:
                 continue
             seen_urls.add(canonical)
-            hits.append((query, SearchHit(canonical, hit.title[:500], hit.snippet[:1000])))
+            hits.append((query, SearchHit(canonical, title, snippet)))
             if len(hits) >= max_sources:
                 break
         if len(hits) >= max_sources:
