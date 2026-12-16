@@ -48,6 +48,12 @@ Retomada executada a partir de CHECKPOINT-FIM-DE-SESSAO.md. A sessão fechou a p
 - SHA-256 do conteúdo JSON UTF-8 com newline final da V2: 3667b78b552b471f33abc5a748eb9805b4bf6f3947d93f1c8885fe8cf271d372.
 - DEC-002 não é transferida para a V2; nova revisão humana e novo selo são obrigatórios.
 
+## 4.1 Refinamento adicional da seção 4
+
+- “Documentos relacionados à vida religiosa e jurídica” foi substituído por “regras e normas comunitárias e outros textos relacionados à vida religiosa”, evitando sugerir um conjunto de registros legais não demonstrado pelas fontes citadas.
+- A Regra da Comunidade passou a ser descrita como texto que apresenta normas para o grupo chamado yahad; o Rolo da Guerra como confronto escatológico entre os Filhos da Luz e os Filhos das Trevas.
+- Referências diretas do Israel Museum, da tradução da Library of Congress e de estudo acadêmico Oxford foram adicionadas ao roteiro, storyboard e matriz de evidências.
+
 ## 5. Validações
 
 - Parsing JSON: PASS para roteiro, storyboard oficial, CVI-19 V1 e V2.
