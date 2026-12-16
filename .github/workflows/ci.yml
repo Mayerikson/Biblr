@@ -269,3 +269,23 @@ jobs:
               test "$(wc -l < /proc/net/dev)" -eq 3
               bash scripts/ci-synthetic.sh
             ' bash "$host_net"
+
+  authority-worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: video-biblico-pipeline/authority-worker
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Testar autoridade e despacho sintético
+        run: node --test tests/authority-core.test.mjs
+      - name: Validar bundle Wrangler sem deploy
+        run: npx --yes wrangler@4.102.0 deploy --dry-run --outdir ./dist
+      - name: Verificar whitespace
+        run: git -C ../.. diff --check
