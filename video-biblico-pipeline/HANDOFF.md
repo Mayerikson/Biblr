@@ -490,3 +490,18 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Destinos de fichas ancorados no diretório, commit por arquivo com registro de recuperação e serialização por perfil. Preservada a invalidação de direitos e selo.
 - FFmpeg usa a cópia verificada do áudio identificado no manifesto. O pipeline protege o episódio entre cache e render, e o SQLite bloqueia PASS concorrente enquanto houver reserva ativa.
 - Rede bloqueada: 60 testes focados e 419 na suíte passaram. Windows nativo NOT_RUN. PR aberto para revisão, sem merge. Veja [reproduções e recuperação](docs/VOICE-LAB-CORRECOES-P1-P2.md).
+
+### DSS001 — Narração da cena 1 editorial
+
+- A alternativa 1 aprovada pelo proprietário foi aplicada ao gancho do roteiro e ao campo texto da cena 1 do storyboard de 27 cenas. O [registro da revisão](docs/episodes/DSS001/REVISAO-NARRACAO-CENA-01.md) guarda os hashes e a base anterior.
+- Validação local com rede bloqueada: 40 casos editoriais, de storyboard, invalidação e revisão de arte passaram. A comparação estrutural confirmou as cenas 2–27 e as referências preservadas. A autorização operacional segue pendente para os novos hashes.
+
+### DSS001 — Ajustes editoriais das cenas 6 a 20
+
+- Aplicadas somente as oito cenas autorizadas a partir de ffce063. A [rastreabilidade](docs/episodes/DSS001/REVISAO-EDITORIAL-CENAS-06-20.md) registra as decisões e os hashes. Cenas 12 e 16 mantidas até aprovação das referências específicas.
+- Rede bloqueada: 59 testes editoriais, storyboard, CVI e revisão de arte aprovados. A comparação estrutural confirmou 19 cenas intactas, referências preservadas e CVI-19 intacto. Gate de produção pendente.
+
+### DSS001 — Aplicação editorial das cenas 12 e 16
+
+- As duas redações aprovadas foram sincronizadas no roteiro e no storyboard de 27 cenas. O [registro da revisão](docs/episodes/DSS001/REVISAO-NARRACAO-CENAS-12-16.md) identifica testemunhos, fontes e hashes. Conferência direta das fichas do Israel Museum e das edições impressas NOT_RUN.
+- Validação local com rede bloqueada: 59 testes editoriais, storyboard, CVI e revisão de arte. Comparação estrutural confirmou as outras 25 cenas intactas. Revisão do diff pelo proprietário e gate de produção pendentes.
