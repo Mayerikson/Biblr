@@ -286,7 +286,7 @@ jobs:
       - name: Testar autoridade e despacho sintético
         run: node --test tests/authority-core.test.mjs
       - name: Validar bundle Wrangler sem deploy
-        run: npx --yes wrangler@4.102.0 deploy --dry-run --outdir ./dist
+        run: npx --yes wrangler@4.175.0 deploy --dry-run --outdir ./dist
       - name: Smoke test local do Durable Object SQLite
         shell: bash
         run: |
@@ -296,7 +296,7 @@ jobs:
           app_hash="$(printf '%s' "$app_token" | sha256sum | cut -d' ' -f1)"
           reviewer_hash="$(printf '%s' "$reviewer_token" | sha256sum | cut -d' ' -f1)"
           printf 'APP_TOKEN_SHA256=%s\nREVIEWER_TOKEN_SHA256=%s\nREVIEWER_ID=ci-reviewer\n' "$app_hash" "$reviewer_hash" > .dev.vars
-          npx --yes wrangler@4.102.0 dev --local --ip 127.0.0.1 --port 8787 > /tmp/biblr-authority-worker.log 2>&1 &
+          npx --yes wrangler@4.175.0 dev --local --ip 127.0.0.1 --port 8787 > /tmp/biblr-authority-worker.log 2>&1 &
           worker_pid=$!
           trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
           ready=0
