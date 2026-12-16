@@ -18,6 +18,7 @@ from .research_contracts import (
     validate_citation,
 )
 from .research_store import ResearchStore
+from .editorial_profiles import load_profile
 
 
 SCHEMA = """
@@ -130,9 +131,20 @@ class KnowledgeBuilder:
         *,
         episode: str | None = None,
         temperature: float = 0.0,
+        editorial_profile_id: str | None = None,
     ) -> dict:
         """Run all LLM work first; write claims, citations and assessments in one transaction."""
         material = self._load_evidences(evidence_ids)
+        profile_ids = {
+            item["source"].get("editorial_profile_id", "biblr-biblical")
+            for item in material
+        }
+        if len(profile_ids) != 1:
+            raise KnowledgeBuilderError("um lote de conhecimento não pode misturar perfis editoriais")
+        inferred_profile_id = next(iter(profile_ids))
+        if editorial_profile_id is not None and editorial_profile_id != inferred_profile_id:
+            raise KnowledgeBuilderError("evidências pertencem a outro perfil editorial")
+        profile = load_profile(inferred_profile_id, require_active=True)
         compact = [
             {
                 "evidence_id": item["evidence"]["evidence_id"],
@@ -153,8 +165,11 @@ class KnowledgeBuilder:
             "o suporte textual. Se não houver afirmação sustentada, retorne claims "
             "vazio. Responda somente JSON no formato "
             '{"claims":[{"text":"...","claim_type":"FACT",'
-            '"evidence_ids":["ev-id"]}]}. Evidências:\n'
-            + json.dumps(compact, ensure_ascii=False)
+            '"evidence_ids":["ev-id"]}]}.\n'
+            f"PERFIL EDITORIAL: {profile.display_name} ({profile.domain}). "
+            f"DISTINÇÕES OBRIGATÓRIAS: {json.dumps(profile.research['distinctions'], ensure_ascii=False)}. "
+            f"ORIENTAÇÃO: {profile.research['query_guidance']}\n"
+            "EVIDÊNCIAS:\n" + json.dumps(compact, ensure_ascii=False)
         )
         extracted, extraction_meta = self._llm_json(
             extraction_prompt, temperature=temperature,
@@ -188,10 +203,11 @@ class KnowledgeBuilder:
             if any(eid not in evidence_by_id for eid in cited_ids):
                 raise KnowledgeBuilderError("claim referencia evidência fora do lote")
 
-            claim_id = _stable_id("claim", claim_type, claim_text.strip())
+            claim_id = _stable_id("claim", inferred_profile_id, claim_type, claim_text.strip())
             claim = {
                 "schema_version": CLAIM_VERSION,
                 "claim_id": claim_id,
+                "editorial_profile_id": inferred_profile_id,
                 "text": claim_text.strip(),
                 "claim_type": claim_type,
                 "notes": "Extraída pelo Knowledge Builder; requer revisão humana.",
@@ -209,6 +225,7 @@ class KnowledgeBuilder:
                 citation = {
                     "schema_version": CITATION_VERSION,
                     "citation_id": citation_id,
+                    "editorial_profile_id": inferred_profile_id,
                     "claim_id": claim_id,
                     "evidence_id": evidence_id,
                     "source_id": source_id,
@@ -252,7 +269,8 @@ class KnowledgeBuilder:
                 )
                 assessment = {
                     "schema_version": ASSESSMENT_VERSION,
-                    "assessment_id": _stable_id("assessment", *semantic_parts),
+                    "assessment_id": _stable_id("assessment", inferred_profile_id, *semantic_parts),
+                    "editorial_profile_id": inferred_profile_id,
                     "claim_id": claim_id,
                     "evidence_id": evidence_id,
                     "source_id": source_id,
