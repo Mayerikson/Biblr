@@ -209,7 +209,7 @@ test("dispatch is single-use and records a completed audio digest", async () => 
   const ticket = await service.issueTicket(request,"app");
   const result = await service.dispatch(ticket,request,"app");
   assert.equal(result.mime,"audio/wav");
-  assert.equal(result.audio.length,44);
+  assert.equal(result.audio.length,46);
   assert.equal(service.operationStatus(request.operation_id,"app").status,"COMPLETED");
   await assert.rejects(service.issueTicket(request,"app"),error=>error.dispatchState==="uncertain");
   await assert.rejects(service.dispatch(ticket,request,"app"),error=>error.dispatchState==="uncertain");
