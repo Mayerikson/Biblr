@@ -6,7 +6,9 @@
 - Adiciona descoberta web limitada e o comando research run, que orquestra planejamento LLM, captura HTTP(S), ingestão, extração e avaliação; fontes permanecem UNVERIFIED.
 - Conecta claims com suporte DIRECT ao roteiro segmentado e gera manifesto de rastreabilidade por seção.
 - Permite pesquisa automática dentro do estágio ROTEIRO somente com auto_run, allow_network e allow_llm explicitamente habilitados; tentativas são persistidas para evitar repetição inadvertida.
-- Mantém perfis History/Science em draft e revisão humana obrigatória. CI da PR #93: 608 testes PASS.
+- Adiciona ingestão local/web de PDF com dependência opcional `pypdf`, validação de assinatura, limite de 500 páginas/2 milhões de caracteres e rejeição de PDFs criptografados ou sem camada textual.
+- Preserva marcadores de página nos chunks de evidência com locadores PAGE; PDFs digitalizados ainda exigem OCR externo futuro.
+- Mantém perfis History/Science em draft e revisão humana obrigatória. CI anterior: 608 testes PASS no SHA `1a4cca5`; commits posteriores aguardam nova execução.
 
 
 ## Unreleased — Integridade WAV do PR #79
