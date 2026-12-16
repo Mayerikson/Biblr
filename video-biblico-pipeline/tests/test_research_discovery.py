@@ -206,7 +206,7 @@ def test_one_command_research_runs_discovery_extraction_and_assessment(tmp_path)
                     "queries": ["manuscript archive primary records"],
                 }
             if stage == "KNOWLEDGE_EXTRACT":
-                match = re.search(r'"evidence_id":\\s*"([^"]+)"', prompt)
+                match = re.search(r'"evidence_id":\s*"([^"]+)"', prompt)
                 assert match is not None
                 return {"claims": [{
                     "text": "The archive preserves manuscript records.",
