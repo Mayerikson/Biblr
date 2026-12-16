@@ -352,11 +352,29 @@ def cmd_voice(cfg, args) -> int:
                        for row in result["providers"].values()))
     if args.action == "charon-decision":
         from .voice_authority import record_charon_decision
+        from .local_files import pinned_directory
 
         try:
-            event = record_charon_decision(args.decision, args.sha256, args.reference)
+            approval_bytes = evidence_bytes = None
+            if args.decision == "approve":
+                directory_path = ROOT / "config" / "charon-authorizations"
+                with pinned_directory(directory_path) as directory:
+                    approval_bytes = directory.read(args.sha256 + ".json", limit=65_536)
+                    if approval_bytes is None or hashlib.sha256(approval_bytes).hexdigest() != args.sha256:
+                        raise ValueError("registro de aprovação Charon ausente ou SHA-256 divergente")
+                    approval = voices._decode_voice_card(approval_bytes)
+                    evidence_hash = approval.get("evidence_sha256")
+                    if not isinstance(evidence_hash, str) or len(evidence_hash) != 64:
+                        raise ValueError("digest da evidência Charon inválido")
+                    evidence_bytes = directory.read(evidence_hash + ".evidence", limit=2_000_000)
+                    if evidence_bytes is None or hashlib.sha256(evidence_bytes).hexdigest() != evidence_hash:
+                        raise ValueError("evidência Charon ausente ou SHA-256 divergente")
+            event = record_charon_decision(
+                args.sha256, args.decision, args.reference,
+                approval_bytes=approval_bytes, evidence_bytes=evidence_bytes,
+            )
             _print({"status": "PASS", "sequence": event.sequence, "actor": event.actor, "sha256": event.digest})
-        except ValueError as exc:
+        except (OSError, ValueError) as exc:
             print(f"charon-decision: {exc}", file=sys.stderr)
             return 1
         return 0
