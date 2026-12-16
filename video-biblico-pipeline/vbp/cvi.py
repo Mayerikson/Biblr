@@ -35,12 +35,15 @@ def resolve_visual_type(
         proposed_type if isinstance(proposed_type, str) and proposed_type in ALLOWED_VISUAL_TYPES
         else None
     )
-    try:
-        confidence = float(semantic_confidence)
-        if isinstance(semantic_confidence, bool) or not math.isfinite(confidence):
-            confidence = 0.0
-    except (TypeError, ValueError, OverflowError):
+    if isinstance(semantic_confidence, bool) or not isinstance(semantic_confidence, (int, float)):
         confidence = 0.0
+    else:
+        try:
+            confidence = float(semantic_confidence)
+            if not math.isfinite(confidence):
+                confidence = 0.0
+        except (TypeError, ValueError, OverflowError):
+            confidence = 0.0
     confidence = confidence if 0.0 <= confidence <= 1.0 else 0.0
 
     scores: dict[str, int] = {}
