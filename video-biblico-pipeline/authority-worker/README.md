@@ -33,6 +33,11 @@ A identidade do ator é derivada do token autenticado no Worker. O cliente não 
 5. Preencha BIBLR_VOICE_AUTHORITY_URL em .env.authority.local com a URL workers.dev e copie as quatro linhas desse arquivo para o .env local do Biblr.
 6. Não grave tokens, hashes, service account JSON ou .dev.vars no Git.
 
+
+### Limite de rollback do provedor
+
+O SQLite-backed Durable Object oferece Point-in-Time Recovery por até 30 dias. Isso protege contra erros operacionais, mas também significa que um administrador da conta Cloudflare pode restaurar o objeto para um estado anterior. Portanto, este backend está fora do domínio de restauração do SQLite local do Biblr, mas ainda não é imutável contra um administrador/restore da própria conta Cloudflare. Não execute PITR no namespace de produção sem reconciliar o head com evidência externa independente. Se o modelo de ameaça exigir resistência também a rollback administrativo do provedor, será necessário adicionar um segundo anchor imutável (por exemplo, R2 Bucket Lock em bucket separado ou outro trust domain) antes da homologação final.
+
 ### Charon / TTS
 
 O gateway implementa Gemini 3.8 Flash TTS via Vertex AI com service account OAuth, mas a integração é deliberadamente inoperante por padrão. A API de TTS do Vertex AI é billable. Para qualquer homologação tarifada, o owner deve primeiro revisar preço, projeto Google Cloud, permissões IAM e política de faturamento. Só então pode provisionar GOOGLE_SERVICE_ACCOUNT_JSON, GCP_PROJECT_ID, TTS_ENABLED=true e TTS_BILLING_ACKNOWLEDGED=true.
