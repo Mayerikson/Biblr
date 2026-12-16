@@ -1,3 +1,5 @@
+> **Atualização em 16/12/2026:** este documento permanece como auditoria preliminar de 10/12 e evidência histórica. A auditoria atual do storyboard oficial de 27 cenas e do recorte CVI-19 está em [AUDITORIA-HISTORICA-VISUAL-27-CENAS.md](AUDITORIA-HISTORICA-VISUAL-27-CENAS.md). A cópia corrigida do CVI-19 está em [storyboard-revisado-v2.json](cvi-19/storyboard-revisado-v2.json); a V1 e a decisão DEC-002 foram preservadas.
+
 # DSS001 — auditoria factual e documental preliminar
 
 **Data:** 10/12/2026
