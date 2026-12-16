@@ -64,7 +64,7 @@ function makeWav() {
   return bytes;
 }
 
-async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"}), enabled = true} = {}) {
+async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"}), enabled = true, expiresAt = "2026-12-17T20:00:00.000Z"} = {}) {
   const store = new MemoryStore();
   let now = NOW;
   let sequence = 0;
@@ -79,7 +79,7 @@ async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"
     profile:"m-documentario-charon", provider:"gemini", voice:"Charon",
     model:"gemini-3.8-flash-tts", purpose:"episode_narration",
     reference_sha256:"a".repeat(64), reviewer:"owner-reviewer",
-    approved_at:"2026-12-16T20:00:00.000Z", expires_at:"2026-12-17T20:00:00.000Z",
+    approved_at:"2026-12-16T20:00:00.000Z", expires_at:expiresAt,
     evidence_reference:"fixture://rights-record",
     evidence_sha256:await sha256Hex(evidence),
     text_sha256:[await sha256Hex(text)],
@@ -131,6 +131,34 @@ test("approval upload rejects changed pin, duplicate JSON keys and changed evide
     error => error.status === 400);
   await assert.rejects(service.registerApproval("0".repeat(64),raw,evidence,"reviewer","owner-reviewer"),
     error => error.code === "pin_mismatch");
+});
+
+test("ticket issuance rechecks approval expiry inside the atomic transaction", async () => {
+  const {service,store,request,setNow} = await setup({
+    expiresAt:new Date(NOW + 1_000).toISOString(),
+  });
+  service.tokenFactory = () => {
+    setNow(NOW + 2_000);
+    return "ticket-issued-after-expiry";
+  };
+  await assert.rejects(service.issueTicket(request,"app"),
+    error => error instanceof AuthorityError && error.code === "approval_expired");
+  assert.equal(Object.keys(store.state.tickets).length,0);
+});
+
+test("dispatch rechecks approval expiry atomically even while the ticket remains valid", async () => {
+  let transportCalls = 0;
+  const {service,store,request} = await setup({
+    expiresAt:new Date(NOW + 1_000).toISOString(),
+    transport:async()=>{transportCalls++;return {audio:makeWav(),mime:"audio/wav"};},
+  });
+  const ticket = await service.issueTicket(request,"app");
+  let clockCalls = 0;
+  service.clock = () => (++clockCalls <= 2 ? NOW : NOW + 2_000);
+  await assert.rejects(service.dispatch(ticket,request,"app"),
+    error => error instanceof AuthorityError && error.code === "approval_expired");
+  assert.equal(transportCalls,0);
+  assert.equal(store.getOperation(request.operation_id),null);
 });
 
 test("approval and evidence bytes are re-hashed before a dispatch ticket is issued", async () => {
