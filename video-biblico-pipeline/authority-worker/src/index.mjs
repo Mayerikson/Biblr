@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { AuthorityService, AuthorityError, CAPTURE_STREAM, CHARON_STREAM, parseJsonStrict } from "./authority-core.mjs";
+import { AuthorityService, AuthorityError, CAPTURE_STREAM, CHARON_STREAM, parseJsonStrict, ttsEnabled } from "./authority-core.mjs";
 
 const SCHEMA = [
 "CREATE TABLE IF NOT EXISTS streams (stream TEXT PRIMARY KEY, sequence INTEGER NOT NULL, head TEXT NOT NULL)",
@@ -310,7 +310,7 @@ export default {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/healthz") {
       return json({status:"ok",service:"biblr-charon-authority",version:1,
-        tts_enabled:env.TTS_ENABLED === "true" && env.TTS_BILLING_ACKNOWLEDGED === "I_ACKNOWLEDGE_BILLABLE_TTS"});
+        tts_enabled:ttsEnabled(env)});
     }
     const role = await authenticate(request,env);
     if (!role) return json({error:"unauthorized",message:"credencial inválida"},401);
