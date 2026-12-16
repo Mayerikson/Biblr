@@ -83,6 +83,8 @@ def test_script_manifest_is_deterministic_and_keeps_source_provenance(tmp_path):
     assert first == second
     assert first["pending_human_review"] is True
     assert first["claim_ids"] == [built["claims"][0]["claim_id"]]
+    assert first["claims"][0]["evidence"][0]["evidence_id"] == "ev-test-001"
+    assert first["claims"][0]["evidence"][0]["excerpt_preview"]
     assert first["sources"][0]["source_id"] == context["sources"][0]["source_id"]
 
 
