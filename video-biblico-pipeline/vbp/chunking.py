@@ -110,10 +110,15 @@ def _locator(
     """Build a contract-compatible, auditable locator."""
 
     page_pattern = re.compile(r"\\[\\[BIBLR_PAGE:(\\d+)\\]\\]")
-    page_numbers = [
+    page_matches = list(page_pattern.finditer(text))
+    active_page = next(
+        (match for match in reversed(page_matches) if match.start() <= start),
+        None,
+    )
+    page_numbers = ([int(active_page.group(1))] if active_page else []) + [
         int(match.group(1))
-        for match in page_pattern.finditer(text)
-        if match.start() < end and match.end() > start
+        for match in page_matches
+        if start < match.start() < end
     ]
     if page_numbers:
         first_page, last_page = min(page_numbers), max(page_numbers)
