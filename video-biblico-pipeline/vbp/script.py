@@ -216,6 +216,13 @@ def to_markdown(script: dict) -> str:
                 f"- [{claim.get('claim_id')}] {claim.get('text')} "
                 f"(evidências: {', '.join(claim.get('evidence_ids', []))})"
             )
+            for evidence in claim.get("evidence", []):
+                preview = " ".join(evidence.get("excerpt_preview", "").split())
+                lines.append(
+                    f"  - {evidence.get('evidence_id')} | {evidence.get('source_title')} "
+                    f"| {evidence.get('locator')} | {evidence.get('support_status')} "
+                    f"| {preview}"
+                )
         lines += ["", "### Fontes consultadas"]
         for source in manifest.get("sources", []):
             url = source.get("canonical_url") or "URL não registrada"
