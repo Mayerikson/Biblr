@@ -106,3 +106,35 @@ def test_segmented_generation_resumes_completed_sections(tmp_path, cfg, episode)
     assert not progress_file.exists()
     assert not any(prompt.startswith("ETAPA: roteiro_plano") for prompt in second_provider.prompts)
     assert not any("Seção 1 de" in prompt for prompt in second_provider.prompts)
+
+
+def test_research_grounded_mode_blocks_when_corpus_has_no_direct_claims(tmp_path, episode):
+    from conftest import SpyProvider
+    from vbp.pipeline import Pipeline
+
+    cfg = load_config(
+        path=tmp_path / "research-required.toml",
+        overrides={
+            "geral": {"workspace": str(tmp_path / "research-required-workspace")},
+            "roteiro": {
+                "tipo_conteudo": "documental",
+                "geracao_segmentada": True,
+                "secoes_min": 6,
+                "secoes_max": 6,
+            },
+            "research": {
+                "require_evidence": True,
+                "editorial_profile_id": "biblr-biblical",
+                "min_direct_claims": 6,
+            },
+        },
+    )
+    provider = SpyProvider()
+    pipeline = Pipeline(cfg, providers=[provider], echo=False)
+    pipeline.state.add_episode(*episode)
+
+    summary = pipeline.run("EP001", until="ROTEIRO")
+    assert summary["stages"][0]["status"] == "BLOCKED"
+    assert "nenhuma evidência indexada" in summary["stages"][0]["reason"]
+    assert provider.prompts == []
+    assert (pipeline.ep_dir("EP001") / "diagnostico_roteiro.json").exists()
