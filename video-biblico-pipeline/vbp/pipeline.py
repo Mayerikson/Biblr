@@ -224,6 +224,8 @@ class Pipeline:
                         previous_report = json.loads(research_report_path.read_text(encoding="utf-8"))
                     except (OSError, json.JSONDecodeError):
                         previous_report = {}
+                if not isinstance(previous_report, dict):
+                    previous_report = {}
                 if previous_report.get("request_hash") == request_hash:
                     raise StageResult(
                         "BLOCKED",
@@ -231,14 +233,30 @@ class Pipeline:
                     )
 
                 from .research_cli import run_research
-                research_result = run_research(
-                    store,
-                    self.llm,
-                    topic,
-                    editorial_profile_id=research_profile_id,
-                    episode=ep["id"],
-                    **research_limits,
-                )
+                try:
+                    research_result = run_research(
+                        store,
+                        self.llm,
+                        topic,
+                        editorial_profile_id=research_profile_id,
+                        episode=ep["id"],
+                        **research_limits,
+                    )
+                except BudgetExceeded as exc:
+                    d.mkdir(parents=True, exist_ok=True)
+                    research_report_path.write_text(
+                        json.dumps({
+                            "schema_version": "biblr.research-run-report.v1",
+                            "request_hash": request_hash,
+                            "editorial_profile_id": research_profile_id,
+                            "topic": topic,
+                            "limits": research_limits,
+                            "result": {"status": "BLOCKED", "reason": str(exc)},
+                            "budget": self.budget.report(),
+                        }, ensure_ascii=False, indent=2, allow_nan=False),
+                        encoding="utf-8",
+                    )
+                    raise
                 d.mkdir(parents=True, exist_ok=True)
                 research_report_path.write_text(
                     json.dumps({
