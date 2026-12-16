@@ -62,14 +62,14 @@ def resolve_visual_type(
         decision = valid_rule
         reason = "proposta semântica ausente ou inválida; mantida classificação determinística"
         accepted = False
-    elif proposal == valid_rule:
-        decision = valid_rule
-        reason = "concordância entre regras e análise semântica"
-        accepted = True
     elif confidence < min_semantic_confidence:
         decision = valid_rule
         reason = "confiança semântica abaixo do limiar"
         accepted = False
+    elif proposal == valid_rule:
+        decision = valid_rule
+        reason = "concordância entre regras e análise semântica"
+        accepted = True
     elif proposal == "representacao_de_conservacao" and not scores.get(proposal):
         decision = valid_rule
         reason = "conservação exige evidência de procedimento na narração"
