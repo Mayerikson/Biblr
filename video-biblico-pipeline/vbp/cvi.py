@@ -35,18 +35,20 @@ def resolve_visual_type(
         proposed_type if isinstance(proposed_type, str) and proposed_type in ALLOWED_VISUAL_TYPES
         else None
     )
-    confidence = (
-        float(semantic_confidence)
-        if type(semantic_confidence) in (int, float) and 0 <= semantic_confidence <= 1
-        else 0.0
-    )
+    try:
+        confidence = float(semantic_confidence)
+        if isinstance(semantic_confidence, bool) or not math.isfinite(confidence):
+            confidence = 0.0
+    except (TypeError, ValueError):
+        confidence = 0.0
+    confidence = confidence if 0.0 <= confidence <= 1.0 else 0.0
 
     scores: dict[str, int] = {}
     if isinstance(rule_scores, dict):
         for key, value in rule_scores.items():
             if key not in ALLOWED_VISUAL_TYPES or isinstance(value, bool):
                 continue
-            if isinstance(value, int) or isinstance(value, float) and math.isfinite(value):
+            if isinstance(value, (int, float)) and math.isfinite(float(value)):
                 scores[key] = max(0, int(value))
 
     ranked = sorted(scores.values(), reverse=True)
@@ -58,18 +60,18 @@ def resolve_visual_type(
         decision = valid_rule
         reason = "proposta semântica ausente ou inválida; mantida classificação determinística"
         accepted = False
-    elif confidence < min_semantic_confidence:
-        decision = valid_rule
-        reason = "confiança semântica abaixo do limiar"
-        accepted = False
-    elif proposal == "representacao_de_conservacao" and proposal != valid_rule and not scores.get(proposal):
-        decision = valid_rule
-        reason = "conservação exige evidência de procedimento na narração"
-        accepted = False
     elif proposal == valid_rule:
         decision = valid_rule
         reason = "concordância entre regras e análise semântica"
         accepted = True
+    elif confidence < min_semantic_confidence:
+        decision = valid_rule
+        reason = "confiança semântica abaixo do limiar"
+        accepted = False
+    elif proposal == "representacao_de_conservacao" and not scores.get(proposal):
+        decision = valid_rule
+        reason = "conservação exige evidência de procedimento na narração"
+        accepted = False
     elif margin > max_rule_margin_for_override:
         decision = valid_rule
         reason = "evidência determinística predominante; proposta semântica não sobrescreve"
