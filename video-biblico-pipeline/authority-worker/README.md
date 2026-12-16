@@ -26,11 +26,11 @@ A identidade do ator é derivada do token autenticado no Worker. O cliente não 
 
 ### Provisionamento
 
-1. Crie/acesse uma conta Cloudflare e use o plano Workers Free com Durable Objects SQLite. No Free, a documentação atual indica 100.000 requests/dia para Workers e Durable Objects, 10 ms de CPU por invocação Worker, 100.000 linhas SQLite escritas/dia, 5 GB de armazenamento SQLite por conta e limite de 10 GB por Durable Object (o teto de 5 GB por conta no Free prevalece); exceder limites pode fazer operações falharem, sem conversão automática para o plano pago. Em Workers Paid, há cobrança por uso. Confira o plano da conta antes de implantar.
-2. A partir desta pasta, faça o deploy: npx wrangler@4.175.0 deploy.
-3. No diretório video-biblico-pipeline, execute python scripts/generate-charon-authority-secrets.py --reviewer-id <identificador-exato-do-revisor>. O script gera .env.authority.local e authority-worker/.authority-secrets.json, ambos ignorados pelo Git, sem imprimir tokens.
-4. Para deploy sem comandos locais, adicione como GitHub Actions repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, APP_TOKEN_SHA256, REVIEWER_TOKEN_SHA256 e REVIEWER_ID. O API token deve ter permissão para publicar Workers e administrar o binding Durable Objects.
-5. Depois que a PR for integrada à main, execute Actions → Deploy Charon Authority (TTS disabled) → Run workflow. O workflow só roda em main, publica o Worker e mantém TTS desabilitado.
+1. Crie/acesse uma conta Cloudflare e confirme o plano Workers Free com Durable Objects SQLite. No Free, há limites diários de requests/CPU e gravações SQLite; o armazenamento SQLite é limitado a 5 GB por conta. Consulte as quotas vigentes antes do deploy; exceder limites pode fazer operações falharem, sem conversão automática para o plano pago. Em Workers Paid, há cobrança por uso.
+2. No diretório video-biblico-pipeline, execute python scripts/generate-charon-authority-secrets.py --reviewer-id <identificador-exato-do-revisor>. O script gera .env.authority.local e authority-worker/.authority-secrets.json, ambos ignorados pelo Git, sem imprimir tokens.
+3. Adicione como GitHub Actions repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, APP_TOKEN_SHA256, REVIEWER_TOKEN_SHA256 e REVIEWER_ID. O API token deve ter permissão para publicar Workers e administrar o binding Durable Objects. Os dois hashes devem vir do arquivo .authority-secrets.json; não use os tokens em texto puro como secrets de hash.
+4. Depois que a PR for integrada à main, execute Actions → Deploy Charon Authority (TTS disabled) → Run workflow. O workflow só roda em main, publica o Worker e mantém TTS desabilitado.
+5. Alternativa de deploy manual: na pasta authority-worker, execute npx wrangler@4.175.0 deploy --secrets-file .authority-secrets.json, com autenticação Cloudflare já configurada. Não execute o deploy antes de gerar e fornecer os secrets obrigatórios.
 6. Preencha BIBLR_VOICE_AUTHORITY_URL em .env.authority.local com a URL workers.dev e copie as quatro linhas desse arquivo para o .env local do Biblr.
 7. Não grave tokens, hashes, service account JSON ou .dev.vars no Git.
 
