@@ -109,6 +109,19 @@ def _locator(
 ) -> dict:
     """Build a contract-compatible, auditable locator."""
 
+    page_pattern = re.compile(r"\\[\\[BIBLR_PAGE:(\\d+)\\]\\]")
+    page_numbers = [
+        int(match.group(1))
+        for match in page_pattern.finditer(text)
+        if match.start() < end and match.end() > start
+    ]
+    if page_numbers:
+        first_page, last_page = min(page_numbers), max(page_numbers)
+        return {
+            "type": "PAGE",
+            "value": f"pages={first_page}-{last_page};chars={start}-{end}",
+        }
+
     first_paragraph, last_paragraph = _paragraph_range(
         paragraphs, start, end
     )
