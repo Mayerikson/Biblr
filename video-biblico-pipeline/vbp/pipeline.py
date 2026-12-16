@@ -213,9 +213,15 @@ class Pipeline:
                     "max_claims": int(self.cfg.get_path("research.max_generated_claims", 24)),
                     "max_assessments": int(self.cfg.get_path("research.max_assessments", 48)),
                 }
+                request_settings = {
+                    **research_limits,
+                    "min_direct_claims": minimum_claims,
+                    "context_max_evidence": int(self.cfg.get_path("research.max_evidence", 100)),
+                    "context_max_claims": int(self.cfg.get_path("research.max_claims", 80)),
+                }
                 request_hash = sha256_text(
                     topic, research_profile_id,
-                    json.dumps(research_limits, sort_keys=True),
+                    json.dumps(request_settings, sort_keys=True),
                 )
                 research_report_path = d / "pesquisa.json"
                 previous_report = {}
@@ -250,7 +256,7 @@ class Pipeline:
                             "request_hash": request_hash,
                             "editorial_profile_id": research_profile_id,
                             "topic": topic,
-                            "limits": research_limits,
+                            "limits": request_settings,
                             "result": {"status": "BLOCKED", "reason": str(exc)},
                             "budget": self.budget.report(),
                         }, ensure_ascii=False, indent=2, allow_nan=False),
@@ -264,7 +270,7 @@ class Pipeline:
                         "request_hash": request_hash,
                         "editorial_profile_id": research_profile_id,
                         "topic": topic,
-                        "limits": research_limits,
+                        "limits": request_settings,
                         "result": research_result,
                         "budget": self.budget.report(),
                     }, ensure_ascii=False, indent=2, allow_nan=False),
