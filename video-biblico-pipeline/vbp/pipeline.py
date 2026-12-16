@@ -269,7 +269,32 @@ class Pipeline:
         completed = []
         for index, section_plan in enumerate(plan["secoes"]):
             cached_section = sections_by_index.get(str(index))
-            if isinstance(cached_section, dict) and isinstance(cached_section.get("texto"), str) and cached_section["texto"].strip():
+            cached_valid = (
+                isinstance(cached_section, dict)
+                and isinstance(cached_section.get("texto"), str)
+                and cached_section["texto"].strip()
+            )
+            if cached_valid and research_context is not None:
+                expected_ids = section_plan.get("claim_ids", [])
+                cached_ids = cached_section.get("claim_ids")
+                claim_index = {
+                    item["claim_id"]: item
+                    for item in research_context.get("claims", [])
+                }
+                supported_refs = {
+                    ref
+                    for claim_id in expected_ids
+                    for ref in claim_index.get(claim_id, {}).get("references", [])
+                }
+                cached_refs = cached_section.get("referencias")
+                cached_valid = (
+                    isinstance(cached_ids, list)
+                    and cached_ids == expected_ids
+                    and isinstance(cached_refs, list)
+                    and bool(cached_refs)
+                    and all(ref in supported_refs for ref in cached_refs)
+                )
+            if cached_valid:
                 completed.append(cached_section)
                 continue
 
