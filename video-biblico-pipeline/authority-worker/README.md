@@ -26,7 +26,7 @@ A identidade do ator é derivada do token autenticado no Worker. O cliente não 
 
 ### Provisionamento
 
-1. Crie/acesse uma conta Cloudflare e use o plano Workers Free com Durable Objects SQLite. No Free, a documentação atual indica 100.000 requests/dia para Workers e Durable Objects, 10 ms de CPU por invocação Worker, 100.000 linhas SQLite escritas/dia, 5 GB de armazenamento SQLite por conta e limite de 1 GB por Durable Object; exceder limites pode fazer operações falharem, sem conversão automática para o plano pago. Em Workers Paid, há cobrança por uso. Confira o plano da conta antes de implantar.
+1. Crie/acesse uma conta Cloudflare e use o plano Workers Free com Durable Objects SQLite. No Free, a documentação atual indica 100.000 requests/dia para Workers e Durable Objects, 10 ms de CPU por invocação Worker, 100.000 linhas SQLite escritas/dia, 5 GB de armazenamento SQLite por conta e limite de 10 GB por Durable Object (o teto de 5 GB por conta no Free prevalece); exceder limites pode fazer operações falharem, sem conversão automática para o plano pago. Em Workers Paid, há cobrança por uso. Confira o plano da conta antes de implantar.
 2. A partir desta pasta, faça o deploy: npx wrangler@4.175.0 deploy.
 3. No diretório video-biblico-pipeline, execute python scripts/generate-charon-authority-secrets.py --reviewer-id <identificador-exato-do-revisor>. O script gera .env.authority.local e authority-worker/.authority-secrets.json, ambos ignorados pelo Git, sem imprimir tokens.
 4. Para deploy sem comandos locais, adicione como GitHub Actions repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, APP_TOKEN_SHA256, REVIEWER_TOKEN_SHA256 e REVIEWER_ID. O API token deve ter permissão para publicar Workers e administrar o binding Durable Objects.
