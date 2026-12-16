@@ -14,11 +14,11 @@ jobs:
       run:
         working-directory: video-biblico-pipeline/authority-worker
     env:
-      CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      APP_TOKEN_SHA256: \${{ secrets.APP_TOKEN_SHA256 }}
-      REVIEWER_TOKEN_SHA256: \${{ secrets.REVIEWER_TOKEN_SHA256 }}
-      REVIEWER_ID: \${{ secrets.REVIEWER_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      APP_TOKEN_SHA256: ${{ secrets.APP_TOKEN_SHA256 }}
+      REVIEWER_TOKEN_SHA256: ${{ secrets.REVIEWER_TOKEN_SHA256 }}
+      REVIEWER_ID: ${{ secrets.REVIEWER_ID }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           for key in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID APP_TOKEN_SHA256 REVIEWER_TOKEN_SHA256 REVIEWER_ID; do
-            if [[ -z "\${!key}" ]]; then
+            if [[ -z "${!key}" ]]; then
               echo "Secret obrigatório ausente: $key"
               exit 1
             fi
