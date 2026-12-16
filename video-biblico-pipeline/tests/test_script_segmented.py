@@ -137,4 +137,4 @@ def test_research_grounded_mode_blocks_when_corpus_has_no_direct_claims(tmp_path
     assert summary["stages"][0]["status"] == "BLOCKED"
     assert "nenhuma evidência indexada" in summary["stages"][0]["reason"]
     assert provider.prompts == []
-    assert (pipeline.ep_dir("EP001") / "diagnostico_roteiro.json").exists()
+    assert not (pipeline.ep_dir("EP001") / "roteiro.json").exists()
