@@ -585,7 +585,7 @@ Branch de desenvolvimento: `feat/charon-external-authority-worker`.
 - Implementado adapter Python `vbp/cloudflare_authority.py`; `get_authority()` agora usa HTTPS configurado por ambiente e falha fechado quando ausente. Nenhum fallback local.
 - CLI `voice charon-decision approve` envia ao backend os bytes originais do registro de aprovação e da evidência, após conferir os hashes locais. Revogação usa credencial de revisor separada.
 - Credenciais são geradas localmente por `scripts/generate-charon-authority-secrets.py`; arquivos de tokens e hashes são ignorados pelo Git.
-- Worker TTS usa Gemini 3.8 Flash TTS via Vertex AI, mas `TTS_ENABLED=false` e `TTS_BILLING_ACKNOWLEDGED=false` por padrão. Não há service account Google no repositório e nenhum TTS foi executado.
+- Worker TTS usa Gemini 3.8 Flash TTS via Google Cloud Agent Platform API, mas `TTS_ENABLED=false` e `TTS_BILLING_ACKNOWLEDGED=false` por padrão. Não há service account Google no repositório e nenhum TTS foi executado.
 - CI acrescenta testes Node para CAS, concorrência, precedência da revogação, uso único, incerteza sem retry e bloqueio do TTS. A execução CI desta branch ainda precisa concluir.
 
 **Não homologado:** deploy Cloudflare, provisionamento dos tokens, backend externo real, Google OAuth/service account, faturamento, resposta e reconciliação após perda HTTP, Windows nativo e síntese real. O backend não armazena áudio; após COMPLETED, guarda apenas hash/metadados. Se a resposta se perder, não há reenvio automático e o áudio deve ser reconciliado externamente.
