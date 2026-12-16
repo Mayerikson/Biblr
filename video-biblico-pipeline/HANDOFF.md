@@ -614,3 +614,14 @@ Branch de desenvolvimento: `feat/charon-external-authority-worker`.
 
 - Criado workflow manual `.github/workflows/deploy-charon-authority.yml`, restrito a `main`, que publica com Wrangler 4.175.0 e injeta apenas hashes APP/REVIEWER + REVIEWER_ID a partir de GitHub Actions secrets. Ele valida que os dois gates TTS continuam `false`; não provisiona service account Google nem executa TTS.
 - O deploy ainda requer o proprietário adicionar GitHub repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `APP_TOKEN_SHA256`, `REVIEWER_TOKEN_SHA256` e `REVIEWER_ID`. Nenhum desses segredos foi criado ou lido nesta sessão.
+
+
+### Estado consolidado após revisão contínua — 2026-12-16
+
+- Branch `feat/charon-external-authority-worker`; PR #91 aberta em draft, sem merge.
+- HEAD antes desta atualização documental: `a20145ec3aa745356880fa60f8388d2685199b82`; comparação com `main`: 60 commits à frente, 0 atrás, 17 arquivos alterados.
+- Checks de push e pull_request no HEAD `a20145ec3aa745356880fa60f8388d2685199b82`: `testes` e `authority-worker` SUCCESS.
+- Revisão de provisionamento corrigiu a ordem: gerar credenciais primeiro, configurar GitHub Actions secrets e só então executar deploy manual ou workflow.
+- O workflow `deploy-charon-authority.yml` usa `wrangler deploy --secrets-file`, mecanismo oficialmente suportado; permanece restrito a `main` e exige secrets do proprietário.
+- O serviço Gemini 3.8 Flash TTS está alinhado ao schema REST documentado: `speechMetadata.style`, `speechConfig.voiceConfig.voice`, `responseFormat` AUDIO_WAV 48 kHz. Nenhuma chamada real foi executada.
+- Nenhum deploy, merge, provisionamento de secrets ou gasto foi feito nesta sessão.
