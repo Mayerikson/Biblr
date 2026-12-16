@@ -54,13 +54,13 @@
 | 6 | Pastores beduínos encontraram os primeiros rolos em 1947 numa caverna próxima de Qumran. | LOC-INTRO L28–30; IAA-DISCOVERY L50–57. | A cena não precisa representar o arremesso da pedra; esse detalhe é tradição narrada pela IAA. | PASS |
 | 7 | Os rolos passaram por comerciantes e estudiosos antes de seu reconhecimento acadêmico. | IAA-DISCOVERY L63–78 e L82–96. | A sequência geral é documentada; evitar inventar falas, gestos ou encontros além do registro. | PASS |
 | 8 | Entre 1947 e 1956, outras cavernas foram exploradas; milhares de fragmentos e mais de 900 textos foram identificados. | IAA-DISCOVERY L105–117; IAA-SITES L52–76; LOC-INTRO L28–33. | Alguns rolos estavam melhor preservados; muitos chegaram fragmentados. Não uniformizar o estado de todas as cavernas. | PASS |
-| 9 | Estudo, comparação, identificação e conservação permitiram interpretar os fragmentos. | IAA-DISCOVERY L115–121; IAA-CONSERVATION L49–55 e L97–112. | Não atribuir à cena contemporânea ferramentas, protocolos ou gestos técnicos não descritos pela fonte. | PASS factual / WARN visual |
+| 9 | Estudo, comparação, identificação e conservação permitiram interpretar os fragmentos. | IAA-DISCOVERY L115–121; IAA-CONSERVATION L49–55 e L97–112. | O prompt foi revisado para uma reconstituição genérica de pesquisadores dos anos 1950, sem identificar instituição, pessoas ou procedimento. | PASS |
 | 10 | 1QIsaᵃ é o Grande Rolo de Isaías, encontrado na Cave 1, preservando os 66 capítulos em 54 colunas. | IAA-SITES L55–56; IMJ-ISAIAH-PDF L13–18; IMJ-DIGITAL. | “Praticamente todo” é adequado; não gerar fac-símile sem referência visual autorizada. | PASS |
 | 11 | 1QIsaᵃ é muito anterior aos principais códices medievais e tem continuidade textual, mas também variantes. | LOC-INTRO L29–30; IMJ-ISAIAH-PDF L17–18; EVIDENCEPAGE-ISAIAH L34–36. | Não afirmar identidade completa com o texto massorético. | PASS |
 | 12 | Isaías 53:11: 1QIsaᵃ tem “luz”; Isaías 2:9b–10: 1QIsaᵃ não contém a segunda metade de 2:9 nem 2:10. | MEADE-ISA53 L17–34; EVIDENCEPAGE-ISAIAH L34–36, L50–56 e L187–195; ULRICH-2015. | Outros testemunhos preservam as leituras; a direção do desenvolvimento em 2:9b–10 é debatida. Não declarar qual forma é original como fato. | PASS |
 | 13 | O Grande Rolo é testemunho material antigo para estudar cópia, preservação e transmissão textual. | IMJ-ISAIAH-PDF L17–18; LOC-LIBRARY L26–27; IMJ-DIGITAL. | Não sugerir que um único rolo resolve toda a história textual. | PASS |
 | 14 | A coleção inclui textos bíblicos, apócrifos/pseudepígrafos, regras, comentários, visões apocalípticas e obras litúrgicas. | LOC-LIBRARY L26–36. | “Categorias” é uma classificação acadêmica; há divergência sobre a composição do conjunto. | PASS |
-| 15 | Os textos registram diferentes formas de interpretar tradições e organizar a vida coletiva. | LOC-LIBRARY L28–36; LOC-COMMUNITY L6–11; LOC-TODAY L31–35. | Não apresentar uma prática social específica como comprovada; reconstrução genérica. | PASS factual / WARN visual |
+| 15 | Os textos registram diferentes formas de interpretar tradições e organizar a vida coletiva. | LOC-LIBRARY L28–36; LOC-COMMUNITY L6–11; LOC-TODAY L31–35. | O prompt foi revisado para uma composição conceitual de fragmentos e fichas, sem representar prática social específica. | PASS |
 | 16 | Regra da Comunidade, Comentário de Habacuque e Rolo da Guerra são documentos do conjunto de Qumran; o Rolo da Guerra é associado aos Filhos da Luz e das Trevas. | IAA-SITES L55–56; IAA-DISCOVERY L82–84; LOC-LIBRARY L33–36; IMJ-DIGITAL. | Usar imagens genéricas sem texto ou caligrafia inventados. | PASS |
 | 17 | Nem todos os textos podem ser atribuídos com segurança a um único grupo. | LOC-LIBRARY L35–36; LOC-COMMUNITY L6–11. | Manter a formulação prudente “nem todos” e “com segurança”. | PASS |
 | 18 | O clima árido e a estabilidade de umidade/temperatura nas cavernas contribuíram para a preservação; o estado varia. | IAA-CONSERVATION L49–55; LOC-INTRO L37. | Não inferir o microclima de uma caverna específica a partir de uma paisagem genérica. | PASS |
@@ -80,7 +80,7 @@ Para melhorar a correspondência entre afirmação e fonte, as referências das 
 
 ## 4. Itens que ainda não são prova
 
-- As três cenas visuais WARN (4, 9 e 15) continuam reconstruções genéricas; não são imagens documentais.
+- Os prompts das cenas 4, 9 e 15 foram ajustados para composições conceituais/arquivísticas, sem representar reuniões, práticas comunitárias ou procedimentos não documentados. O storyboard oficial está 27 PASS, 0 WARN, 0 FAIL; a geração visual real ainda exige revisão humana.
 - A atribuição de todos os manuscritos a essênios não está comprovada.
 - A interpretação de Isaías 2:9b–10 não está encerrada.
 - O material de cada fragmento não deve ser inferido sem identificar o manuscrito.
