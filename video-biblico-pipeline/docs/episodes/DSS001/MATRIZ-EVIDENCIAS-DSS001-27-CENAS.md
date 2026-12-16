@@ -76,7 +76,7 @@
 
 ## 3. Ajustes de referência por cena aplicados ao storyboard
 
-Para melhorar a correspondência entre afirmação e fonte, as referências das cenas 2, 3, 8, 9, 10, 11, 16, 22, 26 e 27 devem incluir os localizadores acima. A referência de conservação da IAA deve usar o endereço canônico deadseascrolls.org.il, não o antigo subdomínio appspot.
+Para melhorar a correspondência entre afirmação e fonte, as referências das cenas 2, 3, 8, 9, 10, 11, 13, 16, 22, 26 e 27 foram alinhadas aos localizadores acima no storyboard JSON. As referências de seção no roteiro JSON/Markdown também foram refinadas. A página de conservação da IAA usa o endereço canônico deadseascrolls.org.il.
 
 ## 4. Itens que ainda não são prova
 
