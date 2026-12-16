@@ -39,7 +39,7 @@ def resolve_visual_type(
         confidence = float(semantic_confidence)
         if isinstance(semantic_confidence, bool) or not math.isfinite(confidence):
             confidence = 0.0
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         confidence = 0.0
     confidence = confidence if 0.0 <= confidence <= 1.0 else 0.0
 
