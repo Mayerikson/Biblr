@@ -436,6 +436,30 @@ def cmd_voice(cfg, args) -> int:
 
 def cmd_research(cfg, args) -> int:
     """CLI entrypoint for the evidence-grounded research subsystem."""
+    if args.action == "profiles":
+        from .editorial_profiles import list_profiles
+        _print(list_profiles())
+        return 0
+
+    if args.action == "discover":
+        if not args.confirm_llm:
+            raise ValueError("a descoberta pode consumir orçamento de LLM; informe --confirm-llm")
+        if not args.confirm_network:
+            raise ValueError("a descoberta acessa a internet; informe --confirm-network")
+        pipe = _pipeline(cfg, args)
+        store = research_cli.ResearchStore(pipe.state)
+        result = research_cli.discover(
+            store, pipe.llm, args.topic,
+            editorial_profile_id=args.profile,
+            max_queries=args.max_queries,
+            results_per_query=args.results_per_query,
+            max_sources=args.max_sources,
+            episode=args.episode,
+        )
+        result["budget"] = pipe.budget.report()
+        _print(result)
+        return 0 if result["status"] in {"PASS", "PARTIAL"} else 1
+
     if args.action == "ingest":
         store = research_cli.ResearchStore(_state(cfg))
         result = research_cli.ingest(
@@ -655,6 +679,17 @@ def main(argv: list[str] | None = None) -> int:
 
     research = sub.add_parser("research", help="pesquisa documental, evidências e Knowledge Engine")
     research_sub = research.add_subparsers(dest="action", required=True)
+    research_sub.add_parser("profiles", help="lista perfis editoriais e seus estados")
+    rd = research_sub.add_parser("discover", help="planeja buscas, consulta fontes web e ingere evidências")
+    rd.add_argument("--topic", required=True, help="tema da investigação")
+    rd.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo")
+    rd.add_argument("--max-queries", type=int, default=6)
+    rd.add_argument("--results-per-query", type=int, default=4)
+    rd.add_argument("--max-sources", type=int, default=12)
+    rd.add_argument("--episode", help="ID do episódio para rastreabilidade e orçamento")
+    rd.add_argument("--confirm-llm", action="store_true", help="confirma uma chamada de planejamento ao LLM")
+    rd.add_argument("--confirm-network", action="store_true", help="confirma pesquisa e captura de páginas públicas")
+
     ri = research_sub.add_parser("ingest", help="ingere um documento local autorizado")
     ri.add_argument("--root", type=Path, required=True, help="raiz autorizada dos documentos")
     ri.add_argument("--file", required=True, help="caminho relativo dentro da raiz autorizada")
