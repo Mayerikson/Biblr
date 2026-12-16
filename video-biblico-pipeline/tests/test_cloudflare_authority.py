@@ -167,6 +167,29 @@ def test_operation_status_reads_only_and_reports_uncertain(monkeypatch):
     assert seen["timeout"] == 20
 
 
+@pytest.mark.parametrize("payload", [
+    {"operation_id":"DSS001-scene-001","status":"UNKNOWN"},
+    {"operation_id":"different-operation","status":"NOT_FOUND"},
+    {"operation_id":"DSS001-scene-001"},
+])
+def test_operation_status_fails_closed_on_malformed_or_mismatched_response(monkeypatch,payload):
+    monkeypatch.setattr(adapter,"urlopen",lambda *args,**kwargs: Response(payload))
+    client = adapter.CloudflareVoiceAuthority(
+        "https://authority.example", "app-secret", "reviewer-secret"
+    )
+    with pytest.raises(AuthorityError,match="operação|estado"):
+        client.charon_operation_status("DSS001-scene-001")
+
+
+def test_operation_status_returns_not_found_only_for_explicit_remote_state(monkeypatch):
+    payload = {"operation_id":"DSS001-scene-001","status":"NOT_FOUND"}
+    monkeypatch.setattr(adapter,"urlopen",lambda *args,**kwargs: Response(payload))
+    client = adapter.CloudflareVoiceAuthority(
+        "https://authority.example", "app-secret", "reviewer-secret"
+    )
+    assert client.charon_operation_status("DSS001-scene-001") is None
+
+
 def test_cli_charon_status_reports_uncertain_without_dispatch(monkeypatch, capsys):
     from types import SimpleNamespace
 
