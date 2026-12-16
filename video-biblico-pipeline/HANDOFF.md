@@ -625,3 +625,12 @@ Branch de desenvolvimento: `feat/charon-external-authority-worker`.
 - O workflow `deploy-charon-authority.yml` usa `wrangler deploy --secrets-file`, mecanismo oficialmente suportado; permanece restrito a `main` e exige secrets do proprietário.
 - O serviço Gemini 3.8 Flash TTS está alinhado ao schema REST documentado: `speechMetadata.style`, `speechConfig.voiceConfig.voice`, `responseFormat` AUDIO_WAV 48 kHz. Nenhuma chamada real foi executada.
 - Nenhum deploy, merge, provisionamento de secrets ou gasto foi feito nesta sessão.
+
+
+### Correção adicional de corrida de expiração — 2026-12-16
+
+- Revisão encontrou uma janela entre validação da aprovação e commit de ticket/despacho: a aprovação poderia expirar durante essa janela, enquanto o ticket ainda estivesse válido.
+- O backend agora revalida a vigência e a identidade do revisor dentro da mesma transação síncrona que emite o ticket e que consome o ticket/inicia a operação.
+- Dois testes determinísticos cobrem a expiração entre validação e commit, provando que não há ticket nem chamada ao provedor quando a aprovação expira.
+- HEAD: `dd66f0ea6789f89300dcf03dd527fff3e66d4bd8`. CI push e pull_request: `testes` e `authority-worker` SUCCESS. Núcleo Worker: 12 passed; suíte Python Biblr: 595 passed; smoke test SQLite local: PASS; Wrangler dry-run: PASS.
+- PR #91 continua draft; merge, deploy, provisionamento de segredos e TTS real não foram executados.
