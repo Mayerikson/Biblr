@@ -218,7 +218,7 @@
     {
       "id": 14,
       "origem": "secao_4",
-      "texto": "Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras comunitárias, hinos, orações, escritos apocalípticos e documentos relacionados à vida religiosa e jurídica judaica.",
+      "texto": "Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras e normas comunitárias, hinos, orações, escritos apocalípticos e outros textos relacionados à vida religiosa judaica.",
       "referencias": [
         "Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)"
       ],
@@ -249,11 +249,14 @@
     {
       "id": 16,
       "origem": "secao_4",
-      "texto": "A Regra da Comunidade descreve como um grupo organizava a vida coletiva. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto entre os Filhos da Luz e os Filhos das Trevas. Esses documentos dão uma ideia da diversidade de escritos preservados.",
+      "texto": "A Regra da Comunidade apresenta normas para a vida do grupo chamado yahad. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto escatológico entre os Filhos da Luz e os Filhos das Trevas. Esses documentos ilustram a diversidade de escritos preservados.",
       "referencias": [
         "Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)",
         "Israel Antiquities Authority — Discovery Sites (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites)",
-        "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"
+        "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)",
+        "Israel Museum — Rule of Community Scroll (1QS) (https://www.imj.org.il/en/node/6594062)",
+        "Israel Museum — The War Scroll (1QM) (https://dss.collections.imj.org.il/war)",
+        "Library of Congress — Translation of The Community Rule Scroll (https://www.loc.gov/exhibits/scrolls/trans3.html)"
       ],
       "plano": "close_up",
       "movimento": "static",
