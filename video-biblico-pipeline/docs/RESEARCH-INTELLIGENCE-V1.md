@@ -149,9 +149,9 @@ Se a pesquisa estiver ausente ou insuficiente, a etapa ROTEIRO bloqueia. Não de
 
 ## O que a CI comprova — e o que não comprova
 
-No HEAD `1a4cca5c0628118ca65343c8cc8158700464de6d`, a execução GitHub Actions #864 concluiu com **608 testes aprovados**. O mesmo job executou duas passagens de DEMO01 com mídia sintética e renderização de demonstração.
+No HEAD de código `96b119e4e2c49734365108a80003897ea2235054`, as execuções GitHub Actions #895 (push) e #896 (pull request) concluíram com sucesso. O job obrigatório `testes` registrou **616 testes aprovados em 24,12 s**, incluindo o parser `pypdf` real e testes de rejeição de PDFs sem camada textual e criptografados. O commit documental subsequente `1287738a728d61f2eefbaa695360a2243023e111` atualiza o HANDOFF e a descrição da PR; sua CI #897/#898 foi disparada separadamente.
 
-Isso comprova a suíte automatizada e o caminho sintético coberto por ela. Não comprova:
+Isso comprova a suíte automatizada offline e os caminhos sintéticos cobertos por ela. Não comprova:
 - pesquisa web real ou validação humana das fontes;
 - aprovação de claims ou roteiro;
 - geração de imagens reais para DSS001;
@@ -164,8 +164,8 @@ Isso comprova a suíte automatizada e o caminho sintético coberto por ela. Não
 1. Executar a pesquisa real de DSS001 no ambiente autorizado, preservando URLs, trechos, datas de captura e hashes.
 2. Fazer revisão humana das fontes e claims; registrar decisão, responsável e justificativa sem promover automaticamente estados.
 3. Avaliar autoridade, independência, atualidade e adequação de cada fonte, além de suporte textual.
-4. Implementar ingestão de PDF com extração confiável e localizadores de página, mantendo limites e proveniência.
+4. Ampliar a validação da ingestão PDF com amostras documentais reais e revisão de extração/localizadores; OCR de documentos digitalizados permanece fora do escopo atual.
 5. Validar o roteiro DSS001 fundamentado e congelar o par roteiro/storyboard após aprovação humana.
 6. Só então avançar para homologação de mídia real em lote delimitado, com licenças, orçamento e gates operacionais verificados.
 
-**Estado:** Research Intelligence V1 implementada; ingestão PDF com localizadores de página adicionada na evolução seguinte. A CI anterior (608 testes) pertence ao SHA `1a4cca5c0628118ca65343c8cc8158700464de6d`; a série de commits PDF ainda aguarda execução de CI no HEAD atualizado. Execução externa real, revisão humana do corpus e homologação audiovisual DSS001 permanecem pendentes.
+**Estado em 16/12/2026:** Research Intelligence V1 e ingestão PDF textual com localizadores de página implementadas. CI do código PDF: 616 testes PASS no SHA `96b119e4e2c49734365108a80003897ea2235054`. Pesquisa externa real, validação de fontes, revisão humana do corpus e homologação audiovisual DSS001 permanecem pendentes.
