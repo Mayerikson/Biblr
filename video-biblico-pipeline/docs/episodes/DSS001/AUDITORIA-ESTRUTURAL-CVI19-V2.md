@@ -1,8 +1,8 @@
 # DSS001 — auditoria estrutural do CVI-19 V2
 
-**Data:** 16/12/2026  
-**Artefato:** `cvi-19/storyboard-revisado-v2.json`  
-**Blob Git do JSON:** `cdac2ad3a00ea66851296685eea7820029dcdab8`  
+**Data:** 16/12/2026
+**Artefato:** `cvi-19/storyboard-revisado-v2.json`
+**Blob Git do JSON:** `cdac2ad3a00ea66851296685eea7820029dcdab8`
 **Escopo:** integridade estrutural e triagem lexical automatizada; não é aprovação editorial, factual, teológica ou de direção de arte.
 
 ## Resultado
