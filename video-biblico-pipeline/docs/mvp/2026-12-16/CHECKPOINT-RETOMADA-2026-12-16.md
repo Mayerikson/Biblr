@@ -1,12 +1,12 @@
 # Biblr — checkpoint de retomada e auditoria DSS001
 
-**Data:** 16/12/2026  
-**Repositório:** Mayerikson/Biblr  
-**Módulo:** video-biblico-pipeline  
-**Episódio:** DSS001 — Manuscritos do Mar Morto  
-**Branch:** docs/dss001-editorial-reconciliation-2026-12-16  
-**PR:** https://github.com/Mayerikson/Biblr/pull/92  
-**Base:** main em 6aa547db4107da3ed92d1ce5971593d24c028212  
+**Data:** 16/12/2026
+**Repositório:** Mayerikson/Biblr
+**Módulo:** video-biblico-pipeline
+**Episódio:** DSS001 — Manuscritos do Mar Morto
+**Branch:** docs/dss001-editorial-reconciliation-2026-12-16
+**PR:** https://github.com/Mayerikson/Biblr/pull/92
+**Base:** main em 6aa547db4107da3ed92d1ce5971593d24c028212
 **Estado no momento do checkpoint:** PR #92 aberta em Draft; sem merge.
 
 ## 1. Resumo
