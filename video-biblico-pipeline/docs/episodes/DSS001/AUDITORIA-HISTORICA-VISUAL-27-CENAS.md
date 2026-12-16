@@ -13,7 +13,7 @@ A auditoria confirma uma distinção importante:
 - O **recorte CVI-19** concentra os problemas visuais mais sérios. Dez cenas têm descrições/prompts que acrescentam ações, objetos, materiais ou procedimentos sem sustentação específica. Esses prompts não devem ser usados para gerar mídia antes da revisão.
 - A matriz CVI-19 anterior era provisória e não rastreava afirmações por trecho. Esta auditoria inicia a trilha por cena, mas não substitui a validação final de cada afirmação e a revisão humana.
 
-**Resultado do storyboard oficial:** 22 PASS, 5 WARN, 0 FAIL.  
+**Resultado do storyboard oficial após as correções desta revisão:** 24 PASS, 3 WARN, 0 FAIL.  
 **Resultado visual CVI-19:** 7 PASS, 2 WARN, 10 FAIL (FAIL significa bloquear o prompt atual para geração; não significa que a narração inteira da cena seja falsa).
 
 Nenhuma imagem, TTS, render ou publicação foi executada.
@@ -61,13 +61,13 @@ A avaliação factual da narração e a avaliação da imagem são independentes
 | 9 | WARN | O texto sobre exame, conservação e comparação é sustentado por S2/S12. A imagem de mãos de pesquisador em mesa do século XX é genérica e não documenta procedimento específico. | Identificar como ilustração contemporânea genérica; não acrescentar instrumentos ou protocolos. |
 | 10 | PASS | 1QIsaᵃ, Caverna 1 e quase integralidade do livro de Isaías sustentados por S3/S8/S9. O prompt é deliberadamente genérico e não fac-similar. | Manter. |
 | 11 | PASS | Antiguidade em relação aos códices medievais e existência de variantes compatíveis com S1/S8/S10. | Manter; não afirmar que o texto é idêntico ao massorético. |
-| 12 | WARN | As duas variantes são reais, mas a redação atual não identifica Isaías 53:11 nem Isaías 2:9b–10. A fonte IAA Conservation não sustenta variante textual. | Especificar os versículos, registrar testemunhos paralelos e qualificar que a interpretação da ausência em 2:9b–10 é debatida. Atualizar referências. |
+| 12 | PASS | A redação foi corrigida para Isaías 53:11 e 2:9b–10; testemunhos paralelos e a natureza debatida da interpretação estão explicitados. | Correção aplicada ao roteiro JSON/Markdown e ao storyboard JSON; referências textuais atualizadas. |
 | 13 | PASS | A afirmação do manuscrito como testemunho para estudar transmissão textual é compatível com S5/S8/S9. A imagem não simula variantes específicas. | Manter. |
 | 14 | PASS | Categorias de textos bíblicos, comentários, regras, liturgia e apocalíptica sustentadas por S5. | Manter a ressalva de que as categorias são classificações acadêmicas, não consenso sobre autoria. |
 | 15 | WARN | A diversidade social é sustentada por S4/S5, mas o pátio com pessoas lendo e conversando não é registro de prática específica. | Manter apenas como reconstrução genérica, sem nomear comunidade, vestuário sectário ou rito específico. |
 | 16 | PASS | Regra da Comunidade, Comentário de Habacuque e Rolo da Guerra são objetos/documentos identificáveis em S3/S5/S9. | Manter manuscrito genérico; não inserir escrita inventada. |
 | 17 | PASS | Limite da atribuição de todos os textos a um único grupo sustentado por S4/S5. | Manter. |
-| 18 | WARN | O clima seco como fator de preservação é sustentado por S1/S12. A referência do Met (S14) comprova o jarro, não o clima; a imagem não mostra jarro. | Remover o Met desta cena e usar S12. Não inferir microclima exato a partir da paisagem. |
+| 18 | PASS | O clima seco como fator de preservação é sustentado por S1/S12. A referência inadequada ao Met foi removida porque comprova o jarro, não o clima. | Referências atualizadas para LOC Introduction e IAA Conservation; não inferir microclima exato a partir da paisagem. |
 | 19 | PASS | Fragmentação e vulnerabilidade após a retirada das cavernas sustentadas por S12/S13. | Manter. |
 | 20 | PASS | Cuidados atuais, armazenamento, limitação de manipulação e documentação sustentados por S12/S13. O prompt evita protocolo específico. | Manter. |
 | 21 | PASS | Imagens digitais e documentação para reduzir manuseio sustentadas por S12/S9. | Manter. |
@@ -80,7 +80,7 @@ A avaliação factual da narração e a avaliação da imagem são independentes
 
 ### 4.1 Correção factual necessária na cena 12
 
-A redação antiga diz apenas que “em Isaías 53” existe a palavra “luz” e que “no capítulo 2” parte de uma passagem não aparece no rolo. A forma precisa é:
+A redação anterior dizia apenas que “em Isaías 53” existe a palavra “luz” e que “no capítulo 2” parte de uma passagem não aparece no rolo. A forma corrigida, já aplicada ao roteiro e à cena 12, é:
 
 - **Isaías 53:11:** 1QIsaᵃ inclui אור (“luz”) após “ver”; o texto massorético não contém essa palavra nessa posição. Outros testemunhos de Qumran e a tradição grega também apresentam “luz” (S9/S10/S11).
 - **Isaías 2:9b–10:** 1QIsaᵃ não preserva a segunda metade do versículo 9 nem o versículo 10. Esses trechos aparecem em outros testemunhos antigos. Há interpretações acadêmicas concorrentes sobre a história textual dessas linhas; a ausência no 1QIsaᵃ não deve ser apresentada como prova isolada de qual forma é original (S11, linhas 187–195).
