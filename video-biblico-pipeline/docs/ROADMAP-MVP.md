@@ -9,6 +9,20 @@
 
 ---
 
+## Estado executivo — 2026-12-16
+
+- **Base atual:** main em `6aa547db4107da3ed92d1ce5971593d24c028212`. A PR #82 antiga permanece Draft, 25 commits atrás e sem merge; as alterações editoriais aprovadas foram recuperadas seletivamente em `docs/dss001-editorial-reconciliation-2026-12-16`.
+- **Editorial DSS001:** roteiro e storyboard de 27 cenas existentes; gancho e seções 2–5 sincronizados com os registros recuperados. Mudanças visuais/narrativas limitadas às cenas 1, 6–12, 16, 18 e 20. CI da nova PR e revisão humana final ainda pendentes.
+- **Direção/CVI:** CVI V1.2 e `review-art` já existem; PR #90 integrada para endurecimento de validação. CVI-19 (19 cenas) e storyboard editorial (27 cenas) são artefatos distintos. A triagem automatizada não substitui aprovação humana.
+- **Imagens:** adaptador Cloudflare Workers AI integrado; configuração de exemplo permanece em `placeholder`. Geração real, procedência, licença e aprovação dos 27 ativos: NOT_RUN.
+- **Voz:** Voice Lab multiprovedor da PR #79 integrado, 586 testes offline PASS. A PR #91 propõe a autoridade externa Charon e tem CI run #602 SUCCESS, mas permanece Draft, sem deploy/segredos/TTS real. Direitos, referência original, selo e homologação operacional continuam pendentes.
+- **Áudio/render:** FFmpeg e pipeline existentes. Sincronização audiovisual com mídia real, mixagem/QC e amostra homologada: NOT_RUN.
+- **Entrega final:** documentário completo, 3–5 Shorts e publicação multiplataforma não homologados. A publicação inicial continua manual e sujeita à aprovação humana.
+- **Governança:** esta retomada é uma reconciliação documental/editorial autorizada pelo proprietário. O controle central AVP ainda lista ICS-AFFILIATE-001 como única entrega principal ativa; nenhum WIP central foi transferido nesta atualização. Sem merge, deploy ou chamadas pagas nesta etapa.
+- **Checkpoint detalhado:** [reconciliação editorial de 2026-12-16](mvp/2026-12-16/RECONCILIACAO-EDITORIAL.md).
+
+---
+
 # 1. VISÃO DO PRODUTO
 
 O Biblr será uma plataforma inteligente de produção audiovisual e distribuição de conteúdo, inicialmente voltada para narrativas bíblicas e conteúdos educativos.
