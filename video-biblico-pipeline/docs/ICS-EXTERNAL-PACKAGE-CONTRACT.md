@@ -35,3 +35,10 @@ The imported package must still pass Biblr's own human approval gate. ICS commer
 ## Not yet implemented
 
 The schema, serializer, Biblr import function, deterministic native-schema mapper, external-mode pipeline branch, result manifest and cross-repository end-to-end tests remain NOT_IMPLEMENTED. This note records the required compatibility boundary; it does not claim the integration exists.
+
+
+## Day 2 implementation checkpoint — 2026-12-16
+
+The ICS side now has a local request builder in branch `feat/ics-biblr-handoff-contract-v1`. It validates the persisted package hash, commercial approval binding, current product/offer revisions and Product Intelligence shortlist, then emits deterministic JSON with publication hard-coded off. The builder does not call Biblr or create media jobs. Its authored offline tests are NOT_RUN pending CI.
+
+Biblr remains documentation-only at this checkpoint. No external-package importer, native script/storyboard mapper, external-mode pipeline branch or result manifest has been implemented. The existing Biblr pipeline remains unchanged. The next Biblr coding task is to implement an additive importer that maps the ICS scenes into Biblr-native script/storyboard structures and preserves the native approval hash gate; it must not reuse the ordinary `cmd_add`/CSV flow as that path regenerates script content.
