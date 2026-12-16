@@ -575,3 +575,17 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - O relatório da terceira auditoria permanece preservado como registro histórico; não deve ser interpretado isoladamente como estado atual do código. A auditoria independente por terceiro continua pendente (`independent: false`).
 - Bloqueios reais ainda abertos: adapter/backend externo de `VoiceAuthority`, autenticação e persistência distribuída, integração TTS real, homologação Windows nativa, evidências reais de captura/faturamento/licenciamento e revisão independente. `get_authority()` permanece fail-closed; nenhum TTS real foi habilitado.
 - **Decisão:** PR pronta no nível de CI e regressão offline, mas não fazer merge até a revisão independente exigida. Não confundir CI verde com homologação operacional.
+
+
+## 4.16 Retomada editorial e reconciliação do DSS001 — 2026-12-16
+
+- O proprietário autorizou a retomada delimitada do Biblr nesta conversa. O controle central AVP ainda lista `ICS-AFFILIATE-001` como única entrega principal ativa e Biblr como queued. Esta sessão executou somente reconciliação documental/editorial, sem alterar o WIP central nem declarar pausa/substituição do ICS.
+- Main de referência: `6aa547db4107da3ed92d1ce5971593d24c028212`. PR #82 continua Draft e 25 commits atrás; não foi integrada. Seu conteúdo editorial foi portado seletivamente para `docs/dss001-editorial-reconciliation-2026-12-16`.
+- Recuperados os textos aprovados do roteiro (gancho e seções 2–5), as alterações de descrição/prompt/narração das cenas 1, 6–12, 16, 18 e 20, e os três registros de revisão. O storyboard mantém 27 IDs ordenados; campos não autorizados, outras cenas, CVI-19, fixture e DEC-002 preservados.
+- Não reaplicado o HANDOFF antigo da #82. A auditoria factual e a matriz CVI-19 já estavam idênticas na main. A reconciliação detalhada e os commits estão em [RECONCILIACAO-EDITORIAL](docs/mvp/2026-12-16/RECONCILIACAO-EDITORIAL.md).
+- PR #79 integrada: 586 testes offline PASS; TTS real, autoridade externa, direitos e homologação Windows continuam gates separados. PR #90 integrada para endurecimento do CVI. PR #91 segue Draft, 87 commits à frente/zero atrás, CI run #602 SUCCESS; não houve deploy, provisionamento de segredo ou TTS real.
+- Cloudflare image adapter existe, mas geração real e direitos dos ativos permanecem NOT_RUN. FFmpeg está implementado, mas a sincronização com mídia real, amostra, documentário completo, Shorts e publicação não foram homologados.
+- Nesta sessão: JSON parse, 27 IDs ordenados/únicos, diff campo a campo e escopo editorial conferidos. CI da nova PR e revisão humana do diff: NOT_RUN até abertura/execução da PR. Os 59 testes da PR #83 são evidência histórica, não execução desta sessão.
+- Sem merge em main, chamadas pagas, TTS, geração de imagem, render ou publicação.
+
+**Próxima ação única:** conferir a CI da nova PR e revisar o diff editorial reconciliado antes de decidir sobre aprovação/merge.
