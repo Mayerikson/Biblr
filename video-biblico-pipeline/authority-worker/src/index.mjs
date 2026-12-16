@@ -310,7 +310,7 @@ export default {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/healthz") {
       return json({status:"ok",service:"biblr-charon-authority",version:1,
-        tts_enabled:env.TTS_ENABLED === "true" && env.TTS_BILLING_ACKNOWLEDGED === "true"});
+        tts_enabled:env.TTS_ENABLED === "true" && env.TTS_BILLING_ACKNOWLEDGED === "I_ACKNOWLEDGE_BILLABLE_TTS"});
     }
     const role = await authenticate(request,env);
     if (!role) return json({error:"unauthorized",message:"credencial inválida"},401);
