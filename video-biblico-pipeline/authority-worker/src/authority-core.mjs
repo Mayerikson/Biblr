@@ -138,7 +138,7 @@ function requireRequest(request) {
   if (!ID.test(request.operation_id)) throw new AuthorityError(400, "invalid_operation_id", "ID de operação inválido");
   requireHash(request.pin, "pin");
   requireHash(request.reference_sha256, "reference_sha256");
-  if (request.provider !== "gemini" || request.voice !== "Charon" || request.purpose !== "episode_narration") {
+  if (request.provider !== "gemini" || request.voice !== "Charon" || request.model !== "gemini-3.8-flash-tts" || request.purpose !== "episode_narration") {
     throw new AuthorityError(403, "scope_denied", "escopo Charon não autorizado", "denied");
   }
 }
@@ -223,7 +223,7 @@ export function ttsEnabled(env) {
       && typeof account.private_key === "string"
       && account.private_key.includes("-----BEGIN PRIVATE KEY-----")
       && account.private_key.includes("-----END PRIVATE KEY-----")
-      && (account.token_uri === undefined || typeof account.token_uri === "string" && account.token_uri.startsWith("https://"));
+      && (account.token_uri === undefined || account.token_uri === "https://oauth2.googleapis.com/token");
   } catch {
     return false;
   }
