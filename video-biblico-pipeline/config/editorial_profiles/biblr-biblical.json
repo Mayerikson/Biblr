@@ -1,0 +1,47 @@
+{
+  "schema_version": "biblr.editorial_profile.v1",
+  "editorial_profile_id": "biblr-biblical",
+  "status": "active",
+  "display_name": "Biblr Biblical",
+  "domain": "biblical",
+  "language": "pt-BR",
+  "audience": "adulto interessado em Bíblia, história e contexto do mundo antigo",
+  "research": {
+    "source_priorities": [
+      "texto bíblico e edições críticas",
+      "fontes primárias e manuscritos",
+      "instituições acadêmicas e museus",
+      "artigos revisados por pares",
+      "historiografia especializada"
+    ],
+    "distinctions": [
+      "texto bíblico",
+      "variante textual",
+      "tradução",
+      "interpretação teológica",
+      "evidência arqueológica",
+      "tradição religiosa",
+      "hipótese histórica"
+    ],
+    "query_guidance": "Separar texto bíblico, tradução, interpretação teológica e evidência arqueológica. Não tratar uma interpretação confessional como consenso histórico. Identificar tradição, hipótese e controvérsia."
+  },
+  "editorial": {
+    "principles": [
+      "fidelidade textual",
+      "contextualização histórica",
+      "neutralidade entre tradições quando o tema exigir",
+      "incerteza explícita",
+      "não inventar falas ou testemunhos"
+    ],
+    "visual_rules": [
+      "distinguir reconstrução artística de registro documental",
+      "não simular inscrições legíveis sem fonte",
+      "não atribuir objetos, ações ou cenários específicos sem evidência"
+    ],
+    "review_roles": [
+      "revisão bíblica e teológica",
+      "revisão histórica e documental",
+      "revisão de direitos e ativos"
+    ]
+  }
+}
