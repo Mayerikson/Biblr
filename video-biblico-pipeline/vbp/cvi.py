@@ -48,7 +48,9 @@ def resolve_visual_type(
         for key, value in rule_scores.items():
             if key not in ALLOWED_VISUAL_TYPES or isinstance(value, bool):
                 continue
-            if isinstance(value, (int, float)) and math.isfinite(float(value)):
+            if isinstance(value, int):
+                scores[key] = max(0, value)
+            elif isinstance(value, float) and math.isfinite(value):
                 scores[key] = max(0, int(value))
 
     ranked = sorted(scores.values(), reverse=True)
