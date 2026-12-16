@@ -1,5 +1,58 @@
 # Changelog
 
+## Unreleased — Integridade WAV do PR #79
+
+- Bloqueia WAV PCM com contagem `fact` divergente, incompleta ou duplicada antes da publicação do master e do sidecar.
+
+## Unreleased — Nona rodada do PR #79
+
+- Serializa emissão, revogação e início no SQLite compartilhado do gateway sintético.
+- Recusa WAV Charon truncado ou inconsistente antes de gerar e publicar o master.
+
+## Unreleased — Oitava rodada do PR #79
+
+- Confere escopo e vigência da aprovação Charon na emissão e no uso do ticket do gateway.
+- Limita o áudio Charon a 30.000.000 bytes na recepção, persistência e processamento.
+- Valida reinício do gateway sintético em processos separados com estado SQLite persistente.
+
+## Unreleased — Sétima rodada do PR #79
+
+- Charon exige que a autoridade ordene atomicamente o início do envio e a revogação. Tickets ficam vinculados à operação e ao escopo.
+- Respostas incertas do gateway preservam a tentativa financeira para reconciliação, sem reenvio automático.
+
+## Unreleased — Sexta rodada do PR #79
+
+- Verifica a continuidade da procedência Fish/Chirp em uma autoridade independente do backup local.
+- Exige decisão Charon ativa na mesma autoridade, com revogação terminal por pin. Operações ficam bloqueadas sem um adapter provisionado.
+
+## Unreleased — Quinta rodada do PR #79
+
+- Bloqueia capturas quando o histórico SQLite falta ou diverge da autoridade da biblioteca.
+- Exige autorização humana Charon separada da ficha e veta promoção de direitos por journal.
+
+## Unreleased — Quarta rodada do PR #79
+
+- Protege o WAV e a transcrição canônicos do Charon durante recuperação de journals.
+- Impede nova reserva de uma cena já comprometida em execução interrompida, mesmo se o hash mudar.
+- Reporta falhas de integridade do ledger de procedência por captura e preserva relatórios parciais.
+
+## Unreleased — Segunda rodada do PR #79
+
+- Valida e registra a versão da tarifa Fish na reserva e revalida o contexto de voz antes de cada despacho.
+- Exige evidência externa aprovada para procedência e registra vínculos imutáveis de captura.
+- Isola métricas inválidas no benchmark e registra a recuperação manual de reservas interrompidas.
+
+## Unreleased — Correções HIGH do PR #79
+
+- Vincula a tarifa Fish vigente ao modelo efetivo e preserva a reserva conservadora por episódio.
+- Exige evidência local revisada para capturas Fish e Chirp e vincula auditoria e direitos do perfil m-documentario-45 à identidade e à referência.
+- Limita e normaliza as cópias do benchmark, separa origem revisada de origem desconhecida e registra comprovantes TTS idempotentes no SQLite.
+
+## Unreleased — Voice Lab multiprovedor
+
+- Integra Fish Audio e Google Cloud Chirp ao pipeline condicionado aos gates de voz, com credenciais, cache, custos estimados e origem dos artefatos registrados.
+- Mantém transporte remoto bloqueado e adiciona benchmark offline de capturas autorizadas.
+
 ## Unreleased — Proteções de integridade do Voice Lab
 
 - Serializa e recupera a atualização das fichas JSON/YAML, com substituição segura de arquivos e rejeição de destinos redirecionados.
@@ -227,3 +280,10 @@ Novidades:
 - Criado `CINEMATIC-QUALITY-STANDARD.md` como padrão proposto.
 - Preservados o orquestrador supervisionado, os gates humanos, Bounded Efficiency e Explain Observability existentes.
 - Nenhuma alteração de código, stack, configuração de produção ou dependência foi incluída.
+
+
+## Unreleased — PR #79 Voice Lab multiprovedor (2026-12-16)
+
+- Sincronizada a branch com `main`; CI de push e pull request aprovados no HEAD final `8bbae4e` (**586 testes PASS**).
+- Registradas as correções e regressões dos achados da terceira auditoria nas rodadas posteriores, incluindo integridade da recuperação Charon, bloqueio de reenvio de cena comprometida e isolamento de falhas do ledger no benchmark.
+- PR permanece sem merge até revisão independente por terceiro. Backend externo de autoridade, TTS real, Windows nativo, faturamento e licenciamento permanecem NOT_RUN; nenhum transporte pago foi liberado.

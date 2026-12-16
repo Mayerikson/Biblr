@@ -85,7 +85,7 @@ descricao = "guerreiro filisteu gigantesco, armadura de bronze, lança enorme, e
 seed = 2045
 
 [narracao]
-provedor = "silencio"            # silencio | externo | piper | edge | elevenlabs | gemini
+provedor = "silencio"            # silencio | externo | piper | edge | elevenlabs | gemini | fish | google_cloud
 edge_voz = "pt-BR-AntonioNeural" # só para "edge" (pip install edge-tts; envia o texto a um serviço online)
 piper_modelo = ""                # caminho do .onnx do Piper
 voice_profile = "m-documentario-45" # perfil independente; para optar por Charon consulte pipeline.charon.example.toml

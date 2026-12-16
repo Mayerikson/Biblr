@@ -12,6 +12,7 @@ dependencies = [
 imagens = ["Pillow>=10"]
 youtube = ["google-api-python-client>=2.100", "google-auth-oauthlib>=1.2"]
 voz = ["edge-tts>=7"]
+voz-google-cloud = ["google-cloud-texttospeech>=2.25,<3"]
 dev = ["pytest>=8", "Pillow>=10"]
 
 [project.scripts]

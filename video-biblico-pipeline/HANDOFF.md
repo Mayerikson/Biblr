@@ -91,6 +91,53 @@ Auditoria da cópia atual: `vbp/obs.py`, `vbp/budget.py`, `vbp/asset_registry.py
 
 A proposta é documental e ainda não implementada em código. Não importar o stack Django/EpochDB/infraestrutura multi-tenant do Batente-Harness; aproveitar apenas padrões conceituais, sujeito à análise de licença antes de qualquer cópia literal. A `main` não deve ser alterada diretamente: implementar em branch e PR após aprovação do owner.
 
+### Correções HIGH do PR #79 — 2026-12-11
+
+- Branch local `codex/pr79-high-fixes` baseada em `31512af`. Tarifa Fish por modelo, procedência Fish/Chirp, nova revisão do perfil documental legado e reconciliação local de pagamentos registrados.
+- Os três defeitos foram reproduzidos na base, em isolamento de rede. Use `docs/PR-79-HIGH-FIXES.md` para comandos e resultados.
+- Próxima etapa: revisar as correções em segunda auditoria independente. Validação Windows nativa, documentação comercial de voz, captura e faturamento reais continuam NOT_RUN. Transporte remoto bloqueado.
+
+### Segunda rodada do PR #79 — 2026-12-11
+
+- A cotação Fish usa uma referência de preços versionada e um piso conservador. O contexto de narração é revalidado sob o lock da ficha antes do despacho.
+- Fish e Chirp exigem evidência externa aprovada pelo responsável. A recuperação de reservas interrompidas é manual e preserva cobranças incertas.
+- A segunda rodada está na branch local `codex/pr79-high-fixes`. Comandos, evidências e condições operacionais estão em [PR-79-SECOND-ROUND-FIXES](docs/PR-79-SECOND-ROUND-FIXES.md). Próxima etapa: revisão independente.
+
+### Quarta rodada do PR #79 — 2026-12-11
+
+- A recuperação de fichas preserva os arquivos canônicos Charon e mantém journals incompatíveis para inspeção.
+- O SQLite bloqueia reenvio de cenas já comprometidas em execuções interrompidas. O benchmark registra falhas do ledger por captura.
+- A branch local `codex/pr79-high-fixes` segue para nova revisão independente. Evidências, testes e pendências estão no [relatório da quarta rodada](docs/PR-79-FOURTH-ROUND-FIXES.md).
+
+### Quinta rodada do PR #79 — 2026-12-11
+
+- O ledger Fish/Chirp passa a exigir provisionamento explícito e conferência do histórico quando restaurado.
+- Charon exige aprovação humana vinculada ao texto, à referência, à voz e ao modelo. Journals não podem promover direitos.
+- Procedimentos, testes offline e pendências no [relatório da quinta rodada](docs/PR-79-FIFTH-ROUND-FIXES.md). Próxima etapa: revisão independente por terceiro.
+
+### Sexta rodada do PR #79 — 2026-12-11
+
+- Capturas e autorizações Charon exigem autoridade externa com sequência monotônica e CAS. O pacote não inclui backend local de contingência.
+- O contrato e os ensaios sintéticos estão prontos para revisão por terceiro. O adapter e o provisionamento real continuam NOT_RUN.
+- Consulte o [relatório da sexta rodada](docs/PR-79-SIXTH-ROUND-FIXES.md) para recuperação e revogação.
+
+### Sétima rodada do PR #79 — 2026-12-11
+
+- A última decisão de envio do Charon passa pelo gateway atômico da autoridade, com transporte local vedado e sem backend provisionado.
+- Revogação anterior ao início bloqueia. Resultado incerto mantém a reserva para reconciliação. Veja [o relatório da sétima rodada](docs/PR-79-SEVENTH-ROUND-FIXES.md).
+- Próxima etapa: revisão por terceiro e validação do backend quando houver provisionamento autorizado.
+
+### Oitava rodada do PR #79 — 2026-12-11
+
+- O contrato do gateway verifica o escopo aprovado antes de emitir tickets e limita o áudio por bytes recebidos.
+- Um ensaio com subprocessos validou tickets, revogação e idempotência depois de encerrar o gateway sintético abruptamente.
+- Evidências e pendências estão no [relatório da oitava rodada](docs/PR-79-EIGHTH-ROUND-FIXES.md). O backend real permanece indisponível.
+
+### Nona rodada do PR #79 — 2026-12-11
+
+- Instâncias sintéticas do gateway usam transações SQLite compartilhadas. O pipeline valida RIFF/WAV antes de publicar áudio Charon.
+- Veja [o relatório da nona rodada](docs/PR-79-NINTH-ROUND-FIXES.md) para testes e pendências. A revisão independente e a homologação do backend real seguem pendentes.
+
 ## 5. Estrutura do repositório
 
 ```
@@ -490,3 +537,41 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Destinos de fichas ancorados no diretório, commit por arquivo com registro de recuperação e serialização por perfil. Preservada a invalidação de direitos e selo.
 - FFmpeg usa a cópia verificada do áudio identificado no manifesto. O pipeline protege o episódio entre cache e render, e o SQLite bloqueia PASS concorrente enquanto houver reserva ativa.
 - Rede bloqueada: 60 testes focados e 419 na suíte passaram. Windows nativo NOT_RUN. PR aberto para revisão, sem merge. Veja [reproduções e recuperação](docs/VOICE-LAB-CORRECOES-P1-P2.md).
+
+### Voice Lab multiprovedor
+
+- Base do PR #78 em `6f1f99b`. Contrato compartilhado para Gemini, ElevenLabs, Fish e Google Cloud Chirp. O caminho de render, o ledger por episódio, o perfil Charon e os gates anteriores foram preservados.
+- Fish S3 Pro tem estimativa por byte UTF-8 baseada na tabela publicada. Chirp usa caracteres e SDK opcional com ADC. Tarifas Chirp e Gemini de janeiro de 2027 precisam de verificação antes de qualquer autorização futura. Transporte remoto continua bloqueado.
+- O benchmark aceita capturas locais e registra hashes, normalização e revisão humana. Consulte [arquitetura e homologação](docs/VOICE-LAB-MULTIPROVIDER.md) e [benchmark](docs/VOICE-LAB-BENCHMARK.md). Windows e provedores reais NOT_RUN.
+- Evidência local offline: 80 testes focados e 430 na suíte final. Baseline: 419. Sem chamadas reais.
+
+### PR #79 — Contagem de quadros WAV
+
+- O validador PCM compara o chunk `fact` aos quadros do payload `data` e recusa contagens incompatíveis ou ambíguas. O fluxo existente valida antes de publicar áudio ou sidecar.
+- Veja o [relatório técnico](docs/PR-79-WAV-FACT-FIX.md) para os testes offline e as reproduções. Nova auditoria independente e homologação do backend real continuam pendentes. Manter o PR bloqueado.
+
+
+### Estado do PR #79 em 2026-12-16
+
+- Candidato congelado integrado à branch: `8dfcdc164f8f3182334b209b6dcaedf2f49baca6`; avanço feito por fast-forward, sem reescrever histórico.
+- CI GitHub no SHA exato: run `48879654331`, **586 testes aprovados em 15,49 s**, com rede bloqueada e transporte sintético.
+- O contrato `VoiceAuthority` continua sem adapter de produção: `get_authority()` falha de forma fechada. O transporte remoto TTS permanece bloqueado no código.
+- Backend real, duas instâncias, failover, homologação Windows e revisão por terceiro independente permanecem NOT_RUN. Não houve síntese real, consumo de créditos ou publicação.
+- A autorização do proprietário em 2026-12-16 permite incorporar o código e os testes offline. Ela não libera o backend, o transporte TTS ou a produção audiovisual.
+
+### Sincronização da PR #79 com main — 2026-12-16
+
+- A branch foi sincronizada com `main` por merge commit `ce562c5378fa8cbaace9aca31ab42118aaaae58d`, preservando os dois pais: Voice Lab e `main` em `110c6b5babb87549daefe201dde5bdab2c08b100`.
+- A comparação confirmou **14 commits à frente, 0 atrás** e 44 arquivos no escopo da PR. Os cinco caminhos exclusivos de `main` não se sobrepõem aos 44 caminhos da branch.
+- A auditoria de CI identificou trailing whitespace em `docs/PR-79-THIRD-INDEPENDENT-AUDIT.md`; corrigido no commit `012b804fead380e969f1ae5726c3df7e72cf9c2b`.
+- A validação do novo HEAD sincronizado deve concluir antes de qualquer merge da PR. O selo de backend real e Windows permanece NOT_RUN.
+
+### Revalidação após sincronização — 2026-12-16
+
+- HEAD final validado: `8bbae4ec1411c4f0fc84548ac7c878c853cb75c7`; `main`: `110c6b5babb87549daefe201dde5bdab2c08b100`.
+- Comparação: 15 commits à frente, zero atrás; 44 arquivos alterados. O GitHub reportou `mergeable=true` e `mergeable_state=clean`.
+- CI do HEAD final: run push `49902103845` e run pull request `49902115304`; ambos concluídos com sucesso. O job obrigatório `testes` aprovou **586 testes em 23,30 s**.
+- Os três achados da terceira auditoria histórica (recuperação Charon, nova reserva para cena comprometida e isolamento do benchmark diante de ledger corrompido) foram reproduzidos e corrigidos na quarta rodada, commit `00200016769c346305b6add26970a2c2efde4ac4`. Regressões específicas estão em `tests/test_pr79_fourth_round.py`; a documentação da rodada registra 498 testes PASS.
+- O relatório da terceira auditoria permanece preservado como registro histórico; não deve ser interpretado isoladamente como estado atual do código. A auditoria independente por terceiro continua pendente (`independent: false`).
+- Bloqueios reais ainda abertos: adapter/backend externo de `VoiceAuthority`, autenticação e persistência distribuída, integração TTS real, homologação Windows nativa, evidências reais de captura/faturamento/licenciamento e revisão independente. `get_authority()` permanece fail-closed; nenhum TTS real foi habilitado.
+- **Decisão:** PR pronta no nível de CI e regressão offline, mas não fazer merge até a revisão independente exigida. Não confundir CI verde com homologação operacional.

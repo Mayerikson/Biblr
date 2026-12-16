@@ -25,16 +25,18 @@ def selected(tmp_path, cfg, monkeypatch):
     cfg["geral"]["voice_library"] = str(root)
     cfg["narracao"].update(provedor=provider, voice_profile=profile_id)
     card = folder / "ficha.json"
-    audit = dict.fromkeys(("naturalness_ptbr", "emotion", "style_match", "audio_cleanliness"), 4)
-    card.write_text(json.dumps({"sample_text": "texto de teste", "direction": "tom sóbrio",
-                                "audits": {provider: {**audit, "reviewer": "teste"}}}))
-    source = tmp_path / "sample.wav"
+    card.write_text(json.dumps({"sample_text": "texto de teste", "direction": "tom sóbrio"}))
+    samples = folder / "amostras"
+    samples.mkdir()
+    source = samples / "elevenlabs.wav"
     _wav(source, b"\x01\x00")
-    reference = voices.select_reference(root, profile_id, provider, "licença sintética", "teste", source)
     monkeypatch.setattr(voices, "_load_provider_config", lambda _: {"providers": {provider: {
         "enabled": True, "model": "test-model", "voice_id": "test-voice",
         "estimated_usd_per_1k_units": 1.0,
     }}})
+    voices.score_sample(root, profile_id, provider, naturalness=4, emotion=4, style_match=4,
+                        cleanliness=4, reviewer="teste", source_path=source)
+    reference = voices.select_reference(root, profile_id, provider, "licença sintética", "teste", source)
     monkeypatch.setenv("ELEVENLABS_API_KEY", "test-secret-marker")
     monkeypatch.setattr(media, "require_ffmpeg", lambda: None)
     monkeypatch.setattr(media, "probe_duration", lambda _: 1.0)
@@ -97,8 +99,10 @@ def test_explicit_reselection_invalidates_cache_and_pending_rights_block_it(
     assert media.make_narration(board, episode, cfg, True)["geradas"] == 1
     assert media.make_narration(board, episode, cfg)["reaproveitadas"] == 1
     old_audio = episode / "audio" / "cena_001.mp3"
-    replacement = tmp_path / "replacement.wav"
+    replacement = reference.parent / "amostras" / "replacement.wav"
     _wav(replacement, b"\x02\x00")
+    voices.score_sample(root, profile_id, "elevenlabs", naturalness=4, emotion=4, style_match=4,
+                        cleanliness=4, reviewer="teste", source_path=replacement)
     voices.select_reference(root, profile_id, "elevenlabs", "revisão", "teste", replacement)
     with pytest.raises(StageResult, match="direitos da voz"):
         media.make_narration(board, episode, cfg, True)
@@ -117,7 +121,7 @@ def test_explicit_reselection_invalidates_cache_and_pending_rights_block_it(
 def test_failed_selection_preserves_existing_wav_and_card(selected, tmp_path):
     root, profile_id, reference, card, _ = selected
     original = (reference.read_bytes(), card.read_bytes())
-    bad = tmp_path / "bad.wav"
+    bad = reference.parent / "amostras" / "bad.wav"
     bad.write_bytes(b"invalid")
     with pytest.raises(ValueError, match="WAV inválido"):
         voices.select_reference(root, profile_id, "elevenlabs", "", "teste", bad)

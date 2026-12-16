@@ -339,6 +339,64 @@ def cmd_voice(cfg, args) -> int:
             rows.append({"id": profile_id, "name": name, "style": style})
         _print(rows)
         return 0
+    if args.action == "benchmark":
+        from .voice_benchmark import benchmark
+        try:
+            result = benchmark(cfg.voice_library, args.captures, args.output)
+        except (ValueError, OSError) as exc:
+            print(f"benchmark: {exc}", file=sys.stderr)
+            return 1
+        _print(result)
+        return int(any(row["status"] in ("FAIL", "BLOCKED")
+                       or (args.captures is not None and row.get("origin", {}).get("status") != "verified_external")
+                       for row in result["providers"].values()))
+    if args.action == "charon-decision":
+        from .voice_authority import record_charon_decision
+
+        try:
+            event = record_charon_decision(args.decision, args.sha256, args.reference)
+            _print({"status": "PASS", "sequence": event.sequence, "actor": event.actor, "sha256": event.digest})
+        except ValueError as exc:
+            print(f"charon-decision: {exc}", file=sys.stderr)
+            return 1
+        return 0
+    if args.action == "capture-ledger":
+        from .voice_capture import manage_capture_ledger
+
+        try:
+            _print(manage_capture_ledger(cfg.voice_library, args.operation, args.reviewer,
+                                         args.reference, args.history_sha256))
+        except (OSError, ValueError) as exc:
+            print(f"capture-ledger: {exc}", file=sys.stderr)
+            return 1
+        return 0
+    if args.action == "recover-reservation":
+        try:
+            _print(State(cfg.workspace / "estado.sqlite3").recover_tts(args.run_id, args.reviewer))
+        except (ValueError, OSError) as exc:
+            print(f"recover-reservation: {exc}", file=sys.stderr)
+            return 1
+        return 0
+    if args.action == "reconcile":
+        from hashlib import sha256
+        from .voice_capture import _document
+
+        try:
+            with args.evidence.open("rb") as stream:
+                raw = stream.read(65_537)
+            if len(raw) > 65_536:
+                raise ValueError("comprovante TTS excede limite")
+            receipt = _document(raw)
+            fields = ("run_id", "scene", "provider", "model", "receipt_id", "effective_microusd")
+            if not isinstance(receipt, dict) or set(receipt) != set(fields) or any(
+                    not isinstance(receipt[field], str) or not receipt[field] for field in fields[:-1]):
+                raise ValueError("contrato do comprovante TTS inválido")
+            _print(State(cfg.workspace / "estado.sqlite3").reconcile_tts(
+                *(receipt[field] for field in fields), sha256(raw).hexdigest()))
+        except (OSError, ValueError):
+            print("reconcile: comprovante inválido, conflitante ou sem tentativa correspondente", file=sys.stderr)
+            return 1
+        return 0
     if args.action == "generate":
         if args.all_profiles:
             profile_ids = [p[0] for p in voices.PROFILES]
@@ -552,25 +610,42 @@ def main(argv: list[str] | None = None) -> int:
     voice_sub.add_parser("list", help="lista os perfis disponíveis")
     charon = voice_sub.add_parser("inspect-charon", help="verifica os originais Charon em modo somente leitura")
     charon.add_argument("--library", type=Path, required=True, help="diretório que contém o perfil Charon")
+    vb = voice_sub.add_parser("benchmark", help="planeja ou compara capturas locais sem síntese")
+    vb.add_argument("--captures", type=Path)
+    vb.add_argument("--output", type=Path)
+    decision = voice_sub.add_parser("charon-decision", help="registra decisão na autoridade externa")
+    decision.add_argument("decision", choices=("approve", "revoke"))
+    decision.add_argument("--sha256", required=True)
+    decision.add_argument("--reference", required=True)
+    ledger = voice_sub.add_parser("capture-ledger", help="provisiona ou verifica o histórico de procedência")
+    ledger.add_argument("operation", choices=("initialize", "adopt", "verify-restored"))
+    ledger.add_argument("--reviewer", required=True)
+    ledger.add_argument("--reference", required=True)
+    ledger.add_argument("--history-sha256")
+    recover = voice_sub.add_parser("recover-reservation", help="registra recuperação manual de reserva interrompida")
+    recover.add_argument("run_id")
+    recover.add_argument("--reviewer", required=True)
+    vr = voice_sub.add_parser("reconcile", help="registra um comprovante TTS revisado localmente")
+    vr.add_argument("--evidence", required=True, type=Path)
     vg = voice_sub.add_parser("generate", help="gera amostras com orçamento; padrão DRY_RUN")
     vg.add_argument("--profile", action="append", help="ID de perfil; pode repetir")
     vg.add_argument("--all-profiles", action="store_true")
     vg.add_argument("--providers", default="gemini,fish,elevenlabs")
     vg.add_argument("--max-cost-usd", type=float, default=5.0)
     vg.add_argument("--max-calls", type=int, default=30)
-    vg.add_argument("--live", action="store_true", help="faz chamadas pagas; exige preço configurado e chave")
+    vg.add_argument("--live", action="store_true", help="solicita LIVE; o transporte remoto permanece bloqueado")
     vbind = voice_sub.add_parser("bind", help="associa uma voz/modelo específico ao perfil")
     vbind.add_argument("--profile", required=True)
-    vbind.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
+    vbind.add_argument("--provider", required=True, choices=tuple(voices.PROVIDERS))
     vbind.add_argument("--voice-id"); vbind.add_argument("--voice-name")
     vscore = voice_sub.add_parser("score", help="registra auditoria auditiva de uma amostra")
-    vscore.add_argument("--profile", required=True); vscore.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
+    vscore.add_argument("--profile", required=True); vscore.add_argument("--provider", required=True, choices=tuple(voices.PROVIDERS))
     vscore.add_argument("--naturalness", type=int, required=True); vscore.add_argument("--emotion", type=int, required=True)
     vscore.add_argument("--style-match", type=int, required=True); vscore.add_argument("--cleanliness", type=int, required=True)
     vscore.add_argument("--auditor", required=True); vscore.add_argument("--notes")
-    vscore.add_argument("--source", type=Path, help="referencia.wav original, obrigatório apenas para Charon")
+    vscore.add_argument("--source", type=Path, help="referencia.wav original, obrigatório para Charon, Fish e Google Cloud")
     vs = voice_sub.add_parser("select", help="seleciona amostra como referência após auditoria e revisão de direitos")
-    vs.add_argument("--profile", required=True); vs.add_argument("--provider", required=True, choices=["gemini","fish","elevenlabs"])
+    vs.add_argument("--profile", required=True); vs.add_argument("--provider", required=True, choices=tuple(voices.PROVIDERS))
     vs.add_argument("--reviewer", required=True); vs.add_argument("--rights-evidence", default=""); vs.add_argument("--source", default=None, help="arquivo WAV/MP3 específico para selecionar")
 
 

@@ -77,11 +77,14 @@ class LocalDirectory:
             raise
         return fd
 
-    def read(self, name: str) -> bytes | None:
+    def read(self, name: str, *, limit: int | None = None) -> bytes | None:
         if self.check(name) is None:
             return None
         with os.fdopen(self._open(name, os.O_RDONLY), "rb") as stream:
-            return stream.read()
+            data = stream.read() if limit is None else stream.read(limit + 1)
+        if limit is not None and len(data) > limit:
+            raise ValueError(f"{name}: arquivo excede limite de leitura")
+        return data
 
     def ensure_directory(self, name: str) -> None:
         entry = self._entry(name)
@@ -174,3 +177,15 @@ def pinned_directory(path: Path):
             fd = os.open(part, flags, dir_fd=fd)
             stack.callback(os.close, fd)
         yield LocalDirectory(path, fd)
+
+
+@contextmanager
+def lock_episode(workspace: Path, episode_id: str):
+    """Share the pipeline's nonblocking lock with manual episode recovery."""
+    from .state import sha256_text
+
+    with pinned_directory(workspace) as directory:
+        directory.ensure_directory(".episode-locks")
+    key = sha256_text(os.path.normcase(str((workspace / "episodios" / episode_id).resolve())))
+    with pinned_directory(workspace / ".episode-locks") as directory, directory.lock(key, wait=False):
+        yield
