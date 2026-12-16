@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Research Intelligence e perfis editoriais
+
+- Adiciona perfis editoriais versionados e isolamento persistente de fontes/evidências no Research Store.
+- Adiciona descoberta web limitada, com planejamento LLM, captura HTTP(S) pública e fontes marcadas como UNVERIFIED.
+- Conecta claims com suporte DIRECT ao roteiro segmentado e gera manifesto de rastreabilidade por seção.
+- Mantém perfis History/Science em draft e revisão humana obrigatória. CI da PR #93 em validação.
+
+
 ## Unreleased — Integridade WAV do PR #79
 
 - Bloqueia WAV PCM com contagem `fact` divergente, incompleta ou duplicada antes da publicação do master e do sidecar.
