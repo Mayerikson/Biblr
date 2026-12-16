@@ -657,7 +657,7 @@ Branch de desenvolvimento: `feat/charon-external-authority-worker`.
 - O adapter aceita somente os estados explícitos `STARTED`, `UNCERTAIN`, `COMPLETED` e `NOT_FOUND`; ID divergente, estado ausente ou desconhecido gera erro fail-closed.
 - Escopo endurecido: somente `gemini-3.8-flash-tts`; token URI da service account ausente ou exatamente `https://oauth2.googleapis.com/token`. Endpoint externo arbitrário é recusado.
 - CI Linux no HEAD de código `84ee0dfc0e562122d705405366cd1e3f6704ff66`: 601 testes Python PASS, 15 testes Worker PASS, Wrangler 4.175.0 dry-run PASS e smoke test Durable Object SQLite PASS.
-- CI run #593 no HEAD `63c9370beccf387cd98d7a94082ed6b422049c36`: job Windows 2022 PASS (15 testes do adapter/CLI Python e 15 testes do núcleo Node); job authority-worker PASS. Suíte Linux completa ainda estava em execução no momento deste registro.
-- Branch `feat/charon-external-authority-worker`; PR #91 permanece Draft, aberta e sem merge. Comparação com `main`: 82 commits à frente, 0 atrás.
+- CI run #593 no HEAD `63c9370beccf387cd98d7a94082ed6b422049c36`: os três jobs concluíram SUCCESS. Linux: 601 testes Python PASS; Worker: 15 testes Node PASS, Wrangler dry-run PASS e smoke test Durable Object SQLite PASS. Windows 2022: 15 testes do adapter/CLI Python PASS e 15 testes do núcleo Node PASS.
+- Branch `feat/charon-external-authority-worker`; PR #91 permanece Draft, aberta e sem merge. Comparação com `main`: 84 commits à frente, 0 atrás.
 - Nenhum deploy Cloudflare, provisionamento de secrets, OAuth Google real ou TTS billable foi executado. Os dois gates TTS permanecem desligados; direitos de uso da voz Charon não foram alterados.
 - Limitações não encerradas: o Worker não persiste o áudio (somente estado/hash); restauração PITR por administrador Cloudflare pode retroceder o Durable Object. Um segundo anchor imutável em trust domain separado ainda não foi implementado.
