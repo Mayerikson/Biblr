@@ -102,8 +102,9 @@ def build_script_research_context(
                         AND contradictory.support_status = 'CONTRADICTORY'
                 )
             ORDER BY c.claim_id, s.title, e.evidence_id
+            LIMIT ?
             """,
-            [profile.profile_id, *evidence_ids],
+            [profile.profile_id, *evidence_ids, max_claims * 10],
         ).fetchall()
 
     grouped: dict[str, dict] = {}
