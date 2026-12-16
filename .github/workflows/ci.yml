@@ -287,5 +287,30 @@ jobs:
         run: node --test tests/authority-core.test.mjs
       - name: Validar bundle Wrangler sem deploy
         run: npx --yes wrangler@4.102.0 deploy --dry-run --outdir ./dist
+      - name: Smoke test local do Durable Object SQLite
+        shell: bash
+        run: |
+          set -euo pipefail
+          app_token="ci-app-token-not-production"
+          reviewer_token="ci-reviewer-token-not-production"
+          app_hash="$(printf '%s' "$app_token" | sha256sum | cut -d' ' -f1)"
+          reviewer_hash="$(printf '%s' "$reviewer_token" | sha256sum | cut -d' ' -f1)"
+          printf 'APP_TOKEN_SHA256=%s\nREVIEWER_TOKEN_SHA256=%s\nREVIEWER_ID=ci-reviewer\n' "$app_hash" "$reviewer_hash" > .dev.vars
+          npx --yes wrangler@4.102.0 dev --local --ip 127.0.0.1 --port 8787 > /tmp/biblr-authority-worker.log 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8787/healthz >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [[ "$ready" != 1 ]]; then
+            cat /tmp/biblr-authority-worker.log
+            exit 1
+          fi
+          node tests/worker-smoke.mjs
       - name: Verificar whitespace
         run: git -C ../.. diff --check
