@@ -28,9 +28,9 @@ A identidade do ator é derivada do token autenticado no Worker. O cliente não 
 
 1. Crie/acesse uma conta Cloudflare e habilite Workers com Durable Objects SQLite.
 2. A partir desta pasta, faça o deploy: npx wrangler@4.102.0 deploy.
-3. Gere dois tokens aleatórios independentes (aplicação e revisor), calcule SHA-256 de cada token e cadastre somente os hashes como secrets APP_TOKEN_SHA256 e REVIEWER_TOKEN_SHA256.
-4. Cadastre REVIEWER_ID como secret. O valor deve coincidir exatamente com o campo reviewer da aprovação humana Charon.
-5. No Biblr local, configure BIBLR_VOICE_AUTHORITY_URL=https://<worker>.<subdomain>.workers.dev, BIBLR_VOICE_AUTHORITY_TOKEN, BIBLR_VOICE_REVIEWER_TOKEN e BIBLR_VOICE_AUTHORITY_TIMEOUT=20.
+3. No diretório video-biblico-pipeline, execute python scripts/generate-charon-authority-secrets.py --reviewer-id <identificador-exato-do-revisor>. O script gera .env.authority.local e authority-worker/.authority-secrets.json, ambos ignorados pelo Git, sem imprimir tokens.
+4. Faça deploy do Worker e execute npx wrangler secret bulk .authority-secrets.json na pasta authority-worker. O arquivo contém somente os hashes dos tokens e REVIEWER_ID.
+5. Preencha BIBLR_VOICE_AUTHORITY_URL em .env.authority.local com a URL workers.dev e copie as quatro linhas desse arquivo para o .env local do Biblr.
 6. Não grave tokens, hashes, service account JSON ou .dev.vars no Git.
 
 ### Charon / TTS
