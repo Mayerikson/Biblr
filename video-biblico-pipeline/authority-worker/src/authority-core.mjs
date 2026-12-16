@@ -150,6 +150,19 @@ function activeDecision(events, pin) {
   return decisions[0];
 }
 
+function assertApprovalCurrent(approval, now) {
+  let record;
+  try { record = parseJsonStrict(approval.approval_json); }
+  catch { throw new AuthorityError(503, "approval_corrupt", "registro externo de aprovação corrompido"); }
+  const issued = Date.parse(record.approved_at);
+  const expires = Date.parse(record.expires_at);
+  if (approval.reviewer !== record.reviewer || !Number.isFinite(issued) || !Number.isFinite(expires)
+      || issued > now || expires <= now) {
+    throw new AuthorityError(403, "approval_expired", "aprovação Charon expirada ou inconsistente antes do despacho", "denied");
+  }
+  return record;
+}
+
 function assertRole(role, allowed) {
   if (!allowed.includes(role)) throw new AuthorityError(403, "forbidden", "operação não autorizada", "denied");
 }
@@ -376,6 +389,7 @@ export class AuthorityService {
       if (this.store.getOperation(request.operation_id)) {
         throw new AuthorityError(409, "operation_already_started", "operação já iniciada; reconciliação obrigatória", "uncertain");
       }
+      assertApprovalCurrent(validated.approval, this.clock());
       const latest = this.store.snapshot(CHARON_STREAM).events;
       const decision = activeDecision(latest, request.pin);
       if (!decision || decision.digest !== validated.decisionDigest) {
@@ -402,7 +416,9 @@ export class AuthorityService {
         throw new AuthorityError(409, "operation_already_started", "operação já iniciada; reconciliação obrigatória", "uncertain");
       }
       const stored = this.store.getTicket(tokenHash);
-      const now = this.clock() / 1000;
+      const nowMs = this.clock();
+      const now = nowMs / 1000;
+      assertApprovalCurrent(validated.approval, nowMs);
       if (!stored || stored.status !== "PENDING" || stored.operation_id !== request.operation_id
           || stored.scope_sha256 !== validated.scopeHash || stored.approval_digest !== validated.decisionDigest
           || stored.expires_at <= now || ticket.scope_sha256 !== stored.scope_sha256
