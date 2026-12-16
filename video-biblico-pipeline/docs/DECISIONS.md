@@ -179,6 +179,6 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 - **Decisão:** um Biblr Core compartilhado, com perfis editoriais versionados e namespace persistente por fonte. A busca e o Knowledge Builder devem respeitar o perfil; lotes de evidências de domínios distintos são recusados.
 - **Justificativa:** expandir para História, Ciência e outros domínios sem duplicar o pipeline e sem permitir contaminação de conhecimento.
 - **Implementação inicial:** perfil biblr-biblical ativo; biblr-history e biblr-science como modelos draft; fonte web fica UNVERIFIED até revisão humana; roteiro fundamentado exige claims DIRECT, referências por seção e manifesto de rastreabilidade.
-- **Limite:** esta decisão não ativa novos domínios, não remove revisão humana e não declara o DSS001 homologado. A pesquisa e o Knowledge Builder ainda são comandos separados nesta versão.
+- **Limite:** esta decisão não ativa novos domínios, não remove revisão humana e não declara o DSS001 homologado. O comando research run já orquestra planejamento, descoberta, ingestão, extração e avaliação; a integração automática como etapa interna de vbp run permanece posterior.
 - **Evidências:** docs/ADR-026-EDITORIAL-PROFILE-ISOLATION.md, docs/RESEARCH-INTELLIGENCE-V1.md e PR #93.
 - **Aprovador:** owner — autorização explícita em 2026-12-16.
