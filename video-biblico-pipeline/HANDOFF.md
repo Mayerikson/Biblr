@@ -650,3 +650,14 @@ Branch de desenvolvimento: `feat/charon-external-authority-worker`.
 - Teste de regressão incluído para credenciais incompletas mesmo quando o gate de faturamento está explicitamente marcado.
 - HEAD validado: `e55a4d3b49b925d23ff0fdf4b2d12662b8f9d8ec`. CI push e pull_request: `testes` e `authority-worker` SUCCESS. Núcleo Worker: 13 passed; suíte Python Biblr: 595 passed; Wrangler dry-run e smoke test SQLite local: PASS.
 - PR #91 permanece draft, mergeable e sem conflitos. Nenhum merge, deploy Cloudflare, provisionamento de secrets ou chamada TTS billable foi realizado.
+
+### Continuação da autoridade externa Charon — 2026-12-16
+
+- CLI adicionado: `python -m vbp.cli voice charon-status <operation_id>`. Consulta apenas o estado remoto; não emite ticket, não despacha TTS e declara `automatic_retry: false`.
+- O adapter aceita somente os estados explícitos `STARTED`, `UNCERTAIN`, `COMPLETED` e `NOT_FOUND`; ID divergente, estado ausente ou desconhecido gera erro fail-closed.
+- Escopo endurecido: somente `gemini-3.8-flash-tts`; token URI da service account ausente ou exatamente `https://oauth2.googleapis.com/token`. Endpoint externo arbitrário é recusado.
+- CI Linux no HEAD de código `84ee0dfc0e562122d705405366cd1e3f6704ff66`: 601 testes Python PASS, 15 testes Worker PASS, Wrangler 4.175.0 dry-run PASS e smoke test Durable Object SQLite PASS.
+- CI run #593 no HEAD `63c9370beccf387cd98d7a94082ed6b422049c36`: job Windows 2022 PASS (15 testes do adapter/CLI Python e 15 testes do núcleo Node); job authority-worker PASS. Suíte Linux completa ainda estava em execução no momento deste registro.
+- Branch `feat/charon-external-authority-worker`; PR #91 permanece Draft, aberta e sem merge. Comparação com `main`: 82 commits à frente, 0 atrás.
+- Nenhum deploy Cloudflare, provisionamento de secrets, OAuth Google real ou TTS billable foi executado. Os dois gates TTS permanecem desligados; direitos de uso da voz Charon não foram alterados.
+- Limitações não encerradas: o Worker não persiste o áudio (somente estado/hash); restauração PITR por administrador Cloudflare pode retroceder o Durable Object. Um segundo anchor imutável em trust domain separado ainda não foi implementado.
