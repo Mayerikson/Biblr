@@ -611,3 +611,6 @@ Branch de desenvolvimento: `feat/charon-external-authority-worker`.
 - Gate de faturamento endurecido: além de TTS_ENABLED=true, exige a frase exata `I_ACKNOWLEDGE_BILLABLE_TTS`, projeto e service account. Health só reporta TTS habilitado quando todos os requisitos existem.
 - Modelo sem franquia gratuita; preços oficiais mudam em 01/01/2027. Nenhuma chamada billable foi feita.
 - PR #91 segue draft, sem merge e sem deploy. A conta Cloudflare não está conectada a esta sessão.
+
+- Criado workflow manual `.github/workflows/deploy-charon-authority.yml`, restrito a `main`, que publica com Wrangler 4.175.0 e injeta apenas hashes APP/REVIEWER + REVIEWER_ID a partir de GitHub Actions secrets. Ele valida que os dois gates TTS continuam `false`; não provisiona service account Google nem executa TTS.
+- O deploy ainda requer o proprietário adicionar GitHub repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `APP_TOKEN_SHA256`, `REVIEWER_TOKEN_SHA256` e `REVIEWER_ID`. Nenhum desses segredos foi criado ou lido nesta sessão.
