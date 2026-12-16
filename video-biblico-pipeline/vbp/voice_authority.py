@@ -250,8 +250,17 @@ class VoiceAuthority(Protocol):
 
 def get_authority() -> VoiceAuthority:
     """Build the HTTPS adapter from environment configuration; never fall back locally."""
-    from .cloudflare_authority import from_environment
-    return from_environment()
+    try:
+        from .cloudflare_authority import from_environment
+    except ImportError:
+        # Preserve fail-closed behavior when this module is loaded by a file-path auditor.
+        from vbp.cloudflare_authority import from_environment
+    try:
+        return from_environment()
+    except Exception as exc:
+        if isinstance(exc, AuthorityError):
+            raise
+        raise AuthorityError(str(exc)) from None
 
 
 def read_authority(stream: str) -> Snapshot:
