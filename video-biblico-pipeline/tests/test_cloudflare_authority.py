@@ -7,7 +7,7 @@ import pytest
 from vbp import cloudflare_authority as adapter
 from vbp.voice_authority import (
     AuthorityError, CharonDispatch, DispatchDenied, DispatchTicket,
-    CAPTURE_STREAM, CHARON_STREAM, GENESIS,
+    CAPTURE_STREAM, CHARON_STREAM, GENESIS, Event,
 )
 
 
@@ -31,19 +31,20 @@ def request():
 
 def test_snapshot_uses_app_token_and_maps_external_events(monkeypatch):
     seen = {}
+    event = Event(1,GENESIS,"initialize","biblr-service",{"history_sha256":"c"*64})
     payload = {"sequence":1,"previous":GENESIS,"kind":"initialize","actor":"biblr-service",
-               "payload":{"history_sha256":"c"*64},"digest":"d"*64,"created_at":"2026-12-16T00:00:00Z"}
+               "payload":{"history_sha256":"c"*64},"digest":event.digest,"created_at":"2026-12-16T00:00:00Z"}
     def fake(req, timeout):
         seen.update(url=req.full_url,auth=req.get_header("Authorization"),timeout=timeout)
-        return Response({"sequence":1,"head":"d"*64,"events":[payload]})
+        return Response({"sequence":1,"head":event.digest,"events":[payload]})
     monkeypatch.setattr(adapter,"urlopen",fake)
     client = adapter.CloudflareVoiceAuthority("https://authority.example","app-secret","reviewer-secret")
     snapshot = client.snapshot(CAPTURE_STREAM)
     assert seen["url"] == "https://authority.example/v1/streams/capture/snapshot"
     assert seen["auth"] == "Bearer app-secret"
-    assert snapshot.head == "d"*64
+    assert snapshot.head == event.digest
     assert snapshot.events[0].actor == "biblr-service"
-    assert snapshot.events[0].digest == "d"*64
+    assert snapshot.events[0].digest == event.digest
 
 
 @pytest.mark.parametrize(("stream","kind","expected_auth","expected_path"),[
