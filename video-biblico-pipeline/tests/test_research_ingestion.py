@@ -70,6 +70,47 @@ def test_ingests_html_without_executable_content(tmp_path):
     assert "display: none" not in result["text"]
 
 
+def test_extracts_pdf_pages_with_page_markers_and_bounded_page_count(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    class FakePage:
+        def __init__(self, value):
+            self.value = value
+        def extract_text(self):
+            return self.value
+
+    class FakeReader:
+        def __init__(self, stream, strict=True):
+            self.is_encrypted = False
+            self.pages = [FakePage("First page content"), FakePage("Second page content")]
+
+    monkeypatch.setitem(sys.modules, "pypdf", types.SimpleNamespace(PdfReader=FakeReader))
+    create_file(tmp_path, "paper.pdf", b"%PDF-1.7\\nfake")
+    result = ingest_document(tmp_path, "paper.pdf")
+    assert result["metadata"]["format"] == "PDF"
+    assert "[[BIBLR_PAGE:1]]" in result["text"]
+    assert "[[BIBLR_PAGE:2]]" in result["text"]
+    assert result["source"]["verification_status"] == "UNVERIFIED"
+
+
+def test_rejects_scanned_or_image_only_pdf_without_ocr(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    class FakePage:
+        def extract_text(self):
+            return ""
+    class FakeReader:
+        def __init__(self, stream, strict=True):
+            self.is_encrypted = False
+            self.pages = [FakePage()]
+    monkeypatch.setitem(sys.modules, "pypdf", types.SimpleNamespace(PdfReader=FakeReader))
+    create_file(tmp_path, "scan.pdf", b"%PDF-1.7\\nfake")
+    with pytest.raises(IngestionError, match="OCR ainda não está disponível"):
+        ingest_document(tmp_path, "scan.pdf")
+
+
 def test_rejects_unsupported_extension(tmp_path):
     create_file(tmp_path, "document.pdf", b"fake pdf")
 
