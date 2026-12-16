@@ -40,7 +40,7 @@ O SQLite-backed Durable Object oferece Point-in-Time Recovery por até 30 dias. 
 
 ### Charon / TTS
 
-O gateway implementa Gemini 3.8 Flash TTS via Vertex AI com service account OAuth, mas a integração é deliberadamente inoperante por padrão. A API de TTS do Vertex AI é billable. Para qualquer homologação tarifada, o owner deve primeiro revisar preço, projeto Google Cloud, permissões IAM e política de faturamento. Só então pode provisionar GOOGLE_SERVICE_ACCOUNT_JSON, GCP_PROJECT_ID, TTS_ENABLED=true e TTS_BILLING_ACKNOWLEDGED=true.
+O gateway implementa Gemini 3.8 Flash TTS via Vertex AI com service account OAuth, mas a integração é deliberadamente inoperante por padrão. A API de TTS do Vertex AI é billable. Para qualquer homologação tarifada, o owner deve primeiro revisar preço, projeto Google Cloud, permissões IAM e política de faturamento. Só então pode provisionar GOOGLE_SERVICE_ACCOUNT_JSON, GCP_PROJECT_ID, TTS_ENABLED=true e TTS_BILLING_ACKNOWLEDGED=I_ACKNOWLEDGE_BILLABLE_TTS. O projeto deve ser definido em GCP_PROJECT_ID no wrangler.toml.
 
 A chamada ao provedor ocorre uma única vez depois do commit de STARTED. Qualquer timeout, erro de transporte ou resposta inválida passa a UNCERTAIN; não há retry automático. O áudio não é persistido pelo serviço de autoridade. Se a resposta HTTP se perder depois de COMPLETED, o status e o hash permanecem disponíveis, mas o áudio deverá ser reconciliado pela evidência do provedor; não reenvie a operação.
 
