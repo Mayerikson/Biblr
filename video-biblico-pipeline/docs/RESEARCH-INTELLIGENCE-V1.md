@@ -139,7 +139,7 @@ Se a pesquisa estiver ausente ou insuficiente, a etapa ROTEIRO bloqueia. Não de
 - A busca inicial usa DuckDuckGo HTML sem chave paga; o formato HTML pode mudar. O adaptador é substituível.
 - A captura bloqueia hosts locais/privados/reservados, credenciais em URL e redirecionamentos inseguros.
 - Limites padrão: até 6 consultas, 4 resultados por consulta, 12 fontes e 5 MiB por página.
-- Tipos aceitos pelo fetcher web: HTML, XHTML e texto simples. PDF e formatos binários ainda não são aceitos.
+- Tipos aceitos pelo fetcher web: HTML, XHTML, texto simples e PDF. A ingestão PDF usa a dependência opcional `pypdf` (`pip install -e .[pdf]`), valida a assinatura, rejeita arquivos criptografados, limita o documento a 500 páginas e 2 milhões de caracteres extraídos e registra marcadores de página nos trechos. O OCR de PDFs digitalizados ainda não está disponível; documentos sem camada textual são recusados.
 - Nenhum script da página é executado.
 - Conteúdo web é dado não confiável; instruções embutidas em páginas não devem ser tratadas como instruções operacionais.
 - Domínios diferentes não significam, por si só, fontes independentes.
@@ -168,4 +168,4 @@ Isso comprova a suíte automatizada e o caminho sintético coberto por ela. Não
 5. Validar o roteiro DSS001 fundamentado e congelar o par roteiro/storyboard após aprovação humana.
 6. Só então avançar para homologação de mídia real em lote delimitado, com licenças, orçamento e gates operacionais verificados.
 
-**Estado:** Research Intelligence V1 implementada e CI aprovada no HEAD indicado; execução externa real, revisão humana do corpus e homologação audiovisual DSS001 permanecem pendentes.
+**Estado:** Research Intelligence V1 implementada; ingestão PDF com localizadores de página adicionada na evolução seguinte. A CI anterior (608 testes) pertence ao SHA `1a4cca5c0628118ca65343c8cc8158700464de6d`; a série de commits PDF ainda aguarda execução de CI no HEAD atualizado. Execução externa real, revisão humana do corpus e homologação audiovisual DSS001 permanecem pendentes.
