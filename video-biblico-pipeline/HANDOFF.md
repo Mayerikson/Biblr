@@ -575,3 +575,17 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - O relatório da terceira auditoria permanece preservado como registro histórico; não deve ser interpretado isoladamente como estado atual do código. A auditoria independente por terceiro continua pendente (`independent: false`).
 - Bloqueios reais ainda abertos: adapter/backend externo de `VoiceAuthority`, autenticação e persistência distribuída, integração TTS real, homologação Windows nativa, evidências reais de captura/faturamento/licenciamento e revisão independente. `get_authority()` permanece fail-closed; nenhum TTS real foi habilitado.
 - **Decisão:** PR pronta no nível de CI e regressão offline, mas não fazer merge até a revisão independente exigida. Não confundir CI verde com homologação operacional.
+
+
+## Autoridade externa Charon — implementação de referência (2026-12-16)
+
+Branch de desenvolvimento: `feat/charon-external-authority-worker`.
+
+- Implementado Worker Cloudflare + SQLite-backed Durable Object em `authority-worker/`, com streams append-only, CAS, cadeia SHA-256, registro de aprovação/evidência, tickets curtos, operação STARTED/UNCERTAIN/COMPLETED e status sem reenvio.
+- Implementado adapter Python `vbp/cloudflare_authority.py`; `get_authority()` agora usa HTTPS configurado por ambiente e falha fechado quando ausente. Nenhum fallback local.
+- CLI `voice charon-decision approve` envia ao backend os bytes originais do registro de aprovação e da evidência, após conferir os hashes locais. Revogação usa credencial de revisor separada.
+- Credenciais são geradas localmente por `scripts/generate-charon-authority-secrets.py`; arquivos de tokens e hashes são ignorados pelo Git.
+- Worker TTS usa Gemini 3.8 Flash TTS via Vertex AI, mas `TTS_ENABLED=false` e `TTS_BILLING_ACKNOWLEDGED=false` por padrão. Não há service account Google no repositório e nenhum TTS foi executado.
+- CI acrescenta testes Node para CAS, concorrência, precedência da revogação, uso único, incerteza sem retry e bloqueio do TTS. A execução CI desta branch ainda precisa concluir.
+
+**Não homologado:** deploy Cloudflare, provisionamento dos tokens, backend externo real, Google OAuth/service account, faturamento, resposta e reconciliação após perda HTTP, Windows nativo e síntese real. O backend não armazena áudio; após COMPLETED, guarda apenas hash/metadados. Se a resposta se perder, não há reenvio automático e o áudio deve ser reconciliado externamente.
