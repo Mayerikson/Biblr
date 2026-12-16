@@ -9,7 +9,7 @@
 
 A auditoria confirma uma distinção importante:
 
-- O **storyboard oficial de 27 cenas** apresenta uma estrutura historicamente cautelosa. Não foi encontrado erro factual grave no texto das cenas. Foram encontrados cinco pontos de atenção editorial/documental, incluindo a necessidade de especificar melhor as variantes textuais da cena 12 e corrigir uma referência inadequada na cena 18.
+- O **storyboard oficial de 27 cenas** apresenta uma estrutura historicamente cautelosa. Não foi encontrado erro factual grave no texto das cenas. A cena 12 já foi corrigida para especificar as variantes de Isaías 53:11 e 2:9b–10; a referência inadequada da cena 18 também foi substituída. Permanecem três WARN de controle de reconstrução visual genérica nas cenas 4, 9 e 15.
 - O **recorte CVI-19** concentra os problemas visuais mais sérios. Dez cenas têm descrições/prompts que acrescentam ações, objetos, materiais ou procedimentos sem sustentação específica. Esses prompts não devem ser usados para gerar mídia antes da revisão.
 - A matriz CVI-19 anterior era provisória e não rastreava afirmações por trecho. Esta auditoria inicia a trilha por cena, mas não substitui a validação final de cada afirmação e a revisão humana.
 
@@ -85,7 +85,7 @@ A redação anterior dizia apenas que “em Isaías 53” existe a palavra “lu
 - **Isaías 53:11:** 1QIsaᵃ inclui אור (“luz”) após “ver”; o texto massorético não contém essa palavra nessa posição. Outros testemunhos de Qumran e a tradição grega também apresentam “luz” (S9/S10/S11).
 - **Isaías 2:9b–10:** 1QIsaᵃ não preserva a segunda metade do versículo 9 nem o versículo 10. Esses trechos aparecem em outros testemunhos antigos. Há interpretações acadêmicas concorrentes sobre a história textual dessas linhas; a ausência no 1QIsaᵃ não deve ser apresentada como prova isolada de qual forma é original (S11, linhas 187–195).
 
-**Texto substituto proposto:**
+**Texto substituto aplicado ao roteiro JSON/Markdown e ao storyboard oficial:**
 
 > Ao comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53:11, o 1QIsaᵃ inclui a palavra “luz” depois de “ver”, enquanto o texto massorético não traz essa palavra. Em Isaías 2:9b–10, o rolo não preserva a segunda metade do versículo 9 nem o versículo 10; esses trechos aparecem em outros testemunhos antigos. A interpretação dessas diferenças exige comparar os manuscritos, sem presumir que uma única cópia resolva toda a história do texto.
 
