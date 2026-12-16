@@ -9,11 +9,11 @@
 
 A auditoria confirma uma distinção importante:
 
-- O **storyboard oficial de 27 cenas** apresenta uma estrutura historicamente cautelosa. Não foi encontrado erro factual grave no texto das cenas. A cena 12 já foi corrigida para especificar as variantes de Isaías 53:11 e 2:9b–10; a referência inadequada da cena 18 também foi substituída. Permanecem três WARN de controle de reconstrução visual genérica nas cenas 4, 9 e 15.
+- O **storyboard oficial de 27 cenas** apresenta uma estrutura historicamente cautelosa. Não foi encontrado erro factual grave no texto das cenas. A cena 12 já foi corrigida para especificar as variantes de Isaías 53:11 e 2:9b–10; a referência inadequada da cena 18 também foi substituída. As cenas 4, 9 e 15 tiveram os prompts substituídos por composições conceituais/arquivísticas sem reunião comunitária ou procedimento específico; a revisão documental atual não mantém WARN.
 - O **recorte CVI-19** concentra os problemas visuais mais sérios. Dez cenas têm descrições/prompts que acrescentam ações, objetos, materiais ou procedimentos sem sustentação específica. Esses prompts não devem ser usados para gerar mídia antes da revisão.
 - A matriz CVI-19 anterior era provisória e não rastreava afirmações por trecho. Esta auditoria inicia a trilha por cena, mas não substitui a validação final de cada afirmação e a revisão humana.
 
-**Resultado do storyboard oficial após as correções desta revisão:** 24 PASS, 3 WARN, 0 FAIL.  
+**Resultado do storyboard oficial após as correções desta revisão:** 27 PASS, 0 WARN, 0 FAIL.  
 **Resultado visual CVI-19:** 7 PASS, 2 WARN, 10 FAIL (FAIL significa bloquear o prompt atual para geração; não significa que a narração inteira da cena seja falsa).
 
 Nenhuma imagem, TTS, render ou publicação foi executada.
@@ -53,18 +53,18 @@ A avaliação factual da narração e a avaliação da imagem são independentes
 | 1 | PASS | Descoberta de 1947 e versão dos pastores compatíveis com S1/S2. A imagem é paisagem, não encena o instante do achado. | Manter. |
 | 2 | PASS | Geografia do Mar Morto, Deserto da Judeia e Qumran compatível com S1/S3. | Manter mapa ilustrativo; não gerar rótulos automáticos. |
 | 3 | PASS | Cronologia ampla do período compatível com S1/S5. A redação não atribui todos os manuscritos a uma única data. | Manter; não converter intervalo geral em data de cada manuscrito. |
-| 4 | WARN | A diversidade de grupos é sustentada por S4/S5, mas o “espaço de estudo” com pessoas e rolos é reconstrução genérica, não cena arqueologicamente documentada. | Manter somente como ilustração genérica, sem símbolos sectários, uniformes ou identificação de grupo. |
+| 4 | PASS | A diversidade de grupos é sustentada por S4/S5; o prompt foi convertido em composição conceitual de manuscritos e recipientes, sem reunião ou prática comunitária específica. | Prompt atualizado; não atribuir os objetos a um único grupo. |
 | 5 | PASS | Hipótese essênia e relação entre assentamento e manuscritos corretamente qualificadas como debatidas por S4/S5. | Manter. |
 | 6 | PASS | Descoberta por pastores em 1947 é sustentada por S1/S2. O texto qualifica como versão difundida e o prompt não mostra o arremesso da pedra. | Manter. |
 | 7 | PASS | Percurso inicial por comerciantes e estudiosos sustentado por S2, linhas 67–78. O jarro visual é genérico e não é identificado como o objeto exato. | Manter. |
 | 8 | PASS | Exploração entre 1947 e 1956, onze cavernas e milhares de fragmentos sustentados por S1/S2/S3. | Manter; não sugerir que todas as cavernas tinham a mesma disposição. |
-| 9 | WARN | O texto sobre exame, conservação e comparação é sustentado por S2/S12. A imagem de mãos de pesquisador em mesa do século XX é genérica e não documenta procedimento específico. | Identificar como ilustração contemporânea genérica; não acrescentar instrumentos ou protocolos. |
+| 9 | PASS | O texto sobre exame, conservação e comparação é sustentado por S2/S12; o prompt agora é uma reconstituição editorial genérica de pesquisadores dos anos 1950, sem identificar instituição, pessoas ou procedimento. | Prompt atualizado para evitar ferramentas e protocolos não documentados. |
 | 10 | PASS | 1QIsaᵃ, Caverna 1 e quase integralidade do livro de Isaías sustentados por S3/S8/S9. O prompt é deliberadamente genérico e não fac-similar. | Manter. |
 | 11 | PASS | Antiguidade em relação aos códices medievais e existência de variantes compatíveis com S1/S8/S10. | Manter; não afirmar que o texto é idêntico ao massorético. |
 | 12 | PASS | A redação foi corrigida para Isaías 53:11 e 2:9b–10; testemunhos paralelos e a natureza debatida da interpretação estão explicitados. | Correção aplicada ao roteiro JSON/Markdown e ao storyboard JSON; referências textuais atualizadas. |
 | 13 | PASS | A afirmação do manuscrito como testemunho para estudar transmissão textual é compatível com S5/S8/S9. A imagem não simula variantes específicas. | Manter. |
 | 14 | PASS | Categorias de textos bíblicos, comentários, regras, liturgia e apocalíptica sustentadas por S5. | Manter a ressalva de que as categorias são classificações acadêmicas, não consenso sobre autoria. |
-| 15 | WARN | A diversidade social é sustentada por S4/S5, mas o pátio com pessoas lendo e conversando não é registro de prática específica. | Manter apenas como reconstrução genérica, sem nomear comunidade, vestuário sectário ou rito específico. |
+| 15 | PASS | A diversidade social é sustentada por S4/S5; o prompt agora usa uma composição conceitual de fragmentos e fichas, sem inventar pátio, reunião ou prática social. | Prompt atualizado; manter sem símbolos ou identificação sectária. |
 | 16 | PASS | Regra da Comunidade, Comentário de Habacuque e Rolo da Guerra são objetos/documentos identificáveis em S3/S5/S9. | Manter manuscrito genérico; não inserir escrita inventada. |
 | 17 | PASS | Limite da atribuição de todos os textos a um único grupo sustentado por S4/S5. | Manter. |
 | 18 | PASS | O clima seco como fator de preservação é sustentado por S1/S12. A referência inadequada ao Met foi removida porque comprova o jarro, não o clima. | Referências atualizadas para LOC Introduction e IAA Conservation; não inferir microclima exato a partir da paisagem. |
