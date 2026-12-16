@@ -204,6 +204,23 @@ def to_markdown(script: dict) -> str:
         if s.get("referencias"):
             lines += ["**Fontes da seção:** " + "; ".join(s["referencias"]), ""]
     lines += ["## Conclusão", "", script["conclusao"], "", "## Descrição do YouTube", "", script["descricao_youtube"]]
+    manifest = script.get("research_manifest")
+    if isinstance(manifest, dict):
+        lines += [
+            "", "## Rastreabilidade da pesquisa", "",
+            f"**Perfil editorial:** {manifest.get('editorial_profile_id', 'não informado')}",
+            "**Estado:** revisão humana pendente", "", "### Afirmações utilizadas",
+        ]
+        for claim in manifest.get("claims", []):
+            lines.append(
+                f"- [{claim.get('claim_id')}] {claim.get('text')} "
+                f"(evidências: {', '.join(claim.get('evidence_ids', []))})"
+            )
+        lines += ["", "### Fontes consultadas"]
+        for source in manifest.get("sources", []):
+            url = source.get("canonical_url") or "URL não registrada"
+            status = source.get("verification_status", "UNVERIFIED")
+            lines.append(f"- {source.get('title', 'Fonte sem título')} — {url} — {status}")
     return "\n".join(lines)
 
 
@@ -397,7 +414,7 @@ def build_section_prompt(episode: dict, cfg, plan: dict, index: int, previous: l
             for item in research_context.get("claims", [])
             if item["claim_id"] in selected_ids
         ]
-        prior = "\\n".join(
+        prior = "\n".join(
             f"- {item.get('titulo', '')}: {item.get('texto', '')[-500:]}"
             for item in previous[-2:]
         ) or "(início do documentário)"
@@ -448,8 +465,8 @@ def build_metadata_prompt(episode: dict, cfg, plan: dict, sections: list[dict],
     research_notice = ""
     if research_context is not None:
         research_notice = (
-            "\\nPERFIL EDITORIAL: " + str(research_context.get("editorial_profile_id"))
-            + "\\nUse apenas informações presentes nas seções e não acrescente fatos ou referências."
+            "\nPERFIL EDITORIAL: " + str(research_context.get("editorial_profile_id"))
+            + "\nUse apenas informações presentes nas seções e não acrescente fatos ou referências."
         )
     return f"""ETAPA: roteiro_metadados
 Finalize o documentário em português brasileiro. Retorne somente JSON válido:
