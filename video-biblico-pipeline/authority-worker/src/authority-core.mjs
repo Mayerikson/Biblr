@@ -154,6 +154,14 @@ function assertRole(role, allowed) {
   if (!allowed.includes(role)) throw new AuthorityError(403, "forbidden", "operação não autorizada", "denied");
 }
 
+function bytesToBase64(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
 function ttsEnabled(env) {
   return env?.TTS_ENABLED === "true"
     && env?.TTS_BILLING_ACKNOWLEDGED === "true"
@@ -280,7 +288,7 @@ export class AuthorityService {
         return {pin, registered:true, idempotent:true};
       }
       this.store.putApproval(pin, raw, evidenceHash,
-        btoa(String.fromCharCode(...evidenceBytes)), actor, new Date(this.clock()).toISOString());
+        bytesToBase64(evidenceBytes), actor, new Date(this.clock()).toISOString());
       return {pin, registered:true, idempotent:false};
     });
   }
