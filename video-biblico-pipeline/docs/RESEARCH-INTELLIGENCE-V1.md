@@ -23,6 +23,37 @@ Somente perfis ativos podem ser usados na ingestão e na pesquisa. Não ativar H
 
 ## Fluxo de pesquisa
 
+### Execução integrada — recomendada
+
+Para executar a investigação sem copiar manualmente os IDs entre comandos:
+
+```bash
+python scripts/vbp.py research run ^
+  --topic "Manuscritos do Mar Morto: descoberta, datação, conteúdo e importância histórica" ^
+  --profile biblr-biblical ^
+  --episode DSS001 ^
+  --max-queries 6 ^
+  --max-sources 12 ^
+  --max-evidence-to-build 12 ^
+  --max-claims 24 ^
+  --max-assessments 48 ^
+  --confirm-llm ^
+  --confirm-network
+```
+
+Esse comando executa em sequência:
+1. planejamento de perguntas e consultas pelo LLM;
+2. busca web e deduplicação de URLs;
+3. captura controlada de páginas públicas;
+4. ingestão e fragmentação no Research Store;
+5. extração de afirmações pelo Knowledge Builder;
+6. avaliação de suporte claim → evidence;
+7. retorno de IDs, contagens, falhas parciais e consumo de orçamento.
+
+Os limites evitam uma expansão ilimitada de consultas e chamadas de avaliação. Se a extração ultrapassar os limites de claims/avaliações, a operação retorna parcial sem persistir o lote incompleto do Knowledge Builder. As fontes já capturadas permanecem no Research Store e continuam UNVERIFIED.
+
+Este comando torna a investigação executável em uma operação única, mas ainda é iniciado explicitamente pelo operador. O estágio ROTEIRO não dispara navegação web silenciosamente: ele consome o corpus preparado e bloqueia quando as evidências são insuficientes.
+
 ### 1. Descobrir fontes
 
 ```bash
