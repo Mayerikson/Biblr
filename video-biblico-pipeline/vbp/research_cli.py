@@ -150,6 +150,8 @@ def run_research(
     selected_ids = list(dict.fromkeys(ranked_new_ids))[:max_evidence_to_build]
     if not selected_ids:
         selected_ids = evidence_ids[:max_evidence_to_build]
+    selected_set = set(selected_ids)
+    not_evaluated_ids = [item for item in evidence_ids if item not in selected_set]
     try:
         knowledge = KnowledgeBuilder(store, llm).extract_and_assess(
             selected_ids,
@@ -164,7 +166,7 @@ def run_research(
             "reason": str(exc),
             "discovery": discovery,
             "evidence_ids_selected_for_build": selected_ids,
-            "evidence_ids_not_evaluated": evidence_ids[len(selected_ids):],
+            "evidence_ids_not_evaluated": not_evaluated_ids,
             "knowledge": None,
             "pending_human_review": True,
         }
@@ -183,7 +185,7 @@ def run_research(
         "topic": topic,
         "discovery": discovery,
         "evidence_ids_selected_for_build": selected_ids,
-        "evidence_ids_not_evaluated": evidence_ids[len(selected_ids):],
+        "evidence_ids_not_evaluated": not_evaluated_ids,
         "knowledge": {
             "claim_ids": [item["claim_id"] for item in knowledge["claims"]],
             "claims_created_or_reused": len(knowledge["claims"]),
