@@ -44,3 +44,4 @@ visual-review.txt
 *.mp3
 licencas.csv.bak
 _antigos/
+.wrangler/
