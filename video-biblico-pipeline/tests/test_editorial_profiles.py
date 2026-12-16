@@ -35,8 +35,8 @@ def test_profile_rejects_mismatched_id_and_missing_research_policy(tmp_path):
         "domain": "test",
         "language": "pt-BR",
         "audience": "test audience",
-        "research": {"source_priorities": [], "distinctions": [], "query_guidance": ""},
-        "editorial": {"principles": [], "visual_rules": [], "review_roles": []},
+        "research": {"source_priorities": ["primary"], "distinctions": ["fact"], "query_guidance": "be conservative"},
+        "editorial": {"principles": ["accuracy"], "visual_rules": ["label reconstructions"], "review_roles": ["human review"]},
     }
     with pytest.raises(EditorialProfileError):
         validate_profile(record)
