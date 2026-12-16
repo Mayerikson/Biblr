@@ -22,6 +22,17 @@ Backend de autoridade externa para o Voice Lab. A implantação usa Cloudflare W
 - POST /v1/charon/dispatch — consumo único do ticket e transição durável para STARTED antes de chamar o provedor.
 - GET /v1/charon/operations/{operation_id} — consulta STARTED, UNCERTAIN ou COMPLETED; nunca reenvia.
 
+### Consulta operacional sem reenvio
+
+No Biblr, consulte uma operação pelo identificador já utilizado no despacho:
+
+```bash
+python -m vbp.cli voice charon-status DSS001-scene-001
+```
+
+O comando faz somente uma leitura autenticada do estado remoto e informa `STARTED`, `UNCERTAIN`, `COMPLETED` ou `NOT_FOUND`. Ele não emite ticket, não chama o provedor e não autoriza repetição automática. Em `STARTED` ou `UNCERTAIN`, a operação deve ser reconciliada por evidência externa antes de qualquer decisão manual.
+
+
 A identidade do ator é derivada do token autenticado no Worker. O cliente não pode escolher o ator. O token de aplicação pode gravar somente eventos de captura e eventos de auditoria denied; apenas o token de revisor pode registrar aprovações/revogações.
 
 ### Provisionamento
