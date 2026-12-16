@@ -78,7 +78,7 @@ async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"
   let sequence = 0;
   const env = enabled ? {
     TTS_ENABLED:"true", TTS_BILLING_ACKNOWLEDGED:"I_ACKNOWLEDGE_BILLABLE_TTS",
-    GCP_PROJECT_ID:"synthetic-project", GOOGLE_SERVICE_ACCOUNT_JSON:"{}",
+    GCP_PROJECT_ID:"synthetic-project", GOOGLE_SERVICE_ACCOUNT_JSON:JSON.stringify({client_email:"ci@example.iam.gserviceaccount.com",private_key:"-----BEGIN PRIVATE KEY-----\\nsynthetic\\n-----END PRIVATE KEY-----"}),
   } : {};
   const service = new AuthorityService(store,env,transport,()=>now,()=>"ticket-" + (++sequence));
   const text = "Narração de teste aprovada.";
@@ -185,6 +185,12 @@ test("TTS remains blocked unless both explicit gates and Google credentials are 
     GCP_PROJECT_ID:"synthetic-project",GOOGLE_SERVICE_ACCOUNT_JSON:"{}",
   },async()=>{calls++;return {audio:makeWav(),mime:"audio/wav"};},()=>NOW);
   await assert.rejects(wrongPhrase.issueTicket(request,"app"),error=>error.status===503&&error.dispatchState==="denied");
+  const malformedCredentials = new AuthorityService(store,{
+    TTS_ENABLED:"true",TTS_BILLING_ACKNOWLEDGED:"I_ACKNOWLEDGE_BILLABLE_TTS",
+    GCP_PROJECT_ID:"synthetic-project",GOOGLE_SERVICE_ACCOUNT_JSON:"{}",
+  },async()=>{calls++;return {audio:makeWav(),mime:"audio/wav"};},()=>NOW);
+  await assert.rejects(malformedCredentials.issueTicket(request,"app"),
+    error=>error.status===503&&error.dispatchState==="denied");
   assert.equal(calls,0);
 });
 
