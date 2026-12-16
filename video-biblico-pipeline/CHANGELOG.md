@@ -296,3 +296,6 @@ Novidades:
 - Added local-only credential generator; generated tokens and Worker secret files are gitignored.
 - Added synthetic Node tests and CI bundle validation. Cloudflare deployment and production TTS remain NOT_RUN.
 - Gemini Vertex TTS is billable and is blocked by default with both TTS gates false. No Google service-account credential or provider audio is committed.
+- Added read-only CLI `voice charon-status <operation_id>`; malformed, mismatched or unknown remote states now fail closed instead of being misreported as NOT_FOUND.
+- Pinned dispatch to `gemini-3.8-flash-tts` and service-account OAuth to `https://oauth2.googleapis.com/token`.
+- Added Windows 2022 CI coverage for the Python HTTPS adapter/CLI and Node 22 authority core. No production credentials or paid provider calls are used.
