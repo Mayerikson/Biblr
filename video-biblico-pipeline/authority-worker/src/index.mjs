@@ -199,6 +199,7 @@ async function generateGeminiTts(request, env) {
       contents:[{role:"user",parts:[{text:request.text,speechMetadata:{style:request.style}}]}],
       generationConfig:{
         responseModalities:["AUDIO"],
+        responseFormat:[{audio:{mimeType:"AUDIO_WAV",sampleRate:48000}}],
         speechConfig:{voiceConfig:{voice:request.voice}},
       },
     }),
@@ -206,8 +207,11 @@ async function generateGeminiTts(request, env) {
   });
   if (!response.ok) throw new Error("Gemini TTS provider request failed");
   const data = await response.json();
-  const encoded = data?.candidates?.[0]?.content?.parts?.find(part => part?.inlineData?.data)?.inlineData?.data;
-  if (typeof encoded !== "string") throw new Error("Gemini TTS response has no audio");
+  const audioPart = data?.candidates?.[0]?.content?.parts?.find(part => part?.inlineData?.data);
+  const encoded = audioPart?.inlineData?.data;
+  if (typeof encoded !== "string" || (audioPart.inlineData.mimeType && audioPart.inlineData.mimeType !== "audio/wav")) {
+    throw new Error("Gemini TTS response has no valid WAV audio");
+  }
   const raw = atob(encoded);
   if (!raw.length || raw.length > 30_000_000) throw new Error("Gemini TTS audio size invalid");
   const audio = new Uint8Array(raw.length);
