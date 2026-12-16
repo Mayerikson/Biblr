@@ -128,7 +128,7 @@ Na ausência de identificação do manuscrito ou da caverna representada, a V2 d
 
 ## 6. Correções editoriais executadas nesta revisão
 
-1. Preparada uma nova cópia CVI-19 V2, preservando o JSON aprovado anterior. SHA-256 do conteúdo JSON UTF-8 com newline final: 443278b83ceb15a0bdd294d71a0fba9a8154f202bcd8a86ba897b9294daf4d18.
+1. Preparada uma nova cópia CVI-19 V2, preservando o JSON aprovado anterior. SHA-256 do conteúdo JSON UTF-8 com newline final: 3667b78b552b471f33abc5a748eb9805b4bf6f3947d93f1c8885fe8cf271d372.
 2. Preservadas literalmente as descrições e prompts das cenas 1, 8, 10, 11 e 19; referências serão adicionadas na nova cópia.
 3. Corrigidos os prompts das cenas 3, 4, 5, 6, 7, 9, 12, 13, 15, 16, 17 e 18 para remover detalhes visuais sem fonte.
 4. Qualificada a narrativa da pedra como relato tradicional na cena 5.
