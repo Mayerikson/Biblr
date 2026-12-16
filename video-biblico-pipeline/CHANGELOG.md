@@ -3,7 +3,7 @@
 ## Unreleased — Research Intelligence e perfis editoriais
 
 - Adiciona perfis editoriais versionados e isolamento persistente de fontes/evidências no Research Store.
-- Adiciona descoberta web limitada, com planejamento LLM, captura HTTP(S) pública e fontes marcadas como UNVERIFIED.
+- Adiciona descoberta web limitada e o comando research run, que orquestra planejamento LLM, captura HTTP(S), ingestão, extração e avaliação; fontes permanecem UNVERIFIED.
 - Conecta claims com suporte DIRECT ao roteiro segmentado e gera manifesto de rastreabilidade por seção.
 - Mantém perfis History/Science em draft e revisão humana obrigatória. CI da PR #93 em validação.
 
