@@ -148,9 +148,13 @@ def run_research(
         if item.get("evidence_id") in new_evidence_set
     ]
     selected_ids = list(dict.fromkeys(ranked_new_ids))[:max_evidence_to_build]
-    if not selected_ids:
-        selected_ids = evidence_ids[:max_evidence_to_build]
     selected_set = set(selected_ids)
+    for evidence_id in evidence_ids:
+        if len(selected_ids) >= max_evidence_to_build:
+            break
+        if evidence_id not in selected_set:
+            selected_ids.append(evidence_id)
+            selected_set.add(evidence_id)
     not_evaluated_ids = [item for item in evidence_ids if item not in selected_set]
     try:
         knowledge = KnowledgeBuilder(store, llm).extract_and_assess(
