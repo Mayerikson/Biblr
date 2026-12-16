@@ -615,6 +615,6 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 ### Bloqueios e não inferir
 - CI da PR #93 ainda em validação; os primeiros resultados foram 599 pass / 3 fail e as correções foram commitadas, aguardando novo resultado.
 - Pesquisa web é controlada e fontes permanecem UNVERIFIED.
-- O comando research run orquestra planejamento, descoberta, ingestão, extração e avaliação em uma operação limitada. A integração automática como etapa interna de vbp run ainda não está implementada.
+- O comando research run orquestra planejamento, descoberta, ingestão, extração e avaliação. O estágio ROTEIRO também pode disparar esse fluxo quando research.auto_run, research.allow_network e research.allow_llm estiverem ativos; todos são false por padrão. A tentativa fica registrada em episodios/<id>/pesquisa.json para evitar repetição automática.
 - Perfil History/Science não ativo.
 - Mídia real, voz real, render integral, Shorts e distribuição do DSS001 continuam NOT_RUN até execução no ambiente com credenciais e assets reais.
