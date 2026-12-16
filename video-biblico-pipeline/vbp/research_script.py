@@ -36,8 +36,8 @@ def build_script_research_context(
         raise TypeError("store deve ser uma instância de ResearchStore")
     if not isinstance(topic, str) or not topic.strip():
         raise ResearchScriptError("tema do episódio vazio")
-    if isinstance(max_evidence, bool) or not isinstance(max_evidence, int) or not 1 <= max_evidence <= 200:
-        raise ResearchScriptError("max_evidence deve estar entre 1 e 200")
+    if isinstance(max_evidence, bool) or not isinstance(max_evidence, int) or not 1 <= max_evidence <= 100:
+        raise ResearchScriptError("max_evidence deve estar entre 1 e 100")
     if isinstance(max_claims, bool) or not isinstance(max_claims, int) or not 1 <= max_claims <= 200:
         raise ResearchScriptError("max_claims deve estar entre 1 e 200")
     profile = load_profile(editorial_profile_id, require_active=True)
@@ -213,6 +213,22 @@ def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
                 "text": claim["text"],
                 "claim_type": claim["claim_type"],
                 "evidence_ids": sorted({item["evidence_id"] for item in claim["evidence"]}),
+                "evidence": [
+                    {
+                        "evidence_id": item["evidence_id"],
+                        "source_id": item["source_id"],
+                        "source_title": item["source_title"],
+                        "canonical_url": item.get("canonical_url"),
+                        "locator": item["locator"],
+                        "excerpt_preview": item["excerpt"][:1000],
+                        "excerpt_sha256": item["excerpt_sha256"],
+                        "support_status": item["support_status"],
+                        "assessment_id": item["assessment_id"],
+                        "review_status": item["review_status"],
+                        "source_verification_status": item["source_verification_status"],
+                    }
+                    for item in claim["evidence"]
+                ],
                 "references": claim["references"],
             }
             for claim in used_claims
