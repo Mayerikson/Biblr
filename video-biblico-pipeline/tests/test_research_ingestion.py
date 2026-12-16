@@ -156,6 +156,35 @@ def test_pdf_chunks_use_page_locators_even_when_chunk_starts_after_marker():
     assert any("pages=8-" in item["locator"]["value"] for item in chunks)
 
 
+def test_real_pypdf_reader_parses_pdf_and_rejects_image_only_document(tmp_path):
+    from io import BytesIO
+    from pypdf import PdfWriter
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=612, height=792)
+    output = BytesIO()
+    writer.write(output)
+    create_file(tmp_path, "blank.pdf", output.getvalue())
+
+    with pytest.raises(IngestionError, match="OCR ainda não está disponível"):
+        ingest_document(tmp_path, "blank.pdf")
+
+
+def test_real_pypdf_reader_rejects_encrypted_pdf(tmp_path):
+    from io import BytesIO
+    from pypdf import PdfWriter
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=612, height=792)
+    writer.encrypt("test-password")
+    output = BytesIO()
+    writer.write(output)
+    create_file(tmp_path, "encrypted.pdf", output.getvalue())
+
+    with pytest.raises(IngestionError, match="protegido por senha"):
+        ingest_document(tmp_path, "encrypted.pdf")
+
+
 def test_rejects_unsupported_extension(tmp_path):
     create_file(tmp_path, "document.docx", b"fake document")
 
