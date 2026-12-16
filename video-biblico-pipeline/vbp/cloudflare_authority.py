@@ -13,7 +13,7 @@ from urllib.parse import quote, urljoin
 from urllib.request import Request, urlopen
 
 from .voice_authority import (
-    AuthorityError, AudioStream, CharonDispatch, DispatchDenied, DispatchTicket,
+    AuthorityError, AudioStream, CharonDispatch, DispatchDenied, DispatchTicket, DispatchUncertain,
     Event, Snapshot, CAPTURE_STREAM, CHARON_STREAM,
 )
 
