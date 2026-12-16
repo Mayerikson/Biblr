@@ -165,3 +165,28 @@ def test_operation_status_reads_only_and_reports_uncertain(monkeypatch):
     assert seen["url"] == "https://authority.example/v1/charon/operations/DSS001-scene-001"
     assert seen["auth"] == "Bearer app-secret"
     assert seen["timeout"] == 20
+
+
+def test_cli_charon_status_reports_uncertain_without_dispatch(monkeypatch, capsys):
+    from types import SimpleNamespace
+
+    from vbp import cli
+    from vbp import voice_authority
+
+    class ReadOnlyAuthority:
+        def charon_operation_status(self, operation_id):
+            assert operation_id == "DSS001-scene-001"
+            return "UNCERTAIN"
+
+    monkeypatch.setattr(voice_authority, "get_authority", lambda: ReadOnlyAuthority())
+    monkeypatch.setattr(cli, "load_config", lambda _path: SimpleNamespace())
+
+    result = cli.main(["voice", "charon-status", "DSS001-scene-001"])
+
+    output = json.loads(capsys.readouterr().out)
+    assert result == 0
+    assert output == {
+        "operation_id": "DSS001-scene-001",
+        "status": "UNCERTAIN",
+        "automatic_retry": False,
+    }
