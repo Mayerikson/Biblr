@@ -2,9 +2,9 @@
 
 ## Objetivo
 
-Transformar o Research Store de uma base que recebe documentos locais em um fluxo de pesquisa assistido por IA, com aquisição web controlada, evidências persistidas, avaliação de afirmações e contexto verificável para o roteiro.
+Transformar o Research Store em um fluxo controlado de pesquisa assistida por IA: planejar consultas, descobrir fontes públicas, capturar documentos, persistir evidências, extrair e avaliar afirmações e fornecer contexto rastreável para a elaboração do roteiro.
 
-Esta versão conecta pesquisa, evidência e roteiro, mas ainda não é uma operação autônoma de ponta a ponta. A descoberta web e a avaliação de claims são comandos separados. A orquestração automática como etapa do pipeline será construída depois da homologação do primeiro documentário.
+A implementação V1 já conecta pesquisa, evidência e roteiro por meio do comando integrado `research run` e de uma integração opt-in no estágio `ROTEIRO`. Isso torna o fluxo executável em uma operação delimitada, mas **não o torna autônomo nem editorialmente aprovado**.
 
 ## Perfis editoriais
 
@@ -15,19 +15,17 @@ python scripts/vbp.py research profiles
 ```
 
 Estado atual:
-- `biblr-biblical`: ativo.
-- `biblr-history`: draft.
-- `biblr-science`: draft.
+- `biblr-biblical`: ativo e único perfil liberado para ingestão/roteiro.
+- `biblr-history`: template em draft.
+- `biblr-science`: template em draft.
 
-Somente perfis ativos podem ser usados na ingestão e na pesquisa. Não ativar History ou Science sem revisão especializada e testes próprios.
+History e Science não devem ser ativados antes de revisão especializada dos critérios de fontes, distinções de domínio, regras editoriais e testes próprios. O isolamento técnico por perfil não substitui a validação editorial do domínio.
 
-## Fluxo de pesquisa
-
-### Execução integrada — recomendada
+## Fluxo de pesquisa integrado
 
 Para executar a investigação sem copiar manualmente os IDs entre comandos:
 
-```bash
+```bat
 python scripts/vbp.py research run ^
   --topic "Manuscritos do Mar Morto: descoberta, datação, conteúdo e importância histórica" ^
   --profile biblr-biblical ^
@@ -41,7 +39,7 @@ python scripts/vbp.py research run ^
   --confirm-network
 ```
 
-Esse comando executa em sequência:
+O comando executa, respeitando os limites configurados:
 1. planejamento de perguntas e consultas pelo LLM;
 2. busca web e deduplicação de URLs;
 3. captura controlada de páginas públicas;
@@ -50,13 +48,13 @@ Esse comando executa em sequência:
 6. avaliação de suporte claim → evidence;
 7. retorno de IDs, contagens, falhas parciais e consumo de orçamento.
 
-Os limites evitam uma expansão ilimitada de consultas e chamadas de avaliação. Se a extração ultrapassar os limites de claims/avaliações, a operação retorna parcial sem persistir o lote incompleto do Knowledge Builder. As fontes já capturadas permanecem no Research Store e continuam UNVERIFIED.
+Os limites evitam expansão ilimitada de consultas e avaliações. Se a extração ultrapassar os limites de claims/avaliações, a operação retorna parcial sem persistir o lote incompleto do Knowledge Builder. Fontes já capturadas permanecem no Research Store e continuam `UNVERIFIED`.
 
-Este comando torna a investigação executável em uma operação única. Também é possível habilitar a mesma operação dentro do estágio ROTEIRO, de forma opt-in e com autorizações explícitas na configuração local. Por padrão, o pipeline não navega na web automaticamente.
+### Descoberta separada
 
-### 1. Descobrir fontes
+Também é possível executar somente a descoberta:
 
-```bash
+```bat
 python scripts/vbp.py research discover ^
   --topic "Manuscritos do Mar Morto: descoberta, datação, conteúdo e importância histórica" ^
   --profile biblr-biblical ^
@@ -68,23 +66,21 @@ python scripts/vbp.py research discover ^
   --confirm-network
 ```
 
-O LLM cria perguntas e consultas. O adaptador de busca localiza páginas e o fetcher captura somente HTML/XHTML/texto público, dentro dos limites. O comando retorna os IDs das fontes e evidências.
+O LLM cria perguntas e consultas. O adaptador de busca localiza páginas e o fetcher captura HTML/XHTML/texto público, dentro dos limites. O mecanismo de busca e as páginas capturadas são fontes de descoberta, não validação de autoridade.
 
-**Atenção:** o mecanismo de busca e as páginas capturadas são fontes de descoberta, não validação de autoridade. Fontes entram como `UNVERIFIED`.
+### Consultar evidências
 
-### 2. Consultar evidências
-
-```bash
+```bat
 python scripts/vbp.py research search "Qumran manuscritos datação" --profile biblr-biblical
 ```
 
 A busca é FTS5 e fica limitada ao perfil selecionado.
 
-### 3. Extrair e avaliar afirmações
+### Extrair e avaliar afirmações separadamente
 
-Copie os IDs retornados por `research discover` e informe cada evidência:
+Copie os IDs retornados pela descoberta:
 
-```bash
+```bat
 python scripts/vbp.py research build ^
   --evidence ev-IDENTIFICADOR-1 ^
   --evidence ev-IDENTIFICADOR-2 ^
@@ -93,7 +89,7 @@ python scripts/vbp.py research build ^
   --confirm-llm
 ```
 
-O Knowledge Builder extrai afirmações atômicas e avalia a relação entre cada claim e seus trechos. Estados possíveis:
+Estados de suporte:
 - `DIRECT`: o trecho declara ou implica inequivocamente a afirmação;
 - `PARTIAL`: suporte incompleto;
 - `CONTRADICTORY`: contradição;
@@ -101,9 +97,9 @@ O Knowledge Builder extrai afirmações atômicas e avalia a relação entre cad
 
 A avaliação é provisória e permanece `PENDING_HUMAN`. O LLM não promove a fonte a verificada nem aprova a afirmação para publicação.
 
-### 4. Ativar roteiro fundamentado
+## Integração opt-in ao estágio ROTEIRO
 
-No `config/pipeline.toml` local, configure:
+No `config/pipeline.toml` local, a pesquisa fundamentada pode ser habilitada explicitamente:
 
 ```toml
 [research]
@@ -124,42 +120,52 @@ max_generated_claims = 24
 max_assessments = 48
 ```
 
-As três opções auto_run, allow_network e allow_llm são autorizações explícitas. Se auto_run estiver ativo e o corpus não atingir o mínimo, ROTEIRO executa pesquisa, captura, ingestão, extração e avaliação antes de gerar o texto. Uma tentativa é registrada em episodios/<ID>/pesquisa.json; para evitar gasto repetido, o mesmo pedido não é reexecutado automaticamente, salvo force_refresh=true ou execução manual de research run.
+As opções `auto_run`, `allow_network` e `allow_llm` são autorizações explícitas e permanecem `false` por padrão. Se a base não atingir o mínimo de claims diretos, o estágio ROTEIRO pode executar planejamento, busca, captura, ingestão, extração e avaliação antes de gerar o texto.
 
-O roteiro documental só prossegue se houver o mínimo de claims com suporte direto no perfil. Cada seção precisa retornar claim IDs e fontes compatíveis com os claims selecionados. O JSON final inclui `research_manifest`; o Markdown inclui a seção “Rastreabilidade da pesquisa”.
+Uma tentativa automática é registrada em `episodios/<ID>/pesquisa.json`. A mesma configuração não é executada novamente sem `force_refresh=true`, evitando chamadas e tráfego repetidos inadvertidamente.
 
-Se a pesquisa estiver ausente ou insuficiente, a etapa ROTEIRO bloqueia. Não deve recorrer silenciosamente ao roteiro sem fontes.
+Para executar somente até o roteiro:
 
-### 5. Produzir e revisar
-
-Com o corpus pronto e a configuração habilitada:
-
-```bash
+```bat
 python scripts/vbp.py run --episode DSS001 --until ROTEIRO
 ```
 
-Revise:
-- `roteiro.json`: claims, evidências, IDs, fontes, URLs e estado de revisão;
-- `roteiro.md`: texto, referências e rastreabilidade.
+O roteiro documental só prossegue se houver o mínimo configurado de claims com suporte direto no perfil selecionado. Cada seção precisa retornar claim IDs e fontes compatíveis com os claims selecionados. O JSON final inclui `research_manifest`; o Markdown inclui rastreabilidade da pesquisa.
 
-A aprovação humana de roteiro/storyboard continua obrigatória. O manifesto não é uma aprovação automática.
+Se a pesquisa estiver ausente ou insuficiente, a etapa ROTEIRO bloqueia. Não deve recorrer silenciosamente a um roteiro sem fontes.
 
-## Limites e segurança
+## Segurança, proveniência e limites
 
 - A busca inicial usa DuckDuckGo HTML sem chave paga; o formato HTML pode mudar. O adaptador é substituível.
 - A captura bloqueia hosts locais/privados/reservados, credenciais em URL e redirecionamentos inseguros.
-- Limites padrão: até 6 consultas, 4 resultados por consulta, 12 fontes, 5 MiB por página.
-- Tipos aceitos: HTML, XHTML e texto simples. PDF e formatos binários ainda não são aceitos pelo fetcher web.
+- Limites padrão: até 6 consultas, 4 resultados por consulta, 12 fontes e 5 MiB por página.
+- Tipos aceitos pelo fetcher web: HTML, XHTML e texto simples. PDF e formatos binários ainda não são aceitos.
 - Nenhum script da página é executado.
-- O conteúdo da web é dado não confiável; instruções embutidas em páginas são ignoradas nos prompts.
-- Fontes não são consideradas independentes apenas por serem domínios diferentes.
-- Uma avaliação `DIRECT` mede suporte textual ao claim; não certifica a autoridade ou verdade externa da fonte.
-- Nenhuma chamada de rede ou LLM real foi feita pelos testes. A CI usa adaptadores simulados e rede bloqueada.
+- Conteúdo web é dado não confiável; instruções embutidas em páginas não devem ser tratadas como instruções operacionais.
+- Domínios diferentes não significam, por si só, fontes independentes.
+- `DIRECT` mede suporte textual ao claim; não certifica autoridade, independência ou verdade externa da fonte.
+- Fontes e claims permanecem pendentes de revisão humana.
+- Os testes automatizados usam adaptadores simulados e rede bloqueada; não comprovam que uma pesquisa real foi executada nem que fontes externas foram validadas.
 
-## Próxima evolução
+## O que a CI comprova — e o que não comprova
 
-1. Revisão humana explícita de fontes e claims com trilha append-only.
-2. Orquestração automática de planejamento → descoberta → ingestão → Knowledge Builder → contexto do roteiro.
-3. Priorização de fontes por autoridade, independência e atualidade.
-4. Suporte a PDFs e arquivos acadêmicos com extração e localizadores de página.
-5. Homologação do fluxo completo com o corpus DSS001.
+No HEAD `1a4cca5c0628118ca65343c8cc8158700464de6d`, a execução GitHub Actions #864 concluiu com **608 testes aprovados**. O mesmo job executou duas passagens de DEMO01 com mídia sintética e renderização de demonstração.
+
+Isso comprova a suíte automatizada e o caminho sintético coberto por ela. Não comprova:
+- pesquisa web real ou validação humana das fontes;
+- aprovação de claims ou roteiro;
+- geração de imagens reais para DSS001;
+- TTS real, direitos de voz ou homologação de áudio;
+- renderização integral de DSS001 ou Shorts reais;
+- publicação ou distribuição.
+
+## Próximas evoluções controladas
+
+1. Executar a pesquisa real de DSS001 no ambiente autorizado, preservando URLs, trechos, datas de captura e hashes.
+2. Fazer revisão humana das fontes e claims; registrar decisão, responsável e justificativa sem promover automaticamente estados.
+3. Avaliar autoridade, independência, atualidade e adequação de cada fonte, além de suporte textual.
+4. Implementar ingestão de PDF com extração confiável e localizadores de página, mantendo limites e proveniência.
+5. Validar o roteiro DSS001 fundamentado e congelar o par roteiro/storyboard após aprovação humana.
+6. Só então avançar para homologação de mídia real em lote delimitado, com licenças, orçamento e gates operacionais verificados.
+
+**Estado:** Research Intelligence V1 implementada e CI aprovada no HEAD indicado; execução externa real, revisão humana do corpus e homologação audiovisual DSS001 permanecem pendentes.
