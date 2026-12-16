@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  AuthorityService, AuthorityError, GENESIS, CAPTURE_STREAM, CHARON_STREAM, sha256Hex,
+  AuthorityService, AuthorityError, GENESIS, CAPTURE_STREAM, CHARON_STREAM, sha256Hex, ttsEnabled,
 } from "../src/authority-core.mjs";
 
 const NOW = Date.parse("2026-12-16T21:00:00.000Z");
@@ -191,6 +191,40 @@ test("TTS remains blocked unless both explicit gates and Google credentials are 
   },async()=>{calls++;return {audio:makeWav(),mime:"audio/wav"};},()=>NOW);
   await assert.rejects(malformedCredentials.issueTicket(request,"app"),
     error=>error.status===503&&error.dispatchState==="denied");
+  assert.equal(calls,0);
+});
+
+test("Gemini service-account OAuth token URI is pinned to Google's endpoint", () => {
+  const base = {
+    TTS_ENABLED:"true",
+    TTS_BILLING_ACKNOWLEDGED:"I_ACKNOWLEDGE_BILLABLE_TTS",
+    GCP_PROJECT_ID:"synthetic-project",
+    GOOGLE_SERVICE_ACCOUNT_JSON:JSON.stringify({
+      client_email:"ci@example.iam.gserviceaccount.com",
+      private_key:"-----BEGIN PRIVATE KEY-----\\nsynthetic\\n-----END PRIVATE KEY-----",
+    }),
+  };
+  assert.equal(ttsEnabled(base),true);
+  const redirected = {
+    ...base,
+    GOOGLE_SERVICE_ACCOUNT_JSON:JSON.stringify({
+      client_email:"ci@example.iam.gserviceaccount.com",
+      private_key:"-----BEGIN PRIVATE KEY-----\\nsynthetic\\n-----END PRIVATE KEY-----",
+      token_uri:"https://attacker.example/token",
+    }),
+  };
+  assert.equal(ttsEnabled(redirected),false);
+});
+
+test("Charon dispatch rejects any model outside the approved Gemini TTS model", async () => {
+  let calls = 0;
+  const {service,request} = await setup({
+    transport:async()=>{calls++;return {audio:makeWav(),mime:"audio/wav"};},
+  });
+  await assert.rejects(
+    service.issueTicket({...request,model:"gemini-3.8-flash-preview"},"app"),
+    error=>error instanceof AuthorityError && error.code==="scope_denied",
+  );
   assert.equal(calls,0);
 });
 
