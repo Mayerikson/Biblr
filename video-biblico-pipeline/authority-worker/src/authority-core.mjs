@@ -226,10 +226,21 @@ export class AuthorityService {
     }
     if (stream === CHARON_STREAM) {
       requireHash(payload.pin, "pin");
+      if ((kind === "approve" || kind === "revoke")
+          && (typeof payload.reference !== "string" || !payload.reference.trim() || payload.reference.length > 500)) {
+        throw new AuthorityError(400, "invalid_decision_reference", "referência documental da decisão inválida");
+      }
       if (kind === "approve") {
         const approval = this.store.getApproval(payload.pin);
         if (!approval || approval.reviewer !== actor) {
           throw new AuthorityError(403, "approval_not_registered", "registro de aprovação não provisionado para este revisor");
+        }
+        let record;
+        try { record = parseJsonStrict(approval.approval_json); }
+        catch { throw new AuthorityError(503, "approval_corrupt", "registro externo de aprovação corrompido"); }
+        const expires = Date.parse(record.expires_at);
+        if (!Number.isFinite(expires) || expires <= this.clock()) {
+          throw new AuthorityError(403, "approval_expired", "aprovação Charon expirada antes da decisão", "denied");
         }
         const current = this.store.snapshot(stream).events;
         if (current.some(e => e.payload?.pin === payload.pin && (e.kind === "approve" || e.kind === "revoke"))) {
