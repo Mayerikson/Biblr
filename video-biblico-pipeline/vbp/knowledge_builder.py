@@ -206,7 +206,11 @@ class KnowledgeBuilder:
             if any(eid not in evidence_by_id for eid in cited_ids):
                 raise KnowledgeBuilderError("claim referencia evidência fora do lote")
 
-            claim_id = _stable_id("claim", inferred_profile_id, claim_type, claim_text.strip())
+            claim_id = (
+                _stable_id("claim", claim_type, claim_text.strip())
+                if inferred_profile_id == "biblr-biblical"
+                else _stable_id("claim", inferred_profile_id, claim_type, claim_text.strip())
+            )
             claim = {
                 "schema_version": CLAIM_VERSION,
                 "claim_id": claim_id,
@@ -272,7 +276,11 @@ class KnowledgeBuilder:
                 )
                 assessment = {
                     "schema_version": ASSESSMENT_VERSION,
-                    "assessment_id": _stable_id("assessment", inferred_profile_id, *semantic_parts),
+                    "assessment_id": (
+                        _stable_id("assessment", *semantic_parts)
+                        if inferred_profile_id == "biblr-biblical"
+                        else _stable_id("assessment", inferred_profile_id, *semantic_parts)
+                    ),
                     "editorial_profile_id": inferred_profile_id,
                     "claim_id": claim_id,
                     "evidence_id": evidence_id,
