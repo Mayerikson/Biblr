@@ -3,7 +3,7 @@
 > Documento de continuidade para qualquer pessoa ou IA (Claude, ChatGPT, Gemini, Codex, Cursor…) que assumir o projeto.
 > **Leia este arquivo inteiro antes de propor qualquer mudança.** Depois leia `AGENTS.md` e `docs/DECISIONS.md`.
 
-**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-10 · **Idioma:** português do Brasil
+**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-16 · **Idioma:** português do Brasil
 **Estado SDD:** PRD, TechSpec e plano em **rascunho — pendentes de aprovação do owner** (ver seção 9).
 
 ---
@@ -45,6 +45,18 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 **Não é:** gerador de "slop", bot de isca emocional, nem sistema que publica sem uma pessoa revisar.
 
 ## 4. Estado do desenvolvimento (honesto)
+
+### Atualização de continuidade — 2026-12-16
+
+- PR #92 (docs/dss001-editorial-reconciliation-2026-12-16) permanece Draft. A reconciliação editorial do DSS001 não equivale à homologação audiovisual. A auditoria documental do storyboard de 27 cenas está registrada; CVI-19 V2 ainda requer aprovação humana.
+- A falha de CI da PR #92 por trailing whitespace foi corrigida em quatro documentos; revalidar o novo HEAD antes de qualquer decisão de merge.
+- PR #93 (feat/research-to-script-editorial-profiles) foi aberta em Draft, sem merge. Implementa perfis editoriais, namespace de fontes no Research Store, descoberta web limitada e integração opcional de claims/evidências ao roteiro segmentado.
+- Perfil biblr-biblical ativo. biblr-history e biblr-science são templates draft; não ativar.
+- O roteiro só usa claims com suporte DIRECT no perfil selecionado, exige referências/claim IDs por seção e grava research_manifest. As avaliações e fontes permanecem pendentes de revisão humana.
+- research.require_evidence=false por padrão para preservar compatibilidade. A ativação local do DSS001 exige corpus real, Knowledge Builder concluído e pelo menos seis claims DIRECT.
+- A PR #93 ainda precisa de CI verde. Os primeiros runs identificaram três falhas de teste, corrigidas; o novo HEAD está aguardando reexecução.
+- Não declarar o DSS001 produzido: imagens reais, TTS real, render final, Shorts e pacote de distribuição continuam sem homologação operacional nesta branch.
+
 
 ### Implementado e testado (baseline do ZIP recebido em 2026-12-02: `python -m pytest -q` = 85 testes PASS; `python scripts/vbp.py demo` = PASS após gate humano simulado no fluxo isolado da demo)
 - Estado em SQLite: episódios, eventos **append-only** (triggers impedem UPDATE/DELETE), artefatos com hash de entrada, aprovações, cache de LLM.
@@ -575,3 +587,33 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - O relatório da terceira auditoria permanece preservado como registro histórico; não deve ser interpretado isoladamente como estado atual do código. A auditoria independente por terceiro continua pendente (`independent: false`).
 - Bloqueios reais ainda abertos: adapter/backend externo de `VoiceAuthority`, autenticação e persistência distribuída, integração TTS real, homologação Windows nativa, evidências reais de captura/faturamento/licenciamento e revisão independente. `get_authority()` permanece fail-closed; nenhum TTS real foi habilitado.
 - **Decisão:** PR pronta no nível de CI e regressão offline, mas não fazer merge até a revisão independente exigida. Não confundir CI verde com homologação operacional.
+
+
+## 10. Continuidade Research Intelligence — 2026-12-16
+
+### Objetivos autorizados
+1. Concluir o primeiro documentário bíblico DSS001.
+2. Integrar pesquisa real, evidências e roteiro.
+3. Preparar núcleo multi-editorial sem misturar conhecimento entre domínios.
+
+### PR #93 — Research Intelligence
+- Branch: feat/research-to-script-editorial-profiles.
+- PR: https://github.com/Mayerikson/Biblr/pull/93 (Draft; não fazer merge automático).
+- Base: main preservada.
+- Implementação: vbp/editorial_profiles.py, vbp/research_discovery.py, vbp/research_script.py, isolamento em research_store.py, knowledge_builder.py, research_cli.py, script.py e pipeline.py.
+- Guia operacional: docs/RESEARCH-INTELLIGENCE-V1.md.
+- ADR: docs/ADR-026-EDITORIAL-PROFILE-ISOLATION.md.
+
+### Comandos previstos
+- python scripts/vbp.py research profiles
+- python scripts/vbp.py research discover --topic "..." --profile biblr-biblical --episode DSS001 --confirm-llm --confirm-network
+- python scripts/vbp.py research build --evidence EV_ID --episode DSS001 --profile biblr-biblical --confirm-llm
+- Ativar research.require_evidence=true somente depois de revisar o corpus e gerar claims suficientes.
+- Executar python scripts/vbp.py run --episode DSS001 --until ROTEIRO para validar o caminho fundamentado.
+
+### Bloqueios e não inferir
+- CI da PR #93 ainda em validação; os primeiros resultados foram 599 pass / 3 fail e as correções foram commitadas, aguardando novo resultado.
+- Pesquisa web é controlada e fontes permanecem UNVERIFIED.
+- Discovery e Knowledge Builder ainda são etapas de CLI separadas; orquestração automática completa ainda não implementada.
+- Perfil History/Science não ativo.
+- Mídia real, voz real, render integral, Shorts e distribuição do DSS001 continuam NOT_RUN até execução no ambiente com credenciais e assets reais.
