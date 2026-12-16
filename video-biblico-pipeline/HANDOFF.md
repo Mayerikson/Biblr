@@ -600,3 +600,14 @@ Branch de desenvolvimento: `feat/charon-external-authority-worker`.
 - Smoke test local com Wrangler dev e Durable Object SQLite: PASS; validou CAS concorrente, separação de papéis, aprovação/evidência e gate TTS fechado.
 - Wrangler 4.175.0 deploy --dry-run: PASS.
 - PR #91 permanece draft; nenhum merge ou deploy foi executado.
+
+
+### Fechamento CI / ajuste final de TTS — 2026-12-16
+
+- HEAD atualizado: `f8f2067cb49d0e715388ffeba2478b19d9272971`.
+- CI do HEAD final: `testes` e `authority-worker` em SUCCESS nos eventos push e pull_request.
+- Suíte Python: 595 passed em 21,66 s. Núcleo Worker: 10 testes PASS. Smoke test local com Durable Object SQLite: PASS. Wrangler 4.175.0 dry-run: PASS.
+- Payload Gemini corrigido para o schema documentado de GenerateContent, solicitando AUDIO_WAV PCM 16-bit mono a 48 kHz. A voz prebuilt Charon é suportada.
+- Gate de faturamento endurecido: além de TTS_ENABLED=true, exige a frase exata `I_ACKNOWLEDGE_BILLABLE_TTS`, projeto e service account. Health só reporta TTS habilitado quando todos os requisitos existem.
+- Modelo sem franquia gratuita; preços oficiais mudam em 01/01/2027. Nenhuma chamada billable foi feita.
+- PR #91 segue draft, sem merge e sem deploy. A conta Cloudflare não está conectada a esta sessão.
