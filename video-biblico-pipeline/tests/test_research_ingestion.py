@@ -242,7 +242,7 @@ def test_biblical_source_identity_remains_compatible_with_existing_research_stor
     result = ingest_document(tmp_path, "legacy.txt")
     content_hash = hashlib.sha256(content).hexdigest()
     legacy_identity = hashlib.sha256(
-        f"legacy.txt\\0{content_hash}".encode("utf-8")
+        f"legacy.txt\0{content_hash}".encode("utf-8")
     ).hexdigest()
     assert result["source"]["source_id"] == f"src-{legacy_identity[:32]}"
     assert result["source"]["editorial_profile_id"] == "biblr-biblical"
