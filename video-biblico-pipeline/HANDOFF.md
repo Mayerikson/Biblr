@@ -566,7 +566,7 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - A auditoria de CI identificou trailing whitespace em `docs/PR-79-THIRD-INDEPENDENT-AUDIT.md`; corrigido no commit `012b804fead380e969f1ae5726c3df7e72cf9c2b`.
 - A validação do novo HEAD sincronizado deve concluir antes de qualquer merge da PR. O selo de backend real e Windows permanece NOT_RUN.
 
-### Revalidação após sincronização — 2026-12-16, 17:xx BRT
+### Revalidação após sincronização — 2026-12-16
 
 - HEAD final validado: `8bbae4ec1411c4f0fc84548ac7c878c853cb75c7`; `main`: `110c6b5babb87549daefe201dde5bdab2c08b100`.
 - Comparação: 15 commits à frente, zero atrás; 44 arquivos alterados. O GitHub reportou `mergeable=true` e `mergeable_state=clean`.
