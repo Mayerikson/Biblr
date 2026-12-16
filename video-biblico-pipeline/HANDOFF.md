@@ -565,3 +565,13 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - A comparação confirmou **14 commits à frente, 0 atrás** e 44 arquivos no escopo da PR. Os cinco caminhos exclusivos de `main` não se sobrepõem aos 44 caminhos da branch.
 - A auditoria de CI identificou trailing whitespace em `docs/PR-79-THIRD-INDEPENDENT-AUDIT.md`; corrigido no commit `012b804fead380e969f1ae5726c3df7e72cf9c2b`.
 - A validação do novo HEAD sincronizado deve concluir antes de qualquer merge da PR. O selo de backend real e Windows permanece NOT_RUN.
+
+### Revalidação após sincronização — 2026-12-16, 17:xx BRT
+
+- HEAD final validado: `8bbae4ec1411c4f0fc84548ac7c878c853cb75c7`; `main`: `110c6b5babb87549daefe201dde5bdab2c08b100`.
+- Comparação: 15 commits à frente, zero atrás; 44 arquivos alterados. O GitHub reportou `mergeable=true` e `mergeable_state=clean`.
+- CI do HEAD final: run push `49902103845` e run pull request `49902115304`; ambos concluídos com sucesso. O job obrigatório `testes` aprovou **586 testes em 23,30 s**.
+- Os três achados da terceira auditoria histórica (recuperação Charon, nova reserva para cena comprometida e isolamento do benchmark diante de ledger corrompido) foram reproduzidos e corrigidos na quarta rodada, commit `00200016769c346305b6add26970a2c2efde4ac4`. Regressões específicas estão em `tests/test_pr79_fourth_round.py`; a documentação da rodada registra 498 testes PASS.
+- O relatório da terceira auditoria permanece preservado como registro histórico; não deve ser interpretado isoladamente como estado atual do código. A auditoria independente por terceiro continua pendente (`independent: false`).
+- Bloqueios reais ainda abertos: adapter/backend externo de `VoiceAuthority`, autenticação e persistência distribuída, integração TTS real, homologação Windows nativa, evidências reais de captura/faturamento/licenciamento e revisão independente. `get_authority()` permanece fail-closed; nenhum TTS real foi habilitado.
+- **Decisão:** PR pronta no nível de CI e regressão offline, mas não fazer merge até a revisão independente exigida. Não confundir CI verde com homologação operacional.
