@@ -157,9 +157,16 @@ def test_pdf_chunks_use_page_locators_even_when_chunk_starts_after_marker():
 
 
 def test_rejects_unsupported_extension(tmp_path):
-    create_file(tmp_path, "document.pdf", b"fake pdf")
+    create_file(tmp_path, "document.docx", b"fake document")
 
     with pytest.raises(IngestionError, match="extensão"):
+        ingest_document(tmp_path, "document.docx")
+
+
+def test_rejects_invalid_pdf_signature(tmp_path):
+    create_file(tmp_path, "document.pdf", b"fake pdf")
+
+    with pytest.raises(IngestionError, match="assinatura PDF inválida"):
         ingest_document(tmp_path, "document.pdf")
 
 
