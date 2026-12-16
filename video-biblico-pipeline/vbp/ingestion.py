@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
+from .editorial_profiles import load_profile
 from .research_contracts import (
     SOURCE_VERSION,
     validate_source,
@@ -233,6 +234,10 @@ def ingest_document(
         raise IngestionError("max_bytes deve ser positivo")
     if not isinstance(editorial_profile_id, str) or not re.fullmatch(r"[a-z][a-z0-9-]{1,62}", editorial_profile_id):
         raise IngestionError("editorial_profile_id inválido")
+    try:
+        load_profile(editorial_profile_id, require_active=True)
+    except ValueError as exc:
+        raise IngestionError(str(exc)) from exc
 
     path, normalized_path = _resolve_document(
         Path(root), relative_path
