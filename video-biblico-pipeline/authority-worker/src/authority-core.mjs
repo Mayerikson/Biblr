@@ -163,6 +163,35 @@ function assertApprovalCurrent(approval, now) {
   return record;
 }
 
+function isGeminiWav48kMonoPcm(audio) {
+  if (!(audio instanceof Uint8Array) || audio.length < 46
+      || new TextDecoder().decode(audio.subarray(0,4)) !== "RIFF"
+      || new TextDecoder().decode(audio.subarray(8,12)) !== "WAVE"
+      || new DataView(audio.buffer,audio.byteOffset,audio.byteLength).getUint32(4,true)+8 !== audio.length) return false;
+  const view = new DataView(audio.buffer,audio.byteOffset,audio.byteLength);
+  let offset = 12, format = false, samples = false;
+  while (offset < audio.length) {
+    if (audio.length - offset < 8) return false;
+    const name = new TextDecoder().decode(audio.subarray(offset,offset+4));
+    const size = view.getUint32(offset+4,true);
+    const start = offset + 8, end = start + size;
+    if (end + (size & 1) > audio.length) return false;
+    if (name === "fmt ") {
+      if (format || size !== 16) return false;
+      const codec = view.getUint16(start,true), channels = view.getUint16(start+2,true);
+      const rate = view.getUint32(start+4,true), byteRate = view.getUint32(start+8,true);
+      const align = view.getUint16(start+12,true), bits = view.getUint16(start+14,true);
+      if (codec !== 1 || channels !== 1 || rate !== 48_000 || byteRate !== 96_000 || align !== 2 || bits !== 16) return false;
+      format = true;
+    } else if (name === "data") {
+      if (!format || samples || size === 0 || size % 2 !== 0) return false;
+      samples = true;
+    }
+    offset = end + (size & 1);
+  }
+  return offset === audio.length && format && samples;
+}
+
 function assertRole(role, allowed) {
   if (!allowed.includes(role)) throw new AuthorityError(403, "forbidden", "operação não autorizada", "denied");
 }
@@ -438,12 +467,9 @@ export class AuthorityService {
     let result;
     try {
       result = await this.transport(request);
-      if (!result || !(result.audio instanceof Uint8Array) || result.audio.length < 12
-          || result.audio.length > MAX_AUDIO_BYTES || result.mime !== "audio/wav"
-          || new TextDecoder().decode(result.audio.slice(0,4)) !== "RIFF"
-          || new TextDecoder().decode(result.audio.slice(8,12)) !== "WAVE"
-          || new DataView(result.audio.buffer, result.audio.byteOffset, result.audio.byteLength).getUint32(4,true)+8 !== result.audio.length) {
-        throw new Error("invalid audio response");
+      if (!result || result.audio.length > MAX_AUDIO_BYTES || result.mime !== "audio/wav"
+          || !isGeminiWav48kMonoPcm(result.audio)) {
+        throw new Error("invalid Gemini 48 kHz mono PCM WAV response");
       }
     } catch {
       this.store.transactionSync(() => this.store.markOperationUncertain(request.operation_id, "provider_or_response_uncertain"));
