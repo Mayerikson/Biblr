@@ -45,6 +45,9 @@ A avaliação factual da narração e a avaliação da imagem são independentes
 | S12 | Israel Antiquities Authority — Conservation: https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US | Linhas 49–55: estabilidade ambiental, riscos pós-remoção e proporção de materiais; linhas 63–90: danos históricos e inventário; linhas 97–112: laboratório, controle climático, documentação e digitalização; linhas 136–148: exposição e imagens digitais. |
 | S13 | Israel Museum — “Conserving the Great Isaiah Scroll: What We Know - and What We Still Don’t” (abril de 2026): https://www.imj.org.il/en/node/6594533 | Linhas 130–134: fragilidade, reparos, incertezas e revisão de medições; linhas 151–174: composição em folhas de pele animal e características materiais. |
 | S14 | The Metropolitan Museum of Art — Dead Sea Scroll jar and lid: https://www.metmuseum.org/art/collection/search/325659 | Linhas 22–30 e 57–63: objeto cerâmico, data aproximada, procedência Qumran Cave 1Q e identificação do objeto. Não é fonte para clima ou procedimentos de conservação. |
+| S15 | Israel Museum — Rule of Community Scroll (1QS): https://www.imj.org.il/en/node/6594062 | Linhas 299–330: identificação do objeto, data, material e descrição do conteúdo normativo do manuscrito. |
+| S16 | Library of Congress — Translation of The Community Rule Scroll: https://www.loc.gov/exhibits/scrolls/trans3.html | Linhas 19–24: tradução de normas de conduta e instruções para membros da comunidade. |
+| S17 | Oxford Academic — War Scroll (1QM), Sons of Light and Sons of Darkness: https://academic.oup.com/jts/article/70/1/21/5404472; Israel Museum Digital Dead Sea Scrolls: https://dss.collections.imj.org.il/war | O estudo identifica 1QM 1.1 como o confronto dos Filhos da Luz contra os Filhos das Trevas; o registro do Israel Museum identifica o objeto 1QM. |
 
 ## 4. Auditoria do storyboard oficial — 27 cenas
 
@@ -65,7 +68,7 @@ A avaliação factual da narração e a avaliação da imagem são independentes
 | 13 | PASS | A afirmação do manuscrito como testemunho para estudar transmissão textual é compatível com S5/S8/S9. A imagem não simula variantes específicas. | Manter. |
 | 14 | PASS | Categorias de textos bíblicos, comentários, regras, liturgia e apocalíptica sustentadas por S5. | Manter a ressalva de que as categorias são classificações acadêmicas, não consenso sobre autoria. |
 | 15 | PASS | A diversidade social é sustentada por S4/S5; o prompt agora usa uma composição conceitual de fragmentos e fichas, sem inventar pátio, reunião ou prática social. | Prompt atualizado; manter sem símbolos ou identificação sectária. |
-| 16 | PASS | Regra da Comunidade, Comentário de Habacuque e Rolo da Guerra são objetos/documentos identificáveis em S3/S5/S9. | Manter manuscrito genérico; não inserir escrita inventada. |
+| 16 | PASS | Regra da Comunidade, Comentário de Habacuque e Rolo da Guerra são documentos identificáveis em S3/S5/S9/S15/S16/S17. | Manter manuscrito genérico; não inserir escrita inventada. |
 | 17 | PASS | Limite da atribuição de todos os textos a um único grupo sustentado por S4/S5. | Manter. |
 | 18 | PASS | O clima seco como fator de preservação é sustentado por S1/S12. A referência inadequada ao Met foi removida porque comprova o jarro, não o clima. | Referências atualizadas para LOC Introduction e IAA Conservation; não inferir microclima exato a partir da paisagem. |
 | 19 | PASS | Fragmentação e vulnerabilidade após a retirada das cavernas sustentadas por S12/S13. | Manter. |
