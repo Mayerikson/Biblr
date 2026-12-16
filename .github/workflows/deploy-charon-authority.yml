@@ -1,0 +1,43 @@
+name: Deploy Charon Authority (TTS disabled)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: video-biblico-pipeline/authority-worker
+    env:
+      CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      APP_TOKEN_SHA256: \${{ secrets.APP_TOKEN_SHA256 }}
+      REVIEWER_TOKEN_SHA256: \${{ secrets.REVIEWER_TOKEN_SHA256 }}
+      REVIEWER_ID: \${{ secrets.REVIEWER_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validar credenciais e manter TTS desabilitado
+        shell: bash
+        run: |
+          set -euo pipefail
+          for key in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID APP_TOKEN_SHA256 REVIEWER_TOKEN_SHA256 REVIEWER_ID; do
+            if [[ -z "\${!key}" ]]; then
+              echo "Secret obrigatório ausente: $key"
+              exit 1
+            fi
+          done
+          grep -Fq 'TTS_ENABLED = "false"' wrangler.toml
+          grep -Fq 'TTS_BILLING_ACKNOWLEDGED = "false"' wrangler.toml
+          node -e 'const fs=require("node:fs");const x={APP_TOKEN_SHA256:process.env.APP_TOKEN_SHA256,REVIEWER_TOKEN_SHA256:process.env.REVIEWER_TOKEN_SHA256,REVIEWER_ID:process.env.REVIEWER_ID};if(!/^[a-f0-9]{64}$/.test(x.APP_TOKEN_SHA256)||!/^[a-f0-9]{64}$/.test(x.REVIEWER_TOKEN_SHA256)||x.APP_TOKEN_SHA256===x.REVIEWER_TOKEN_SHA256)process.exit(2);fs.writeFileSync(".authority-secrets.json",JSON.stringify(x));'
+      - name: Deploy Cloudflare Worker com TTS bloqueado
+        run: npx --yes wrangler@4.175.0 deploy --secrets-file .authority-secrets.json
