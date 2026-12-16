@@ -17,6 +17,7 @@ def ingest_local_document(
     max_chars: int = 1200,
     overlap_chars: int = 120,
     accessed_at: str | None = None,
+    editorial_profile_id: str = "biblr-biblical",
 ) -> dict:
     """Safely ingest a local document and persist its source and evidence.
 
@@ -37,6 +38,7 @@ def ingest_local_document(
         relative_path,
         max_bytes=max_bytes,
         accessed_at=accessed_at,
+        editorial_profile_id=editorial_profile_id,
     )
 
     source = document["source"]
