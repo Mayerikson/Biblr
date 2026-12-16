@@ -47,6 +47,19 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 ## 4. Estado do desenvolvimento (honesto)
 
 ### Atualização de continuidade — 2026-12-16
+### Continuidade técnica — evolução PDF Research Intelligence
+
+- HEAD da PR #93 atualizado para `b4f78f51e55bcc714709db5309ae4cd340777d31`.
+- Adicionada ingestão de PDF local e web por dependência opcional `pypdf` (`pip install -e .[pdf]`); a instalação base continua sem dependência obrigatória de PDF.
+- Segurança/limites: assinatura `%PDF-`, PDFs criptografados recusados, máximo 500 páginas e 2 milhões de caracteres extraídos; arquivo continua sujeito ao limite padrão de 5 MiB.
+- Cada página com texto recebe marcador interno `[[BIBLR_PAGE:N]]`; o chunker gera locator `PAGE` e preserva a página ativa mesmo quando o chunk começa depois do marcador.
+- PDFs sem camada textual são recusados com mensagem explícita; OCR não foi implementado. Tabelas, notas e layout acadêmico ainda precisam de validação em documentos reais.
+- Testes adicionados com leitor PDF simulado para extração, PDF web, recusa de PDF sem texto e locadores por página. Não afirmar que esses testes passaram: a execução de CI para o HEAD atualizado não foi localizada.
+- A CI conhecida de 608 testes permanece vinculada ao SHA anterior `1a4cca5c0628118ca65343c8cc8158700464de6d`; não usar esse resultado como prova da expansão PDF.
+- Próxima etapa técnica: obter CI verde no HEAD atual, depois validar PDFs acadêmicos reais e executar pesquisa DSS001 com revisão humana das fontes/claims.
+- PR #92 segue Draft: CVI-19 V2 aguarda aprovação humana; não iniciar geração de imagens/voz/render final como se o gate estivesse liberado.
+- `main` preservada em `6aa547db4107da3ed92d1ce5971593d24c028212`; sem merge automático.
+
 
 - PR #92 (docs/dss001-editorial-reconciliation-2026-12-16) permanece Draft. A reconciliação editorial do DSS001 não equivale à homologação audiovisual. A auditoria documental do storyboard de 27 cenas está registrada; CVI-19 V2 ainda requer aprovação humana.
 - A falha de CI da PR #92 por trailing whitespace foi corrigida em quatro documentos; revalidar o novo HEAD antes de qualquer decisão de merge.
