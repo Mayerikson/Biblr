@@ -120,7 +120,7 @@ def from_environment() -> CloudflareVoiceAuthority:
     app_token = os.environ.get("BIBLR_VOICE_AUTHORITY_TOKEN", "")
     reviewer_token = os.environ.get("BIBLR_VOICE_REVIEWER_TOKEN", "")
     if not base_url or not app_token:
-        raise AuthorityError("autoridade externa não configurada; nenhum fallback local é permitido")
+        raise AuthorityError("autoridade externa indisponível ou não configurada; nenhum fallback local é permitido")
     if not base_url.startswith("https://"):
         raise AuthorityError("URL da autoridade externa deve usar HTTPS")
     try:
