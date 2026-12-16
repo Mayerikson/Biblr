@@ -11,6 +11,7 @@ from pathlib import Path
 from .knowledge_builder import KnowledgeBuilder
 from .research_store import ResearchStore
 from .research_workflow import ingest_local_document
+from .research_discovery import discover_web_sources
 
 
 def ingest(store: ResearchStore, root: Path, relative_path: str,
@@ -67,3 +68,27 @@ def _table_exists(conn, table: str) -> bool:
         (table,),
     ).fetchone()
     return row is not None
+
+
+def discover(
+    store: ResearchStore,
+    llm,
+    topic: str,
+    *,
+    editorial_profile_id: str = "biblr-biblical",
+    max_queries: int = 6,
+    results_per_query: int = 4,
+    max_sources: int = 12,
+    episode: str | None = None,
+) -> dict:
+    """Run bounded web discovery and persist source evidence in one profile."""
+    return discover_web_sources(
+        store,
+        llm,
+        topic,
+        editorial_profile_id,
+        max_queries=max_queries,
+        results_per_query=results_per_query,
+        max_sources=max_sources,
+        episode=episode,
+    )
