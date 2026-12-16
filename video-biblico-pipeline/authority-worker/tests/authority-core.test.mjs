@@ -69,7 +69,7 @@ async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"
   let now = NOW;
   let sequence = 0;
   const env = enabled ? {
-    TTS_ENABLED:"true", TTS_BILLING_ACKNOWLEDGED:"true",
+    TTS_ENABLED:"true", TTS_BILLING_ACKNOWLEDGED:"I_ACKNOWLEDGE_BILLABLE_TTS",
     GCP_PROJECT_ID:"synthetic-project", GOOGLE_SERVICE_ACCOUNT_JSON:"{}",
   } : {};
   const service = new AuthorityService(store,env,transport,()=>now,()=>"ticket-" + (++sequence));
