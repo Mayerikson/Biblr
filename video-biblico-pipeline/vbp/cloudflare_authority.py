@@ -111,8 +111,14 @@ class CloudflareVoiceAuthority:
 
     def charon_operation_status(self, operation_id: str) -> str | None:
         raw = self._call("GET", "/v1/charon/operations/" + quote(operation_id, safe=""))
+        if not isinstance(raw, dict) or raw.get("operation_id") != operation_id:
+            raise AuthorityError("identificação da operação remota inconsistente")
         status = raw.get("status")
-        return None if status == "NOT_FOUND" else status
+        if status == "NOT_FOUND":
+            return None
+        if status not in {"STARTED", "UNCERTAIN", "COMPLETED"}:
+            raise AuthorityError("estado remoto da operação Charon inválido")
+        return status
 
 
 def from_environment() -> CloudflareVoiceAuthority:
