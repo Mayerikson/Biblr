@@ -287,3 +287,12 @@ Novidades:
 - Sincronizada a branch com `main`; CI de push e pull request aprovados no HEAD final `8bbae4e` (**586 testes PASS**).
 - Registradas as correções e regressões dos achados da terceira auditoria nas rodadas posteriores, incluindo integridade da recuperação Charon, bloqueio de reenvio de cena comprometida e isolamento de falhas do ledger no benchmark.
 - PR permanece sem merge até revisão independente por terceiro. Backend externo de autoridade, TTS real, Windows nativo, faturamento e licenciamento permanecem NOT_RUN; nenhum transporte pago foi liberado.
+
+
+## Unreleased — Charon external authority (2026-12-16)
+
+- Added Cloudflare Worker + SQLite-backed Durable Object reference backend for monotonic authority, append-only event streams, CAS, pinned approval evidence, short-lived dispatch tickets and durable operation states.
+- Added fail-closed Python HTTPS adapter and CLI upload of the exact Charon approval/evidence bytes before reviewer decision.
+- Added local-only credential generator; generated tokens and Worker secret files are gitignored.
+- Added synthetic Node tests and CI bundle validation. Cloudflare deployment and production TTS remain NOT_RUN.
+- Gemini Vertex TTS is billable and is blocked by default with both TTS gates false. No Google service-account credential or provider audio is committed.
