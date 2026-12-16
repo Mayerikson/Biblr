@@ -642,3 +642,11 @@ Branch de desenvolvimento: `feat/charon-external-authority-worker`.
 - Testes adicionados para rejeitar 24 kHz, estéreo e PCM 8 bits; saídas inválidas deixam a operação em `UNCERTAIN` e nunca são repetidas.
 - HEAD: `4b438c11c04888026121621071819daa1d3d9f09`. CI push e pull_request: todos os checks SUCCESS. Worker: 13 passed; suíte Python: 595 passed; smoke test SQLite local e Wrangler dry-run: PASS.
 - A tentativa intermediária em `c054113` falhou somente porque um assert de teste ainda esperava o fixture WAV antigo de 44 bytes; o fixture correto de 46 bytes foi aplicado em `4b438c1` e os checks finais passaram.
+
+
+### Gate final de provisionamento TTS — 2026-12-16
+
+- `ttsEnabled()` agora exige a frase explícita de reconhecimento de faturamento, um project ID Google Cloud sintaticamente válido e um JSON de service account com `client_email`, chave PEM e `token_uri` HTTPS (quando informado). Configuração ausente/malformada bloqueia emissão de ticket antes de `STARTED`.
+- Teste de regressão incluído para credenciais incompletas mesmo quando o gate de faturamento está explicitamente marcado.
+- HEAD validado: `e55a4d3b49b925d23ff0fdf4b2d12662b8f9d8ec`. CI push e pull_request: `testes` e `authority-worker` SUCCESS. Núcleo Worker: 13 passed; suíte Python Biblr: 595 passed; Wrangler dry-run e smoke test SQLite local: PASS.
+- PR #91 permanece draft, mergeable e sem conflitos. Nenhum merge, deploy Cloudflare, provisionamento de secrets ou chamada TTS billable foi realizado.
