@@ -163,11 +163,14 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 
 ## ADR-023 — Autoridade de procedência e direitos independente dos backups
 
-- **Status:** `PROPOSTA` para provisionamento operacional. O padrão bloqueia operações que exigem essa autoridade.
+- **Status:** implementação de referência em código; provisionamento e homologação operacional pendentes. O padrão continua bloqueando operações que exigem essa autoridade.
 - **Contexto:** restaurar SQLite e marcador conjuntamente pode reverter identidades de captura. Restaurar TOML pode reativar uma autorização vocal.
 - **Contrato:** head autenticado atual, sequência monotônica, cadeia verificável e compare-e-troque. Um backend aprovado deve operar fora do domínio de restauração local, aplicar credenciais por tipo de evento e preservar revogações.
-- **Alternativas:** serviço append-only ou storage imutável com CAS. Contador de hardware só se acompanhado por registro autenticado. Nenhuma alternativa real foi instalada.
+- **Alternativas:** serviço append-only ou storage imutável com CAS. Contador de hardware só se acompanhado por registro autenticado. A implementação de referência usa Cloudflare Workers + SQLite-backed Durable Object; o deploy ainda não foi executado.
 - **Verificação:** simulações de rollback, corrida CAS, interrupção entre gravações, revogação e recuperação. O adapter e as políticas reais são gates de homologação separados.
+- **Implementação:** `authority-worker/` contém Worker + Durable Object; `vbp/cloudflare_authority.py` implementa o adapter HTTPS sem fallback local. Tokens de aplicação e revisor são separados; o backend deriva a identidade do ator da credencial autenticada. Aprovações e evidências são registradas por bytes e hashes exatos.
+- **Despacho:** ticket de 30 segundos, consumo único e registro `STARTED` antes do único envio ao Gemini Vertex TTS. Falhas após o início passam a `UNCERTAIN`; não há retry automático. O áudio não é persistido pelo ledger.
+- **Gates:** TTS e confirmação de faturamento permanecem `false` por padrão. Service account, projeto Google Cloud, deploy, autenticação real, teste distribuído, homologação Windows e operação de produção continuam `NOT_RUN`.
 - **Referência:** [Quinta e sexta rodadas do PR #79](PR-79-SIXTH-ROUND-FIXES.md).
 
 
