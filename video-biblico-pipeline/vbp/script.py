@@ -132,10 +132,13 @@ def validate_script(
             if not isinstance(claim_ids, list) or not claim_ids:
                 missing_claims.append(i)
                 continue
+            if not all(isinstance(claim_id, str) for claim_id in claim_ids):
+                invalid_claims.append(f"seção {i}: claim_ids devem ser textos")
+                continue
             if len(claim_ids) != len(set(claim_ids)):
                 invalid_claims.append(f"seção {i}: claim_ids duplicados")
             for claim_id in claim_ids:
-                if not isinstance(claim_id, str) or claim_id not in allowed_claims:
+                if claim_id not in allowed_claims:
                     invalid_claims.append(f"seção {i}: claim_id não autorizado: {claim_id!r}")
         add("claim_ids_por_secao", not missing_claims and not invalid_claims,
             f"seções sem claims={missing_claims}; inválidos={invalid_claims}" if missing_claims or invalid_claims else "")
@@ -346,6 +349,9 @@ def validate_plan(
             ids = section.get("claim_ids") if isinstance(section, dict) else None
             if not isinstance(ids, list) or not ids:
                 missing.append(i)
+                continue
+            if not all(isinstance(claim_id, str) for claim_id in ids):
+                invalid.append(i)
                 continue
             if len(ids) != len(set(ids)) or any(claim_id not in claim_index for claim_id in ids):
                 invalid.append(i)
