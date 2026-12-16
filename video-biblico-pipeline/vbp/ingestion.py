@@ -24,6 +24,7 @@ SUPPORTED_EXTENSIONS = {
     ".md": "MARKDOWN",
     ".html": "HTML",
     ".htm": "HTML",
+    ".pdf": "PDF",
 }
 
 BLOCKED_HTML_TAGS = {
@@ -178,7 +179,44 @@ def _read_bounded(path: Path, max_bytes: int) -> bytes:
             os.close(fd)
 
 
+def _extract_pdf(data: bytes) -> str:
+    """Extract bounded, page-labelled text from a PDF using optional pypdf."""
+    if not data.startswith(b"%PDF-"):
+        raise IngestionError("assinatura PDF inválida")
+    try:
+        from io import BytesIO
+        from pypdf import PdfReader
+    except ImportError as exc:
+        raise IngestionError("leitura de PDF requer a dependência opcional pypdf; instale vbp[pdf]") from exc
+    try:
+        reader = PdfReader(BytesIO(data), strict=True)
+        if reader.is_encrypted:
+            raise IngestionError("PDF protegido por senha não é permitido")
+        if len(reader.pages) < 1 or len(reader.pages) > 500:
+            raise IngestionError("PDF deve conter entre 1 e 500 páginas")
+        parts = []
+        total_chars = 0
+        for page_number, page in enumerate(reader.pages, start=1):
+            page_text = page.extract_text() or ""
+            page_text = page_text.replace("\\r\\n", "\\n").replace("\\r", "\\n").strip()
+            if page_text:
+                total_chars += len(page_text)
+                if total_chars > 2_000_000:
+                    raise IngestionError("texto extraído do PDF excede o limite de 2 milhões de caracteres")
+                parts.append(f"[[BIBLR_PAGE:{page_number}]]\\n{page_text}")
+        text = "\\n\\n".join(parts).strip()
+    except IngestionError:
+        raise
+    except Exception as exc:
+        raise IngestionError("não foi possível interpretar o PDF") from exc
+    if not text:
+        raise IngestionError("PDF não contém texto extraível; OCR ainda não está disponível")
+    return text
+
+
 def _extract_text(data: bytes, extension: str) -> str:
+    if extension == ".pdf":
+        return _extract_pdf(data)
     if b"\x00" in data:
         raise IngestionError("conteúdo binário não permitido")
 
@@ -341,6 +379,8 @@ def ingest_web_document(
         extension, document_format = ".html", "HTML"
     elif media_type == "text/plain":
         extension, document_format = ".txt", "TEXT"
+    elif media_type == "application/pdf":
+        extension, document_format = ".pdf", "PDF"
     else:
         raise IngestionError("tipo de conteúdo web não suportado")
 
@@ -357,7 +397,7 @@ def ingest_web_document(
         "source_id": f"src-{identity[:32]}",
         "editorial_profile_id": editorial_profile_id,
         "title": title.strip(),
-        "source_type": "WEBSITE",
+        "source_type": "WEBSITE" if extension in {".html", ".htm"} else "OTHER",
         "accessed_at": timestamp,
         "verification_status": "UNVERIFIED",
         "canonical_url": canonical_url,
