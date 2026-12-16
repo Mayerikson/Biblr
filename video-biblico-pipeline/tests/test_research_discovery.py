@@ -189,3 +189,63 @@ def test_knowledge_builder_rejects_mixed_editorial_evidence(tmp_path):
     with pytest.raises(ValueError, match="não pode misturar"):
         builder.extract_and_assess(["ev-test-001", "ev-history-001"])
     assert llm.prompts == []
+
+
+def test_one_command_research_runs_discovery_extraction_and_assessment(tmp_path):
+    import re
+
+    from vbp.research_cli import run_research
+    from vbp.research_script import build_script_research_context
+
+    class OrchestratedLLM:
+        def json(self, prompt, **kwargs):
+            stage = kwargs.get("stage")
+            if stage == "RESEARCH_PLAN":
+                return {
+                    "questions": ["What do the records preserve?"],
+                    "queries": ["manuscript archive primary records"],
+                }
+            if stage == "KNOWLEDGE_EXTRACT":
+                match = re.search(r'"evidence_id":\\s*"([^"]+)"', prompt)
+                assert match is not None
+                return {"claims": [{
+                    "text": "The archive preserves manuscript records.",
+                    "claim_type": "FACT",
+                    "evidence_ids": [match.group(1)],
+                }]}
+            if stage == "KNOWLEDGE_ASSESS":
+                return {
+                    "support_status": "DIRECT",
+                    "reasoning": "The excerpt states this directly.",
+                }
+            raise AssertionError(f"unexpected LLM stage: {stage}")
+
+    store = make_store(tmp_path)
+    search = FakeSearch([
+        SearchHit("https://archive.example.org/records", "Archive Records", "manuscript archive")
+    ])
+    fetcher = FakeFetcher(
+        b"<html><body><p>The archive preserves manuscript records.</p></body></html>"
+    )
+    result = run_research(
+        store,
+        OrchestratedLLM(),
+        "manuscript archive",
+        search_provider=search,
+        fetcher=fetcher,
+        max_sources=1,
+        max_evidence_to_build=4,
+        max_claims=4,
+        max_assessments=4,
+    )
+
+    assert result["status"] == "PASS"
+    assert result["discovery"]["sources_ingested"] == 1
+    assert result["knowledge"]["claims_created_or_reused"] == 1
+    assert result["knowledge"]["direct_assessments"] == 1
+    assert result["pending_human_review"] is True
+    context = build_script_research_context(
+        store, "manuscript archive", "biblr-biblical"
+    )
+    assert context["status"] == "PASS"
+    assert context["claims"][0]["text"] == "The archive preserves manuscript records."
