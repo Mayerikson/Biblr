@@ -628,7 +628,7 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Executar python scripts/vbp.py run --episode DSS001 --until ROTEIRO para validar o caminho fundamentado.
 
 ### Bloqueios e não inferir
-- CI da PR #93 concluída: 608 testes PASS no HEAD 7252644b488dc30dc6959a82b52fe8a6a2ba28c8. PR permanece Draft, sem merge.
+- CI da PR #93: HEAD `96b119e4e2c49734365108a80003897ea2235054`; runs push #895 e pull-request #896 concluídos com sucesso. Job obrigatório `testes`: **616 testes PASS em 24,12 s**. A execução inclui `pypdf` real instalado via `requirements-dev.txt` e extra `dev`, além de testes para PDF sem camada textual e PDF criptografado. É validação automatizada offline/sintética, não homologação de fontes reais nem mídia DSS001.
 - Pesquisa web é controlada e fontes permanecem UNVERIFIED.
 - O comando research run orquestra planejamento, descoberta, ingestão, extração e avaliação. O estágio ROTEIRO também pode disparar esse fluxo quando research.auto_run, research.allow_network e research.allow_llm estiverem ativos; todos são false por padrão. A tentativa fica registrada em episodios/<id>/pesquisa.json para evitar repetição automática.
 - Perfil History/Science não ativo.
