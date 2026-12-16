@@ -199,7 +199,6 @@ async function generateGeminiTts(request, env) {
       contents:[{role:"user",parts:[{text:request.text,speechMetadata:{style:request.style}}]}],
       generationConfig:{
         responseModalities:["AUDIO"],
-        responseFormat:[{audio:{mimeType:"AUDIO_WAV",sampleRate:48000}}],
         speechConfig:{voiceConfig:{voice:request.voice}},
       },
     }),
