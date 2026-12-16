@@ -376,3 +376,48 @@ def test_save_bundle_cannot_replace_existing_citation(tmp_path):
     assert store.get_citation(
         citations[0]["citation_id"]
     ) == citations[0]
+
+
+def test_search_is_scoped_by_editorial_profile(tmp_path):
+    store = make_store(tmp_path)
+    biblical = make_bundle()
+    history = make_bundle()
+
+    history[0][0]["source_id"] = "src-history-001"
+    history[0][0]["editorial_profile_id"] = "biblr-history"
+    history[1][0]["source_id"] = "src-history-001"
+    history[1][0]["evidence_id"] = "ev-history-001"
+    history[2][0]["claim_id"] = "claim-history-001"
+    history[3][0]["claim_id"] = "claim-history-001"
+    history[3][0]["evidence_id"] = "ev-history-001"
+    history[3][0]["source_id"] = "src-history-001"
+
+    store.save_bundle(*biblical)
+    store.save_bundle(*history)
+
+    assert len(store.search(
+        "preservação histórica",
+        editorial_profile_id="biblr-biblical",
+    )) == 1
+    assert len(store.search(
+        "preservação histórica",
+        editorial_profile_id="biblr-history",
+    )) == 1
+    assert len(store.search("preservação histórica")) == 2
+
+
+def test_source_cannot_be_reassigned_to_another_editorial_profile(tmp_path):
+    store = make_store(tmp_path)
+    bundle = make_bundle()
+    store.save_bundle(*bundle)
+
+    reassigned = make_bundle()
+    reassigned[0][0]["editorial_profile_id"] = "biblr-history"
+    with pytest.raises(ResearchStoreError, match="não pode migrar"):
+        store.save_bundle(*reassigned)
+
+    assert store.get_source("src-test-001").get("editorial_profile_id") is None
+    assert len(store.search(
+        "preservação histórica",
+        editorial_profile_id="biblr-biblical",
+    )) == 1
