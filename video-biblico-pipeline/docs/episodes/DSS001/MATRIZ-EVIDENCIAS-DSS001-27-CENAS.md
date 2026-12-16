@@ -40,6 +40,9 @@
   L17–30: testemunhos de Qumran e tradição grega com “luz”. L33–49: leitura massorética sem “luz” e discussão textual.
 - **EVIDENCEPAGE-ISAIAH:** The Great Isaiah Scroll (1QIsaᵃ) — https://evidencepage.org/objects-inscriptions/dead-sea-scrolls-great-isaiah-scroll/  
   L34–36 e L50–56: resumo das variantes em Isaías 2:9b–10 e 53:11. L187–195: interpretações concorrentes para Isaías 2:9b–10. Fonte secundária com bibliografia; não substitui edição crítica.
+- **IMJ-COMMUNITY:** Israel Museum, Rule of Community Scroll (1QS) — https://www.imj.org.il/en/node/6594062. L299–330: object identity, date, material, and the scroll's regulatory content.
+- **LOC-COMMUNITY-TRANSLATION:** Library of Congress, Translation of The Community Rule Scroll — https://www.loc.gov/exhibits/scrolls/trans3.html. L19–24: norms of conduct and communal instruction in the translated text.
+- **IMJ-WAR / OXFORD-WAR:** Israel Museum Digital Dead Sea Scrolls, War Scroll (1QM) — https://dss.collections.imj.org.il/war; Oxford Academic, “New Testament Satanology and Leading Suprahuman Opponents in Second Temple Jewish Literature” — https://academic.oup.com/jts/article/70/1/21/5404472. The latter identifies 1QM 1.1 as the battle of the Sons of Light against the Sons of Darkness.
 - **ULRICH-2015:** Eugene Ulrich, “The Great Isaiah Scroll: Light on Additions in the MT,” in *The Dead Sea Scrolls and the Developmental Composition of the Bible* (VTSup 169; Leiden: Brill, 2015), 109–129.
 
 ## Matriz por cena
@@ -61,7 +64,7 @@
 | 13 | O Grande Rolo é testemunho material antigo para estudar cópia, preservação e transmissão textual. | IMJ-ISAIAH-PDF L17–18; LOC-LIBRARY L26–27; IMJ-DIGITAL. | Não sugerir que um único rolo resolve toda a história textual. | PASS |
 | 14 | A coleção inclui textos bíblicos, apócrifos/pseudepígrafos, regras, comentários, visões apocalípticas e obras litúrgicas. | LOC-LIBRARY L26–36. | “Categorias” é uma classificação acadêmica; há divergência sobre a composição do conjunto. | PASS |
 | 15 | Os textos registram diferentes formas de interpretar tradições e organizar a vida coletiva. | LOC-LIBRARY L28–36; LOC-COMMUNITY L6–11; LOC-TODAY L31–35. | O prompt foi revisado para uma composição conceitual de fragmentos e fichas, sem representar prática social específica. | PASS |
-| 16 | Regra da Comunidade, Comentário de Habacuque e Rolo da Guerra são documentos do conjunto de Qumran; o Rolo da Guerra é associado aos Filhos da Luz e das Trevas. | IAA-SITES L55–56; IAA-DISCOVERY L82–84; LOC-LIBRARY L33–36; IMJ-DIGITAL. | Usar imagens genéricas sem texto ou caligrafia inventados. | PASS |
+| 16 | Regra da Comunidade, Comentário de Habacuque e Rolo da Guerra são documentos do conjunto de Qumran; o Rolo da Guerra é associado aos Filhos da Luz e das Trevas. | IAA-SITES L55–56; IAA-DISCOVERY L82–84; LOC-LIBRARY L33–36; IMJ-COMMUNITY L326–330; LOC-COMMUNITY-TRANSLATION L19–24; OXFORD-WAR (1QM 1.1). | Usar imagens genéricas sem texto ou caligrafia inventados. | PASS |
 | 17 | Nem todos os textos podem ser atribuídos com segurança a um único grupo. | LOC-LIBRARY L35–36; LOC-COMMUNITY L6–11. | Manter a formulação prudente “nem todos” e “com segurança”. | PASS |
 | 18 | O clima árido e a estabilidade de umidade/temperatura nas cavernas contribuíram para a preservação; o estado varia. | IAA-CONSERVATION L49–55; LOC-INTRO L37. | Não inferir o microclima de uma caverna específica a partir de uma paisagem genérica. | PASS |
 | 19 | Muitos manuscritos chegaram fragmentados; remoção das cavernas e manuseio aumentaram riscos. | IAA-CONSERVATION L49–55 e L63–74; LOC-LIBRARY L27. | Não sugerir que todos foram encontrados intactos ou que todos sofreram o mesmo dano. | PASS |
