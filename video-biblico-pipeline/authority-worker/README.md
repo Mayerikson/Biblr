@@ -27,7 +27,7 @@ A identidade do ator é derivada do token autenticado no Worker. O cliente não 
 ### Provisionamento
 
 1. Crie/acesse uma conta Cloudflare e use o plano Workers Free com Durable Objects SQLite. No Free, a documentação atual indica 1 GB por Durable Object, 5 GB de armazenamento SQLite por conta e 100.000 linhas escritas/dia; exceder limites pode fazer operações falharem. Em Workers Paid, há cobrança por uso. Confira os limites e o plano da conta antes de implantar.
-2. A partir desta pasta, faça o deploy: npx wrangler@4.102.0 deploy.
+2. A partir desta pasta, faça o deploy: npx wrangler@4.175.0 deploy.
 3. No diretório video-biblico-pipeline, execute python scripts/generate-charon-authority-secrets.py --reviewer-id <identificador-exato-do-revisor>. O script gera .env.authority.local e authority-worker/.authority-secrets.json, ambos ignorados pelo Git, sem imprimir tokens.
 4. Faça deploy do Worker e execute npx wrangler secret bulk .authority-secrets.json na pasta authority-worker. O arquivo contém somente os hashes dos tokens e REVIEWER_ID.
 5. Preencha BIBLR_VOICE_AUTHORITY_URL em .env.authority.local com a URL workers.dev e copie as quatro linhas desse arquivo para o .env local do Biblr.
@@ -48,6 +48,6 @@ A chamada ao provedor ocorre uma única vez depois do commit de STARTED. Qualque
 
 - node --test tests/authority-core.test.mjs
 - node tests/worker-smoke.mjs (executado com Wrangler dev local e secrets sintéticos)
-- npx wrangler@4.102.0 deploy --dry-run --outdir ./dist
+- npx wrangler@4.175.0 deploy --dry-run --outdir ./dist
 
 A suíte usa store em memória e transporte sintético. Ela não prova deploy, OAuth Google, consumo de TTS, faturamento, rede de produção ou homologação Windows.
