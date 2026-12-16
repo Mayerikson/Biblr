@@ -217,6 +217,10 @@ class VoiceAuthority(Protocol):
 
     def append(self, stream: str, expected_head: str, kind: str, payload: dict) -> Event: ...
 
+    def register_charon_approval(self, pin: str, approval_bytes: bytes, evidence_bytes: bytes) -> dict:
+        """Pin the exact human approval record and its supporting evidence externally."""
+        ...
+
     def charon_operation_status(self, operation_id: str) -> str | None:
         """Read a durable operation state without issuing a ticket or dispatching."""
         ...
@@ -245,8 +249,9 @@ class VoiceAuthority(Protocol):
 
 
 def get_authority() -> VoiceAuthority:
-    """Default until an external adapter is provisioned by the deployment."""
-    raise AuthorityError("autoridade externa de voz indisponível")
+    """Build the HTTPS adapter from environment configuration; never fall back locally."""
+    from .cloudflare_authority import from_environment
+    return from_environment()
 
 
 def read_authority(stream: str) -> Snapshot:
@@ -279,12 +284,18 @@ def append_authority(stream: str, snapshot: Snapshot, kind: str, payload: dict) 
     return event
 
 
-def record_charon_decision(pin: str, decision: str, reference: str) -> Event:
-    """Administrative adapter entry point; only the backend can authenticate a reviewer."""
+def record_charon_decision(pin: str, decision: str, reference: str, *,
+                           approval_bytes: bytes | None = None,
+                           evidence_bytes: bytes | None = None) -> Event:
+    """Administrative entry point; the external backend authenticates the reviewer."""
     if (decision not in {"approve", "revoke"} or len(pin) != 64
             or any(char not in "0123456789abcdef" for char in pin)
             or not reference.strip() or len(reference) > 500):
         raise AuthorityError("decisão de autorização Charon inválida")
+    if decision == "approve" and (approval_bytes is None) != (evidence_bytes is None):
+        raise AuthorityError("registro e evidência da aprovação devem ser enviados juntos")
+    if decision == "approve" and approval_bytes is not None:
+        get_authority().register_charon_approval(pin, approval_bytes, evidence_bytes)
     snapshot = read_authority(CHARON_STREAM)
     decisions = [event for event in snapshot.events if event.payload.get("pin") == pin
                  and event.kind in {"approve", "revoke"}]
