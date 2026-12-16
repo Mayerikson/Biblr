@@ -176,25 +176,106 @@ class Pipeline:
             try:
                 from .research_store import ResearchStore
                 from .research_script import build_script_research_context
+                store = ResearchStore(self.state)
+                topic = ep.get("tema") or ep.get("titulo", "")
                 research_context = build_script_research_context(
-                    ResearchStore(self.state),
-                    ep.get("tema") or ep.get("titulo", ""),
+                    store,
+                    topic,
                     research_profile_id,
                     max_evidence=int(self.cfg.get_path("research.max_evidence", 100)),
                     max_claims=int(self.cfg.get_path("research.max_claims", 80)),
                 )
-            except (ValueError, TypeError) as exc:
+            except (ValueError, TypeError, RuntimeError) as exc:
                 raise StageResult("BLOCKED", f"não foi possível montar contexto de pesquisa: {exc}") from exc
-            if research_context.get("status") != "PASS":
-                raise StageResult("BLOCKED", research_context.get("reason") or "pesquisa insuficiente para roteirização")
+
             minimum_claims = int(self.cfg.get_path(
                 "research.min_direct_claims",
                 self.cfg.get_path("roteiro.secoes_min", 6),
             ))
-            if len(research_context.get("claims", [])) < minimum_claims:
+            if isinstance(minimum_claims, bool) or minimum_claims < 1:
+                raise StageResult("BLOCKED", "research.min_direct_claims deve ser positivo")
+            research_ready = (
+                research_context.get("status") == "PASS"
+                and len(research_context.get("claims", [])) >= minimum_claims
+            )
+
+            if not research_ready and self.cfg.get_path("research.auto_run", False):
+                if not self.cfg.get_path("research.allow_network", False) or not self.cfg.get_path("research.allow_llm", False):
+                    raise StageResult(
+                        "BLOCKED",
+                        "pesquisa automática exige research.allow_network=true e research.allow_llm=true",
+                    )
+                research_limits = {
+                    "max_queries": int(self.cfg.get_path("research.max_queries", 6)),
+                    "results_per_query": int(self.cfg.get_path("research.results_per_query", 4)),
+                    "max_sources": int(self.cfg.get_path("research.max_sources", 12)),
+                    "max_evidence_to_build": int(self.cfg.get_path("research.max_evidence_to_build", 12)),
+                    "max_claims": int(self.cfg.get_path("research.max_generated_claims", 24)),
+                    "max_assessments": int(self.cfg.get_path("research.max_assessments", 48)),
+                }
+                request_hash = sha256_text(
+                    topic, research_profile_id,
+                    json.dumps(research_limits, sort_keys=True),
+                )
+                research_report_path = d / "pesquisa.json"
+                previous_report = {}
+                if research_report_path.is_file() and not self.cfg.get_path("research.force_refresh", False):
+                    try:
+                        previous_report = json.loads(research_report_path.read_text(encoding="utf-8"))
+                    except (OSError, json.JSONDecodeError):
+                        previous_report = {}
+                if previous_report.get("request_hash") == request_hash:
+                    raise StageResult(
+                        "BLOCKED",
+                        "já existe uma tentativa de pesquisa para este tema e configuração; revise episodios/pesquisa.json ou habilite research.force_refresh",
+                    )
+
+                from .research_cli import run_research
+                research_result = run_research(
+                    store,
+                    self.llm,
+                    topic,
+                    editorial_profile_id=research_profile_id,
+                    episode=ep["id"],
+                    **research_limits,
+                )
+                d.mkdir(parents=True, exist_ok=True)
+                research_report_path.write_text(
+                    json.dumps({
+                        "schema_version": "biblr.research-run-report.v1",
+                        "request_hash": request_hash,
+                        "editorial_profile_id": research_profile_id,
+                        "topic": topic,
+                        "limits": research_limits,
+                        "result": research_result,
+                        "budget": self.budget.report(),
+                    }, ensure_ascii=False, indent=2, allow_nan=False),
+                    encoding="utf-8",
+                )
+                research_context = build_script_research_context(
+                    store,
+                    topic,
+                    research_profile_id,
+                    max_evidence=int(self.cfg.get_path("research.max_evidence", 100)),
+                    max_claims=int(self.cfg.get_path("research.max_claims", 80)),
+                )
+                research_ready = (
+                    research_context.get("status") == "PASS"
+                    and len(research_context.get("claims", [])) >= minimum_claims
+                )
+                if not research_ready:
+                    raise StageResult(
+                        "BLOCKED",
+                        research_context.get("reason")
+                        or f"pesquisa automática terminou como {research_result.get('status')}; "
+                           f"claims DIRECT={len(research_context.get('claims', []))}, mínimo={minimum_claims}",
+                    )
+
+            if not research_ready:
                 raise StageResult(
                     "BLOCKED",
-                    f"pesquisa insuficiente: {len(research_context.get('claims', []))} afirmações com suporte direto; mínimo configurado={minimum_claims}",
+                    research_context.get("reason")
+                    or f"pesquisa insuficiente: claims DIRECT={len(research_context.get('claims', []))}; mínimo={minimum_claims}",
                 )
             allowed_references = research_context["allowed_references"]
 
