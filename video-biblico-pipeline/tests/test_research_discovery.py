@@ -163,3 +163,29 @@ def test_duckduckgo_parser_extracts_search_result_metadata():
     assert parser.results[0]["url"] == "https://example.org/doc"
     assert parser.results[0]["title"] == "Official archive"
     assert parser.results[0]["snippet"] == "Primary records and catalogue."
+
+
+def test_knowledge_builder_rejects_mixed_editorial_evidence(tmp_path):
+    from vbp.knowledge_builder import KnowledgeBuilder
+    from test_research_store import make_bundle
+
+    store = make_store(tmp_path)
+    biblical = make_bundle()
+    history = make_bundle()
+    history[0][0]["source_id"] = "src-history-001"
+    history[0][0]["editorial_profile_id"] = "biblr-history"
+    history[1][0]["source_id"] = "src-history-001"
+    history[1][0]["evidence_id"] = "ev-history-001"
+    history[2][0]["claim_id"] = "claim-history-001"
+    history[3][0]["citation_id"] = "citation-history-001"
+    history[3][0]["claim_id"] = "claim-history-001"
+    history[3][0]["evidence_id"] = "ev-history-001"
+    history[3][0]["source_id"] = "src-history-001"
+    store.save_bundle(*biblical)
+    store.save_bundle(*history)
+
+    llm = FakeLLM({})
+    builder = KnowledgeBuilder(store, llm)
+    with pytest.raises(ValueError, match="não pode misturar"):
+        builder.extract_and_assess(["ev-test-001", "ev-history-001"])
+    assert llm.prompts == []
