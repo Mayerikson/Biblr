@@ -52,15 +52,23 @@ class MemoryStore {
   }
 }
 
-function makeWav() {
-  const bytes = new Uint8Array(44);
+function makeWav({sampleRate=48_000,channels=1,bits=16}={}) {
+  const bytes = new Uint8Array(46);
+  const view = new DataView(bytes.buffer);
   bytes.set(new TextEncoder().encode("RIFF"),0);
-  new DataView(bytes.buffer).setUint32(4,36,true);
+  view.setUint32(4,38,true);
   bytes.set(new TextEncoder().encode("WAVE"),8);
   bytes.set(new TextEncoder().encode("fmt "),12);
-  new DataView(bytes.buffer).setUint32(16,16,true);
+  view.setUint32(16,16,true);
+  view.setUint16(20,1,true);
+  view.setUint16(22,channels,true);
+  view.setUint32(24,sampleRate,true);
+  view.setUint32(28,sampleRate*channels*(bits/8),true);
+  view.setUint16(32,channels*(bits/8),true);
+  view.setUint16(34,bits,true);
   bytes.set(new TextEncoder().encode("data"),36);
-  new DataView(bytes.buffer).setUint32(40,0,true);
+  view.setUint32(40,2,true);
+  view.setUint16(44,0,true);
   return bytes;
 }
 
@@ -178,6 +186,22 @@ test("TTS remains blocked unless both explicit gates and Google credentials are 
   },async()=>{calls++;return {audio:makeWav(),mime:"audio/wav"};},()=>NOW);
   await assert.rejects(wrongPhrase.issueTicket(request,"app"),error=>error.status===503&&error.dispatchState==="denied");
   assert.equal(calls,0);
+});
+
+test("dispatch rejects audio outside the exact 48 kHz mono PCM WAV contract", async () => {
+  for (const invalid of [
+    makeWav({sampleRate:24_000}),
+    makeWav({channels:2}),
+    makeWav({bits:8}),
+  ]) {
+    const {service,store,request} = await setup({
+      transport:async()=>({audio:invalid,mime:"audio/wav"}),
+    });
+    const ticket = await service.issueTicket(request,"app");
+    await assert.rejects(service.dispatch(ticket,request,"app"),
+      error => error instanceof AuthorityError && error.dispatchState === "uncertain");
+    assert.equal(store.getOperation(request.operation_id).status,"UNCERTAIN");
+  }
 });
 
 test("dispatch is single-use and records a completed audio digest", async () => {
