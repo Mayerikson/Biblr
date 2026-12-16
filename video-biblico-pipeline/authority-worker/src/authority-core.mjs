@@ -162,6 +162,13 @@ function bytesToBase64(bytes) {
   return btoa(binary);
 }
 
+function base64ToBytes(value) {
+  const raw = atob(value);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
 function ttsEnabled(env) {
   return env?.TTS_ENABLED === "true"
     && env?.TTS_BILLING_ACKNOWLEDGED === "true"
@@ -305,10 +312,20 @@ export class AuthorityService {
     const textHash = await sha256Hex(request.text);
     const approval = this.store.getApproval(request.pin);
     if (!approval) throw new AuthorityError(403, "approval_missing", "registro de aprovação Charon ausente", "denied");
+    const approvalBytes = new TextEncoder().encode(approval.approval_json);
+    if (await sha256Hex(approvalBytes) !== request.pin) {
+      throw new AuthorityError(503, "approval_corrupt", "pin do registro externo de aprovação diverge");
+    }
+    let evidenceBytes;
+    try { evidenceBytes = base64ToBytes(approval.evidence_b64); }
+    catch { throw new AuthorityError(503, "evidence_corrupt", "evidência externa de aprovação corrompida"); }
+    if (await sha256Hex(evidenceBytes) !== approval.evidence_sha256) {
+      throw new AuthorityError(503, "evidence_corrupt", "hash da evidência externa diverge");
+    }
     let record;
     try { record = parseJsonStrict(approval.approval_json); }
     catch { throw new AuthorityError(503, "approval_corrupt", "registro externo de aprovação corrompido"); }
-    const events = this.store.snapshot(CHARON_STREAM).events;
+    const events = (await this.snapshot(CHARON_STREAM)).events;
     const decision = activeDecision(events, request.pin);
     if (!decision || decision.actor !== request.reviewer || decision.payload.pin !== request.pin) {
       throw new AuthorityError(403, "approval_revoked", "aprovação Charon ausente, revogada ou incompatível", "denied");
