@@ -12,6 +12,7 @@ from .knowledge_builder import KnowledgeBuilder
 from .research_store import ResearchStore
 from .research_workflow import ingest_local_document
 from .research_discovery import discover_web_sources
+from .knowledge_builder import KnowledgeBuilder, KnowledgeBuilderError
 
 
 def ingest(store: ResearchStore, root: Path, relative_path: str,
@@ -92,3 +93,88 @@ def discover(
         max_sources=max_sources,
         episode=episode,
     )
+
+
+def run_research(
+    store: ResearchStore,
+    llm,
+    topic: str,
+    *,
+    editorial_profile_id: str = "biblr-biblical",
+    max_queries: int = 6,
+    results_per_query: int = 4,
+    max_sources: int = 12,
+    max_evidence_to_build: int = 12,
+    max_claims: int = 24,
+    max_assessments: int = 48,
+    episode: str | None = None,
+) -> dict:
+    """Execute planning, web discovery, ingestion, extraction and assessment."""
+    if isinstance(max_evidence_to_build, bool) or not isinstance(max_evidence_to_build, int) or not 1 <= max_evidence_to_build <= 100:
+        raise ValueError("max_evidence_to_build deve estar entre 1 e 100")
+    discovery = discover_web_sources(
+        store,
+        llm,
+        topic,
+        editorial_profile_id,
+        max_queries=max_queries,
+        results_per_query=results_per_query,
+        max_sources=max_sources,
+        episode=episode,
+    )
+    evidence_ids = discovery.get("evidence_ids", [])
+    if not evidence_ids:
+        return {
+            "status": "BLOCKED",
+            "reason": "nenhuma evidência foi capturada; Knowledge Builder não executado",
+            "discovery": discovery,
+            "knowledge": None,
+            "pending_human_review": True,
+        }
+
+    selected_ids = evidence_ids[:max_evidence_to_build]
+    try:
+        knowledge = KnowledgeBuilder(store, llm).extract_and_assess(
+            selected_ids,
+            episode=episode,
+            editorial_profile_id=editorial_profile_id,
+            max_claims=max_claims,
+            max_assessments=max_assessments,
+        )
+    except KnowledgeBuilderError as exc:
+        return {
+            "status": "PARTIAL",
+            "reason": str(exc),
+            "discovery": discovery,
+            "evidence_ids_selected_for_build": selected_ids,
+            "evidence_ids_not_evaluated": evidence_ids[len(selected_ids):],
+            "knowledge": None,
+            "pending_human_review": True,
+        }
+
+    direct_count = sum(
+        1 for item in knowledge["assessments"]
+        if item.get("support_status") == "DIRECT"
+    )
+    status = "PASS" if knowledge["claims"] and direct_count else "PARTIAL"
+    if discovery.get("status") != "PASS" and status == "PASS":
+        status = "PARTIAL"
+    return {
+        "status": status,
+        "reason": None if status == "PASS" else "pesquisa concluída parcialmente; revisar fontes, claims e avaliações",
+        "editorial_profile_id": editorial_profile_id,
+        "topic": topic,
+        "discovery": discovery,
+        "evidence_ids_selected_for_build": selected_ids,
+        "evidence_ids_not_evaluated": evidence_ids[len(selected_ids):],
+        "knowledge": {
+            "claim_ids": [item["claim_id"] for item in knowledge["claims"]],
+            "claims_created_or_reused": len(knowledge["claims"]),
+            "citations_created_or_reused": len(knowledge["citations"]),
+            "assessments_created_or_reused": len(knowledge["assessments"]),
+            "direct_assessments": direct_count,
+            "inserted": knowledge["inserted"],
+        },
+        "pending_human_review": True,
+        "sources_remain_unverified": True,
+    }
