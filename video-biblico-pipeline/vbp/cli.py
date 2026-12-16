@@ -441,6 +441,28 @@ def cmd_research(cfg, args) -> int:
         _print(list_profiles())
         return 0
 
+    if args.action == "run":
+        if not args.confirm_llm:
+            raise ValueError("a pesquisa completa pode consumir orçamento de LLM; informe --confirm-llm")
+        if not args.confirm_network:
+            raise ValueError("a pesquisa completa acessa a internet; informe --confirm-network")
+        pipe = _pipeline(cfg, args)
+        store = research_cli.ResearchStore(pipe.state)
+        result = research_cli.run_research(
+            store, pipe.llm, args.topic,
+            editorial_profile_id=args.profile,
+            max_queries=args.max_queries,
+            results_per_query=args.results_per_query,
+            max_sources=args.max_sources,
+            max_evidence_to_build=args.max_evidence_to_build,
+            max_claims=args.max_claims,
+            max_assessments=args.max_assessments,
+            episode=args.episode,
+        )
+        result["budget"] = pipe.budget.report()
+        _print(result)
+        return 0 if result["status"] in {"PASS", "PARTIAL"} else 1
+
     if args.action == "discover":
         if not args.confirm_llm:
             raise ValueError("a descoberta pode consumir orçamento de LLM; informe --confirm-llm")
@@ -680,6 +702,19 @@ def main(argv: list[str] | None = None) -> int:
     research = sub.add_parser("research", help="pesquisa documental, evidências e Knowledge Engine")
     research_sub = research.add_subparsers(dest="action", required=True)
     research_sub.add_parser("profiles", help="lista perfis editoriais e seus estados")
+    rr = research_sub.add_parser("run", help="executa pesquisa web, ingestão, extração de claims e avaliação de evidências")
+    rr.add_argument("--topic", required=True, help="tema da investigação")
+    rr.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo")
+    rr.add_argument("--max-queries", type=int, default=6)
+    rr.add_argument("--results-per-query", type=int, default=4)
+    rr.add_argument("--max-sources", type=int, default=12)
+    rr.add_argument("--max-evidence-to-build", type=int, default=12)
+    rr.add_argument("--max-claims", type=int, default=24)
+    rr.add_argument("--max-assessments", type=int, default=48)
+    rr.add_argument("--episode", help="ID do episódio para rastreabilidade e orçamento")
+    rr.add_argument("--confirm-llm", action="store_true", help="confirma as chamadas de planejamento e Knowledge Builder")
+    rr.add_argument("--confirm-network", action="store_true", help="confirma pesquisa e captura de páginas públicas")
+
     rd = research_sub.add_parser("discover", help="planeja buscas, consulta fontes web e ingere evidências")
     rd.add_argument("--topic", required=True, help="tema da investigação")
     rd.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo")
