@@ -377,7 +377,12 @@ def validate_plan(
                 ref for claim_id in ids for ref in claim_index[claim_id].get("references", [])
             }
             refs = section.get("referencias", [])
-            if not isinstance(refs, list) or not refs or any(ref not in supported_refs for ref in refs):
+            if (
+                not isinstance(refs, list)
+                or not refs
+                or not all(isinstance(ref, str) for ref in refs)
+                or any(ref not in supported_refs for ref in refs)
+            ):
                 invalid.append(i)
         checks.append({
             "check": "plano_claims_com_evidencias",
