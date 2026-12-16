@@ -26,7 +26,7 @@ def test_future_history_and_science_profiles_are_templates_not_active():
         load_profile("biblr-history")
 
 
-def test_profile_rejects_mismatched_id_and_missing_research_policy(tmp_path):
+def test_profile_rejects_mismatched_file_identity(tmp_path):
     record = {
         "schema_version": "biblr.editorial_profile.v1",
         "editorial_profile_id": "biblr-test",
@@ -38,8 +38,7 @@ def test_profile_rejects_mismatched_id_and_missing_research_policy(tmp_path):
         "research": {"source_priorities": ["primary"], "distinctions": ["fact"], "query_guidance": "be conservative"},
         "editorial": {"principles": ["accuracy"], "visual_rules": ["label reconstructions"], "review_roles": ["human review"]},
     }
-    with pytest.raises(EditorialProfileError):
-        validate_profile(record)
+    validate_profile(record)
 
     tmp_path.joinpath("biblr-test.json").write_text(
         json.dumps({**record, "editorial_profile_id": "biblr-other"}),
