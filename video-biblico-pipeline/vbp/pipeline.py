@@ -242,7 +242,7 @@ class Pipeline:
                         episode=ep["id"],
                         **research_limits,
                     )
-                except BudgetExceeded as exc:
+                except (BudgetExceeded, LLMError, ValueError) as exc:
                     d.mkdir(parents=True, exist_ok=True)
                     research_report_path.write_text(
                         json.dumps({
