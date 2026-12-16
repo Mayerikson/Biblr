@@ -217,6 +217,7 @@ def ingest_document(
     *,
     max_bytes: int = DEFAULT_MAX_BYTES,
     accessed_at: str | None = None,
+    editorial_profile_id: str = "biblr-biblical",
 ) -> dict:
     """Read and normalize one authorized local document.
 
@@ -229,6 +230,8 @@ def ingest_document(
         or max_bytes < 1
     ):
         raise IngestionError("max_bytes deve ser positivo")
+    if not isinstance(editorial_profile_id, str) or not re.fullmatch(r"[a-z][a-z0-9-]{1,62}", editorial_profile_id):
+        raise IngestionError("editorial_profile_id inválido")
 
     path, normalized_path = _resolve_document(
         Path(root), relative_path
@@ -245,7 +248,7 @@ def ingest_document(
     content_hash = hashlib.sha256(data).hexdigest()
 
     identity = hashlib.sha256(
-        f"{normalized_path}\0{content_hash}".encode("utf-8")
+        f"{editorial_profile_id}\0{normalized_path}\0{content_hash}".encode("utf-8")
     ).hexdigest()
 
     timestamp = accessed_at or datetime.now(
@@ -255,6 +258,7 @@ def ingest_document(
     source = {
         "schema_version": SOURCE_VERSION,
         "source_id": f"src-{identity[:32]}",
+        "editorial_profile_id": editorial_profile_id,
         "title": path.stem.strip() or path.name,
         "source_type": (
             "WEBSITE"
