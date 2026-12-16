@@ -187,6 +187,15 @@ class Pipeline:
                 raise StageResult("BLOCKED", f"não foi possível montar contexto de pesquisa: {exc}") from exc
             if research_context.get("status") != "PASS":
                 raise StageResult("BLOCKED", research_context.get("reason") or "pesquisa insuficiente para roteirização")
+            minimum_claims = int(self.cfg.get_path(
+                "research.min_direct_claims",
+                self.cfg.get_path("roteiro.secoes_min", 6),
+            ))
+            if len(research_context.get("claims", [])) < minimum_claims:
+                raise StageResult(
+                    "BLOCKED",
+                    f"pesquisa insuficiente: {len(research_context.get('claims', []))} afirmações com suporte direto; mínimo configurado={minimum_claims}",
+                )
             allowed_references = research_context["allowed_references"]
 
         research_hash = research_context.get("context_sha256", "") if research_context else "research-disabled"
