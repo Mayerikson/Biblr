@@ -28,14 +28,14 @@ def search(store: ResearchStore, query: str, *, limit: int = 10,
     """Retrieve evidence, optionally using controlled lexical expansion."""
     if expand:
         from .research_query_expansion import search_expanded
-        rows = search_expanded(store, query, limit=limit, source_id=source_id, match=match)
-    else:
-        rows = store.search(query, limit=limit, source_id=source_id, match=match)
-    if editorial_profile_id is None:
-        return rows
-    return [row for row in rows if store.get_source(row["source_id"]).get(
-        "editorial_profile_id", "biblr-biblical"
-    ) == editorial_profile_id]
+        return search_expanded(
+            store, query, limit=limit, source_id=source_id, match=match,
+            editorial_profile_id=editorial_profile_id,
+        )
+    return store.search(
+        query, limit=limit, source_id=source_id, match=match,
+        editorial_profile_id=editorial_profile_id,
+    )
 
 
 def build(store: ResearchStore, llm, evidence_ids: list[str], *,
