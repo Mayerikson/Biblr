@@ -142,8 +142,13 @@ test("approval and evidence bytes are re-hashed before a dispatch ticket is issu
 
 test("TTS remains blocked unless both explicit gates and Google credentials are configured", async () => {
   let calls = 0;
-  const {service,request} = await setup({enabled:false,transport:async()=>{calls++;return {audio:makeWav(),mime:"audio/wav"};}});
+  const {service,store,request} = await setup({enabled:false,transport:async()=>{calls++;return {audio:makeWav(),mime:"audio/wav"};}});
   await assert.rejects(service.issueTicket(request,"app"),error=>error.status===503&&error.dispatchState==="denied");
+  const wrongPhrase = new AuthorityService(store,{
+    TTS_ENABLED:"true",TTS_BILLING_ACKNOWLEDGED:"true",
+    GCP_PROJECT_ID:"synthetic-project",GOOGLE_SERVICE_ACCOUNT_JSON:"{}",
+  },async()=>{calls++;return {audio:makeWav(),mime:"audio/wav"};},()=>NOW);
+  await assert.rejects(wrongPhrase.issueTicket(request,"app"),error=>error.status===503&&error.dispatchState==="denied");
   assert.equal(calls,0);
 });
 
