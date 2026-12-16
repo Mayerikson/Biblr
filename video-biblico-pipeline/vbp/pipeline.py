@@ -262,7 +262,9 @@ class Pipeline:
                         }, ensure_ascii=False, indent=2, allow_nan=False),
                         encoding="utf-8",
                     )
-                    raise
+                    if isinstance(exc, BudgetExceeded):
+                        raise
+                    raise StageResult("BLOCKED", f"pesquisa automática falhou: {exc}") from exc
                 d.mkdir(parents=True, exist_ok=True)
                 research_report_path.write_text(
                     json.dumps({
