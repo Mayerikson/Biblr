@@ -9,6 +9,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+pdf = ["pypdf>=5,<7"]
 imagens = ["Pillow>=10"]
 youtube = ["google-api-python-client>=2.100", "google-auth-oauthlib>=1.2"]
 voz = ["edge-tts>=7"]
