@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import stat
 from datetime import datetime, timezone
 from html.parser import HTMLParser
