@@ -172,3 +172,13 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 
 
 **Refinamento de despacho Charon:** emissão de ticket pendente e consumo atômico com o início do envio, ordenados com a revogação. O gateway detém o transporte e persiste a identidade da operação para impedir reenvio. Revogação posterior ao início não retroage. O adapter real permanece pendente. [Contrato de despacho e recuperação](PR-79-SEVENTH-ROUND-FIXES.md)
+
+
+## ADR-026 — Núcleo compartilhado e perfis editoriais isolados
+- **Status:** ACEITA para a direção arquitetural; History e Science permanecem draft.
+- **Decisão:** um Biblr Core compartilhado, com perfis editoriais versionados e namespace persistente por fonte. A busca e o Knowledge Builder devem respeitar o perfil; lotes de evidências de domínios distintos são recusados.
+- **Justificativa:** expandir para História, Ciência e outros domínios sem duplicar o pipeline e sem permitir contaminação de conhecimento.
+- **Implementação inicial:** perfil biblr-biblical ativo; biblr-history e biblr-science como modelos draft; fonte web fica UNVERIFIED até revisão humana; roteiro fundamentado exige claims DIRECT, referências por seção e manifesto de rastreabilidade.
+- **Limite:** esta decisão não ativa novos domínios, não remove revisão humana e não declara o DSS001 homologado. A pesquisa e o Knowledge Builder ainda são comandos separados nesta versão.
+- **Evidências:** docs/ADR-026-EDITORIAL-PROFILE-ISOLATION.md, docs/RESEARCH-INTELLIGENCE-V1.md e PR #93.
+- **Aprovador:** owner — autorização explícita em 2026-12-16.
