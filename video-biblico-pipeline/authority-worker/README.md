@@ -26,7 +26,7 @@ A identidade do ator é derivada do token autenticado no Worker. O cliente não 
 
 ### Provisionamento
 
-1. Crie/acesse uma conta Cloudflare e use o plano Workers Free com Durable Objects SQLite. No Free, a documentação atual indica 1 GB por Durable Object, 5 GB de armazenamento SQLite por conta e 100.000 linhas escritas/dia; exceder limites pode fazer operações falharem. Em Workers Paid, há cobrança por uso. Confira os limites e o plano da conta antes de implantar.
+1. Crie/acesse uma conta Cloudflare e use o plano Workers Free com Durable Objects SQLite. No Free, a documentação atual indica 100.000 requests/dia para Workers e Durable Objects, 10 ms de CPU por invocação Worker, 100.000 linhas SQLite escritas/dia, 5 GB de armazenamento SQLite por conta e limite de 1 GB por Durable Object; exceder limites pode fazer operações falharem, sem conversão automática para o plano pago. Em Workers Paid, há cobrança por uso. Confira o plano da conta antes de implantar.
 2. A partir desta pasta, faça o deploy: npx wrangler@4.175.0 deploy.
 3. No diretório video-biblico-pipeline, execute python scripts/generate-charon-authority-secrets.py --reviewer-id <identificador-exato-do-revisor>. O script gera .env.authority.local e authority-worker/.authority-secrets.json, ambos ignorados pelo Git, sem imprimir tokens.
 4. Faça deploy do Worker e execute npx wrangler secret bulk .authority-secrets.json na pasta authority-worker. O arquivo contém somente os hashes dos tokens e REVIEWER_ID.
