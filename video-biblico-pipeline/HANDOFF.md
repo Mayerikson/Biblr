@@ -54,7 +54,9 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 - Segurança/limites: assinatura `%PDF-`, PDFs criptografados recusados, máximo 500 páginas e 2 milhões de caracteres extraídos; arquivo continua sujeito ao limite padrão de 5 MiB.
 - Cada página com texto recebe marcador interno `[[BIBLR_PAGE:N]]`; o chunker gera locator `PAGE` e preserva a página ativa mesmo quando o chunk começa depois do marcador.
 - PDFs sem camada textual são recusados com mensagem explícita; OCR não foi implementado. Tabelas, notas e layout acadêmico ainda precisam de validação em documentos reais.
-- Testes adicionados com leitor PDF simulado para extração, PDF web, recusa de PDF sem texto e locadores por página. Não afirmar que esses testes passaram: a execução de CI para o HEAD atualizado não foi localizada.
+- Testes adicionados com leitor PDF simulado para extração, PDF web, recusa de PDF sem texto, locadores por página e captura HTTP PDF com limite de bytes.
+- CI run #885 encontrou 611 PASS / 1 FAIL: o teste antigo `test_rejects_unsupported_extension` ainda tratava `.pdf` como extensão proibida. A expectativa foi corrigida para `.docx` e foi adicionado teste separado para assinatura PDF inválida.
+- Novo HEAD: `20b42a7d2ba6ae627b540d88d17d1d335ed9b263`. CI push #888 e pull-request #889 estão QUEUED; ainda sem resultado. Não declarar a expansão PDF aprovada.
 - A CI conhecida de 608 testes permanece vinculada ao SHA anterior `1a4cca5c0628118ca65343c8cc8158700464de6d`; não usar esse resultado como prova da expansão PDF.
 - Próxima etapa técnica: obter CI verde no HEAD atual, depois validar PDFs acadêmicos reais e executar pesquisa DSS001 com revisão humana das fontes/claims.
 - PR #92 segue Draft: CVI-19 V2 aguarda aprovação humana; não iniciar geração de imagens/voz/render final como se o gate estivesse liberado.
