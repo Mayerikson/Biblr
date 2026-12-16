@@ -1,12 +1,12 @@
 # Biblr — checkpoint de encerramento da sessão
 
-**Data:** 16/12/2026  
-**Projeto:** Biblr — Video Bíblico Pipeline  
-**Episódio em foco:** DSS001 — *Os Manuscritos do Mar Morto: o que as cavernas revelaram*  
-**Repositório:** `Mayerikson/Biblr`  
-**Branch:** `docs/dss001-editorial-reconciliation-2026-12-16`  
-**PR de trabalho:** [#92 — reconcile approved editorial changes on current main](https://github.com/Mayerikson/Biblr/pull/92)  
-**Estado da PR no momento do checkpoint:** aberta, Draft, sem merge.  
+**Data:** 16/12/2026
+**Projeto:** Biblr — Video Bíblico Pipeline
+**Episódio em foco:** DSS001 — *Os Manuscritos do Mar Morto: o que as cavernas revelaram*
+**Repositório:** `Mayerikson/Biblr`
+**Branch:** `docs/dss001-editorial-reconciliation-2026-12-16`
+**PR de trabalho:** [#92 — reconcile approved editorial changes on current main](https://github.com/Mayerikson/Biblr/pull/92)
+**Estado da PR no momento do checkpoint:** aberta, Draft, sem merge.
 **Regra de segurança:** não fazer merge, geração de mídia, TTS real, render do episódio ou publicação sem os respectivos gates e autorizações.
 
 > Este documento separa implementação técnica, testes sintéticos, reconciliação editorial, auditoria factual e homologação de mídia. Um item documentado ou testado em modo sintético não deve ser descrito como homologado em produção.
