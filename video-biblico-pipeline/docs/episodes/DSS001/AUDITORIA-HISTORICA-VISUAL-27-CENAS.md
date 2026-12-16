@@ -130,11 +130,12 @@ Na ausência de identificação do manuscrito ou da caverna representada, a V2 d
 
 1. Preparada uma nova cópia CVI-19 V2, preservando o JSON aprovado anterior.
 2. Preservadas literalmente as descrições e prompts das cenas 1, 8, 10, 11 e 19; referências serão adicionadas na nova cópia.
-3. Corrigidos os prompts das cenas 3, 4, 5, 6, 7, 12, 13, 15, 17 e 18 para remover detalhes visuais sem fonte.
+3. Corrigidos os prompts das cenas 3, 4, 5, 6, 7, 9, 12, 13, 15, 16, 17 e 18 para remover detalhes visuais sem fonte.
 4. Qualificada a narrativa da pedra como relato tradicional na cena 5.
 5. Substituídos os placeholders genéricos e as três listas vazias de referências por fontes identificáveis.
 6. A nova V2 não herda automaticamente a aprovação DEC-002. A alteração do arquivo e das referências gera nova versão e exige nova revisão humana, mesmo quando alguns prompts foram preservados.
-7. A correção do texto da cena 12 no roteiro oficial e no storyboard oficial será sincronizada nos arquivos JSON/Markdown/auditoria.
+7. A V2 está em video-biblico-pipeline/docs/episodes/DSS001/cvi-19/storyboard-revisado-v2.json. A cópia anterior permanece intacta.
+8. A correção do texto da cena 12 no roteiro oficial e no storyboard oficial será sincronizada nos arquivos JSON/Markdown/auditoria.
 
 ## 7. Limitações e gates
 
