@@ -142,7 +142,7 @@ def _parse_image_scenes(value: str) -> list[int]:
 
 
 def _pipeline(cfg, args, demo: bool = False) -> Pipeline:
-    providers = [FakeProvider(__import__("vbp.demo", fromlist=["responder"]).responder)] if demo or args.fake_llm else None
+    providers = [FakeProvider(__import__("vbp.demo", fromlist=["responder"]).responder)] if demo or getattr(args, "fake_llm", False) else None
     return Pipeline(cfg, providers=providers, live=getattr(args, "live", False),
                     tts_live=getattr(args, "tts_live", False),
                     images_live=getattr(args, "images_live", False),
