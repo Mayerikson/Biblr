@@ -109,7 +109,7 @@ def _locator(
 ) -> dict:
     """Build a contract-compatible, auditable locator."""
 
-    page_pattern = re.compile(r"\\[\\[BIBLR_PAGE:(\\d+)\\]\\]")
+    page_pattern = re.compile(r"\[\[BIBLR_PAGE:(\d+)\]\]")
     page_matches = list(page_pattern.finditer(text))
     active_page = next(
         (match for match in reversed(page_matches) if match.start() <= start),
