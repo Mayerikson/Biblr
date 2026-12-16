@@ -88,10 +88,13 @@ As fontes abaixo estão vinculadas às seções e cenas correspondentes do story
 - [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
 - [Library of Congress — The Qumran Community](https://www.loc.gov/exhibits/scrolls/comm.html)
 - [Library of Congress — The Qumran Library](https://www.loc.gov/exhibits/scrolls/libr.html)
+- [Library of Congress — Two Thousand Years Later](https://www.loc.gov/exhibits/scrolls/today.html)
+- [Israel Antiquities Authority — Discovery Sites](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites)
 
 ### 2. A descoberta de 1947
 - [Israel Antiquities Authority — Discovery and Publication](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)
 - [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
+- [Israel Antiquities Authority — Discovery Sites](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites)
 
 ### 3. O Grande Rolo de Isaías
 - [Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll](https://dss.collections.imj.org.il/isaiah)
@@ -105,11 +108,13 @@ As fontes abaixo estão vinculadas às seções e cenas correspondentes do story
 - [Library of Congress — The Qumran Community](https://www.loc.gov/exhibits/scrolls/comm.html)
 - [Library of Congress — The Psalms Scroll](https://www.loc.gov/exhibits/scrolls/scr1.html)
 - [Israel Antiquities Authority — Discovery and Publication](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)
+- [Israel Antiquities Authority — Discovery Sites](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites)
+- [Library of Congress — Two Thousand Years Later](https://www.loc.gov/exhibits/scrolls/today.html)
 
 ### 5. Como os manuscritos sobreviveram
 - [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
-- [The Metropolitan Museum of Art — Dead Sea Scroll Jar and Lid](https://www.metmuseum.org/art/collection/search/325659)
 - [Israel Antiquities Authority — Conservation](https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US)
+- [Israel Museum — Conserving the Great Isaiah Scroll (April 2026)](https://www.imj.org.il/en/node/6594533)
 - [Israel Antiquities Authority — Digital Dead Sea Scrolls Library](https://www.deadseascrolls.org.il/)
 
 ### 6. O que mudou depois da descoberta
