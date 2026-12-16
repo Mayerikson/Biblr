@@ -161,11 +161,41 @@ class Pipeline:
     # ------------------------------------------------------------ ROTEIRO
     def stage_script(self, ep: dict, info: dict) -> None:
         d = self.ep_dir(ep["id"])
+        research_context = None
+        allowed_references = [
+            item.strip()
+            for item in str(ep.get("referencias", "")).split(";")
+            if item.strip()
+        ]
+        research_profile_id = str(self.cfg.get_path("research.editorial_profile_id", "biblr-biblical"))
+        if self.cfg.get_path("research.require_evidence", False):
+            if str(self.cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower() != "documental":
+                raise StageResult("BLOCKED", "pesquisa fundamentada exige roteiro.tipo_conteudo=documental")
+            if not self.cfg.get_path("roteiro.geracao_segmentada", True):
+                raise StageResult("BLOCKED", "pesquisa fundamentada exige geração segmentada")
+            try:
+                from .research_store import ResearchStore
+                from .research_script import build_script_research_context
+                research_context = build_script_research_context(
+                    ResearchStore(self.state),
+                    ep.get("tema") or ep.get("titulo", ""),
+                    research_profile_id,
+                    max_evidence=int(self.cfg.get_path("research.max_evidence", 100)),
+                    max_claims=int(self.cfg.get_path("research.max_claims", 80)),
+                )
+            except (ValueError, TypeError) as exc:
+                raise StageResult("BLOCKED", f"não foi possível montar contexto de pesquisa: {exc}") from exc
+            if research_context.get("status") != "PASS":
+                raise StageResult("BLOCKED", research_context.get("reason") or "pesquisa insuficiente para roteirização")
+            allowed_references = research_context["allowed_references"]
+
+        research_hash = research_context.get("context_sha256", "") if research_context else "research-disabled"
         in_hash = sha256_text(
             ep["id"], ep["titulo"], ep["tema"], ep["referencias"], ep["personagens"],
             self._prompt_files_hash("roteiro.md", "editorial.md"),
-            self._cfg_hash("roteiro", "video.duracao_alvo_min", "video.palavras_por_minuto"),
-            "segmented-script-v2",  # invalida roteiros sem o gate documental atual
+            self._cfg_hash("roteiro", "video.duracao_alvo_min", "video.palavras_por_minuto", "research"),
+            research_profile_id, research_hash,
+            "segmented-script-v3-research-grounding",
         )
         feedback = ""
         human = False
@@ -200,13 +230,17 @@ class Pipeline:
             for attempt in range(1, max_try + 1):
                 try:
                     plan, plan_provenance = self.llm.json(
-                        script_mod.build_plan_prompt(ep, self.cfg, plan_feedback),
+                        script_mod.build_plan_prompt(
+                            ep, self.cfg, plan_feedback, research_context=research_context
+                        ),
                         temperature=float(self.cfg.get_path("llm.temperatura_roteiro", 0.7)),
                         stage="ROTEIRO_PLANO", episode=ep["id"], use_cache=not (human and attempt == 1),
                     )
                 except LLMError as exc:
                     raise StageResult("BLOCKED", f"LLM indisponível no planejamento: {exc}") from exc
-                bad = script_mod.failed(script_mod.validate_plan(plan, self.cfg, [item.strip() for item in str(ep.get("referencias", "")).split(";") if item.strip()]))
+                bad = script_mod.failed(script_mod.validate_plan(
+                    plan, self.cfg, allowed_references, research_context=research_context
+                ))
                 if not bad:
                     break
                 if plan_provenance.get("key"):
@@ -224,8 +258,9 @@ class Pipeline:
             script_mod.save_progress(d, in_hash, progress)
 
         # Validate a persisted plan before trusting it as a resumable checkpoint.
-        allowed_references = [item.strip() for item in str(ep.get("referencias", "")).split(";") if item.strip()]
-        if script_mod.failed(script_mod.validate_plan(plan, self.cfg, allowed_references)):
+        if script_mod.failed(script_mod.validate_plan(
+            plan, self.cfg, allowed_references, research_context=research_context
+        )):
             progress = {}
             plan = None
             raise StageResult("BLOCKED", "checkpoint contém plano inválido; remova roteiro.progresso.json e tente novamente")
@@ -244,6 +279,7 @@ class Pipeline:
             for attempt in range(1, max_try + 1):
                 prompt = script_mod.build_section_prompt(
                     ep, self.cfg, plan, index, completed, section_feedback,
+                    research_context=research_context,
                 )
                 try:
                     generated, provenance = self.llm.json(
@@ -263,14 +299,36 @@ class Pipeline:
                     and isinstance(generated.get("titulo"), str) and generated["titulo"].strip()
                     and isinstance(generated.get("texto"), str) and generated["texto"].strip()
                     and isinstance(refs, list)
+                    and all(isinstance(ref, str) and ref.strip() for ref in refs)
                 )
+                if valid and research_context is not None:
+                    expected_claim_ids = section_plan.get("claim_ids", [])
+                    generated_claim_ids = generated.get("claim_ids")
+                    claim_index = {
+                        item["claim_id"]: item
+                        for item in research_context.get("claims", [])
+                    }
+                    supported_refs = {
+                        ref
+                        for claim_id in expected_claim_ids
+                        for ref in claim_index.get(claim_id, {}).get("references", [])
+                    }
+                    valid = (
+                        isinstance(generated_claim_ids, list)
+                        and generated_claim_ids == expected_claim_ids
+                        and bool(refs)
+                        and all(ref in supported_refs for ref in refs)
+                    )
                 if valid:
                     generated["referencias"] = refs
                     break
                 if provenance and provenance.get("key"):
                     self.state.cache_delete(provenance["key"])
                 generated = None
-                section_feedback = "A resposta anterior não respeitou o JSON exigido. Retorne titulo, texto e referencias como lista."
+                section_feedback = (
+                    "A resposta anterior não respeitou o JSON exigido. Retorne titulo, texto e referencias como lista."
+                    + (" e repita exatamente os claim_ids do plano." if research_context is not None else "")
+                )
 
             if generated is None:
                 raise StageResult("BLOCKED", f"resposta inválida na seção {index + 1}; progresso anterior preservado")
@@ -292,7 +350,10 @@ class Pipeline:
             for attempt in range(1, max_try + 1):
                 try:
                     metadata, metadata_provenance = self.llm.json(
-                        script_mod.build_metadata_prompt(ep, self.cfg, plan, completed, meta_feedback),
+                        script_mod.build_metadata_prompt(
+                            ep, self.cfg, plan, completed, meta_feedback,
+                            research_context=research_context,
+                        ),
                         temperature=float(self.cfg.get_path("llm.temperatura_roteiro", 0.7)),
                         stage="ROTEIRO_METADADOS", episode=ep["id"],
                         use_cache=not (human and attempt == 1),
@@ -316,8 +377,13 @@ class Pipeline:
             {key: value for key, value in item.items() if not key.startswith("_")}
             for item in completed
         ]
-        data = script_mod.assemble_segmented_script(ep, metadata, clean_sections)
-        checks = script_mod.validate_script(data, self.cfg, allowed_references=allowed_references)
+        data = script_mod.assemble_segmented_script(
+            ep, metadata, clean_sections, research_context=research_context
+        )
+        checks = script_mod.validate_script(
+            data, self.cfg, allowed_references=allowed_references,
+            research_context=research_context,
+        )
         bad = script_mod.failed(checks)
         attempts = [{
             "modo": "segmentado",
@@ -344,6 +410,12 @@ class Pipeline:
             "etapa": "ROTEIRO", "run_id": self.obs.run_id, "tentativas": attempts,
             "feedback_humano": feedback or None, "modo_geracao": "segmentado",
             "palavras": script_mod.word_count(script_mod.full_text(data)),
+            "pesquisa": ({
+                "editorial_profile_id": research_context["editorial_profile_id"],
+                "context_sha256": research_context["context_sha256"],
+                "claims_available": len(research_context["claims"]),
+                "pending_human_review": True,
+            } if research_context is not None else None),
         })
         # The checkpoint is removed only after the complete artifact is durable.
         progress_path.unlink(missing_ok=True)
