@@ -132,6 +132,8 @@ class KnowledgeBuilder:
         episode: str | None = None,
         temperature: float = 0.0,
         editorial_profile_id: str | None = None,
+        max_claims: int = 100,
+        max_assessments: int = 200,
     ) -> dict:
         """Run all LLM work first; write claims, citations and assessments in one transaction."""
         material = self._load_evidences(evidence_ids)
@@ -180,6 +182,19 @@ class KnowledgeBuilder:
         )
         if not isinstance(extracted.get("claims"), list):
             raise KnowledgeBuilderError("JSON de extração deve conter claims como lista")
+        if isinstance(max_claims, bool) or not isinstance(max_claims, int) or not 1 <= max_claims <= 200:
+            raise KnowledgeBuilderError("max_claims deve estar entre 1 e 200")
+        if isinstance(max_assessments, bool) or not isinstance(max_assessments, int) or not 1 <= max_assessments <= 500:
+            raise KnowledgeBuilderError("max_assessments deve estar entre 1 e 500")
+        if len(extracted["claims"]) > max_claims:
+            raise KnowledgeBuilderError("extração excedeu o limite configurado de claims")
+        assessment_count = sum(
+            len(item.get("evidence_ids", []))
+            for item in extracted["claims"] if isinstance(item, dict)
+            and isinstance(item.get("evidence_ids"), list)
+        )
+        if assessment_count > max_assessments:
+            raise KnowledgeBuilderError("extração excedeu o limite configurado de avaliações LLM")
 
         evidence_by_id = {x["evidence"]["evidence_id"]: x for x in material}
         claims_by_id: dict[str, dict] = {}
