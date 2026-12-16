@@ -47,6 +47,7 @@ A chamada ao provedor ocorre uma única vez depois do commit de STARTED. Qualque
 ### Verificações locais/CI
 
 - node --test tests/authority-core.test.mjs
+- node tests/worker-smoke.mjs (executado com Wrangler dev local e secrets sintéticos)
 - npx wrangler@4.102.0 deploy --dry-run --outdir ./dist
 
 A suíte usa store em memória e transporte sintético. Ela não prova deploy, OAuth Google, consumo de TTS, faturamento, rede de produção ou homologação Windows.
