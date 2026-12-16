@@ -114,6 +114,10 @@ def run_research(
     """Execute planning, web discovery, ingestion, extraction and assessment."""
     if isinstance(max_evidence_to_build, bool) or not isinstance(max_evidence_to_build, int) or not 1 <= max_evidence_to_build <= 100:
         raise ValueError("max_evidence_to_build deve estar entre 1 e 100")
+    if isinstance(max_claims, bool) or not isinstance(max_claims, int) or not 1 <= max_claims <= 200:
+        raise ValueError("max_claims deve estar entre 1 e 200")
+    if isinstance(max_assessments, bool) or not isinstance(max_assessments, int) or not 1 <= max_assessments <= 500:
+        raise ValueError("max_assessments deve estar entre 1 e 500")
     discovery = discover_web_sources(
         store,
         llm,
