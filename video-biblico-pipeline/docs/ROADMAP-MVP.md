@@ -21,6 +21,12 @@
 - **Governança:** esta retomada é uma reconciliação documental/editorial autorizada pelo proprietário. O controle central AVP ainda lista ICS-AFFILIATE-001 como única entrega principal ativa; nenhum WIP central foi transferido nesta atualização. Sem merge, deploy ou chamadas pagas nesta etapa.
 - **Checkpoint detalhado:** [reconciliação editorial de 2026-12-16](mvp/2026-12-16/RECONCILIACAO-EDITORIAL.md).
 
+- **Auditoria histórica/visual DSS001 — 16/12:** [relatório por cena](episodes/DSS001/AUDITORIA-HISTORICA-VISUAL-27-CENAS.md). Storyboard oficial: 24 PASS, 3 WARN, 0 FAIL após correções da cena 12 e das referências da cena 18. WARN restantes: cenas 4, 9 e 15, com reconstruções genéricas sujeitas a controle visual.
+- **CVI-19:** nova cópia [storyboard-revisado-v2.json](episodes/DSS001/cvi-19/storyboard-revisado-v2.json) criada; V1 e DEC-002 preservados. Onze cenas tiveram prompts ajustados (3, 4, 5, 6, 7, 9, 12, 13, 15, 16, 17 e 18); todas as 19 cenas agora têm referências. V2 ainda requer nova revisão humana e novo selo.
+- **Cena 12 / Isaías:** roteiro JSON/Markdown e storyboard sincronizados para identificar Isaías 53:11 e 2:9b–10, sem decidir qual leitura é original. Referências específicas atualizadas.
+- **Gate de mídia:** permanece fechado. Nenhuma imagem, TTS real, render do DSS001 ou publicação foi executada. CI verde anterior não equivale a homologação audiovisual; a CI do novo HEAD ainda precisa ser verificada.
+- **Governança:** esta é continuação editorial/documental delimitada autorizada pelo proprietário; o WIP central permanece ICS-AFFILIATE-001, sem transferência de prioridade para Biblr.
+
 ---
 
 # 1. VISÃO DO PRODUTO
