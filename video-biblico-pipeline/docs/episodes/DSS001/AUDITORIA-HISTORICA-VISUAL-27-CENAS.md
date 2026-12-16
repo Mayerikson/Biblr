@@ -146,6 +146,10 @@ Na ausência de identificação do manuscrito ou da caverna representada, a V2 d
 - O gate humano operacional continua fechado.
 - A revisão teológica independente continua NOT_RUN.
 
+## 8. Evidência por afirmação
+
+A matriz detalhada das 27 cenas, com as afirmações centrais, localizadores e limites de cada fonte, está em [MATRIZ-EVIDENCIAS-DSS001-27-CENAS.md](MATRIZ-EVIDENCIAS-DSS001-27-CENAS.md). As referências do roteiro JSON/Markdown e do storyboard foram alinhadas aos localizadores relevantes.
+
 ## 8. Próxima ação
 
 Revisar a V2 do CVI-19, confirmar as correções visuais e aprovar formalmente a nova versão. Depois, concluir a checagem de evidências por afirmação das 27 cenas e selar a versão editorial final antes de qualquer geração de mídia.
