@@ -87,7 +87,9 @@ Base inicial: `6aa547db4107da3ed92d1ce5971593d24c028212`.
 
 **Executado nesta sessão:** leitura da main e das branches; comparação de PRs; parsing dos dois JSON; conferência da contagem/ordem/unicidade das 27 cenas; comparação campo a campo do storyboard; comparação dos campos alterados do roteiro; verificação de que os três registros de revisão limitam a autorização à dimensão editorial.
 
-**Pendente:** CI da nova branch/PR, conferência humana do diff final, revisão acadêmica independente, direitos/licenças, validação dos ativos reais, backend/voz real, geração de imagens, render e publicação.
+**CI:** GitHub Actions run #615 em `83b305e031a836742ee3cb8f053d75e1c43db122` concluiu SUCCESS, incluindo a suíte sintética completa sem rede. O run #612 anterior falhou apenas no `git diff --check` por espaços finais neste relatório; os cinco espaços foram removidos. A etapa especializada `Validar roteiro e storyboard editorial DSS001` foi SKIPPED porque a presença do relatório/roadmap classificou a alteração como `full`; a validação estrutural específica foi executada separadamente nesta sessão (27 cenas, origens, Markdown e cadeia SHA-256 PASS).
+
+**Pendente:** conferência humana do diff final, revisão acadêmica independente, direitos/licenças, validação dos ativos reais, backend/voz real, geração de imagens, render e publicação.
 
 Os 59 testes editoriais citados na PR #83 são evidência histórica de reexecução independente no candidato antigo; não são apresentados como testes executados nesta sessão nem substituem a CI da branch nova.
 
