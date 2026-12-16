@@ -5,6 +5,7 @@
 - Adiciona perfis editoriais versionados e isolamento persistente de fontes/evidências no Research Store.
 - Adiciona descoberta web limitada e o comando research run, que orquestra planejamento LLM, captura HTTP(S), ingestão, extração e avaliação; fontes permanecem UNVERIFIED.
 - Conecta claims com suporte DIRECT ao roteiro segmentado e gera manifesto de rastreabilidade por seção.
+- Permite pesquisa automática dentro do estágio ROTEIRO somente com auto_run, allow_network e allow_llm explicitamente habilitados; tentativas são persistidas para evitar repetição inadvertida.
 - Mantém perfis History/Science em draft e revisão humana obrigatória. CI da PR #93 em validação.
 
 
