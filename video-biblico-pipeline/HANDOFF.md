@@ -549,3 +549,12 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 
 - O validador PCM compara o chunk `fact` aos quadros do payload `data` e recusa contagens incompatíveis ou ambíguas. O fluxo existente valida antes de publicar áudio ou sidecar.
 - Veja o [relatório técnico](docs/PR-79-WAV-FACT-FIX.md) para os testes offline e as reproduções. Nova auditoria independente e homologação do backend real continuam pendentes. Manter o PR bloqueado.
+
+
+### Estado do PR #79 em 2026-12-16
+
+- Candidato congelado integrado à branch: `8dfcdc164f8f3182334b209b6dcaedf2f49baca6`; avanço feito por fast-forward, sem reescrever histórico.
+- CI GitHub no SHA exato: run `48879654331`, **586 testes aprovados em 15,49 s**, com rede bloqueada e transporte sintético.
+- O contrato `VoiceAuthority` continua sem adapter de produção: `get_authority()` falha de forma fechada. O transporte remoto TTS permanece bloqueado no código.
+- Backend real, duas instâncias, failover, homologação Windows e revisão por terceiro independente permanecem NOT_RUN. Não houve síntese real, consumo de créditos ou publicação.
+- A autorização do proprietário em 2026-12-16 permite incorporar o código e os testes offline. Ela não libera o backend, o transporte TTS ou a produção audiovisual.
