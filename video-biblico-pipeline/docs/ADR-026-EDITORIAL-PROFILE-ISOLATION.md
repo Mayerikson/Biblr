@@ -110,7 +110,7 @@ Perfis futuros não serão ativados apenas por existirem como arquivos. Exigem r
 - [x] Bloqueio de lotes de evidências de perfis mistos.
 - [x] Contexto de roteiro limitado ao perfil.
 - [x] Manifesto de rastreabilidade.
-- [ ] CI verde na PR de implementação.
+- [x] CI verde na PR de implementação (608 testes PASS no HEAD 7252644).
 - [ ] Homologação do fluxo DSS001 com corpus real.
 - [ ] Ativação de qualquer perfil não bíblico.
 
