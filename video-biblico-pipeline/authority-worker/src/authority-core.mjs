@@ -171,7 +171,7 @@ function base64ToBytes(value) {
 
 function ttsEnabled(env) {
   return env?.TTS_ENABLED === "true"
-    && env?.TTS_BILLING_ACKNOWLEDGED === "true"
+    && env?.TTS_BILLING_ACKNOWLEDGED === "I_ACKNOWLEDGE_BILLABLE_TTS"
     && typeof env?.GCP_PROJECT_ID === "string" && env.GCP_PROJECT_ID.length > 0
     && typeof env?.GOOGLE_SERVICE_ACCOUNT_JSON === "string" && env.GOOGLE_SERVICE_ACCOUNT_JSON.length > 0;
 }
