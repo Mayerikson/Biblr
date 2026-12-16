@@ -65,8 +65,8 @@
       "personagens": [],
       "tipo_visual": "ilustracao_narrativa",
       "seed": 6104,
-      "descricao": "Vista ao nível dos olhos de um pequeno grupo de pessoas em um espaço de estudo judaico antigo, reunidas em torno de rolos e recipientes; representação genérica da diversidade do período, sem insígnias sectárias nem afirmar que sejam essênios.",
-      "prompt_imagem": "plano médio documental: Vista ao nível dos olhos de um pequeno grupo de pessoas em um espaço de estudo judaico antigo, reunidas em torno de rolos e recipientes; representação genérica da diversidade do período, sem insígnias sectárias nem afirmar que sejam essênios. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Composição conceitual de fragmentos de manuscritos e recipientes cerâmicos separados sobre uma superfície neutra; sem pessoas, reunião, gesto ritual ou identificação de comunidade.",
+      "prompt_imagem": "plano médio conceitual: fragmentos de manuscritos de formatos variados e recipientes cerâmicos separados sobre uma superfície neutra, sugerindo diversidade de textos e tradições do período do Segundo Templo. Não mostrar pessoas, reunião, pátio, ritual, hierarquia, vestuário sectário ou ação coletiva específica. Não atribuir os objetos a um único grupo. Direção de arte: pintura digital cinematográfica realista, composição arqueológica sóbria, luz natural controlada, paleta terrosa, sem texto, sem marcas d'água. A cena é uma ilustração conceitual, não a reconstituição de uma reunião documentada. Não inserir inscrições legíveis inventadas, logotipos, objetos modernos ou detalhes que afirmem como fato uma hipótese debatida."
     },
     {
       "id": 5,
@@ -145,8 +145,8 @@
       "personagens": [],
       "tipo_visual": "ilustracao_narrativa",
       "seed": 6109,
-      "descricao": "Detalhe de mãos de pesquisador organizando notas e observando um fragmento sobre uma mesa de trabalho histórica do século XX; sem transações comerciais, sem documentos com texto legível inventado.",
-      "prompt_imagem": "close-up de detalhe: Detalhe de mãos de pesquisador organizando notas e observando um fragmento sobre uma mesa de trabalho histórica do século XX; sem transações comerciais, sem documentos com texto legível inventado. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Reconstituição editorial genérica de pesquisadores da década de 1950 examinando fragmentos e notas em mesa de trabalho; sem identificar pessoas, instituição, procedimento ou instrumentos específicos.",
+      "prompt_imagem": "plano de detalhe documental: mesa de trabalho simples de meados do século XX, com um fragmento manuscrito genérico e notas de pesquisa desfocadas; mãos de pesquisadores podem aparecer apenas de forma parcial, sem tocar diretamente no fragmento. Luz natural de janela e ambiente de estudo histórico genérico. Não identificar pessoas, instituição, laboratório, ferramenta ou procedimento de conservação específico. Não mostrar instrumentos modernos, luvas, suportes técnicos não documentados ou texto legível inventado. Direção de arte: pintura digital cinematográfica realista, reconstrução editorial baseada no registro geral de estudiosos trabalhando nos manuscritos na década de 1950, nunca fotografia documental nem reprodução de uma fotografia específica."
     },
     {
       "id": 10,
@@ -243,8 +243,8 @@
       "personagens": [],
       "tipo_visual": "ilustracao_narrativa",
       "seed": 6115,
-      "descricao": "Cena de vida comunitária judaica antiga em pátio de pedra, com pessoas lendo e conversando em pequenos grupos; reconstrução genérica do período do Segundo Templo, sem identificar o grupo como essênio.",
-      "prompt_imagem": "plano médio documental: Cena de vida comunitária judaica antiga em pátio de pedra, com pessoas lendo e conversando em pequenos grupos; reconstrução genérica do período do Segundo Templo, sem identificar o grupo como essênio. Direção de arte: pintura digital cinematográfica realista, reconstrução histórica cuidadosa, luz natural dramática, paleta terrosa, sem texto, sem marcas d'água. Manter coerência histórica e material com o período e o objeto descritos. Não inserir palavras, legendas, inscrições legíveis inventadas, marcas d’água, logotipos, objetos modernos em cenas antigas ou detalhes que afirmem como fato uma hipótese debatida. Quando a cena for histórica, tratar como reconstrução artística, nunca como fotografia documental."
+      "descricao": "Composição visual de fragmentos de diferentes gêneros textuais e fichas de catalogação genéricas sobre suportes neutros; sem pessoas, pátio, reunião, prática social específica ou identificação sectária.",
+      "prompt_imagem": "plano médio conceitual: vários fragmentos manuscritos genéricos e fichas de catalogação sem texto legível, organizados separadamente sobre suportes neutros. A variedade de formatos sugere diferentes tradições e gêneros textuais, sem representar uma comunidade ou prática social específica. Não mostrar pessoas reunidas, pátios, rituais, hierarquia, vestuário sectário ou símbolos de grupo. Direção de arte: pintura digital cinematográfica realista, luz natural suave, paleta terrosa, sem texto legível, logotipos ou marcas d'água. A imagem é uma composição conceitual de evidências materiais, não uma cena cotidiana documentada."
     },
     {
       "id": 16,
