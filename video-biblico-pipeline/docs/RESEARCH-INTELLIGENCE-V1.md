@@ -52,7 +52,7 @@ Esse comando executa em sequência:
 
 Os limites evitam uma expansão ilimitada de consultas e chamadas de avaliação. Se a extração ultrapassar os limites de claims/avaliações, a operação retorna parcial sem persistir o lote incompleto do Knowledge Builder. As fontes já capturadas permanecem no Research Store e continuam UNVERIFIED.
 
-Este comando torna a investigação executável em uma operação única, mas ainda é iniciado explicitamente pelo operador. O estágio ROTEIRO não dispara navegação web silenciosamente: ele consome o corpus preparado e bloqueia quando as evidências são insuficientes.
+Este comando torna a investigação executável em uma operação única. Também é possível habilitar a mesma operação dentro do estágio ROTEIRO, de forma opt-in e com autorizações explícitas na configuração local. Por padrão, o pipeline não navega na web automaticamente.
 
 ### 1. Descobrir fontes
 
@@ -108,11 +108,23 @@ No `config/pipeline.toml` local, configure:
 ```toml
 [research]
 require_evidence = true
+auto_run = true
+allow_network = true
+allow_llm = true
+force_refresh = false
 editorial_profile_id = "biblr-biblical"
 max_evidence = 100
 max_claims = 80
 min_direct_claims = 6
+max_queries = 6
+results_per_query = 4
+max_sources = 12
+max_evidence_to_build = 12
+max_generated_claims = 24
+max_assessments = 48
 ```
+
+As três opções auto_run, allow_network e allow_llm são autorizações explícitas. Se auto_run estiver ativo e o corpus não atingir o mínimo, ROTEIRO executa pesquisa, captura, ingestão, extração e avaliação antes de gerar o texto. Uma tentativa é registrada em episodios/<ID>/pesquisa.json; para evitar gasto repetido, o mesmo pedido não é reexecutado automaticamente, salvo force_refresh=true ou execução manual de research run.
 
 O roteiro documental só prossegue se houver o mínimo de claims com suporte direto no perfil. Cada seção precisa retornar claim IDs e fontes compatíveis com os claims selecionados. O JSON final inclui `research_manifest`; o Markdown inclui a seção “Rastreabilidade da pesquisa”.
 
