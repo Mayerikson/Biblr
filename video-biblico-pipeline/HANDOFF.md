@@ -589,3 +589,20 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Sem merge em main, chamadas pagas, TTS real, geração de imagem ou render/publicação do DSS001. A CI executou somente renderizações sintéticas temporárias DEMO01, sem rede e sem ativos reais.
 
 **Próxima ação única:** conferir a CI da nova PR e revisar o diff editorial reconciliado antes de decidir sobre aprovação/merge.
+
+
+## 4.17 Auditoria histórica e revisão visual DSS001 — 2026-12-16
+
+- Retomada executada a partir do CHECKPOINT-FIM-DE-SESSAO.md. O escopo permaneceu limitado ao trabalho editorial/documental já autorizado; a prioridade central do portfólio não foi transferida. O controle AVP continua registrando ICS-AFFILIATE-001 como entrega principal ativa e Biblr como queued.
+- Criado AUDITORIA-HISTORICA-VISUAL-27-CENAS.md, com avaliação independente entre narração e representação visual, fontes institucionais, localizadores e status por cena.
+- Storyboard oficial de 27 cenas: após as correções desta revisão, 24 PASS, 3 WARN, 0 FAIL. WARN remanescentes: cenas 4, 9 e 15, por reconstruções visuais genéricas que exigem manter a identificação como ilustração e não acrescentar detalhes específicos.
+- Cena 12 corrigida em roteiro.json, roteiro.md e storyboard.json: agora identifica Isaías 53:11 e Isaías 2:9b–10, registra testemunhos paralelos e não decide qual forma textual é original. Referências específicas do Israel Museum, John Meade, Evidencepage e Eugene Ulrich foram adicionadas.
+- Cena 18 do storyboard oficial: removida a referência do Met que não sustentava a afirmação climática; substituída por fonte de conservação.
+- Criado storyboard-revisado-v2.json para o recorte CVI-19. A cópia V1 e DEC-002 permanecem intactas. Prompts das cenas 3, 4, 5, 6, 7, 9, 12, 13, 15, 16, 17 e 18 foram ajustados para remover cenas inventadas, materiais presumidos, procedimentos de conservação não documentados, prateleiras dentro de cavernas e exposição museológica potencialmente enganosa.
+- Na V2, as descrições e prompts das cenas 1, 8, 10, 11 e 19 foram preservados literalmente; referências foram preenchidas em todas as 19 cenas. A V2 não herda a aprovação DEC-002: requer novo hash e nova revisão humana.
+- Fontes novas relevantes: Israel Museum, “Conserving the Great Isaiah Scroll: What We Know - and What We Still Don’t” (abril de 2026), incluindo material do rolo em folhas de pele animal e revisão da medição de comprimento; Israel Museum informa que o original completo não fica normalmente exposto, com fac-símile no espaço central do Shrine of the Book.
+- O arquivo AUDITORIA-STORYBOARD.txt é preservado como snapshot anterior; a auditoria de 16/12 é a avaliação atual de referência. A matriz antiga CVI-19 continua como histórico/provisória e não substitui a auditoria nova.
+- Nenhuma imagem foi gerada, nenhum TTS foi chamado, nenhum render real foi executado, nenhum ativo foi publicado e nenhum serviço pago foi acionado. Nenhum runtime, dependência, segredo ou configuração de produção foi alterado.
+- A revisão acadêmica independente e a revisão teológica continuam NOT_RUN. A CI do HEAD atualizado após estes documentos ainda precisa ser conferida; os 586 testes anteriores não são automaticamente atribuídos aos novos commits.
+
+**Próxima ação:** revisar a V2 do CVI-19 e concluir a checagem de evidências por afirmação das 27 cenas; somente depois submeter a nova versão à aprovação humana e abrir os gates de mídia.
