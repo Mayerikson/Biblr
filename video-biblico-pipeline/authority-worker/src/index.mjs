@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { AuthorityService, AuthorityError, CAPTURE_STREAM, CHARON_STREAM } from "./authority-core.mjs";
+import { AuthorityService, AuthorityError, CAPTURE_STREAM, CHARON_STREAM, parseJsonStrict } from "./authority-core.mjs";
 
 const SCHEMA = [
 "CREATE TABLE IF NOT EXISTS streams (stream TEXT PRIMARY KEY, sequence INTEGER NOT NULL, head TEXT NOT NULL)",
@@ -21,7 +21,7 @@ async function readJson(request, maxBytes = 3_000_000) {
   if (!bytes.length || bytes.length > maxBytes) throw new AuthorityError(413, "body_too_large", "corpo da requisição vazio ou acima do limite");
   try {
     const text = new TextDecoder("utf-8", {fatal:true}).decode(bytes);
-    return JSON.parse(text);
+    return parseJsonStrict(text);
   } catch {
     throw new AuthorityError(400, "invalid_json", "JSON inválido");
   }
@@ -299,6 +299,7 @@ async function authenticate(request, env) {
   const header = request.headers.get("Authorization") || "";
   if (!header.startsWith("Bearer ") || header.length <= 7) return null;
   const token = header.slice(7);
+  if (env.REVIEWER_TOKEN_SHA256 && env.APP_TOKEN_SHA256 && env.REVIEWER_TOKEN_SHA256 === env.APP_TOKEN_SHA256) return null;
   if (await tokenMatches(token,env.REVIEWER_TOKEN_SHA256)) return "reviewer";
   if (await tokenMatches(token,env.APP_TOKEN_SHA256)) return "app";
   return null;
