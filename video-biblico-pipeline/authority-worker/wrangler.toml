@@ -6,6 +6,7 @@ workers_dev = true
 [vars]
 TTS_ENABLED = "false"
 TTS_BILLING_ACKNOWLEDGED = "false"
+GCP_PROJECT_ID = ""
 
 [secrets]
 required = ["APP_TOKEN_SHA256", "REVIEWER_TOKEN_SHA256", "REVIEWER_ID"]
