@@ -243,7 +243,7 @@
       },
       "seed": 1004,
       "descricao": "Fragmentos e rolos de manuscritos antigos sobre base neutra, com peças cerâmicas separadas; o material de escrita não é especificado e não há mãos manipulando os objetos.",
-      "prompt_imagem": "Plano médio de fragmentos de manuscritos antigos genéricos e uma peça cerâmica separada sobre base neutra. Não identificar o suporte como papiro ou pergaminho, não mostrar mãos tocando os fragmentos e não sugerir que todos os objetos vieram da mesma caverna. Superfícies sem escrita legível. Ilustração editorial de evidências materiais, sem reconstrução de um achado específico."
+      "prompt_imagem": "Plano médio de fragmentos de manuscritos antigos genéricos e uma peça cerâmica separada sobre base neutra. Não nomear o suporte material, não mostrar mãos tocando os fragmentos e não sugerir que todos os objetos vieram da mesma caverna. Superfícies sem escrita legível. Ilustração editorial de evidências materiais, sem reconstrução de um achado específico."
     },
     {
       "origem": "secao_2",
@@ -790,7 +790,7 @@
       },
       "seed": 1013,
       "descricao": "Pesquisador em ambiente acadêmico contemporâneo consultando reproduções digitais de fragmentos em um monitor, sem tocar nos originais e sem texto legível na tela.",
-      "prompt_imagem": "Plano médio de pesquisador em ambiente acadêmico contemporâneo, observando reproduções digitais ampliadas de fragmentos em um monitor. O pesquisador não toca em manuscritos originais. Não identificar o suporte como papiro ou pergaminho, não mostrar manipulação física, escrita inventada, rótulos legíveis ou símbolos de um grupo. A imagem comunica análise crítica e distinção entre evidência e hipótese."
+      "prompt_imagem": "Plano médio de pesquisador em ambiente acadêmico contemporâneo, observando reproduções digitais ampliadas de fragmentos em um monitor. O pesquisador não toca em manuscritos originais. Não nomear o suporte material, não mostrar manipulação física, escrita inventada, rótulos legíveis ou símbolos de um grupo. A imagem comunica análise crítica e distinção entre evidência e hipótese."
     },
     {
       "origem": "secao_5",
