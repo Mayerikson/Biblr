@@ -99,7 +99,7 @@ Perfis futuros não serão ativados apenas por existirem como arquivos. Exigem r
 - Migração do Research Store.
 - Maior exigência de qualidade e revisão editorial.
 - A pesquisa web inicial depende de um adaptador HTML que pode mudar; a interface de provedor permite substituição.
-- A pesquisa e o Knowledge Builder ainda são acionados por comandos separados nesta primeira entrega; a orquestração autônoma completa é uma etapa posterior.
+- O comando research run já orquestra planejamento, descoberta, ingestão, extração e avaliação em uma operação limitada. A integração automática dessa operação como etapa interna de vbp run permanece posterior; por enquanto o operador inicia a pesquisa explicitamente.
 
 ## Critérios de conclusão desta ADR
 
