@@ -388,6 +388,7 @@ def test_search_is_scoped_by_editorial_profile(tmp_path):
     history[1][0]["source_id"] = "src-history-001"
     history[1][0]["evidence_id"] = "ev-history-001"
     history[2][0]["claim_id"] = "claim-history-001"
+    history[3][0]["citation_id"] = "citation-history-001"
     history[3][0]["claim_id"] = "claim-history-001"
     history[3][0]["evidence_id"] = "ev-history-001"
     history[3][0]["source_id"] = "src-history-001"
