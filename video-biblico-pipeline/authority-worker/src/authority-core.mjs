@@ -291,9 +291,12 @@ export class AuthorityService {
         || approval.text_sha256.some(x => typeof x !== "string" || !HASH.test(x))) {
       throw new AuthorityError(403, "approval_scope_invalid", "escopo, revisor ou evidência da aprovação Charon inválidos");
     }
+    const hasTimezone = value => typeof value === "string" && /(?:Z|[+-][0-9]{2}:[0-9]{2})$/i.test(value);
     const issued = Date.parse(approval.approved_at);
     const expires = Date.parse(approval.expires_at);
-    if (!Number.isFinite(issued) || !Number.isFinite(expires) || issued > this.clock() || expires <= this.clock() || expires <= issued) {
+    if (!hasTimezone(approval.approved_at) || !hasTimezone(approval.expires_at)
+        || !Number.isFinite(issued) || !Number.isFinite(expires)
+        || issued > this.clock() || expires <= this.clock() || expires <= issued) {
       throw new AuthorityError(403, "approval_expired", "aprovação Charon fora da vigência", "denied");
     }
     return this.store.transactionSync(() => {
@@ -346,7 +349,8 @@ export class AuthorityService {
       model: request.model, reference_sha256: request.reference_sha256,
       purpose: request.purpose, reviewer: request.reviewer,
     };
-    if (Object.entries(scopeFields).some(([key, expected]) => record[key] !== expected)
+    if (approval.reviewer !== record.reviewer
+        || Object.entries(scopeFields).some(([key, expected]) => record[key] !== expected)
         || !record.text_sha256.includes(textHash)
         || Date.parse(record.approved_at) > this.clock() || Date.parse(record.expires_at) <= this.clock()
         || record.evidence_sha256 !== approval.evidence_sha256) {
