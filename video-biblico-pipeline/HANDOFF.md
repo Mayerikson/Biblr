@@ -606,3 +606,16 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - A revisão acadêmica independente e a revisão teológica continuam NOT_RUN. A CI do HEAD atualizado após estes documentos ainda precisa ser conferida; os 586 testes anteriores não são automaticamente atribuídos aos novos commits.
 
 **Próxima ação:** revisar a V2 do CVI-19 e concluir a checagem de evidências por afirmação das 27 cenas; somente depois submeter a nova versão à aprovação humana e abrir os gates de mídia.
+
+
+## 4.18 Matriz de evidências por afirmação — 2026-12-16
+
+- Criado MATRIZ-EVIDENCIAS-DSS001-27-CENAS.md. A matriz mapeia as afirmações centrais de cada uma das 27 cenas para fontes e localizadores específicos (página/linhas/seções), com limites explícitos de interpretação.
+- Referências do storyboard JSON e do roteiro JSON/Markdown foram refinadas para melhorar a correspondência entre afirmação e fonte; a seção de conservação usa o endereço canônico da IAA.
+- Cena 12 continua sincronizada em roteiro e storyboard. A matriz registra os limites das variantes de Isaías 53:11 e 2:9b–10 e evita concluir qual forma é original.
+- A matriz é uma primeira cobertura claim-level das afirmações centrais, não uma edição crítica completa nem parecer independente. Afirmações secundárias e a revisão humana final continuam necessárias.
+- CVI-19 V2 permanece a versão de trabalho, SHA-256 3667b78b552b471f33abc5a748eb9805b4bf6f3947d93f1c8885fe8cf271d372. V1 e DEC-002 preservados.
+- CI do HEAD anterior: run #675 ainda queued na última consulta. Não atribuir os 586 testes do HEAD anterior ao HEAD que inclui a matriz.
+- Sem geração de mídia, TTS real, render do DSS001, publicação, deploy ou chamadas pagas.
+
+**Próxima ação:** concluir a revisão humana da matriz de evidências e da CVI-19 V2; em seguida, executar uma revisão de coerência visual das 27 cenas antes de homologar provedores.
