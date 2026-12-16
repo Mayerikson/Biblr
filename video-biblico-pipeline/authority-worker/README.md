@@ -1,0 +1,47 @@
+## Biblr Charon External Authority
+
+Backend de autoridade externa para o Voice Lab. A implantação usa Cloudflare Workers + SQLite-backed Durable Object, um único objeto nomeado para serializar decisões, CAS, tickets e início de despacho.
+
+### Estado seguro inicial
+
+- TTS_ENABLED = false.
+- TTS_BILLING_ACKNOWLEDGED = false.
+- Nenhuma chave Google é incluída no repositório.
+- Sem os dois gates de TTS e a service account, o backend recusa a emissão de ticket antes de marcar uma operação como iniciada.
+- O adapter Python não possui fallback local: sem URL e token HTTPS, a autoridade permanece indisponível.
+
+### API
+
+- GET /healthz — estado mínimo, sem dados de autoridade.
+- GET /v1/streams/capture/snapshot
+- POST /v1/streams/capture/events
+- GET /v1/streams/charon/snapshot
+- POST /v1/streams/charon/events
+- PUT /v1/charon/approvals/{pin} — revisor autenticado registra bytes exatos da aprovação e evidência.
+- POST /v1/charon/tickets — valida aprovação ativa e emite ticket curto, sem despachar.
+- POST /v1/charon/dispatch — consumo único do ticket e transição durável para STARTED antes de chamar o provedor.
+- GET /v1/charon/operations/{operation_id} — consulta STARTED, UNCERTAIN ou COMPLETED; nunca reenvia.
+
+A identidade do ator é derivada do token autenticado no Worker. O cliente não pode escolher o ator. O token de aplicação pode gravar somente eventos de captura e eventos de auditoria denied; apenas o token de revisor pode registrar aprovações/revogações.
+
+### Provisionamento
+
+1. Crie/acesse uma conta Cloudflare e habilite Workers com Durable Objects SQLite.
+2. A partir desta pasta, faça o deploy: npx wrangler@4.102.0 deploy.
+3. Gere dois tokens aleatórios independentes (aplicação e revisor), calcule SHA-256 de cada token e cadastre somente os hashes como secrets APP_TOKEN_SHA256 e REVIEWER_TOKEN_SHA256.
+4. Cadastre REVIEWER_ID como secret. O valor deve coincidir exatamente com o campo reviewer da aprovação humana Charon.
+5. No Biblr local, configure BIBLR_VOICE_AUTHORITY_URL=https://<worker>.<subdomain>.workers.dev, BIBLR_VOICE_AUTHORITY_TOKEN, BIBLR_VOICE_REVIEWER_TOKEN e BIBLR_VOICE_AUTHORITY_TIMEOUT=20.
+6. Não grave tokens, hashes, service account JSON ou .dev.vars no Git.
+
+### Charon / TTS
+
+O gateway implementa Gemini 3.8 Flash TTS via Vertex AI com service account OAuth, mas a integração é deliberadamente inoperante por padrão. A API de TTS do Vertex AI é billable. Para qualquer homologação tarifada, o owner deve primeiro revisar preço, projeto Google Cloud, permissões IAM e política de faturamento. Só então pode provisionar GOOGLE_SERVICE_ACCOUNT_JSON, GCP_PROJECT_ID, TTS_ENABLED=true e TTS_BILLING_ACKNOWLEDGED=true.
+
+A chamada ao provedor ocorre uma única vez depois do commit de STARTED. Qualquer timeout, erro de transporte ou resposta inválida passa a UNCERTAIN; não há retry automático. O áudio não é persistido pelo serviço de autoridade. Se a resposta HTTP se perder depois de COMPLETED, o status e o hash permanecem disponíveis, mas o áudio deverá ser reconciliado pela evidência do provedor; não reenvie a operação.
+
+### Verificações locais/CI
+
+- node --test tests/authority-core.test.mjs
+- npx wrangler@4.102.0 deploy --dry-run --outdir ./dist
+
+A suíte usa store em memória e transporte sintético. Ela não prova deploy, OAuth Google, consumo de TTS, faturamento, rede de produção ou homologação Windows.
