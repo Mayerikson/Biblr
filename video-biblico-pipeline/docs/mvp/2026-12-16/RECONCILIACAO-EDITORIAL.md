@@ -11,7 +11,7 @@
 
 O controle central do portfólio em AVP, consultado em 2026-12-16, ainda identifica `ICS-AFFILIATE-001` como a única entrega principal ativa e Biblr como queued. O proprietário autorizou nesta conversa a retomada delimitada do trabalho editorial do Biblr. Esta entrega registra essa autorização e executa somente a reconciliação documental/editorial; não altera o WIP principal do portfólio nem declara pausa ou substituição do ICS.
 
-Não houve merge em `main`, deploy, provisionamento de segredo, chamada paga, síntese TTS, geração de imagem, render ou publicação.
+Não houve merge em `main`, deploy, provisionamento de segredo, chamada paga, síntese TTS, geração de imagem ou render do DSS001/publicação. A CI executou duas renderizações sintéticas do DEMO01 em workspace temporário e com rede bloqueada; não usou ativos reais nem provedores.
 
 ## 2. Reconciliação da PR #82
 
@@ -80,14 +80,14 @@ Base inicial: `6aa547db4107da3ed92d1ce5971593d24c028212`.
 - **CVI:** PR #90 integrada, com endurecimento da validação de confiança semântica e pontuação.
 - **Autoridade Charon:** PR #91 permanece Draft. HEAD `87f51653b333137eff7325906a0a2222e260bb68`, 87 commits à frente e zero atrás da main. Run #602 concluiu SUCCESS; inclui suíte Linux, testes direcionados Windows e testes/DRY_RUN do Worker. Não houve deploy Cloudflare, provisionamento de segredos, autenticação Google real ou TTS real.
 - **Imagens:** adaptador Cloudflare Workers AI existe no código, mas o modo padrão de exemplo continua placeholder. Geração real, procedência/licenças e ativos aprovados continuam NOT_RUN.
-- **Render/sincronização:** FFmpeg e pipeline existentes; sincronização com mídia real e amostra final continuam NOT_RUN.
+- **Render/sincronização:** FFmpeg e pipeline existentes; sincronização com mídia real e amostra do DSS001 continuam NOT_RUN. A CI executou duas renderizações sintéticas DEMO01, sem rede e em diretórios temporários.
 - **Produto:** nenhum documentário completo ou pacote de Shorts/publicação foi homologado.
 
 ## 6. Validação desta reconciliação
 
 **Executado nesta sessão:** leitura da main e das branches; comparação de PRs; parsing dos dois JSON; conferência da contagem/ordem/unicidade das 27 cenas; comparação campo a campo do storyboard; comparação dos campos alterados do roteiro; verificação de que os três registros de revisão limitam a autorização à dimensão editorial.
 
-**CI:** GitHub Actions run #615 em `83b305e031a836742ee3cb8f053d75e1c43db122` concluiu SUCCESS, incluindo a suíte sintética completa sem rede. O run #612 anterior falhou apenas no `git diff --check` por espaços finais neste relatório; os cinco espaços foram removidos. A etapa especializada `Validar roteiro e storyboard editorial DSS001` foi SKIPPED porque a presença do relatório/roadmap classificou a alteração como `full`; a validação estrutural específica foi executada separadamente nesta sessão (27 cenas, origens, Markdown e cadeia SHA-256 PASS).
+**CI:** runs #615 e #616 concluíram SUCCESS no SHA `83b305e031a836742ee3cb8f053d75e1c43db122`; run #620 concluiu SUCCESS no HEAD `1a412a13d35b38b5f1fa6d2c8b0032b798a730d9`. Cada execução aprovou **586 testes** e duas demos sintéticas DEMO01, incluindo renderizações temporárias, sem rede. O run #612 anterior falhou apenas no `git diff --check` por espaços finais neste relatório; os cinco espaços foram removidos. A etapa especializada `Validar roteiro e storyboard editorial DSS001` foi SKIPPED porque a presença do relatório/roadmap classificou a alteração como `full`; a validação estrutural específica foi executada separadamente nesta sessão (27 cenas, origens, Markdown e cadeia SHA-256 PASS).
 
 **Pendente:** conferência humana do diff final, revisão acadêmica independente, direitos/licenças, validação dos ativos reais, backend/voz real, geração de imagens, render e publicação.
 
