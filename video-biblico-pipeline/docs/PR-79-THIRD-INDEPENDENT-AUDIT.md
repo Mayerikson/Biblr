@@ -1,6 +1,6 @@
 # PR #79 — Terceira auditoria técnica
 
-**Veredito: CHANGES REQUIRED**  
+**Veredito: CHANGES REQUIRED**
 **independent: false**. O agente participou das duas rodadas de correções. Os novos ensaios foram executados sobre o código auditado, mas a revisão independente por terceiro continua pendente.
 
 Commits examinados: original `31512af44156f9e8239b5028ec1e6aacaa2a3fb8`, primeira correção `b1a671321422efd9d446202171bf630f9656823f`, segunda correção `a612fe2fe700e71154cfba768b6967d5a2eec7f9`. HEAD confirmado em `codex/pr79-high-fixes`. Checkout limpo antes da auditoria. O diff dos commits não contém os arquivos editoriais DSS001 nem os originais Charon. O teste de escrita descrito abaixo usou uma referência sintética em diretório temporário.
