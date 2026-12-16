@@ -54,7 +54,7 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 - Perfil biblr-biblical ativo. biblr-history e biblr-science são templates draft; não ativar.
 - O roteiro só usa claims com suporte DIRECT no perfil selecionado, exige referências/claim IDs por seção e grava research_manifest. As avaliações e fontes permanecem pendentes de revisão humana.
 - research.require_evidence=false por padrão para preservar compatibilidade. A ativação local do DSS001 exige corpus real, Knowledge Builder concluído e pelo menos seis claims DIRECT.
-- A PR #93 ainda precisa de CI verde. Os primeiros runs identificaram três falhas de teste, corrigidas; o novo HEAD está aguardando reexecução.
+- CI da PR #93: PASS no HEAD 7252644b488dc30dc6959a82b52fe8a6a2ba28c8 — 608 testes aprovados em 14,56s; dois workflows no mesmo SHA concluíram SUCCESS.
 - Não declarar o DSS001 produzido: imagens reais, TTS real, render final, Shorts e pacote de distribuição continuam sem homologação operacional nesta branch.
 
 
@@ -613,7 +613,7 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Executar python scripts/vbp.py run --episode DSS001 --until ROTEIRO para validar o caminho fundamentado.
 
 ### Bloqueios e não inferir
-- CI da PR #93 ainda em validação; os primeiros resultados foram 599 pass / 3 fail e as correções foram commitadas, aguardando novo resultado.
+- CI da PR #93 concluída: 608 testes PASS no HEAD 7252644b488dc30dc6959a82b52fe8a6a2ba28c8. PR permanece Draft, sem merge.
 - Pesquisa web é controlada e fontes permanecem UNVERIFIED.
 - O comando research run orquestra planejamento, descoberta, ingestão, extração e avaliação. O estágio ROTEIRO também pode disparar esse fluxo quando research.auto_run, research.allow_network e research.allow_llm estiverem ativos; todos são false por padrão. A tentativa fica registrada em episodios/<id>/pesquisa.json para evitar repetição automática.
 - Perfil History/Science não ativo.
