@@ -113,6 +113,7 @@ As fontes abaixo estão vinculadas às seções e cenas correspondentes do story
 - [Israel Museum — Rule of Community Scroll (1QS)](https://www.imj.org.il/en/node/6594062)
 - [Israel Museum — The War Scroll (1QM)](https://dss.collections.imj.org.il/war)
 - [Library of Congress — Translation of The Community Rule Scroll](https://www.loc.gov/exhibits/scrolls/trans3.html)
+- [Oxford Academic — War Scroll (1QM), Sons of Light and Sons of Darkness](https://academic.oup.com/jts/article/70/1/21/5404472)
 
 ### 5. Como os manuscritos sobreviveram
 - [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
