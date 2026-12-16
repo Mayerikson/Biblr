@@ -438,7 +438,9 @@ def cmd_research(cfg, args) -> int:
     """CLI entrypoint for the evidence-grounded research subsystem."""
     if args.action == "ingest":
         store = research_cli.ResearchStore(_state(cfg))
-        result = research_cli.ingest(store, args.root, args.file)
+        result = research_cli.ingest(
+            store, args.root, args.file, editorial_profile_id=args.profile
+        )
         _print(result)
         return 0
     if args.action == "benchmark":
@@ -469,6 +471,7 @@ def cmd_research(cfg, args) -> int:
         _print(research_cli.search(
             store, args.query, limit=args.limit, source_id=args.source_id,
             match=args.match, expand=args.expand,
+            editorial_profile_id=args.profile,
         ))
         return 0
 
@@ -495,6 +498,7 @@ def cmd_research(cfg, args) -> int:
         result = research_cli.build(
             store, pipe.llm, args.evidence,
             episode=args.episode, temperature=args.temperature,
+            editorial_profile_id=args.profile,
         )
         result["budget"] = pipe.budget.report()
         _print(result)
@@ -654,10 +658,12 @@ def main(argv: list[str] | None = None) -> int:
     ri = research_sub.add_parser("ingest", help="ingere um documento local autorizado")
     ri.add_argument("--root", type=Path, required=True, help="raiz autorizada dos documentos")
     ri.add_argument("--file", required=True, help="caminho relativo dentro da raiz autorizada")
+    ri.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo (padrão: biblr-biblical)")
     rs = research_sub.add_parser("search", help="busca evidências indexadas")
     rs.add_argument("query")
     rs.add_argument("--limit", type=int, default=10)
     rs.add_argument("--source-id")
+    rs.add_argument("--profile", default="biblr-biblical", help="limita a busca ao perfil editorial")
     rs.add_argument(
         "--match", choices=["all", "any"], default="all",
         help="all: todas as palavras; any: qualquer palavra"
@@ -690,6 +696,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="ID de evidência; pode ser informado várias vezes")
     rb.add_argument("--episode", help="ID do episódio para rastreabilidade")
     rb.add_argument("--temperature", type=float, default=0.0)
+    rb.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo das evidências")
     rb.add_argument("--confirm-llm", action="store_true",
                     help="confirma possível consumo do orçamento LLM configurado")
     rb.add_argument("--fake-llm", action="store_true",
