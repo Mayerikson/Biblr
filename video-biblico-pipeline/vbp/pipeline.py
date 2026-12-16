@@ -301,7 +301,7 @@ class Pipeline:
                     and cached_ids == expected_ids
                     and isinstance(cached_refs, list)
                     and bool(cached_refs)
-                    and all(ref in supported_refs for ref in cached_refs)
+                    and all(isinstance(ref, str) and ref in supported_refs for ref in cached_refs)
                 )
             if cached_valid:
                 completed.append(cached_section)
