@@ -25,6 +25,7 @@ require_evidence = false        # true: roteiro documental só usa claims com su
 editorial_profile_id = "biblr-biblical"
 max_evidence = 100
 max_claims = 80
+min_direct_claims = 6
 
 [roteiro]
 geracao_segmentada = true       # plano + seções + metadados em chamadas menores, com retomada
