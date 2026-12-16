@@ -1,0 +1,46 @@
+{
+  "schema_version": "biblr.editorial_profile.v1",
+  "editorial_profile_id": "biblr-science",
+  "status": "draft",
+  "display_name": "Biblr Science",
+  "domain": "science",
+  "language": "pt-BR",
+  "audience": "público geral interessado em ciência e tecnologia",
+  "research": {
+    "source_priorities": [
+      "revisões sistemáticas e meta-análises",
+      "artigos revisados por pares",
+      "órgãos científicos e instituições públicas",
+      "bases de dados científicas",
+      "estudos individuais contextualizados"
+    ],
+    "distinctions": [
+      "consenso científico",
+      "resultado de estudo individual",
+      "hipótese",
+      "evidência preliminar",
+      "limitação metodológica",
+      "incerteza e controvérsia"
+    ],
+    "query_guidance": "Distinguir consenso de resultados individuais, considerar desenho do estudo, tamanho da amostra, limitações, replicação e data de publicação. Não transformar associação em causalidade."
+  },
+  "editorial": {
+    "principles": [
+      "precisão metodológica",
+      "proporcionalidade das conclusões",
+      "incerteza explícita",
+      "contextualização de risco",
+      "não exagerar descobertas"
+    ],
+    "visual_rules": [
+      "não representar visualização conceitual como dado observado",
+      "identificar simulações e modelos",
+      "não fabricar gráficos, imagens de microscopia ou resultados experimentais"
+    ],
+    "review_roles": [
+      "revisão científica especializada",
+      "revisão metodológica",
+      "revisão de direitos e ativos"
+    ]
+  }
+}
