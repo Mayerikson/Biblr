@@ -614,6 +614,6 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 ### Bloqueios e não inferir
 - CI da PR #93 ainda em validação; os primeiros resultados foram 599 pass / 3 fail e as correções foram commitadas, aguardando novo resultado.
 - Pesquisa web é controlada e fontes permanecem UNVERIFIED.
-- Discovery e Knowledge Builder ainda são etapas de CLI separadas; orquestração automática completa ainda não implementada.
+- O comando research run orquestra planejamento, descoberta, ingestão, extração e avaliação em uma operação limitada. A integração automática como etapa interna de vbp run ainda não está implementada.
 - Perfil History/Science não ativo.
 - Mídia real, voz real, render integral, Shorts e distribuição do DSS001 continuam NOT_RUN até execução no ambiente com credenciais e assets reais.
