@@ -253,9 +253,12 @@ def ingest_document(
 
     content_hash = hashlib.sha256(data).hexdigest()
 
-    identity = hashlib.sha256(
-        f"{editorial_profile_id}\0{normalized_path}\0{content_hash}".encode("utf-8")
-    ).hexdigest()
+    identity_material = (
+        f"{normalized_path}\0{content_hash}"
+        if editorial_profile_id == "biblr-biblical"
+        else f"{editorial_profile_id}\0{normalized_path}\0{content_hash}"
+    )
+    identity = hashlib.sha256(identity_material.encode("utf-8")).hexdigest()
 
     timestamp = accessed_at or datetime.now(
         timezone.utc
