@@ -24,7 +24,8 @@
       "origem": "secao_1",
       "texto": "Às margens do Mar Morto, no Deserto da Judeia, falésias de calcário e cavernas formam uma paisagem marcada pelo clima seco. Próximo dali está Qumran, um sítio arqueológico cuja relação com os manuscritos se tornou uma das grandes questões da pesquisa.",
       "referencias": [
-        "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)"
+        "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)",
+        "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"
       ],
       "plano": "wide",
       "movimento": "pan_left",
@@ -39,7 +40,9 @@
       "origem": "secao_1",
       "texto": "Os textos encontrados nessa região pertencem a um período muito anterior à descoberta moderna. Muitos foram produzidos ou copiados durante os séculos finais antes da era comum e os primeiros anos da era comum, em uma época de profundas transformações políticas e religiosas na Judeia.",
       "referencias": [
-        "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)"
+        "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)",
+        "Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)",
+        "Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)"
       ],
       "plano": "wide",
       "movimento": "pan_right",
@@ -118,6 +121,7 @@
       "texto": "Entre 1947 e 1956, outras cavernas da região foram exploradas, revelando milhares de fragmentos e manuscritos. Alguns estavam relativamente preservados; muitos outros chegaram até nós em pedaços pequenos, que exigiram trabalho minucioso de identificação e reconstrução.",
       "referencias": [
         "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)",
+        "Israel Antiquities Authority — Discovery Sites (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites)",
         "Library of Congress — Scrolls from the Dead Sea: Introduction (https://www.loc.gov/exhibits/scrolls/intr.html)"
       ],
       "plano": "wide",
@@ -133,6 +137,7 @@
       "origem": "secao_2",
       "texto": "A importância dos rolos tornou-se mais clara à medida que estudiosos passaram a examiná-los. O trabalho de conservação e comparação ajudou a revelar o que aqueles fragmentos podiam contar sobre a Antiguidade.",
       "referencias": [
+        "Israel Antiquities Authority — Conservation (https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US)",
         "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"
       ],
       "plano": "close_up",
@@ -149,7 +154,8 @@
       "texto": "Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado como 1QIsaᵃ. Encontrado na Caverna 1, ele preserva praticamente todo o livro de Isaías e é um dos manuscritos bíblicos mais importantes do conjunto.",
       "referencias": [
         "Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll (https://dss.collections.imj.org.il/isaiah)",
-        "Israel Museum — Great Isaiah Scroll exhibition information (https://www.imj.org.il/sites/default/files/IMJ%20Great%20Isaiah%20Scroll%20Exhibition.pdf)"
+        "Israel Museum — Great Isaiah Scroll exhibition information (https://www.imj.org.il/sites/default/files/IMJ%20Great%20Isaiah%20Scroll%20Exhibition.pdf)",
+        "Israel Antiquities Authority — Discovery Sites (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites)"
       ],
       "plano": "wide",
       "movimento": "pan_left",
@@ -164,7 +170,9 @@
       "origem": "secao_3",
       "texto": "Sua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico. Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças.",
       "referencias": [
-        "Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll (https://dss.collections.imj.org.il/isaiah)"
+        "Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll (https://dss.collections.imj.org.il/isaiah)",
+        "Israel Museum — Great Isaiah Scroll exhibition information (https://www.imj.org.il/sites/default/files/IMJ%20Great%20Isaiah%20Scroll%20Exhibition.pdf)",
+        "Evidencepage — The Great Isaiah Scroll: textual variants (https://evidencepage.org/objects-inscriptions/dead-sea-scrolls-great-isaiah-scroll/)"
       ],
       "plano": "close_up",
       "movimento": "zoom_in_slow",
@@ -244,7 +252,8 @@
       "texto": "A Regra da Comunidade descreve como um grupo organizava a vida coletiva. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto entre os Filhos da Luz e os Filhos das Trevas. Esses documentos dão uma ideia da diversidade de escritos preservados.",
       "referencias": [
         "Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)",
-        "Library of Congress — The Psalms Scroll (https://www.loc.gov/exhibits/scrolls/scr1.html)"
+        "Israel Antiquities Authority — Discovery Sites (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites)",
+        "Israel Antiquities Authority — Discovery and Publication (https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)"
       ],
       "plano": "close_up",
       "movimento": "static",
@@ -338,6 +347,7 @@
       "texto": "Os Manuscritos do Mar Morto ampliaram o conhecimento sobre o judaísmo do período do Segundo Templo e ofereceram testemunhos fundamentais para a história dos textos bíblicos. Eles permitem comparar versões antigas de livros, observar práticas de escrita e conhecer obras que circularam entre comunidades judaicas.",
       "referencias": [
         "Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)",
+        "Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)",
         "Israel Antiquities Authority — Digital Dead Sea Scrolls Library (https://www.deadseascrolls.org.il/)"
       ],
       "plano": "wide",
@@ -401,7 +411,7 @@
       "texto": "A descoberta de 1947 abriu uma janela para um mundo judaico muito mais diverso do que se imaginava. Entre rolos, fragmentos, hinos e textos comunitários, os manuscritos preservaram testemunhos de pessoas e tradições de um período decisivo da Antiguidade.",
       "referencias": [
         "Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)",
-        "Israel Antiquities Authority — Conservation (https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US)"
+        "Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)"
       ],
       "plano": "medium",
       "movimento": "zoom_in_slow",
@@ -416,7 +426,9 @@
       "origem": "conclusao",
       "texto": "O Grande Rolo de Isaías e os demais manuscritos não oferecem uma história pronta: oferecem evidências que precisam ser comparadas, contextualizadas e interpretadas com cuidado. É por isso que continuam sendo estudados. Qual aspecto dessa descoberta mais despertou sua curiosidade? Compartilhe este documentário e conte nos comentários.",
       "referencias": [
-        "Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)"
+        "Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later (https://www.loc.gov/exhibits/scrolls/today.html)",
+        "Library of Congress — The Qumran Library (https://www.loc.gov/exhibits/scrolls/libr.html)",
+        "Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll (https://dss.collections.imj.org.il/isaiah)"
       ],
       "plano": "wide",
       "movimento": "pan_right",
