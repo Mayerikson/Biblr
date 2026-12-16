@@ -378,6 +378,21 @@ def cmd_voice(cfg, args) -> int:
             print(f"charon-decision: {exc}", file=sys.stderr)
             return 1
         return 0
+    if args.action == "charon-status":
+        from .voice_authority import get_authority
+
+        try:
+            status = get_authority().charon_operation_status(args.operation_id)
+            _print({
+                "operation_id": args.operation_id,
+                "status": status or "NOT_FOUND",
+                "automatic_retry": False,
+            })
+        except (ValueError, OSError, RuntimeError, TypeError, AttributeError) as exc:
+            print(f"charon-status: {exc}", file=sys.stderr)
+            return 1
+        return 0
+
     if args.action == "capture-ledger":
         from .voice_capture import manage_capture_ledger
 
@@ -635,6 +650,10 @@ def main(argv: list[str] | None = None) -> int:
     decision.add_argument("decision", choices=("approve", "revoke"))
     decision.add_argument("--sha256", required=True)
     decision.add_argument("--reference", required=True)
+    charon_status = voice_sub.add_parser(
+        "charon-status", help="consulta o estado remoto de uma operação sem repetir o despacho"
+    )
+    charon_status.add_argument("operation_id")
     ledger = voice_sub.add_parser("capture-ledger", help="provisiona ou verifica o histórico de procedência")
     ledger.add_argument("operation", choices=("initialize", "adopt", "verify-restored"))
     ledger.add_argument("--reviewer", required=True)
