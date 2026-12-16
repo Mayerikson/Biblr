@@ -1,10 +1,10 @@
 # Biblr — retomada e reconciliação editorial do DSS001
 
-**Data:** 2026-12-16  
-**Repositório:** `Mayerikson/Biblr`  
-**Módulo:** `video-biblico-pipeline`  
-**Base:** `main` em `6aa547db4107da3ed92d1ce5971593d24c028212`  
-**Branch de trabalho:** `docs/dss001-editorial-reconciliation-2026-12-16`  
+**Data:** 2026-12-16
+**Repositório:** `Mayerikson/Biblr`
+**Módulo:** `video-biblico-pipeline`
+**Base:** `main` em `6aa547db4107da3ed92d1ce5971593d24c028212`
+**Branch de trabalho:** `docs/dss001-editorial-reconciliation-2026-12-16`
 **Escopo:** recuperação seletiva do conteúdo editorial previamente aprovado e atualização do checkpoint. Nenhuma mudança de runtime.
 
 ## 1. Governança e escopo
