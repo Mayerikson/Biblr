@@ -169,7 +169,7 @@ function base64ToBytes(value) {
   return bytes;
 }
 
-function ttsEnabled(env) {
+export function ttsEnabled(env) {
   return env?.TTS_ENABLED === "true"
     && env?.TTS_BILLING_ACKNOWLEDGED === "I_ACKNOWLEDGE_BILLABLE_TTS"
     && typeof env?.GCP_PROJECT_ID === "string" && env.GCP_PROJECT_ID.length > 0
