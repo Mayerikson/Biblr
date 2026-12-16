@@ -198,13 +198,13 @@ def _extract_pdf(data: bytes) -> str:
         total_chars = 0
         for page_number, page in enumerate(reader.pages, start=1):
             page_text = page.extract_text() or ""
-            page_text = page_text.replace("\\r\\n", "\\n").replace("\\r", "\\n").strip()
+            page_text = page_text.replace("\r\n", "\n").replace("\r", "\n").strip()
             if page_text:
                 total_chars += len(page_text)
                 if total_chars > 2_000_000:
                     raise IngestionError("texto extraído do PDF excede o limite de 2 milhões de caracteres")
-                parts.append(f"[[BIBLR_PAGE:{page_number}]]\\n{page_text}")
-        text = "\\n\\n".join(parts).strip()
+                parts.append(f"[[BIBLR_PAGE:{page_number}]]\n{page_text}")
+        text = "\n\n".join(parts).strip()
     except IngestionError:
         raise
     except Exception as exc:
