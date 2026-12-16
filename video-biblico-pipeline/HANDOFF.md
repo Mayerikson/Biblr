@@ -606,6 +606,7 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 
 ### Comandos previstos
 - python scripts/vbp.py research profiles
+- python scripts/vbp.py research run --topic "..." --profile biblr-biblical --episode DSS001 --confirm-llm --confirm-network
 - python scripts/vbp.py research discover --topic "..." --profile biblr-biblical --episode DSS001 --confirm-llm --confirm-network
 - python scripts/vbp.py research build --evidence EV_ID --episode DSS001 --profile biblr-biblical --confirm-llm
 - Ativar research.require_evidence=true somente depois de revisar o corpus e gerar claims suficientes.
