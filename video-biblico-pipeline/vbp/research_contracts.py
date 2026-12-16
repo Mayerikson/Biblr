@@ -173,6 +173,12 @@ def validate_claim(record: dict) -> None:
         raise ValueError("claim_type inválido")
 
     _text(record, "notes", max_length=2000)
+    profile_id = record.get("editorial_profile_id")
+    if profile_id is not None and (
+        not isinstance(profile_id, str)
+        or not re.fullmatch(r"[a-z][a-z0-9-]{1,62}", profile_id)
+    ):
+        raise ValueError("editorial_profile_id inválido")
 
 
 def validate_citation(record: dict) -> None:
