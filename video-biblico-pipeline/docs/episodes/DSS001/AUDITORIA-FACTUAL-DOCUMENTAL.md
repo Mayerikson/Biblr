@@ -56,7 +56,7 @@ Os prompts das cenas 4, 5, 6, 7, 12, 13 e 15 usam “papiro” como se o materia
 **Recomendação:** quando a fonte não identificar o manuscrito, usar “fragmento de manuscrito antigo” ou “material orgânico de escrita” sem especificar o suporte. Quando a cena representar o Grande Rolo de Isaías (1QIsaᵃ), usar pergaminho, conforme a documentação institucional. Não alterar a decisão de manter a cena 8 genérica.
 
 Fonte:
-- Israel Antiquities Authority — Conservation: https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US
+- Israel Antiquities Authority — Conservation: https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US
 
 ### F-03 — Referências incompletas no recorte CVI-19
 
@@ -77,7 +77,7 @@ Alguns prompts descrevem detalhes procedimentais específicos (por exemplo, luva
 **Recomendação:** representar o ambiente de conservação de forma genérica e cuidadosa, sem inventar protocolos, instrumentos ou gestos técnicos. Quando um procedimento específico for importante para a cena, exigir referência institucional que o documente.
 
 Fonte de contexto:
-- Israel Antiquities Authority — Conservation: https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US
+- Israel Antiquities Authority — Conservation: https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US
 
 ### F-05 — Uso da referência do Metropolitan Museum
 
