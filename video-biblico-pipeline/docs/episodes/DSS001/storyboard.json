@@ -177,10 +177,11 @@
     {
       "id": 12,
       "origem": "secao_3",
-      "texto": "Ao comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53, o rolo traz a palavra 'luz' numa passagem em que o texto massorético não a traz. No capítulo 2, parte de uma passagem do texto massorético não aparece no rolo. Cada diferença precisa ser analisada em seu contexto.",
+      "texto": "Ao comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53:11, o 1QIsaᵃ inclui a palavra 'luz' depois de 'ver', leitura também atestada em outros manuscritos de Qumran e na tradição grega, enquanto o texto massorético não traz essa palavra. Em Isaías 2:9b–10, o 1QIsaᵃ não contém a segunda metade do versículo 9 nem o versículo 10; esses trechos aparecem em outros testemunhos antigos. A interpretação dessas diferenças exige comparar os manuscritos, sem presumir que uma única cópia resolva toda a história do texto.",
       "referencias": [
-        "Israel Museum — Digital Dead Sea Scrolls (https://dss.collections.imj.org.il/)",
-        "Israel Antiquities Authority — Conservation (https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)"
+        "Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll (https://dss.collections.imj.org.il/isaiah)",
+        "John D. Meade — He will see light in Isaiah 53:11 (https://evangelicaltextualcriticism.blogspot.com/2020/04/he-will-see-light-in-isaiah-5311.html)",
+        "Evidencepage — The Great Isaiah Scroll: textual variants at Isaiah 2:9b–10 and 53:11 (https://evidencepage.org/objects-inscriptions/dead-sea-scrolls-great-isaiah-scroll/)"
       ],
       "plano": "medium",
       "movimento": "pan_right",
