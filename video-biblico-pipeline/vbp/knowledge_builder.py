@@ -262,8 +262,11 @@ class KnowledgeBuilder:
                     "significa suporte incompleto; CONTRADICTORY significa que o "
                     "trecho contradiz a afirmação; INSUFFICIENT significa que não "
                     "permite decidir. Não confunda ausência de informação com "
-                    "contradição. A avaliação é provisória e será revisada por "
-                    "uma pessoa. Responda somente JSON: "
+                    "contradição. Esta avaliação mede apenas suporte textual; "
+                    "não certifica verdade externa, autoridade, independência ou atualidade "
+                    "da fonte. O status da fonte permanece UNVERIFIED até revisão separada. "
+                    "A avaliação é provisória e será revisada por uma pessoa. "
+                    "Responda somente JSON: "
                     '{"support_status":"DIRECT","reasoning":"..."}\n'
                     f"AFIRMAÇÃO: {claim['text']}\n"
                     f"EVIDÊNCIA: {pair['evidence']['excerpt']}\n"
