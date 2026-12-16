@@ -1,4 +1,4 @@
-> **Estado em 16/12/2026:** esta matriz é um registro provisório/histórico da triagem de 10/12. A avaliação atual por cena está em [AUDITORIA-HISTORICA-VISUAL-27-CENAS.md](../AUDITORIA-HISTORICA-VISUAL-27-CENAS.md), e a nova cópia de trabalho é [storyboard-revisado-v2.json](cvi-19/storyboard-revisado-v2.json). Não tratar esta matriz nem a V1 como aprovação da V2; a nova versão requer nova revisão humana e novo selo.
+> **Estado em 16/12/2026:** esta matriz é um registro provisório/histórico da triagem de 10/12. A avaliação atual por cena está em [AUDITORIA-HISTORICA-VISUAL-27-CENAS.md](AUDITORIA-HISTORICA-VISUAL-27-CENAS.md), e a nova cópia de trabalho é [storyboard-revisado-v2.json](cvi-19/storyboard-revisado-v2.json). Não tratar esta matriz nem a V1 como aprovação da V2; a nova versão requer nova revisão humana e novo selo.
 
 # DSS001 — matriz provisória de rastreabilidade do CVI-19
 
