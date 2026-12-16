@@ -136,7 +136,20 @@ def run_research(
             "pending_human_review": True,
         }
 
-    selected_ids = evidence_ids[:max_evidence_to_build]
+    new_evidence_set = set(evidence_ids)
+    ranked = store.search(
+        topic,
+        limit=min(100, max_evidence_to_build * 4),
+        match="any",
+        editorial_profile_id=editorial_profile_id,
+    )
+    ranked_new_ids = [
+        item["evidence_id"] for item in ranked
+        if item.get("evidence_id") in new_evidence_set
+    ]
+    selected_ids = list(dict.fromkeys(ranked_new_ids))[:max_evidence_to_build]
+    if not selected_ids:
+        selected_ids = evidence_ids[:max_evidence_to_build]
     try:
         knowledge = KnowledgeBuilder(store, llm).extract_and_assess(
             selected_ids,
