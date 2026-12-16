@@ -558,3 +558,10 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - O contrato `VoiceAuthority` continua sem adapter de produção: `get_authority()` falha de forma fechada. O transporte remoto TTS permanece bloqueado no código.
 - Backend real, duas instâncias, failover, homologação Windows e revisão por terceiro independente permanecem NOT_RUN. Não houve síntese real, consumo de créditos ou publicação.
 - A autorização do proprietário em 2026-12-16 permite incorporar o código e os testes offline. Ela não libera o backend, o transporte TTS ou a produção audiovisual.
+
+### Sincronização da PR #79 com main — 2026-12-16
+
+- A branch foi sincronizada com `main` por merge commit `ce562c5378fa8cbaace9aca31ab42118aaaae58d`, preservando os dois pais: Voice Lab e `main` em `110c6b5babb87549daefe201dde5bdab2c08b100`.
+- A comparação confirmou **14 commits à frente, 0 atrás** e 44 arquivos no escopo da PR. Os cinco caminhos exclusivos de `main` não se sobrepõem aos 44 caminhos da branch.
+- A auditoria de CI identificou trailing whitespace em `docs/PR-79-THIRD-INDEPENDENT-AUDIT.md`; corrigido no commit `012b804fead380e969f1ae5726c3df7e72cf9c2b`.
+- A validação do novo HEAD sincronizado deve concluir antes de qualquer merge da PR. O selo de backend real e Windows permanece NOT_RUN.
