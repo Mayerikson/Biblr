@@ -1,5 +1,6 @@
-"""Contract for the external, rollback-resistant Voice Lab authority.
+"""Contract for the external Voice Lab authority.
 
+The backend is outside the local restore domain; provider-level rollback remains a separate risk.
 A deployment must supply a trusted client. There is deliberately no local store.
 """
 from contextlib import closing
