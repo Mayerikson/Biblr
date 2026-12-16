@@ -1,7 +1,7 @@
 # DSS001 — matriz de evidências por cena e afirmação
 
-**Data:** 16/12/2026  
-**Base:** roteiro oficial e storyboard de 27 cenas na branch de reconciliação editorial.  
+**Data:** 16/12/2026
+**Base:** roteiro oficial e storyboard de 27 cenas na branch de reconciliação editorial.
 **Objetivo:** vincular as afirmações centrais de cada cena a localizadores verificáveis; separar fato histórico, hipótese, tradição e reconstrução artística.
 
 ## Hierarquia e limites
@@ -14,31 +14,31 @@
 
 ## Fontes e localizadores
 
-- **LOC-INTRO:** Library of Congress, Introduction — https://www.loc.gov/exhibits/scrolls/intr.html  
+- **LOC-INTRO:** Library of Congress, Introduction — https://www.loc.gov/exhibits/scrolls/intr.html
   L28–33: descoberta de 1947, sete rolos, busca por quase uma década, onze cavernas, Qumran, datação ampla, debate e fragmentos. L34–40: localização do Mar Morto, aridez e Qumran.
-- **IAA-DISCOVERY:** Israel Antiquities Authority, Discovery and Publication — https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US  
+- **IAA-DISCOVERY:** Israel Antiquities Authority, Discovery and Publication — https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US
   L49–57: geografia, descoberta de 1947 e ressalva “As the story goes” para o relato da pedra. L63–78: jarros, comerciantes Kando/Salahi e Sukenik. L82–96: identificação dos primeiros rolos, publicação, circulação e Shrine of the Book. L105–121: cavernas adicionais, mais de 900 textos, milhares de fragmentos, trabalho de publicação e conservação.
-- **IAA-SITES:** Israel Antiquities Authority, Discovery Sites — https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites  
+- **IAA-SITES:** Israel Antiquities Authority, Discovery Sites — https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites
   L52–56: Cave 1, sete rolos e documentos identificados. L63–76: caves 2–11, descobertas e materiais; L73–75 distinguem papiro em Cave 6 e fragmento de papiro em Cave 9.
-- **IAA-CONSERVATION:** Israel Antiquities Authority, Conservation — https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US  
+- **IAA-CONSERVATION:** Israel Antiquities Authority, Conservation — https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US
   L49–55: estabilidade das cavernas, danos por manuseio, clima árido, umidade/temperatura e composição aproximada dos materiais. L63–90: intervenções históricas e inventário. L97–112: armazenamento controlado, monitoramento, laboratório, descrição, fotografia e mapeamento de fragmentos. L136–148: protocolos de exposição, controle de luz e digitalização.
-- **LOC-COMMUNITY:** Library of Congress, The Qumran Community — https://www.loc.gov/exhibits/scrolls/comm.html  
+- **LOC-COMMUNITY:** Library of Congress, The Qumran Community — https://www.loc.gov/exhibits/scrolls/comm.html
   L6–11: debate sobre o assentamento, hipótese essênia, interpretações alternativas e abandono.
-- **LOC-LIBRARY:** Library of Congress, The Qumran Library — https://www.loc.gov/exhibits/scrolls/libr.html  
+- **LOC-LIBRARY:** Library of Congress, The Qumran Library — https://www.loc.gov/exhibits/scrolls/libr.html
   L26–27: cronologia ampla, número de fragmentos, línguas e composições. L28–36: categorias de textos e ressalva de que não há consenso de que um único grupo produziu todo o material sectário.
-- **LOC-TODAY:** Library of Congress, Two Thousand Years Later — https://www.loc.gov/exhibits/scrolls/today.html  
+- **LOC-TODAY:** Library of Congress, Two Thousand Years Later — https://www.loc.gov/exhibits/scrolls/today.html
   L23–29: importância da descoberta, interesse acadêmico, questões em debate e acesso/publicação. L31–35: contexto do judaísmo e relação indireta com o cristianismo primitivo.
-- **LOC-PSALMS:** Library of Congress, The Psalms Scroll — https://www.loc.gov/exhibits/scrolls/scr1.html  
+- **LOC-PSALMS:** Library of Congress, The Psalms Scroll — https://www.loc.gov/exhibits/scrolls/scr1.html
   L14–23: 11QPs, pergaminho, datação, conteúdo e procedência da Cave 11.
-- **IMJ-ISAIAH-PDF:** Israel Museum, The Great Isaiah Scroll — https://www.imj.org.il/sites/default/files/IMJ%20Great%20Isaiah%20Scroll%20Exhibition.pdf  
+- **IMJ-ISAIAH-PDF:** Israel Museum, The Great Isaiah Scroll — https://www.imj.org.il/sites/default/files/IMJ%20Great%20Isaiah%20Scroll%20Exhibition.pdf
   L13–18: exibição temporária de 2025, descoberta em onze cavernas, 1QIsaᵃ, 54 colunas, 66 capítulos e data aproximada. L22–25: localização do rolo e distinção entre a pequena parte normalmente exibida do original e o fac-símile; exposição integral temporária de dez/2025 a abr/2026 (L58–61).
-- **IMJ-CONSERVATION:** Israel Museum, Conserving the Great Isaiah Scroll (abril de 2026) — https://www.imj.org.il/en/node/6594533  
+- **IMJ-CONSERVATION:** Israel Museum, Conserving the Great Isaiah Scroll (abril de 2026) — https://www.imj.org.il/en/node/6594533
   L130–134: fragilidade, reparos, incertezas e revisão de medições. L151–174: composição em folhas de pele animal e características materiais.
-- **IMJ-DIGITAL:** Israel Museum, Digital Dead Sea Scrolls — https://dss.collections.imj.org.il/isaiah  
+- **IMJ-DIGITAL:** Israel Museum, Digital Dead Sea Scrolls — https://dss.collections.imj.org.il/isaiah
   Registro institucional do objeto 1QIsaᵃ e acesso digital; o leitor web não conseguiu abrir a página diretamente nesta sessão.
-- **MEADE-ISA53:** John D. Meade, “He will see light” in Isaiah 53:11 — https://evangelicaltextualcriticism.blogspot.com/2020/04/he-will-see-light-in-isaiah-5311.html  
+- **MEADE-ISA53:** John D. Meade, “He will see light” in Isaiah 53:11 — https://evangelicaltextualcriticism.blogspot.com/2020/04/he-will-see-light-in-isaiah-5311.html
   L17–30: testemunhos de Qumran e tradição grega com “luz”. L33–49: leitura massorética sem “luz” e discussão textual.
-- **EVIDENCEPAGE-ISAIAH:** The Great Isaiah Scroll (1QIsaᵃ) — https://evidencepage.org/objects-inscriptions/dead-sea-scrolls-great-isaiah-scroll/  
+- **EVIDENCEPAGE-ISAIAH:** The Great Isaiah Scroll (1QIsaᵃ) — https://evidencepage.org/objects-inscriptions/dead-sea-scrolls-great-isaiah-scroll/
   L34–36 e L50–56: resumo das variantes em Isaías 2:9b–10 e 53:11. L187–195: interpretações concorrentes para Isaías 2:9b–10. Fonte secundária com bibliografia; não substitui edição crítica.
 - **IMJ-COMMUNITY:** Israel Museum, Rule of Community Scroll (1QS) — https://www.imj.org.il/en/node/6594062. L299–330: object identity, date, material, and the scroll's regulatory content.
 - **LOC-COMMUNITY-TRANSLATION:** Library of Congress, Translation of The Community Rule Scroll — https://www.loc.gov/exhibits/scrolls/trans3.html. L19–24: norms of conduct and communal instruction in the translated text.
