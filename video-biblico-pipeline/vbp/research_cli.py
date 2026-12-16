@@ -108,6 +108,8 @@ def run_research(
     max_claims: int = 24,
     max_assessments: int = 48,
     episode: str | None = None,
+    search_provider=None,
+    fetcher=None,
 ) -> dict:
     """Execute planning, web discovery, ingestion, extraction and assessment."""
     if isinstance(max_evidence_to_build, bool) or not isinstance(max_evidence_to_build, int) or not 1 <= max_evidence_to_build <= 100:
@@ -121,6 +123,8 @@ def run_research(
         results_per_query=results_per_query,
         max_sources=max_sources,
         episode=episode,
+        search_provider=search_provider,
+        fetcher=fetcher,
     )
     evidence_ids = discovery.get("evidence_ids", [])
     if not evidence_ids:
