@@ -745,7 +745,7 @@
       },
       "seed": 1012,
       "descricao": "Conjunto de documentos manuscritos genéricos, cada um separado em seu próprio suporte neutro, sugerindo diversidade de gêneros textuais sem representar reunião, hierarquia ou prática comunitária específica.",
-      "prompt_imagem": "Plano aberto de três conjuntos pequenos e separados de rolos e fragmentos manuscritos genéricos sobre suportes neutros. Sem pessoas, líderes, fogueira, reunião, pergaminhos sobre pedra, símbolos sectários ou inscrições legíveis. A composição sugere variedade de textos e interpretações, sem representar uma prática comunitária específica nem atribuir os documentos a um único grupo."
+      "prompt_imagem": "Plano aberto de três conjuntos pequenos e separados de rolos e fragmentos manuscritos genéricos sobre suportes neutros. Sem pessoas, líderes, fogueira, reunião, objetos sobre pedra, símbolos sectários ou inscrições legíveis. A composição sugere variedade de textos e interpretações, sem representar uma prática comunitária específica nem atribuir os documentos a um único grupo."
     },
     {
       "origem": "secao_4",
