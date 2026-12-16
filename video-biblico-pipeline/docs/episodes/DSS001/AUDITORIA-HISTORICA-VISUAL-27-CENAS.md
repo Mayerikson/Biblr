@@ -14,7 +14,7 @@ A auditoria confirma uma distinção importante:
 - A matriz CVI-19 anterior era provisória e não rastreava afirmações por trecho. Esta auditoria inicia a trilha por cena, mas não substitui a validação final de cada afirmação e a revisão humana.
 
 **Resultado do storyboard oficial após as correções desta revisão:** 27 PASS, 0 WARN, 0 FAIL.  
-**Resultado visual CVI-19:** 7 PASS, 2 WARN, 10 FAIL (FAIL significa bloquear o prompt atual para geração; não significa que a narração inteira da cena seja falsa).
+**Resultado visual CVI-19 V1 (antes da revisão):** 7 PASS, 2 WARN, 10 FAIL. FAIL significa bloquear o prompt V1 para geração; não significa que a narração inteira da cena seja falsa. **V2:** os 12 prompts sinalizados foram reescritos e as 19 cenas receberam referências; a V2 ainda não foi reclassificada nem aprovada por revisão humana.
 
 Nenhuma imagem, TTS, render ou publicação foi executada.
 
@@ -92,7 +92,9 @@ A redação anterior dizia apenas que “em Isaías 53” existe a palavra “lu
 
 > Ao comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53:11, o 1QIsaᵃ inclui a palavra “luz” depois de “ver”, enquanto o texto massorético não traz essa palavra. Em Isaías 2:9b–10, o rolo não preserva a segunda metade do versículo 9 nem o versículo 10; esses trechos aparecem em outros testemunhos antigos. A interpretação dessas diferenças exige comparar os manuscritos, sem presumir que uma única cópia resolva toda a história do texto.
 
-## 5. Auditoria visual do recorte CVI-19 — 19 cenas
+## 5. Auditoria visual do recorte CVI-19 V1 — 19 cenas
+
+A tabela abaixo registra o diagnóstico da V1 original. As correções propostas foram incorporadas à V2 descrita na seção 6; não usar os status FAIL da V1 como se fossem o estado final da V2.
 
 | Cena | Estado do prompt atual | Problema | Correção exigida na V2 |
 |---:|---|---|---|
