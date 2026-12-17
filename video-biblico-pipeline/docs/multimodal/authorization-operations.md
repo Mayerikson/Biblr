@@ -86,7 +86,9 @@ A reviewer can reject a pending request with an explicit reason:
 python scripts/vbp.py multimodal reject-request --request-id REQUEST_ID --rejected-by reviewer --reason "scope not approved" --confirm
 ```
 
-The requester cannot reject their own request. Rejection does not create a grant.
+The requester cannot reject their own request. The reviewer identity, timestamp and
+reason are persisted for audit. Existing SQLite ledgers are migrated additively to
+include the decision-reason field. Rejection does not create a grant.
 Expired pending requests can be marked in a bounded maintenance pass:
 
 ```cmd
