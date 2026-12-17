@@ -118,16 +118,59 @@ class CloudflareImageAdapter:
         )
 
 
+def _validate_png_chunks(payload: bytes) -> None:
+    """Validate PNG chunk framing, ordering, CRCs and terminal IEND without Pillow."""
+    import struct
+    import zlib
+
+    offset = 8
+    seen_ihdr = False
+    seen_idat = False
+    seen_iend = False
+    while offset < len(payload):
+        if len(payload) - offset < 12:
+            raise ImageAdapterError("PNG contains a truncated chunk header")
+        length = struct.unpack(">I", payload[offset:offset + 4])[0]
+        chunk_type = payload[offset + 4:offset + 8]
+        chunk_end = offset + 12 + length
+        if chunk_end > len(payload):
+            raise ImageAdapterError("PNG contains a truncated chunk payload")
+        chunk_data = payload[offset + 8:offset + 8 + length]
+        expected_crc = struct.unpack(">I", payload[offset + 8 + length:chunk_end])[0]
+        actual_crc = zlib.crc32(chunk_type + chunk_data) & 0xFFFFFFFF
+        if actual_crc != expected_crc:
+            raise ImageAdapterError("PNG chunk CRC mismatch")
+        if not seen_ihdr:
+            if chunk_type != b"IHDR" or length != 13:
+                raise ImageAdapterError("PNG must begin with a valid IHDR chunk")
+            width, height = struct.unpack(">II", chunk_data[:8])
+            if width < 1 or height < 1:
+                raise ImageAdapterError("PNG dimensions must be positive")
+            seen_ihdr = True
+        elif chunk_type == b"IHDR":
+            raise ImageAdapterError("PNG must contain exactly one IHDR chunk")
+        if chunk_type == b"IDAT":
+            if seen_iend:
+                raise ImageAdapterError("PNG IDAT cannot follow IEND")
+            seen_idat = True
+        if chunk_type == b"IEND":
+            if length != 0 or not seen_idat or chunk_end != len(payload):
+                raise ImageAdapterError("PNG IEND must be empty, follow IDAT and end the file")
+            seen_iend = True
+            break
+        offset = chunk_end
+    if not (seen_ihdr and seen_idat and seen_iend):
+        raise ImageAdapterError("PNG is missing IHDR, IDAT or IEND")
+
+
 def validate_image_payload(payload: bytes) -> None:
     """Reject empty, unsupported, or structurally corrupt JPEG/PNG payloads."""
     if not isinstance(payload, bytes) or not payload:
         raise ImageAdapterError("provider returned an empty or non-byte image")
     is_jpeg = payload.startswith(bytes.fromhex("ffd8ff")) and payload.endswith(bytes.fromhex("ffd9"))
-    is_png = (
-        payload.startswith(bytes.fromhex("89504e470d0a1a0a"))
-        and len(payload) >= 20
-        and payload[-8:] == b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
-    )
+    is_png = payload.startswith(bytes.fromhex("89504e470d0a1a0a"))
+    if is_png:
+        _validate_png_chunks(payload)
     if not (is_jpeg or is_png):
         raise ImageAdapterError("provider response is not a structurally complete JPEG/PNG image")
     try:
