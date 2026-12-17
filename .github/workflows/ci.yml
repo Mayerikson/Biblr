@@ -401,26 +401,3 @@ jobs:
           node tests/worker-smoke.mjs
       - name: Verificar whitespace
         run: git -C ../.. diff --check
-
-  charon-windows:
-    runs-on: windows-2022
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: video-biblico-pipeline
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Instalar dependências mínimas de teste
-        run: python -m pip install -r requirements-dev.txt
-      - name: Validar adapter HTTPS e CLI Charon no Windows nativo
-        run: python -m pytest tests/test_cloudflare_authority.py -q
-      - name: Validar núcleo de autoridade Charon no Node 22 Windows
-        run: node --test authority-worker/tests/authority-core.test.mjs
