@@ -483,7 +483,14 @@ def cmd_voice(cfg, args) -> int:
             if not args.source:
                 raise ValueError("Piper exige --source com o WAV gerado localmente")
             receipt_path = args.source.with_suffix(args.source.suffix + ".receipt.json")
-            receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+            if receipt_path.is_symlink() or not receipt_path.is_file() or receipt_path.stat().st_size > 65_536:
+                raise ValueError("recibo Piper ausente, não regular ou maior que 64 KiB")
+            try:
+                receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                raise ValueError("recibo Piper ilegível ou inválido") from exc
+            if not isinstance(receipt, dict):
+                raise ValueError("recibo Piper deve ser um objeto JSON")
             registry_path = cfg.voice_library / "piper-registry.json"
             piper_voice_registry.record_sample(registry_path, args.profile, args.source, receipt)
             average = round((args.naturalness + args.emotion + args.style_match + args.cleanliness) / 4)
