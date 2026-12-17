@@ -1,8 +1,4 @@
-"""Versioned, provider-neutral contracts for Biblr Multimodal Intelligence.
-
-This module is deliberately side-effect free. It contains no provider SDKs,
-network calls, credentials, filesystem access, or policy bypasses.
-"""
+"""Versioned, provider-neutral contracts for Biblr Multimodal Intelligence."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -119,6 +115,9 @@ class ProviderCapability:
     enabled: bool = True
     privacy_classes: frozenset[str] = field(default_factory=lambda: frozenset({"remote_allowed"}))
     commercial_use: bool = False
+    commercial_terms_source: str | None = None
+    commercial_terms_verified_at: datetime | None = None
+    commercial_terms_valid_until: datetime | None = None
     adapter_version: str = "1"
 
     def __post_init__(self) -> None:
@@ -147,6 +146,25 @@ class ProviderCapability:
             raise ContractError("latency_ms must be a non-negative integer")
         if not isinstance(self.enabled, bool) or not isinstance(self.commercial_use, bool):
             raise ContractError("enabled and commercial_use must be booleans")
+        if self.commercial_use:
+            if not isinstance(self.commercial_terms_source, str) or not self.commercial_terms_source.strip():
+                raise ContractError("commercial-use declaration requires a terms source")
+            verified = require_aware(self.commercial_terms_verified_at, field_name="commercial_terms_verified_at")
+            valid_until = require_aware(self.commercial_terms_valid_until, field_name="commercial_terms_valid_until")
+            if valid_until <= verified:
+                raise ContractError("commercial terms validity must follow verification")
+            object.__setattr__(self, "commercial_terms_verified_at", verified)
+            object.__setattr__(self, "commercial_terms_valid_until", valid_until)
+
+    def commercial_terms_current(self, now: datetime) -> bool:
+        if not self.commercial_use or not self.commercial_terms_source:
+            return False
+        instant = require_aware(now, field_name="now")
+        return (
+            self.commercial_terms_verified_at is not None
+            and self.commercial_terms_valid_until is not None
+            and self.commercial_terms_verified_at <= instant < self.commercial_terms_valid_until
+        )
 
 
 @dataclass(frozen=True)
@@ -162,6 +180,7 @@ class CapabilityRequest:
     min_quality: float = 0.0
     currency: str = "USD"
     privacy_class: str = "remote_allowed"
+    require_commercial_use: bool = True
     allow_verified_zero_cost: bool = False
 
     def __post_init__(self) -> None:
@@ -185,6 +204,8 @@ class CapabilityRequest:
             raise ContractError("min_quality must be between 0 and 1")
         if not isinstance(self.privacy_class, str) or not self.privacy_class.strip():
             raise ContractError("privacy_class is required")
+        if not isinstance(self.require_commercial_use, bool):
+            raise ContractError("require_commercial_use must be a boolean")
         if not isinstance(self.allow_verified_zero_cost, bool):
             raise ContractError("allow_verified_zero_cost must be a boolean")
         object.__setattr__(self, "currency", _currency(self.currency, field_name="currency"))

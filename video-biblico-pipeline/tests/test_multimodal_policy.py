@@ -21,12 +21,17 @@ def quote(cost="0.10", *, valid=True, currency="USD"):
 
 
 def provider(name, model, cost="0.10", quality=0.9, *, enabled=True, valid=True,
-             capabilities=("text",), operations=("complete",), privacy=("remote_allowed",)):
+             capabilities=("text",), operations=("complete",), privacy=("remote_allowed",),
+             commercial=True, terms_valid=True):
     return ProviderCapability(
         provider_id=name, model_id=model, capabilities=frozenset(capabilities),
         operations=frozenset(operations), price=quote(cost, valid=valid),
         quality_score=quality, latency_ms=100, enabled=enabled,
-        privacy_classes=frozenset(privacy),
+        privacy_classes=frozenset(privacy), commercial_use=commercial,
+        commercial_terms_source="official provider terms fixture" if commercial else None,
+        commercial_terms_verified_at=NOW - timedelta(hours=1) if commercial else None,
+        commercial_terms_valid_until=(NOW + timedelta(days=1) if terms_valid else NOW - timedelta(minutes=1))
+        if commercial else None,
     )
 
 
@@ -111,13 +116,17 @@ def test_zero_cost_requires_explicit_no_charge_policy():
     assert allowed.status is DecisionStatus.PASS
 
 
-def test_disabled_privacy_and_quality_constraints_are_enforced():
+def test_disabled_privacy_quality_and_commercial_constraints_are_enforced():
     disabled = ProviderRegistry([provider("router", "reasoner", enabled=False)])
     assert decide_route(request(), disabled, grant=grant(), now=NOW).status is DecisionStatus.BLOCKED
     local_only = ProviderRegistry([provider("router", "reasoner", privacy=("local_only",))])
     assert decide_route(request(privacy="remote_allowed"), local_only, grant=grant(), now=NOW).status is DecisionStatus.BLOCKED
     low_quality = ProviderRegistry([provider("router", "reasoner", quality=0.5)])
     assert decide_route(request(min_quality=0.8), low_quality, grant=grant(), now=NOW).status is DecisionStatus.BLOCKED
+    no_commercial_rights = ProviderRegistry([provider("router", "reasoner", commercial=False)])
+    assert decide_route(request(), no_commercial_rights, grant=grant(), now=NOW).status is DecisionStatus.BLOCKED
+    expired_terms = ProviderRegistry([provider("router", "reasoner", terms_valid=False)])
+    assert decide_route(request(), expired_terms, grant=grant(), now=NOW).status is DecisionStatus.BLOCKED
 
 
 def test_manual_mode_requires_a_pinned_model():

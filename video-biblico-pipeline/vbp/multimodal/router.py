@@ -54,6 +54,8 @@ def decide_route(
             reason = "provider_disabled"
         elif request.privacy_class not in item.privacy_classes:
             reason = "privacy_class_not_supported"
+        elif request.require_commercial_use and not item.commercial_terms_current(instant):
+            reason = "commercial_use_not_verified_or_stale"
         elif float(item.quality_score) < float(request.min_quality):
             reason = "quality_below_minimum"
         elif item.price is None:
@@ -80,7 +82,6 @@ def decide_route(
             "no_provider_satisfies_capability_policy", tuple(assessments),
         )
 
-    # Quality is primary; cost and latency break ties. IDs guarantee stable ordering.
     def rank(item):
         return (
             -float(item.quality_score),
@@ -91,9 +92,6 @@ def decide_route(
         )
 
     eligible.sort(key=rank)
-
-    # Automatic routing may select only an authorized candidate. If none is
-    # authorized, return the best fit as a proposal requiring owner approval.
     authorized = [item for item in eligible if _authorized(item, request, grant, instant)]
     selected = authorized[0] if authorized else eligible[0]
     quote = selected.price
