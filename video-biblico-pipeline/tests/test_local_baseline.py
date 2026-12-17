@@ -88,3 +88,33 @@ def test_safe_output_rejects_absolute_and_parent_escape_paths(tmp_path):
 def test_demo_validation_rejects_missing_demo_runs(tmp_path):
     report = baseline._validate_demo(tmp_path, {}, 30)
     assert report["status"] == "FAIL"
+
+
+
+def test_progress_bar_is_cmd_compatible_and_contains_percent_and_elapsed(monkeypatch, capsys):
+    monkeypatch.setattr(baseline.sys.stdout, "isatty", lambda: False)
+    baseline._render_progress("Testes completos", 42.5, "10/20 testes", baseline.time.monotonic())
+    output = capsys.readouterr().out
+    assert "42.5%" in output
+    assert "Testes completos" in output
+    assert "10/20 testes" in output
+    assert "00:00" in output
+
+
+def test_run_reports_live_progress_and_captures_output(tmp_path):
+    import sys
+
+    updates = []
+    result = baseline._run(
+        "smoke",
+        [sys.executable, "-c", "print('collected 2 items'); print('test_one PASSED'); print('test_two PASSED')"],
+        tmp_path,
+        dict(__import__("os").environ),
+        30,
+        progress=lambda percent, detail: updates.append((percent, detail)),
+        progress_range=(10, 50),
+    )
+    assert result["status"] == "PASS"
+    assert result["stdout_tail"]
+    assert any("1/2 testes" in detail for _, detail in updates)
+    assert updates[-1][0] == 50

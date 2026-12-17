@@ -5,15 +5,17 @@ import argparse
 import json
 import os
 import platform
+import queue
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ROOT.parent
@@ -107,41 +109,117 @@ def _copy_tracked_snapshot(root: Path, destination: Path) -> dict[str, int]:
     return {"copied_files": copied, "skipped_files": skipped}
 
 
+def _render_progress(stage: str, percent: float, detail: str, started: float) -> None:
+    """Render a CMD-compatible progress bar and elapsed time."""
+    percent = max(0.0, min(100.0, percent))
+    width = 28
+    filled = int(width * percent / 100)
+    bar = "#" * filled + "-" * (width - filled)
+    elapsed = int(time.monotonic() - started)
+    clock = f"{elapsed // 60:02d}:{elapsed % 60:02d}"
+    line = f"[{bar}] {percent:5.1f}% | {stage} | {detail[:58]} | {clock}"
+    if sys.stdout.isatty():
+        sys.stdout.write("\r" + line.ljust(150))
+        sys.stdout.flush()
+    else:
+        print(line, flush=True)
+
+
 def _run(
     name: str,
     command: list[str],
     cwd: Path,
     env: dict[str, str],
     timeout: int,
+    *,
+    progress: Callable[[float, str], None] | None = None,
+    progress_range: tuple[float, float] = (0.0, 100.0),
 ) -> dict[str, Any]:
     started = time.monotonic()
+    output_tail = ""
+    total_tests: int | None = None
+    completed_tests = 0
+    timed_out = False
+    low, high = progress_range
+
+    def update(detail: str) -> None:
+        if progress is None:
+            return
+        if total_tests:
+            fraction = min(1.0, completed_tests / total_tests)
+            percent = low + (high - low) * fraction
+            detail = f"{completed_tests}/{total_tests} testes | {detail}"
+        else:
+            percent = min(high, low + 0.5)
+        progress(percent, detail)
+
     try:
-        result = subprocess.run(
-            command, cwd=cwd, env=env, capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=timeout,
+        process = subprocess.Popen(
+            command, cwd=cwd, env=env, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+            errors="replace", bufsize=1,
         )
-        status = "PASS" if result.returncode == 0 else "FAIL"
+        lines: queue.Queue[str | None] = queue.Queue()
+
+        def read_output() -> None:
+            assert process.stdout is not None
+            try:
+                for item in process.stdout:
+                    lines.put(item)
+            finally:
+                lines.put(None)
+
+        threading.Thread(target=read_output, daemon=True).start()
+        stream_closed = False
+        update("iniciando")
+        while not stream_closed:
+            if time.monotonic() - started > timeout:
+                timed_out = True
+                process.kill()
+                break
+            try:
+                item = lines.get(timeout=0.5)
+            except queue.Empty:
+                update("em execução; aguardando saída")
+                continue
+            if item is None:
+                stream_closed = True
+                continue
+            output_tail += item
+            output_tail = output_tail[-12000:]
+            collected = re.search(r"collected\s+(\d+)\s+items?", item, re.IGNORECASE)
+            if collected:
+                total_tests = max(1, int(collected.group(1)))
+                update("testes coletados")
+            if re.search(r"\b(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)\b", item):
+                completed_tests += 1
+                update(item.strip())
+        if timed_out:
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+            status, return_code = "TIMEOUT", None
+        else:
+            return_code = process.wait()
+            status = "PASS" if return_code == 0 else "FAIL"
+        if progress is not None:
+            progress(high, f"{completed_tests}/{total_tests} testes | {status}")
         return {
             "name": name, "command": command, "status": status,
-            "return_code": result.returncode,
+            "return_code": return_code,
             "duration_seconds": round(time.monotonic() - started, 3),
-            "stdout_tail": result.stdout[-12000:],
-            "stderr_tail": result.stderr[-12000:],
-        }
-    except subprocess.TimeoutExpired as exc:
-        stdout = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        stderr = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-        return {
-            "name": name, "command": command, "status": "TIMEOUT",
-            "return_code": None,
-            "duration_seconds": round(time.monotonic() - started, 3),
-            "stdout_tail": stdout[-12000:], "stderr_tail": stderr[-12000:],
+            "stdout_tail": output_tail,
+            "stderr_tail": "",
+            "test_counts": _pytest_counts(output_tail),
         }
     except OSError as exc:
         return {
             "name": name, "command": command, "status": "NOT_RUN",
             "return_code": None, "duration_seconds": round(time.monotonic() - started, 3),
-            "stdout_tail": "", "stderr_tail": f"{type(exc).__name__}: {exc}",
+            "stdout_tail": output_tail[-12000:],
+            "stderr_tail": f"{type(exc).__name__}: {exc}",
         }
 
 
@@ -285,151 +363,11 @@ def _safe_output(root: Path, value: str | None) -> Path:
 
 def collect(root: Path = ROOT, *, timeout: int = 1800, output: str | None = None) -> dict[str, Any]:
     root = root.resolve()
-    repo_root = root.parent
-    before = _git_state(repo_root)
-    sha = _git(repo_root, "rev-parse", "HEAD")
-    branch = _git(repo_root, "branch", "--show-current")
-    env_file_present = (root / ".env").exists()
-    local_config_present = (root / "config" / "pipeline.toml").exists()
-    clean_env, redacted_count = _sanitize_env()
-
-    tools = {"ffmpeg": _tool_version("ffmpeg"), "ffprobe": _tool_version("ffprobe")}
-    commands = []
-    assertions = {}
-
-    with tempfile.TemporaryDirectory(prefix="biblr-local-baseline-") as temp:
-        temp_root = Path(temp) / root.name
-        temp_root.mkdir(parents=True)
-        copied = _copy_tracked_snapshot(root, temp_root)
-        pycache = Path(temp) / "pycache"
-        run_env = dict(clean_env)
-        run_env["PYTHONPYCACHEPREFIX"] = str(pycache)
-
-        commands.append(_run(
-            "compileall",
-            [sys.executable, "-m", "compileall", "-q", "vbp", "scripts"],
-            temp_root, run_env, timeout,
-        ))
-
-        research_files = sorted((temp_root / "tests").glob("test_research_*.py"))
-        for name in RESEARCH_TESTS:
-            candidate = temp_root / "tests" / name
-            if candidate.is_file():
-                research_files.append(candidate)
-        research_files = sorted(set(research_files))
-        research_args = [str(path.relative_to(temp_root)) for path in research_files]
-
-        full = _run(
-            "pytest_full",
-            [sys.executable, "-m", "pytest", "-o", "addopts=", "-q", "-rs",
-             "--basetemp", str(Path(temp) / "pytest-full")],
-            temp_root, run_env, timeout,
-        )
-        full["test_counts"] = _pytest_counts(full["stdout_tail"] + "\n" + full["stderr_tail"])
-        commands.append(full)
-
-        if research_args:
-            research = _run(
-                "pytest_research",
-                [sys.executable, "-m", "pytest", "-o", "addopts=", "-q", "-rs",
-                 "--basetemp", str(Path(temp) / "pytest-research"), *research_args],
-                temp_root, run_env, timeout,
-            )
-            research["test_files"] = research_args
-            research["test_counts"] = _pytest_counts(research["stdout_tail"] + "\n" + research["stderr_tail"])
-        else:
-            research = {"name": "pytest_research", "status": "NOT_RUN", "test_files": [], "test_counts": {}}
-        commands.append(research)
-
-        doctor = _run(
-            "doctor",
-            [sys.executable, "scripts/vbp.py", "doctor"],
-            temp_root, run_env, timeout,
-        )
-        assertions["doctor"] = _doctor_acceptance(doctor["stdout_tail"])
-        if doctor["status"] != "PASS":
-            assertions["doctor"]["status"] = "FAIL"
-        commands.append(doctor)
-
-        if tools["ffmpeg"]["status"] == "PASS" and tools["ffprobe"]["status"] == "PASS":
-            demo_command = _run(
-                "demo",
-                [sys.executable, "scripts/vbp.py", "demo"],
-                temp_root, run_env, timeout,
-            )
-            assertions["demo"] = (
-                _validate_demo(temp_root, run_env, timeout)
-                if demo_command["status"] == "PASS"
-                else {"status": "FAIL", "reason": "comando demo falhou"}
-            )
-            commands.append(demo_command)
-        else:
-            assertions["demo"] = {"status": "NOT_RUN", "reason": "FFmpeg/FFprobe indisponível"}
-        assertions["demo"]["status"] = (
-            "FAIL" if assertions["demo"]["status"] == "FAIL"
-            else assertions["demo"]["status"]
-        )
-
-    after = _git_state(repo_root)
-    required_statuses = [row["status"] for row in commands]
-    required_statuses.extend([assertions["doctor"]["status"], assertions["demo"]["status"]])
-    overall = "PASS" if all(status == "PASS" for status in required_statuses) else "FAIL"
-
-    report = {
-        "schema_version": "biblr.local_baseline.v1",
-        "collected_at": datetime.now(timezone.utc).isoformat(),
-        "overall_status": overall,
-        "repository": {
-            "root": str(repo_root),
-            "branch": branch,
-            "commit": sha,
-            "state_before": before,
-            "state_after": after,
-            "local_env_file_present": env_file_present,
-            "local_pipeline_config_present": local_config_present,
-        },
-        "environment": {
-            "os": platform.system(),
-            "os_release": platform.release(),
-            "os_version": platform.version(),
-            "architecture": platform.machine(),
-            "python": platform.python_version(),
-            "python_executable": sys.executable,
-            "ffmpeg": tools["ffmpeg"],
-            "ffprobe": tools["ffprobe"],
-            "secret_environment_variables_removed": redacted_count,
-        },
-        "snapshot": copied,
-        "commands": commands,
-        "assertions": assertions,
-        "research_audit": {
-            "status": research["status"],
-            "test_files": research.get("test_files", []),
-            "test_counts": research.get("test_counts", {}),
-            "scope": [
-                "Research Store", "contracts", "ingestion", "retrieval",
-                "claims", "citations", "source review", "research workflow",
-            ],
-        },
-        "safety": {
-            "runs_in_sanitized_temporary_copy": True,
-            "local_env_and_pipeline_config_excluded_from_snapshot": True,
-            "provider_credentials_removed_from_child_environment": True,
-            "provider_live_flags_enabled": False,
-            "automatic_fixes_or_git_mutations": False,
-            "note": "A suíte é executada sem credenciais de provedores e sem flags live; o script não altera arquivos do checkout.",
-        },
-        "limitations": [
-            "Este relatório mede o estado local copiado no início da execução, não uma implantação em nuvem.",
-            "Doctor verifica dependências locais; credenciais e contas de provedores não são testadas.",
-            "PASS em testes não equivale a aprovação editorial, direitos de voz/imagem ou autorização de publicação.",
-            "O estado do checkout é observado antes e depois; arquivos ignorados pelo Git não são enumerados.",
-        ],
-    }
-    target = _safe_output(root, output)
+    overall_started = time.monotonic()
     report["report_path"] = str(target)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    checkpoint("concluído", 100, overall, f"baseline {overall}")
     return report
 
 
