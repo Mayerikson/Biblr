@@ -719,7 +719,7 @@ def cmd_alerts(cfg, args) -> int:
             if not args.confirm_network: raise ValueError("a captura do artigo exige --confirm-network")
             result = alert_intelligence.import_entry(state, research_cli.ResearchStore(state), args.entry_id)
             _print(result); return 0
-    except (alert_intelligence.AlertIntelligenceError, research_cli.ResearchDiscoveryError) as exc:
+    except ValueError as exc:
         print(f"alerts: {exc}", file=sys.stderr); return 2
     except (OSError, sqlite3.Error) as exc:
         print(f"alerts: falha ao acessar arquivo ou banco ({type(exc).__name__})", file=sys.stderr); return 1
