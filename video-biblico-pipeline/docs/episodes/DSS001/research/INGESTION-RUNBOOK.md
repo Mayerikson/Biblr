@@ -38,7 +38,7 @@ Antes de qualquer operação que invoque LLM, inspecionar `config/pipeline.toml`
 
 ## 3. Captura de URLs curadas
 
-A captura em lote é o caminho preferencial: o manifesto versionado contém as sete URLs, metadados bibliográficos e chaves de origem. O comando valida todas as entradas antes de iniciar a rede, executa sequencialmente, isola falhas e preserva os sucessos:
+A captura em lote é o caminho preferencial: o manifesto versionado contém as oito URLs, metadados bibliográficos e chaves de origem. O comando valida todas as entradas antes de iniciar a rede, executa sequencialmente, isola falhas e preserva os sucessos:
 
 ```bat
 python scripts\\vbp.py research ingest-manifest --file "docs\\episodes\\DSS001\\research\\SOURCE-MANIFEST.json" --confirm-network --output "workspace\\reports\\DSS001-capture.json"
@@ -51,7 +51,7 @@ Para repetir somente uma fonte que falhou, use `research ingest-url` com a URL e
 
 Para cada execução, registrar em uma planilha/nota operacional:
 
-- ID editorial do registro (DSS-SRC-001 a DSS-SRC-007);
+- ID editorial do registro (DSS-SRC-001 a DSS-SRC-008);
 - `source_id`;
 - lista de `evidence_ids`;
 - `canonical_url`;
