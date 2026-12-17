@@ -167,3 +167,38 @@ execute `python scripts/vbp.py run --episode DSS001 --until NARRACAO` sem flags 
 A CLI pode percorrer as etapas anteriores à narração. Se houver cenas de áudio pendentes,
 a etapa informa o custo estimado ou o requisito que bloqueou a simulação. A autorização
 de TTS real é separada da aprovação editorial e da publicação.
+
+## Uso local do Piper — validação sem API paga
+
+O adaptador Piper é uma opção de síntese local para validar o caminho de narração sem
+chamadas TTS remotas. Ele não herda aprovação editorial nem direitos de outros perfis.
+
+1. Instale o runtime Piper conforme a documentação oficial do projeto e mantenha o
+   executável acessível no ambiente local.
+2. Baixe manualmente um modelo cuja licença permita o uso pretendido. Guarde o arquivo
+   `.onnx` e o respectivo `.onnx.json` fora do Git, dentro do workspace local.
+3. Em `config/pipeline.toml`, configure:
+   ```toml
+   [narracao]
+   provedor = "piper"
+   piper_modelo = "workspace/models/pt_BR-modelo.onnx"
+   ```
+4. Confirme que o JSON associado declara `audio.sample_rate` válido e que a licença
+   do modelo está arquivada na ficha local do perfil.
+5. Execute o episódio até NARRACAO com o ambiente local preparado:
+   `python scripts/vbp.py run --episode DSS001 --until NARRACAO`
+6. Inspecione o WAV gerado, ouça a amostra e registre a avaliação humana antes de
+   selecionar a voz para produção.
+
+O adaptador valida a presença e a identidade SHA-256 do modelo e do JSON, confere
+a frequência declarada contra o WAV, e descarta saídas se os arquivos de referência
+mudarem ou desaparecerem durante a síntese. O cache é vinculado ao conteúdo dos
+dois arquivos, não apenas ao caminho.
+
+**Limites:** Piper local não exige chave de API nem chamada TTS paga, mas o download
+do modelo pode depender de rede e a licença precisa ser verificada separadamente.
+A execução local não comprova qualidade auditiva, direitos comerciais, consentimento
+ou aprovação editorial. Não usar voz clonada nem referência de pessoa real sem
+autorização documentada. Não adicionar modelos, WAVs, chaves ou documentos privados
+ao Git.
+
