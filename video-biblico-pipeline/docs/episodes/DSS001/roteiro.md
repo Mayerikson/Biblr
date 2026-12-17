@@ -4,7 +4,7 @@
 
 ## Gancho
 
-Em 1947, uma caverna nas falésias do deserto guardava algo que ninguém esperava: antigos rolos escondidos em jarros. A descoberta feita por pastores beduínos desencadearia uma investigação que revelaria milhares de fragmentos e mudaria o estudo do judaísmo do período do Segundo Templo. Mas o que esses manuscritos realmente permitem afirmar — e quais mistérios continuam sem resposta?
+Em 1947, antigos rolos vieram à luz numa caverna perto de Qumran, junto ao Mar Morto. Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros manuscritos. Nos anos seguintes, novas buscas revelaram milhares de fragmentos e mudaram o estudo do judaísmo do período do Segundo Templo. Mas o que esses textos realmente permitem afirmar?
 
 ## 1. Um deserto, muitas histórias
 
@@ -18,13 +18,13 @@ Mas uma pergunta permaneceu: quem reuniu esses textos e por que eles foram guard
 
 ## 2. A descoberta de 1947
 
-Em 1947, pastores beduínos procuravam um animal nas proximidades de Qumran. Um deles lançou uma pedra em uma abertura na rocha e ouviu o som de cerâmica se quebrando. Ao investigar a caverna, encontrou recipientes antigos e rolos.
+Segundo a versão mais difundida da descoberta, pastores beduínos encontraram os primeiros rolos numa caverna perto de Qumran, em 1947.
 
 A notícia da descoberta chegou a comerciantes e estudiosos. Os primeiros manuscritos passaram por diferentes mãos antes que pesquisadores reconhecessem a dimensão histórica do achado.
 
 A descoberta não aconteceu de uma só vez. Entre 1947 e 1956, outras cavernas da região foram exploradas, revelando milhares de fragmentos e manuscritos. Alguns estavam relativamente preservados; muitos outros chegaram até nós em pedaços pequenos, que exigiram trabalho minucioso de identificação e reconstrução.
 
-Imagine entrar naquela caverna sem saber o que havia ali. À luz limitada, diante de recipientes antigos e rolos frágeis, seria impossível imaginar imediatamente que aqueles objetos se tornariam peças centrais para o estudo da Antiguidade. O impacto da descoberta só se tornaria claro com o trabalho de conservação, comparação e pesquisa.
+A importância dos rolos tornou-se mais clara à medida que estudiosos passaram a examiná-los. O trabalho de conservação e comparação ajudou a revelar o que aqueles fragmentos podiam contar sobre a Antiguidade.
 
 ## 3. O Grande Rolo de Isaías
 
@@ -32,23 +32,23 @@ Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado
 
 Sua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico. Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças.
 
-Essas diferenças não devem ser escondidas nem tratadas como prova de que os textos são idênticos. Há variações de grafia, escolhas de palavras, omissões, acréscimos e outras características de transmissão manuscrita. Cada caso precisa ser analisado em seu contexto.
+Ao comparar o Grande Rolo de Isaías com o texto massorético, os pesquisadores encontram diferenças. Em Isaías 53:11, o 1QIsaᵃ inclui a palavra 'luz' depois de 'ver', leitura também atestada em outros manuscritos de Qumran e na tradição grega, enquanto o texto massorético não traz essa palavra. Em Isaías 2:9b–10, o 1QIsaᵃ não contém a segunda metade do versículo 9 nem o versículo 10; esses trechos aparecem em outros testemunhos antigos. A interpretação dessas diferenças exige comparar os manuscritos, sem presumir que uma única cópia resolva toda a história do texto.
 
 O Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão bíblica. Ele oferece uma testemunha antiga e concreta, permitindo observar como um texto foi copiado, preservado e transmitido ao longo do tempo.
 
 ## 4. Uma biblioteca de vozes diferentes
 
-Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras comunitárias, hinos, orações, escritos apocalípticos e documentos relacionados à vida religiosa e jurídica judaica.
+Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras e normas comunitárias, hinos, orações, escritos apocalípticos e outros textos relacionados à vida religiosa judaica.
 
 Essa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir. Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro.
 
-Alguns documentos apresentam regras rigorosas para a comunidade a que se destinavam. Outros reinterpretam passagens bíblicas ou descrevem conflitos cósmicos entre forças do bem e do mal.
+A Regra da Comunidade apresenta normas para a vida do grupo chamado yahad. O Comentário de Habacuque interpreta passagens do profeta. Já o Rolo da Guerra descreve um confronto escatológico entre os Filhos da Luz e os Filhos das Trevas.
 
-A presença desses escritos ajuda a estudar as correntes do judaísmo antigo. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.
+Esses documentos ilustram a diversidade de escritos preservados. Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.
 
 ## 5. Como os manuscritos sobreviveram
 
-A preservação dos documentos está relacionada às condições naturais da região. O clima árido e a baixa umidade de áreas próximas ao Mar Morto favoreceram a sobrevivência de materiais orgânicos que, em ambientes mais úmidos, se degradariam com maior rapidez.
+As condições secas da região foram um dos fatores que ajudaram a preservar materiais orgânicos. O estado de conservação variou de um manuscrito para outro.
 
 Isso não significa que os manuscritos tenham permanecido intactos. Muitos chegaram fragmentados, e a exposição ao ambiente depois da descoberta trouxe novos desafios. Luz, umidade, temperatura, manipulação e o próprio estado de fragilidade dos materiais exigem cuidados especializados.
 
@@ -88,28 +88,37 @@ As fontes abaixo estão vinculadas às seções e cenas correspondentes do story
 - [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
 - [Library of Congress — The Qumran Community](https://www.loc.gov/exhibits/scrolls/comm.html)
 - [Library of Congress — The Qumran Library](https://www.loc.gov/exhibits/scrolls/libr.html)
+- [Library of Congress — Two Thousand Years Later](https://www.loc.gov/exhibits/scrolls/today.html)
+- [Israel Antiquities Authority — Discovery Sites](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites)
 
 ### 2. A descoberta de 1947
 - [Israel Antiquities Authority — Discovery and Publication](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)
 - [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
+- [Israel Antiquities Authority — Discovery Sites](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites)
 
 ### 3. O Grande Rolo de Isaías
 - [Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll](https://dss.collections.imj.org.il/isaiah)
 - [Israel Museum — Great Isaiah Scroll exhibition information](https://www.imj.org.il/sites/default/files/IMJ%20Great%20Isaiah%20Scroll%20Exhibition.pdf)
-- [Israel Museum — Digital Dead Sea Scrolls](https://dss.collections.imj.org.il/)
-- [Israel Antiquities Authority — Conservation](https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)
-- [Library of Congress — The Qumran Library](https://www.loc.gov/exhibits/scrolls/libr.html)
+- [John D. Meade — “He will see light” in Isaiah 53:11](https://evangelicaltextualcriticism.blogspot.com/2020/04/he-will-see-light-in-isaiah-5311.html)
+- [Evidencepage — The Great Isaiah Scroll: textual variants at Isaiah 2:9b–10 and 53:11](https://evidencepage.org/objects-inscriptions/dead-sea-scrolls-great-isaiah-scroll/)
+- Eugene Ulrich, “The Great Isaiah Scroll: Light on Additions in the MT,” in *The Dead Sea Scrolls and the Developmental Composition of the Bible* (VTSup 169; Leiden: Brill, 2015), 109–129.
 
 ### 4. Uma biblioteca de vozes diferentes
 - [Library of Congress — The Qumran Library](https://www.loc.gov/exhibits/scrolls/libr.html)
 - [Library of Congress — The Qumran Community](https://www.loc.gov/exhibits/scrolls/comm.html)
 - [Library of Congress — The Psalms Scroll](https://www.loc.gov/exhibits/scrolls/scr1.html)
 - [Israel Antiquities Authority — Discovery and Publication](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US)
+- [Israel Antiquities Authority — Discovery Sites](https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-sites)
+- [Library of Congress — Two Thousand Years Later](https://www.loc.gov/exhibits/scrolls/today.html)
+- [Israel Museum — Rule of Community Scroll (1QS)](https://www.imj.org.il/en/node/6594062)
+- [Israel Museum — The War Scroll (1QM)](https://dss.collections.imj.org.il/war)
+- [Library of Congress — Translation of The Community Rule Scroll](https://www.loc.gov/exhibits/scrolls/trans3.html)
+- [Oxford Academic — War Scroll (1QM), Sons of Light and Sons of Darkness](https://academic.oup.com/jts/article/70/1/21/5404472)
 
 ### 5. Como os manuscritos sobreviveram
 - [Library of Congress — Scrolls from the Dead Sea: Introduction](https://www.loc.gov/exhibits/scrolls/intr.html)
-- [The Metropolitan Museum of Art — Dead Sea Scroll Jar and Lid](https://www.metmuseum.org/art/collection/search/325659)
-- [Israel Antiquities Authority — Conservation](https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)
+- [Israel Antiquities Authority — Conservation](https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US)
+- [Israel Museum — Conserving the Great Isaiah Scroll (April 2026)](https://www.imj.org.il/en/node/6594533)
 - [Israel Antiquities Authority — Digital Dead Sea Scrolls Library](https://www.deadseascrolls.org.il/)
 
 ### 6. O que mudou depois da descoberta
@@ -122,4 +131,4 @@ As fontes abaixo estão vinculadas às seções e cenas correspondentes do story
 
 ### Conclusão
 - [Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later](https://www.loc.gov/exhibits/scrolls/today.html)
-- [Israel Antiquities Authority — Conservation](https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US)
+- [Israel Antiquities Authority — Conservation](https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US)
