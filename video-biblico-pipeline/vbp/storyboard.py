@@ -57,7 +57,7 @@ SHOT_MOTION = {
 # All motions supported by the renderer. SHOT_MOTION contains defaults, not an allowlist.
 SUPPORTED_MOTIONS = frozenset({
     "zoom_in", "zoom_in_slow", "zoom_out", "zoom_out_slow",
-    "pan_right", "pan_left", "tilt_up", "static", "dutch",
+    "pan_right", "pan_left", "tilt_up", "static", "dutch", "fixo",  # legacy alias for static
 })
 
 def _normalize_visual_text(value: str) -> str:
