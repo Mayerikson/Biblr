@@ -1,8 +1,8 @@
 # DSS001 — Registro inicial de fontes para Research Intelligence
 
-**Estado:** SEED REGISTER — fontes identificadas, ainda não ingeridas no SQLite e não aprovadas para liberação editorial.  
-**Perfil editorial:** `biblr-biblical`  
-**Tema:** Manuscritos do Mar Morto, descoberta, contexto de Qumran, diversidade textual e conservação.  
+**Estado:** SEED REGISTER — fontes identificadas, ainda não ingeridas no SQLite e não aprovadas para liberação editorial.
+**Perfil editorial:** `biblr-biblical`
+**Tema:** Manuscritos do Mar Morto, descoberta, contexto de Qumran, diversidade textual e conservação.
 **Regra:** este documento é um roteiro de coleta. Não substitui a captura integral, o hash, a segmentação, a revisão humana e o ledger de evidências do Biblr.
 
 ## 1. Fontes selecionadas
