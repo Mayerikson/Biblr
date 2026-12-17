@@ -92,9 +92,21 @@ class AuthorizationLedger:
                     status TEXT NOT NULL CHECK(status IN ('PENDING','APPROVED','REJECTED','EXPIRED')),
                     decided_by TEXT,
                     decided_at TEXT,
-                    grant_id TEXT UNIQUE REFERENCES multimodal_grants(grant_id)
+                    grant_id TEXT UNIQUE REFERENCES multimodal_grants(grant_id),
+                    decision_reason TEXT
                 );
             """)
+
+            request_columns = {
+                row["name"] for row in conn.execute(
+                    "PRAGMA table_info(multimodal_grant_requests)"
+                ).fetchall()
+            }
+            if "decision_reason" not in request_columns:
+                conn.execute(
+                    "ALTER TABLE multimodal_grant_requests ADD COLUMN decision_reason TEXT"
+                )
+
 
     @staticmethod
     def _now(now: datetime | None = None) -> datetime:
@@ -191,9 +203,9 @@ class AuthorizationLedger:
                 raise AuthorizationError("grant request has expired")
             conn.execute(
                 """UPDATE multimodal_grant_requests
-                SET status='REJECTED', decided_by=?, decided_at=?
+                SET status='REJECTED', decided_by=?, decided_at=?, decision_reason=?
                 WHERE request_id=? AND status='PENDING'""",
-                (rejected_by.strip(), instant.isoformat(), request_id),
+                (rejected_by.strip(), instant.isoformat(), reason.strip(), request_id),
             )
             return True
 
