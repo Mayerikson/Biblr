@@ -13,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence, global_topic_intelligence
+from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence, global_topic_intelligence, localization
 from .art_review import review_storyboard
 from .config import ROOT, load_config
 from .llm import FakeProvider
@@ -746,6 +746,25 @@ def cmd_topics(cfg, args) -> int:
         return 1
 
 
+def cmd_localization(cfg, args) -> int:
+    """List supported locales or produce a planning-only localization matrix."""
+    try:
+        if args.action == "languages":
+            _print(localization.list_languages())
+            return 0
+        if args.action == "plan":
+            _print(localization.build_localization_plan(
+                editorial_profile_id=args.profile,
+                target_languages=args.target or None,
+                episode_id=args.episode,
+            ))
+            return 0
+    except ValueError as exc:
+        print(f"localization: {exc}", file=sys.stderr)
+        return 2
+    return 2
+
+
 def cmd_backup(cfg, args) -> int:
     backup_dir = cfg.workspace / "backups"
     database = cfg.workspace / "estado.sqlite3"
@@ -1032,6 +1051,15 @@ def main(argv: list[str] | None = None) -> int:
     rb.add_argument("--fake-llm", action="store_true",
                     help="usa o provedor fictício de demonstração, sem chamadas externas")
 
+
+    localization_cmd = sub.add_parser("localization", help="contratos de localização multilíngue")
+    localization_sub = localization_cmd.add_subparsers(dest="action", required=True)
+    localization_sub.add_parser("languages", help="lista idiomas e códigos suportados")
+    localization_plan = localization_sub.add_parser("plan", help="gera matriz de planejamento sem traduzir ou publicar")
+    localization_plan.add_argument("--profile", default="biblr-biblical")
+    localization_plan.add_argument("--episode", help="ID opcional do episódio")
+    localization_plan.add_argument("--target", action="append", help="idioma de destino; pode repetir (padrão: en, es, zh-CN, ru)")
+
     topics = sub.add_parser("topics", help="Global Topic Intelligence: cruza Trends, Alerts e Research")
     topics_sub = topics.add_subparsers(dest="action", required=True)
     topics_report = topics_sub.add_parser("report", help="gera triagem consolidada sem rede ou LLM")
@@ -1100,7 +1128,7 @@ def main(argv: list[str] | None = None) -> int:
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
                 "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
-                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts, "topics": cmd_topics}
+                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts, "topics": cmd_topics, "localization": cmd_localization}
     return handlers[args.cmd](cfg, args)
 
 
