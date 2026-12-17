@@ -193,3 +193,24 @@ def test_episode_approval_rejects_manifest_ids_not_matching_script_sections(tmp_
     ok, reason = _research_release_check(store.state, episode_dir)
     assert not ok
     assert "não correspondem" in reason
+
+
+
+def test_episode_cannot_bypass_required_research_by_removing_manifest(tmp_path):
+    store, _, _, episode_dir, _ = make_research_episode(tmp_path)
+    script_path = episode_dir / "roteiro.json"
+    script = json.loads(script_path.read_text(encoding="utf-8"))
+    script.pop("research_manifest", None)
+    script_path.write_text(json.dumps(script), encoding="utf-8")
+    store.state.kv_set(
+        "research_required:TEST-001",
+        {
+            "required": True,
+            "editorial_profile_id": "biblr-biblical",
+            "policy": "grounded-script-v1",
+        },
+    )
+
+    ok, reason = _research_release_check(store.state, episode_dir)
+    assert not ok
+    assert "manifesto ausente" in reason
