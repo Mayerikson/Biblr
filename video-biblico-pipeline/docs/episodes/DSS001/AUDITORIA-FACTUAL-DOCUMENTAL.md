@@ -1,3 +1,5 @@
+> **Atualização em 16/12/2026:** este documento permanece como auditoria preliminar de 10/12 e evidência histórica. A auditoria atual do storyboard oficial de 27 cenas e do recorte CVI-19 está em [AUDITORIA-HISTORICA-VISUAL-27-CENAS.md](AUDITORIA-HISTORICA-VISUAL-27-CENAS.md). A cópia corrigida do CVI-19 está em [storyboard-revisado-v2.json](cvi-19/storyboard-revisado-v2.json); a V1 e a decisão DEC-002 foram preservadas.
+
 # DSS001 — auditoria factual e documental preliminar
 
 **Data:** 10/12/2026
@@ -54,7 +56,7 @@ Os prompts das cenas 4, 5, 6, 7, 12, 13 e 15 usam “papiro” como se o materia
 **Recomendação:** quando a fonte não identificar o manuscrito, usar “fragmento de manuscrito antigo” ou “material orgânico de escrita” sem especificar o suporte. Quando a cena representar o Grande Rolo de Isaías (1QIsaᵃ), usar pergaminho, conforme a documentação institucional. Não alterar a decisão de manter a cena 8 genérica.
 
 Fonte:
-- Israel Antiquities Authority — Conservation: https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US
+- Israel Antiquities Authority — Conservation: https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US
 
 ### F-03 — Referências incompletas no recorte CVI-19
 
@@ -75,7 +77,7 @@ Alguns prompts descrevem detalhes procedimentais específicos (por exemplo, luva
 **Recomendação:** representar o ambiente de conservação de forma genérica e cuidadosa, sem inventar protocolos, instrumentos ou gestos técnicos. Quando um procedimento específico for importante para a cena, exigir referência institucional que o documente.
 
 Fonte de contexto:
-- Israel Antiquities Authority — Conservation: https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US
+- Israel Antiquities Authority — Conservation: https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation?locale=en_US
 
 ### F-05 — Uso da referência do Metropolitan Museum
 
