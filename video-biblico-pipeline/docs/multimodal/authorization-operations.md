@@ -76,3 +76,22 @@ The operating organization must authenticate the requester and approver out of b
 Do not treat a typed name as proof of identity, and do not approve requests without
 independent owner verification. Provider enablement and production activation remain
 separate gates.
+
+
+## Reject and expire pending requests
+
+A reviewer can reject a pending request with an explicit reason:
+
+```cmd
+python scripts/vbp.py multimodal reject-request --request-id REQUEST_ID --rejected-by reviewer --reason "scope not approved" --confirm
+```
+
+The requester cannot reject their own request. Rejection does not create a grant.
+Expired pending requests can be marked in a bounded maintenance pass:
+
+```cmd
+python scripts/vbp.py multimodal expire-requests
+```
+
+The expiry sweep only changes PENDING requests whose expiry timestamp has passed.
+It never creates grants, changes existing grants or initiates provider calls.
