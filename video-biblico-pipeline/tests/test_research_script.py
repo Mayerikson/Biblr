@@ -320,3 +320,18 @@ def test_script_manifest_rejects_missing_source_provenance(tmp_path):
             "texto": "Afirmação rastreável.",
             "claim_ids": [built["claims"][0]["claim_id"]],
         }], context)
+
+def test_script_manifest_rejects_sections_without_claim_ids(tmp_path):
+    import pytest
+    from vbp.research_script import ResearchScriptError
+
+    store, _, _ = make_context(tmp_path)
+    context = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    with pytest.raises(ResearchScriptError, match="cada seção precisa"):
+        build_script_research_manifest([{
+            "titulo": "Seção sem lastro",
+            "texto": "Afirmação sem vínculo com evidência.",
+            "claim_ids": [],
+        }], context)
