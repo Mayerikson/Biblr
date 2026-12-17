@@ -13,7 +13,7 @@ A integração Piper utiliza o registro local `<voice_library>/piper-registry.js
 4. Após conferir a licença e guardar a evidência, registrar seleção:
    `python scripts/vbp.py voice select --profile dss001 --provider piper --reviewer "editor" --rights-evidence "referência documental" --confirm-rights`
 
-A síntese cria um recibo JSON adjacente ao WAV. O registro só aceita recibo marcado como `SAMPLE_CREATED`, provider `piper`, modo `local`, caminho correspondente, SHA-256 do WAV e identidade ONNX/JSON iguais ao bind.
+A síntese cria um recibo JSON adjacente ao WAV. O registro só aceita recibo JSON regular de até 64 KiB, marcado como `SAMPLE_CREATED`, provider `piper`, modo `local`, caminho correspondente, SHA-256 do WAV e identidade ONNX/JSON iguais ao bind. Recibos ausentes, symlinks, JSON inválido ou oversized são rejeitados.
 
 ## Segurança e limites
 
