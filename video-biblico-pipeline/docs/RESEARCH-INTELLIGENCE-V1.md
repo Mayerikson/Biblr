@@ -176,6 +176,7 @@ Isso comprova a suíte automatizada offline e os caminhos sintéticos cobertos p
 - Cada decisão humana (`VERIFIED`, `REJECTED`, `REVIEW_REQUIRED`, `INACCESSIBLE`) registra revisor, justificativa, timestamp, perfil e hash do conteúdo da fonte.
 - A revisão não altera o registro de ingestão nem promove automaticamente `verification_status`; a proveniência original permanece preservada.
 - O contexto e o manifesto do roteiro passam a expor `source_review_gate` e a decisão de revisão por fonte. Fontes cuja decisão humana mais recente seja `REJECTED` deixam de fornecer claims ao roteiro.
+- A decisão humana é válida apenas para o SHA-256 exato revisado. Se o conteúdo associado à fonte mudar, a revisão passa a `STALE_REVIEW`, o gate retorna a `PENDING` e uma rejeição antiga não bloqueia conteúdo novo.
 - Ausência de revisão mantém o gate em `PENDING`; avaliações `DIRECT` continuam significando apenas suporte textual, não autoridade da fonte.
 - Cobertura automatizada adicionada para decisões, histórico append-only, rejeição de fontes e manifesto de rastreabilidade. Homologação depende da CI do novo HEAD.
 
