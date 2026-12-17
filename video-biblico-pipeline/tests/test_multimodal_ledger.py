@@ -224,3 +224,71 @@ def test_audit_rejects_unknown_reservation_status(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
     with pytest.raises(ValueError, match="invalid reservation status"):
         ledger.list_reservations(status="MAGIC")
+
+
+
+def _request_grant(ledger, *, requested_by="producer", expires=NOW + timedelta(days=2)):
+    return ledger.request_grant(
+        provider_id="cloudflare", model_id="flux-test",
+        capability="image_generation", operation="generate",
+        max_cost=Decimal("0.25"), currency="USD",
+        requested_by=requested_by, expires_at=expires,
+        max_calls=2, editorial_profile_id="biblr-biblical", now=NOW,
+    )
+
+
+def test_grant_request_is_pending_and_does_not_authorize_dispatch(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    request_id = _request_grant(ledger)
+    assert ledger.get_grant(request_id) is None
+    assert ledger.list_grants() == []
+    requests = ledger.list_grant_requests(status="PENDING")
+    assert len(requests) == 1
+    assert requests[0]["request_id"] == request_id
+    assert requests[0]["status"] == "PENDING"
+
+
+def test_grant_approval_requires_a_distinct_second_person_and_is_atomic(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    request_id = _request_grant(ledger, requested_by="alice")
+    with pytest.raises(AuthorizationError, match="different people"):
+        ledger.approve_grant_request(request_id, approved_by="Alice", now=NOW)
+    assert ledger.list_grant_requests(status="PENDING")
+
+    issued = ledger.approve_grant_request(request_id, approved_by="bob", now=NOW)
+    persisted = ledger.get_grant(issued.grant_id)
+    assert persisted == issued
+    assert persisted.approved_by == "bob"
+    assert persisted.max_cost == Decimal("0.25")
+    assert ledger.list_grant_requests(status="APPROVED")[0]["grant_id"] == issued.grant_id
+    with pytest.raises(AuthorizationError, match="not pending"):
+        ledger.approve_grant_request(request_id, approved_by="carol", now=NOW)
+
+
+def test_expired_grant_request_is_marked_expired_and_never_issued(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    request_id = _request_grant(ledger, expires=NOW + timedelta(minutes=1))
+    with pytest.raises(AuthorizationError, match="expired"):
+        ledger.approve_grant_request(
+            request_id, approved_by="reviewer", now=NOW + timedelta(minutes=2)
+        )
+    assert ledger.list_grant_requests(status="EXPIRED")[0]["request_id"] == request_id
+    assert ledger.list_grants() == []
+
+
+def test_grant_request_rejects_naive_expiry_and_invalid_limits(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    with pytest.raises(Exception):
+        ledger.request_grant(
+            provider_id="cloudflare", model_id="flux-test",
+            capability="image_generation", operation="generate",
+            max_cost="0.25", currency="USD", requested_by="producer",
+            expires_at=datetime(2026, 12, 19), now=NOW,
+        )
+    with pytest.raises(Exception):
+        ledger.request_grant(
+            provider_id="cloudflare", model_id="flux-test",
+            capability="image_generation", operation="generate",
+            max_cost="0.25", currency="USD", requested_by="producer",
+            expires_at=NOW + timedelta(days=1), max_calls=True, now=NOW,
+        )
