@@ -363,3 +363,175 @@ def test_research_ingest_url_cli_requires_explicit_network_confirmation(tmp_path
     )
     assert called[0][2]["organization"] == "Example Archive"
     assert captured[-1]["verification_status"] == "UNVERIFIED"
+
+def test_ingest_manifest_captures_curated_sources_and_isolates_partial_failures(tmp_path):
+    import json
+
+    from vbp.research_cli import ingest_manifest
+    from vbp.research_discovery import FetchResult
+
+    class FakeFetcher:
+        def __init__(self):
+            self.calls = []
+
+        def fetch(self, url):
+            self.calls.append(url)
+            if url.endswith("/unavailable"):
+                raise OSError("simulated upstream failure")
+            return FetchResult(
+                url=url,
+                content_type="text/html",
+                data=(
+                    b"<html><body><h1>Primary records</h1>"
+                    b"<p>The archive preserves primary manuscript records and provenance.</p>"
+                    b"</body></html>"
+                ),
+            )
+
+    manifest = {
+        "schema_version": 1,
+        "editorial_profile_id": "biblr-biblical",
+        "sources": [
+            {
+                "source_key": "DSS-SRC-001",
+                "url": "https://archive.example.org/records",
+                "title": "Archive records",
+                "organization": "Example Archive",
+            },
+            {
+                "source_key": "DSS-SRC-002",
+                "url": "https://archive.example.org/unavailable",
+                "title": "Unavailable source",
+            },
+        ],
+    }
+    manifest_path = tmp_path / "sources.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    store = make_store(tmp_path)
+    fetcher = FakeFetcher()
+
+    result = ingest_manifest(store, manifest_path, fetcher=fetcher)
+
+    assert result["status"] == "PARTIAL"
+    assert result["sources_attempted"] == 2
+    assert result["sources_ingested"] == 1
+    assert result["sources_failed"] == 1
+    assert result["llm_calls"] == 0
+    assert result["human_review_required"] is True
+    assert len(result["manifest_sha256"]) == 64
+    assert result["results"][0]["source_key"] == "DSS-SRC-001"
+    assert result["results"][0]["verification_status"] == "UNVERIFIED"
+    assert result["failures"][0]["source_key"] == "DSS-SRC-002"
+    assert fetcher.calls == [
+        "https://archive.example.org/records",
+        "https://archive.example.org/unavailable",
+    ]
+
+
+def test_ingest_manifest_validates_all_entries_before_network_access(tmp_path):
+    import json
+
+    from vbp.research_cli import ingest_manifest
+
+    class NeverFetch:
+        def __init__(self):
+            self.calls = []
+
+        def fetch(self, url):
+            self.calls.append(url)
+            raise AssertionError("network must not start for invalid manifest")
+
+    manifest = {
+        "schema_version": 1,
+        "editorial_profile_id": "biblr-biblical",
+        "sources": [
+            {
+                "source_key": "DSS-SRC-001",
+                "url": "https://archive.example.org/valid",
+                "title": "Valid entry",
+            },
+            {
+                "source_key": "DSS-SRC-002",
+                "url": "file:///etc/passwd",
+                "title": "Invalid scheme",
+            },
+        ],
+    }
+    manifest_path = tmp_path / "invalid-sources.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    fetcher = NeverFetch()
+
+    with pytest.raises(ValueError, match="HTTP\(S\)"):
+        ingest_manifest(make_store(tmp_path), manifest_path, fetcher=fetcher)
+
+    assert fetcher.calls == []
+
+
+def test_ingest_manifest_rejects_duplicate_keys_and_unknown_fields(tmp_path):
+    import json
+
+    from vbp.research_cli import ingest_manifest
+
+    base = {
+        "schema_version": 1,
+        "editorial_profile_id": "biblr-biblical",
+        "sources": [
+            {
+                "source_key": "DSS-SRC-001",
+                "url": "https://archive.example.org/one",
+                "title": "One",
+            },
+            {
+                "source_key": "DSS-SRC-001",
+                "url": "https://archive.example.org/two",
+                "title": "Two",
+            },
+        ],
+    }
+    path = tmp_path / "duplicate.json"
+    path.write_text(json.dumps(base), encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicada"):
+        ingest_manifest(make_store(tmp_path), path)
+
+    base["sources"] = [{
+        "source_key": "DSS-SRC-003",
+        "url": "https://archive.example.org/three",
+        "title": "Three",
+        "unexpected": "must reject",
+    }]
+    path.write_text(json.dumps(base), encoding="utf-8")
+    with pytest.raises(ValueError, match="campos não permitidos"):
+        ingest_manifest(make_store(tmp_path), path)
+
+
+def test_research_ingest_manifest_cli_requires_explicit_network_confirmation(tmp_path, monkeypatch):
+    from vbp import cli
+
+    store = make_store(tmp_path)
+    captured = []
+    monkeypatch.setattr(cli, "load_config", lambda path=None: {})
+    monkeypatch.setattr(cli, "_state", lambda cfg: store.state)
+    monkeypatch.setattr(cli, "_print", captured.append)
+
+    with pytest.raises(ValueError, match="--confirm-network"):
+        cli.main([
+            "research", "ingest-manifest",
+            "--file", str(tmp_path / "sources.json"),
+        ])
+
+    calls = []
+
+    def fake_ingest_manifest(store_arg, manifest_path):
+        calls.append(manifest_path)
+        return {"status": "PASS", "sources_ingested": 6, "llm_calls": 0}
+
+    monkeypatch.setattr(cli.research_cli, "ingest_manifest", fake_ingest_manifest)
+    rc = cli.main([
+        "research", "ingest-manifest",
+        "--file", str(tmp_path / "sources.json"),
+        "--confirm-network",
+    ])
+
+    assert rc == 0
+    assert calls == [tmp_path / "sources.json"]
+    assert captured[-1]["sources_ingested"] == 6
