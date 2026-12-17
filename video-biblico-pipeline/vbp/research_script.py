@@ -11,6 +11,7 @@ import json
 from .editorial_profiles import load_profile
 from .research_store import ResearchStore
 from .source_review import latest_source_reviews
+from .claim_review import latest_claim_reviews
 
 
 class ResearchScriptError(ValueError):
@@ -177,9 +178,18 @@ def build_script_research_context(
             item["references"].append(source["title"])
 
     claims = list(grouped.values())[:max_claims]
+    claim_reviews = latest_claim_reviews(store, [item["claim_id"] for item in claims])
     for item in claims:
+        review = claim_reviews.get(item["claim_id"])
+        item["claim_review"] = review
+        item["claim_review_decision"] = review["decision"] if review else "UNREVIEWED"
         item["evidence"].sort(key=lambda entry: (entry["source_title"], entry["evidence_id"]))
         item["references"].sort()
+    # A rejected or stale human decision removes the claim from script context.
+    claims = [
+        item for item in claims
+        if item["claim_review_decision"] not in {"REJECTED", "STALE_REVIEW"}
+    ]
     sources = sorted(
         [item for item in source_map.values()
          if any(item["source_id"] in {e["source_id"] for e in claim["evidence"]} for claim in claims)],
@@ -198,9 +208,20 @@ def build_script_research_context(
     }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     review_decisions = {source.get("source_review_decision", "UNREVIEWED") for source in sources}
     source_review_gate = "PASS" if review_decisions and review_decisions == {"VERIFIED"} else "PENDING"
+    claim_review_decisions = {item["claim_review_decision"] for item in claims}
+    claim_review_gate = (
+        "PASS" if claim_review_decisions and claim_review_decisions == {"APPROVED"}
+        else "PENDING"
+    )
+    script_release_gate = (
+        "PASS" if source_review_gate == "PASS" and claim_review_gate == "PASS"
+        else "PENDING"
+    )
     return {
         "status": "PASS" if claims else "BLOCKED",
         "source_review_gate": source_review_gate,
+        "claim_review_gate": claim_review_gate,
+        "script_release_gate": script_release_gate,
         "reason": None if claims else "nenhuma afirmação com suporte direto foi encontrada para o tema",
         "editorial_profile_id": profile.profile_id,
         "topic": topic,
@@ -235,6 +256,8 @@ def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
         "context_sha256": context["context_sha256"],
         "pending_human_review": True,
         "source_review_gate": context.get("source_review_gate", "PENDING"),
+        "claim_review_gate": context.get("claim_review_gate", "PENDING"),
+        "script_release_gate": context.get("script_release_gate", "PENDING"),
         "claim_ids": used_ids,
         "source_ids": used_sources,
         "claims": [
@@ -242,6 +265,8 @@ def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
                 "claim_id": claim["claim_id"],
                 "text": claim["text"],
                 "claim_type": claim["claim_type"],
+                "claim_review": claim.get("claim_review"),
+                "claim_review_decision": claim.get("claim_review_decision", "UNREVIEWED"),
                 "evidence_ids": sorted({item["evidence_id"] for item in claim["evidence"]}),
                 "evidence": [
                     {
