@@ -1,0 +1,293 @@
+"""Persistent authorization and spend-reservation ledger for multimodal actions.
+
+The ledger is deliberately separate from provider adapters. It records grants and
+reservations before dispatch; it never initiates a provider request.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+import sqlite3
+import uuid
+
+from .contracts import (
+    AuthorizationGrant, CapabilityRequest, ContractError, PriceQuote,
+    ReservationStatus, decimal_amount,
+)
+
+
+class AuthorizationError(PermissionError):
+    """A grant does not cover an operation or its approved budget is exhausted."""
+
+
+class ReservationConflict(RuntimeError):
+    """An idempotency key was reused with a different operation."""
+
+
+class AuthorizationLedger:
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    def _connect(self):
+        conn = sqlite3.connect(self.path, timeout=15, isolation_level=None)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute("PRAGMA busy_timeout = 15000")
+        return conn
+
+    def _initialize(self) -> None:
+        with self._connect() as conn:
+            conn.execute("PRAGMA journal_mode = WAL")
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS multimodal_grants (
+                    grant_id TEXT PRIMARY KEY,
+                    provider_id TEXT NOT NULL,
+                    model_id TEXT NOT NULL,
+                    capability TEXT NOT NULL,
+                    operation TEXT NOT NULL,
+                    max_cost TEXT NOT NULL,
+                    currency TEXT NOT NULL,
+                    approved_by TEXT NOT NULL,
+                    approved_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    max_calls INTEGER NOT NULL CHECK(max_calls >= 1),
+                    editorial_profile_id TEXT,
+                    revoked_at TEXT
+                );
+                CREATE TABLE IF NOT EXISTS multimodal_reservations (
+                    reservation_id TEXT PRIMARY KEY,
+                    idempotency_key TEXT NOT NULL UNIQUE,
+                    grant_id TEXT NOT NULL REFERENCES multimodal_grants(grant_id),
+                    provider_id TEXT NOT NULL,
+                    model_id TEXT NOT NULL,
+                    capability TEXT NOT NULL,
+                    operation TEXT NOT NULL,
+                    editorial_profile_id TEXT NOT NULL,
+                    estimated_cost TEXT NOT NULL,
+                    actual_cost TEXT,
+                    currency TEXT NOT NULL,
+                    status TEXT NOT NULL CHECK(status IN
+                        ('RESERVED','STARTED','UNKNOWN','SETTLED','RELEASED','OVERRUN')),
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_multimodal_reservations_grant
+                    ON multimodal_reservations(grant_id, status);
+            """)
+
+    @staticmethod
+    def _now(now: datetime | None = None) -> datetime:
+        instant = now or datetime.now(timezone.utc)
+        if instant.tzinfo is None or instant.utcoffset() is None:
+            raise ContractError("ledger timestamps must be timezone-aware")
+        return instant.astimezone(timezone.utc)
+
+    def add_grant(self, grant: AuthorizationGrant) -> None:
+        if not isinstance(grant, AuthorizationGrant):
+            raise ContractError("grant must be an AuthorizationGrant")
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO multimodal_grants
+                (grant_id, provider_id, model_id, capability, operation, max_cost, currency,
+                 approved_by, approved_at, expires_at, max_calls, editorial_profile_id, revoked_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (grant.grant_id, grant.provider_id, grant.model_id, grant.capability, grant.operation,
+                 str(grant.max_cost), grant.currency, grant.approved_by, grant.approved_at.isoformat(),
+                 grant.expires_at.isoformat(), grant.max_calls, grant.editorial_profile_id,
+                 grant.revoked_at.isoformat() if grant.revoked_at else None),
+            )
+
+    def get_grant(self, grant_id: str) -> AuthorizationGrant | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM multimodal_grants WHERE grant_id = ?", (grant_id,)).fetchone()
+        if row is None:
+            return None
+        return AuthorizationGrant(
+            grant_id=row["grant_id"], provider_id=row["provider_id"], model_id=row["model_id"],
+            capability=row["capability"], operation=row["operation"], max_cost=Decimal(row["max_cost"]),
+            currency=row["currency"], approved_by=row["approved_by"],
+            approved_at=datetime.fromisoformat(row["approved_at"]),
+            expires_at=datetime.fromisoformat(row["expires_at"]), max_calls=row["max_calls"],
+            editorial_profile_id=row["editorial_profile_id"],
+            revoked_at=datetime.fromisoformat(row["revoked_at"]) if row["revoked_at"] else None,
+        )
+
+    def revoke_grant(self, grant_id: str, *, now: datetime | None = None) -> bool:
+        instant = self._now(now).isoformat()
+        with self._connect() as conn:
+            cursor = conn.execute(
+                "UPDATE multimodal_grants SET revoked_at = ? WHERE grant_id = ? AND revoked_at IS NULL",
+                (instant, grant_id),
+            )
+            return cursor.rowcount == 1
+
+    @staticmethod
+    def _scope_matches(grant: AuthorizationGrant, request: CapabilityRequest,
+                       provider_id: str, model_id: str, quote: PriceQuote, now: datetime) -> bool:
+        return grant.permits(
+            provider_id=provider_id, model_id=model_id, capability=request.capability,
+            operation=request.operation, cost=quote.estimated_cost, currency=quote.currency,
+            editorial_profile_id=request.editorial_profile_id, now=now,
+        )
+
+    def reserve(self, *, grant_id: str, request: CapabilityRequest, provider_id: str,
+                model_id: str, quote: PriceQuote, now: datetime | None = None) -> dict:
+        """Reserve budget atomically before dispatch; repeated idempotency keys are safe."""
+        instant = self._now(now)
+        if not isinstance(quote, PriceQuote) or not quote.is_current(instant):
+            raise AuthorizationError("a current, verified price quote is required")
+        if quote.currency != request.currency:
+            raise AuthorizationError("quote currency does not match the request")
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            grant_row = conn.execute(
+                "SELECT * FROM multimodal_grants WHERE grant_id = ?", (grant_id,)
+            ).fetchone()
+            if grant_row is None:
+                raise AuthorizationError("authorization grant not found")
+            grant = AuthorizationGrant(
+                grant_id=grant_row["grant_id"], provider_id=grant_row["provider_id"],
+                model_id=grant_row["model_id"], capability=grant_row["capability"],
+                operation=grant_row["operation"], max_cost=Decimal(grant_row["max_cost"]),
+                currency=grant_row["currency"], approved_by=grant_row["approved_by"],
+                approved_at=datetime.fromisoformat(grant_row["approved_at"]),
+                expires_at=datetime.fromisoformat(grant_row["expires_at"]),
+                max_calls=grant_row["max_calls"], editorial_profile_id=grant_row["editorial_profile_id"],
+                revoked_at=datetime.fromisoformat(grant_row["revoked_at"]) if grant_row["revoked_at"] else None,
+            )
+            if not self._scope_matches(grant, request, provider_id, model_id, quote, instant):
+                raise AuthorizationError("grant scope, expiry, currency, or cost ceiling does not permit this action")
+
+            existing = conn.execute(
+                "SELECT * FROM multimodal_reservations WHERE idempotency_key = ?",
+                (request.idempotency_key,),
+            ).fetchone()
+            if existing is not None:
+                expected = (
+                    grant_id, provider_id, model_id, request.capability, request.operation,
+                    request.editorial_profile_id, str(quote.estimated_cost), quote.currency,
+                )
+                actual = (
+                    existing["grant_id"], existing["provider_id"], existing["model_id"],
+                    existing["capability"], existing["operation"], existing["editorial_profile_id"],
+                    existing["estimated_cost"], existing["currency"],
+                )
+                if actual != expected:
+                    raise ReservationConflict("idempotency key already belongs to a different operation")
+                return dict(existing)
+
+            rows = conn.execute(
+                "SELECT estimated_cost, actual_cost, status FROM multimodal_reservations WHERE grant_id = ?",
+                (grant_id,),
+            ).fetchall()
+            used = Decimal("0")
+            calls = 0
+            for row in rows:
+                if row["status"] == ReservationStatus.RELEASED.value:
+                    continue
+                calls += 1
+                if row["status"] in (ReservationStatus.SETTLED.value, ReservationStatus.OVERRUN.value):
+                    used += Decimal(row["actual_cost"] or row["estimated_cost"])
+                else:
+                    used += Decimal(row["estimated_cost"])
+            if calls >= grant.max_calls:
+                raise AuthorizationError("authorization call limit exhausted")
+            if used + quote.estimated_cost > grant.max_cost:
+                raise AuthorizationError("authorization spend ceiling exhausted")
+
+            reservation_id = str(uuid.uuid4())
+            timestamp = instant.isoformat()
+            conn.execute(
+                """INSERT INTO multimodal_reservations
+                (reservation_id, idempotency_key, grant_id, provider_id, model_id, capability,
+                 operation, editorial_profile_id, estimated_cost, actual_cost, currency, status,
+                 created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)""",
+                (reservation_id, request.idempotency_key, grant_id, provider_id, model_id,
+                 request.capability, request.operation, request.editorial_profile_id,
+                 str(quote.estimated_cost), quote.currency, ReservationStatus.RESERVED.value,
+                 timestamp, timestamp),
+            )
+            row = conn.execute(
+                "SELECT * FROM multimodal_reservations WHERE reservation_id = ?", (reservation_id,)
+            ).fetchone()
+            return dict(row)
+
+    def _transition(self, reservation_id: str, allowed: set[str], target: str, *,
+                    actual_cost: Decimal | None = None, now: datetime | None = None) -> dict:
+        instant = self._now(now)
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT * FROM multimodal_reservations WHERE reservation_id = ?",
+                (reservation_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(reservation_id)
+            if row["status"] == target:
+                if target in (ReservationStatus.SETTLED.value, ReservationStatus.OVERRUN.value):
+                    if Decimal(row["actual_cost"]) != actual_cost:
+                        raise ReservationConflict("settlement already recorded with a different actual cost")
+                return dict(row)
+            if row["status"] not in allowed:
+                raise ReservationConflict(f"cannot transition {row['status']} to {target}")
+            if actual_cost is not None:
+                amount = decimal_amount(actual_cost, field_name="actual_cost")
+                grant_row = conn.execute(
+                    "SELECT max_cost FROM multimodal_grants WHERE grant_id = ?", (row["grant_id"],)
+                ).fetchone()
+                spent = conn.execute(
+                    """SELECT actual_cost, estimated_cost, status FROM multimodal_reservations
+                    WHERE grant_id = ? AND reservation_id != ?""",
+                    (row["grant_id"], reservation_id),
+                ).fetchall()
+                total = amount
+                for item in spent:
+                    if item["status"] == ReservationStatus.RELEASED.value:
+                        continue
+                    if item["status"] in (ReservationStatus.SETTLED.value, ReservationStatus.OVERRUN.value):
+                        total += Decimal(item["actual_cost"] or item["estimated_cost"])
+                    else:
+                        total += Decimal(item["estimated_cost"])
+                if amount > Decimal(row["estimated_cost"]) or total > Decimal(grant_row["max_cost"]):
+                    target = ReservationStatus.OVERRUN.value
+                conn.execute(
+                    "UPDATE multimodal_reservations SET actual_cost = ?, status = ?, updated_at = ? WHERE reservation_id = ?",
+                    (str(amount), target, instant.isoformat(), reservation_id),
+                )
+            else:
+                conn.execute(
+                    "UPDATE multimodal_reservations SET status = ?, updated_at = ? WHERE reservation_id = ?",
+                    (target, instant.isoformat(), reservation_id),
+                )
+            updated = conn.execute(
+                "SELECT * FROM multimodal_reservations WHERE reservation_id = ?", (reservation_id,)
+            ).fetchone()
+            return dict(updated)
+
+    def mark_started(self, reservation_id: str, *, now: datetime | None = None) -> dict:
+        return self._transition(reservation_id, {ReservationStatus.RESERVED.value},
+                                ReservationStatus.STARTED.value, now=now)
+
+    def mark_unknown(self, reservation_id: str, *, now: datetime | None = None) -> dict:
+        return self._transition(
+            reservation_id, {ReservationStatus.RESERVED.value, ReservationStatus.STARTED.value},
+            ReservationStatus.UNKNOWN.value, now=now,
+        )
+
+    def settle(self, reservation_id: str, actual_cost: Decimal, *, now: datetime | None = None) -> dict:
+        return self._transition(
+            reservation_id, {ReservationStatus.STARTED.value, ReservationStatus.UNKNOWN.value},
+            ReservationStatus.SETTLED.value, actual_cost=actual_cost, now=now,
+        )
+
+    def release(self, reservation_id: str, *, now: datetime | None = None) -> dict:
+        """Release only a reservation proven not to have been dispatched."""
+        return self._transition(reservation_id, {ReservationStatus.RESERVED.value},
+                                ReservationStatus.RELEASED.value, now=now)
+
+
+__all__ = ["AuthorizationLedger", "AuthorizationError", "ReservationConflict"]

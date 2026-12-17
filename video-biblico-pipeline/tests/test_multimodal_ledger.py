@@ -1,0 +1,132 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from threading import Barrier
+
+import pytest
+
+from vbp.multimodal import (
+    AuthorizationError, AuthorizationGrant, AuthorizationLedger, CapabilityRequest,
+    PriceQuote, ReservationConflict, RouteMode,
+)
+
+
+NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+
+
+def grant(*, max_cost="1.00", max_calls=3, expires=NOW + timedelta(days=1)):
+    return AuthorizationGrant(
+        grant_id="grant-1", provider_id="router", model_id="reasoner",
+        capability="text", operation="complete", max_cost=Decimal(max_cost),
+        currency="USD", approved_by="owner", approved_at=NOW - timedelta(hours=1),
+        expires_at=expires, max_calls=max_calls, editorial_profile_id="biblr-biblical",
+    )
+
+
+def request(key="idempotency-1"):
+    return CapabilityRequest(
+        task_id="task-1", capability="text", operation="complete",
+        editorial_profile_id="biblr-biblical", mode=RouteMode.AUTOMATIC,
+        idempotency_key=key,
+    )
+
+
+def quote(cost="0.40"):
+    return PriceQuote(
+        estimated_cost=Decimal(cost), currency="USD", unit="request",
+        source="official test fixture", verified_at=NOW - timedelta(hours=1),
+        valid_until=NOW + timedelta(days=1),
+    )
+
+
+def reserve(ledger, key="idempotency-1", cost="0.40"):
+    return ledger.reserve(
+        grant_id="grant-1", request=request(key), provider_id="router",
+        model_id="reasoner", quote=quote(cost), now=NOW,
+    )
+
+
+def test_reservation_survives_reopening_and_settles(tmp_path):
+    path = tmp_path / "multimodal.sqlite3"
+    ledger = AuthorizationLedger(path)
+    ledger.add_grant(grant())
+    created = reserve(ledger)
+    assert created["status"] == "RESERVED"
+    ledger.mark_started(created["reservation_id"], now=NOW)
+    reopened = AuthorizationLedger(path)
+    settled = reopened.settle(created["reservation_id"], Decimal("0.35"), now=NOW)
+    assert settled["status"] == "SETTLED"
+    assert Decimal(settled["actual_cost"]) == Decimal("0.35")
+
+
+def test_idempotency_prevents_duplicate_reservation(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    ledger.add_grant(grant())
+    first = reserve(ledger)
+    again = reserve(ledger)
+    assert first["reservation_id"] == again["reservation_id"]
+    with pytest.raises(ReservationConflict):
+        reserve(ledger, cost="0.50")
+
+
+def test_concurrent_reservations_cannot_exceed_grant_ceiling(tmp_path):
+    path = tmp_path / "state.sqlite3"
+    ledger = AuthorizationLedger(path)
+    ledger.add_grant(grant(max_cost="0.50", max_calls=5))
+    barrier = Barrier(2)
+
+    def worker(key):
+        local = AuthorizationLedger(path)
+        barrier.wait(timeout=5)
+        try:
+            local.reserve(
+                grant_id="grant-1", request=request(key), provider_id="router",
+                model_id="reasoner", quote=quote("0.40"), now=NOW,
+            )
+            return "RESERVED"
+        except AuthorizationError:
+            return "BLOCKED"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(worker, ("first", "second")))
+    assert sorted(outcomes) == ["BLOCKED", "RESERVED"]
+
+
+def test_unknown_outcome_keeps_reservation_and_cannot_be_released(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    ledger.add_grant(grant(max_cost="0.50", max_calls=3))
+    item = reserve(ledger, cost="0.40")
+    ledger.mark_started(item["reservation_id"], now=NOW)
+    unknown = ledger.mark_unknown(item["reservation_id"], now=NOW)
+    assert unknown["status"] == "UNKNOWN"
+    with pytest.raises(ReservationConflict):
+        ledger.release(item["reservation_id"], now=NOW)
+    with pytest.raises(AuthorizationError, match="spend ceiling"):
+        reserve(ledger, key="second", cost="0.20")
+
+
+def test_release_is_allowed_only_before_dispatch(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    ledger.add_grant(grant())
+    item = reserve(ledger)
+    released = ledger.release(item["reservation_id"], now=NOW)
+    assert released["status"] == "RELEASED"
+    assert reserve(ledger, key="second", cost="0.90")["status"] == "RESERVED"
+
+
+def test_overrun_is_recorded_not_hidden(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    ledger.add_grant(grant(max_cost="0.50"))
+    item = reserve(ledger, cost="0.40")
+    ledger.mark_started(item["reservation_id"], now=NOW)
+    settled = ledger.settle(item["reservation_id"], Decimal("0.60"), now=NOW)
+    assert settled["status"] == "OVERRUN"
+    assert Decimal(settled["actual_cost"]) == Decimal("0.60")
+
+
+def test_revoked_or_expired_grants_cannot_reserve(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    ledger.add_grant(grant())
+    assert ledger.revoke_grant("grant-1", now=NOW)
+    with pytest.raises(AuthorizationError):
+        reserve(ledger)
