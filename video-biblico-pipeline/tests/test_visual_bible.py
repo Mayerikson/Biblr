@@ -21,6 +21,14 @@ def bible():
             "aspect_ratio": "16:9",
             "style_reference": "referência visual aprovada a definir",
         },
+        "visual_identity_provenance": {
+            key: {
+                "provenance": "INFERRED",
+                "description": f"Atributo {key} provisório para teste.",
+                "inference_basis": "Fixture sintético; não representa aprovação editorial.",
+            }
+            for key in ("medium", "palette", "lighting", "texture", "aspect_ratio", "style_reference")
+        },
         "scenes": [{
             "scene_id": 1,
             "narrative_function": "Situar a região do Mar Morto.",
@@ -159,4 +167,30 @@ def test_visual_bible_rejects_unknown_camera_move():
     item = bible()
     item["scenes"][0]["composition"]["movement"] = "pan_diagonal"
     with pytest.raises(VisualBibleError, match="movimento não suportado"):
+        evaluate_visual_bible(item)
+
+
+
+def test_visual_identity_requires_provenance_for_every_attribute():
+    item = bible()
+    del item["visual_identity_provenance"]["palette"]
+    with pytest.raises(VisualBibleError, match="cobrir todos os atributos"):
+        evaluate_visual_bible(item)
+
+
+def test_visual_identity_observed_attribute_requires_evidence():
+    item = bible()
+    attribute = item["visual_identity_provenance"]["palette"]
+    attribute["provenance"] = "OBSERVED"
+    attribute.pop("inference_basis")
+    with pytest.raises(VisualBibleError, match="evidence_ref"):
+        evaluate_visual_bible(item)
+
+
+def test_visual_identity_approved_attribute_requires_reviewer_and_reference():
+    item = bible()
+    attribute = item["visual_identity_provenance"]["palette"]
+    attribute["provenance"] = "APPROVED"
+    attribute.pop("inference_basis")
+    with pytest.raises(VisualBibleError, match="reviewer"):
         evaluate_visual_bible(item)
