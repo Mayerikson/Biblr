@@ -17,7 +17,7 @@
 - Adiciona `research ingest-manifest` para capturar até 20 URLs curadas de um JSON validado integralmente antes da rede; inclui chave de fonte, SHA-256 do manifesto, IDs determinísticos, falhas isoladas e relatório JSON com proteção contra sobrescrita acidental.
 - Corrige o limite HTTP para contar todos os redirecionamentos, inclusive repetições do mesmo destino; adiciona testes de regressão para captura em lote, validação prévia, confirmação de rede e relatório persistido.
 - Documenta a captura curada das seis fontes iniciais do DSS001, os limites de acesso dos capítulos Oxford e o runbook de revisão humana.
-- CI push/pull-request no HEAD de código `c16cc6b38263bdeb590c79b2a1dfd6ff43f94630`: **673 testes PASS em 17,47 s**. O HEAD documental `00f526e5454340222d3fa7ddb42478107a7ff877` e os commits de handoff subsequentes exigem confirmação de CI no SHA final.
+- CI push/pull-request no HEAD `06d4dd92f2fdde9c7d428a4755ac4072062d7fdc`: **673 testes PASS em 16,80 s**, ambos SUCCESS, incluindo changelog e runbook atualizados.
 - CI do HEAD de código `a0ff048ac22ead6f9f8d37c8d04f88b8cf8ff528`: **667 testes PASS em 26,13 s**; HEADs documentais posteriores ainda exigem CI própria.
 - Adiciona perfis editoriais versionados e isolamento persistente de fontes/evidências no Research Store.
 - Adiciona descoberta web limitada e o comando research run, que orquestra planejamento LLM, captura HTTP(S), ingestão, extração e avaliação; fontes permanecem UNVERIFIED.
