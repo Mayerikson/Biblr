@@ -232,7 +232,11 @@ def to_markdown(script: dict) -> str:
         for source in manifest.get("sources", []):
             url = source.get("canonical_url") or "URL não registrada"
             status = source.get("verification_status", "UNVERIFIED")
-            lines.append(f"- {source.get('title', 'Fonte sem título')} — {url} — {status}")
+            human_review = source.get("source_review_decision", "UNREVIEWED")
+            lines.append(
+                f"- {source.get('title', 'Fonte sem título')} — {url} "
+                f"— ingestão: {status} — revisão humana: {human_review}"
+            )
     return "\n".join(lines)
 
 
