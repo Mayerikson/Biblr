@@ -104,3 +104,54 @@ def test_review_queue_validates_profile_and_limit(tmp_path):
         review_queue(store, limit=0)
     with pytest.raises(ValueError, match="editorial_profile_id"):
         review_queue(store, editorial_profile_id="")
+
+
+
+def test_review_queue_surfaces_stale_source_and_claim_reviews(tmp_path):
+    import json
+
+    store = make_store(tmp_path)
+    pending = review_queue(store)
+    source_id = pending["source_review_queue"][0]["source_id"]
+    claim_id = pending["claim_review_queue"][0]["claim_id"]
+    record_source_review(
+        store, source_id, reviewer="reviewer",
+        decision="VERIFIED", rationale="Original source content inspected.",
+    )
+    record_claim_review(
+        store, claim_id, reviewer="reviewer",
+        decision="APPROVED", rationale="Claim and supporting record inspected.",
+    )
+
+    with store.state.conn() as conn:
+        row = conn.execute(
+            "SELECT record_json FROM research_sources WHERE source_id = ?",
+            (source_id,),
+        ).fetchone()
+        source = json.loads(row["record_json"])
+        source["content_sha256"] = "a" * 64
+        conn.execute(
+            "UPDATE research_sources SET record_json = ? WHERE source_id = ?",
+            (json.dumps(source), source_id),
+        )
+
+    stale = review_queue(store)
+    assert stale["source_review_queue"][0]["review_status"] == "STALE_REVIEW"
+    assert stale["claim_review_queue"][0]["review_status"] == "STALE_REVIEW"
+    assert stale["source_review_queue"][0]["latest_review"]["reviewed_decision"] == "VERIFIED"
+    assert stale["claim_review_queue"][0]["latest_review"]["reviewed_decision"] == "APPROVED"
+
+
+def test_review_queue_limit_is_applied_after_pending_filtering(tmp_path):
+    store = make_store(tmp_path)
+    pending = review_queue(store)
+    source_id = pending["source_review_queue"][0]["source_id"]
+    record_source_review(
+        store, source_id, reviewer="reviewer",
+        decision="VERIFIED", rationale="Source checked and approved.",
+    )
+    result = review_queue(store, limit=1)
+    assert result["counts"]["sources_pending_or_stale"] == 0
+    assert result["counts"]["claims_pending_or_stale"] == 1
+    with pytest.raises(ValueError, match="limit"):
+        review_queue(store, limit=101)
