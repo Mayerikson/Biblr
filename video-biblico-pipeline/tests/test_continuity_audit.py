@@ -43,7 +43,9 @@ def test_description_drift_requires_review_and_is_not_auto_fixed():
 
 def test_provenance_drift_requires_review():
     item = bible()
-    item["scenes"][1]["continuity"]["characters"][0]["provenance"] = "OBSERVED"
+    entity = item["scenes"][1]["continuity"]["characters"][0]
+    entity["provenance"] = "OBSERVED"
+    entity["evidence_ref"] = "source://verified-observation-002"
     report = audit_continuity(item)
     assert report["status"] == "REVIEW_REQUIRED"
     assert "provenance" in report["findings"][0]["metadata_drift"]
