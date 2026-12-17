@@ -589,3 +589,12 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Nova branch: `feat/global-trend-intelligence-rebased-001`. Escopo: reutilizar o SQLite `State`, Google Trends RSS e CSV histórico, ranking transparente e CLI `trends`. Sem LLM, APIs pagas, criação automática de episódios ou publicação.
 - Homologação real do RSS oficial ainda depende de acesso de rede autorizado; testes offline/simulados não comprovam disponibilidade dos feeds.
 - Próxima ação: executar CI no HEAD exato da nova branch; corrigir falhas; depois integrar Google Alerts como ingestão de sinais monitorados, sem alegar API oficial inexistente.
+
+
+## Continuidade — Alert Intelligence V1 (2026-12-17)
+
+- Branch `feat/alert-intelligence-rss-001` baseada na main após a integração de Trend Intelligence (#94). Escopo: ingestão RSS/Atom curada, deduplicação append-only, armazenamento no SQLite existente e importação explícita de entradas para o Research Store.
+- Google Alerts pode entregar alertas por RSS quando a opção estiver disponível na conta; o Biblr recebe a URL fornecida pelo operador. URL do feed é tratada como privada e não aparece em listagens/logs.
+- Coleta reutiliza SafeWebFetcher com validação SSRF e limites existentes; DTD/entities XML são recusados. Entradas permanecem sinais; importação captura artigo e mantém fonte `UNVERIFIED`.
+- Rede exige `--confirm-network`; nenhum LLM, episódio, mídia ou publicação é acionado. CI desta branch ainda pendente.
+- PR #94 foi integrada em `95b03600b9434cf89c3a205bf8a93ed27a1c058a`; CI da PR no HEAD `afd354bd7bf4da068d4550b6d6bec7b418c515d2`: **708 testes PASS**. RSS real ainda não homologado.
