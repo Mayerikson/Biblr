@@ -49,7 +49,7 @@ def _write_valid_wav(path: Path):
         audio.setnchannels(1)
         audio.setsampwidth(2)
         audio.setframerate(22050)
-        audio.writeframes(b"\\x00\\x00" * 2205)
+        audio.writeframes(b"\x00\x00" * 2205)
 
 
 def test_piper_requires_existing_onnx_model_and_config(tmp_path, monkeypatch):
