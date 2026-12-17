@@ -660,4 +660,3 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Testes já existentes: `test_multimodal_catalog.py`, `test_multimodal_policy.py`, `test_multimodal_ledger.py`, `test_multimodal_dispatcher.py` e `test_openrouter_adapter.py`. O núcleo de controle está implementado; o próximo trabalho é integrar adapters reais de imagem/TTS/áudio/vídeo a essa fronteira, validar persistência operacional e observar o cliente governado em fluxo real controlado.
 - O `GovernedLLMClient` é opt-in e não substitui o pipeline legado. O catálogo de exemplo permanece desativado e sem preço/termos comerciais verificados. Nenhuma chamada externa ou paga foi executada.
 - A trilha de produção DSS001 continua independente: aprovação factual/teológica, direitos de voz/assets, mídia real, TTS real, render integral e QA audiovisual permanecem pendentes. Não substituir esses gates por arquitetura ou testes sintéticos.
-
