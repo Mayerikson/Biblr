@@ -1,6 +1,6 @@
 # DSS001 — Visual Claims Matrix (rascunho de revisão)
 
-**Escopo:** 27 cenas do storyboard atual.  
+**Escopo:** 27 cenas do storyboard atual.
 **Estado:** DRAFT / NÃO APROVADO. Esta matriz relaciona o conteúdo narrativo e a representação visual proposta, mas não comprova a exatidão de nenhuma imagem nem libera assets.
 
 ## Regras de leitura
