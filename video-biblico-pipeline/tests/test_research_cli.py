@@ -461,7 +461,7 @@ def test_ingest_manifest_validates_all_entries_before_network_access(tmp_path):
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     fetcher = NeverFetch()
 
-    with pytest.raises(ValueError, match="HTTP\(S\)"):
+    with pytest.raises(ValueError, match=r"HTTP\(S\)"):
         ingest_manifest(make_store(tmp_path), manifest_path, fetcher=fetcher)
 
     assert fetcher.calls == []
