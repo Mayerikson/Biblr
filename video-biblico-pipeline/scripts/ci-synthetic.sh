@@ -13,6 +13,7 @@ trap 'rm -rf -- "$scratch"' EXIT
 git status --porcelain=v1 --untracked-files=all > "$scratch/status.before"
 git diff --binary HEAD > "$scratch/tracked.before"
 git diff --check HEAD
+python -m compileall -q vbp scripts
 if [[ -n "${BIBLR_CI_BASE_SHA:-}" && ! "${BIBLR_CI_BASE_SHA}" =~ ^0+$ ]]; then
     git diff --check "${BIBLR_CI_BASE_SHA}...HEAD"
 fi
@@ -27,6 +28,20 @@ for number in 1 2; do
     cp config/*.example.toml "$demo/config/"
     (
         cd "$demo"
+        python scripts/vbp.py doctor > "$scratch/doctor-$number.json"
+        python - "$scratch/doctor-$number.json" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as fh:
+    checks = json.load(fh)
+required = {"python>=3.11", "ffmpeg", "ffprobe", "renderer selecionado"}
+actual = {row["item"]: row["status"] for row in checks}
+failed = {name: actual.get(name) for name in required if actual.get(name) != "PASS"}
+if failed:
+    raise SystemExit(f"doctor baseline failed: {failed}")
+print("Doctor baseline PASS: Python, FFmpeg, FFprobe e renderer.")
+PY
         python scripts/vbp.py demo
         python - <<'PY'
 import json
