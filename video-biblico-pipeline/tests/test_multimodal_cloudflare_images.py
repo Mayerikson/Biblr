@@ -226,3 +226,42 @@ def test_png_validator_rejects_corrupt_chunk_crc():
 def test_png_validator_rejects_trailing_bytes_after_iend():
     with pytest.raises(ImageAdapterError, match="IEND"):
         validate_image_payload(_valid_one_pixel_png() + b"trailing")
+
+
+def test_png_validator_rejects_nonconsecutive_idat_chunks():
+    import struct
+    import zlib
+
+    payload = _valid_one_pixel_png()
+    offset = 8
+    chunks = []
+    while offset < len(payload):
+        length = struct.unpack(">I", payload[offset:offset + 4])[0]
+        end = offset + 12 + length
+        chunks.append((payload[offset + 4:offset + 8], payload[offset + 8:offset + 8 + length]))
+        offset = end
+    idat = next(data for kind, data in chunks if kind == b"IDAT")
+    split = max(1, len(idat) // 2)
+    malformed = (
+        bytes.fromhex("89504e470d0a1a0a")
+        + _png_chunk(b"IHDR", next(data for kind, data in chunks if kind == b"IHDR"))
+        + _png_chunk(b"IDAT", idat[:split])
+        + _png_chunk(b"tEXt", b"Comment\\x00interrupted")
+        + _png_chunk(b"IDAT", idat[split:])
+        + _png_chunk(b"IEND", b"")
+    )
+    with pytest.raises(ImageAdapterError, match="consecutive"):
+        validate_image_payload(malformed)
+
+
+def test_png_validator_rejects_unknown_critical_chunk():
+    payload = _valid_one_pixel_png()
+    ihdr = payload[8:33]
+    idat_start = 33
+    length = int.from_bytes(payload[idat_start:idat_start + 4], "big")
+    idat_end = idat_start + 12 + length
+    idat = payload[idat_start:idat_end]
+    iend = payload[idat_end:]
+    unknown = _png_chunk(b"ABCD", b"unsupported")
+    with pytest.raises(ImageAdapterError, match="unknown critical"):
+        validate_image_payload(payload[:8] + ihdr + unknown + idat + iend)
