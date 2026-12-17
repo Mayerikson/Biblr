@@ -116,3 +116,30 @@ def test_source_review_ledger_is_append_only(tmp_path):
                 "DELETE FROM research_source_reviews WHERE review_id = ?",
                 (review["review_id"],),
             )
+
+
+
+def test_cli_records_source_review_without_network_or_llm(tmp_path, monkeypatch, capsys):
+    from types import SimpleNamespace
+    from vbp import cli
+
+    store, source_id = make_store_with_source(tmp_path)
+    # Use the same SQLite workspace through the normal CLI state factory.
+    monkeypatch.setattr(
+        cli,
+        "load_config",
+        lambda _path: SimpleNamespace(workspace=tmp_path),
+    )
+    result = cli.main([
+        "--config", str(tmp_path / "pipeline.toml"),
+        "research", "review-source",
+        "--source-id", source_id,
+        "--reviewer", "editor-03",
+        "--decision", "VERIFIED",
+        "--rationale", "Original catalogue and issuing institution checked.",
+    ])
+    output = capsys.readouterr().out
+    assert result == 0
+    assert '"decision": "VERIFIED"' in output
+    assert '"reviewer": "editor-03"' in output
+    assert store.get_source(source_id)["verification_status"] == "UNVERIFIED"
