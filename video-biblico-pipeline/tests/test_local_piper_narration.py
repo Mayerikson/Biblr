@@ -62,7 +62,7 @@ def test_piper_requires_existing_onnx_model_and_config(tmp_path, monkeypatch):
 
     monkeypatch.setattr(media.subprocess, "run", fake_run)
 
-    with pytest.raises(media.StageResult, match="modelo .onnx existente"):
+    with pytest.raises(media.StageResult, match="modelo .onnx não vazio"):
         media.make_narration(_board(), tmp_path / "episode", Config(""))
 
     assert called is False
