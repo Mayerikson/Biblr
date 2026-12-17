@@ -210,6 +210,7 @@ def test_clear_gate_requires_human_decision():
 
 def test_rule_assessment_requires_rule_identity_and_version():
     item = segment()
+    item["assessments"][0] = assessment("opening", 4, "RULE")
     item["assessments"][0].pop("rule_id", None)
     with pytest.raises(EditorialEvaluationError, match="rule_id"):
         evaluate_segment(item)
