@@ -1,0 +1,23 @@
+{
+  "schema_version": "biblr.research_corpus.v1",
+  "corpus_id": "research-corpus-001",
+  "description": "Corpus sintético versionado para validar ingestão, retrieval, claims, citations e relatório sem rede ou LLM real.",
+  "editorial_profile_id": "biblr-biblical",
+  "topic": "archive",
+  "documents": [
+    {
+      "document_id": "archive-catalogue",
+      "title": "Archive catalogue",
+      "url": "https://archive.example.org/catalogue",
+      "path": "archive-catalogue.md",
+      "sha256": "ba23a5fd4c26ff9c2d78fda456d1529270f08dbdaf101f82acf51d472ef2caa6"
+    },
+    {
+      "document_id": "conservation-survey",
+      "title": "Conservation survey",
+      "url": "https://archive.example.org/conservation",
+      "path": "conservation-survey.md",
+      "sha256": "bcb73a01a69b40067fdaddf8b7061530c5471de8b10e8319b580a05cdcd35f1a"
+    }
+  ]
+}
