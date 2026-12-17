@@ -579,3 +579,13 @@ python scripts/vbp.py research status
 A revisão é append-only e vinculada ao hash conjunto da afirmação, citações, evidências e conteúdo das fontes. Qualquer alteração torna a decisão anterior `STALE_REVIEW`. Afirmações rejeitadas ou com revisão obsoleta não entram no contexto de roteiro. A liberação editorial exige, separadamente, fontes `VERIFIED` e afirmações `APPROVED`; a geração de rascunhos permanece identificada como pendente até os dois gates passarem.
 A aprovação final do episódio (`vbp approve`) revalida as decisões atuais diretamente no SQLite: fontes precisam continuar `VERIFIED` e claims precisam continuar `APPROVED`. Uma decisão posterior de rejeição/revisão ou uma alteração de hash bloqueia a aprovação, mesmo que o manifesto antigo ainda mostre `PASS`. É necessário reconstruir o contexto/manifesto após as revisões humanas.
 Nota de governança: o campo `--reviewer` registra a atribuição declarada no ledger, mas não autentica a identidade do operador. A autenticação/autorização do revisor deve ser fornecida pela camada de acesso operacional antes de uso multiusuário em produção.
+
+
+## Atualização de continuidade — Trend Intelligence rebased (2026-12-17)
+
+- PR #93 foi integrada à main por squash em `e9354b874c949cd1a176ed825ddbab703b2b8b09`; CI push da main ainda estava em execução no checkpoint inicial. A PR introduziu Research Intelligence, perfis editoriais, revisão append-only de fontes/claims e gates de liberação. CI exata do HEAD da PR: 673 testes PASS; homologação real de pesquisa/DSS001 permanece NOT_RUN.
+- PR #92 permanece Draft e não integrada: material editorial DSS001 e CVI-19 V2 ainda requerem aprovação humana; não liberar geração de mídia com base apenas em auditoria estrutural.
+- PR #56 está divergente (11 commits à frente e 35 atrás da main); não fazer merge direto. Seu módulo, testes e documentação estão sendo transplantados em branch nova baseada na main atual, preservando o CLI/Research já integrados.
+- Nova branch: `feat/global-trend-intelligence-rebased-001`. Escopo: reutilizar o SQLite `State`, Google Trends RSS e CSV histórico, ranking transparente e CLI `trends`. Sem LLM, APIs pagas, criação automática de episódios ou publicação.
+- Homologação real do RSS oficial ainda depende de acesso de rede autorizado; testes offline/simulados não comprovam disponibilidade dos feeds.
+- Próxima ação: executar CI no HEAD exato da nova branch; corrigir falhas; depois integrar Google Alerts como ingestão de sinais monitorados, sem alegar API oficial inexistente.
