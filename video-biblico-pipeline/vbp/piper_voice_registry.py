@@ -58,9 +58,9 @@ def bind_profile(registry_path: str | Path, profile_id: str, model_path: str | P
     """Bind exact model bytes to a new profile version; clears old review/selection."""
     if not isinstance(profile_id, str) or not profile_id.strip() or len(profile_id) > 100:
         raise ValueError("profile_id inválido")
-    identity = inspect_model(model_path).as_dict()
     path = Path(registry_path)
     data = _load(path)
+    identity = inspect_model(model_path).as_dict()
     previous = data["profiles"].get(profile_id, {})
     version = int(previous.get("version", 0)) + 1
     profile = {
