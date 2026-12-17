@@ -71,26 +71,58 @@ def _validate_reference(reference: Any, field: str) -> dict[str, Any]:
     license_status = reference.get("license_status")
     if not isinstance(license_status, str) or license_status not in {"CLEAR", "PENDING", "RESTRICTED", "NOT_APPLICABLE"}:
         raise VisualBibleError(f"{field}/license_status inválido")
+    license_evidence_ref = reference.get("license_evidence_ref")
+    if license_evidence_ref is not None:
+        license_evidence_ref = _text(
+            license_evidence_ref, f"{field}/license_evidence_ref"
+        )
+    license_rationale = reference.get("license_rationale")
+    if license_rationale is not None:
+        license_rationale = _text(license_rationale, f"{field}/license_rationale")
     return {
         "reference_id": _text(reference.get("reference_id"), f"{field}/reference_id"),
         "source": _text(reference.get("source"), f"{field}/source"),
         "role": _text(reference.get("role"), f"{field}/role"),
         **provenance,
         "license_status": license_status,
+        "license_evidence_ref": license_evidence_ref,
+        "license_rationale": license_rationale,
     }
 
 
-def _validate_check(check: Any, field: str) -> dict[str, str]:
+def _validate_check(
+    check: Any,
+    field: str,
+    known_reference_ids: set[str],
+) -> dict[str, Any]:
     if not isinstance(check, Mapping):
         raise VisualBibleError(f"{field} deve ser um objeto")
     status = check.get("status")
     if not isinstance(status, str) or status not in CHECK_STATUSES:
         raise VisualBibleError(f"{field}/status inválido")
+    raw_reference_ids = check.get("reference_ids", [])
+    if (
+        not isinstance(raw_reference_ids, Sequence)
+        or isinstance(raw_reference_ids, (str, bytes))
+    ):
+        raise VisualBibleError(f"{field}/reference_ids deve ser uma lista")
+    reference_ids = [
+        _text(reference_id, f"{field}/reference_ids")
+        for reference_id in raw_reference_ids
+    ]
+    if len(reference_ids) != len(set(reference_ids)):
+        raise VisualBibleError(f"{field}/reference_ids duplicado")
+    unknown = sorted(set(reference_ids) - known_reference_ids)
+    if unknown:
+        raise VisualBibleError(
+            f"{field}/reference_ids desconhecido: {', '.join(unknown)}"
+        )
     return {
         "check_id": _text(check.get("check_id"), f"{field}/check_id"),
         "status": status,
         "rationale": _text(check.get("rationale"), f"{field}/rationale"),
         "evidence": _text(check.get("evidence"), f"{field}/evidence"),
+        "reference_ids": reference_ids,
     }
 
 
@@ -189,8 +221,15 @@ def evaluate_visual_bible(
         raw_checks = raw.get("checks")
         if not isinstance(raw_checks, Sequence) or isinstance(raw_checks, (str, bytes)):
             raise VisualBibleError(f"{field}/checks deve ser uma lista")
-        checks = [_validate_check(check, f"{field}/checks[{check_index}]")
-                  for check_index, check in enumerate(raw_checks)]
+        known_reference_ids = set(reference_ids)
+        checks = [
+            _validate_check(
+                check,
+                f"{field}/checks[{check_index}]",
+                known_reference_ids,
+            )
+            for check_index, check in enumerate(raw_checks)
+        ]
         check_ids = [check["check_id"] for check in checks]
         if len(check_ids) != len(set(check_ids)):
             raise VisualBibleError(f"{field}/check_id duplicado")
@@ -199,11 +238,48 @@ def evaluate_visual_bible(
         if unknown_checks:
             raise VisualBibleError(f"{field}/checks desconhecidos: {', '.join(unknown_checks)}")
         status_values = {check["status"] for check in checks}
+        checks_by_id = {check["check_id"]: check for check in checks}
+        evidence_gaps = []
+
+        historical_check = checks_by_id.get("historical_accuracy")
+        if historical_check and historical_check["status"] == "PASS":
+            historical_references = [
+                ref for ref in references
+                if ref["reference_id"] in historical_check["reference_ids"]
+            ]
+            if not historical_references or not any(
+                ref["provenance"] in {"OBSERVED", "APPROVED"}
+                for ref in historical_references
+            ):
+                evidence_gaps.append("historical_accuracy")
+
+        rights_check = checks_by_id.get("rights")
+        if rights_check and rights_check["status"] == "PASS":
+            rights_reference_ids = set(rights_check["reference_ids"])
+            if not references or rights_reference_ids != set(reference_ids):
+                evidence_gaps.append("rights_reference_coverage")
+            for ref in references:
+                if (
+                    ref["license_status"] == "CLEAR"
+                    and not ref["license_evidence_ref"]
+                ):
+                    evidence_gaps.append(
+                        f"rights_license_evidence:{ref['reference_id']}"
+                    )
+                if (
+                    ref["license_status"] == "NOT_APPLICABLE"
+                    and not ref["license_rationale"]
+                ):
+                    evidence_gaps.append(
+                        f"rights_not_applicable_rationale:{ref['reference_id']}"
+                    )
+
+        evidence_gaps = sorted(set(evidence_gaps))
         if any(ref["license_status"] == "RESTRICTED" for ref in references):
             status = "FAIL"
         elif "FAIL" in status_values:
             status = "FAIL"
-        elif missing_checks or "NOT_ASSESSED" in status_values:
+        elif missing_checks or "NOT_ASSESSED" in status_values or evidence_gaps:
             status = "NOT_ASSESSED"
         elif "WARN" in status_values or any(
             ref["license_status"] == "PENDING" for ref in references
@@ -211,8 +287,6 @@ def evaluate_visual_bible(
             status = "WARN"
         else:
             status = "PASS"
-        if missing_checks:
-            status = "NOT_ASSESSED"
 
         scenes.append({
             "scene_id": scene_id,
@@ -223,6 +297,7 @@ def evaluate_visual_bible(
             "references": references,
             "checks": checks,
             "missing_checks": missing_checks,
+            "evidence_gaps": evidence_gaps,
             "quality_gate": status,
             "automatic_correction_allowed": False,
         })
@@ -275,6 +350,9 @@ def evaluate_visual_bible(
             "PROVENANCE APPROVED exige revisor e referência de aprovação explícitos.",
             "PASS indica somente que os checks declarados passaram; não comprova verdade histórica.",
             "Referências PENDING geram WARN; RESTRICTED gera FAIL.",
+            "HISTORICAL_ACCURACY PASS exige referência OBSERVED ou APPROVED vinculada ao check.",
+            "RIGHTS PASS exige cobertura de todas as referências e evidência de licença para cada item CLEAR.",
+            "Sem referências ou evidência de licença, os gates correspondentes ficam NOT_ASSESSED.",
             "Nenhum gate gera imagens, altera cenas ou autoriza publicação automaticamente.",
         ],
     }
