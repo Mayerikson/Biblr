@@ -21,6 +21,8 @@ from .cloudflare_images import MAX_IMAGE_BYTES
 API_HOST = "api.cloudflare.com"
 API_PREFIX = "/client/v4/accounts/"
 MAX_PROMPT_BYTES = 128 * 1024
+MAX_API_TOKEN_BYTES = 8 * 1024
+MAX_SEED_ABS = (1 << 63) - 1
 MAX_RESPONSE_OVERHEAD = 64 * 1024
 MAX_ENCODED_IMAGE_BYTES = 4 * ((MAX_IMAGE_BYTES + 2) // 3)
 MAX_RESPONSE_BYTES = MAX_ENCODED_IMAGE_BYTES + MAX_RESPONSE_OVERHEAD
@@ -56,6 +58,8 @@ def _multipart_body(prompt: str, width: int, height: int, seed: int) -> tuple[by
         raise ValueError("image dimensions must be within 256..1920")
     if width % 16 or height % 16:
         raise ValueError("image dimensions must be multiples of 16")
+    if abs(seed) > MAX_SEED_ABS:
+        raise ValueError("seed exceeds the signed 64-bit range")
 
     fields = (
         ("prompt", prompt_bytes),
@@ -141,10 +145,13 @@ class CloudflareWorkersAITransport:
     ) -> bytes:
         if not isinstance(account_id, str) or _ACCOUNT_RE.fullmatch(account_id) is None:
             raise ValueError("account_id must be a 32-character hexadecimal Cloudflare account ID")
-        if not isinstance(api_token, str) or not api_token or any(
-            ord(char) < 33 or ord(char) > 126 for char in api_token
+        if (
+            not isinstance(api_token, str)
+            or not api_token
+            or len(api_token) > MAX_API_TOKEN_BYTES
+            or any(ord(char) < 33 or ord(char) > 126 for char in api_token)
         ):
-            raise ValueError("api_token must be a non-empty visible ASCII token")
+            raise ValueError("api_token must be a bounded, non-empty visible ASCII token")
         if not isinstance(model_id, str) or _MODEL_RE.fullmatch(model_id) is None:
             raise ValueError("model_id is not an allowed Cloudflare Workers AI model identifier")
 
