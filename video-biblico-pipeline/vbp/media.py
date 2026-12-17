@@ -100,7 +100,8 @@ def _find(folder: Path, stem: str, exts: tuple[str, ...]) -> Path | None:
 
 # ------------------------------------------------------------------ imagens
 def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
-                scene_ids: list[int] | None = None) -> dict:
+                scene_ids: list[int] | None = None, governed_image_adapter=None,
+                editorial_profile_id: str | None = None) -> dict:
     folder = ep_dir / "imagens"
     folder.mkdir(parents=True, exist_ok=True)
     provider = cfg.get_path("imagens.provedor", "placeholder")
@@ -150,69 +151,76 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             missing.append(f"{stem}.png")
 
     if provider == "cloudflare" and jobs:
+        # Cloudflare must use the shared multimodal dispatcher/ledger. The
+        # legacy JSON quota + direct urllib transport is intentionally blocked.
         if not allow_paid:
             raise StageResult("BLOCKED", f"Cloudflare preparado: {len(jobs)} imagem(ns) pendente(s). "
                                          "Nenhuma chamada foi feita. Autorize explicitamente com --images-live.")
-        max_episode = int(cfg.get_path("imagens.cloudflare_max_calls_episode", 3))
-        max_day = int(cfg.get_path("imagens.cloudflare_max_calls_day", 3))
-        if not 1 <= max_episode <= 20 or not 1 <= max_day <= 20:
-            raise StageResult("BLOCKED", "limites Cloudflare inválidos: use valores entre 1 e 20 chamadas")
-        account = _secret_from_config(cfg, "imagens.cloudflare_account_id_env", "CLOUDFLARE_ACCOUNT_ID")
-        token = _secret_from_config(cfg, "imagens.cloudflare_api_token_env", "CLOUDFLARE_API_TOKEN")
-        if not account or not token:
-            raise StageResult("BLOCKED", "credenciais Cloudflare ausentes. Configure CLOUDFLARE_ACCOUNT_ID e "
-                                         "CLOUDFLARE_API_TOKEN no .env; nenhuma chamada foi feita.")
+        if governed_image_adapter is None:
+            raise StageResult(
+                "BLOCKED",
+                "Cloudflare exige o adaptador multimodal governado e um grant do proprietário. "
+                "O transporte legado foi desativado; nenhuma chamada foi feita."
+            )
         out_w = int(cfg.get_path("imagens.cloudflare_width", 1024))
         out_h = int(cfg.get_path("imagens.cloudflare_height", 576))
-        if not (256 <= out_w <= 1920 and 256 <= out_h <= 1920 and out_w % 16 == 0 and out_h % 16 == 0):
-            raise StageResult("BLOCKED", "dimensões Cloudflare devem ficar entre 256 e 1920 e ser múltiplas de 16")
-        ledger = _cloudflare_usage_path(cfg)
-        used = _read_cloudflare_daily_usage(ledger)
-        episode_ledger = ep_dir / "cloudflare-image-usage.json"
-        episode_used = _read_cloudflare_episode_usage(episode_ledger)
-        episode_remaining = max_episode - episode_used
-        day_remaining = max_day - used
-        if episode_remaining <= 0:
-            raise StageResult("BLOCKED", f"limite por episódio Cloudflare atingido ({episode_used}/{max_episode}).")
-        if day_remaining <= 0:
-            raise StageResult("BLOCKED", f"limite diário local Cloudflare atingido ({used}/{max_day}); "
-                                         "aguarde a próxima data UTC.")
-        batch = jobs[:min(len(jobs), episode_remaining, day_remaining)]
-        # Reserve before network calls: interruption/failure cannot accidentally overspend on a retry.
-        _write_cloudflare_daily_usage(ledger, used + len(batch))
-        _write_cloudflare_daily_usage(episode_ledger, episode_used + len(batch))
-        model = str(cfg.get_path("imagens.cloudflare_model", "@cf/black-forest-labs/flux-2-klein-4b"))
-        for stem, sc, key in batch:
+        profile_id = str(editorial_profile_id or cfg.get_path(
+            "research.editorial_profile_id", "biblr-biblical"
+        ))
+        if not profile_id.strip():
+            raise StageResult("BLOCKED", "perfil editorial ausente para autorização multimodal")
+        from .multimodal.cloudflare_images import ImageRequest
+
+        for stem, sc, key in jobs:
             target = folder / f"{stem}.jpg"
             tmp = target.with_suffix(".jpg.tmp")
+            prompt = _cloudflare_prompt(sc, cfg)
+            request = ImageRequest(
+                task_id=f"{ep_dir.name}:{stem}",
+                operation_id="generate",
+                editorial_profile_id=profile_id,
+                idempotency_key=sha256_text(
+                    "cloudflare-image-v1", ep_dir.name, stem, key, prompt,
+                    str(out_w), str(out_h), str(sc.get("seed", 0)),
+                ),
+                prompt=prompt,
+                width=out_w,
+                height=out_h,
+                seed=int(sc.get("seed", 0)),
+            )
             try:
-                image_bytes = _cloudflare_generate(
-                    account, token, model,
-                    _cloudflare_prompt(sc, cfg), out_w, out_h, int(sc.get("seed", 0))
-                )
+                receipt = governed_image_adapter.generate(request)
+                if receipt.reservation_status not in ("SETTLED", "SETTLED_ESTIMATED"):
+                    raise RuntimeError(
+                        f"reserva multimodal terminou em estado inesperado: {receipt.reservation_status}"
+                    )
+                image_bytes = receipt.value
                 _validate_generated_image(image_bytes)
                 tmp.write_bytes(image_bytes)
                 tmp.replace(target)
                 files.record(stem, target, key, generated=True)
                 sidecar = {
-                    "provider": "cloudflare_workers_ai", "model": model,
-                    "width": out_w, "height": out_h, "seed": int(sc.get("seed", 0)),
-                    "prompt_sha256": sha256_text(_cloudflare_prompt(sc, cfg)),
-                    "image_sha256": sha256_file(target), "generated_at": datetime.now(timezone.utc).isoformat(),
+                    "provider": "cloudflare_workers_ai",
+                    "model": str(cfg.get_path("imagens.cloudflare_model", "")),
+                    "reservation_id": receipt.reservation_id,
+                    "reservation_status": receipt.reservation_status,
+                    "width": out_w,
+                    "height": out_h,
+                    "seed": int(sc.get("seed", 0)),
+                    "prompt_sha256": sha256_text(prompt),
+                    "image_sha256": sha256_file(target),
+                    "generated_at": datetime.now(timezone.utc).isoformat(),
                 }
                 target.with_suffix(".jpg.json").write_text(
-                    json.dumps(sidecar, ensure_ascii=False, indent=2), encoding="utf-8")
+                    json.dumps(sidecar, ensure_ascii=False, indent=2), encoding="utf-8"
+                )
                 made += 1
             except Exception as exc:
                 tmp.unlink(missing_ok=True)
-                raise StageResult(f"Cloudflare falhou ao gerar {stem}: {exc}. "
-                                  "A reserva diária foi mantida por segurança; verifique o painel antes de tentar novamente.") from exc
-
-        if len(batch) < len(jobs):
-            raise StageResult("BLOCKED", f"Lote Cloudflare concluído: {made} imagem(ns) gerada(s), "
-                                         f"{reused} reaproveitada(s). Restam {len(jobs) - len(batch)} imagem(ns); "
-                                         "aguarde a renovação do limite diário UTC e execute novamente. "
-                                         "As imagens concluídas serão reaproveitadas pelo cache.")
+                raise StageResult(
+                    f"Cloudflare governado falhou ao gerar {stem}: {exc}. "
+                    "Verifique a reserva no ledger antes de qualquer nova tentativa."
+                ) from exc
     if missing:
         raise StageResult("BLOCKED", f"provedor 'externo': gere as imagens a partir de imagens/prompts.json e salve "
                                      f"{len(missing)} arquivo(s) em {folder} (ex.: {missing[0]})")
