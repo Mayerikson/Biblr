@@ -123,7 +123,11 @@ def test_cli_records_source_review_without_network_or_llm(tmp_path, monkeypatch,
     from types import SimpleNamespace
     from vbp import cli
 
-    store, source_id = make_store_with_source(tmp_path)
+    root = tmp_path / "cli-sources"
+    root.mkdir()
+    (root / "source.md").write_text("Primary archive catalogue.", encoding="utf-8")
+    store = ResearchStore(State(tmp_path / "estado.sqlite3"))
+    source_id = ingest_local_document(store, root, "source.md")["source_id"]
     # Use the same SQLite workspace through the normal CLI state factory.
     monkeypatch.setattr(
         cli,
