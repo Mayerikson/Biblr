@@ -835,6 +835,45 @@ def cmd_editorial(args) -> int:
     return 1 if report["status"] in {"BLOCKED", "INCOMPLETE"} else 0
 
 
+def cmd_visual_bible(args: argparse.Namespace) -> int:
+    """Validate a Visual Bible and optionally compare it with storyboard scene IDs."""
+    from .visual_bible import evaluate_visual_bible
+
+    source = args.input.resolve()
+    if not source.is_file():
+        raise FileNotFoundError(f"Bíblia Visual não encontrada: {source}")
+    storyboard_scene_ids = None
+    storyboard_path = None
+    if args.storyboard:
+        storyboard_path = args.storyboard.resolve()
+        if not storyboard_path.is_file():
+            raise FileNotFoundError(f"storyboard não encontrado: {storyboard_path}")
+        storyboard = json.loads(storyboard_path.read_text(encoding="utf-8"))
+        scenes = storyboard.get("cenas") if isinstance(storyboard, dict) else None
+        if not isinstance(scenes, list) or not scenes or any(not isinstance(scene, dict) for scene in scenes):
+            raise ValueError("storyboard deve conter uma lista não vazia de objetos em 'cenas'")
+        storyboard_scene_ids = [scene.get("id") for scene in scenes]
+    if args.output:
+        target = args.output.resolve()
+        if target == source or target == storyboard_path:
+            raise ValueError("o relatório não pode substituir a Bíblia Visual nem o storyboard")
+        if target.exists() and not args.overwrite:
+            raise FileExistsError(
+                f"relatório já existe: {target}; informe --overwrite para substituir"
+            )
+    elif args.overwrite:
+        raise ValueError("--overwrite exige --output")
+
+    payload = json.loads(source.read_text(encoding="utf-8"))
+    report = evaluate_visual_bible(payload, storyboard_scene_ids=storyboard_scene_ids)
+    if args.output:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        report["report_path"] = str(target)
+        target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    _print(report)
+    return 1 if report["status"] in {"FAIL", "NOT_ASSESSED"} else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="vbp", description=f"Video Bíblico Pipeline {__version__}")
     p.add_argument("--config", type=Path, help="caminho do TOML (padrão: config/pipeline.toml)")
@@ -1104,6 +1143,14 @@ def main(argv: list[str] | None = None) -> int:
     editorial_evaluate.add_argument("--output", type=Path, help="caminho opcional para relatório JSON")
     editorial_evaluate.add_argument("--overwrite", action="store_true", help="permite substituir somente o relatório de destino informado")
 
+    visual_bible = sub.add_parser("visual-bible", help="valida Bíblia Visual versionada e continuidade por cena")
+    visual_bible_sub = visual_bible.add_subparsers(dest="action", required=True)
+    visual_bible_check = visual_bible_sub.add_parser("check", help="executa Quality Gate sem corrigir ou gerar mídia")
+    visual_bible_check.add_argument("--input", type=Path, required=True, help="Bíblia Visual JSON conforme biblr.visual_bible.v1")
+    visual_bible_check.add_argument("--storyboard", type=Path, help="storyboard JSON opcional para validar cobertura")
+    visual_bible_check.add_argument("--output", type=Path, help="caminho opcional para relatório JSON")
+    visual_bible_check.add_argument("--overwrite", action="store_true", help="permite substituir somente o relatório de destino indicado")
+
     localization_cmd = sub.add_parser("localization", help="contratos de localização multilíngue")
     localization_sub = localization_cmd.add_subparsers(dest="action", required=True)
     localization_sub.add_parser("languages", help="lista idiomas e códigos suportados")
@@ -1169,6 +1216,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "editorial":
         if args.action == "evaluate":
             return cmd_editorial(args)
+    if args.cmd == "visual-bible":
+        if args.action == "check":
+            return cmd_visual_bible(args)
     if args.cmd == "review-art":
         return cmd_review_art(args)
     if args.cmd == "voice" and args.action == "inspect-charon":
