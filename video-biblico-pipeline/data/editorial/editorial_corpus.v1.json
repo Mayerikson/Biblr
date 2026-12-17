@@ -1,6 +1,6 @@
 {
   "schema_version": "biblr.editorial_corpus.v1",
-  "contract_version": "biblr.editorial_evaluation.v1",
+  "contract_version": "biblr.editorial_evaluation.v2",
   "corpus_status": "SCAFFOLD_PENDING_OWNER_REVIEW",
   "policy": {
     "owner_review_required": true,
@@ -27,63 +27,96 @@
             "score": 4,
             "method": "RULE",
             "rationale": "Fixture de teste para opening.",
-            "evidence": "Trecho sintético SYN-POS-001."
+            "evidence": "Trecho sintético SYN-POS-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "clarity",
             "score": 4,
             "method": "RULE",
             "rationale": "Fixture de teste para clarity.",
-            "evidence": "Trecho sintético SYN-POS-001."
+            "evidence": "Trecho sintético SYN-POS-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "progression",
             "score": 4,
             "method": "RULE",
             "rationale": "Fixture de teste para progression.",
-            "evidence": "Trecho sintético SYN-POS-001."
+            "evidence": "Trecho sintético SYN-POS-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "coherence",
             "score": 4,
             "method": "RULE",
             "rationale": "Fixture de teste para coherence.",
-            "evidence": "Trecho sintético SYN-POS-001."
+            "evidence": "Trecho sintético SYN-POS-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "repetition",
             "score": 4,
             "method": "RULE",
             "rationale": "Fixture de teste para repetition.",
-            "evidence": "Trecho sintético SYN-POS-001."
+            "evidence": "Trecho sintético SYN-POS-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "rhythm",
             "score": 4,
             "method": "RULE",
             "rationale": "Fixture de teste para rhythm.",
-            "evidence": "Trecho sintético SYN-POS-001."
+            "evidence": "Trecho sintético SYN-POS-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "audience_fit",
             "score": 4,
             "method": "RULE",
             "rationale": "Fixture de teste para audience_fit.",
-            "evidence": "Trecho sintético SYN-POS-001."
+            "evidence": "Trecho sintético SYN-POS-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           }
         ],
         "gates": {
           "factual": {
             "status": "CLEAR",
-            "rationale": "Fixture: requer revisão factual humana."
+            "rationale": "Fixture: requer revisão factual humana.",
+            "evidence": "Fixture: requer revisão factual humana.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "method": "HUMAN",
+            "reviewer": "fixture-human-reviewer"
           },
           "ethics": {
             "status": "CLEAR",
-            "rationale": "Fixture: requer revisão ética humana."
+            "rationale": "Fixture: requer revisão ética humana.",
+            "evidence": "Fixture: requer revisão ética humana.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "method": "HUMAN",
+            "reviewer": "fixture-human-reviewer"
           },
           "rights": {
             "status": "CLEAR",
-            "rationale": "Fixture: requer revisão de direitos humana."
+            "rationale": "Fixture: requer revisão de direitos humana.",
+            "evidence": "Fixture: requer revisão de direitos humana.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "method": "HUMAN",
+            "reviewer": "fixture-human-reviewer"
           }
         }
       }
@@ -104,63 +137,97 @@
             "score": 5,
             "method": "RULE",
             "rationale": "Fixture de teste para opening.",
-            "evidence": "Trecho sintético SYN-NEG-001."
+            "evidence": "Trecho sintético SYN-NEG-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "clarity",
             "score": 5,
             "method": "RULE",
             "rationale": "Fixture de teste para clarity.",
-            "evidence": "Trecho sintético SYN-NEG-001."
+            "evidence": "Trecho sintético SYN-NEG-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "progression",
             "score": 5,
             "method": "RULE",
             "rationale": "Fixture de teste para progression.",
-            "evidence": "Trecho sintético SYN-NEG-001."
+            "evidence": "Trecho sintético SYN-NEG-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "coherence",
             "score": 5,
             "method": "RULE",
             "rationale": "Fixture de teste para coherence.",
-            "evidence": "Trecho sintético SYN-NEG-001."
+            "evidence": "Trecho sintético SYN-NEG-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "repetition",
             "score": 5,
             "method": "RULE",
             "rationale": "Fixture de teste para repetition.",
-            "evidence": "Trecho sintético SYN-NEG-001."
+            "evidence": "Trecho sintético SYN-NEG-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "rhythm",
             "score": 5,
             "method": "RULE",
             "rationale": "Fixture de teste para rhythm.",
-            "evidence": "Trecho sintético SYN-NEG-001."
+            "evidence": "Trecho sintético SYN-NEG-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "audience_fit",
             "score": 5,
             "method": "RULE",
             "rationale": "Fixture de teste para audience_fit.",
-            "evidence": "Trecho sintético SYN-NEG-001."
+            "evidence": "Trecho sintético SYN-NEG-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           }
         ],
         "gates": {
           "factual": {
             "status": "FLAGGED",
-            "rationale": "Fixture: requer revisão factual humana."
+            "rationale": "Fixture: requer revisão factual humana.",
+            "evidence": "Fixture: requer revisão factual humana.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "method": "RULE",
+            "rule_id": "fixture-gate-rule",
+            "rule_version": "1.0.0"
           },
           "ethics": {
             "status": "CLEAR",
-            "rationale": "Fixture: requer revisão ética humana."
+            "rationale": "Fixture: requer revisão ética humana.",
+            "evidence": "Fixture: requer revisão ética humana.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "method": "HUMAN",
+            "reviewer": "fixture-human-reviewer"
           },
           "rights": {
             "status": "CLEAR",
-            "rationale": "Fixture: requer revisão de direitos humana."
+            "rationale": "Fixture: requer revisão de direitos humana.",
+            "evidence": "Fixture: requer revisão de direitos humana.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "method": "HUMAN",
+            "reviewer": "fixture-human-reviewer"
           }
         }
       }
@@ -181,63 +248,99 @@
             "score": 3,
             "method": "RULE",
             "rationale": "Fixture de teste para opening.",
-            "evidence": "Trecho sintético SYN-AMB-001."
+            "evidence": "Trecho sintético SYN-AMB-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "clarity",
             "score": 3,
             "method": "RULE",
             "rationale": "Fixture de teste para clarity.",
-            "evidence": "Trecho sintético SYN-AMB-001."
+            "evidence": "Trecho sintético SYN-AMB-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "progression",
             "score": 3,
             "method": "RULE",
             "rationale": "Fixture de teste para progression.",
-            "evidence": "Trecho sintético SYN-AMB-001."
+            "evidence": "Trecho sintético SYN-AMB-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "coherence",
             "score": 3,
             "method": "RULE",
             "rationale": "Fixture de teste para coherence.",
-            "evidence": "Trecho sintético SYN-AMB-001."
+            "evidence": "Trecho sintético SYN-AMB-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "repetition",
             "score": 3,
             "method": "RULE",
             "rationale": "Fixture de teste para repetition.",
-            "evidence": "Trecho sintético SYN-AMB-001."
+            "evidence": "Trecho sintético SYN-AMB-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "rhythm",
             "score": 3,
             "method": "RULE",
             "rationale": "Fixture de teste para rhythm.",
-            "evidence": "Trecho sintético SYN-AMB-001."
+            "evidence": "Trecho sintético SYN-AMB-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           },
           {
             "criterion": "audience_fit",
             "score": 3,
             "method": "RULE",
             "rationale": "Fixture de teste para audience_fit.",
-            "evidence": "Trecho sintético SYN-AMB-001."
+            "evidence": "Trecho sintético SYN-AMB-001.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0"
           }
         ],
         "gates": {
           "factual": {
             "status": "NOT_ASSESSED",
-            "rationale": "Fixture: requer revisão factual humana."
+            "rationale": "Fixture: requer revisão factual humana.",
+            "evidence": "Fixture: requer revisão factual humana.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "method": "RULE",
+            "rule_id": "fixture-gate-rule",
+            "rule_version": "1.0.0"
           },
           "ethics": {
             "status": "NOT_ASSESSED",
-            "rationale": "Fixture: requer revisão ética humana."
+            "rationale": "Fixture: requer revisão ética humana.",
+            "evidence": "Fixture: requer revisão ética humana.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "method": "RULE",
+            "rule_id": "fixture-gate-rule",
+            "rule_version": "1.0.0"
           },
           "rights": {
             "status": "NOT_ASSESSED",
-            "rationale": "Fixture: requer revisão de direitos humana."
+            "rationale": "Fixture: requer revisão de direitos humana.",
+            "evidence": "Fixture: requer revisão de direitos humana.",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "method": "RULE",
+            "rule_id": "fixture-gate-rule",
+            "rule_version": "1.0.0"
           }
         }
       }

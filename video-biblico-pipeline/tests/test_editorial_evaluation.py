@@ -9,23 +9,66 @@ from vbp.editorial_evaluation import (
 )
 
 
+STAMP = "2026-12-01T12:00:00Z"
+
+
+def provenance(method):
+    if method == "RULE":
+        return {
+            "method": "RULE",
+            "rule_id": "fixture-editorial-rule",
+            "rule_version": "1.0.0",
+            "evaluated_at": STAMP,
+        }
+    if method == "LLM":
+        return {
+            "method": "LLM",
+            "provider": "fixture-provider",
+            "model": "fixture-model",
+            "prompt_version": "editorial-v1",
+            "evaluated_at": STAMP,
+        }
+    return {
+        "method": "HUMAN",
+        "reviewer": "fixture-human-reviewer",
+        "evaluated_at": STAMP,
+    }
+
+
+def assessment(criterion, score=4, method="LLM"):
+    return {
+        "criterion": criterion,
+        "score": score,
+        **provenance(method),
+        "rationale": f"Justificativa sintética para {criterion}.",
+        "evidence": f"Trecho sintético observado para {criterion}.",
+    }
+
+
+def gate(status="CLEAR", method="HUMAN"):
+    return {
+        "status": status,
+        **provenance(method),
+        "rationale": f"Justificativa sintética para gate {status}.",
+        "evidence": f"Evidência sintética para gate {status}.",
+    }
+
+
 def segment():
     return {
         "segment_id": "S001",
         "excerpt": "Abertura do documentário. O tema será apresentado.",
         "assessments": [
-            {
-                "criterion": criterion,
-                "score": 4,
-                "method": "RULE" if criterion == "clarity" else "LLM",
-                "rationale": f"Justificativa para {criterion}.",
-                "evidence": "Trecho observado no segmento S001.",
-            }
+            assessment(
+                criterion,
+                4,
+                "RULE" if criterion == "clarity" else "LLM",
+            )
             for criterion in CRITERIA
         ],
         "gates": {
-            gate: {"status": "CLEAR", "rationale": f"Revisão de {gate} ainda requer evidência humana."}
-            for gate in ("factual", "ethics", "rights")
+            name: gate("CLEAR", "HUMAN")
+            for name in ("factual", "ethics", "rights")
         },
     }
 
@@ -46,26 +89,24 @@ def test_complete_segment_never_becomes_automatic_approval():
     assert report["human_review_required"] is True
     assert report["segments"][0]["score"] == 4
     assert report["mean_diagnostic_score"] == 4
+    assert report["diagnostic_recommendation"] == "EDITORIAL_REVIEW"
 
 
-@pytest.mark.parametrize("gate", ["factual", "ethics", "rights"])
-def test_each_non_compensatory_gate_blocks_even_with_maximum_scores(gate):
+@pytest.mark.parametrize("gate_name", ["factual", "ethics", "rights"])
+def test_each_non_compensatory_gate_blocks_even_with_maximum_scores(gate_name):
     item = segment()
-    for assessment in item["assessments"]:
-        assessment["score"] = 5
-    item["gates"][gate] = {
-        "status": "FLAGGED",
-        "rationale": "Há uma pendência que impede avanço.",
-    }
+    for current in item["assessments"]:
+        current["score"] = 5
+    item["gates"][gate_name] = gate("FLAGGED", "RULE")
     report = evaluate_document(document(item))
     assert report["status"] == "BLOCKED"
     assert report["release_eligible"] is False
-    assert gate in report["segments"][0]["blocking_gates"]
+    assert gate_name in report["segments"][0]["blocking_gates"]
 
 
 def test_unassessed_gate_keeps_segment_incomplete():
     item = segment()
-    item["gates"]["rights"]["status"] = "NOT_ASSESSED"
+    item["gates"]["rights"] = gate("NOT_ASSESSED", "LLM")
     report = evaluate_segment(item)
     assert report["status"] == "INCOMPLETE"
     assert report["unassessed_gates"] == ["rights"]
@@ -97,15 +138,17 @@ def test_score_must_be_integer_between_one_and_five(bad_score):
 def test_duplicate_segment_ids_are_rejected():
     item = segment()
     with pytest.raises(EditorialEvaluationError, match="segment_id duplicado"):
-        evaluate_document({
-            **document(item),
-            "segments": [item, {**item}],
-        })
+        evaluate_document({**document(item), "segments": [item, {**item}]})
 
 
 def test_unknown_contract_version_is_rejected():
     with pytest.raises(EditorialEvaluationError, match="schema_version"):
         evaluate_document({**document(), "schema_version": "v999"})
+
+
+def test_legacy_v1_is_rejected_without_explicit_provenance_migration():
+    with pytest.raises(EditorialEvaluationError, match="v1 sem proveniência"):
+        evaluate_document({**document(), "schema_version": "biblr.editorial_evaluation.v1"})
 
 
 def test_storyboard_coverage_requires_every_scene_to_be_assessed():
@@ -156,3 +199,68 @@ def test_storyboard_coverage_marks_missing_scene_mapping_incomplete():
     report = evaluate_document(document(item), storyboard_scene_ids=[1])
     assert report["status"] == "INCOMPLETE"
     assert report["storyboard_coverage"]["unmapped_segment_ids"] == ["S001"]
+
+
+def test_clear_gate_requires_human_decision():
+    item = segment()
+    item["gates"]["factual"] = gate("CLEAR", "LLM")
+    with pytest.raises(EditorialEvaluationError, match="CLEAR exige decisão HUMAN"):
+        evaluate_segment(item)
+
+
+def test_rule_assessment_requires_rule_identity_and_version():
+    item = segment()
+    item["assessments"][0] = assessment("opening", 4, "RULE")
+    item["assessments"][0].pop("rule_id", None)
+    with pytest.raises(EditorialEvaluationError, match="rule_id"):
+        evaluate_segment(item)
+
+
+def test_llm_assessment_requires_provider_model_and_prompt_version():
+    item = segment()
+    item["assessments"][0].pop("model", None)
+    with pytest.raises(EditorialEvaluationError, match="model"):
+        evaluate_segment(item)
+
+
+def test_human_assessment_requires_named_reviewer():
+    item = segment()
+    item["assessments"][0] = assessment("opening", 4, "HUMAN")
+    item["assessments"][0].pop("reviewer")
+    with pytest.raises(EditorialEvaluationError, match="reviewer"):
+        evaluate_segment(item)
+
+
+def test_gate_requires_evidence_rationale_and_timestamp():
+    item = segment()
+    item["gates"]["rights"].pop("evidence")
+    with pytest.raises(EditorialEvaluationError, match="evidence"):
+        evaluate_segment(item)
+
+
+def test_timestamp_must_include_timezone():
+    item = segment()
+    item["assessments"][0]["evaluated_at"] = "2026-12-01T12:00:00"
+    with pytest.raises(EditorialEvaluationError, match="fuso horário"):
+        evaluate_segment(item)
+
+
+def test_unhashable_method_and_gate_status_return_contract_errors():
+    item = segment()
+    item["assessments"][0]["method"] = []
+    with pytest.raises(EditorialEvaluationError, match="method inválido"):
+        evaluate_segment(item)
+    item = segment()
+    item["gates"]["rights"]["status"] = []
+    with pytest.raises(EditorialEvaluationError, match="status inválido"):
+        evaluate_segment(item)
+
+
+def test_low_scores_recommend_revision_without_becoming_release_decision():
+    item = segment()
+    item["assessments"][0]["score"] = 2
+    report = evaluate_segment(item)
+    assert report["diagnostic_flags"] == ["opening"]
+    assert report["diagnostic_recommendation"] == "REVISION_RECOMMENDED"
+    assert report["status"] == "HUMAN_REVIEW_REQUIRED"
+    assert report["release_eligible"] is False
