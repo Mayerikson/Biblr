@@ -639,3 +639,24 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - The manual deployment workflow is restricted to main and keeps TTS disabled. Generated tokens and local Worker files are gitignored.
 - CI includes synthetic Worker tests, Wrangler dry-run, local Durable Object smoke coverage and Windows-native Python/Node tests.
 - NOT_RUN: Cloudflare deployment, secrets provisioning, Google service-account OAuth, billable TTS, real audio output and external rollback anchoring. Voice rights remain pending evidence.
+
+
+## Atualização — baseline local Windows e início do ADR-027 P0 (2026-12-17)
+
+### Baseline local após PR #145
+- Relatório auditado: `local-baseline-20261217T142144Z.json`.
+- Checkout observado: branch `main`, commit `ce210418588f3b513629f45bcadf216054740a1a`, sem alterações tracked; cinco arquivos não rastreados antes e depois. O coletor executou em snapshot temporário e não fez mutações Git.
+- Ambiente: Windows 10 `10.0.19045`, AMD64, Python `3.15.0`, FFmpeg/FFprobe `9.1`.
+- Suíte completa: **953 passed**, zero falhas. Suíte Research: **220 passed**, zero falhas.
+- `compileall`: PASS. Doctor: PASS nos requisitos obrigatórios (Python, FFmpeg, FFprobe e renderer). A checagem opcional Gemini registrou ausência de `GEMINI_API_KEY`; isso não reprova o baseline.
+- Demo E2E: primeira passagem BLOCKED no gate humano e segunda PASS, conforme esperado. A demo usa LLM fake, placeholders, silêncio e publicação DRY_RUN; não comprova mídia real, direitos ou produção.
+- Os testes de normalização CRLF/LF e execução end-to-end do corpus versionado passaram no Windows.
+- Issue #25 encerrada com o relatório e as limitações registrados.
+
+### ADR-027 — início do P0
+- ADR-027 foi aceita como direção arquitetural, mas não autoriza chamadas pagas, ativação de provedores, assinatura, publicação ou mudanças no ICS.
+- O inventário inicial está em `docs/MULTIMODAL-P0-INVENTORY.md`. Ele distingue capacidades existentes, lacunas e limites de autorização.
+- A arquitetura atual já tem clientes LLM, Budget por execução, adaptadores de imagem, Voice Library, ledger persistente de TTS, autoridade externa Charon candidata e renderer FFmpeg. Ainda não foi localizado um roteador multimodal executável unificado nem contratos centrais de CapabilityRequest/RouteDecision/AuthorizationGrant.
+- A próxima fase técnica é P1: contratos versionados e registry determinístico, sem rede, sem chamadas de provedor e sem migração destrutiva. Preservar os contratos existentes e adicionar testes de caracterização antes de integrar roteamento.
+- A trilha de produção DSS001 continua independente: aprovação factual/teológica, direitos de voz/assets, mídia real, TTS real, render integral e QA audiovisual permanecem pendentes. Não substituir esses gates por arquitetura ou testes sintéticos.
+
