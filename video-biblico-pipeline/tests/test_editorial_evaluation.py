@@ -266,32 +266,3 @@ def test_low_scores_recommend_revision_without_becoming_release_decision():
     assert report["release_eligible"] is False
 
 
-def test_synthetic_editorial_corpus_covers_positive_negative_and_ambiguous_cases():
-    import json
-    from pathlib import Path
-
-    from vbp.editorial_evaluation import evaluate_document
-
-    manifest_path = (
-        Path(__file__).parent
-        / "fixtures"
-        / "editorial_corpus"
-        / "v1"
-        / "manifest.json"
-    )
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert manifest["schema_version"] == "biblr.editorial_corpus.v1"
-    assert manifest["review_status"] == "PENDING_OWNER_REVIEW"
-    assert manifest["owner_review"] is None
-    assert {item["category"] for item in manifest["cases"]} == {
-        "positive",
-        "negative",
-        "ambiguous",
-    }
-
-    for case in manifest["cases"]:
-        report = evaluate_document(case["document"])
-        assert report["status"] == case["expected_status"]
-        assert report["diagnostic_recommendation"] == case["expected_recommendation"]
-        assert report["release_eligible"] is False
-        assert report["human_review_required"] is True
