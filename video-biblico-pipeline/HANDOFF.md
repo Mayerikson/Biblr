@@ -610,3 +610,12 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Limite da evidência: esta CI não executou `compileall`, `doctor` ou homologação nativa Windows; esses itens permanecem NOT_RUN. Não declarar baseline local completo.
 - PR #93 foi merged em `e9354b874c949cd1a176ed825ddbab703b2b8b09`; remover a indicação antiga de Draft deste handoff.
 - Issue #104 aberta para provisionar autoridade externa rollback-resistant e gateway Charon. Implementação exige serviço externo, autenticação e segredo de deployment; manter fail-closed, sem serviço pago, sem chamadas TTS e sem aprovação automática.
+
+
+## DSS001 — reconciliação editorial recuperada na main atual (2026-12-17)
+
+- Recuperadas as revisões aprovadas do roteiro e storyboard de 27 cenas, mantendo sincronização entre Markdown, JSON e storyboard.
+- Cenas 6, 9 e 18 receberam ajustes de narração; cenas 12 e 16 permanecem com redações aprovadas, com suas fontes ainda sujeitas à verificação factual.
+- Incluídas auditoria histórica/visual de 27 cenas, matriz de evidências, auditoria estrutural do recorte CVI-19, storyboard V2 e registros de revisão editorial.
+- As auditorias são triagem documental e estrutural; não equivalem a aprovação acadêmica independente, validação visual por pixels ou liberação de direitos de mídia.
+- A ingestão das fontes, revisão de claims, aprovação humana final, direitos dos assets, narração, renderização e QA audiovisual permanecem pendentes.
