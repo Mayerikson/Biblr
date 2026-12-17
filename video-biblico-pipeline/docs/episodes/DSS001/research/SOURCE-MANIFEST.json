@@ -48,9 +48,17 @@
     },
     {
       "source_key": "DSS-SRC-007",
-      "url": "https://www.iaa-dss.appspot.com/learn-about-the-scrolls/discovery-and-publication",
+      "url": "https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US",
       "title": "The Dead Sea Scrolls — Discovery and Publication",
       "organization": "Israel Antiquities Authority"
+    },
+    {
+      "source_key": "DSS-SRC-008",
+      "url": "https://library.imaging.org/admin/apis/public/api/ist/website/downloadArticle/archiving/23/1/19",
+      "title": "Searching for Changes: The Use of High-resolution Multispectral Imaging for the Very-long-term Monitoring of the 2,000-Year-Old Dead Sea Scrolls",
+      "organization": "Society for Imaging Science and Technology",
+      "published_at": "2026",
+      "author": "Joseph Uziel et al."
     }
   ]
 }

@@ -38,20 +38,20 @@ Antes de qualquer operação que invoque LLM, inspecionar `config/pipeline.toml`
 
 ## 3. Captura de URLs curadas
 
-A captura em lote é o caminho preferencial: o manifesto versionado contém as sete URLs, metadados bibliográficos e chaves de origem. O comando valida todas as entradas antes de iniciar a rede, executa sequencialmente, isola falhas e preserva os sucessos:
+A captura em lote é o caminho preferencial: o manifesto versionado contém as oito URLs, metadados bibliográficos e chaves de origem. O comando valida todas as entradas antes de iniciar a rede, executa sequencialmente, isola falhas e preserva os sucessos:
 
 ```bat
 python scripts\\vbp.py research ingest-manifest --file "docs\\episodes\\DSS001\\research\\SOURCE-MANIFEST.json" --confirm-network --output "workspace\\reports\\DSS001-capture.json"
 ```
 
-O resultado informa o SHA-256 do manifesto, o status de cada chave `DSS-SRC-001` a `DSS-SRC-007`, os IDs de fonte/evidência e eventuais falhas. `PARTIAL` retorna código diferente de zero, mas não desfaz as capturas concluídas. Todas as fontes continuam `UNVERIFIED`. O relatório JSON é salvo em `workspace\\reports\\DSS001-capture.json`; se esse arquivo já existir, interrompa e confira o conteúdo antes de decidir se deve substituí-lo com `--overwrite`.
+O resultado informa o SHA-256 do manifesto, o status de cada chave `DSS-SRC-001` a `DSS-SRC-008`, os IDs de fonte/evidência e eventuais falhas. `PARTIAL` retorna código diferente de zero, mas não desfaz as capturas concluídas. Todas as fontes continuam `UNVERIFIED`. O relatório JSON é salvo em `workspace\\reports\\DSS001-capture.json`; se esse arquivo já existir, interrompa e confira o conteúdo antes de decidir se deve substituí-lo com `--overwrite`.
 
 
-Para repetir somente uma fonte que falhou, use `research ingest-url` com a URL e os metadados correspondentes do manifesto. Não execute novamente as sete URLs após um lote concluído, salvo necessidade de atualizar conteúdo.
+Para repetir somente uma fonte que falhou, use `research ingest-url` com a URL e os metadados correspondentes do manifesto. Não execute novamente as oito URLs após um lote concluído, salvo necessidade de atualizar conteúdo.
 
 Para cada execução, registrar em uma planilha/nota operacional:
 
-- ID editorial do registro (DSS-SRC-001 a DSS-SRC-007);
+- ID editorial do registro (DSS-SRC-001 a DSS-SRC-008);
 - `source_id`;
 - lista de `evidence_ids`;
 - `canonical_url`;
@@ -131,3 +131,19 @@ A primeira fase de pesquisa DSS001 só está concluída quando:
 6. a revisão histórica/bíblica do roteiro e a aprovação do storyboard seguem seus gates separados.
 
 **Não libera:** TTS real, geração de imagens, renderização, publicação ou ativação dos perfis History/Science. Esses são marcos posteriores, com homologação e autorização próprias.
+
+
+## 9. Reconciliação documental — versão 2026-12-17
+
+Antes da captura, consultar também:
+
+- `SOURCE-RECONCILIATION-2026-12-17.md`: triagem das 18 URLs identificadas no roteiro/storyboard.
+- `SOURCE-ID-CROSSWALK.md`: explicação editorial da relação entre inventários.
+- `SOURCE-ID-CROSSWALK.v1.json`: crosswalk legível por máquina; registra três correspondências exatas, fontes candidatas não selecionadas, rota legada substituída e fontes do manifesto sem ID visual.
+- `SOURCE-MANIFEST.json`: lista efetiva de oito URLs que o comando de ingestão utilizará.
+
+O manifesto foi atualizado para usar a URL institucional atual da IAA em `DSS-SRC-007`; a rota antiga `iaa-dss.appspot.com` é mantida apenas como referência legada, não como uma nona fonte.
+
+**Importante:** a captura das oito fontes não fecha automaticamente as 18 URLs narrativas nem todas as 27 cenas. Após a ingestão, usar os crosswalks para identificar quais claims ainda dependem de fontes adicionais (por exemplo, páginas específicas de objetos, manuscritos ou documentos). Não adicionar URLs ao manifesto sem justificar a lacuna e atualizar este runbook na mesma alteração.
+
+A fonte técnica DSS-SRC-008 é candidata e sua captura deve ser tratada como qualquer outra: confirmar resposta, conteúdo útil, metadados e integridade. A licença do artigo não autoriza automaticamente a reutilização de imagens de manuscritos incluídas nele.
