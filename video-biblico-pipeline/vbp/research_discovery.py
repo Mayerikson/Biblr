@@ -215,7 +215,11 @@ class _SafeRedirectHandler(HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         redirects = getattr(req, "redirect_dict", {}) or {}
-        if len(redirects) >= self.max_redirects:
+        redirect_count = sum(
+            count for count in redirects.values()
+            if isinstance(count, int) and not isinstance(count, bool) and count > 0
+        )
+        if redirect_count >= self.max_redirects:
             raise ResearchDiscoveryError("limite de redirecionamentos excedido")
         target = urljoin(req.full_url, newurl)
         _validate_public_url(target, self.resolver)
