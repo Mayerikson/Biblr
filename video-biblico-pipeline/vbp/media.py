@@ -748,6 +748,9 @@ def build_srt(scenes_with_duration: list[tuple[str, float]], max_words: int = 12
 # ------------------------------------------------------------------ render
 def _motion_filter(motion: str, frames: int, w: int, h: int, fps: int) -> str:
     d = max(frames, 1)
+    # Legacy workspaces used the Portuguese alias "fixo" for a static camera.
+    if motion == "fixo":
+        motion = "static"
     if motion not in SUPPORTED_MOTIONS:
         raise ValueError(f"movimento de câmera não suportado: {motion}")
     center = "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
