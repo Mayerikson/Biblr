@@ -180,6 +180,9 @@ def run_research(
     if not evidence_ids:
         return {
             "status": "BLOCKED",
+            "execution_status": "BLOCKED",
+            "editorial_release_status": "BLOCKED_NO_EVIDENCE",
+            "release_eligible": False,
             "reason": "nenhuma evidência foi capturada; Knowledge Builder não executado",
             "discovery": discovery,
             "knowledge": None,
@@ -217,6 +220,9 @@ def run_research(
     except KnowledgeBuilderError as exc:
         return {
             "status": "PARTIAL",
+            "execution_status": "PARTIAL",
+            "editorial_release_status": "BLOCKED_KNOWLEDGE_BUILD",
+            "release_eligible": False,
             "reason": str(exc),
             "discovery": discovery,
             "evidence_ids_selected_for_build": selected_ids,
@@ -234,6 +240,9 @@ def run_research(
         status = "PARTIAL"
     return {
         "status": status,
+        "execution_status": status,
+        "editorial_release_status": "BLOCKED_PENDING_HUMAN_REVIEW",
+        "release_eligible": False,
         "reason": None if status == "PASS" else "pesquisa concluída parcialmente; revisar fontes, claims e avaliações",
         "editorial_profile_id": editorial_profile_id,
         "topic": topic,
