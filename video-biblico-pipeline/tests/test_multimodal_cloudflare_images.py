@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -8,7 +9,7 @@ from vbp.multimodal import (
     ProviderRegistry,
 )
 from vbp.multimodal.cloudflare_images import (
-    CloudflareImageAdapter, ImageAdapterError, ImageRequest,
+    CloudflareImageAdapter, ImageAdapterError, ImageRequest, validate_image_payload,
 )
 
 
@@ -157,3 +158,34 @@ def test_image_request_replay_with_changed_payload_is_not_a_second_dispatch(tmp_
     with pytest.raises(PermissionError, match="idempotency_key_already_used"):
         item.generate(changed)
     assert calls == [1]
+
+
+
+def test_adapter_enforces_grant_call_limit_under_concurrent_dispatch(tmp_path):
+    calls = []
+    owner = grant(max_calls=1)
+    item = adapter(tmp_path, lambda *args: calls.append(1) or JPEG, owner_grant=owner)
+
+    def run(index):
+        try:
+            item.generate(request(f"parallel-scene-{index}"))
+            return "SETTLED"
+        except PermissionError:
+            return "BLOCKED"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(run, (1, 2)))
+
+    assert sorted(outcomes) == ["BLOCKED", "SETTLED"]
+    assert calls == [1]
+
+
+@pytest.mark.parametrize("payload", [
+    b"",
+    bytes.fromhex("ffd8ff") + b"truncated-jpeg",
+    bytes.fromhex("89504e470d0a1a0a") + b"truncated-png",
+    b"GIF89a" + b"not-supported",
+])
+def test_structural_image_validation_rejects_truncated_or_unsupported_payloads(payload):
+    with pytest.raises(ImageAdapterError):
+        validate_image_payload(payload)
