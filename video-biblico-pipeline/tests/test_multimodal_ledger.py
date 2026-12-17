@@ -177,3 +177,50 @@ def test_zero_cost_without_explicit_policy_cannot_reserve_without_grant(tmp_path
             grant_id=None, request=request(), provider_id="local", model_id="small",
             quote=quote("0.00"), now=NOW,
         )
+
+
+
+def test_read_only_audit_lists_grants_and_reservations_without_secrets(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    ledger.add_grant(grant())
+    item = reserve(ledger)
+    grants = ledger.list_grants()
+    reservations = ledger.list_reservations(grant_id="grant-1")
+    summary = ledger.audit_summary()
+
+    assert len(grants) == 1
+    assert grants[0]["grant_id"] == "grant-1"
+    assert len(reservations) == 1
+    assert reservations[0]["reservation_id"] == item["reservation_id"]
+    assert summary == {
+        "grants_total": 1,
+        "grants_revoked": 0,
+        "reservations_by_status": {"RESERVED": 1},
+    }
+
+
+def test_audit_filters_and_revocation_are_idempotent(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    ledger.add_grant(grant())
+    item = reserve(ledger)
+    assert ledger.list_grants(include_revoked=False)[0]["grant_id"] == "grant-1"
+    assert ledger.list_reservations(status="RESERVED")[0]["reservation_id"] == item["reservation_id"]
+    assert ledger.revoke_grant("grant-1", now=NOW) is True
+    assert ledger.revoke_grant("grant-1", now=NOW) is False
+    assert ledger.list_grants(include_revoked=False) == []
+    assert ledger.audit_summary()["grants_revoked"] == 1
+
+
+@pytest.mark.parametrize("limit", [0, -1, 1001, True])
+def test_audit_rejects_unsafe_or_unbounded_limits(tmp_path, limit):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    with pytest.raises(ValueError):
+        ledger.list_grants(limit=limit)
+    with pytest.raises(ValueError):
+        ledger.list_reservations(limit=limit)
+
+
+def test_audit_rejects_unknown_reservation_status(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    with pytest.raises(ValueError, match="invalid reservation status"):
+        ledger.list_reservations(status="MAGIC")
