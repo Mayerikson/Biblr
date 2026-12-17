@@ -237,3 +237,26 @@ def test_cli_can_inspect_source_review_status(tmp_path, monkeypatch, capsys):
     ]) == 0
     output = capsys.readouterr().out
     assert '"review_status": "VERIFIED"' in output
+
+
+
+def test_source_review_requires_content_sha256(tmp_path):
+    import json
+
+    store, source_id = make_store_with_source(tmp_path)
+    with store.state.conn() as conn:
+        row = conn.execute(
+            "SELECT record_json FROM research_sources WHERE source_id = ?",
+            (source_id,),
+        ).fetchone()
+        source = json.loads(row["record_json"])
+        source.pop("content_sha256", None)
+        conn.execute(
+            "UPDATE research_sources SET record_json = ? WHERE source_id = ?",
+            (json.dumps(source), source_id),
+        )
+    with pytest.raises(SourceReviewError, match="SHA-256"):
+        record_source_review(
+            store, source_id, reviewer="reviewer",
+            decision="VERIFIED", rationale="Cannot verify without content identity.",
+        )
