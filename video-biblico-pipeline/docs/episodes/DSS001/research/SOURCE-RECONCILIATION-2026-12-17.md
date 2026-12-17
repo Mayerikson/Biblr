@@ -80,3 +80,32 @@ O artigo de Uziel et al. (2026), *Searching for Changes: The Use of High-resolut
 
 
 Ver também `SOURCE-ID-CROSSWALK.md` para o mapeamento explícito entre os 12 IDs da matriz visual e as oito chaves do manifesto. Após a correção da URL canônica da IAA, existem três correspondências exatas por URL.
+
+## Checagem pública de acesso e escopo das oito fontes do manifesto — 2026-12-17
+
+**Natureza:** verificação externa assistida por navegador para confirmar disponibilidade pública, metadados e escopo aparente. Não é captura no Research Store, não compara hashes do SQLite e não constitui decisão humana append-only. Nenhuma fonte foi marcada `VERIFIED` e nenhuma claim foi marcada `APPROVED`.
+
+| Chave | Resultado da checagem pública | Uso/limite confirmado |
+|---|---|---|
+| DSS-SRC-001 | A página da Library of Congress abriu integralmente. | Sustenta a descoberta inicial de 1947, sete rolos, busca de quase uma década, milhares de fragmentos em onze cavernas, datação ampla e aridez regional. Manter as perguntas sobre identidade dos depositantes como debate. |
+| DSS-SRC-002 | A página de capítulo da Oxford Research Encyclopedia não foi acessível pelo leitor público usado nesta checagem. | Não usar como evidência de texto integral. Metadados/abstract, se capturados, só sustentam o que estiver efetivamente visível. Obter acesso autorizado para argumentos específicos do capítulo. |
+| DSS-SRC-003 | A página de capítulo da Oxford Research Encyclopedia não foi acessível pelo leitor público usado nesta checagem. | Mesma restrição: não atribuir argumentos arqueológicos ao capítulo integral a partir de metadados. |
+| DSS-SRC-004 | Artigo SAGE abriu como Open Access; autoria, título e data de publicação (25/07/2023) visíveis. | O resumo informa cerca de trinta composições aramaicas; o texto também estima que correspondem a aproximadamente 10–15% dos manuscritos de Qumran (cerca de 120–130 de mais de 900). É recorte do corpus aramaico, não estatística de todo o conjunto. |
+| DSS-SRC-005 | O portal Digital Dead Sea Scrolls não foi acessível pelo leitor público usado nesta checagem. | Não declarar a fonte indisponível em definitivo. A ficha de objeto deve ser capturada/inspecionada separadamente quando necessária; acesso público a uma imagem não concede licença audiovisual. |
+| DSS-SRC-006 | Página institucional do Israel Museum abriu; autora Hasia Rimon e data abril de 2026 confirmadas. | A curadora informa comprimento aproximado de 7,17 m, em vez dos 7,34 m tradicionalmente citados; descreve 17 folhas de pele animal, provavelmente ovelha ou cabra, e campanha com mais de mil imagens em 2024–2025. Também declara questões materiais ainda não resolvidas. Atribuir esses dados ao Grande Rolo de Isaías, não a todos os manuscritos. |
+| DSS-SRC-007 | Página atual da Israel Antiquities Authority abriu integralmente. | A própria página qualifica o relato da pedra com “As the story goes”; registra sete rolos iniciais, dez cavernas adicionais, restos de mais de 900 manuscritos e cerca de 500 rolos representados por fragmentos da Caverna 4. Distinguir manuscritos, textos, rolos e fragmentos. |
+| DSS-SRC-008 | PDF técnico abriu; seis páginas; autores e licença CC BY 4.0 aparecem no documento. | Sustenta o histórico de monitoramento multiespectral e protocolos de imagem. A licença do artigo não licencia automaticamente fotografias ou imagens de terceiros nele reproduzidas. |
+
+### Consequências para a revisão editorial
+
+1. A narrativa da descoberta deve conservar a ressalva de tradição/relato para o episódio da pedra; a página da IAA usa explicitamente “As the story goes”.
+2. A contagem deve conservar a unidade e a formulação da fonte. “Mais de 900 manuscritos” não deve ser convertido em “900 fragmentos” ou “900 composições”.
+3. O dado de 7,17 m é uma medição curatorial de 2026 atribuída a Hasia Rimon; registrar a divergência em relação aos 7,34 m históricos, sem apagar a proveniência da medida anterior.
+4. O artigo de Jones é adequado para contextualizar o corpus aramaico, mas não deve fundamentar afirmações sobre todos os manuscritos.
+5. As páginas Oxford e o portal Digital Dead Sea Scrolls continuam pendentes de captura e inspeção no ambiente local. Falha de acesso pelo navegador desta checagem não prova falha de ingestão HTTP do Biblr.
+6. A fonte de imagem multiespectral pode sustentar a explicação técnica de monitoramento, mas não a reutilização de imagens sem licença própria.
+
+### Próxima operação verificável
+
+Executar o runbook local de captura das oito URLs no SQLite existente, guardar o relatório `DSS001-capture.json`, comparar o conteúdo capturado com as páginas originais e exportar `DSS001-review-queue.json`. Depois disso, o revisor humano deve registrar decisões individuais `VERIFIED/REJECTED/REVIEW_REQUIRED/INACCESSIBLE` por fonte e `APPROVED/REJECTED/REVISION_REQUIRED` por claim, sempre vinculadas aos hashes efetivamente capturados. Esta checagem externa não preenche esses ledgers.
+
