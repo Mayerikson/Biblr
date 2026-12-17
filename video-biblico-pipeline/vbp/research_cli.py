@@ -235,7 +235,9 @@ def ingest_manifest(
             failures.append({
                 "source_key": entry["source_key"],
                 "url": entry["url"],
-                "reason": type(exc).__name__,
+                "error_type": type(exc).__name__,
+                "reason": (str(exc).strip() or type(exc).__name__)[:300],
+                "stage": "fetch_or_ingest",
             })
 
     succeeded = len(results)
