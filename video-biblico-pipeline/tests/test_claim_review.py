@@ -160,3 +160,20 @@ def test_claim_review_cli_records_and_reads_decision(tmp_path, monkeypatch, caps
         "research", "claim-status", "--claim-id", claim_id,
     ]) == 0
     assert '"review_status": "APPROVED"' in capsys.readouterr().out
+
+
+
+def test_research_status_reports_claim_review_coverage(tmp_path):
+    from vbp.research_cli import status
+
+    store, claim_id, _ = make_claim(tmp_path)
+    before = status(store)
+    assert before["claim_reviews"] == 0
+    assert before["claims_without_valid_human_review"] == 1
+    record_claim_review(
+        store, claim_id, reviewer="editor",
+        decision="APPROVED", rationale="Afirmação revisada.",
+    )
+    after = status(store)
+    assert after["claim_reviews"] == 1
+    assert after["claims_without_valid_human_review"] == 0
