@@ -218,3 +218,9 @@ python scripts/vbp.py research status
 A revisão é append-only e vinculada ao hash conjunto da afirmação, citações, evidências e conteúdo das fontes. Qualquer alteração torna a decisão anterior `STALE_REVIEW`. Afirmações rejeitadas ou com revisão obsoleta não entram no contexto de roteiro. A liberação editorial exige, separadamente, fontes `VERIFIED` e afirmações `APPROVED`; a geração de rascunhos permanece identificada como pendente até os dois gates passarem.
 A aprovação final do episódio (`vbp approve`) revalida as decisões atuais diretamente no SQLite: fontes precisam continuar `VERIFIED` e claims precisam continuar `APPROVED`. Uma decisão posterior de rejeição/revisão ou uma alteração de hash bloqueia a aprovação, mesmo que o manifesto antigo ainda mostre `PASS`. É necessário reconstruir o contexto/manifesto após as revisões humanas.
 Nota de governança: o campo `--reviewer` registra a atribuição declarada no ledger, mas não autentica a identidade do operador. A autenticação/autorização do revisor deve ser fornecida pela camada de acesso operacional antes de uso multiusuário em produção.
+
+## Gate persistente por episódio
+
+Quando `research.require_evidence=true`, o estágio ROTEIRO grava no SQLite uma política obrigatória por episódio antes de validar o tipo documental ou iniciar chamadas ao LLM. A aprovação final consulta essa política: se o manifesto de pesquisa for removido do `roteiro.json`, o episódio continua bloqueado. Isso evita que a remoção acidental do manifesto transforme um roteiro fundamentado em roteiro legado aprovável.
+
+A política permanece vinculada ao episódio mesmo que a configuração local seja posteriormente alterada. Para desativar intencionalmente a exigência em um episódio já marcado, é necessária uma operação administrativa explícita e rastreável; não se deve apagar o manifesto nem alterar a configuração como forma de contornar o gate.
