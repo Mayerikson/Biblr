@@ -456,7 +456,7 @@ def cmd_voice(cfg, args) -> int:
                 profile["model"]["model_path"], args.text, args.output, timeout_seconds=args.timeout
             )
             receipt = args.output.with_suffix(args.output.suffix + ".receipt.json")
-            receipt.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            receipt.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             _print({"synthesis": result, "receipt": str(receipt)})
             return 0
         except (OSError, ValueError, RuntimeError) as exc:
