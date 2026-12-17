@@ -22,7 +22,11 @@ def make_research_episode(tmp_path):
     episode_dir = tmp_path / "episodios" / "TEST-001"
     episode_dir.mkdir(parents=True)
     (episode_dir / "roteiro.json").write_text(
-        json.dumps({"titulo": "Teste", "research_manifest": manifest}),
+        json.dumps({
+            "titulo": "Teste",
+            "secoes": [{"titulo": "Contexto", "claim_ids": [claim_id]}],
+            "research_manifest": manifest,
+        }),
         encoding="utf-8",
     )
     return store, claim_id, source_id, episode_dir, manifest
@@ -56,7 +60,11 @@ def test_episode_approval_is_blocked_until_source_and_claim_reviews_pass(tmp_pat
         "claim_ids": [claim_id],
     }], context)
     (episode_dir / "roteiro.json").write_text(
-        json.dumps({"titulo": "Teste", "research_manifest": refreshed}),
+        json.dumps({
+            "titulo": "Teste",
+            "secoes": [{"titulo": "Contexto", "claim_ids": [claim_id]}],
+            "research_manifest": refreshed,
+        }),
         encoding="utf-8",
     )
     assert _research_release_check(store.state, episode_dir) == (
