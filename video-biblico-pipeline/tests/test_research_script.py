@@ -335,3 +335,36 @@ def test_script_manifest_rejects_sections_without_claim_ids(tmp_path):
             "texto": "Afirmação sem vínculo com evidência.",
             "claim_ids": [],
         }], context)
+
+def test_script_manifest_rejects_claim_without_linked_evidence(tmp_path):
+    import pytest
+    from vbp.research_script import ResearchScriptError
+
+    store, _, built = make_context(tmp_path)
+    context = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    context["claims"][0]["evidence"] = []
+    with pytest.raises(ResearchScriptError, match="não possui evidência vinculada"):
+        build_script_research_manifest([{
+            "titulo": "Seção",
+            "texto": "Afirmação sem evidência.",
+            "claim_ids": [built["claims"][0]["claim_id"]],
+        }], context)
+
+
+def test_script_manifest_rejects_evidence_without_provenance_hash(tmp_path):
+    import pytest
+    from vbp.research_script import ResearchScriptError
+
+    store, _, built = make_context(tmp_path)
+    context = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    context["claims"][0]["evidence"][0].pop("excerpt_sha256")
+    with pytest.raises(ResearchScriptError, match="proveniência íntegra"):
+        build_script_research_manifest([{
+            "titulo": "Seção",
+            "texto": "Afirmação sem hash de proveniência.",
+            "claim_ids": [built["claims"][0]["claim_id"]],
+        }], context)
