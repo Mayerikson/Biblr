@@ -41,6 +41,7 @@ class ReservationStatus(str, Enum):
     STARTED = "STARTED"
     UNKNOWN = "UNKNOWN"
     SETTLED = "SETTLED"
+    SETTLED_ESTIMATED = "SETTLED_ESTIMATED"
     RELEASED = "RELEASED"
     OVERRUN = "OVERRUN"
 
