@@ -1,6 +1,6 @@
 """Curated RSS/Atom alert intake; signals remain unverified until reviewed."""
 from __future__ import annotations
-import hashlib, json, re, sqlite3, xml.etree.ElementTree as ET
+import hashlib, json, re, sqlite3, uuid, xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -108,7 +108,7 @@ def collect_feed(state,feed_id,*,fetcher=None,fetched_at=None):
  initialize(state)
  with state.conn() as c:feed=c.execute("SELECT * FROM alert_feeds WHERE feed_id=?",(feed_id,)).fetchone()
  if not feed:raise AlertIntelligenceError("feed não encontrado")
- now=fetched_at or _now(); run_id=hashlib.sha256((feed_id+"|"+now).encode()).hexdigest()[:24]
+ now=fetched_at or _now(); run_id=uuid.uuid4().hex
  try:
   response=(fetcher or SafeWebFetcher(max_bytes=MAX_BYTES)).fetch(feed["feed_url"])
   rows=parse_feed(response.data,response.url,response.content_type); digest=hashlib.sha256(response.data).hexdigest(); added=0
