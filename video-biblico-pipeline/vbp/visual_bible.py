@@ -113,6 +113,16 @@ def evaluate_visual_bible(
         for key in ("medium", "palette", "lighting", "texture", "aspect_ratio", "style_reference")
     }
 
+    raw_identity_provenance = bible.get("visual_identity_provenance")
+    if not isinstance(raw_identity_provenance, Mapping):
+        raise VisualBibleError("visual_identity_provenance deve ser um objeto")
+    if set(raw_identity_provenance) != set(visual_identity):
+        raise VisualBibleError("visual_identity_provenance deve cobrir todos os atributos visuais")
+    visual_identity_provenance = {
+        key: _validate_provenance(raw_identity_provenance[key], f"visual_identity_provenance/{key}")
+        for key in visual_identity
+    }
+
     raw_scenes = bible.get("scenes")
     if not isinstance(raw_scenes, Sequence) or isinstance(raw_scenes, (str, bytes)) or not raw_scenes:
         raise VisualBibleError("scenes deve conter ao menos uma cena")
@@ -256,6 +266,7 @@ def evaluate_visual_bible(
             "complete": not missing_scene_ids and not extra_scene_ids,
         },
         "visual_identity": visual_identity,
+        "visual_identity_provenance": visual_identity_provenance,
         "scenes": scenes,
         "automatic_correction_allowed": False,
         "publication_eligible": False,

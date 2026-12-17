@@ -21,6 +21,14 @@ def _bible():
             "aspect_ratio": "16:9",
             "style_reference": "referência pendente de aprovação",
         },
+        "visual_identity_provenance": {
+            key: {
+                "provenance": "INFERRED",
+                "description": f"Atributo {key} de fixture.",
+                "inference_basis": "Fixture sintético para teste de CLI.",
+            }
+            for key in ("medium", "palette", "lighting", "texture", "aspect_ratio", "style_reference")
+        },
         "scenes": [{
             "scene_id": 1,
             "narrative_function": "Situar a região.",
