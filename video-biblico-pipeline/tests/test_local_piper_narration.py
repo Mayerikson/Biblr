@@ -178,7 +178,7 @@ def test_piper_model_identity_changes_when_model_or_metadata_changes(tmp_path):
     model = tmp_path / "pt_BR-test.onnx"
     metadata = Path(str(model) + ".json")
     model.write_bytes(b"model-v1")
-    metadata.write_text('{"sample_rate": 22050}', encoding="utf-8")
+    metadata.write_text('{"audio": {"sample_rate": 22050}}', encoding="utf-8")
 
     first_path, first_model_hash, first_config_hash, first_rate = media._piper_model_identity(str(model))
     assert first_path == model\n    assert first_rate == 22050
