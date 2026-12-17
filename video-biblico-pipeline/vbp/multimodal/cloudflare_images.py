@@ -126,6 +126,7 @@ def _validate_png_chunks(payload: bytes) -> None:
     offset = 8
     seen_ihdr = False
     seen_idat = False
+    seen_plte = False
     idat_closed = False
     idat_bytes = 0
     seen_iend = False
@@ -156,10 +157,14 @@ def _validate_png_chunks(payload: bytes) -> None:
             not (65 <= byte <= 90 or 97 <= byte <= 122) for byte in chunk_type
         ):
             raise ImageAdapterError("PNG contains an invalid chunk type")
+        if chunk_type[2] & 0x20:
+            raise ImageAdapterError("PNG chunk reserved bit must be zero")
         if chunk_type[0] & 0x20 == 0 and chunk_type not in known_critical:
             raise ImageAdapterError("PNG contains an unknown critical chunk")
-        if chunk_type == b"PLTE" and (seen_idat or length == 0 or length % 3 or length > 768):
-            raise ImageAdapterError("PNG PLTE chunk has invalid position or length")
+        if chunk_type == b"PLTE":
+            if seen_plte or seen_idat or length == 0 or length % 3 or length > 768:
+                raise ImageAdapterError("PNG PLTE chunk has invalid position, duplication or length")
+            seen_plte = True
         if chunk_type == b"IDAT":
             if idat_closed:
                 raise ImageAdapterError("PNG IDAT chunks must be consecutive")
