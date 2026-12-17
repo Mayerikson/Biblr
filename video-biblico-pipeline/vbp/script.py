@@ -209,18 +209,23 @@ def to_markdown(script: dict) -> str:
         lines += [
             "", "## Rastreabilidade da pesquisa", "",
             f"**Perfil editorial:** {manifest.get('editorial_profile_id', 'não informado')}",
-            "**Estado:** revisão humana pendente", "", "### Afirmações utilizadas",
+            f"**Revisão das fontes:** {manifest.get('source_review_gate', 'PENDING')}",
+            f"**Revisão das afirmações:** {manifest.get('claim_review_gate', 'PENDING')}",
+            f"**Liberação editorial:** {manifest.get('script_release_gate', 'PENDING')}",
+            "", "### Afirmações utilizadas",
         ]
         for claim in manifest.get("claims", []):
             lines.append(
                 f"- [{claim.get('claim_id')}] {claim.get('text')} "
-                f"(evidências: {', '.join(claim.get('evidence_ids', []))})"
+                f"(revisão: {claim.get('claim_review_decision', 'UNREVIEWED')}; "
+                f"evidências: {', '.join(claim.get('evidence_ids', []))})"
             )
             for evidence in claim.get("evidence", []):
                 preview = " ".join(evidence.get("excerpt_preview", "").split())
                 lines.append(
                     f"  - {evidence.get('evidence_id')} | {evidence.get('source_title')} "
-                    f"| {evidence.get('locator')} | {evidence.get('support_status')} "
+                    f"| {evidence.get('locator')} | suporte: {evidence.get('support_status')} "
+                    f"| revisão da fonte: {evidence.get('source_review_decision', 'UNREVIEWED')} "
                     f"| {preview}"
                 )
         lines += ["", "### Fontes consultadas"]
@@ -410,6 +415,7 @@ def build_section_prompt(episode: dict, cfg, plan: dict, index: int, previous: l
                 "claim_id": item["claim_id"],
                 "text": item["text"],
                 "claim_type": item["claim_type"],
+                "claim_review_decision": item.get("claim_review_decision", "UNREVIEWED"),
                 "references": item["references"],
                 "evidence": [
                     {
@@ -419,6 +425,7 @@ def build_section_prompt(episode: dict, cfg, plan: dict, index: int, previous: l
                         "excerpt": evidence["excerpt"][:1400],
                         "support_status": evidence["support_status"],
                         "source_verification_status": evidence["source_verification_status"],
+                        "source_review_decision": evidence.get("source_review_decision", "UNREVIEWED"),
                     }
                     for evidence in item["evidence"][:3]
                 ],
@@ -426,6 +433,14 @@ def build_section_prompt(episode: dict, cfg, plan: dict, index: int, previous: l
             for item in research_context.get("claims", [])
             if item["claim_id"] in selected_ids
         ]
+        item_review = ", ".join(
+            f"{item['claim_id']}={item.get('claim_review_decision', 'UNREVIEWED')}"
+            for item in selected_claims
+        ) or "sem revisão"
+        source_review_summary = ", ".join(sorted({
+            f"{evidence['source_title']}={evidence.get('source_review_decision', 'UNREVIEWED')}"
+            for claim in selected_claims for evidence in claim["evidence"]
+        })) or "sem revisão"
         prior = "\n".join(
             f"- {item.get('titulo', '')}: {item.get('texto', '')[-500:]}"
             for item in previous[-2:]
