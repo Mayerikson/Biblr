@@ -169,3 +169,12 @@ Isso comprova a suíte automatizada offline e os caminhos sintéticos cobertos p
 6. Só então avançar para homologação de mídia real em lote delimitado, com licenças, orçamento e gates operacionais verificados.
 
 **Estado em 17/12/2026:** Research Intelligence V1 e ingestão PDF textual com localizadores de página implementadas. CI do código PDF: 616 testes PASS no SHA `96b119e4e2c49734365108a80003897ea2235054`. Pesquisa externa real, validação de fontes, revisão humana do corpus e homologação audiovisual DSS001 permanecem pendentes.
+
+## Atualização — revisão humana de fontes (2026-12-17)
+
+- Adicionado ledger append-only `research_source_reviews`, separado da avaliação automática de suporte textual.
+- Cada decisão humana (`VERIFIED`, `REJECTED`, `REVIEW_REQUIRED`, `INACCESSIBLE`) registra revisor, justificativa, timestamp, perfil e hash do conteúdo da fonte.
+- A revisão não altera o registro de ingestão nem promove automaticamente `verification_status`; a proveniência original permanece preservada.
+- O contexto e o manifesto do roteiro passam a expor `source_review_gate` e a decisão de revisão por fonte. Fontes cuja decisão humana mais recente seja `REJECTED` deixam de fornecer claims ao roteiro.
+- Ausência de revisão mantém o gate em `PENDING`; avaliações `DIRECT` continuam significando apenas suporte textual, não autoridade da fonte.
+- Cobertura automatizada adicionada para decisões, histórico append-only, rejeição de fontes e manifesto de rastreabilidade. Homologação depende da CI do novo HEAD.
