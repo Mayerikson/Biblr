@@ -253,3 +253,33 @@ def test_executor_cannot_swallow_dispatch_boundary_authorization_failure(tmp_pat
     reservations = ledger.list_reservations(limit=10, grant_id=approved.grant_id)
     assert len(reservations) == 1
     assert reservations[0]["status"] == "RELEASED"
+
+
+def test_settlement_failure_after_provider_success_is_marked_unknown(tmp_path, monkeypatch):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    ledger.add_grant(grant())
+    original_settle = ledger.settle
+
+    def fail_settlement(*args, **kwargs):
+        raise RuntimeError("ledger write unavailable")
+
+    monkeypatch.setattr(ledger, "settle", fail_settlement)
+
+    def executor(start):
+        start()
+        return DispatchOutcome("provider completed", Decimal("0.08"))
+
+    with pytest.raises(RuntimeError, match="ledger write unavailable"):
+        dispatch_authorized(
+            request(), registry(), ledger, grant=grant(),
+            executor=executor, now=NOW,
+        )
+
+    reservations = ledger.list_reservations(limit=10, grant_id="grant-1")
+    assert len(reservations) == 1
+    assert reservations[0]["status"] == "UNKNOWN"
+    monkeypatch.setattr(ledger, "settle", original_settle)
+    reconciled = ledger.reconcile(
+        reservations[0]["reservation_id"], Decimal("0.08"), now=NOW,
+    )
+    assert reconciled["status"] == "SETTLED"
