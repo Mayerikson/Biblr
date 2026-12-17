@@ -165,3 +165,29 @@ def test_research_status_reports_review_coverage(tmp_path):
     after = status(store)
     assert after["sources_without_human_review"] == 0
     assert after["source_reviews"] == 1
+
+
+
+def test_source_review_becomes_stale_when_content_hash_changes(tmp_path):
+    import json
+
+    store, source_id = make_store_with_source(tmp_path)
+    review = record_source_review(
+        store, source_id, reviewer="reviewer",
+        decision="VERIFIED", rationale="Original source content checked.",
+    )
+    with store.state.conn() as conn:
+        row = conn.execute(
+            "SELECT record_json FROM research_sources WHERE source_id = ?",
+            (source_id,),
+        ).fetchone()
+        source = json.loads(row["record_json"])
+        source["content_sha256"] = "0" * 64
+        conn.execute(
+            "UPDATE research_sources SET record_json = ? WHERE source_id = ?",
+            (json.dumps(source), source_id),
+        )
+    latest = latest_source_reviews(store, [source_id])[source_id]
+    assert latest["review_id"] == review["review_id"]
+    assert latest["reviewed_decision"] == "VERIFIED"
+    assert latest["decision"] == "STALE_REVIEW"
