@@ -143,11 +143,42 @@ def load_price_quotes(path: str | Path, model_keys: list[str], *, now=None) -> d
         zero_basis = raw.get("zero_cost_basis")
         if amount == 0 and (not isinstance(zero_basis, str) or not zero_basis.strip()):
             raise ValueError(f"{key}: custo zero exige zero_cost_basis documentado")
+
+        review = raw.get("review")
+        if not isinstance(review, dict):
+            raise ValueError(f"{key}: revisão de documentação, licença e privacidade obrigatória")
+        source_fields = (
+            "documentation_source", "api_source", "model_license_source",
+            "privacy_policy_source", "commercial_terms_source",
+        )
+        review_sources = {}
+        for field in source_fields:
+            value = review.get(field)
+            if not isinstance(value, str) or not value.startswith("https://"):
+                raise ValueError(f"{key}: {field} deve ser uma URL HTTPS verificável")
+            review_sources[field] = value
+        data_handling = review.get("data_handling")
+        if not isinstance(data_handling, str) or not data_handling.strip():
+            raise ValueError(f"{key}: data_handling deve registrar o tratamento de dados")
+        commercial_use = review.get("commercial_use")
+        if not isinstance(commercial_use, bool):
+            raise ValueError(f"{key}: commercial_use deve ser booleano")
+        review_verified = _parse_aware(review.get("verified_at"), f"{key}.review.verified_at")
+        review_valid = _parse_aware(review.get("valid_until"), f"{key}.review.valid_until")
+        if review_valid <= review_verified or not review_verified <= instant < review_valid:
+            raise ValueError(f"{key}: revisão de termos/licença expirada ou com vigência inválida")
         loaded[key] = {
             "provider": provider, "model": model, "currency": "BRL",
             "estimated_cost_brl_per_call": float(amount), "source": source.strip(),
             "verified_at": verified.isoformat(), "valid_until": valid_until.isoformat(),
             "zero_cost_basis": zero_basis.strip() if isinstance(zero_basis, str) else None,
+            "provider_review": {
+                **review_sources,
+                "data_handling": data_handling.strip(),
+                "commercial_use": commercial_use,
+                "verified_at": review_verified.isoformat(),
+                "valid_until": review_valid.isoformat(),
+            },
         }
     return loaded
 

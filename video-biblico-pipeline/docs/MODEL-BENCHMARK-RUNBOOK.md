@@ -41,12 +41,25 @@ Uma execução real exige um manifesto local de preços, por exemplo workspace/b
           "source": "URL oficial ou evidência de quota da conta",
           "verified_at": "2026-12-17T00:00:00Z",
           "valid_until": "2026-12-18T00:00:00Z",
-          "zero_cost_basis": "Evidência explícita e verificável da quota sem cobrança"
+          "zero_cost_basis": "Evidência explícita e verificável da quota sem cobrança",
+          "review": {
+            "documentation_source": "https://URL-oficial-da-documentacao",
+            "api_source": "https://URL-oficial-da-api",
+            "model_license_source": "https://URL-da-licenca-do-modelo",
+            "privacy_policy_source": "https://URL-da-politica-de-privacidade",
+            "commercial_terms_source": "https://URL-dos-termos-comerciais",
+            "data_handling": "Descrição do tratamento, retenção e uso de dados",
+            "commercial_use": true,
+            "verified_at": "2026-12-17T00:00:00Z",
+            "valid_until": "2026-12-18T00:00:00Z"
+          }
         }
       }
     }
 
 O exemplo é ilustrativo; não é uma cotação. O arquivo deve conter uma cotação vigente para cada modelo selecionado, com modelo exato e moeda BRL. Custo zero exige justificativa documentada; preço ausente, expirado ou desconhecido bloqueia a execução.
+
+O mesmo manifesto exige revisão vigente de documentação, API, licença do modelo, política de privacidade e termos comerciais. Cada fonte deve ser uma URL HTTPS, com data de verificação e validade. O campo commercial_use registra se o uso comercial é permitido; false não impede uma avaliação experimental apenas com fixtures sintéticas, mas torna o candidato inelegível para promoção comercial.
 
 Para habilitar chamadas, usar explicitamente:
 

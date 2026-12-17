@@ -16,9 +16,20 @@ def _price_manifest(tmp_path, *, amount=0.0, zero_basis="verified no-charge quot
         quotes[key] = {
             "provider": provider, "model": model, "currency": "BRL",
             "estimated_cost_brl_per_call": amount,
-            "source": "official pricing page snapshot",
+            "source": "https://provider.example/pricing",
             "verified_at": "2026-12-16T00:00:00Z",
             "valid_until": valid_until, "zero_cost_basis": zero_basis,
+            "review": {
+                "documentation_source": "https://provider.example/docs",
+                "api_source": "https://provider.example/api",
+                "model_license_source": "https://provider.example/license",
+                "privacy_policy_source": "https://provider.example/privacy",
+                "commercial_terms_source": "https://provider.example/terms",
+                "data_handling": "Somente fixtures sintéticas; retenção revisada.",
+                "commercial_use": True,
+                "verified_at": "2026-12-16T00:00:00Z",
+                "valid_until": "2026-12-18T00:00:00Z",
+            },
         }
     path = tmp_path / "prices.json"
     path.write_text(json.dumps({"schema_version": 1, "quotes": quotes}), encoding="utf-8")
@@ -204,3 +215,31 @@ def test_price_estimate_must_be_finite_and_non_negative(tmp_path):
     path = _price_manifest(tmp_path, amount=float("nan"))
     with pytest.raises(ValueError, match="finito"):
         benchmark.load_price_quotes(path, ["gemini"], now=NOW)
+
+
+
+def test_provider_documentation_license_and_privacy_review_is_required(tmp_path):
+    path = _price_manifest(tmp_path)
+    data = json.loads(path.read_text())
+    del data["quotes"]["gemini"]["review"]["privacy_policy_source"]
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="privacy_policy_source"):
+        benchmark.load_price_quotes(path, ["gemini"], now=NOW)
+
+
+def test_stale_provider_terms_review_is_blocked(tmp_path):
+    path = _price_manifest(tmp_path)
+    data = json.loads(path.read_text())
+    data["quotes"]["gemini"]["review"]["valid_until"] = "2026-12-17T11:59:59Z"
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="revisão de termos/licença expirada"):
+        benchmark.load_price_quotes(path, ["gemini"], now=NOW)
+
+
+def test_noncommercial_model_is_recorded_as_not_commercially_eligible(tmp_path):
+    path = _price_manifest(tmp_path)
+    data = json.loads(path.read_text())
+    data["quotes"]["gemini"]["review"]["commercial_use"] = False
+    path.write_text(json.dumps(data))
+    quote = benchmark.load_price_quotes(path, ["gemini"], now=NOW)["gemini"]
+    assert quote["provider_review"]["commercial_use"] is False

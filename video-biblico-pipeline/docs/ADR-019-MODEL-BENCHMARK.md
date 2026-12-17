@@ -24,7 +24,7 @@ O experimento sintético usa os identificadores listados no MODEL-BENCHMARK-RUNB
 ## Controles de execução
 
 - O harness é offline por padrão; chamada externa exige --execute.
-- A execução real exige manifesto local de preços BRL, fonte, horário de verificação e validade.
+- A execução real exige manifesto local de preços BRL, fonte, horário de verificação e validade; também exige revisão vigente de documentação, API, licença, política de privacidade, tratamento de dados e termos comerciais.
 - Preço ausente, vencido ou desconhecido bloqueia o modelo.
 - Custo zero exige base documental explícita.
 - Budget reserva chamada, tokens estimados e custo antes de cada requisição.
