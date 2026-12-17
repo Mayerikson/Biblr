@@ -334,3 +334,24 @@ def test_pipeline_forwards_governed_image_adapter_and_editorial_profile(
     assert captured["allow_paid"] is True
     assert captured["governed_image_adapter"] is adapter
     assert captured["editorial_profile_id"] == "biblr-biblical"
+
+@pytest.mark.parametrize("tts_live", [False, True])
+def test_pipeline_forwards_explicit_tts_consent_and_budget(monkeypatch, cfg, episode, tts_live):
+    from vbp.pipeline import Pipeline
+
+    captured = {}
+
+    def fake_make_narration(board, ep_dir, config, **kwargs):
+        captured.update(kwargs)
+        return {"provedor": "gemini", "geradas": 0, "reaproveitadas": 1}
+
+    monkeypatch.setattr("vbp.pipeline.media.make_narration", fake_make_narration)
+    pipeline = Pipeline(cfg, tts_live=tts_live)
+    pipeline.state.add_episode(*episode)
+    pipeline._board = lambda _episode_id: {"cenas": []}
+
+    pipeline.stage_narration(pipeline.state.episode("EP001"), {})
+
+    assert captured["allow_paid"] is tts_live
+    assert captured["observer_run_id"] == pipeline.obs.run_id
+    assert captured["budget"] is pipeline.budget
