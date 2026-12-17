@@ -422,6 +422,9 @@ def test_ingest_manifest_captures_curated_sources_and_isolates_partial_failures(
     assert result["results"][0]["source_key"] == "DSS-SRC-001"
     assert result["results"][0]["verification_status"] == "UNVERIFIED"
     assert result["failures"][0]["source_key"] == "DSS-SRC-002"
+    assert result["failures"][0]["error_type"] == "OSError"
+    assert result["failures"][0]["reason"] == "simulated upstream failure"
+    assert result["failures"][0]["stage"] == "fetch_or_ingest"
     assert fetcher.calls == [
         "https://archive.example.org/records",
         "https://archive.example.org/unavailable",

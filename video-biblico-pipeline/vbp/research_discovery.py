@@ -9,6 +9,7 @@ import ipaddress
 import json
 import re
 import socket
+import ssl
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import Callable, Protocol
@@ -268,8 +269,35 @@ class SafeWebFetcher:
                 data = response.read(self.max_bytes + 1)
         except ResearchDiscoveryError:
             raise
-        except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
-            raise ResearchDiscoveryError(f"falha ao consultar fonte: {type(exc).__name__}") from exc
+        except HTTPError as exc:
+            # Preserve the upstream status without exposing response bodies or headers.
+            detail = f"HTTP {exc.code}"
+            if exc.reason:
+                detail += f" {str(exc.reason)[:120]}"
+            raise ResearchDiscoveryError(detail) from exc
+        except ssl.SSLCertVerificationError as exc:
+            raise ResearchDiscoveryError(
+                "TLS_CERTIFICATE_ERROR: certificado do servidor não foi validado"
+            ) from exc
+        except ssl.SSLError as exc:
+            raise ResearchDiscoveryError("TLS_ERROR: falha na negociação TLS") from exc
+        except URLError as exc:
+            reason = exc.reason
+            if isinstance(reason, ssl.SSLCertVerificationError):
+                detail = "TLS_CERTIFICATE_ERROR: certificado do servidor não foi validado"
+            elif isinstance(reason, ssl.SSLError):
+                detail = "TLS_ERROR: falha na negociação TLS"
+            elif isinstance(reason, socket.gaierror):
+                detail = "DNS_ERROR: nome do host não pôde ser resolvido"
+            elif isinstance(reason, (TimeoutError, socket.timeout)):
+                detail = "TIMEOUT: servidor não respondeu dentro do limite"
+            else:
+                detail = f"NETWORK_ERROR: {type(reason).__name__}"
+            raise ResearchDiscoveryError(detail) from exc
+        except (TimeoutError, socket.timeout) as exc:
+            raise ResearchDiscoveryError("TIMEOUT: servidor não respondeu dentro do limite") from exc
+        except (OSError, ValueError) as exc:
+            raise ResearchDiscoveryError(f"FETCH_ERROR: {type(exc).__name__}") from exc
         if len(data) > self.max_bytes:
             raise ResearchDiscoveryError("fonte web excede o limite de tamanho")
         return FetchResult(url=final_url, content_type=content_type, data=data)

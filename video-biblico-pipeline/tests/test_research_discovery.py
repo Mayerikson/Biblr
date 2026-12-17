@@ -331,3 +331,32 @@ def test_redirect_limit_counts_repeated_redirect_targets():
             {},
             "https://loop.example.org/next",
         )
+
+
+def test_safe_web_fetcher_reports_http_status_without_response_body():
+    from urllib.error import HTTPError
+    from vbp.research_discovery import SafeWebFetcher
+
+    class FakeOpener:
+        def open(self, request, timeout):
+            raise HTTPError(request.full_url, 403, "Forbidden", {}, None)
+
+    fetcher = SafeWebFetcher(resolver=lambda host, port: ["93.184.216.34"])
+    fetcher.opener = FakeOpener()
+    with pytest.raises(ResearchDiscoveryError, match=r"HTTP 403 Forbidden"):
+        fetcher.fetch("https://archive.example.org/restricted")
+
+
+def test_safe_web_fetcher_classifies_tls_certificate_errors():
+    import ssl
+    from urllib.error import URLError
+    from vbp.research_discovery import SafeWebFetcher
+
+    class FakeOpener:
+        def open(self, request, timeout):
+            raise URLError(ssl.SSLCertVerificationError("certificate verify failed"))
+
+    fetcher = SafeWebFetcher(resolver=lambda host, port: ["93.184.216.34"])
+    fetcher.opener = FakeOpener()
+    with pytest.raises(ResearchDiscoveryError, match="TLS_CERTIFICATE_ERROR"):
+        fetcher.fetch("https://archive.example.org/records")
