@@ -56,11 +56,13 @@ def request(key="episode-1-scene-1"):
 
 
 def adapter(tmp_path, transport, *, providers=None, owner_grant=None, validator=None):
+    owner = owner_grant or grant()
+    ledger = AuthorizationLedger(tmp_path / "multimodal.sqlite3")
+    ledger.add_grant(owner)
     return CloudflareImageAdapter(
         account_id="account-test", api_token="secret-test",
         model_id="flux-test", registry=providers or registry(),
-        ledger=AuthorizationLedger(tmp_path / "multimodal.sqlite3"),
-        grant=owner_grant or grant(), transport=transport,
+        ledger=ledger, grant=owner, transport=transport,
         image_validator=validator or (lambda data: None),
     )
 
