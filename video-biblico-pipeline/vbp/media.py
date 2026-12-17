@@ -662,7 +662,7 @@ def _make_elevenlabs_narration(board: dict, folder: Path, cfg, texts: dict,
     return _make_paid_tts_narration(board, folder, cfg, texts, files, allow_paid, "elevenlabs")
 
 
-def _piper_model_identity(voice: str) -> tuple[Path, str, str]:
+def _piper_model_identity(voice: str) -> tuple[Path, str, str, int]:
     """Validate local Piper model assets and return content-addressed identity."""
     model_path = Path(str(voice)).expanduser()
     model_config = Path(str(model_path) + ".json")
@@ -686,7 +686,15 @@ def _piper_model_identity(voice: str) -> tuple[Path, str, str]:
             "BLOCKED",
             "A configuração JSON do modelo Piper deve conter um objeto; nenhum áudio foi gerado."
         )
-    return model_path, sha256_file(model_path), sha256_file(model_config)
+    audio_config = config_data.get("audio")
+    sample_rate = audio_config.get("sample_rate") if isinstance(audio_config, dict) else None
+    if (isinstance(sample_rate, bool) or not isinstance(sample_rate, int)
+            or not 8000 <= sample_rate <= 192000):
+        raise StageResult(
+            "BLOCKED",
+            "A configuração Piper precisa declarar audio.sample_rate válido; nenhum áudio foi gerado."
+        )
+    return model_path, sha256_file(model_path), sha256_file(model_config), sample_rate
 
 
 def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
@@ -747,8 +755,11 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             if proc.returncode != 0:
                 target.unlink(missing_ok=True)
                 raise RuntimeError(f"Piper encerrou com código {proc.returncode}")
+            if (sha256_file(model_path), sha256_file(Path(str(model_path) + ".json"))) != piper_identity[1:3]:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("Modelo Piper ou metadados foram alterados durante a síntese")
             try:
-                _validate_piper_wav(target)
+                _validate_piper_wav(target, expected_rate=piper_identity[3])
             except RuntimeError:
                 target.unlink(missing_ok=True)
                 raise
@@ -769,7 +780,7 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     return {"provedor": provider, "geradas": made, "reaproveitadas": reused}
 
 
-def _validate_piper_wav(path: Path) -> None:
+def _validate_piper_wav(path: Path, expected_rate: int | None = None) -> None:
     """Reject missing, truncated or structurally invalid local Piper output."""
     if not path.is_file() or path.stat().st_size <= 44:
         raise RuntimeError("Piper não produziu um WAV válido")
