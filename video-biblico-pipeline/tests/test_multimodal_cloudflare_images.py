@@ -70,13 +70,13 @@ def adapter(tmp_path, transport, *, providers=None, owner_grant=None, validator=
 
 def test_authorized_image_dispatch_marks_start_and_settles_estimate(tmp_path):
     calls = []
-    item = adapter(tmp_path, lambda *args: calls.append(args) or JPEG,
-                   validator=lambda data: None)
+    payload = _solid_png(1024, 576)
+    item = adapter(tmp_path, lambda *args: calls.append(args) or payload)
     receipt = item.generate(request())
     assert len(calls) == 1
     assert calls[0][0:3] == ("account-test", "secret-test", "flux-test")
     assert receipt.reservation_status == "SETTLED_ESTIMATED"
-    assert receipt.value == JPEG
+    assert receipt.value == payload
 
 
 def test_disabled_provider_never_calls_transport(tmp_path):
@@ -141,7 +141,8 @@ def test_invalid_image_after_transport_is_unknown_and_not_retried(tmp_path):
 
 
 def test_actual_transport_credentials_are_not_exposed_in_receipt(tmp_path):
-    item = adapter(tmp_path, lambda *args: JPEG, validator=lambda data: None)
+    payload = _solid_png(1024, 576)
+    item = adapter(tmp_path, lambda *args: payload)
     receipt = item.generate(request())
     assert "secret-test" not in repr(receipt)
     assert "account-test" not in repr(receipt)
@@ -149,8 +150,8 @@ def test_actual_transport_credentials_are_not_exposed_in_receipt(tmp_path):
 
 def test_image_request_replay_with_changed_payload_is_not_a_second_dispatch(tmp_path):
     calls = []
-    item = adapter(tmp_path, lambda *args: calls.append(1) or JPEG,
-                   validator=lambda data: None)
+    payload = _solid_png(1024, 576)
+    item = adapter(tmp_path, lambda *args: calls.append(1) or payload)
     item.generate(request())
     changed = ImageRequest(
         task_id="episode-1-scene-1", operation_id="scene-1",
@@ -166,8 +167,8 @@ def test_image_request_replay_with_changed_payload_is_not_a_second_dispatch(tmp_
 def test_adapter_enforces_grant_call_limit_under_concurrent_dispatch(tmp_path):
     calls = []
     owner = grant(max_calls=1)
-    item = adapter(tmp_path, lambda *args: calls.append(1) or JPEG, owner_grant=owner,
-                   validator=lambda data: None)
+    payload = _solid_png(1024, 576)
+    item = adapter(tmp_path, lambda *args: calls.append(1) or payload, owner_grant=owner)
 
     def run(index):
         try:
