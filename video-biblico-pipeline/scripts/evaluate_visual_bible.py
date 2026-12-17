@@ -33,9 +33,15 @@ def main() -> int:
     storyboard = json.loads(storyboard_path.read_text(encoding="utf-8"))
     scene_ids = [scene["id"] for scene in storyboard["cenas"]]
     report = evaluate_visual_bible(bible, storyboard_scene_ids=scene_ids)
+    def display_path(path: Path) -> str:
+        try:
+            return str(path.resolve().relative_to(ROOT))
+        except ValueError:
+            return str(path.resolve())
+
     report["source_files"] = {
-        "visual_bible": str(bible_path.relative_to(ROOT)),
-        "storyboard": str(storyboard_path.relative_to(ROOT)),
+        "visual_bible": display_path(bible_path),
+        "storyboard": display_path(storyboard_path),
     }
     rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.output:
