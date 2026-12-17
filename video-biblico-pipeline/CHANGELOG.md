@@ -1,3 +1,11 @@
+## Atualização — baseline local Windows e ADR-027 P0 (2026-12-17)
+
+- Baseline local no commit `ce210418588f3b513629f45bcadf216054740a1a`: Windows 10, Python 3.15.0, FFmpeg/FFprobe 9.1; **953 testes PASS** e **220 testes Research PASS**.
+- `compileall`, requisitos obrigatórios do Doctor e demo E2E sintética: PASS. A primeira execução da demo permaneceu BLOCKED no gate humano; a segunda passou em DRY_RUN.
+- Integridade do corpus de pesquisa e regressão CRLF/LF: PASS no checkout Windows.
+- Issue #25 encerrada após recebimento e auditoria do relatório JSON. Cinco arquivos não rastreados foram preservados; nenhuma limpeza Git foi executada.
+- Iniciado o inventário P0 do ADR-027 em `docs/MULTIMODAL-P0-INVENTORY.md`; nenhum provedor remoto foi ativado e nenhuma chamada paga foi executada.
+
 ## Atualização — Charon CLI e baseline CI (2026-12-17)
 
 - Corrigida a ordem dos argumentos da decisão Charon no CLI; testes de regressão cobrem aprovação e revogação.
