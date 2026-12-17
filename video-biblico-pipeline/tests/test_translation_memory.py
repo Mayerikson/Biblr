@@ -1,3 +1,5 @@
+import pytest
+
 from vbp.translation_memory import (
     TranslationMemoryError,
     add_entry,
@@ -38,8 +40,9 @@ def test_lookup_is_scoped_to_editorial_profile_and_target_locale(tmp_path):
               reviewer="reviewer", evidence_reference="review:1")
     assert lookup(db, **{**_scope(), "target_language": "es"},
                   source_text="Texto original")["status"] == "miss"
-    assert lookup(db, **{**_scope(), "editorial_profile_id": "biblr-history"},
-                  source_text="Texto original")["status"] == "miss"
+    with pytest.raises(TranslationMemoryError, match="não está ativo"):
+        lookup(db, **{**_scope(), "editorial_profile_id": "biblr-history"},
+               source_text="Texto original")
 
 
 def test_conflicting_translation_for_same_source_is_rejected(tmp_path):
