@@ -38,20 +38,20 @@ Antes de qualquer operação que invoque LLM, inspecionar `config/pipeline.toml`
 
 ## 3. Captura de URLs curadas
 
-A captura em lote é o caminho preferencial: o manifesto versionado contém as seis URLs, metadados bibliográficos e chaves de origem. O comando valida todas as entradas antes de iniciar a rede, executa sequencialmente, isola falhas e preserva os sucessos:
+A captura em lote é o caminho preferencial: o manifesto versionado contém as sete URLs, metadados bibliográficos e chaves de origem. O comando valida todas as entradas antes de iniciar a rede, executa sequencialmente, isola falhas e preserva os sucessos:
 
 ```bat
 python scripts\\vbp.py research ingest-manifest --file "docs\\episodes\\DSS001\\research\\SOURCE-MANIFEST.json" --confirm-network --output "workspace\\reports\\DSS001-capture.json"
 ```
 
-O resultado informa o SHA-256 do manifesto, o status de cada chave `DSS-SRC-001` a `DSS-SRC-006`, os IDs de fonte/evidência e eventuais falhas. `PARTIAL` retorna código diferente de zero, mas não desfaz as capturas concluídas. Todas as fontes continuam `UNVERIFIED`.. O relatório JSON é salvo em `workspace\\reports\\DSS001-capture.json`; se esse arquivo já existir, interrompa e confira o conteúdo antes de decidir se deve substituí-lo com `--overwrite`.
+O resultado informa o SHA-256 do manifesto, o status de cada chave `DSS-SRC-001` a `DSS-SRC-007`, os IDs de fonte/evidência e eventuais falhas. `PARTIAL` retorna código diferente de zero, mas não desfaz as capturas concluídas. Todas as fontes continuam `UNVERIFIED`. O relatório JSON é salvo em `workspace\\reports\\DSS001-capture.json`; se esse arquivo já existir, interrompa e confira o conteúdo antes de decidir se deve substituí-lo com `--overwrite`.
 
 
-Para repetir somente uma fonte que falhou, use `research ingest-url` com a URL e os metadados correspondentes do manifesto. Não execute novamente as seis URLs após um lote concluído, salvo necessidade de atualizar conteúdo.
+Para repetir somente uma fonte que falhou, use `research ingest-url` com a URL e os metadados correspondentes do manifesto. Não execute novamente as sete URLs após um lote concluído, salvo necessidade de atualizar conteúdo.
 
 Para cada execução, registrar em uma planilha/nota operacional:
 
-- ID editorial do registro (DSS-SRC-001 a DSS-SRC-006);
+- ID editorial do registro (DSS-SRC-001 a DSS-SRC-007);
 - `source_id`;
 - lista de `evidence_ids`;
 - `canonical_url`;
