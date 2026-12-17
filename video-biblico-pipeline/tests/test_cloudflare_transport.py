@@ -195,4 +195,8 @@ def test_request_identifiers_and_token_header_injection_are_rejected_before_conn
         transport(ACCOUNT, "token\r\nInjected: yes", MODEL, "prompt", 1024, 576, 1)
     with pytest.raises(ValueError):
         transport(ACCOUNT, TOKEN, "https://attacker.invalid/model", "prompt", 1024, 576, 1)
+    with pytest.raises(ValueError, match="bounded"):
+        transport(ACCOUNT, "t" * (8 * 1024 + 1), MODEL, "prompt", 1024, 576, 1)
+    with pytest.raises(ValueError, match="64-bit"):
+        transport(ACCOUNT, TOKEN, MODEL, "prompt", 1024, 576, 1 << 80)
     assert calls == []
