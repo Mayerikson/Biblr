@@ -10,8 +10,10 @@ A integração Piper utiliza o registro local `<voice_library>/piper-registry.js
    `python scripts/vbp.py voice piper-synthesize --profile dss001 --text "Texto curto para avaliação." --output "C:\\voices\\dss001\\piper.wav"`
 3. Escutar a amostra e registrar quatro dimensões:
    `python scripts/vbp.py voice score --profile dss001 --provider piper --naturalness 4 --emotion 4 --style-match 5 --cleanliness 4 --auditor "editor" --source "C:\\voices\\dss001\\piper.wav"`
-4. Após conferir a licença e guardar a evidência, registrar seleção:
+4. Registrar a evidência de direitos com a confirmação humana. Na primeira chamada, ou quando a referência mudar, o comando registra a evidência e invalida a avaliação anterior:
    `python scripts/vbp.py voice select --profile dss001 --provider piper --reviewer "editor" --rights-evidence "referência documental" --confirm-rights`
+5. Após a mensagem de invalidação, escutar novamente e executar `voice score` com as quatro notas.
+6. Repetir `voice select` com a mesma referência de direitos. A seleção só ocorre se a evidência não mudou e a avaliação atual continua válida.
 
 A síntese cria um recibo JSON adjacente ao WAV. O registro só aceita recibo JSON regular de até 64 KiB, marcado como `SAMPLE_CREATED`, provider `piper`, modo `local`, caminho correspondente, SHA-256 do WAV e identidade ONNX/JSON iguais ao bind. Recibos ausentes, symlinks, JSON inválido ou oversized são rejeitados.
 
@@ -23,3 +25,5 @@ A síntese cria um recibo JSON adjacente ao WAV. O registro só aceita recibo JS
 - Trocar modelo ou metadados invalida a versão vinculada e exige novo bind, amostra, score e seleção.
 - Recibos são arquivos locais; proteja-os junto com o registro e não os publique se contiverem caminhos ou referências privadas.
 - A amostra deve ser escutada por uma pessoa. O score numérico não é uma avaliação automática de qualidade.
+
+- Alterar a referência de direitos invalida a avaliação auditiva e a seleção; registre a nova evidência e faça uma nova avaliação humana antes de selecionar.
