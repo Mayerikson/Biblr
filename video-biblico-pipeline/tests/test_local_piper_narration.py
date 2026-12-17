@@ -172,3 +172,22 @@ def test_piper_blocks_invalid_model_metadata_before_process_start(tmp_path, monk
         media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
 
     assert called is False
+
+
+def test_piper_model_identity_changes_when_model_or_metadata_changes(tmp_path):
+    model = tmp_path / "pt_BR-test.onnx"
+    metadata = Path(str(model) + ".json")
+    model.write_bytes(b"model-v1")
+    metadata.write_text('{"sample_rate": 22050}', encoding="utf-8")
+
+    first_path, first_model_hash, first_config_hash = media._piper_model_identity(str(model))
+    assert first_path == model
+    model.write_bytes(b"model-v2")
+    _, second_model_hash, second_config_hash = media._piper_model_identity(str(model))
+    assert second_model_hash != first_model_hash
+    assert second_config_hash == first_config_hash
+
+    metadata.write_text('{"sample_rate": 24000}', encoding="utf-8")
+    _, third_model_hash, third_config_hash = media._piper_model_identity(str(model))
+    assert third_model_hash == second_model_hash
+    assert third_config_hash != second_config_hash
