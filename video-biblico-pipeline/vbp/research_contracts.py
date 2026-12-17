@@ -66,6 +66,16 @@ def _timestamp(record: dict, field: str, *, required: bool = False) -> None:
         return
     if not isinstance(value, str):
         raise ValueError(f"{field} deve ser ISO-8601")
+    # ISO 8601 permits reduced-precision calendar dates (YYYY and YYYY-MM).
+    # Preserve the precision supplied by the source; never synthesize a day.
+    if re.fullmatch(r"[0-9]{4}", value):
+        if value == "0000":
+            raise ValueError(f"{field} deve ser ISO-8601")
+        return
+    if re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", value):
+        if value.startswith("0000-"):
+            raise ValueError(f"{field} deve ser ISO-8601")
+        return
     try:
         datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as exc:
