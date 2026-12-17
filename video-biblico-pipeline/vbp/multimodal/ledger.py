@@ -219,6 +219,9 @@ class AuthorizationLedger:
     def _transition(self, reservation_id: str, allowed: set[str], target: str, *,
                     actual_cost: Decimal | None = None, now: datetime | None = None) -> dict:
         instant = self._now(now)
+        normalized_actual = (
+            decimal_amount(actual_cost, field_name="actual_cost") if actual_cost is not None else None
+        )
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute(
@@ -227,15 +230,15 @@ class AuthorizationLedger:
             ).fetchone()
             if row is None:
                 raise KeyError(reservation_id)
+            if row["status"] in (ReservationStatus.SETTLED.value, ReservationStatus.OVERRUN.value):
+                if normalized_actual is not None and Decimal(row["actual_cost"]) == normalized_actual:
+                    return dict(row)
+                raise ReservationConflict("settlement already recorded or reservation is terminal")
             if row["status"] == target:
-                if target in (ReservationStatus.SETTLED.value, ReservationStatus.OVERRUN.value):
-                    if Decimal(row["actual_cost"]) != actual_cost:
-                        raise ReservationConflict("settlement already recorded with a different actual cost")
                 return dict(row)
             if row["status"] not in allowed:
                 raise ReservationConflict(f"cannot transition {row['status']} to {target}")
-            if actual_cost is not None:
-                amount = decimal_amount(actual_cost, field_name="actual_cost")
+            if normalized_actual is not None:
                 grant_row = conn.execute(
                     "SELECT max_cost FROM multimodal_grants WHERE grant_id = ?", (row["grant_id"],)
                 ).fetchone()
@@ -244,7 +247,7 @@ class AuthorizationLedger:
                     WHERE grant_id = ? AND reservation_id != ?""",
                     (row["grant_id"], reservation_id),
                 ).fetchall()
-                total = amount
+                total = normalized_actual
                 for item in spent:
                     if item["status"] == ReservationStatus.RELEASED.value:
                         continue
@@ -252,11 +255,12 @@ class AuthorizationLedger:
                         total += Decimal(item["actual_cost"] or item["estimated_cost"])
                     else:
                         total += Decimal(item["estimated_cost"])
-                if amount > Decimal(row["estimated_cost"]) or total > Decimal(grant_row["max_cost"]):
+                if (normalized_actual > Decimal(row["estimated_cost"])
+                        or total > Decimal(grant_row["max_cost"])):
                     target = ReservationStatus.OVERRUN.value
                 conn.execute(
                     "UPDATE multimodal_reservations SET actual_cost = ?, status = ?, updated_at = ? WHERE reservation_id = ?",
-                    (str(amount), target, instant.isoformat(), reservation_id),
+                    (str(normalized_actual), target, instant.isoformat(), reservation_id),
                 )
             else:
                 conn.execute(

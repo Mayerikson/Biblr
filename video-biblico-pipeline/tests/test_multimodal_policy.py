@@ -63,6 +63,16 @@ def test_automatic_route_is_deterministic_quality_then_cost():
     assert (decision.provider_id, decision.model_id) == ("router", "reasoner")
 
 
+def test_automatic_route_prefers_an_authorized_candidate_over_paid_unapproved_option():
+    registry = ProviderRegistry([
+        provider("router", "premium", "0.30", quality=0.99),
+        provider("local", "small", "0.00", quality=0.90),
+    ])
+    decision = decide_route(request(allow_zero=True), registry, now=NOW)
+    assert decision.status is DecisionStatus.PASS
+    assert (decision.provider_id, decision.model_id) == ("local", "small")
+
+
 def test_manual_route_never_falls_back_to_another_model():
     registry = ProviderRegistry([
         provider("router", "selected", "0.10"),

@@ -11,6 +11,25 @@ from .contracts import (
 from .registry import ProviderRegistry
 
 
+def _authorized(item, request: CapabilityRequest, grant: AuthorizationGrant | None,
+                now: datetime) -> bool:
+    quote = item.price
+    if quote is None:
+        return False
+    if quote.estimated_cost == Decimal("0") and request.allow_verified_zero_cost:
+        return True
+    return grant is not None and grant.permits(
+        provider_id=item.provider_id,
+        model_id=item.model_id,
+        capability=request.capability,
+        operation=request.operation,
+        cost=quote.estimated_cost,
+        currency=quote.currency,
+        editorial_profile_id=request.editorial_profile_id,
+        now=now,
+    )
+
+
 def decide_route(
     request: CapabilityRequest,
     registry: ProviderRegistry,
@@ -20,8 +39,9 @@ def decide_route(
 ) -> RouteDecision:
     """Choose an eligible route or return NEEDS_APPROVAL/BLOCKED.
 
-    A decision is metadata only. It cannot execute a network request, spend money,
-    grant permissions, or mutate pipeline state.
+    A decision is metadata only. A PASS is not a spend reservation: the caller
+    must successfully reserve the scoped grant in AuthorizationLedger before
+    dispatch. This function never executes a network request or mutates state.
     """
     instant = now or datetime.now(timezone.utc)
     providers = registry.matching(request.capability, request.operation)
@@ -60,34 +80,26 @@ def decide_route(
             "no_provider_satisfies_capability_policy", tuple(assessments),
         )
 
-    # Quality is the primary ranking criterion; cost and latency break ties.
-    # Stable provider/model IDs make the result deterministic.
-    eligible.sort(key=lambda item: (
-        -float(item.quality_score),
-        item.price.estimated_cost,
-        item.latency_ms if item.latency_ms is not None else 2**31,
-        item.provider_id,
-        item.model_id,
-    ))
+    # Quality is primary; cost and latency break ties. IDs guarantee stable ordering.
+    def rank(item):
+        return (
+            -float(item.quality_score),
+            item.price.estimated_cost,
+            item.latency_ms if item.latency_ms is not None else 2**31,
+            item.provider_id,
+            item.model_id,
+        )
 
-    # Manual mode is pinned to one exact model; it never falls through to another.
-    selected = eligible[0]
+    eligible.sort(key=rank)
+
+    # Automatic routing may select only an authorized candidate. If none is
+    # authorized, return the best fit as a proposal requiring owner approval.
+    authorized = [item for item in eligible if _authorized(item, request, grant, instant)]
+    selected = authorized[0] if authorized else eligible[0]
     quote = selected.price
     assert quote is not None
 
-    zero_cost_permitted = quote.estimated_cost == Decimal("0") and request.allow_verified_zero_cost
-    grant_permitted = grant is not None and grant.permits(
-        provider_id=selected.provider_id,
-        model_id=selected.model_id,
-        capability=request.capability,
-        operation=request.operation,
-        cost=quote.estimated_cost,
-        currency=quote.currency,
-        editorial_profile_id=request.editorial_profile_id,
-        now=instant,
-    )
-
-    if not zero_cost_permitted and not grant_permitted:
+    if not authorized:
         return RouteDecision(
             DecisionStatus.NEEDS_APPROVAL, selected.provider_id, selected.model_id,
             quote.estimated_cost, quote.currency,

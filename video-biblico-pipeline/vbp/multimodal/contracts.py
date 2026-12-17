@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from enum import Enum
 import re
-from typing import Iterable
 
 
 CONTRACT_VERSION = "1.0"
@@ -68,6 +67,15 @@ def require_aware(value: datetime, *, field_name: str) -> datetime:
     return value.astimezone(timezone.utc)
 
 
+def _currency(value: str, *, field_name: str) -> str:
+    if not isinstance(value, str):
+        raise ContractError(f"{field_name} must be a three-letter ISO currency code")
+    normalized = value.upper().strip()
+    if not re.fullmatch(r"[A-Z]{3}", normalized):
+        raise ContractError(f"{field_name} must be a three-letter ISO currency code")
+    return normalized
+
+
 @dataclass(frozen=True)
 class PriceQuote:
     """A complete estimate for one planned operation, not a unit tariff."""
@@ -82,10 +90,7 @@ class PriceQuote:
     def __post_init__(self) -> None:
         object.__setattr__(self, "estimated_cost", decimal_amount(
             self.estimated_cost, field_name="estimated_cost"))
-        currency = self.currency.upper().strip() if isinstance(self.currency, str) else ""
-        if not re.fullmatch(r"[A-Z]{3}", currency):
-            raise ContractError("currency must be a three-letter ISO currency code")
-        object.__setattr__(self, "currency", currency)
+        object.__setattr__(self, "currency", _currency(self.currency, field_name="currency"))
         if not isinstance(self.unit, str) or not self.unit.strip():
             raise ContractError("price unit is required")
         if not isinstance(self.source, str) or not self.source.strip():
@@ -121,10 +126,17 @@ class ProviderCapability:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ContractError(f"{name} is required")
-        if not self.capabilities or not all(isinstance(v, str) and v.strip() for v in self.capabilities):
-            raise ContractError("at least one valid capability is required")
-        if not self.operations or not all(isinstance(v, str) and v.strip() for v in self.operations):
-            raise ContractError("at least one valid operation is required")
+        for name in ("capabilities", "operations", "privacy_classes"):
+            values = getattr(self, name)
+            if isinstance(values, str):
+                raise ContractError(f"{name} must be a collection of strings")
+            try:
+                normalized = frozenset(values)
+            except TypeError as exc:
+                raise ContractError(f"{name} must be a collection of strings") from exc
+            if not normalized or not all(isinstance(v, str) and v.strip() for v in normalized):
+                raise ContractError(f"{name} must contain at least one non-empty string")
+            object.__setattr__(self, name, normalized)
         if isinstance(self.quality_score, bool) or not isinstance(self.quality_score, (int, float)):
             raise ContractError("quality_score must be between 0 and 1")
         if not 0 <= float(self.quality_score) <= 1:
@@ -133,8 +145,8 @@ class ProviderCapability:
             isinstance(self.latency_ms, bool) or not isinstance(self.latency_ms, int) or self.latency_ms < 0
         ):
             raise ContractError("latency_ms must be a non-negative integer")
-        if not self.privacy_classes:
-            raise ContractError("at least one privacy class is required")
+        if not isinstance(self.enabled, bool) or not isinstance(self.commercial_use, bool):
+            raise ContractError("enabled and commercial_use must be booleans")
 
 
 @dataclass(frozen=True)
@@ -162,16 +174,20 @@ class CapabilityRequest:
                 object.__setattr__(self, "mode", RouteMode(self.mode))
             except (ValueError, TypeError) as exc:
                 raise ContractError("mode must be manual or automatic") from exc
-        if self.mode is RouteMode.MANUAL and (not self.requested_provider or not self.requested_model):
+        if self.mode is RouteMode.MANUAL and (
+            not isinstance(self.requested_provider, str) or not self.requested_provider.strip()
+            or not isinstance(self.requested_model, str) or not self.requested_model.strip()
+        ):
             raise ContractError("manual routing requires requested_provider and requested_model")
         if isinstance(self.min_quality, bool) or not isinstance(self.min_quality, (int, float)):
             raise ContractError("min_quality must be between 0 and 1")
         if not 0 <= float(self.min_quality) <= 1:
             raise ContractError("min_quality must be between 0 and 1")
-        currency = self.currency.upper().strip()
-        if not re.fullmatch(r"[A-Z]{3}", currency):
-            raise ContractError("currency must be a three-letter ISO currency code")
-        object.__setattr__(self, "currency", currency)
+        if not isinstance(self.privacy_class, str) or not self.privacy_class.strip():
+            raise ContractError("privacy_class is required")
+        if not isinstance(self.allow_verified_zero_cost, bool):
+            raise ContractError("allow_verified_zero_cost must be a boolean")
+        object.__setattr__(self, "currency", _currency(self.currency, field_name="currency"))
 
 
 @dataclass(frozen=True)
@@ -196,10 +212,7 @@ class AuthorizationGrant:
             if not isinstance(value, str) or not value.strip():
                 raise ContractError(f"{name} is required")
         object.__setattr__(self, "max_cost", decimal_amount(self.max_cost, field_name="max_cost"))
-        currency = self.currency.upper().strip()
-        if not re.fullmatch(r"[A-Z]{3}", currency):
-            raise ContractError("grant currency must be a three-letter ISO code")
-        object.__setattr__(self, "currency", currency)
+        object.__setattr__(self, "currency", _currency(self.currency, field_name="grant currency"))
         approved = require_aware(self.approved_at, field_name="approved_at")
         expires = require_aware(self.expires_at, field_name="expires_at")
         if expires <= approved:
@@ -208,6 +221,8 @@ class AuthorizationGrant:
         object.__setattr__(self, "expires_at", expires)
         if self.revoked_at is not None:
             object.__setattr__(self, "revoked_at", require_aware(self.revoked_at, field_name="revoked_at"))
+        if self.editorial_profile_id is not None and not self.editorial_profile_id.strip():
+            raise ContractError("editorial_profile_id must be non-empty when provided")
         if isinstance(self.max_calls, bool) or not isinstance(self.max_calls, int) or self.max_calls < 1:
             raise ContractError("max_calls must be an integer >= 1")
 
@@ -222,7 +237,7 @@ class AuthorizationGrant:
             and self.model_id == model_id
             and self.capability == capability
             and self.operation == operation
-            and self.currency == currency.upper()
+            and self.currency == _currency(currency, field_name="currency")
             and amount <= self.max_cost
             and (self.editorial_profile_id is None or self.editorial_profile_id == editorial_profile_id)
         )

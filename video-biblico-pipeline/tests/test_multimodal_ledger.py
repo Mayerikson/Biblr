@@ -57,6 +57,7 @@ def test_reservation_survives_reopening_and_settles(tmp_path):
     settled = reopened.settle(created["reservation_id"], Decimal("0.35"), now=NOW)
     assert settled["status"] == "SETTLED"
     assert Decimal(settled["actual_cost"]) == Decimal("0.35")
+    assert reopened.settle(created["reservation_id"], Decimal("0.35"), now=NOW)["status"] == "SETTLED"
 
 
 def test_idempotency_prevents_duplicate_reservation(tmp_path):
@@ -114,7 +115,7 @@ def test_release_is_allowed_only_before_dispatch(tmp_path):
     assert reserve(ledger, key="second", cost="0.90")["status"] == "RESERVED"
 
 
-def test_overrun_is_recorded_not_hidden(tmp_path):
+def test_overrun_is_recorded_and_settlement_is_idempotent(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
     ledger.add_grant(grant(max_cost="0.50"))
     item = reserve(ledger, cost="0.40")
@@ -122,6 +123,9 @@ def test_overrun_is_recorded_not_hidden(tmp_path):
     settled = ledger.settle(item["reservation_id"], Decimal("0.60"), now=NOW)
     assert settled["status"] == "OVERRUN"
     assert Decimal(settled["actual_cost"]) == Decimal("0.60")
+    assert ledger.settle(item["reservation_id"], Decimal("0.60"), now=NOW)["status"] == "OVERRUN"
+    with pytest.raises(ReservationConflict):
+        ledger.settle(item["reservation_id"], Decimal("0.61"), now=NOW)
 
 
 def test_revoked_or_expired_grants_cannot_reserve(tmp_path):
