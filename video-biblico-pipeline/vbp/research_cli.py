@@ -60,6 +60,19 @@ def status(store: ResearchStore) -> dict:
         result["assessments"] = conn.execute(
             "SELECT COUNT(*) FROM research_claim_assessments"
         ).fetchone()[0] if _table_exists(conn, "research_claim_assessments") else 0
+        result["source_reviews"] = conn.execute(
+            "SELECT COUNT(*) FROM research_source_reviews"
+        ).fetchone()[0] if _table_exists(conn, "research_source_reviews") else 0
+        result["sources_without_human_review"] = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM research_source_scopes AS scope
+            WHERE NOT EXISTS (
+                SELECT 1 FROM research_source_reviews AS review
+                WHERE review.source_id = scope.source_id
+            )
+            """
+        ).fetchone()[0] if _table_exists(conn, "research_source_reviews") else result.get("sources", 0)
     return result
 
 
