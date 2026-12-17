@@ -128,3 +128,22 @@ def test_governed_adapter_requires_editorial_profile(cfg, tmp_path):
             governed_image_adapter=adapter, editorial_profile_id="",
         )
     assert adapter.requests == []
+
+
+
+def test_cloudflare_cache_invalidates_when_visual_style_changes(cfg, tmp_path):
+    _cfg(cfg, tmp_path)
+    adapter = FakeGovernedImageAdapter()
+    episode = tmp_path / "EP5"
+    media.make_images(
+        _board(), episode, cfg, allow_paid=True,
+        governed_image_adapter=adapter,
+    )
+    cfg["imagens"]["estilo"] = "new visual identity"
+    refreshed = media.make_images(
+        _board(), episode, cfg, allow_paid=True,
+        governed_image_adapter=adapter,
+    )
+    assert refreshed["geradas"] == 1
+    assert len(adapter.requests) == 2
+    assert adapter.requests[0].prompt != adapter.requests[1].prompt
