@@ -73,3 +73,18 @@ python scripts\vbp.py research status
 - Build requires `--confirm-llm`, unless `--fake-llm` is selected.
 - Provider calls remain subject to the existing pipeline budget and provider
   configuration.
+
+## 6. Exportar a fila de revisão humana
+
+Gera um pacote JSON somente de leitura com fontes e afirmações ainda sem decisão
+humana válida, incluindo decisões obsoletas (STALE_REVIEW), hashes, amostras
+de evidência, citações e avaliações disponíveis:
+
+```bat
+python scripts\\vbp.py research review-queue --profile biblr-biblical --limit 100 --output workspace\\reports\\review-queue.json
+```
+
+O comando não chama LLM, não consulta a rede, não altera registros e não aprova
+fontes ou afirmações. A decisão continua sendo registrada separadamente pelos
+comandos review-source e review-claim. O limite é aplicado após filtrar
+registros já revisados, para não esconder itens pendentes.
