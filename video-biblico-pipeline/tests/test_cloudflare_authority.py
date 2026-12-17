@@ -12,12 +12,20 @@ from vbp.voice_authority import (
 
 
 class Response:
-    def __init__(self, body, content_type="application/json"):
+    def __init__(self, body, content_type="application/json", headers=None):
         self.body = body if isinstance(body, bytes) else json.dumps(body).encode()
-        self.headers = {"Content-Type":content_type}
+        self.headers = {"Content-Type":content_type, **(headers or {})}
+        self.offset = 0
+        self.read_sizes = []
     def __enter__(self): return self
     def __exit__(self, *args): return False
-    def read(self): return self.body
+    def read(self, size=-1):
+        self.read_sizes.append(size)
+        if size is None or size < 0:
+            size = len(self.body) - self.offset
+        chunk = self.body[self.offset:self.offset + size]
+        self.offset += len(chunk)
+        return chunk
 
 
 def request():
@@ -213,3 +221,74 @@ def test_cli_charon_status_reports_uncertain_without_dispatch(monkeypatch, capsy
         "status": "UNCERTAIN",
         "automatic_retry": False,
     }
+
+
+def test_audio_response_is_read_in_bounded_chunks_and_validates_length(monkeypatch):
+    seen = {}
+    audio = b"RIFF" + b"\\0" * 64
+
+    def fake(req, timeout):
+        response = Response(
+            audio,
+            "audio/wav",
+            headers={"Content-Length": str(len(audio))},
+        )
+        seen["response"] = response
+        return response
+
+    monkeypatch.setattr(adapter, "urlopen", fake)
+    client = adapter.CloudflareVoiceAuthority("https://authority.example", "app-secret")
+    result, mime = client.dispatch_charon(
+        DispatchTicket("one-use", request().scope_sha256, 1797454830.0),
+        request(),
+    )
+    assert result == audio
+    assert mime == "audio/wav"
+    assert seen["response"].read_sizes
+    assert all(0 < size <= 65_536 for size in seen["response"].read_sizes)
+
+
+def test_audio_response_rejects_declared_oversize_before_reading(monkeypatch):
+    seen = {}
+
+    def fake(req, timeout):
+        response = Response(b"", "audio/wav", headers={
+            "Content-Length": str(adapter.MAX_CHARON_AUDIO_BYTES + 1)
+        })
+        seen["response"] = response
+        return response
+
+    monkeypatch.setattr(adapter, "urlopen", fake)
+    client = adapter.CloudflareVoiceAuthority("https://authority.example", "app-secret")
+    with pytest.raises(adapter.DispatchUncertain, match="excede o limite"):
+        client.dispatch_charon(
+            DispatchTicket("one-use", request().scope_sha256, 1797454830.0),
+            request(),
+        )
+    assert seen["response"].read_sizes == []
+
+
+def test_audio_response_rejects_stream_over_limit_without_unbounded_read(monkeypatch):
+    class OversizedResponse:
+        headers = {"Content-Type": "audio/wav"}
+        def __init__(self):
+            self.remaining = adapter.MAX_CHARON_AUDIO_BYTES + 1
+            self.max_requested = 0
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self, size):
+            self.max_requested = max(self.max_requested, size)
+            amount = min(size, self.remaining)
+            self.remaining -= amount
+            return b"x" * amount
+
+    response = OversizedResponse()
+    monkeypatch.setattr(adapter, "urlopen", lambda *args, **kwargs: response)
+    client = adapter.CloudflareVoiceAuthority("https://authority.example", "app-secret")
+    with pytest.raises(adapter.DispatchUncertain, match="excedeu o limite"):
+        client.dispatch_charon(
+            DispatchTicket("one-use", request().scope_sha256, 1797454830.0),
+            request(),
+        )
+    assert response.max_requested <= 65_536
+    assert response.remaining == 0
