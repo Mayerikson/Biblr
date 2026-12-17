@@ -122,10 +122,14 @@ def validate_image_payload(payload: bytes) -> None:
     """Reject empty, unsupported, or structurally corrupt JPEG/PNG payloads."""
     if not isinstance(payload, bytes) or not payload:
         raise ImageAdapterError("provider returned an empty or non-byte image")
-    is_jpeg = payload.startswith(bytes.fromhex("ffd8ff"))
-    is_png = payload.startswith(bytes.fromhex("89504e470d0a1a0a"))
+    is_jpeg = payload.startswith(bytes.fromhex("ffd8ff")) and payload.endswith(bytes.fromhex("ffd9"))
+    is_png = (
+        payload.startswith(bytes.fromhex("89504e470d0a1a0a"))
+        and len(payload) >= 20
+        and payload[-8:] == b"\\x00\\x00\\x00\\x00IEND\\xaeB\\x60\\x82"
+    )
     if not (is_jpeg or is_png):
-        raise ImageAdapterError("provider response is not a JPEG/PNG image")
+        raise ImageAdapterError("provider response is not a structurally complete JPEG/PNG image")
     try:
         from PIL import Image
         import io
