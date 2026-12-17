@@ -131,3 +131,18 @@ A primeira fase de pesquisa DSS001 só está concluída quando:
 6. a revisão histórica/bíblica do roteiro e a aprovação do storyboard seguem seus gates separados.
 
 **Não libera:** TTS real, geração de imagens, renderização, publicação ou ativação dos perfis History/Science. Esses são marcos posteriores, com homologação e autorização próprias.
+
+
+## 9. Reconciliação documental — versão 2026-12-17
+
+Antes da captura, consultar também:
+
+- `SOURCE-RECONCILIATION-2026-12-17.md`: triagem das 18 URLs identificadas no roteiro/storyboard.
+- `SOURCE-ID-CROSSWALK.md`: relação entre as 12 fontes candidatas da matriz visual e as oito fontes selecionadas para captura.
+- `SOURCE-MANIFEST.json`: lista efetiva de oito URLs que o comando de ingestão utilizará.
+
+O manifesto foi atualizado para usar a URL institucional atual da IAA em `DSS-SRC-007`; a rota antiga `iaa-dss.appspot.com` é mantida apenas como referência legada, não como uma nona fonte.
+
+**Importante:** a captura das oito fontes não fecha automaticamente as 18 URLs narrativas nem todas as 27 cenas. Após a ingestão, usar os crosswalks para identificar quais claims ainda dependem de fontes adicionais (por exemplo, páginas específicas de objetos, manuscritos ou documentos). Não adicionar URLs ao manifesto sem justificar a lacuna e atualizar este runbook na mesma alteração.
+
+A fonte técnica DSS-SRC-008 é candidata e sua captura deve ser tratada como qualquer outra: confirmar resposta, conteúdo útil, metadados e integridade. A licença do artigo não autoriza automaticamente a reutilização de imagens de manuscritos incluídas nele.
