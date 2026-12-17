@@ -513,8 +513,21 @@ def cmd_research(cfg, args) -> int:
             raise ValueError(
                 "a captura do manifesto exige confirmação explícita; informe --confirm-network"
             )
+        if args.overwrite and not args.output:
+            raise ValueError("--overwrite exige --output")
+        if args.output and args.output.resolve() == args.file.resolve():
+            raise ValueError("o relatório não pode substituir o próprio manifesto")
+        if args.output and args.output.exists() and not args.overwrite:
+            raise ValueError("relatório já existe; informe --overwrite para substituí-lo")
         store = research_cli.ResearchStore(_state(cfg))
         result = research_cli.ingest_manifest(store, args.file)
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            result["report_path"] = str(args.output)
+            args.output.write_text(
+                json.dumps(result, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
         _print(result)
         return 0 if result["status"] == "PASS" else 1
 
@@ -828,6 +841,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     rmanifest.add_argument("--file", type=Path, required=True, help="manifesto JSON UTF-8")
     rmanifest.add_argument("--confirm-network", action="store_true", help="confirma as requisições às URLs explícitas do manifesto")
+    rmanifest.add_argument("--output", type=Path, help="grava o relatório de captura em JSON")
+    rmanifest.add_argument("--overwrite", action="store_true", help="permite substituir o relatório indicado em --output")
 
     rreview = research_sub.add_parser(
         "review-source",
