@@ -526,6 +526,21 @@ def cmd_research(cfg, args) -> int:
         store = research_cli.ResearchStore(_state(cfg))
         _print(claim_review_status(store, args.claim_id))
         return 0
+
+    if args.action == "review-queue":
+        store = research_cli.ResearchStore(_state(cfg))
+        result = research_cli.review_queue(
+            store, editorial_profile_id=args.profile, limit=args.limit,
+        )
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(
+                json.dumps(result, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            result["output_path"] = str(args.output)
+        _print(result)
+        return 0
     if args.action == "benchmark":
         store = research_cli.ResearchStore(_state(cfg))
 
@@ -804,6 +819,14 @@ def main(argv: list[str] | None = None) -> int:
         help="consulta a decisão humana e valida o hash da afirmação, citações e fontes",
     )
     cstatus.add_argument("--claim-id", required=True, help="ID da afirmação extraída")
+
+    rqueue = research_sub.add_parser(
+        "review-queue",
+        help="gera pacote somente de leitura com fontes e afirmações pendentes/obsoletas de revisão humana",
+    )
+    rqueue.add_argument("--profile", default="biblr-biblical", help="perfil editorial")
+    rqueue.add_argument("--limit", type=int, default=100, help="limite por tipo de registro (1–100)")
+    rqueue.add_argument("--output", type=Path, help="grava pacote JSON para revisão offline")
     rs = research_sub.add_parser("search", help="busca evidências indexadas")
     rs.add_argument("query")
     rs.add_argument("--limit", type=int, default=10)
