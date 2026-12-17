@@ -481,3 +481,11 @@ Nenhuma pontuação automática, saída de LLM ou render concluído substitui re
 
 **Resultado esperado:** um único motor audiovisual com perfis de domínio configuráveis, cuja reutilização e confiabilidade sejam demonstradas por produções reais — não presumidas pela existência da arquitetura.
 
+
+
+## Estado executivo — reconciliação editorial DSS001 (2026-12-17)
+
+- Recuperadas na branch de integração atual as alterações editoriais previamente aprovadas para roteiro e storyboard de 27 cenas.
+- A versão CVI-19 V2 e sua auditoria estrutural foram preservadas como artefatos separados; não substituem a revisão completa das 27 cenas.
+- Próxima sequência: CI no SHA exato, integração documental, ingestão e revisão das fontes, aprovação de claims, assets com direitos verificáveis, narração e renderização.
+- Nenhuma aprovação factual, licença de mídia, execução TTS ou publicação é inferida pela existência desses documentos.
