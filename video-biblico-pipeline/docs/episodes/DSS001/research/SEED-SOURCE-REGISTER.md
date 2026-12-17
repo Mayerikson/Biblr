@@ -16,6 +16,7 @@
 | DSS-SRC-005 | Israel Museum — *Digital Dead Sea Scrolls* | Acervo institucional primário / digitalização | Consulta visual dos manuscritos: Grande Rolo de Isaías, Rolo do Templo, Rolo da Guerra, Regra da Comunidade e Pesher de Habacuque | Fonte primária para objetos digitalizados; não substitui estudos paleográficos ou codicológicos. |
 | DSS-SRC-006 | Israel Museum — *Conserving the Great Isaiah Scroll: What We Know — and What We Still Don’t* (2026) | Conservação / curadoria institucional | Materialidade, intervenções de conservação, medição do rolo, imagens recentes e questões ainda abertas | Distinguir observação curatorial recente de conclusões acadêmicas consolidadas. |
 | DSS-SRC-007 | Israel Antiquities Authority — *The Dead Sea Scrolls: Discovery and Publication* | Autoridade patrimonial / síntese institucional | Descobertas nas cavernas, papel dos beduínos, escavações posteriores, história da publicação e conservação institucional | Distinguir síntese institucional de estudos arqueológicos especializados; verificar cada número e cronologia em fontes acadêmicas. |
+| DSS-SRC-008 | Joseph Uziel et al. — *Searching for Changes: The Use of High-resolution Multispectral Imaging for the Very-long-term Monitoring of the 2,000-Year-Old Dead Sea Scrolls* (2026) | Artigo técnico-científico / conservação e imagem multiespectral | Monitoramento de longo prazo, protocolos de imagem multiespectral e preservação; informa a formação do laboratório especializado da IAA em 1991 | Confirmar texto integral, metadados finais e escopo durante a captura. Licença CC BY 4.0 do artigo não licencia automaticamente imagens dos manuscritos. |
 
 ## 2. URLs canônicas
 
@@ -26,6 +27,7 @@
 5. https://dss.collections.imj.org.il/
 6. https://www.imj.org.il/en/node/6594533
 7. https://www.iaa-dss.appspot.com/learn-about-the-scrolls/discovery-and-publication
+8. https://library.imaging.org/archiving/articles/23/1/19
 
 ## 3. Matriz inicial de investigação
 
