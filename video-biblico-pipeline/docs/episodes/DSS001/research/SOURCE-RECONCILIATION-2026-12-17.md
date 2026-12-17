@@ -72,3 +72,8 @@ A reconciliação só estará concluída quando todas as URLs usadas nas 27 cena
 - A página do Israel Museum `/en/node/6594062` identifica o objeto como Rule of Community Scroll (1QS), com origem indicada como Qumran, Cave 1, datação do primeiro século BCE–CE e solicitação de permissão para uso da imagem.
 - A página do Israel Museum sobre o Grande Rolo informa comprimento de aproximadamente 7,17 m e documenta a revisão da medida anteriormente citada como 7,34 m.
 - A página de exposição “A Voice from the Desert” indica o período de 24 de fevereiro a 3 de outubro de 2026; a informação é histórica e não deve ser apresentada como exposição em curso em 17/12/2026.
+
+
+## Nova fonte acadêmica/técnica candidata — DSS-SRC-008
+
+O artigo de Uziel et al. (2026), *Searching for Changes: The Use of High-resolution Multispectral Imaging for the Very-long-term Monitoring of the 2,000-Year-Old Dead Sea Scrolls*, foi incluído no manifesto como fonte candidata de conservação. O registro público informa licença CC BY 4.0 para o artigo. Essa licença não deve ser interpretada como licença para reutilizar fotografias de manuscritos ou ativos de terceiros incluídos no artigo. Confirmar metadados, texto integral, autoria, licença e conteúdo efetivamente capturado antes de qualquer revisão factual.
