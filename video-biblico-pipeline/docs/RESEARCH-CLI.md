@@ -184,7 +184,7 @@ preserves successful records, and returns the manifest SHA-256 plus each
 source key and its generated IDs.
 
 ```bat
-python scripts\\vbp.py research ingest-manifest --file "docs\\episodes\\DSS001\\research\\SOURCE-MANIFEST.json" --confirm-network
+python scripts\\vbp.py research ingest-manifest --file "docs\\episodes\\DSS001\\research\\SOURCE-MANIFEST.json" --confirm-network --output "workspace\\reports\\DSS001-capture.json"
 ```
 
 Manifest contract:
@@ -205,6 +205,10 @@ Manifest contract:
   `already_ingested=true`.
 - Every source remains `UNVERIFIED`; the manifest command does not review,
   approve, or release any source or claim.
+- Optional `--output` saves the complete source-key-to-ID mapping as JSON.
+  Existing reports are protected by default; use `--overwrite` only when
+  intentionally replacing the selected report. The report path cannot equal
+  the input manifest path.
 
 Use `research ingest-url` for a single source or an isolated retry. Do not
 repeat individual URL commands after a successful manifest run unless the
