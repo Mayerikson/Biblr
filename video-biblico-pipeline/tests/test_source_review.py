@@ -191,3 +191,5 @@ def test_source_review_becomes_stale_when_content_hash_changes(tmp_path):
     assert latest["review_id"] == review["review_id"]
     assert latest["reviewed_decision"] == "VERIFIED"
     assert latest["decision"] == "STALE_REVIEW"
+    from vbp.research_cli import status
+    assert status(store)["sources_without_human_review"] == 1
