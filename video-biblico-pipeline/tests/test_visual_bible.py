@@ -49,8 +49,8 @@ def bible():
                 "source": "Referência visual institucional pendente de seleção.",
                 "role": "orientação de paisagem",
                 "description": "Imagem de referência para comparação de geografia e relevo.",
-                "provenance": "INFERRED",
-                "inference_basis": "Uso ilustrativo proposto; validar a fonte antes da produção.",
+                "provenance": "OBSERVED",
+                "evidence_ref": "source:fixture:REF-001",
                 "license_status": "PENDING",
             }],
             "checks": [
@@ -59,6 +59,7 @@ def bible():
                     "status": "PASS",
                     "rationale": f"Check {check_id} aprovado no fixture sintético.",
                     "evidence": f"Registro de teste {check_id}.",
+                    "reference_ids": ["REF-001"] if check_id in {"historical_accuracy", "rights"} else [],
                 }
                 for check_id in REQUIRED_CHECKS
             ],
@@ -193,4 +194,58 @@ def test_visual_identity_approved_attribute_requires_reviewer_and_reference():
     attribute["provenance"] = "APPROVED"
     attribute.pop("inference_basis")
     with pytest.raises(VisualBibleError, match="reviewer"):
+        evaluate_visual_bible(item)
+
+
+def test_empty_references_cannot_clear_historical_accuracy_or_rights():
+    item = bible()
+    item["scenes"][0]["references"] = []
+    for check in item["scenes"][0]["checks"]:
+        if check["check_id"] in {"historical_accuracy", "rights"}:
+            check["reference_ids"] = []
+    report = evaluate_visual_bible(item)
+    scene = report["scenes"][0]
+    assert scene["quality_gate"] == "NOT_ASSESSED"
+    assert "historical_accuracy" in scene["evidence_gaps"]
+    assert "rights_reference_coverage" in scene["evidence_gaps"]
+
+
+def test_inferred_only_reference_cannot_clear_historical_accuracy():
+    item = bible()
+    reference = item["scenes"][0]["references"][0]
+    reference["provenance"] = "INFERRED"
+    reference.pop("evidence_ref")
+    reference["inference_basis"] = "Synthetic inference; not a verified historical source."
+    report = evaluate_visual_bible(item)
+    assert report["scenes"][0]["quality_gate"] == "NOT_ASSESSED"
+    assert "historical_accuracy" in report["scenes"][0]["evidence_gaps"]
+
+
+def test_rights_clear_requires_license_evidence_reference():
+    item = bible()
+    item["scenes"][0]["references"][0]["license_status"] = "CLEAR"
+    report = evaluate_visual_bible(item)
+    assert report["scenes"][0]["quality_gate"] == "NOT_ASSESSED"
+    assert "rights_license_evidence:REF-001" in report["scenes"][0]["evidence_gaps"]
+
+
+def test_rights_clear_with_license_evidence_can_pass():
+    item = bible()
+    reference = item["scenes"][0]["references"][0]
+    reference["license_status"] = "CLEAR"
+    reference["license_evidence_ref"] = "license:fixture:grant-001"
+    report = evaluate_visual_bible(item, storyboard_scene_ids=[1])
+    assert report["status"] == "PASS"
+    assert report["scenes"][0]["quality_gate"] == "PASS"
+    assert report["scenes"][0]["evidence_gaps"] == []
+
+
+def test_check_cannot_reference_unknown_visual_source():
+    item = bible()
+    historical = next(
+        check for check in item["scenes"][0]["checks"]
+        if check["check_id"] == "historical_accuracy"
+    )
+    historical["reference_ids"] = ["REF-DOES-NOT-EXIST"]
+    with pytest.raises(VisualBibleError, match="reference_ids desconhecido"):
         evaluate_visual_bible(item)

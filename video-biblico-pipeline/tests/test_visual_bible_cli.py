@@ -35,13 +35,23 @@ def _bible():
             "visual_category": "paisagem_historica",
             "composition": {"shot": "wide", "movement": "pan_right"},
             "continuity": {"characters": [], "locations": [], "artifacts": []},
-            "references": [],
+            "references": [{
+                "reference_id": "REF-CLI",
+                "source": "https://archive.example.org/fixture",
+                "role": "fonte sintética de referência",
+                "description": "Referência sintética para validar o contrato do CLI.",
+                "provenance": "OBSERVED",
+                "evidence_ref": "source:fixture:REF-CLI",
+                "license_status": "CLEAR",
+                "license_evidence_ref": "license:fixture:REF-CLI",
+            }],
             "checks": [
                 {
                     "check_id": name,
                     "status": "PASS",
                     "rationale": f"Fixture {name}.",
                     "evidence": f"Evidência sintética {name}.",
+                    "reference_ids": ["REF-CLI"] if name in {"historical_accuracy", "rights"} else [],
                 }
                 for name in REQUIRED_CHECKS
             ],
