@@ -253,3 +253,34 @@ def test_claim_review_rejects_explicit_profile_mismatch(tmp_path):
 
     with pytest.raises(ClaimReviewError, match="diverge"):
         claim_review_status(store, claim_id)
+
+
+def test_legacy_claim_review_becomes_stale_when_source_scope_profile_changes(tmp_path):
+    store, claim_id, source_id = make_claim(tmp_path)
+    with store.state.conn() as conn:
+        row = conn.execute(
+            "SELECT record_json FROM research_claims WHERE claim_id = ?",
+            (claim_id,),
+        ).fetchone()
+        claim = json.loads(row["record_json"])
+        claim.pop("editorial_profile_id", None)
+        conn.execute(
+            "UPDATE research_claims SET record_json = ? WHERE claim_id = ?",
+            (json.dumps(claim, ensure_ascii=False, sort_keys=True), claim_id),
+        )
+
+    review = record_claim_review(
+        store, claim_id, reviewer="editor",
+        decision="APPROVED", rationale="Perfil e proveniência conferidos.",
+    )
+    with store.state.conn() as conn:
+        conn.execute(
+            "UPDATE research_source_scopes SET editorial_profile_id = ? WHERE source_id = ?",
+            ("biblr-history", source_id),
+        )
+
+    latest = latest_claim_reviews(store, [claim_id])[claim_id]
+    assert latest["review_id"] == review["review_id"]
+    assert latest["reviewed_decision"] == "APPROVED"
+    assert latest["decision"] == "STALE_REVIEW"
+    assert claim_review_status(store, claim_id)["review_status"] == "STALE_REVIEW"
