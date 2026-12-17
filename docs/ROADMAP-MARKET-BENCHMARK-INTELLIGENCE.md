@@ -1,7 +1,7 @@
 # Roadmap — Market Benchmark Intelligence
 
-**Status:** Proposed / Post-MVP  
-**Priority:** P1 after the first audiovisual MVP is homologated  
+**Status:** Proposed / Post-MVP
+**Priority:** P1 after the first audiovisual MVP is homologated
 **Scope:** Cross-cutting capability; not part of the current MVP critical path.
 
 ## Problem
