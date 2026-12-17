@@ -8,11 +8,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .knowledge_builder import KnowledgeBuilder
+from .knowledge_builder import KnowledgeBuilder, KnowledgeBuilderError
+from .chunking import chunk_document
+from .ingestion import ingest_web_document
 from .research_store import ResearchStore
 from .research_workflow import ingest_local_document
-from .research_discovery import discover_web_sources
-from .knowledge_builder import KnowledgeBuilder, KnowledgeBuilderError
+from .research_discovery import SafeWebFetcher, discover_web_sources
 
 
 def ingest(store: ResearchStore, root: Path, relative_path: str,
@@ -21,6 +22,72 @@ def ingest(store: ResearchStore, root: Path, relative_path: str,
     return ingest_local_document(
         store, root, relative_path, editorial_profile_id=editorial_profile_id
     )
+
+
+def ingest_url(
+    store: ResearchStore,
+    url: str,
+    title: str,
+    *,
+    editorial_profile_id: str = "biblr-biblical",
+    author: str | None = None,
+    organization: str | None = None,
+    published_at: str | None = None,
+    fetcher=None,
+) -> dict:
+    """Fetch one explicitly selected public URL and persist its evidence.
+
+    Uses the same SSRF-safe, redirect-bounded fetcher as web discovery. The
+    captured source remains UNVERIFIED; this operation does not call an LLM.
+    Repeating the same URL and content is idempotent through deterministic IDs.
+    """
+    if not isinstance(store, ResearchStore):
+        raise TypeError("store deve ser uma instância de ResearchStore")
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError("URL da fonte inválida")
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("título da fonte obrigatório")
+
+    fetched = (fetcher or SafeWebFetcher()).fetch(url.strip())
+    document = ingest_web_document(
+        fetched.url,
+        title,
+        fetched.data,
+        fetched.content_type,
+        editorial_profile_id=editorial_profile_id,
+        author=author,
+        organization=organization,
+        published_at=published_at,
+    )
+    source = document["source"]
+    evidences = chunk_document(
+        source,
+        document["text"],
+        max_chars=4000,
+        overlap_chars=400,
+    )
+    store.save_bundle(
+        sources=[source],
+        evidences=evidences,
+        claims=[],
+        citations=[],
+        replace_evidence_sources={source["source_id"]},
+    )
+    return {
+        "status": "PASS",
+        "editorial_profile_id": editorial_profile_id,
+        "source_id": source["source_id"],
+        "title": source["title"],
+        "canonical_url": source["canonical_url"],
+        "content_sha256": source["content_sha256"],
+        "evidence_count": len(evidences),
+        "evidence_ids": [item["evidence_id"] for item in evidences],
+        "verification_status": "UNVERIFIED",
+        "human_review_required": True,
+        "llm_calls": 0,
+        "bytes_captured": document["metadata"]["size_bytes"],
+        "already_ingested": False,
+    }
 
 
 def search(store: ResearchStore, query: str, *, limit: int = 10,
