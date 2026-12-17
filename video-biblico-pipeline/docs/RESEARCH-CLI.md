@@ -174,3 +174,38 @@ Only after inspecting the source itself should a reviewer record
 `research review-source`. Only after checking a specific claim against its
 actual excerpt and locator should a reviewer record `research review-claim`.
 Do not bulk-mark the six sources or all generated claims as approved.
+
+## 9. Capture a curated manifest of public URLs
+
+For a source register with several known URLs, use one JSON manifest instead
+of issuing repeated commands. The entire manifest is validated before the first
+HTTP request. Capture then runs sequentially, isolates individual failures,
+preserves successful records, and returns the manifest SHA-256 plus each
+source key and its generated IDs.
+
+```bat
+python scripts\\vbp.py research ingest-manifest --file "docs\\episodes\\DSS001\\research\\SOURCE-MANIFEST.json" --confirm-network
+```
+
+Manifest contract:
+
+- UTF-8 JSON, `schema_version: 1`, one active `editorial_profile_id`, and
+  1–20 source entries (maximum file size 256 KiB).
+- Each entry requires a unique `source_key`, an explicit public HTTP(S) `url`,
+  and a bibliographic `title`. Optional fields: `author`, `organization`,
+  and `published_at`.
+- Unknown fields, duplicate source keys/URLs, credentials in URLs, invalid
+  schemes, draft profiles, malformed metadata and oversized manifests are
+  rejected before network access begins.
+- Every URL still passes the shared SSRF/public-address, redirect, timeout,
+  content-type and 5 MiB response checks.
+- The command makes no LLM calls. A partial failure returns `PARTIAL` and a
+  nonzero exit code while retaining successful captures; all failures return
+  `BLOCKED`. Re-running unchanged URLs/content returns the same IDs and
+  `already_ingested=true`.
+- Every source remains `UNVERIFIED`; the manifest command does not review,
+  approve, or release any source or claim.
+
+Use `research ingest-url` for a single source or an isolated retry. Do not
+repeat individual URL commands after a successful manifest run unless the
+source content changed or a specific failed entry needs retrying.
