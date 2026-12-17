@@ -5,6 +5,8 @@
 
 ## Regras de leitura
 
+> **Relação com os contratos canônicos:** este arquivo é um suplemento legível para revisão editorial. Não substitui nem sobrescreve `visual-claims-matrix.v1.json`, `ASSET-REGISTRY-BASELINE.md` ou `assets-registry-baseline.v1.json`. Esses artefatos já definem IDs de claims, slots por cena e gates fail-closed. As classificações preliminares abaixo não alteram os estados canônicos nem aprovam qualquer cena. A lista de fontes desta matriz JSON também é um conjunto histórico de candidatos; a reconciliação com as oito chaves do `research/SOURCE-MANIFEST.json` ainda é necessária.
+
 - **OBSERVED:** reservado a imagem/objeto efetivamente observado em fonte primária identificada, com ficha, localização e hash do arquivo capturado.
 - **INFERRED:** reconstrução artística, mapa ilustrado, paisagem reconstruída ou representação baseada em fontes; precisa declarar a inferência e evitar detalhes inventados como fatos.
 - **APPROVED:** somente após revisão humana documentada do claim visual, fonte, ativo, hash e licença. Nenhuma cena recebe este estado por existir no storyboard.
@@ -64,3 +66,16 @@
 ## Próxima ação
 
 Após a captura local das fontes e a geração dos `evidence_id` reais, substituir as referências genéricas por IDs de claims e evidências, e executar o Quality Gate individual por cena. Não gerar ou renderizar imagens enquanto a proveniência e os direitos do ativo não estiverem definidos.
+
+
+## Crosswalk com artefatos canônicos
+
+| Artefato | Responsabilidade | Estado que prevalece |
+|---|---|---|
+| `visual-claims-matrix.v1.json` | IDs de claims visuais, fontes candidatas e estados de revisão por cena | Contrato canônico de claims |
+| `VISUAL-BIBLE-BASELINE.md` / `visual-bible.v1.json` | Identidade visual, atributos e continuidade | Contrato canônico da Bíblia Visual |
+| `ASSET-REGISTRY-BASELINE.md` / `assets-registry-baseline.v1.json` | Slots, arquivos, hashes, direitos e uso permitido | Contrato canônico de assets |
+| `research/SOURCE-MANIFEST.json` | Oito fontes selecionadas para captura controlada no Research Store | Manifesto canônico de ingestão |
+| Este documento | Leitura editorial auxiliar das 27 cenas e preparação da revisão | Não altera estados canônicos |
+
+**Inconsistência a resolver antes da captura:** a matriz JSON canônica contém 12 fontes candidatas, enquanto o manifesto de ingestão possui oito fontes. Não assumir equivalência entre os dois conjuntos nem renumerar IDs. Próxima tarefa documental: mapear cada `DSS001-SRC-xxx` a `DSS-SRC-xxx`, marcar fontes não selecionadas e preservar URLs históricas como referências legadas quando aplicável.
