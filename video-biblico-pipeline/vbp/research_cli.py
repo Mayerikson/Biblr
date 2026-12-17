@@ -251,3 +251,136 @@ def run_research(
         "pending_human_review": True,
         "sources_remain_unverified": True,
     }
+
+def review_queue(
+    store: ResearchStore,
+    *,
+    editorial_profile_id: str = "biblr-biblical",
+    limit: int = 100,
+) -> dict:
+    """Build a read-only human-review packet for unreviewed or stale records."""
+    import json
+
+    if not isinstance(editorial_profile_id, str) or not editorial_profile_id.strip():
+        raise ValueError("editorial_profile_id inválido")
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
+        raise ValueError("limit deve estar entre 1 e 100")
+
+    from .source_review import latest_source_reviews
+    from .claim_review import latest_claim_reviews
+
+    with store.state.conn() as conn:
+        source_rows = conn.execute(
+            """
+            SELECT source.source_id, source.record_json
+            FROM research_sources AS source
+            JOIN research_source_scopes AS scope ON scope.source_id = source.source_id
+            WHERE scope.editorial_profile_id = ?
+            ORDER BY source.source_id LIMIT ?
+            """,
+            (editorial_profile_id, limit),
+        ).fetchall()
+        claim_rows = conn.execute(
+            """
+            SELECT claim_id, record_json FROM research_claims
+            WHERE json_extract(record_json, '$.editorial_profile_id') = ?
+            ORDER BY claim_id LIMIT ?
+            """,
+            (editorial_profile_id, limit),
+        ).fetchall()
+
+    sources = [
+        {"source_id": row["source_id"], **json.loads(row["record_json"])}
+        for row in source_rows
+    ]
+    source_reviews = latest_source_reviews(store, [item["source_id"] for item in sources])
+    source_items = []
+    for source in sources:
+        review = source_reviews.get(source["source_id"])
+        decision = review.get("decision") if review else "UNREVIEWED"
+        if decision == "VERIFIED":
+            continue
+        with store.state.conn() as conn:
+            evidence_rows = conn.execute(
+                """
+                SELECT evidence_id, locator_type, locator_value, excerpt, excerpt_sha256
+                FROM research_evidences WHERE source_id = ?
+                ORDER BY evidence_id LIMIT 20
+                """,
+                (source["source_id"],),
+            ).fetchall()
+        source_items.append({
+            "source_id": source["source_id"],
+            "title": source.get("title"),
+            "canonical_url": source.get("canonical_url"),
+            "source_type": source.get("source_type"),
+            "verification_status": source.get("verification_status"),
+            "content_sha256": source.get("content_sha256"),
+            "review_status": decision,
+            "latest_review": review,
+            "evidence_samples": [dict(item) for item in evidence_rows],
+        })
+
+    claims = [json.loads(row["record_json"]) for row in claim_rows]
+    claim_reviews = latest_claim_reviews(store, [item["claim_id"] for item in claims])
+    claim_items = []
+    for claim in claims:
+        review = claim_reviews.get(claim["claim_id"])
+        decision = review.get("decision") if review else "UNREVIEWED"
+        if decision == "APPROVED":
+            continue
+        with store.state.conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT citation.record_json AS citation_json,
+                       evidence.record_json AS evidence_json,
+                       source.record_json AS source_json,
+                       assessment.record_json AS assessment_json
+                FROM research_citations AS citation
+                JOIN research_evidences AS evidence
+                  ON evidence.evidence_id = citation.evidence_id
+                 AND evidence.source_id = citation.source_id
+                JOIN research_sources AS source ON source.source_id = citation.source_id
+                LEFT JOIN research_claim_assessments AS assessment
+                  ON assessment.claim_id = citation.claim_id
+                 AND assessment.evidence_id = citation.evidence_id
+                WHERE citation.claim_id = ?
+                ORDER BY citation.citation_id, assessment.assessment_id
+                """,
+                (claim["claim_id"],),
+            ).fetchall()
+        support = []
+        for row in rows:
+            evidence = json.loads(row["evidence_json"])
+            source = json.loads(row["source_json"])
+            support.append({
+                "citation": json.loads(row["citation_json"]),
+                "evidence": evidence,
+                "source": {
+                    "source_id": source.get("source_id"),
+                    "title": source.get("title"),
+                    "canonical_url": source.get("canonical_url"),
+                    "content_sha256": source.get("content_sha256"),
+                },
+                "assessment": json.loads(row["assessment_json"]) if row["assessment_json"] else None,
+            })
+        claim_items.append({
+            "claim_id": claim["claim_id"],
+            "text": claim.get("text"),
+            "claim_type": claim.get("claim_type"),
+            "review_status": decision,
+            "latest_review": review,
+            "supporting_records": support,
+        })
+
+    return {
+        "editorial_profile_id": editorial_profile_id,
+        "read_only": True,
+        "source_review_queue": source_items,
+        "claim_review_queue": claim_items,
+        "counts": {
+            "sources_pending_or_stale": len(source_items),
+            "claims_pending_or_stale": len(claim_items),
+        },
+        "note": "Este pacote não aprova fontes ou afirmações. Decisões devem ser registradas separadamente nos ledgers append-only.",
+    }
