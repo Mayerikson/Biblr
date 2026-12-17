@@ -793,6 +793,35 @@ def cmd_backup(cfg, args) -> int:
     return 0
 
 
+def cmd_editorial(args) -> int:
+    """Validate an editorial evaluation JSON and optionally write its report."""
+    from .editorial_evaluation import evaluate_document
+
+    source = args.input.resolve()
+    if not source.is_file():
+        raise FileNotFoundError(f"arquivo de avaliação não encontrado: {source}")
+    if args.output:
+        target = args.output.resolve()
+        if target == source:
+            raise ValueError("o relatório não pode substituir o arquivo de entrada")
+        if target.exists() and not args.overwrite:
+            raise FileExistsError(
+                f"relatório já existe: {target}; informe --overwrite para substituir"
+            )
+    elif args.overwrite:
+        raise ValueError("--overwrite exige --output")
+
+    payload = json.loads(source.read_text(encoding="utf-8"))
+    report = evaluate_document(payload)
+    rendered = json.dumps(report, ensure_ascii=False, indent=2)
+    if args.output:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(rendered + "\\n", encoding="utf-8")
+        report["report_path"] = str(target)
+    _print(report)
+    return 1 if report["status"] in {"BLOCKED", "INCOMPLETE"} else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="vbp", description=f"Video Bíblico Pipeline {__version__}")
     p.add_argument("--config", type=Path, help="caminho do TOML (padrão: config/pipeline.toml)")
@@ -1052,6 +1081,15 @@ def main(argv: list[str] | None = None) -> int:
                     help="usa o provedor fictício de demonstração, sem chamadas externas")
 
 
+    editorial = sub.add_parser("editorial", help="avaliação editorial explicável; nunca aprova publicação")
+    editorial_sub = editorial.add_subparsers(dest="action", required=True)
+    editorial_evaluate = editorial_sub.add_parser(
+        "evaluate", help="valida um relatório JSON por segmento e aplica gates não compensatórios"
+    )
+    editorial_evaluate.add_argument("--input", type=Path, required=True, help="documento JSON conforme biblr.editorial_evaluation.v1")
+    editorial_evaluate.add_argument("--output", type=Path, help="caminho opcional para relatório JSON")
+    editorial_evaluate.add_argument("--overwrite", action="store_true", help="permite substituir somente o relatório de destino informado")
+
     localization_cmd = sub.add_parser("localization", help="contratos de localização multilíngue")
     localization_sub = localization_cmd.add_subparsers(dest="action", required=True)
     localization_sub.add_parser("languages", help="lista idiomas e códigos suportados")
@@ -1114,6 +1152,9 @@ def main(argv: list[str] | None = None) -> int:
     bkp.add_argument("--apply", action="store_true", help="executa exclusões; padrão é simulação")
 
     args = p.parse_args(argv)
+    if args.cmd == "editorial":
+        if args.action == "evaluate":
+            return cmd_editorial(args)
     if args.cmd == "review-art":
         return cmd_review_art(args)
     if args.cmd == "voice" and args.action == "inspect-charon":
