@@ -88,3 +88,14 @@ O comando não chama LLM, não consulta a rede, não altera registros e não apr
 fontes ou afirmações. A decisão continua sendo registrada separadamente pelos
 comandos review-source e review-claim. O limite é aplicado após filtrar
 registros já revisados, para não esconder itens pendentes.
+
+### Escopo editorial e compatibilidade
+
+A fila aplica o perfil solicitado tanto às fontes quanto às evidências anexadas
+às afirmações. Uma citação cujo documento de origem pertença a outro perfil não
+é incluída no pacote de revisão. Isso protege o isolamento mesmo se houver uma
+referência cruzada inconsistente no banco.
+
+Afirmações antigas que não possuem `editorial_profile_id` são tratadas como
+`biblr-biblical` para manter a compatibilidade com o corpus bíblico existente.
+Essa regra não concede acesso a esses registros aos perfis History ou Science.
