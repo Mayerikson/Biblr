@@ -279,17 +279,17 @@ def review_queue(
             FROM research_sources AS source
             JOIN research_source_scopes AS scope ON scope.source_id = source.source_id
             WHERE scope.editorial_profile_id = ?
-            ORDER BY source.source_id LIMIT ?
+            ORDER BY source.source_id
             """,
-            (editorial_profile_id, limit),
+            (editorial_profile_id,),
         ).fetchall()
         claim_rows = conn.execute(
             """
             SELECT claim_id, record_json FROM research_claims
             WHERE json_extract(record_json, '$.editorial_profile_id') = ?
-            ORDER BY claim_id LIMIT ?
+            ORDER BY claim_id
             """,
-            (editorial_profile_id, limit),
+            (editorial_profile_id,),
         ).fetchall()
 
     sources = [
@@ -384,6 +384,8 @@ def review_queue(
             "supporting_records": support,
         })
 
+    source_items = source_items[:limit]
+    claim_items = claim_items[:limit]
     return {
         "editorial_profile_id": editorial_profile_id,
         "read_only": True,
