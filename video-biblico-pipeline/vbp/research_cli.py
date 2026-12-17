@@ -286,7 +286,10 @@ def review_queue(
         claim_rows = conn.execute(
             """
             SELECT claim_id, record_json FROM research_claims
-            WHERE json_extract(record_json, '$.editorial_profile_id') = ?
+            WHERE COALESCE(
+                json_extract(record_json, '$.editorial_profile_id'),
+                'biblr-biblical'
+            ) = ?
             ORDER BY claim_id
             """,
             (editorial_profile_id,),
