@@ -44,7 +44,7 @@ A captura em lote é o caminho preferencial: o manifesto versionado contém as s
 python scripts\\vbp.py research ingest-manifest --file "docs\\episodes\\DSS001\\research\\SOURCE-MANIFEST.json" --confirm-network --output "workspace\\reports\\DSS001-capture.json"
 ```
 
-O resultado informa o SHA-256 do manifesto, o status de cada chave `DSS-SRC-001` a `DSS-SRC-006`, os IDs de fonte/evidência e eventuais falhas. `PARTIAL` retorna código diferente de zero, mas não desfaz as capturas concluídas. Todas as fontes continuam `UNVERIFIED`.. O relatório JSON é salvo em `workspace\\reports\\DSS001-capture.json`; se esse arquivo já existir, interrompa e confira o conteúdo antes de decidir se deve substituí-lo com `--overwrite`.
+O resultado informa o SHA-256 do manifesto, o status de cada chave `DSS-SRC-001` a `DSS-SRC-006`, os IDs de fonte/evidência e eventuais falhas. `PARTIAL` retorna código diferente de zero, mas não desfaz as capturas concluídas. Todas as fontes continuam `UNVERIFIED`. O relatório JSON é salvo em `workspace\\reports\\DSS001-capture.json`; se esse arquivo já existir, interrompa e confira o conteúdo antes de decidir se deve substituí-lo com `--overwrite`.
 
 
 Para repetir somente uma fonte que falhou, use `research ingest-url` com a URL e os metadados correspondentes do manifesto. Não execute novamente as sete URLs após um lote concluído, salvo necessidade de atualizar conteúdo.
