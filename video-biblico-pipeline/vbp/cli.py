@@ -816,8 +816,9 @@ def cmd_editorial(args) -> int:
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(rendered + "\\n", encoding="utf-8")
         report["report_path"] = str(target)
+        rendered = json.dumps(report, ensure_ascii=False, indent=2)
+        target.write_text(rendered + "\n", encoding="utf-8")
     _print(report)
     return 1 if report["status"] in {"BLOCKED", "INCOMPLETE"} else 0
 
