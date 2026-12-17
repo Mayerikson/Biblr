@@ -56,3 +56,47 @@ def test_search_deduplicates_repeated_terms(research_store):
     assert [r["evidence_id"] for r in normal] == [
         r["evidence_id"] for r in repeated
     ]
+
+
+def test_search_exposes_source_provenance_and_latest_human_review(tmp_path):
+    from vbp.source_review import record_source_review
+
+    store = make_store(tmp_path)
+    sources, evidences, claims, citations = make_bundle()
+    sources[0] = {
+        **sources[0],
+        "verification_status": "UNVERIFIED",
+        "canonical_url": "https://archive.example.org/catalogue",
+        "content_sha256": "a" * 64,
+    }
+    store.save_bundle(sources, evidences, claims, citations)
+
+    result = store.search(
+        "preservação histórica",
+        editorial_profile_id="biblr-biblical",
+    )[0]
+    assert result["source_url"] == "https://archive.example.org/catalogue"
+    assert result["source_type"] == "OFFICIAL_DOCUMENT"
+    assert result["source_verification_status"] == "UNVERIFIED"
+    assert result["editorial_profile_id"] == "biblr-biblical"
+    assert result["source_review_decision"] == "UNREVIEWED"
+    assert result["locator_type"] == "PAGE"
+    assert result["locator_value"] == "12"
+    assert len(result["excerpt_sha256"]) == 64
+
+    record_source_review(
+        store,
+        "src-test-001",
+        reviewer="editor-01",
+        decision="VERIFIED",
+        rationale="Institutional catalogue checked against its original record.",
+    )
+    reviewed = store.search(
+        "preservação histórica",
+        editorial_profile_id="biblr-biblical",
+    )[0]
+    assert reviewed["source_verification_status"] == "UNVERIFIED"
+    assert reviewed["source_review_decision"] == "VERIFIED"
+    assert reviewed["source_review_reviewer"] == "editor-01"
+    assert reviewed["source_review_rationale"]
+    assert reviewed["source_reviewed_at"]

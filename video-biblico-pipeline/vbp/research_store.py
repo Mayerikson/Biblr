@@ -667,12 +667,18 @@ class ResearchStore:
                 e.locator_value,
                 e.excerpt_sha256,
                 s.title AS source_title,
+                s.canonical_url AS source_url,
+                s.source_type AS source_type,
+                s.verification_status AS source_verification_status,
+                scope.editorial_profile_id AS editorial_profile_id,
                 bm25(research_fts) AS relevance
             FROM research_fts AS f
             JOIN research_evidences AS e
                 ON e.evidence_id = f.evidence_id
             JOIN research_sources AS s
                 ON s.source_id = f.source_id
+            LEFT JOIN research_source_scopes AS scope
+                ON scope.source_id = f.source_id
             WHERE research_fts MATCH ?
         """
 
@@ -695,7 +701,30 @@ class ResearchStore:
         with self.state.conn() as conn:
             rows = conn.execute(sql, params).fetchall()
 
-        return [dict(row) for row in rows]
+        results = [dict(row) for row in rows]
+        if results:
+            # Keep the append-only human source-review ledger visible beside
+            # every retrieved excerpt. A stale review is never shown as valid.
+            from .source_review import latest_source_reviews
+
+            reviews = latest_source_reviews(
+                self, list(dict.fromkeys(row["source_id"] for row in results))
+            )
+            for row in results:
+                review = reviews.get(row["source_id"])
+                row["source_review_decision"] = (
+                    review["decision"] if review else "UNREVIEWED"
+                )
+                row["source_review_reviewer"] = (
+                    review.get("reviewer") if review else None
+                )
+                row["source_review_rationale"] = (
+                    review.get("rationale") if review else None
+                )
+                row["source_reviewed_at"] = (
+                    review.get("reviewed_at") if review else None
+                )
+        return results
 
     def get_source(self, source_id: str) -> dict | None:
         with self.state.conn() as conn:
