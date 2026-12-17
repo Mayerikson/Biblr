@@ -874,6 +874,30 @@ def cmd_visual_bible(args: argparse.Namespace) -> int:
     return 1 if report["status"] in {"FAIL", "NOT_ASSESSED"} else 0
 
 
+
+def cmd_continuity_audit(args: argparse.Namespace) -> int:
+    """Audit recurring entity declarations; does not inspect rendered images."""
+    from .continuity_audit import audit_continuity
+
+    source = args.input.resolve()
+    if not source.is_file():
+        raise FileNotFoundError(f"Bíblia Visual não encontrada: {source}")
+    target = args.output.resolve() if args.output else None
+    if target and target == source:
+        raise ValueError("o relatório não pode substituir a Bíblia Visual")
+    if target and target.exists() and not args.overwrite:
+        raise FileExistsError(f"relatório já existe: {target}; informe --overwrite")
+    if args.overwrite and not target:
+        raise ValueError("--overwrite exige --output")
+    payload = json.loads(source.read_text(encoding="utf-8"))
+    report = audit_continuity(payload)
+    if target:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        report["report_path"] = str(target)
+        target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _print(report)
+    return 1 if report["status"] == "REVIEW_REQUIRED" else 0
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="vbp", description=f"Video Bíblico Pipeline {__version__}")
     p.add_argument("--config", type=Path, help="caminho do TOML (padrão: config/pipeline.toml)")
@@ -1150,6 +1174,10 @@ def main(argv: list[str] | None = None) -> int:
     visual_bible_check.add_argument("--storyboard", type=Path, help="storyboard JSON opcional para validar cobertura")
     visual_bible_check.add_argument("--output", type=Path, help="caminho opcional para relatório JSON")
     visual_bible_check.add_argument("--overwrite", action="store_true", help="permite substituir somente o relatório de destino indicado")
+    continuity_audit = visual_bible_sub.add_parser("audit-continuity", help="detecta divergências declaradas entre entidades recorrentes; não inspeciona imagens")
+    continuity_audit.add_argument("--input", type=Path, required=True, help="Bíblia Visual JSON")
+    continuity_audit.add_argument("--output", type=Path, help="caminho opcional para relatório JSON")
+    continuity_audit.add_argument("--overwrite", action="store_true", help="permite substituir somente o relatório indicado")
 
     localization_cmd = sub.add_parser("localization", help="contratos de localização multilíngue")
     localization_sub = localization_cmd.add_subparsers(dest="action", required=True)
@@ -1219,6 +1247,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "visual-bible":
         if args.action == "check":
             return cmd_visual_bible(args)
+        if args.action == "audit-continuity":
+            return cmd_continuity_audit(args)
     if args.cmd == "review-art":
         return cmd_review_art(args)
     if args.cmd == "voice" and args.action == "inspect-charon":
