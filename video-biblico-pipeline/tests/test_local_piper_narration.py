@@ -72,7 +72,7 @@ def test_piper_validates_generated_wav_before_recording(tmp_path, monkeypatch):
     _install_local_fakes(monkeypatch)
     model = tmp_path / "pt_BR-test.onnx"
     model.write_bytes(b"model")
-    Path(str(model) + ".json").write_text("{}", encoding="utf-8")
+    Path(str(model) + ".json").write_text('{"audio": {"sample_rate": 22050}}', encoding="utf-8")
 
     def fake_run(command, **kwargs):
         output = Path(command[command.index("--output_file") + 1])
@@ -95,7 +95,7 @@ def test_piper_discards_corrupt_wav_output(tmp_path, monkeypatch):
     _install_local_fakes(monkeypatch)
     model = tmp_path / "pt_BR-test.onnx"
     model.write_bytes(b"model")
-    Path(str(model) + ".json").write_text("{}", encoding="utf-8")
+    Path(str(model) + ".json").write_text('{"audio": {"sample_rate": 22050}}', encoding="utf-8")
 
     def fake_run(command, **kwargs):
         output = Path(command[command.index("--output_file") + 1])
@@ -118,7 +118,7 @@ def test_piper_timeout_removes_partial_output(tmp_path, monkeypatch):
     _install_local_fakes(monkeypatch)
     model = tmp_path / "pt_BR-test.onnx"
     model.write_bytes(b"model")
-    Path(str(model) + ".json").write_text("{}", encoding="utf-8")
+    Path(str(model) + ".json").write_text('{"audio": {"sample_rate": 22050}}', encoding="utf-8")
 
     def fake_run(command, **kwargs):
         output = Path(command[command.index("--output_file") + 1])
@@ -136,7 +136,7 @@ def test_piper_nonzero_exit_removes_partial_output(tmp_path, monkeypatch):
     _install_local_fakes(monkeypatch)
     model = tmp_path / "pt_BR-test.onnx"
     model.write_bytes(b"model")
-    Path(str(model) + ".json").write_text("{}", encoding="utf-8")
+    Path(str(model) + ".json").write_text('{"audio": {"sample_rate": 22050}}', encoding="utf-8")
 
     def fake_run(command, **kwargs):
         output = Path(command[command.index("--output_file") + 1])
@@ -180,14 +180,48 @@ def test_piper_model_identity_changes_when_model_or_metadata_changes(tmp_path):
     model.write_bytes(b"model-v1")
     metadata.write_text('{"sample_rate": 22050}', encoding="utf-8")
 
-    first_path, first_model_hash, first_config_hash = media._piper_model_identity(str(model))
-    assert first_path == model
+    first_path, first_model_hash, first_config_hash, first_rate = media._piper_model_identity(str(model))
+    assert first_path == model\n    assert first_rate == 22050
     model.write_bytes(b"model-v2")
-    _, second_model_hash, second_config_hash = media._piper_model_identity(str(model))
+    _, second_model_hash, second_config_hash, second_rate = media._piper_model_identity(str(model))
     assert second_model_hash != first_model_hash
-    assert second_config_hash == first_config_hash
+    assert second_config_hash == first_config_hash\n    assert second_rate == first_rate
 
-    metadata.write_text('{"sample_rate": 24000}', encoding="utf-8")
-    _, third_model_hash, third_config_hash = media._piper_model_identity(str(model))
+    metadata.write_text('{"audio": {"sample_rate": 24000}}', encoding="utf-8")
+    _, third_model_hash, third_config_hash, third_rate = media._piper_model_identity(str(model))
     assert third_model_hash == second_model_hash
-    assert third_config_hash != second_config_hash
+    assert third_config_hash != second_config_hash\n    assert third_rate == 24000
+
+
+def test_piper_rejects_wav_with_rate_different_from_model_metadata(tmp_path, monkeypatch):
+    _install_local_fakes(monkeypatch)
+    model = tmp_path / "pt_BR-test.onnx"
+    model.write_bytes(b"model")
+    Path(str(model) + ".json").write_text(
+        '{"audio": {"sample_rate": 24000}}', encoding="utf-8"
+    )
+
+    def fake_run(command, **kwargs):
+        output = Path(command[command.index("--output_file") + 1])
+        _write_valid_wav(output)  # fixture emits 22050 Hz
+
+        class Result:
+            returncode = 0
+            stderr = ""
+
+        return Result()
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+    with pytest.raises(RuntimeError, match="taxa diferente"):
+        media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
+
+    assert not (tmp_path / "episode" / "audio" / "cena_001.wav").exists()
+
+
+def test_piper_rejects_metadata_without_audio_sample_rate(tmp_path):
+    model = tmp_path / "pt_BR-test.onnx"
+    model.write_bytes(b"model")
+    Path(str(model) + ".json").write_text("{}", encoding="utf-8")
+
+    with pytest.raises(media.StageResult, match="audio.sample_rate"):
+        media._piper_model_identity(str(model))
