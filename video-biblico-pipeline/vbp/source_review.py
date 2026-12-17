@@ -5,9 +5,7 @@ stores explicit reviewer decisions separately from immutable ingestion data.
 """
 from __future__ import annotations
 
-import hashlib
 import json
-import re
 import uuid
 from datetime import datetime, timezone
 
@@ -91,12 +89,17 @@ def record_source_review(
         if source_row is None:
             raise SourceReviewError("fonte inexistente ou sem namespace editorial")
         source = json.loads(source_row["record_json"])
+        content_sha256 = source.get("content_sha256")
+        if not isinstance(content_sha256, str) or len(content_sha256) != 64:
+            raise SourceReviewError(
+                "fonte sem SHA-256 válido; não é possível registrar revisão vinculada ao conteúdo"
+            )
         record = {
             "schema_version": "biblr.source_review.v1",
             "review_id": review_id,
             "source_id": source_id,
             "editorial_profile_id": source_row["editorial_profile_id"],
-            "content_sha256": source.get("content_sha256"),
+            "content_sha256": content_sha256,
             "reviewer": reviewer.strip(),
             "decision": decision,
             "rationale": rationale.strip(),
