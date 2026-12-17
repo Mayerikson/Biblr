@@ -319,6 +319,7 @@ def test_grant_request_rejection_requires_independent_reviewer_and_reason(tmp_pa
     row = ledger.list_grant_requests(status="REJECTED")[0]
     assert row["request_id"] == request_id
     assert row["decided_by"] == "bob"
+    assert row["decision_reason"] == "budget not approved"
     assert ledger.list_grants() == []
 
 
@@ -333,3 +334,44 @@ def test_expiry_sweep_marks_only_elapsed_pending_requests(tmp_path):
     assert ledger.expire_pending_grant_requests(now=NOW + timedelta(days=2)) == 1
     assert ledger.list_grant_requests(status="PENDING") == []
     assert ledger.list_grants() == []
+
+
+
+def test_existing_request_table_is_migrated_with_rejection_reason_column(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "legacy.sqlite3"
+    conn = sqlite3.connect(path)
+    conn.executescript("""
+        CREATE TABLE multimodal_grants (
+            grant_id TEXT PRIMARY KEY, provider_id TEXT NOT NULL, model_id TEXT NOT NULL,
+            capability TEXT NOT NULL, operation TEXT NOT NULL, max_cost TEXT NOT NULL,
+            currency TEXT NOT NULL, approved_by TEXT NOT NULL, approved_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL, max_calls INTEGER NOT NULL,
+            editorial_profile_id TEXT, revoked_at TEXT
+        );
+        CREATE TABLE multimodal_reservations (
+            reservation_id TEXT PRIMARY KEY, idempotency_key TEXT NOT NULL UNIQUE,
+            grant_id TEXT, provider_id TEXT NOT NULL, model_id TEXT NOT NULL,
+            capability TEXT NOT NULL, operation TEXT NOT NULL,
+            editorial_profile_id TEXT NOT NULL, estimated_cost TEXT NOT NULL,
+            actual_cost TEXT, currency TEXT NOT NULL, status TEXT NOT NULL,
+            created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+        );
+        CREATE TABLE multimodal_grant_requests (
+            request_id TEXT PRIMARY KEY, provider_id TEXT NOT NULL, model_id TEXT NOT NULL,
+            capability TEXT NOT NULL, operation TEXT NOT NULL, max_cost TEXT NOT NULL,
+            currency TEXT NOT NULL, requested_by TEXT NOT NULL, requested_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL, max_calls INTEGER NOT NULL,
+            editorial_profile_id TEXT, status TEXT NOT NULL, decided_by TEXT,
+            decided_at TEXT, grant_id TEXT UNIQUE
+        );
+    """)
+    conn.close()
+
+    ledger = AuthorizationLedger(path)
+    with ledger._connect() as migrated:
+        columns = {row["name"] for row in migrated.execute(
+            "PRAGMA table_info(multimodal_grant_requests)"
+        ).fetchall()}
+    assert "decision_reason" in columns
