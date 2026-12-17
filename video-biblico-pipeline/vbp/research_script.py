@@ -239,13 +239,27 @@ def build_script_research_context(
 
 def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
     """Create the script's traceability manifest without relying on LLM output."""
+    if not isinstance(sections, list) or not isinstance(context, dict):
+        raise ResearchScriptError("seções ou contexto de pesquisa inválidos")
     by_id = {item["claim_id"]: item for item in context.get("claims", [])}
-    used_ids = sorted({
-        claim_id
-        for section in sections
-        for claim_id in section.get("claim_ids", [])
-        if claim_id in by_id
-    })
+    requested_ids: set[str] = set()
+    for section in sections:
+        if not isinstance(section, dict):
+            raise ResearchScriptError("seção do roteiro inválida")
+        claim_ids = section.get("claim_ids", [])
+        if not isinstance(claim_ids, list) or any(
+            not isinstance(claim_id, str) or not claim_id.strip()
+            for claim_id in claim_ids
+        ):
+            raise ResearchScriptError("claim_ids da seção são inválidos")
+        requested_ids.update(claim_ids)
+    unknown_ids = requested_ids - set(by_id)
+    if unknown_ids:
+        raise ResearchScriptError(
+            "roteiro referencia afirmações ausentes ou não autorizadas: "
+            + ", ".join(sorted(unknown_ids))
+        )
+    used_ids = sorted(requested_ids)
     used_claims = [by_id[claim_id] for claim_id in used_ids]
     used_sources = sorted({
         source_id
@@ -254,6 +268,12 @@ def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
         for source_id in [evidence["source_id"]]
     })
     source_by_id = {item["source_id"]: item for item in context.get("sources", [])}
+    missing_source_ids = set(used_sources) - set(source_by_id)
+    if missing_source_ids:
+        raise ResearchScriptError(
+            "afirmações referenciam fontes ausentes no contexto: "
+            + ", ".join(sorted(missing_source_ids))
+        )
     return {
         "schema_version": "biblr.script_research_manifest.v1",
         "editorial_profile_id": context["editorial_profile_id"],
@@ -293,5 +313,5 @@ def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
             }
             for claim in used_claims
         ],
-        "sources": [source_by_id[source_id] for source_id in used_sources if source_id in source_by_id],
+        "sources": [source_by_id[source_id] for source_id in used_sources],
     }
