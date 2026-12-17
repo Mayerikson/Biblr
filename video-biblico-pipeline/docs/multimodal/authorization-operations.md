@@ -42,3 +42,37 @@ attempt reports that the grant was already revoked or was not found.
 - UNKNOWN and OVERRUN reservations must never be silently deleted or released.
 - Keep the SQLite workspace protected by OS-level file permissions and backups.
 - This interface does not enable any provider or initiate a network request.
+
+
+## Two-person grant approval
+
+A grant request is a proposal only; it cannot authorize provider dispatch.
+
+Create a bounded request:
+
+```cmd
+python scripts/vbp.py multimodal request --provider cloudflare --model flux-test --capability image_generation --operation generate --max-cost 0.25 --currency USD --requested-by producer --expires-at 2026-12-20T00:00:00Z --max-calls 2 --editorial-profile biblr-biblical
+```
+
+Review pending requests:
+
+```cmd
+python scripts/vbp.py multimodal requests --status PENDING
+```
+
+A second, distinct responsible person must approve the exact request ID:
+
+```cmd
+python scripts/vbp.py multimodal approve-request --request-id REQUEST_ID --approved-by reviewer --confirm
+```
+
+The ledger rejects self-approval (case-insensitive), expired requests and repeat approval.
+The grant is inserted and the request marked APPROVED in one SQLite transaction.
+The approved scope, ceiling, call count, profile and expiry are copied exactly from
+the request; the approver identity and approval timestamp are recorded separately.
+
+This is a two-person control within the CLI, not cryptographic identity proof.
+The operating organization must authenticate the requester and approver out of band.
+Do not treat a typed name as proof of identity, and do not approve requests without
+independent owner verification. Provider enablement and production activation remain
+separate gates.
