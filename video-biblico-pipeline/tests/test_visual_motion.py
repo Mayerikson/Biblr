@@ -30,3 +30,9 @@ def test_static_camera_does_not_apply_zoom_or_pan():
 def test_unknown_camera_motion_fails_closed():
     with pytest.raises(ValueError, match="não suportado"):
         _motion_filter("pan_diagonal", frames=50, w=1920, h=1080, fps=25)
+
+
+def test_legacy_fixo_alias_renders_as_static_camera():
+    assert _motion_filter("fixo", frames=50, w=1920, h=1080, fps=25) == _motion_filter(
+        "static", frames=50, w=1920, h=1080, fps=25
+    )
