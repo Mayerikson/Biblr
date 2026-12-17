@@ -110,9 +110,14 @@ def synthesize_sample(model_path: str | Path, text: str, destination: str | Path
         _validate_wav(temporary, identity.sample_rate)
         if inspect_model(model_path) != identity:
             raise RuntimeError("modelo Piper ou metadados foram alterados durante a síntese")
-        if target.exists() or target.is_symlink():
-            raise FileExistsError("destino de amostra foi criado durante a síntese")
-        temporary.replace(target)
+        # Atomic no-clobber publication: unlike replace(), os.link fails
+        # if another process creates the destination after our initial check.
+        # The temporary file is in the destination directory (same filesystem).
+        try:
+            os.link(temporary, target)
+        except FileExistsError:
+            raise FileExistsError("destino de amostra foi criado durante a síntese; não será sobrescrito")
+        temporary.unlink()
         return {"status": "SAMPLE_CREATED", "path": str(target), "sample_sha256": _sha256(target),
                 "model": identity.as_dict(), "synthesis": {"provider": "piper", "mode": "local",
                 "timeout_seconds": timeout_seconds}, "rights_status": "NOT_VERIFIED",
