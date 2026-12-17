@@ -265,3 +265,16 @@ def test_png_validator_rejects_unknown_critical_chunk():
     unknown = _png_chunk(b"ABCD", b"unsupported")
     with pytest.raises(ImageAdapterError, match="unknown critical"):
         validate_image_payload(payload[:8] + ihdr + unknown + idat + iend)
+
+
+def test_png_validator_rejects_nonzero_reserved_chunk_type_bit():
+    payload = _valid_one_pixel_png()
+    ihdr = payload[8:33]
+    idat_start = 33
+    length = int.from_bytes(payload[idat_start:idat_start + 4], "big")
+    idat_end = idat_start + 12 + length
+    idat = payload[idat_start:idat_end]
+    iend = payload[idat_end:]
+    invalid_type = _png_chunk(b"tEaT", b"reserved-bit")
+    with pytest.raises(ImageAdapterError, match="reserved bit"):
+        validate_image_payload(payload[:8] + ihdr + invalid_type + idat + iend)
