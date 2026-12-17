@@ -25,9 +25,9 @@ MAX_RESPONSE_OVERHEAD = 64 * 1024
 MAX_ENCODED_IMAGE_BYTES = 4 * ((MAX_IMAGE_BYTES + 2) // 3)
 MAX_RESPONSE_BYTES = MAX_ENCODED_IMAGE_BYTES + MAX_RESPONSE_OVERHEAD
 READ_CHUNK_BYTES = 64 * 1024
-_MODEL_RE = re.compile(r"@cf/[a-z0-9-]+/[a-z0-9-]+\\Z")
-_ACCOUNT_RE = re.compile(r"[a-fA-F0-9]{32}\\Z")
-_BASE64_RE = re.compile(r"[A-Za-z0-9+/]*={0,2}\\Z")
+_MODEL_RE = re.compile(r"@cf/[a-z0-9-]+/[a-z0-9-]+\Z")
+_ACCOUNT_RE = re.compile(r"[a-fA-F0-9]{32}\Z")
+_BASE64_RE = re.compile(r"[A-Za-z0-9+/]*={0,2}\Z")
 
 
 class CloudflareTransportError(RuntimeError):
@@ -67,13 +67,13 @@ def _multipart_body(prompt: str, width: int, height: int, seed: int) -> tuple[by
     chunks = []
     for name, value in fields:
         chunks.extend((
-            b"--" + marker + b"\\r\\n",
-            f'Content-Disposition: form-data; name="{name}"\\r\\n'.encode("ascii"),
-            b"\\r\\n",
+            b"--" + marker + b"\r\n",
+            f'Content-Disposition: form-data; name="{name}"\r\n'.encode("ascii"),
+            b"\r\n",
             value,
-            b"\\r\\n",
+            b"\r\n",
         ))
-    chunks.append(b"--" + marker + b"--\\r\\n")
+    chunks.append(b"--" + marker + b"--\r\n")
     return b"".join(chunks), f"multipart/form-data; boundary={boundary}"
 
 
