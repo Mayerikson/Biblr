@@ -215,3 +215,41 @@ def test_claim_review_becomes_stale_when_support_assessment_changes(tmp_path):
     assert latest["review_id"] == review["review_id"]
     assert latest["reviewed_decision"] == "APPROVED"
     assert latest["decision"] == "STALE_REVIEW"
+
+
+
+def test_legacy_claim_review_infers_profile_from_single_source_scope(tmp_path):
+    store, claim_id, _ = make_claim(tmp_path)
+    with store.state.conn() as conn:
+        row = conn.execute(
+            "SELECT record_json FROM research_claims WHERE claim_id = ?",
+            (claim_id,),
+        ).fetchone()
+        claim = json.loads(row["record_json"])
+        claim.pop("editorial_profile_id", None)
+        conn.execute(
+            "UPDATE research_claims SET record_json = ? WHERE claim_id = ?",
+            (json.dumps(claim, ensure_ascii=False, sort_keys=True), claim_id),
+        )
+
+    status = claim_review_status(store, claim_id)
+    assert status["editorial_profile_id"] == "biblr-biblical"
+    assert status["review_status"] == "UNREVIEWED"
+
+
+def test_claim_review_rejects_explicit_profile_mismatch(tmp_path):
+    store, claim_id, _ = make_claim(tmp_path)
+    with store.state.conn() as conn:
+        row = conn.execute(
+            "SELECT record_json FROM research_claims WHERE claim_id = ?",
+            (claim_id,),
+        ).fetchone()
+        claim = json.loads(row["record_json"])
+        claim["editorial_profile_id"] = "biblr-history"
+        conn.execute(
+            "UPDATE research_claims SET record_json = ? WHERE claim_id = ?",
+            (json.dumps(claim, ensure_ascii=False, sort_keys=True), claim_id),
+        )
+
+    with pytest.raises(ClaimReviewError, match="diverge"):
+        claim_review_status(store, claim_id)
