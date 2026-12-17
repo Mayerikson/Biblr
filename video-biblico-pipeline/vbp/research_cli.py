@@ -6,7 +6,11 @@ client.
 """
 from __future__ import annotations
 
+import hashlib
+import json
+import re
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .knowledge_builder import KnowledgeBuilder, KnowledgeBuilderError
 from .chunking import chunk_document
@@ -14,6 +18,7 @@ from .ingestion import ingest_web_document
 from .research_store import ResearchStore
 from .research_workflow import ingest_local_document
 from .research_discovery import SafeWebFetcher, discover_web_sources
+from .editorial_profiles import load_profile
 
 
 def ingest(store: ResearchStore, root: Path, relative_path: str,
@@ -94,6 +99,162 @@ def ingest_url(
         "llm_calls": 0,
         "bytes_captured": document["metadata"]["size_bytes"],
         "already_ingested": already_ingested,
+    }
+
+
+
+def ingest_manifest(
+    store: ResearchStore,
+    manifest_path: Path,
+    *,
+    fetcher=None,
+    max_manifest_bytes: int = 256 * 1024,
+    max_sources: int = 20,
+) -> dict:
+    """Capture a bounded, explicitly curated JSON source manifest.
+
+    The complete manifest is validated before the first network request. Each
+    URL is fetched independently; one failure does not discard successful
+    captures. No LLM is called and every new source remains UNVERIFIED.
+    """
+    if not isinstance(store, ResearchStore):
+        raise TypeError("store deve ser uma instância de ResearchStore")
+    if (
+        isinstance(max_manifest_bytes, bool)
+        or not isinstance(max_manifest_bytes, int)
+        or not 1 <= max_manifest_bytes <= 1024 * 1024
+    ):
+        raise ValueError("max_manifest_bytes deve estar entre 1 byte e 1 MiB")
+    if (
+        isinstance(max_sources, bool)
+        or not isinstance(max_sources, int)
+        or not 1 <= max_sources <= 50
+    ):
+        raise ValueError("max_sources deve estar entre 1 e 50")
+
+    path = Path(manifest_path)
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        raise ValueError("não foi possível ler o manifesto de fontes") from exc
+    if not raw or len(raw) > max_manifest_bytes:
+        raise ValueError("manifesto vazio ou acima do limite de tamanho")
+    try:
+        manifest = json.loads(raw.decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("manifesto deve ser JSON UTF-8 válido") from exc
+    if not isinstance(manifest, dict) or set(manifest) != {
+        "schema_version", "editorial_profile_id", "sources"
+    }:
+        raise ValueError("manifesto deve conter somente schema_version, editorial_profile_id e sources")
+    if manifest["schema_version"] != 1 or isinstance(manifest["schema_version"], bool):
+        raise ValueError("schema_version do manifesto deve ser 1")
+    profile_id = manifest["editorial_profile_id"]
+    if not isinstance(profile_id, str) or not profile_id.strip():
+        raise ValueError("editorial_profile_id obrigatório no manifesto")
+    load_profile(profile_id, require_active=True)
+
+    entries = manifest["sources"]
+    if (
+        not isinstance(entries, list)
+        or not 1 <= len(entries) <= max_sources
+    ):
+        raise ValueError(f"sources deve conter entre 1 e {max_sources} entradas")
+
+    allowed_fields = {
+        "source_key", "url", "title", "author", "organization", "published_at"
+    }
+    required_fields = {"source_key", "url", "title"}
+    prepared = []
+    seen_keys = set()
+    seen_urls = set()
+    for index, entry in enumerate(entries, start=1):
+        if not isinstance(entry, dict) or not required_fields.issubset(entry):
+            raise ValueError(f"entrada {index} precisa de source_key, url e title")
+        if set(entry) - allowed_fields:
+            raise ValueError(f"entrada {index} contém campos não permitidos")
+        key = entry["source_key"]
+        if not isinstance(key, str) or not re.fullmatch(r"[A-Z0-9][A-Z0-9._-]{0,63}", key):
+            raise ValueError(f"source_key inválida na entrada {index}")
+        if key in seen_keys:
+            raise ValueError(f"source_key duplicada: {key}")
+        seen_keys.add(key)
+
+        url = entry["url"]
+        if not isinstance(url, str) or len(url) > 2048:
+            raise ValueError(f"URL inválida na entrada {index}")
+        parsed = urlsplit(url)
+        if (
+            parsed.scheme.lower() not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+        ):
+            raise ValueError(f"entrada {index} deve indicar URL HTTP(S) pública sem credenciais")
+        normalized_url = url.split("#", 1)[0]
+        if normalized_url in seen_urls:
+            raise ValueError(f"URL duplicada no manifesto: {key}")
+        seen_urls.add(normalized_url)
+
+        title = entry["title"]
+        if not isinstance(title, str) or not title.strip() or len(title) > 500:
+            raise ValueError(f"title inválido na entrada {index}")
+        metadata = {}
+        for field, limit in (
+            ("author", 300), ("organization", 300), ("published_at", 100)
+        ):
+            value = entry.get(field)
+            if value is not None:
+                if not isinstance(value, str) or len(value) > limit:
+                    raise ValueError(f"{field} inválido na entrada {index}")
+                metadata[field] = value
+        prepared.append({
+            "source_key": key,
+            "url": url,
+            "title": title,
+            **metadata,
+        })
+
+    capture = fetcher or SafeWebFetcher()
+    results = []
+    failures = []
+    for entry in prepared:
+        try:
+            result = ingest_url(
+                store,
+                entry["url"],
+                entry["title"],
+                editorial_profile_id=profile_id,
+                author=entry.get("author"),
+                organization=entry.get("organization"),
+                published_at=entry.get("published_at"),
+                fetcher=capture,
+            )
+            results.append({"source_key": entry["source_key"], **result})
+        except Exception as exc:
+            failures.append({
+                "source_key": entry["source_key"],
+                "url": entry["url"],
+                "reason": type(exc).__name__,
+            })
+
+    succeeded = len(results)
+    failed = len(failures)
+    status_value = (
+        "PASS" if failed == 0 else ("PARTIAL" if succeeded else "BLOCKED")
+    )
+    return {
+        "status": status_value,
+        "editorial_profile_id": profile_id,
+        "manifest_sha256": hashlib.sha256(raw).hexdigest(),
+        "sources_attempted": len(prepared),
+        "sources_ingested": succeeded,
+        "sources_failed": failed,
+        "results": results,
+        "failures": failures,
+        "llm_calls": 0,
+        "human_review_required": True,
+        "sources_remain_unverified": True,
     }
 
 
