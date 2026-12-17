@@ -536,9 +536,18 @@ def cmd_voice(cfg, args) -> int:
             if not args.rights_evidence.strip():
                 raise ValueError("Piper exige --rights-evidence com referência verificável")
             registry_path = cfg.voice_library / "piper-registry.json"
-            piper_voice_registry.record_rights_evidence(
-                registry_path, args.profile, rights_confirmed=True, evidence_ref=args.rights_evidence
-            )
+            current_profile = piper_voice_registry._load(registry_path)["profiles"].get(args.profile)
+            if not current_profile:
+                raise ValueError("perfil Piper não cadastrado")
+            current_evidence = current_profile.get("rights", {}).get("evidence_ref")
+            if current_evidence != args.rights_evidence.strip():
+                piper_voice_registry.record_rights_evidence(
+                    registry_path, args.profile, rights_confirmed=True, evidence_ref=args.rights_evidence
+                )
+                raise ValueError(
+                    "evidência de direitos registrada ou alterada; a avaliação foi invalidada. "
+                    "Escute e execute voice score novamente antes de selecionar"
+                )
             result = piper_voice_registry.select_profile(
                 registry_path, args.profile, approved_by=args.reviewer
             )
