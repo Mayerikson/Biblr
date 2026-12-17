@@ -76,6 +76,24 @@ class AuthorizationLedger:
                 );
                 CREATE INDEX IF NOT EXISTS idx_multimodal_reservations_grant
                     ON multimodal_reservations(grant_id, status);
+                CREATE TABLE IF NOT EXISTS multimodal_grant_requests (
+                    request_id TEXT PRIMARY KEY,
+                    provider_id TEXT NOT NULL,
+                    model_id TEXT NOT NULL,
+                    capability TEXT NOT NULL,
+                    operation TEXT NOT NULL,
+                    max_cost TEXT NOT NULL,
+                    currency TEXT NOT NULL,
+                    requested_by TEXT NOT NULL,
+                    requested_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    max_calls INTEGER NOT NULL CHECK(max_calls >= 1),
+                    editorial_profile_id TEXT,
+                    status TEXT NOT NULL CHECK(status IN ('PENDING','APPROVED','REJECTED','EXPIRED')),
+                    decided_by TEXT,
+                    decided_at TEXT,
+                    grant_id TEXT UNIQUE REFERENCES multimodal_grants(grant_id)
+                );
             """)
 
     @staticmethod
@@ -84,6 +102,114 @@ class AuthorizationLedger:
         if instant.tzinfo is None or instant.utcoffset() is None:
             raise ContractError("ledger timestamps must be timezone-aware")
         return instant.astimezone(timezone.utc)
+
+
+    def request_grant(
+        self, *, provider_id: str, model_id: str, capability: str, operation: str,
+        max_cost: Decimal, currency: str, requested_by: str, expires_at: datetime,
+        max_calls: int = 1, editorial_profile_id: str | None = None,
+        now: datetime | None = None,
+    ) -> str:
+        """Create a pending grant request. This does not authorize any dispatch."""
+        from .contracts import _currency
+
+        instant = self._now(now)
+        expiry = self._now(expires_at)
+        for name, value in (
+            ("provider_id", provider_id), ("model_id", model_id),
+            ("capability", capability), ("operation", operation),
+            ("requested_by", requested_by),
+        ):
+            if not isinstance(value, str) or not value.strip():
+                raise ContractError(f"{name} is required")
+        amount = decimal_amount(max_cost, field_name="max_cost")
+        normalized_currency = _currency(currency, field_name="currency")
+        if expiry <= instant:
+            raise ContractError("requested grant expiry must be in the future")
+        if isinstance(max_calls, bool) or not isinstance(max_calls, int) or max_calls < 1:
+            raise ContractError("max_calls must be an integer >= 1")
+        if editorial_profile_id is not None and not editorial_profile_id.strip():
+            raise ContractError("editorial_profile_id must be non-empty when provided")
+        request_id = str(uuid.uuid4())
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO multimodal_grant_requests
+                (request_id, provider_id, model_id, capability, operation, max_cost,
+                 currency, requested_by, requested_at, expires_at, max_calls,
+                 editorial_profile_id, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING')""",
+                (request_id, provider_id.strip(), model_id.strip(), capability.strip(),
+                 operation.strip(), str(amount), normalized_currency, requested_by.strip(),
+                 instant.isoformat(), expiry.isoformat(), max_calls, editorial_profile_id),
+            )
+        return request_id
+
+    def list_grant_requests(self, *, limit: int = 100, status: str | None = None) -> list[dict]:
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        if status is not None and status not in {"PENDING", "APPROVED", "REJECTED", "EXPIRED"}:
+            raise ValueError("invalid grant request status")
+        query = "SELECT * FROM multimodal_grant_requests"
+        values = []
+        if status is not None:
+            query += " WHERE status = ?"
+            values.append(status)
+        query += " ORDER BY requested_at DESC, request_id LIMIT ?"
+        values.append(limit)
+        with self._connect() as conn:
+            return [dict(row) for row in conn.execute(query, values).fetchall()]
+
+    def approve_grant_request(
+        self, request_id: str, *, approved_by: str, now: datetime | None = None,
+    ) -> AuthorizationGrant:
+        """Approve a pending request using a distinct approver; atomically issues grant."""
+        instant = self._now(now)
+        if not isinstance(approved_by, str) or not approved_by.strip():
+            raise ContractError("approved_by is required")
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT * FROM multimodal_grant_requests WHERE request_id = ?",
+                (request_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(request_id)
+            if row["status"] != "PENDING":
+                raise AuthorizationError("grant request is not pending")
+            if row["requested_by"].casefold() == approved_by.strip().casefold():
+                raise AuthorizationError("requester and approver must be different people")
+            expiry = datetime.fromisoformat(row["expires_at"])
+            if expiry <= instant:
+                conn.execute(
+                    "UPDATE multimodal_grant_requests SET status='EXPIRED', decided_by=?, decided_at=? WHERE request_id=?",
+                    (approved_by.strip(), instant.isoformat(), request_id),
+                )
+                raise AuthorizationError("grant request has expired")
+            grant = AuthorizationGrant(
+                grant_id=str(uuid.uuid4()), provider_id=row["provider_id"],
+                model_id=row["model_id"], capability=row["capability"],
+                operation=row["operation"], max_cost=Decimal(row["max_cost"]),
+                currency=row["currency"], approved_by=approved_by.strip(),
+                approved_at=instant, expires_at=expiry, max_calls=row["max_calls"],
+                editorial_profile_id=row["editorial_profile_id"],
+            )
+            conn.execute(
+                """INSERT INTO multimodal_grants
+                (grant_id, provider_id, model_id, capability, operation, max_cost, currency,
+                 approved_by, approved_at, expires_at, max_calls, editorial_profile_id, revoked_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)""",
+                (grant.grant_id, grant.provider_id, grant.model_id, grant.capability,
+                 grant.operation, str(grant.max_cost), grant.currency, grant.approved_by,
+                 grant.approved_at.isoformat(), grant.expires_at.isoformat(),
+                 grant.max_calls, grant.editorial_profile_id),
+            )
+            conn.execute(
+                """UPDATE multimodal_grant_requests
+                SET status='APPROVED', decided_by=?, decided_at=?, grant_id=?
+                WHERE request_id=? AND status='PENDING'""",
+                (approved_by.strip(), instant.isoformat(), grant.grant_id, request_id),
+            )
+            return grant
 
     def add_grant(self, grant: AuthorizationGrant) -> None:
         if not isinstance(grant, AuthorizationGrant):
