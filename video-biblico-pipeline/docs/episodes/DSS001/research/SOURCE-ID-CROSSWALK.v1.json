@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "episode_id": "DSS001",
+  "status": "DRAFT_NOT_EVIDENCE",
+  "editorial_source_namespace": "DSS001-SRC",
+  "ingestion_source_namespace": "DSS-SRC",
+  "exact_url_matches": [
+    {
+      "editorial_source_id": "DSS001-SRC-001",
+      "ingestion_source_key": "DSS-SRC-001",
+      "relation": "EXACT_URL"
+    },
+    {
+      "editorial_source_id": "DSS001-SRC-002",
+      "ingestion_source_key": "DSS-SRC-007",
+      "relation": "EXACT_URL"
+    },
+    {
+      "editorial_source_id": "DSS001-SRC-007",
+      "ingestion_source_key": "DSS-SRC-005",
+      "relation": "EXACT_URL"
+    }
+  ],
+  "editorial_only": [
+    {
+      "editorial_source_id": "DSS001-SRC-003",
+      "decision": "CANDIDATE_NOT_SELECTED",
+      "reason": "Library of Congress Qumran Community page; include only if a claim requires this specific source."
+    },
+    {
+      "editorial_source_id": "DSS001-SRC-004",
+      "decision": "CANDIDATE_NOT_SELECTED",
+      "reason": "Library of Congress Qumran Library page; include only if textual diversity claims require it."
+    },
+    {
+      "editorial_source_id": "DSS001-SRC-005",
+      "decision": "CANDIDATE_NOT_SELECTED",
+      "reason": "Great Isaiah Scroll object page; object-specific evidence and image rights require separate review."
+    },
+    {
+      "editorial_source_id": "DSS001-SRC-006",
+      "decision": "CANDIDATE_NOT_SELECTED",
+      "reason": "Great Isaiah Scroll exhibition PDF; inspect text extraction and image rights separately."
+    },
+    {
+      "editorial_source_id": "DSS001-SRC-008",
+      "decision": "LEGACY_URL_REPLACED",
+      "replacement_ingestion_source_key": "DSS-SRC-007",
+      "reason": "Legacy IAA appspot route; preserve as provenance, do not capture as separate source without evidence of distinct content."
+    },
+    {
+      "editorial_source_id": "DSS001-SRC-009",
+      "decision": "CANDIDATE_NOT_SELECTED",
+      "reason": "Psalms Scroll object page; use only for claims specifically about 11QPs."
+    },
+    {
+      "editorial_source_id": "DSS001-SRC-010",
+      "decision": "CANDIDATE_NOT_SELECTED",
+      "reason": "Metropolitan Museum jar and lid object; does not substantiate every Qumran jar."
+    },
+    {
+      "editorial_source_id": "DSS001-SRC-011",
+      "decision": "CANDIDATE_NOT_SELECTED",
+      "reason": "IAA portal root; avoid duplication with specific institutional pages."
+    },
+    {
+      "editorial_source_id": "DSS001-SRC-012",
+      "decision": "CANDIDATE_NOT_SELECTED",
+      "reason": "Library of Congress modern-context page; select only if a corresponding claim exists."
+    }
+  ],
+  "ingestion_only": [
+    {
+      "ingestion_source_key": "DSS-SRC-002",
+      "role": "ACADEMIC_CONTEXT",
+      "reason": "Oxford Research Encyclopedia synthesis; not a specific visual/object reference."
+    },
+    {
+      "ingestion_source_key": "DSS-SRC-003",
+      "role": "ARCHAEOLOGICAL_CONTEXT",
+      "reason": "Jodi Magness synthesis on Qumran archaeology and historiographical debate."
+    },
+    {
+      "ingestion_source_key": "DSS-SRC-004",
+      "role": "SPECIALIST_RESEARCH",
+      "reason": "Research on the Aramaic Dead Sea Scrolls."
+    },
+    {
+      "ingestion_source_key": "DSS-SRC-006",
+      "role": "CONSERVATION_CONTEXT",
+      "reason": "Israel Museum conservation article; separate from object image rights."
+    },
+    {
+      "ingestion_source_key": "DSS-SRC-008",
+      "role": "TECHNICAL_CONSERVATION_RESEARCH",
+      "reason": "2026 multispectral imaging and long-term monitoring research."
+    }
+  ],
+  "invariants": [
+    "This crosswalk maps bibliographic identifiers only; it creates no source_id or evidence_id.",
+    "An exact URL match is not proof that the source was captured, reviewed, or approved.",
+    "The legacy appspot URL is not an additional source unless content equivalence is disproven.",
+    "Image rights are assessed per asset and are not inferred from page or article licenses."
+  ]
+}
