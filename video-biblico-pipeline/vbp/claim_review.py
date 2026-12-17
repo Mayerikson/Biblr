@@ -98,6 +98,7 @@ def _claim_evidence_fingerprint(store: ResearchStore, claim_id: str) -> tuple[st
                 "citation": json.loads(row["citation_json"]),
                 "evidence": json.loads(row["evidence_json"]),
                 "source": json.loads(row["source_json"]),
+                "source_profile_id": row["source_profile_id"],
                 "assessment": (
                     json.loads(row["assessment_json"])
                     if row["assessment_json"] else None
