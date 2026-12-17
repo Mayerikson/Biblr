@@ -20,6 +20,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import wave
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from datetime import datetime, timezone
 from pathlib import Path
@@ -700,11 +701,33 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
                  "-t", f"{dur:.2f}", str(target)])
         elif provider == "piper":
-            proc = subprocess.run(["piper", "--model", voice, "--output_file", str(target)],
-                                  input=text, text=True, encoding="utf-8", capture_output=True)
+            model_path = Path(str(voice)).expanduser()
+            model_config = Path(str(model_path) + ".json")
+            if model_path.suffix.lower() != ".onnx" or not model_path.is_file() or not model_config.is_file():
+                raise StageResult(
+                    "BLOCKED",
+                    "Piper exige um modelo .onnx existente e seu arquivo .onnx.json correspondente; "
+                    "nenhum áudio foi gerado."
+                )
+            try:
+                proc = subprocess.run(
+                    ["piper", "--model", str(model_path), "--output_file", str(target)],
+                    input=text, text=True, encoding="utf-8", capture_output=True, timeout=300,
+                )
+            except subprocess.TimeoutExpired:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("Piper excedeu o limite local de 300 segundos") from None
+            except OSError:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("não foi possível iniciar o executável Piper") from None
             if proc.returncode != 0:
                 target.unlink(missing_ok=True)
-                raise RuntimeError(f"piper falhou: {proc.stderr[-300:]}")
+                raise RuntimeError(f"Piper encerrou com código {proc.returncode}")
+            try:
+                _validate_piper_wav(target)
+            except RuntimeError:
+                target.unlink(missing_ok=True)
+                raise
         elif provider == "edge":
             try:
                 run(["edge-tts", "--voice", str(voice), f"--text={text}", "--write-media", str(target)])
@@ -720,6 +743,27 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
         raise StageResult("BLOCKED", f"provedor 'externo': grave/gere a narração a partir de audio/textos.json e salve "
                                      f"{len(missing)} arquivo(s) em {folder} (ex.: {missing[0]})")
     return {"provedor": provider, "geradas": made, "reaproveitadas": reused}
+
+
+def _validate_piper_wav(path: Path) -> None:
+    """Reject missing, truncated or structurally invalid local Piper output."""
+    if not path.is_file() or path.stat().st_size <= 44:
+        raise RuntimeError("Piper não produziu um WAV válido")
+    try:
+        with wave.open(str(path), "rb") as audio:
+            channels = audio.getnchannels()
+            width = audio.getsampwidth()
+            rate = audio.getframerate()
+            frames = audio.getnframes()
+            if channels not in (1, 2) or width not in (1, 2, 3, 4):
+                raise RuntimeError("Piper produziu WAV com formato PCM não suportado")
+            if not 8000 <= rate <= 192000 or frames <= 0:
+                raise RuntimeError("Piper produziu WAV vazio ou com taxa inválida")
+            raw = audio.readframes(frames)
+            if len(raw) != frames * channels * width:
+                raise RuntimeError("Piper produziu WAV truncado")
+    except (EOFError, wave.Error) as exc:
+        raise RuntimeError("Piper produziu WAV corrompido ou ilegível") from exc
 
 
 # ------------------------------------------------------------------ legendas
