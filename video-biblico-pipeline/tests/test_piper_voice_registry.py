@@ -74,6 +74,9 @@ def test_missing_rights_confirmation_is_rejected(tmp_path):
 
 def test_registry_rejects_corrupt_json(tmp_path):
     db = tmp_path / "voice-registry.json"
+    model = tmp_path / "valid.onnx"
+    model.write_bytes(b"fake-onnx-model")
+    Path(str(model) + ".json").write_text(json.dumps({"audio": {"sample_rate": 22050}}), encoding="utf-8")
     db.write_text("{broken", encoding="utf-8")
     with pytest.raises(ValueError, match="corrompido"):
-        registry.bind_profile(db, "charon-local", tmp_path / "missing.onnx")
+        registry.bind_profile(db, "charon-local", model)
