@@ -48,7 +48,7 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 
 ### Continuidade técnica — Research Intelligence e captura DSS001 (2026-12-16)
 
-- PR #93 permanece Draft e sem merge. Branch `feat/research-to-script-editorial-profiles`; HEAD atual no início deste handoff: `00f526e5454340222d3fa7ddb42478107a7ff877`.
+- PR #93 permanece Draft e sem merge. Branch `feat/research-to-script-editorial-profiles`; HEAD atual no início deste handoff: `06d4dd92f2fdde9c7d428a4755ac4072062d7fdc`.
 - `research ingest-url` captura uma URL HTTP(S) explícita, com validação SSRF/endereço público, redirecionamentos limitados, timeout, tipo de conteúdo e 5 MiB; extrai texto/PDF, cria chunks determinísticos e persiste URL canônica, SHA-256 e evidências no SQLite existente.
 - `research ingest-manifest` adiciona captura em lote por JSON versionado: até 20 fontes, arquivo até 256 KiB, perfil ativo, chaves/URLs únicas, validação completa antes da primeira requisição, processamento sequencial e isolamento de falhas. `PARTIAL` preserva sucessos e retorna código não zero; não há chamadas LLM.
 - O manifesto curado está em `docs/episodes/DSS001/research/SOURCE-MANIFEST.json`, com seis fontes e chaves DSS-SRC-001 a DSS-SRC-006. O comando pode salvar o mapeamento fonte→IDs em JSON via `--output`; sobrescrita exige `--overwrite`, e o relatório não pode substituir o próprio manifesto.
@@ -57,7 +57,7 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 - O runbook `docs/episodes/DSS001/research/INGESTION-RUNBOOK.md` agora prioriza a captura em lote, com relatório persistente em `workspace/reports/DSS001-capture.json`, backup, verificação, revisão humana e gates.
 - Auditoria pública das seis URLs: Library of Congress, SAGE e Israel Museum 2026 foram acessíveis; Oxford Academic expõe metadados/resumos, sem garantir o capítulo integral; o Digital Dead Sea Scrolls é acessível por indexação, embora a captura direta possa falhar. A medição curatorial de 2026 do Grande Rolo de Isaías (~7,17 m) diverge do valor tradicional de 7,34 m. Ver fontes/citações no registro DSS001; a auditoria web não equivale a captura no SQLite.
 - CI push do HEAD `c16cc6b38263bdeb590c79b2a1dfd6ff43f94630`: **673 testes PASS em 17,47 s**, incluindo persistência protegida do relatório JSON e salvaguardas contra sobrescrita do manifesto. O run de pull-request desse SHA também concluiu SUCCESS.
-- HEAD documental atual `00f526e5454340222d3fa7ddb42478107a7ff877` atualiza changelog/PR; CI push/pull-request no SHA exato ainda deve ser conferida.
+- CI push e pull-request do HEAD `06d4dd92f2fdde9c7d428a4755ac4072062d7fdc`: **673 testes PASS em 16,80 s**, ambos SUCCESS. Esse SHA inclui o changelog e o runbook atualizados.
 - Main preservada em `6aa547db4107da3ed92d1ce5971593d24c028212`. PR continua Draft, sem merge. Não ativar History/Science, não executar TTS/imagens/render/publicação e não consumir LLM remoto nesta etapa.
 - Próximo passo operacional: após CI verde no HEAD exato, executar o runbook no workspace local do owner, com backup e apenas URLs curadas. Depois inspecionar os trechos e só então registrar decisões humanas. Antes de Knowledge Builder, confirmar cadeia LLM sem fallback remoto, mantendo orçamento incremental de R$ 0.
 
