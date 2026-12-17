@@ -1,8 +1,8 @@
 # DSS001 — Registro preliminar de claims e fatos narrativos
 
-**Estado:** desk research preliminar; nenhuma claim abaixo está aprovada para roteiro final.  
-**Data da verificação pública:** 2026-12-16.  
-**Perfil editorial:** `biblr-biblical`.  
+**Estado:** desk research preliminar; nenhuma claim abaixo está aprovada para roteiro final.
+**Data da verificação pública:** 2026-12-16.
+**Perfil editorial:** `biblr-biblical`.
 **Uso:** orientar a ingestão no Research Store, a revisão humana e a escrita do roteiro do primeiro documentário.
 
 ## 1. Regras de uso
