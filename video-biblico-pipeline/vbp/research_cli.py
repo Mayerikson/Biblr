@@ -67,9 +67,24 @@ def status(store: ResearchStore) -> dict:
             """
             SELECT COUNT(*)
             FROM research_source_scopes AS scope
+            JOIN research_sources AS source ON source.source_id = scope.source_id
             WHERE NOT EXISTS (
-                SELECT 1 FROM research_source_reviews AS review
-                WHERE review.source_id = scope.source_id
+                SELECT 1
+                FROM research_source_reviews AS latest_review
+                WHERE latest_review.source_id = scope.source_id
+                  AND latest_review.reviewed_at = (
+                      SELECT MAX(candidate.reviewed_at)
+                      FROM research_source_reviews AS candidate
+                      WHERE candidate.source_id = scope.source_id
+                  )
+                  AND latest_review.review_id = (
+                      SELECT MAX(candidate.review_id)
+                      FROM research_source_reviews AS candidate
+                      WHERE candidate.source_id = scope.source_id
+                        AND candidate.reviewed_at = latest_review.reviewed_at
+                  )
+                  AND latest_review.content_sha256 =
+                      json_extract(source.record_json, '$.content_sha256')
             )
             """
         ).fetchone()[0] if _table_exists(conn, "research_source_reviews") else result.get("sources", 0)
