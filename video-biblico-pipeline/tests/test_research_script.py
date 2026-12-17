@@ -265,3 +265,32 @@ def test_script_context_excludes_rejected_claim_review(tmp_path):
     assert context["claims"] == []
     assert context["claim_review_gate"] == "PENDING"
     assert context["script_release_gate"] == "PENDING"
+
+def test_script_context_excludes_claims_assigned_to_another_profile(tmp_path):
+    import json
+
+    store, _, built = make_context(tmp_path)
+    claim_id = built["claims"][0]["claim_id"]
+    with store.state.conn() as conn:
+        row = conn.execute(
+            "SELECT record_json FROM research_claims WHERE claim_id = ?",
+            (claim_id,),
+        ).fetchone()
+        claim = json.loads(row["record_json"])
+        claim["editorial_profile_id"] = "biblr-history"
+        conn.execute(
+            "UPDATE research_claims SET record_json = ? WHERE claim_id = ?",
+            (json.dumps(claim), claim_id),
+        )
+
+    biblical = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    history = build_script_research_context(
+        store, "preservação documental", "biblr-history"
+    )
+
+    assert biblical["status"] == "BLOCKED"
+    assert biblical["claims"] == []
+    assert history["status"] == "BLOCKED"
+    assert history["claims"] == []
