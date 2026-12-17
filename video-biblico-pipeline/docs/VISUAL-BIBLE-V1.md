@@ -48,3 +48,10 @@ The input and storyboard paths above are an example of the intended workspace la
 4. Attach exact reference IDs and rights evidence.
 5. Run the gate and resolve FAIL/NOT_ASSESSED items.
 6. Do not regenerate/correct media automatically; keep human review and the existing approval workflow.
+
+
+## Camera movement compatibility
+
+The storyboard director's `SHOT_MOTION` table defines a default movement per shot. It must not be interpreted as the complete set of legal shot/movement combinations. The renderer contract is explicit and includes `pan_left` and `static` in addition to zoom, `pan_right`, tilt and dutch movements. Unsupported movements fail closed rather than silently falling back to a different camera effect.
+
+DSS001's 27-scene storyboard is a regression fixture for this contract. Its actual use of `pan_left` and `static` must remain valid. The 19-scene CVI revision is a separate subset with its own review history; it does not replace or approve the full 27-scene editorial storyboard.
