@@ -7,6 +7,7 @@ from .contracts import (
 from .ledger import AuthorizationError, AuthorizationLedger, ReservationConflict
 from .catalog import registry_from_config
 from .dispatcher import DispatchBlocked, DispatchOutcome, DispatchReceipt, dispatch_authorized
+from .llm import GovernedLLMClient
 from .registry import ProviderRegistry
 from .router import decide_route
 
@@ -14,5 +15,5 @@ __all__ = [
     "CONTRACT_VERSION", "AuthorizationGrant", "Capability", "CapabilityRequest",
     "ContractError", "DecisionStatus", "PriceQuote", "ProviderCapability",
     "ReservationStatus", "RouteDecision", "RouteMode", "AuthorizationError",
-    "AuthorizationLedger", "ReservationConflict", "ProviderRegistry", "decide_route", "registry_from_config", "DispatchBlocked", "DispatchOutcome", "DispatchReceipt", "dispatch_authorized",
+    "AuthorizationLedger", "ReservationConflict", "ProviderRegistry", "decide_route", "registry_from_config", "DispatchBlocked", "DispatchOutcome", "DispatchReceipt", "dispatch_authorized", "GovernedLLMClient",
 ]
