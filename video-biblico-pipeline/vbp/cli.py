@@ -812,7 +812,19 @@ def cmd_editorial(args) -> int:
         raise ValueError("--overwrite exige --output")
 
     payload = json.loads(source.read_text(encoding="utf-8"))
-    report = evaluate_document(payload)
+    storyboard_scene_ids = None
+    if getattr(args, "storyboard", None):
+        storyboard_path = args.storyboard.resolve()
+        if not storyboard_path.is_file():
+            raise FileNotFoundError(f"storyboard não encontrado: {storyboard_path}")
+        storyboard = json.loads(storyboard_path.read_text(encoding="utf-8"))
+        scenes = storyboard.get("cenas") if isinstance(storyboard, dict) else None
+        if not isinstance(scenes, list) or not scenes:
+            raise ValueError("storyboard deve conter uma lista não vazia de cenas")
+        storyboard_scene_ids = [scene.get("id") for scene in scenes if isinstance(scene, dict)]
+        if len(storyboard_scene_ids) != len(scenes):
+            raise ValueError("cada cena do storyboard deve ser um objeto")
+    report = evaluate_document(payload, storyboard_scene_ids=storyboard_scene_ids)
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -1088,6 +1100,7 @@ def main(argv: list[str] | None = None) -> int:
         "evaluate", help="valida um relatório JSON por segmento e aplica gates não compensatórios"
     )
     editorial_evaluate.add_argument("--input", type=Path, required=True, help="documento JSON conforme biblr.editorial_evaluation.v1")
+    editorial_evaluate.add_argument("--storyboard", type=Path, help="storyboard JSON opcional; exige avaliação mapeada por scene_id e cobertura integral")
     editorial_evaluate.add_argument("--output", type=Path, help="caminho opcional para relatório JSON")
     editorial_evaluate.add_argument("--overwrite", action="store_true", help="permite substituir somente o relatório de destino informado")
 

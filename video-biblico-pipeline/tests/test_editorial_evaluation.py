@@ -106,3 +106,53 @@ def test_duplicate_segment_ids_are_rejected():
 def test_unknown_contract_version_is_rejected():
     with pytest.raises(EditorialEvaluationError, match="schema_version"):
         evaluate_document({**document(), "schema_version": "v999"})
+
+
+def test_storyboard_coverage_requires_every_scene_to_be_assessed():
+    item = segment()
+    item["scene_id"] = 1
+    report = evaluate_document(document(item), storyboard_scene_ids=[1, 2])
+    assert report["status"] == "INCOMPLETE"
+    assert report["storyboard_coverage"] == {
+        "storyboard_scene_count": 2,
+        "assessed_scene_count": 1,
+        "missing_scene_ids": [2],
+        "unmapped_segment_ids": [],
+        "complete": False,
+    }
+
+
+def test_complete_storyboard_coverage_still_requires_human_review():
+    item = segment()
+    item["scene_id"] = 7
+    report = evaluate_document(document(item), storyboard_scene_ids=[7])
+    assert report["status"] == "HUMAN_REVIEW_REQUIRED"
+    assert report["storyboard_coverage"]["complete"] is True
+    assert report["release_eligible"] is False
+
+
+def test_storyboard_coverage_rejects_unknown_scene_mapping():
+    item = segment()
+    item["scene_id"] = 99
+    with pytest.raises(EditorialEvaluationError, match="não existe no storyboard"):
+        evaluate_document(document(item), storyboard_scene_ids=[1])
+
+
+def test_storyboard_coverage_rejects_duplicate_scene_mapping():
+    first = segment()
+    first["scene_id"] = 1
+    second = segment()
+    second["segment_id"] = "S002"
+    second["scene_id"] = 1
+    with pytest.raises(EditorialEvaluationError, match="scene_id duplicado"):
+        evaluate_document(
+            {**document(first), "segments": [first, second]},
+            storyboard_scene_ids=[1, 2],
+        )
+
+
+def test_storyboard_coverage_marks_missing_scene_mapping_incomplete():
+    item = segment()
+    report = evaluate_document(document(item), storyboard_scene_ids=[1])
+    assert report["status"] == "INCOMPLETE"
+    assert report["storyboard_coverage"]["unmapped_segment_ids"] == ["S001"]

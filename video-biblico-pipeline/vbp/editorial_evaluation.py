@@ -117,8 +117,15 @@ def evaluate_segment(segment: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def evaluate_document(document: Mapping[str, Any]) -> dict[str, Any]:
-    """Evaluate excerpts and return a report that can never authorize release."""
+def evaluate_document(
+    document: Mapping[str, Any],
+    storyboard_scene_ids: Sequence[int] | None = None,
+) -> dict[str, Any]:
+    """Evaluate excerpts; optionally require exact coverage of storyboard scene IDs.
+
+    Scene coverage is structural only: it does not imply a scene was fact-checked
+    or approved. Any missing or unrecognized scene mapping keeps the report incomplete.
+    """
     if not isinstance(document, Mapping):
         raise EditorialEvaluationError("documento deve ser um objeto")
     if document.get("schema_version") != CONTRACT_VERSION:
@@ -134,9 +141,36 @@ def evaluate_document(document: Mapping[str, Any]) -> dict[str, Any]:
     if len(ids) != len(set(ids)):
         raise EditorialEvaluationError("segment_id duplicado no documento")
 
+    missing_scene_ids: list[int] = []
+    unmapped_segment_ids: list[str] = []
+    if storyboard_scene_ids is not None:
+        if (
+            not isinstance(storyboard_scene_ids, Sequence)
+            or isinstance(storyboard_scene_ids, (str, bytes))
+            or not storyboard_scene_ids
+            or any(type(scene_id) is not int or scene_id < 1 for scene_id in storyboard_scene_ids)
+            or len(set(storyboard_scene_ids)) != len(storyboard_scene_ids)
+        ):
+            raise EditorialEvaluationError("IDs de cena do storyboard inválidos ou duplicados")
+        storyboard_ids = set(storyboard_scene_ids)
+        mapped_ids = []
+        for raw, evaluated in zip(raw_segments, segments):
+            scene_id = raw.get("scene_id") if isinstance(raw, Mapping) else None
+            if type(scene_id) is not int or scene_id < 1:
+                unmapped_segment_ids.append(evaluated["segment_id"])
+                continue
+            if scene_id not in storyboard_ids:
+                raise EditorialEvaluationError(
+                    f"scene_id {scene_id} não existe no storyboard"
+                )
+            mapped_ids.append(scene_id)
+        if len(mapped_ids) != len(set(mapped_ids)):
+            raise EditorialEvaluationError("scene_id duplicado no documento de avaliação")
+        missing_scene_ids = sorted(storyboard_ids - set(mapped_ids))
+
     if any(item["status"] == "BLOCKED" for item in segments):
         status = "BLOCKED"
-    elif any(item["status"] == "INCOMPLETE" for item in segments):
+    elif missing_scene_ids or unmapped_segment_ids or any(item["status"] == "INCOMPLETE" for item in segments):
         status = "INCOMPLETE"
     else:
         status = "HUMAN_REVIEW_REQUIRED"
@@ -148,6 +182,13 @@ def evaluate_document(document: Mapping[str, Any]) -> dict[str, Any]:
         "editorial_profile_id": profile_id,
         "status": status,
         "segment_count": len(segments),
+        "storyboard_coverage": None if storyboard_scene_ids is None else {
+            "storyboard_scene_count": len(storyboard_scene_ids),
+            "assessed_scene_count": len(storyboard_scene_ids) - len(missing_scene_ids),
+            "missing_scene_ids": missing_scene_ids,
+            "unmapped_segment_ids": unmapped_segment_ids,
+            "complete": not missing_scene_ids and not unmapped_segment_ids,
+        },
         "mean_diagnostic_score": round(mean(scored), 2) if scored else None,
         "segments": segments,
         "release_eligible": False,
