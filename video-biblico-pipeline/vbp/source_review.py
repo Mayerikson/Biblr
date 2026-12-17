@@ -76,7 +76,7 @@ def record_source_review(
     if not isinstance(rationale, str) or not rationale.strip() or len(rationale) > 4000:
         raise SourceReviewError("rationale deve justificar a decisão (até 4000 caracteres)")
 
-    reviewed_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    reviewed_at = datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
     review_id = "sr-" + uuid.uuid4().hex
     with store.state.conn() as conn:
         source_row = conn.execute(
