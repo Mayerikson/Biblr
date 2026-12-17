@@ -48,7 +48,7 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 
 ### Continuidade técnica — ingestão curada de fontes DSS001 (2026-12-16)
 
-- PR #93 permanece Draft e sem merge. Branch `feat/research-to-script-editorial-profiles`; HEAD documental mais recente consultado: `e0fda18fc50bc32b597c45804651bbd426b8a4ef`.
+- PR #93 permanece Draft e sem merge. Branch `feat/research-to-script-editorial-profiles`; HEAD documental mais recente consultado: `aa2f18acc010f03caf73b6816aa96c84b065245d`.
 - Implementado `python scripts/vbp.py research ingest-url`: captura uma URL HTTP(S) pública explicitamente indicada, usa o mesmo fetcher com validação de endereços públicos/SSRF, limite de redirecionamentos, timeout e 5 MiB; extrai texto/PDF, gera chunks e persiste URL canônica, SHA-256 e evidências no SQLite existente.
 - A captura exige `--confirm-network`, não chama LLM e mantém a fonte como `UNVERIFIED`. IDs são determinísticos; reexecução com URL e conteúdo iguais é idempotente. Testes verificam captura, hash, isolamento por perfil, idempotência e bloqueio sem confirmação de rede.
 - Criado `docs/episodes/DSS001/research/SEED-SOURCE-REGISTER.md` com seis fontes identificadas e `INGESTION-RUNBOOK.md` com sequência CMD, backup, captura, revisão e gates. **As fontes ainda não foram capturadas no workspace local do owner**; documentação e URLs verificadas não equivalem a ingestão operacional.
