@@ -36,6 +36,9 @@ def test_profile_requires_rights_and_human_review_before_selection(tmp_path):
         registry.select_profile(db, "charon-local", approved_by="editor")
     registry.record_rights_evidence(db, "charon-local", rights_confirmed=True,
                                      evidence_ref="local-license-record:voice-001")
+    with pytest.raises(ValueError, match="avaliação humana válida"):
+        registry.select_profile(db, "charon-local", approved_by="editor")
+    registry.record_human_review(db, "charon-local", score=4, reviewer="editor")
     selected = registry.select_profile(db, "charon-local", approved_by="editor")
     assert selected["selection"]["status"] == "HUMAN_SELECTED"
 
@@ -47,6 +50,7 @@ def test_rebinding_increments_version_and_invalidates_prior_approval(tmp_path):
     registry.record_sample(db, "charon-local", sample, result)
     registry.record_human_review(db, "charon-local", score=5, reviewer="editor")
     registry.record_rights_evidence(db, "charon-local", rights_confirmed=True, evidence_ref="license:1")
+    registry.record_human_review(db, "charon-local", score=5, reviewer="editor")
     registry.select_profile(db, "charon-local", approved_by="editor")
     second = registry.bind_profile(db, "charon-local", model)
     assert second["version"] == 2
@@ -91,6 +95,7 @@ def test_changing_rights_evidence_invalidates_review_and_selection(tmp_path):
     registry.record_rights_evidence(
         db, "charon-local", rights_confirmed=True, evidence_ref="license:version-1"
     )
+    registry.record_human_review(db, "charon-local", score=5, reviewer="editor")
     registry.select_profile(db, "charon-local", approved_by="editor")
 
     changed = registry.record_rights_evidence(
