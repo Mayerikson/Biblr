@@ -31,7 +31,14 @@ def _research_release_check(state: State, ep_dir: Path) -> tuple[bool, str]:
     except (OSError, ValueError):
         return False, "roteiro.json inválido para conferência de pesquisa"
     manifest = script.get("research_manifest")
+    # Persisted episode policy prevents silently bypassing the research gate by
+    # deleting research_manifest from roteiro.json after grounded generation.
+    required_marker = state.kv_get(
+        f"research_required:{ep_dir.name}", None
+    )
     if manifest is None:
+        if isinstance(required_marker, dict) and required_marker.get("required") is True:
+            return False, "pesquisa obrigatória para este episódio: manifesto ausente"
         return True, ""
     if not isinstance(manifest, dict):
         return False, "manifesto de pesquisa inválido"
