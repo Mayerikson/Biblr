@@ -289,14 +289,49 @@ def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
             "afirmações referenciam fontes ausentes no contexto: "
             + ", ".join(sorted(missing_source_ids))
         )
+    for claim in used_claims:
+        if claim.get("editorial_profile_id") != context.get("editorial_profile_id"):
+            raise ResearchScriptError(
+                f"afirmação {claim['claim_id']} pertence a outro perfil editorial"
+            )
+        for evidence in claim["evidence"]:
+            source = source_by_id[evidence["source_id"]]
+            if source.get("source_id") != evidence["source_id"]:
+                raise ResearchScriptError("identificador da fonte diverge da evidência")
+    used_source_records = [source_by_id[source_id] for source_id in used_sources]
+    source_review_gate = (
+        "PASS"
+        if used_source_records and all(
+            source.get("source_review_decision") == "VERIFIED"
+            and isinstance(source.get("source_review"), dict)
+            and source["source_review"].get("decision") == "VERIFIED"
+            for source in used_source_records
+        )
+        else "PENDING"
+    )
+    claim_review_gate = (
+        "PASS"
+        if used_claims and all(
+            claim.get("claim_review_decision") == "APPROVED"
+            and isinstance(claim.get("claim_review"), dict)
+            and claim["claim_review"].get("decision") == "APPROVED"
+            for claim in used_claims
+        )
+        else "PENDING"
+    )
+    script_release_gate = (
+        "PASS"
+        if source_review_gate == "PASS" and claim_review_gate == "PASS"
+        else "PENDING"
+    )
     return {
         "schema_version": "biblr.script_research_manifest.v1",
         "editorial_profile_id": context["editorial_profile_id"],
         "context_sha256": context["context_sha256"],
-        "pending_human_review": True,
-        "source_review_gate": context.get("source_review_gate", "PENDING"),
-        "claim_review_gate": context.get("claim_review_gate", "PENDING"),
-        "script_release_gate": context.get("script_release_gate", "PENDING"),
+        "pending_human_review": script_release_gate != "PASS",
+        "source_review_gate": source_review_gate,
+        "claim_review_gate": claim_review_gate,
+        "script_release_gate": script_release_gate,
         "claim_ids": used_ids,
         "source_ids": used_sources,
         "claims": [
