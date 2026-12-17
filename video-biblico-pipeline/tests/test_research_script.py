@@ -51,6 +51,9 @@ def test_script_context_uses_only_direct_claims_from_selected_profile(tmp_path):
     )
     assert context["status"] == "PASS"
     assert context["source_review_gate"] == "PENDING"
+    assert context["claim_review_gate"] == "PENDING"
+    assert context["script_release_gate"] == "PENDING"
+    assert context["claims"][0]["claim_review_decision"] == "UNREVIEWED"
     assert context["sources"][0]["source_review_decision"] == "UNREVIEWED"
     assert context["pending_human_review"] is True
     assert len(context["claims"]) == 1
@@ -85,6 +88,8 @@ def test_script_manifest_is_deterministic_and_keeps_source_provenance(tmp_path):
     assert first == second
     assert first["pending_human_review"] is True
     assert first["source_review_gate"] == "PENDING"
+    assert first["claim_review_gate"] == "PENDING"
+    assert first["script_release_gate"] == "PENDING"
     assert first["claim_ids"] == [built["claims"][0]["claim_id"]]
     assert first["claims"][0]["evidence"][0]["evidence_id"] == built["citations"][0]["evidence_id"]
     assert first["claims"][0]["evidence"][0]["excerpt_preview"]
@@ -192,6 +197,8 @@ def test_script_manifest_records_verified_source_review(tmp_path):
         store, "preservação documental", "biblr-biblical"
     )
     assert context["source_review_gate"] == "PASS"
+    assert context["claim_review_gate"] == "PENDING"
+    assert context["script_release_gate"] == "PENDING"
     assert context["sources"][0]["source_review_decision"] == "VERIFIED"
     manifest = build_script_research_manifest([{
         "titulo": "Contexto",
@@ -200,4 +207,56 @@ def test_script_manifest_records_verified_source_review(tmp_path):
         "claim_ids": [built["claims"][0]["claim_id"]],
     }], context)
     assert manifest["source_review_gate"] == "PASS"
+    assert manifest["claim_review_gate"] == "PENDING"
+    assert manifest["script_release_gate"] == "PENDING"
     assert manifest["sources"][0]["source_review"]["reviewer"] == "editor-02"
+
+
+
+def test_script_release_gate_requires_verified_sources_and_approved_claims(tmp_path):
+    from vbp.claim_review import record_claim_review
+    from vbp.source_review import record_source_review
+
+    store, _, built = make_context(tmp_path)
+    evidence = store.get_evidence(built["citations"][0]["evidence_id"])
+    source_id = evidence["source_id"]
+    claim_id = built["claims"][0]["claim_id"]
+    record_source_review(
+        store, source_id, reviewer="source-editor",
+        decision="VERIFIED", rationale="Instituição e proveniência conferidas.",
+    )
+    record_claim_review(
+        store, claim_id, reviewer="fact-editor",
+        decision="APPROVED", rationale="Afirmação confrontada com o trecho original.",
+    )
+    context = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    assert context["source_review_gate"] == "PASS"
+    assert context["claim_review_gate"] == "PASS"
+    assert context["script_release_gate"] == "PASS"
+    manifest = build_script_research_manifest([{
+        "titulo": "Contexto",
+        "texto": "A preservação exige catalogação.",
+        "referencias": ["source"],
+        "claim_ids": [claim_id],
+    }], context)
+    assert manifest["script_release_gate"] == "PASS"
+
+
+def test_script_context_excludes_rejected_claim_review(tmp_path):
+    from vbp.claim_review import record_claim_review
+
+    store, _, built = make_context(tmp_path)
+    claim_id = built["claims"][0]["claim_id"]
+    record_claim_review(
+        store, claim_id, reviewer="fact-editor",
+        decision="REJECTED", rationale="A afirmação excede o que o trecho sustenta.",
+    )
+    context = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    assert context["status"] == "BLOCKED"
+    assert context["claims"] == []
+    assert context["claim_review_gate"] == "PENDING"
+    assert context["script_release_gate"] == "PENDING"
