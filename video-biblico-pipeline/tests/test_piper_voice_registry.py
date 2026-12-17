@@ -21,7 +21,15 @@ def _fixture(tmp_path: Path):
         wav.setframerate(22050)
         wav.writeframes(b"\x00\x00" * 2205)
     identity = piper.inspect_model(model).as_dict()
-    result = {"sample_sha256": registry._digest(sample), "model": identity}
+    result = {
+        "status": "SAMPLE_CREATED",
+        "path": str(sample),
+        "sample_sha256": registry._digest(sample),
+        "model": identity,
+        "synthesis": {"provider": "piper", "mode": "local", "timeout_seconds": 300},
+        "rights_status": "NOT_VERIFIED",
+        "human_review_status": "NOT_REVIEWED",
+    }
     return model, sample, result
 
 
