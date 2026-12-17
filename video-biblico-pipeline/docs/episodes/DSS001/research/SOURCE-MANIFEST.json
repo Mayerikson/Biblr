@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "editorial_profile_id": "biblr-biblical",
+  "sources": [
+    {
+      "source_key": "DSS-SRC-001",
+      "url": "https://www.loc.gov/exhibits/scrolls/intr.html",
+      "title": "Scrolls from the Dead Sea: Introduction",
+      "organization": "Library of Congress"
+    },
+    {
+      "source_key": "DSS-SRC-002",
+      "url": "https://academic.oup.com/edited-volume/62249/chapter-abstract/551366799",
+      "title": "Dead Sea Scrolls",
+      "author": "James C. VanderKam",
+      "organization": "Oxford Research Encyclopedia of Religion",
+      "published_at": "2025-04-16"
+    },
+    {
+      "source_key": "DSS-SRC-003",
+      "url": "https://academic.oup.com/edited-volume/62249/chapter-abstract/551359071",
+      "title": "Archaeology of Qumran and the Dead Sea Scrolls",
+      "author": "Jodi Magness",
+      "organization": "Oxford Research Encyclopedia of Religion",
+      "published_at": "2024-10-23"
+    },
+    {
+      "source_key": "DSS-SRC-004",
+      "url": "https://journals.sagepub.com/doi/10.1177/1476993X231185789",
+      "title": "A History of Research on the Aramaic Dead Sea Scrolls",
+      "author": "Robert E. Jones",
+      "organization": "Currents in Biblical Research",
+      "published_at": "2023-07-25"
+    },
+    {
+      "source_key": "DSS-SRC-005",
+      "url": "https://dss.collections.imj.org.il/",
+      "title": "The Digital Dead Sea Scrolls",
+      "organization": "The Israel Museum, Jerusalem"
+    },
+    {
+      "source_key": "DSS-SRC-006",
+      "url": "https://www.imj.org.il/en/node/6594533",
+      "title": "Conserving the Great Isaiah Scroll: What We Know — and What We Still Don’t",
+      "author": "Hasia Rimon",
+      "organization": "The Israel Museum, Jerusalem",
+      "published_at": "2026-04"
+    }
+  ]
+}
