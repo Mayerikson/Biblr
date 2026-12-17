@@ -227,3 +227,29 @@ def test_revoked_grant_is_rechecked_at_dispatch_boundary(tmp_path):
     reservations = ledger.list_reservations(limit=10, grant_id=approved.grant_id)
     assert len(reservations) == 1
     assert reservations[0]["status"] == "RELEASED"
+
+
+def test_executor_cannot_swallow_dispatch_boundary_authorization_failure(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    approved = grant()
+    ledger.add_grant(approved)
+    external_calls = []
+
+    def executor(start):
+        assert ledger.revoke_grant(approved.grant_id, now=NOW)
+        try:
+            start()
+        except PermissionError:
+            return "executor swallowed the denial"
+        external_calls.append("provider")
+        return "incorrect success"
+
+    with pytest.raises(PermissionError, match="revoked before dispatch"):
+        dispatch_authorized(
+            request(), registry(), ledger, grant=approved,
+            executor=executor, now=NOW,
+        )
+    assert external_calls == []
+    reservations = ledger.list_reservations(limit=10, grant_id=approved.grant_id)
+    assert len(reservations) == 1
+    assert reservations[0]["status"] == "RELEASED"
