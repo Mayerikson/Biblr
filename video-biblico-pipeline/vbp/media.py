@@ -131,8 +131,13 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     jobs = []
     for sc in selected_scenes:
         stem = scene_name(sc["id"])
-        key = sha256_text(provider, sc["prompt_imagem"], str(sc["seed"]), f"{w}x{h}",
-                          str(cfg.get_path("imagens.cloudflare_model", "")) if provider == "cloudflare" else "")
+        key = sha256_text(
+            provider,
+            _cloudflare_prompt(sc, cfg) if provider == "cloudflare" else sc["prompt_imagem"],
+            str(sc["seed"]),
+            f"{w}x{h}",
+            str(cfg.get_path("imagens.cloudflare_model", "")) if provider == "cloudflare" else "",
+        )
         found = _find(folder, stem, IMG_EXT)
         if found and files.reusable(stem, found, key):
             reused += 1
@@ -164,9 +169,11 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             )
         out_w = int(cfg.get_path("imagens.cloudflare_width", 1024))
         out_h = int(cfg.get_path("imagens.cloudflare_height", 576))
-        profile_id = str(editorial_profile_id or cfg.get_path(
-            "research.editorial_profile_id", "biblr-biblical"
-        ))
+        profile_value = (
+            cfg.get_path("research.editorial_profile_id", "biblr-biblical")
+            if editorial_profile_id is None else editorial_profile_id
+        )
+        profile_id = str(profile_value or "")
         if not profile_id.strip():
             raise StageResult("BLOCKED", "perfil editorial ausente para autorização multimodal")
         from .multimodal.cloudflare_images import ImageRequest
