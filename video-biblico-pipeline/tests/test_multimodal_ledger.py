@@ -303,3 +303,33 @@ def test_audit_summary_reports_pending_grant_requests(tmp_path):
     assert summary["grant_requests_by_status"] == {"PENDING": 1}
     assert summary["grants_total"] == 0
     assert summary["reservations_by_status"] == {}
+
+
+
+def test_grant_request_rejection_requires_independent_reviewer_and_reason(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    request_id = _request_grant(ledger, requested_by="alice")
+    with pytest.raises(AuthorizationError, match="different people"):
+        ledger.reject_grant_request(request_id, rejected_by="Alice", reason="policy", now=NOW)
+    with pytest.raises(Exception, match="reason"):
+        ledger.reject_grant_request(request_id, rejected_by="bob", reason=" ", now=NOW)
+    assert ledger.reject_grant_request(
+        request_id, rejected_by="bob", reason="budget not approved", now=NOW
+    )
+    row = ledger.list_grant_requests(status="REJECTED")[0]
+    assert row["request_id"] == request_id
+    assert row["decided_by"] == "bob"
+    assert ledger.list_grants() == []
+
+
+def test_expiry_sweep_marks_only_elapsed_pending_requests(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    expired = _request_grant(ledger, expires=NOW + timedelta(minutes=1))
+    current = _request_grant(ledger, expires=NOW + timedelta(days=1))
+    assert ledger.expire_pending_grant_requests(now=NOW) == 0
+    assert ledger.expire_pending_grant_requests(now=NOW + timedelta(minutes=2)) == 1
+    assert ledger.list_grant_requests(status="EXPIRED")[0]["request_id"] == expired
+    assert ledger.list_grant_requests(status="PENDING")[0]["request_id"] == current
+    assert ledger.expire_pending_grant_requests(now=NOW + timedelta(days=2)) == 1
+    assert ledger.list_grant_requests(status="PENDING") == []
+    assert ledger.list_grants() == []
