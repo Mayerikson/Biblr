@@ -263,11 +263,24 @@ def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
         )
     used_ids = sorted(requested_ids)
     used_claims = [by_id[claim_id] for claim_id in used_ids]
+    for claim in used_claims:
+        evidence_items = claim.get("evidence")
+        if not isinstance(evidence_items, list) or not evidence_items:
+            raise ResearchScriptError(
+                f"afirmação {claim['claim_id']} não possui evidência vinculada"
+            )
+        for evidence in evidence_items:
+            if not isinstance(evidence, dict) or not all(
+                isinstance(evidence.get(field), str) and evidence[field].strip()
+                for field in ("evidence_id", "source_id", "excerpt_sha256")
+            ):
+                raise ResearchScriptError(
+                    f"afirmação {claim['claim_id']} possui evidência sem proveniência íntegra"
+                )
     used_sources = sorted({
-        source_id
+        evidence["source_id"]
         for claim in used_claims
         for evidence in claim["evidence"]
-        for source_id in [evidence["source_id"]]
     })
     source_by_id = {item["source_id"]: item for item in context.get("sources", [])}
     missing_source_ids = set(used_sources) - set(source_by_id)
