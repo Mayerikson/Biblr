@@ -508,6 +508,16 @@ def cmd_research(cfg, args) -> int:
         _print(result)
         return 0
 
+    if args.action == "ingest-manifest":
+        if not args.confirm_network:
+            raise ValueError(
+                "a captura do manifesto exige confirmação explícita; informe --confirm-network"
+            )
+        store = research_cli.ResearchStore(_state(cfg))
+        result = research_cli.ingest_manifest(store, args.file)
+        _print(result)
+        return 0 if result["status"] == "PASS" else 1
+
     if args.action == "review-source":
         from .source_review import record_source_review
         store = research_cli.ResearchStore(_state(cfg))
@@ -811,6 +821,13 @@ def main(argv: list[str] | None = None) -> int:
     rui.add_argument("--organization", help="instituição/editora responsável")
     rui.add_argument("--published-at", help="data de publicação informada pela fonte")
     rui.add_argument("--confirm-network", action="store_true", help="confirma a captura HTTP(S) da URL indicada")
+
+    rmanifest = research_sub.add_parser(
+        "ingest-manifest",
+        help="captura um manifesto JSON curado de URLs públicas, sem LLM e com falhas isoladas",
+    )
+    rmanifest.add_argument("--file", type=Path, required=True, help="manifesto JSON UTF-8")
+    rmanifest.add_argument("--confirm-network", action="store_true", help="confirma as requisições às URLs explícitas do manifesto")
 
     rreview = research_sub.add_parser(
         "review-source",
