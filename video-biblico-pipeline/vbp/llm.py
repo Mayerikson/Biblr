@@ -229,13 +229,14 @@ def extract_json(text: str) -> Any:
 
 class LLMClient:
     def __init__(self, providers: list[Provider], state: State, obs: Observer, budget: Budget,
-                 *, allow_fallback: bool = True):
+                 *, allow_fallback: bool = True, allow_retries: bool = True):
         if not providers:
             raise LLMError("nenhum provedor de LLM configurado (veja [llm] no TOML)")
-        if not isinstance(allow_fallback, bool):
-            raise ValueError("allow_fallback deve ser booleano")
+        if not isinstance(allow_fallback, bool) or not isinstance(allow_retries, bool):
+            raise ValueError("allow_fallback e allow_retries devem ser booleanos")
         self.providers, self.state, self.obs, self.budget = providers, state, obs, budget
         self.allow_fallback = allow_fallback
+        self.allow_retries = allow_retries
         self._stage_retries: dict[tuple[str, str, str], int] = {}
         self.broken: set[str] = set()
 
@@ -333,7 +334,8 @@ class LLMClient:
 
                     retries_used = self._stage_retries.get(stage_key, 0)
                     retry_allowed = (
-                        retries_used < self.budget.max_retries_per_stage
+                        self.allow_retries
+                        and retries_used < self.budget.max_retries_per_stage
                     )
 
                     self.obs.event(
