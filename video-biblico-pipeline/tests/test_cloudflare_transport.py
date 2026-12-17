@@ -14,7 +14,7 @@ from vbp.multimodal.cloudflare_transport import (
 ACCOUNT = "a" * 32
 TOKEN = "test-token-never-log"
 MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
-PNG = b"\\x89PNG\\r\\n\\x1a\\nfixture"
+PNG = b"\x89PNG\r\n\x1a\nfixture"
 
 
 class FakeResponse:
@@ -93,9 +93,9 @@ def test_valid_response_decodes_image_and_sends_multipart_to_fixed_https_host():
     assert headers["Content-Type"].startswith("multipart/form-data; boundary=")
     assert headers["Content-Length"] == str(len(body))
     assert b'name="prompt"' in body and b"A quiet biblical landscape" in body
-    assert b'name="width"\\r\\n\\r\\n1024' in body
-    assert b'name="height"\\r\\n\\r\\n576' in body
-    assert b'name="seed"\\r\\n\\r\\n7' in body
+    assert b'name="width"\r\n\r\n1024' in body
+    assert b'name="height"\r\n\r\n576' in body
+    assert b'name="seed"\r\n\r\n7' in body
     assert connection.closed
 
 
@@ -162,7 +162,7 @@ def test_timeout_is_sanitized_and_never_retried():
 
 
 @pytest.mark.parametrize("value", [
-    "!!!!", "aGVsbG8", "====", "YQ==AAAA", "YQ==\\n",
+    "!!!!", "aGVsbG8", "====", "YQ==AAAA", "YQ==\n",
 ])
 def test_base64_invalid_alphabet_padding_or_shape_is_rejected(value):
     with pytest.raises(CloudflareTransportError):
@@ -192,7 +192,7 @@ def test_request_identifiers_and_token_header_injection_are_rejected_before_conn
     with pytest.raises(ValueError):
         transport("not-an-account-id", TOKEN, MODEL, "prompt", 1024, 576, 1)
     with pytest.raises(ValueError):
-        transport(ACCOUNT, "token\\r\\nInjected: yes", MODEL, "prompt", 1024, 576, 1)
+        transport(ACCOUNT, "token\r\nInjected: yes", MODEL, "prompt", 1024, 576, 1)
     with pytest.raises(ValueError):
         transport(ACCOUNT, TOKEN, "https://attacker.invalid/model", "prompt", 1024, 576, 1)
     assert calls == []
