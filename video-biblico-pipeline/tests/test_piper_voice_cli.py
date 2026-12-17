@@ -62,6 +62,15 @@ def test_voice_cli_supports_local_piper_bind_synthesize_score_select(tmp_path, m
     with pytest.raises(ValueError, match="confirm-rights"):
         cli.main(["voice", "select", "--profile", "pilot", "--provider", "piper",
                   "--reviewer", "editor", "--rights-evidence", "license:pilot"])
+    with pytest.raises(ValueError, match="avaliação foi invalidada"):
+        cli.main(["voice", "select", "--profile", "pilot", "--provider", "piper",
+                  "--reviewer", "editor", "--rights-evidence", "license:pilot",
+                  "--confirm-rights"])
+
+    # First registration of rights evidence invalidates the prior review.
+    assert cli.main(["voice", "score", "--profile", "pilot", "--provider", "piper",
+                     "--naturalness", "4", "--emotion", "4", "--style-match", "5",
+                     "--cleanliness", "4", "--auditor", "editor", "--source", str(output)]) == 0
     assert cli.main(["voice", "select", "--profile", "pilot", "--provider", "piper",
                      "--reviewer", "editor", "--rights-evidence", "license:pilot",
                      "--confirm-rights"]) == 0
