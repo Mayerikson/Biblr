@@ -270,6 +270,9 @@ def review_queue(
     from .claim_review import latest_claim_reviews
 
     with store.state.conn() as conn:
+        assessment_table_exists = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_claim_assessments'"
+        ).fetchone() is not None
         source_rows = conn.execute(
             """
             SELECT source.source_id, source.record_json
@@ -330,22 +333,30 @@ def review_queue(
         if decision == "APPROVED":
             continue
         with store.state.conn() as conn:
+            assessment_select = (
+                "assessment.record_json AS assessment_json"
+                if assessment_table_exists else "NULL AS assessment_json"
+            )
+            assessment_join = (
+                "LEFT JOIN research_claim_assessments AS assessment "
+                "ON assessment.claim_id = citation.claim_id "
+                "AND assessment.evidence_id = citation.evidence_id"
+                if assessment_table_exists else ""
+            )
             rows = conn.execute(
-                """
+                f"""
                 SELECT citation.record_json AS citation_json,
                        evidence.record_json AS evidence_json,
                        source.record_json AS source_json,
-                       assessment.record_json AS assessment_json
+                       {assessment_select}
                 FROM research_citations AS citation
                 JOIN research_evidences AS evidence
                   ON evidence.evidence_id = citation.evidence_id
                  AND evidence.source_id = citation.source_id
                 JOIN research_sources AS source ON source.source_id = citation.source_id
-                LEFT JOIN research_claim_assessments AS assessment
-                  ON assessment.claim_id = citation.claim_id
-                 AND assessment.evidence_id = citation.evidence_id
+                {assessment_join}
                 WHERE citation.claim_id = ?
-                ORDER BY citation.citation_id, assessment.assessment_id
+                ORDER BY citation.citation_id
                 """,
                 (claim["claim_id"],),
             ).fetchall()
