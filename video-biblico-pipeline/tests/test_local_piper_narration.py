@@ -154,3 +154,21 @@ def test_piper_nonzero_exit_removes_partial_output(tmp_path, monkeypatch):
 
     assert "private diagnostic" not in str(error.value)
     assert not (tmp_path / "episode" / "audio" / "cena_001.wav").exists()
+
+
+def test_piper_blocks_invalid_model_metadata_before_process_start(tmp_path, monkeypatch):
+    _install_local_fakes(monkeypatch)
+    model = tmp_path / "pt_BR-test.onnx"
+    model.write_bytes(b"model")
+    Path(str(model) + ".json").write_text("{invalid", encoding="utf-8")
+    called = False
+
+    def fake_run(*args, **kwargs):
+        nonlocal called
+        called = True
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+    with pytest.raises(media.StageResult, match="JSON do modelo Piper"):
+        media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
+
+    assert called is False
