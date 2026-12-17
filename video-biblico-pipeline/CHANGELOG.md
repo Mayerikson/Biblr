@@ -324,3 +324,11 @@ Novidades:
 - Reutiliza o SQLite `State` existente; não cria banco paralelo, não chama LLM, não cria episódios e não publica conteúdo.
 - Mantém limitações do RSS e da série histórica explícitas; ranking é sinal preliminar e exige revisão editorial.
 - Validação desta revisão depende da CI da branch rebased; RSS real permanece sujeito a homologação de rede.
+
+
+## Unreleased — Alert Intelligence V1
+
+- Adiciona intake curado de RSS 2.0/Atom para monitoramento de sinais editoriais, reutilizando SafeWebFetcher e SQLite existentes.
+- Registra execuções, entradas e importações de forma append-only; deduplica por feed e GUID/ID/URL; redige URLs dos feeds.
+- Importação explícita captura artigo para Research Store e mantém fonte `UNVERIFIED`; revisão humana continua obrigatória.
+- Sem LLM, serviço pago, publicação ou agendamento automático. CI pendente.
