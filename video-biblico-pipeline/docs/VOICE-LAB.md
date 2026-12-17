@@ -6,6 +6,21 @@ canais/projetos. Ela contém dez
 perfis iniciais, textos de teste, amostras por provedor, ficha de auditoria e
 referência selecionada.
 
+## Piper local — estado de homologação
+
+O pipeline possui um adaptador local Piper em `narracao.provedor = "piper"`.
+Ele não exige chave de API e executa o modelo ONNX na máquina do operador.
+A validação técnica do arquivo ONNX, do JSON associado e do WAV produzido
+não equivale à homologação editorial ou jurídica da voz.
+
+**Restrição do MVP:** Piper ainda não integra o fluxo completo de Voice Lab
+(cadastro versionado do modelo, amostra vinculada ao hash do modelo, auditoria
+auditiva, confirmação de licença/uso comercial e seleção explícita). Portanto,
+não declarar uma voz Piper aprovada para publicação apenas porque a síntese
+local funcionou. Antes de usar Piper no DSS001 ou em qualquer publicação,
+concluir essa integração e registrar evidência verificável da licença do modelo
+e da voz. Até lá, tratar a geração Piper como teste técnico local.
+
 ## Provedores suportados
 
 - Gemini TTS via Gemini API Interactions (`POST /v1beta/interactions`, saída `audio`); este adaptador usa a chave `GEMINI_API_KEY`.
