@@ -48,6 +48,13 @@ def test_voice_cli_supports_local_piper_bind_synthesize_score_select(tmp_path, m
     assert output.is_file()
     assert output.with_suffix(".wav.receipt.json").is_file()
 
+    with pytest.raises(ValueError, match="cada dimensão"):
+        cli.main(["voice", "score", "--profile", "pilot", "--provider", "piper",
+                  "--naturalness", "9", "--emotion", "4", "--style-match", "5",
+                  "--cleanliness", "4", "--auditor", "editor", "--source", str(output)])
+    registry = json.loads((voice_root / "piper-registry.json").read_text(encoding="utf-8"))
+    assert registry["profiles"]["pilot"]["sample"] is None
+
     assert cli.main(["voice", "score", "--profile", "pilot", "--provider", "piper",
                      "--naturalness", "4", "--emotion", "4", "--style-match", "5",
                      "--cleanliness", "4", "--auditor", "editor", "--source", str(output)]) == 0
