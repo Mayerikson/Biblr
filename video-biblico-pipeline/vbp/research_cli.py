@@ -357,11 +357,14 @@ def review_queue(
                   ON evidence.evidence_id = citation.evidence_id
                  AND evidence.source_id = citation.source_id
                 JOIN research_sources AS source ON source.source_id = citation.source_id
+                JOIN research_source_scopes AS scope
+                  ON scope.source_id = source.source_id
+                 AND scope.editorial_profile_id = ?
                 {assessment_join}
                 WHERE citation.claim_id = ?
                 ORDER BY citation.citation_id
                 """,
-                (claim["claim_id"],),
+                (editorial_profile_id, claim["claim_id"]),
             ).fetchall()
         support = []
         for row in rows:
