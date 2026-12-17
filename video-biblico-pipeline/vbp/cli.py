@@ -68,6 +68,23 @@ def cmd_multimodal(cfg, args) -> int:
         _print({"request_id": request_id, "status": "PENDING",
                 "message": "solicitação registrada; nenhuma autorização foi emitida"})
         return 0
+    if args.action == "expire-requests":
+        changed = ledger.expire_pending_grant_requests()
+        _print({"expired_requests": changed})
+        return 0
+    if args.action == "reject-request":
+        if not args.confirm:
+            print("rejeição não executada: informe --confirm para confirmar", file=sys.stderr)
+            return 2
+        try:
+            changed = ledger.reject_grant_request(
+                args.request_id, rejected_by=args.rejected_by, reason=args.reason
+            )
+        except (ValueError, PermissionError, KeyError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        _print({"request_id": args.request_id, "rejected": changed, "status": "REJECTED"})
+        return 0
     if args.action == "approve-request":
         if not args.confirm:
             print("aprovação não executada: informe --confirm para confirmar", file=sys.stderr)
@@ -1083,6 +1100,12 @@ def main(argv: list[str] | None = None) -> int:
     mm_request.add_argument("--expires-at", required=True, help="ISO 8601 com fuso, ex.: 2026-12-20T00:00:00Z")
     mm_request.add_argument("--max-calls", type=int, default=1)
     mm_request.add_argument("--editorial-profile")
+    mm_reject = mm_sub.add_parser("reject-request", help="rejeita solicitação com revisão independente")
+    mm_reject.add_argument("--request-id", required=True)
+    mm_reject.add_argument("--rejected-by", required=True)
+    mm_reject.add_argument("--reason", required=True)
+    mm_reject.add_argument("--confirm", action="store_true")
+    mm_sub.add_parser("expire-requests", help="marca solicitações pendentes vencidas")
     mm_approve = mm_sub.add_parser("approve-request", help="aprova solicitação com segundo responsável")
     mm_approve.add_argument("--request-id", required=True)
     mm_approve.add_argument("--approved-by", required=True)
