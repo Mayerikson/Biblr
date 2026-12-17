@@ -162,6 +162,7 @@ def test_segmented_script_prompts_require_exact_research_claims(tmp_path):
     markdown = script_mod.to_markdown(result)
     assert "Rastreabilidade da pesquisa" in markdown
     assert "Liberação editorial:** PENDING" in markdown
+    assert "revisão humana: UNREVIEWED" in markdown
 
 
 
