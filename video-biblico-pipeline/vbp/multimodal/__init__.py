@@ -16,5 +16,5 @@ __all__ = [
     "CONTRACT_VERSION", "AuthorizationGrant", "Capability", "CapabilityRequest",
     "ContractError", "DecisionStatus", "PriceQuote", "ProviderCapability",
     "ReservationStatus", "RouteDecision", "RouteMode", "AuthorizationError",
-    "AuthorizationLedger", "ReservationConflict", "ProviderRegistry", "decide_route", "registry_from_config", "DispatchBlocked", "DispatchOutcome", "DispatchReceipt", "dispatch_authorized", "GovernedLLMClient",
+    "AuthorizationLedger", "ReservationConflict", "ProviderRegistry", "decide_route", "registry_from_config", "DispatchBlocked", "DispatchOutcome", "DispatchReceipt", "dispatch_authorized", "GovernedLLMClient", "CloudflareImageAdapter", "ImageAdapterError", "ImageRequest", "validate_image_payload",
 ]
