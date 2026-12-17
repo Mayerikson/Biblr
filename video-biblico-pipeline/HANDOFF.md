@@ -656,7 +656,8 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 ### ADR-027 — início do P0
 - ADR-027 foi aceita como direção arquitetural, mas não autoriza chamadas pagas, ativação de provedores, assinatura, publicação ou mudanças no ICS.
 - O inventário inicial está em `docs/MULTIMODAL-P0-INVENTORY.md`. Ele distingue capacidades existentes, lacunas e limites de autorização.
-- A arquitetura atual já tem clientes LLM, Budget por execução, adaptadores de imagem, Voice Library, ledger persistente de TTS, autoridade externa Charon candidata e renderer FFmpeg. Ainda não foi localizado um roteador multimodal executável unificado nem contratos centrais de CapabilityRequest/RouteDecision/AuthorizationGrant.
-- A próxima fase técnica é P1: contratos versionados e registry determinístico, sem rede, sem chamadas de provedor e sem migração destrutiva. Preservar os contratos existentes e adicionar testes de caracterização antes de integrar roteamento.
+- Correção da auditoria: a árvore `vbp/multimodal/` já contém contratos versionados, catálogo, registry, router, ledger SQLite, dispatcher e `GovernedLLMClient`. A inspeção inicial deixou de localizar esse subdiretório; a classificação anterior de que o roteador/contratos não existiam estava incorreta.
+- Testes já existentes: `test_multimodal_catalog.py`, `test_multimodal_policy.py`, `test_multimodal_ledger.py`, `test_multimodal_dispatcher.py` e `test_openrouter_adapter.py`. O núcleo de controle está implementado; o próximo trabalho é integrar adapters reais de imagem/TTS/áudio/vídeo a essa fronteira, validar persistência operacional e observar o cliente governado em fluxo real controlado.
+- O `GovernedLLMClient` é opt-in e não substitui o pipeline legado. O catálogo de exemplo permanece desativado e sem preço/termos comerciais verificados. Nenhuma chamada externa ou paga foi executada.
 - A trilha de produção DSS001 continua independente: aprovação factual/teológica, direitos de voz/assets, mídia real, TTS real, render integral e QA audiovisual permanecem pendentes. Não substituir esses gates por arquitetura ou testes sintéticos.
 
