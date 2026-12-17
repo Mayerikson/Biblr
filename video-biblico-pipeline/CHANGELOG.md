@@ -14,6 +14,8 @@
 ## Unreleased — Research Intelligence e perfis editoriais
 
 - Adiciona `research ingest-url` para capturar uma URL pública curada com confirmação explícita de rede, proteção SSRF/redirecionamentos/bytes, hash SHA-256, chunks determinísticos e estado inicial `UNVERIFIED`, sem chamadas LLM.
+- Adiciona `research ingest-manifest` para capturar até 20 URLs curadas de um JSON validado integralmente antes da rede; inclui chave de fonte, SHA-256 do manifesto, IDs determinísticos, falhas isoladas e relatório JSON com proteção contra sobrescrita acidental.
+- Corrige o limite HTTP para contar todos os redirecionamentos, inclusive repetições do mesmo destino; adiciona testes de regressão para captura em lote, validação prévia, confirmação de rede e relatório persistido.
 - Documenta a captura curada das seis fontes iniciais do DSS001, os limites de acesso dos capítulos Oxford e o runbook de revisão humana.
 - CI do HEAD de código `a0ff048ac22ead6f9f8d37c8d04f88b8cf8ff528`: **667 testes PASS em 26,13 s**; HEADs documentais posteriores ainda exigem CI própria.
 - Adiciona perfis editoriais versionados e isolamento persistente de fontes/evidências no Research Store.
