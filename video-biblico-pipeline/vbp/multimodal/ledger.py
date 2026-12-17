@@ -60,7 +60,7 @@ class AuthorizationLedger:
                 CREATE TABLE IF NOT EXISTS multimodal_reservations (
                     reservation_id TEXT PRIMARY KEY,
                     idempotency_key TEXT NOT NULL UNIQUE,
-                    grant_id TEXT NOT NULL REFERENCES multimodal_grants(grant_id),
+                    grant_id TEXT REFERENCES multimodal_grants(grant_id),
                     provider_id TEXT NOT NULL,
                     model_id TEXT NOT NULL,
                     capability TEXT NOT NULL,
@@ -133,7 +133,7 @@ class AuthorizationLedger:
             editorial_profile_id=request.editorial_profile_id, now=now,
         )
 
-    def reserve(self, *, grant_id: str, request: CapabilityRequest, provider_id: str,
+    def reserve(self, *, grant_id: str | None, request: CapabilityRequest, provider_id: str,
                 model_id: str, quote: PriceQuote, now: datetime | None = None) -> dict:
         """Reserve budget atomically before dispatch; repeated idempotency keys are safe."""
         instant = self._now(now)
@@ -143,23 +143,28 @@ class AuthorizationLedger:
             raise AuthorizationError("quote currency does not match the request")
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
-            grant_row = conn.execute(
-                "SELECT * FROM multimodal_grants WHERE grant_id = ?", (grant_id,)
-            ).fetchone()
-            if grant_row is None:
-                raise AuthorizationError("authorization grant not found")
-            grant = AuthorizationGrant(
-                grant_id=grant_row["grant_id"], provider_id=grant_row["provider_id"],
-                model_id=grant_row["model_id"], capability=grant_row["capability"],
-                operation=grant_row["operation"], max_cost=Decimal(grant_row["max_cost"]),
-                currency=grant_row["currency"], approved_by=grant_row["approved_by"],
-                approved_at=datetime.fromisoformat(grant_row["approved_at"]),
-                expires_at=datetime.fromisoformat(grant_row["expires_at"]),
-                max_calls=grant_row["max_calls"], editorial_profile_id=grant_row["editorial_profile_id"],
-                revoked_at=datetime.fromisoformat(grant_row["revoked_at"]) if grant_row["revoked_at"] else None,
-            )
-            if not self._scope_matches(grant, request, provider_id, model_id, quote, instant):
-                raise AuthorizationError("grant scope, expiry, currency, or cost ceiling does not permit this action")
+            grant = None
+            if grant_id is None:
+                if quote.estimated_cost != Decimal("0") or not request.allow_verified_zero_cost:
+                    raise AuthorizationError("a scoped owner grant is required for this operation")
+            else:
+                grant_row = conn.execute(
+                    "SELECT * FROM multimodal_grants WHERE grant_id = ?", (grant_id,)
+                ).fetchone()
+                if grant_row is None:
+                    raise AuthorizationError("authorization grant not found")
+                grant = AuthorizationGrant(
+                    grant_id=grant_row["grant_id"], provider_id=grant_row["provider_id"],
+                    model_id=grant_row["model_id"], capability=grant_row["capability"],
+                    operation=grant_row["operation"], max_cost=Decimal(grant_row["max_cost"]),
+                    currency=grant_row["currency"], approved_by=grant_row["approved_by"],
+                    approved_at=datetime.fromisoformat(grant_row["approved_at"]),
+                    expires_at=datetime.fromisoformat(grant_row["expires_at"]),
+                    max_calls=grant_row["max_calls"], editorial_profile_id=grant_row["editorial_profile_id"],
+                    revoked_at=datetime.fromisoformat(grant_row["revoked_at"]) if grant_row["revoked_at"] else None,
+                )
+                if not self._scope_matches(grant, request, provider_id, model_id, quote, instant):
+                    raise AuthorizationError("grant scope, expiry, currency, or cost ceiling does not permit this action")
 
             existing = conn.execute(
                 "SELECT * FROM multimodal_reservations WHERE idempotency_key = ?",
@@ -180,7 +185,7 @@ class AuthorizationLedger:
                 return dict(existing)
 
             rows = conn.execute(
-                "SELECT estimated_cost, actual_cost, status FROM multimodal_reservations WHERE grant_id = ?",
+                "SELECT estimated_cost, actual_cost, status FROM multimodal_reservations WHERE grant_id IS ?",
                 (grant_id,),
             ).fetchall()
             used = Decimal("0")
@@ -193,10 +198,11 @@ class AuthorizationLedger:
                     used += Decimal(row["actual_cost"] or row["estimated_cost"])
                 else:
                     used += Decimal(row["estimated_cost"])
-            if calls >= grant.max_calls:
-                raise AuthorizationError("authorization call limit exhausted")
-            if used + quote.estimated_cost > grant.max_cost:
-                raise AuthorizationError("authorization spend ceiling exhausted")
+            if grant is not None:
+                if calls >= grant.max_calls:
+                    raise AuthorizationError("authorization call limit exhausted")
+                if used + quote.estimated_cost > grant.max_cost:
+                    raise AuthorizationError("authorization spend ceiling exhausted")
 
             reservation_id = str(uuid.uuid4())
             timestamp = instant.isoformat()
@@ -239,14 +245,17 @@ class AuthorizationLedger:
             if row["status"] not in allowed:
                 raise ReservationConflict(f"cannot transition {row['status']} to {target}")
             if normalized_actual is not None:
-                grant_row = conn.execute(
-                    "SELECT max_cost FROM multimodal_grants WHERE grant_id = ?", (row["grant_id"],)
-                ).fetchone()
-                spent = conn.execute(
-                    """SELECT actual_cost, estimated_cost, status FROM multimodal_reservations
-                    WHERE grant_id = ? AND reservation_id != ?""",
-                    (row["grant_id"], reservation_id),
-                ).fetchall()
+                grant_row = None
+                spent = []
+                if row["grant_id"] is not None:
+                    grant_row = conn.execute(
+                        "SELECT max_cost FROM multimodal_grants WHERE grant_id = ?", (row["grant_id"],)
+                    ).fetchone()
+                    spent = conn.execute(
+                        """SELECT actual_cost, estimated_cost, status FROM multimodal_reservations
+                        WHERE grant_id = ? AND reservation_id != ?""",
+                        (row["grant_id"], reservation_id),
+                    ).fetchall()
                 total = normalized_actual
                 for item in spent:
                     if item["status"] == ReservationStatus.RELEASED.value:
@@ -255,8 +264,11 @@ class AuthorizationLedger:
                         total += Decimal(item["actual_cost"] or item["estimated_cost"])
                     else:
                         total += Decimal(item["estimated_cost"])
-                if (normalized_actual > Decimal(row["estimated_cost"])
-                        or total > Decimal(grant_row["max_cost"])):
+                if (
+                    normalized_actual > Decimal(row["estimated_cost"])
+                    or (grant_row is not None and total > Decimal(grant_row["max_cost"]))
+                    or (grant_row is None and normalized_actual > Decimal("0"))
+                ):
                     target = ReservationStatus.OVERRUN.value
                 conn.execute(
                     "UPDATE multimodal_reservations SET actual_cost = ?, status = ?, updated_at = ? WHERE reservation_id = ?",

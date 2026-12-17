@@ -134,3 +134,46 @@ def test_revoked_or_expired_grants_cannot_reserve(tmp_path):
     assert ledger.revoke_grant("grant-1", now=NOW)
     with pytest.raises(AuthorizationError):
         reserve(ledger)
+
+
+
+def test_verified_zero_cost_policy_can_be_reserved_without_a_paid_grant(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "free.sqlite3")
+    free_request = CapabilityRequest(
+        task_id="free-task", capability="text", operation="complete",
+        editorial_profile_id="biblr-biblical", mode=RouteMode.AUTOMATIC,
+        idempotency_key="free-operation", allow_verified_zero_cost=True,
+    )
+    item = ledger.reserve(
+        grant_id=None, request=free_request, provider_id="local", model_id="small",
+        quote=quote("0.00"), now=NOW,
+    )
+    assert item["status"] == "RESERVED"
+    ledger.mark_started(item["reservation_id"], now=NOW)
+    settled = ledger.settle(item["reservation_id"], Decimal("0.00"), now=NOW)
+    assert settled["status"] == "SETTLED"
+
+
+def test_zero_cost_reservation_flags_any_unexpected_charge(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "free.sqlite3")
+    free_request = CapabilityRequest(
+        task_id="free-task", capability="text", operation="complete",
+        editorial_profile_id="biblr-biblical", mode=RouteMode.AUTOMATIC,
+        idempotency_key="free-operation", allow_verified_zero_cost=True,
+    )
+    item = ledger.reserve(
+        grant_id=None, request=free_request, provider_id="local", model_id="small",
+        quote=quote("0.00"), now=NOW,
+    )
+    ledger.mark_started(item["reservation_id"], now=NOW)
+    settled = ledger.settle(item["reservation_id"], Decimal("0.01"), now=NOW)
+    assert settled["status"] == "OVERRUN"
+
+
+def test_zero_cost_without_explicit_policy_cannot_reserve_without_grant(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "free.sqlite3")
+    with pytest.raises(AuthorizationError):
+        ledger.reserve(
+            grant_id=None, request=request(), provider_id="local", model_id="small",
+            quote=quote("0.00"), now=NOW,
+        )
