@@ -1,7 +1,7 @@
 # DSS001 — Supplementary reference reconciliation
 
-**Review date:** 2026-12-17  
-**Scope:** resolve the relationship between the 12 URLs cited by the existing script/storyboard and the seven curated source records.  
+**Review date:** 2026-12-17
+**Scope:** resolve the relationship between the 12 URLs cited by the existing script/storyboard and the seven curated source records.
 **Important:** this is a public-page desk review only. It is not Research Store ingestion, source approval, claim approval, or media-rights clearance.
 
 ## 1. Decision principle
