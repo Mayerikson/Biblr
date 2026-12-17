@@ -13,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence
+from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence, global_topic_intelligence
 from .art_review import review_storyboard
 from .config import ROOT, load_config
 from .llm import FakeProvider
@@ -726,6 +726,26 @@ def cmd_alerts(cfg, args) -> int:
     return 2
 
 
+def cmd_topics(cfg, args) -> int:
+    """Fuse Trends, alert feeds and profile-scoped research for human triage."""
+    try:
+        state = _state(cfg)
+        store = research_cli.ResearchStore(state)
+        result = global_topic_intelligence.build_report(
+            state, store, editorial_profile_id=args.profile,
+            target_month=args.target_month, limit=args.limit,
+            evidence_per_topic=args.evidence_per_topic,
+        )
+        _print(result)
+        return 0 if result["status"] == "ok" else 4
+    except ValueError as exc:
+        print(f"topics: {exc}", file=sys.stderr)
+        return 2
+    except (OSError, sqlite3.Error) as exc:
+        print(f"topics: falha ao acessar arquivo ou banco ({type(exc).__name__})", file=sys.stderr)
+        return 1
+
+
 def cmd_backup(cfg, args) -> int:
     backup_dir = cfg.workspace / "backups"
     database = cfg.workspace / "estado.sqlite3"
@@ -1012,6 +1032,14 @@ def main(argv: list[str] | None = None) -> int:
     rb.add_argument("--fake-llm", action="store_true",
                     help="usa o provedor fictício de demonstração, sem chamadas externas")
 
+    topics = sub.add_parser("topics", help="Global Topic Intelligence: cruza Trends, Alerts e Research")
+    topics_sub = topics.add_subparsers(dest="action", required=True)
+    topics_report = topics_sub.add_parser("report", help="gera triagem consolidada sem rede ou LLM")
+    topics_report.add_argument("--profile", default="biblr-biblical")
+    topics_report.add_argument("--target-month", default="2027-01")
+    topics_report.add_argument("--limit", type=int, default=10)
+    topics_report.add_argument("--evidence-per-topic", type=int, default=5)
+
     alerts = sub.add_parser("alerts", help="Alert Intelligence: feeds RSS/Atom monitorados")
     alerts_sub = alerts.add_subparsers(dest="action", required=True)
     aa = alerts_sub.add_parser("add", help="registra URL RSS/Atom curada")
@@ -1072,7 +1100,7 @@ def main(argv: list[str] | None = None) -> int:
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
                 "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
-                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts}
+                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts, "topics": cmd_topics}
     return handlers[args.cmd](cfg, args)
 
 
