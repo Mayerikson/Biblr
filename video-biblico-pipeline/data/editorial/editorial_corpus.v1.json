@@ -1,0 +1,246 @@
+{
+  "schema_version": "biblr.editorial_corpus.v1",
+  "contract_version": "biblr.editorial_evaluation.v1",
+  "corpus_status": "SCAFFOLD_PENDING_OWNER_REVIEW",
+  "policy": {
+    "owner_review_required": true,
+    "fixtures_are_synthetic": true,
+    "gold_labels_authorized": false,
+    "use_for_model_training": false,
+    "publication_authority": false,
+    "note": "Os tipos positive/negative/ambiguous são cenários de teste propostos, não rótulos gold. O owner deve revisar e substituir/confirmar cada amostra antes de usá-la como corpus editorial de referência."
+  },
+  "samples": [
+    {
+      "sample_id": "SYN-POS-001",
+      "proposed_case_type": "positive",
+      "review_status": "PENDING_OWNER_REVIEW",
+      "gold_label": null,
+      "source_episode": null,
+      "rationale": "Fixture sintético de contrato; não representa conteúdo histórico nem avaliação editorial aprovada.",
+      "segment": {
+        "segment_id": "SYN-POS-001",
+        "excerpt": "Exemplo sintético positive para validar o contrato de avaliação editorial.",
+        "assessments": [
+          {
+            "criterion": "opening",
+            "score": 4,
+            "method": "RULE",
+            "rationale": "Fixture de teste para opening.",
+            "evidence": "Trecho sintético SYN-POS-001."
+          },
+          {
+            "criterion": "clarity",
+            "score": 4,
+            "method": "RULE",
+            "rationale": "Fixture de teste para clarity.",
+            "evidence": "Trecho sintético SYN-POS-001."
+          },
+          {
+            "criterion": "progression",
+            "score": 4,
+            "method": "RULE",
+            "rationale": "Fixture de teste para progression.",
+            "evidence": "Trecho sintético SYN-POS-001."
+          },
+          {
+            "criterion": "coherence",
+            "score": 4,
+            "method": "RULE",
+            "rationale": "Fixture de teste para coherence.",
+            "evidence": "Trecho sintético SYN-POS-001."
+          },
+          {
+            "criterion": "repetition",
+            "score": 4,
+            "method": "RULE",
+            "rationale": "Fixture de teste para repetition.",
+            "evidence": "Trecho sintético SYN-POS-001."
+          },
+          {
+            "criterion": "rhythm",
+            "score": 4,
+            "method": "RULE",
+            "rationale": "Fixture de teste para rhythm.",
+            "evidence": "Trecho sintético SYN-POS-001."
+          },
+          {
+            "criterion": "audience_fit",
+            "score": 4,
+            "method": "RULE",
+            "rationale": "Fixture de teste para audience_fit.",
+            "evidence": "Trecho sintético SYN-POS-001."
+          }
+        ],
+        "gates": {
+          "factual": {
+            "status": "CLEAR",
+            "rationale": "Fixture: requer revisão factual humana."
+          },
+          "ethics": {
+            "status": "CLEAR",
+            "rationale": "Fixture: requer revisão ética humana."
+          },
+          "rights": {
+            "status": "CLEAR",
+            "rationale": "Fixture: requer revisão de direitos humana."
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "SYN-NEG-001",
+      "proposed_case_type": "negative",
+      "review_status": "PENDING_OWNER_REVIEW",
+      "gold_label": null,
+      "source_episode": null,
+      "rationale": "Fixture sintético de contrato; não representa conteúdo histórico nem avaliação editorial aprovada.",
+      "segment": {
+        "segment_id": "SYN-NEG-001",
+        "excerpt": "Exemplo sintético negative para validar o contrato de avaliação editorial.",
+        "assessments": [
+          {
+            "criterion": "opening",
+            "score": 5,
+            "method": "RULE",
+            "rationale": "Fixture de teste para opening.",
+            "evidence": "Trecho sintético SYN-NEG-001."
+          },
+          {
+            "criterion": "clarity",
+            "score": 5,
+            "method": "RULE",
+            "rationale": "Fixture de teste para clarity.",
+            "evidence": "Trecho sintético SYN-NEG-001."
+          },
+          {
+            "criterion": "progression",
+            "score": 5,
+            "method": "RULE",
+            "rationale": "Fixture de teste para progression.",
+            "evidence": "Trecho sintético SYN-NEG-001."
+          },
+          {
+            "criterion": "coherence",
+            "score": 5,
+            "method": "RULE",
+            "rationale": "Fixture de teste para coherence.",
+            "evidence": "Trecho sintético SYN-NEG-001."
+          },
+          {
+            "criterion": "repetition",
+            "score": 5,
+            "method": "RULE",
+            "rationale": "Fixture de teste para repetition.",
+            "evidence": "Trecho sintético SYN-NEG-001."
+          },
+          {
+            "criterion": "rhythm",
+            "score": 5,
+            "method": "RULE",
+            "rationale": "Fixture de teste para rhythm.",
+            "evidence": "Trecho sintético SYN-NEG-001."
+          },
+          {
+            "criterion": "audience_fit",
+            "score": 5,
+            "method": "RULE",
+            "rationale": "Fixture de teste para audience_fit.",
+            "evidence": "Trecho sintético SYN-NEG-001."
+          }
+        ],
+        "gates": {
+          "factual": {
+            "status": "FLAGGED",
+            "rationale": "Fixture: requer revisão factual humana."
+          },
+          "ethics": {
+            "status": "CLEAR",
+            "rationale": "Fixture: requer revisão ética humana."
+          },
+          "rights": {
+            "status": "CLEAR",
+            "rationale": "Fixture: requer revisão de direitos humana."
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "SYN-AMB-001",
+      "proposed_case_type": "ambiguous",
+      "review_status": "PENDING_OWNER_REVIEW",
+      "gold_label": null,
+      "source_episode": null,
+      "rationale": "Fixture sintético de contrato; não representa conteúdo histórico nem avaliação editorial aprovada.",
+      "segment": {
+        "segment_id": "SYN-AMB-001",
+        "excerpt": "Exemplo sintético ambiguous para validar o contrato de avaliação editorial.",
+        "assessments": [
+          {
+            "criterion": "opening",
+            "score": 3,
+            "method": "RULE",
+            "rationale": "Fixture de teste para opening.",
+            "evidence": "Trecho sintético SYN-AMB-001."
+          },
+          {
+            "criterion": "clarity",
+            "score": 3,
+            "method": "RULE",
+            "rationale": "Fixture de teste para clarity.",
+            "evidence": "Trecho sintético SYN-AMB-001."
+          },
+          {
+            "criterion": "progression",
+            "score": 3,
+            "method": "RULE",
+            "rationale": "Fixture de teste para progression.",
+            "evidence": "Trecho sintético SYN-AMB-001."
+          },
+          {
+            "criterion": "coherence",
+            "score": 3,
+            "method": "RULE",
+            "rationale": "Fixture de teste para coherence.",
+            "evidence": "Trecho sintético SYN-AMB-001."
+          },
+          {
+            "criterion": "repetition",
+            "score": 3,
+            "method": "RULE",
+            "rationale": "Fixture de teste para repetition.",
+            "evidence": "Trecho sintético SYN-AMB-001."
+          },
+          {
+            "criterion": "rhythm",
+            "score": 3,
+            "method": "RULE",
+            "rationale": "Fixture de teste para rhythm.",
+            "evidence": "Trecho sintético SYN-AMB-001."
+          },
+          {
+            "criterion": "audience_fit",
+            "score": 3,
+            "method": "RULE",
+            "rationale": "Fixture de teste para audience_fit.",
+            "evidence": "Trecho sintético SYN-AMB-001."
+          }
+        ],
+        "gates": {
+          "factual": {
+            "status": "NOT_ASSESSED",
+            "rationale": "Fixture: requer revisão factual humana."
+          },
+          "ethics": {
+            "status": "NOT_ASSESSED",
+            "rationale": "Fixture: requer revisão ética humana."
+          },
+          "rights": {
+            "status": "NOT_ASSESSED",
+            "rationale": "Fixture: requer revisão de direitos humana."
+          }
+        }
+      }
+    }
+  ]
+}
