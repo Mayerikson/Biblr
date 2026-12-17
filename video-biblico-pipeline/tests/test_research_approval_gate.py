@@ -4,7 +4,6 @@ from vbp.approval import _research_release_check, approve, is_approved
 from vbp.claim_review import record_claim_review
 from vbp.research_script import build_script_research_context, build_script_research_manifest
 from vbp.source_review import record_source_review
-from vbp.state import State
 from test_claim_review import make_claim
 
 
@@ -92,7 +91,11 @@ def test_episode_approval_rechecks_latest_human_decisions(tmp_path):
         "claim_ids": [claim_id],
     }], context)
     (episode_dir / "roteiro.json").write_text(
-        json.dumps({"titulo": "Teste", "research_manifest": manifest}),
+        json.dumps({
+            "titulo": "Teste",
+            "secoes": [{"titulo": "Contexto", "claim_ids": [claim_id]}],
+            "research_manifest": manifest,
+        }),
         encoding="utf-8",
     )
     assert _research_release_check(store.state, episode_dir)[0] is True
