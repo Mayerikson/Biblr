@@ -1,9 +1,11 @@
 import pytest
 
 from vbp.knowledge_builder import KnowledgeBuilder
-from vbp.research_cli import build, search, status
+from vbp.research_cli import build, review_queue, search, status
 from vbp.research_store import ResearchStore
 from vbp.state import State
+from vbp.source_review import record_source_review
+from vbp.claim_review import record_claim_review
 from test_research_store import make_bundle
 
 
@@ -62,3 +64,37 @@ def test_build_uses_existing_knowledge_builder_and_persists_records(tmp_path):
     assert result["assessments"][0]["review_status"] == "PENDING_HUMAN"
     assert status(store)["claims"] == 2
     assert status(store)["assessments"] == 1
+
+
+
+def test_review_queue_is_read_only_and_clears_only_after_human_decisions(tmp_path):
+    store = make_store(tmp_path)
+    pending = review_queue(store)
+    assert pending["read_only"] is True
+    assert pending["counts"]["sources_pending_or_stale"] == 1
+    assert pending["counts"]["claims_pending_or_stale"] >= 1
+    assert pending["source_review_queue"][0]["evidence_samples"]
+    assert pending["claim_review_queue"][0]["supporting_records"]
+
+    source_id = pending["source_review_queue"][0]["source_id"]
+    claim_id = pending["claim_review_queue"][0]["claim_id"]
+    record_source_review(
+        store, source_id, reviewer="human-reviewer",
+        decision="VERIFIED", rationale="Identidade, autoria e hash conferidos.",
+    )
+    record_claim_review(
+        store, claim_id, reviewer="human-reviewer",
+        decision="APPROVED", rationale="Afirmação confrontada com a evidência original.",
+    )
+
+    cleared = review_queue(store)
+    assert cleared["counts"]["sources_pending_or_stale"] == 0
+    assert cleared["counts"]["claims_pending_or_stale"] == 0
+
+
+def test_review_queue_validates_profile_and_limit(tmp_path):
+    store = make_store(tmp_path)
+    with pytest.raises(ValueError, match="limit"):
+        review_queue(store, limit=0)
+    with pytest.raises(ValueError, match="editorial_profile_id"):
+        review_queue(store, editorial_profile_id="")
