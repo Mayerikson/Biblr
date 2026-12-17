@@ -97,6 +97,10 @@ def build_script_research_context(
                 ON a.claim_id = cit.claim_id
                 AND a.evidence_id = cit.evidence_id
             WHERE scope.editorial_profile_id = ?
+                AND COALESCE(
+                    json_extract(c.record_json, '$.editorial_profile_id'),
+                    'biblr-biblical'
+                ) = ?
                 AND e.evidence_id IN ({placeholders})
                 AND a.support_status = 'DIRECT'
                 AND NOT EXISTS (
@@ -127,7 +131,7 @@ def build_script_research_context(
             ORDER BY c.claim_id, s.title, e.evidence_id
             LIMIT ?
             """,
-            [profile.profile_id, *evidence_ids, max_claims * 10],
+            [profile.profile_id, profile.profile_id, *evidence_ids, max_claims * 10],
         ).fetchall()
 
     grouped: dict[str, dict] = {}
