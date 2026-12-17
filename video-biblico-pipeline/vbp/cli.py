@@ -356,7 +356,7 @@ def cmd_voice(cfg, args) -> int:
         from .voice_authority import record_charon_decision
 
         try:
-            event = record_charon_decision(args.decision, args.sha256, args.reference)
+            event = record_charon_decision(args.sha256, args.decision, args.reference)
             _print({"status": "PASS", "sequence": event.sequence, "actor": event.actor, "sha256": event.digest})
         except ValueError as exc:
             print(f"charon-decision: {exc}", file=sys.stderr)
