@@ -1,8 +1,8 @@
 # ADR-028 — Integração governada dos adapters multimodais
 
-**Data:** 2026-12-17  
-**Base:** `main` (núcleo multimodal existente)  
-**Status:** proposta técnica para implementação incremental  
+**Data:** 2026-12-17
+**Base:** `main` (núcleo multimodal existente)
+**Status:** proposta técnica para implementação incremental
 **Escopo:** integração de adapters existentes; não habilita provedores nem autoriza chamadas externas.
 
 ## 1. Decisão arquitetural
