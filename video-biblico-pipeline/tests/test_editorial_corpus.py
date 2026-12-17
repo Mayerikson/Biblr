@@ -14,7 +14,7 @@ CORPUS_PATH = (
 def test_editorial_corpus_is_explicitly_unreviewed_synthetic_scaffold():
     corpus = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
     assert corpus["schema_version"] == "biblr.editorial_corpus.v1"
-    assert corpus["contract_version"] == "biblr.editorial_evaluation.v1"
+    assert corpus["contract_version"] == "biblr.editorial_evaluation.v2"
     assert corpus["corpus_status"] == "SCAFFOLD_PENDING_OWNER_REVIEW"
     assert corpus["policy"]["owner_review_required"] is True
     assert corpus["policy"]["fixtures_are_synthetic"] is True
