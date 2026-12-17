@@ -57,22 +57,33 @@ def _claim_evidence_fingerprint(store: ResearchStore, claim_id: str) -> tuple[st
     if claim is None:
         raise ClaimReviewError("afirmação inexistente")
     with store.state.conn() as conn:
+        assessment_table_exists = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_claim_assessments'"
+        ).fetchone() is not None
+        assessment_select = (
+            "assessment.record_json AS assessment_json"
+            if assessment_table_exists else "NULL AS assessment_json"
+        )
+        assessment_join = (
+            "LEFT JOIN research_claim_assessments AS assessment "
+            "ON assessment.claim_id = cit.claim_id "
+            "AND assessment.evidence_id = cit.evidence_id"
+            if assessment_table_exists else ""
+        )
         rows = conn.execute(
-            """
+            f"""
             SELECT cit.record_json AS citation_json,
                    evidence.record_json AS evidence_json,
                    source.record_json AS source_json,
-                   assessment.record_json AS assessment_json
+                   {assessment_select}
             FROM research_citations AS cit
             JOIN research_evidences AS evidence
               ON evidence.evidence_id = cit.evidence_id
              AND evidence.source_id = cit.source_id
             JOIN research_sources AS source ON source.source_id = cit.source_id
-            LEFT JOIN research_claim_assessments AS assessment
-              ON assessment.claim_id = cit.claim_id
-             AND assessment.evidence_id = cit.evidence_id
+            {assessment_join}
             WHERE cit.claim_id = ?
-            ORDER BY cit.citation_id, assessment.assessment_id
+            ORDER BY cit.citation_id
             """,
             (claim_id,),
         ).fetchall()
