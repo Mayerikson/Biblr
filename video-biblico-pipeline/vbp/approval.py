@@ -39,13 +39,45 @@ def _research_release_check(state: State, ep_dir: Path) -> tuple[bool, str]:
         return False, "pesquisa pendente: fontes e afirmações precisam de aprovação humana"
     source_ids = manifest.get("source_ids")
     claim_ids = manifest.get("claim_ids")
+    manifest_claims = manifest.get("claims")
+    sections = script.get("secoes")
     if (
         not isinstance(source_ids, list) or not source_ids
         or not all(isinstance(item, str) and item for item in source_ids)
+        or len(source_ids) != len(set(source_ids))
         or not isinstance(claim_ids, list) or not claim_ids
         or not all(isinstance(item, str) and item for item in claim_ids)
+        or len(claim_ids) != len(set(claim_ids))
+        or not isinstance(manifest_claims, list) or not manifest_claims
+        or not isinstance(sections, list)
     ):
-        return False, "manifesto sem IDs válidos de fontes e afirmações"
+        return False, "manifesto sem IDs válidos de fontes/afirmações ou seções"
+    manifest_claim_ids = [
+        item.get("claim_id") for item in manifest_claims if isinstance(item, dict)
+    ]
+    section_claim_ids = sorted({
+        claim_id
+        for section in sections if isinstance(section, dict)
+        for claim_id in (section.get("claim_ids") or [])
+        if isinstance(claim_id, str)
+    })
+    evidence_source_ids = sorted({
+        evidence.get("source_id")
+        for claim in manifest_claims if isinstance(claim, dict)
+        for evidence in (claim.get("evidence") or [])
+        if isinstance(evidence, dict) and isinstance(evidence.get("source_id"), str)
+    })
+    if (
+        sorted(manifest_claim_ids) != sorted(claim_ids)
+        or section_claim_ids != sorted(claim_ids)
+        or evidence_source_ids != sorted(source_ids)
+    ):
+        return False, "IDs do manifesto não correspondem às claims, seções e evidências do roteiro"
+    if (
+        manifest.get("source_review_gate") != "PASS"
+        or manifest.get("claim_review_gate") != "PASS"
+    ):
+        return False, "manifesto não comprova aprovação humana de fontes e afirmações"
     try:
         from .research_store import ResearchStore
         from .source_review import latest_source_reviews
