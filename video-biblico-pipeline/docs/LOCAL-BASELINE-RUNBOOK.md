@@ -33,3 +33,14 @@ O arquivo de relatório fica no workspace ignorado pelo Git. O script não execu
 - Credenciais e configuração local são deliberadamente excluídas; o doctor não valida contas ou chaves de provedores.
 - PASS técnico não equivale a aprovação de roteiro, direitos, voz ou publicação.
 - O usuário ainda precisa executar o comando no seu Windows; CI Linux/Windows não substitui o baseline da máquina local.
+
+
+## Progresso ao vivo
+
+A versão com progresso usa uma barra ASCII compatível com CMD:
+- percentual geral e etapa atual;
+- contagem de testes concluídos/total durante pytest verbose;
+- tempo decorrido, atualizado mesmo quando o processo está sem produzir novas linhas;
+- checkpoints JSON por etapa em um arquivo .progress.json, ao lado do relatório final.
+
+O arquivo .progress.json permanece com status=RUNNING e a última etapa registrada se o processo for interrompido. O relatório final continua sendo gravado apenas quando a coleta termina.
