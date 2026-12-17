@@ -51,7 +51,6 @@ def test_voice_cli_supports_local_piper_bind_synthesize_score_select(tmp_path, m
     assert cli.main(["voice", "score", "--profile", "pilot", "--provider", "piper",
                      "--naturalness", "4", "--emotion", "4", "--style-match", "5",
                      "--cleanliness", "4", "--auditor", "editor", "--source", str(output)]) == 0
-    result = json.loads(capsys.readouterr().out.splitlines()[-1]) if False else None
 
     with pytest.raises(ValueError, match="confirm-rights"):
         cli.main(["voice", "select", "--profile", "pilot", "--provider", "piper",
