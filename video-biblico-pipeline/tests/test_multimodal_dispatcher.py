@@ -205,3 +205,25 @@ def test_replayed_idempotency_key_never_executes_a_second_time(tmp_path):
             request(), registry(), ledger, grant=grant(), executor=executor, now=NOW,
         )
     assert calls == ["one"]
+
+
+def test_revoked_grant_is_rechecked_at_dispatch_boundary(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    approved = grant()
+    ledger.add_grant(approved)
+    external_calls = []
+
+    def executor(start):
+        assert ledger.revoke_grant(approved.grant_id, now=NOW)
+        start()
+        external_calls.append("provider")
+
+    with pytest.raises(PermissionError, match="revoked before dispatch"):
+        dispatch_authorized(
+            request(), registry(), ledger, grant=approved,
+            executor=executor, now=NOW,
+        )
+    assert external_calls == []
+    reservations = ledger.list_reservations(limit=10, grant_id=approved.grant_id)
+    assert len(reservations) == 1
+    assert reservations[0]["status"] == "RELEASED"
