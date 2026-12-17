@@ -81,3 +81,36 @@ def test_editorial_cli_never_allows_report_to_replace_input(tmp_path):
 
     with pytest.raises(ValueError, match="não pode substituir"):
         cmd_editorial(_args(source, source, overwrite=True))
+
+
+def test_editorial_cli_reports_missing_storyboard_scene(tmp_path, capsys):
+    source = tmp_path / "evaluation.json"
+    storyboard = tmp_path / "storyboard.json"
+    payload = _document()
+    payload["segments"][0]["scene_id"] = 1
+    source.write_text(json.dumps(payload), encoding="utf-8")
+    storyboard.write_text(
+        json.dumps({"cenas": [{"id": 1}, {"id": 2}]}),
+        encoding="utf-8",
+    )
+    args = _args(source)
+    args.storyboard = storyboard
+
+    assert cmd_editorial(args) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "INCOMPLETE"
+    assert report["storyboard_coverage"]["missing_scene_ids"] == [2]
+
+
+def test_editorial_cli_requires_scene_mapping_when_storyboard_is_supplied(tmp_path, capsys):
+    source = tmp_path / "evaluation.json"
+    storyboard = tmp_path / "storyboard.json"
+    source.write_text(json.dumps(_document()), encoding="utf-8")
+    storyboard.write_text(json.dumps({"cenas": [{"id": 1}]}), encoding="utf-8")
+    args = _args(source)
+    args.storyboard = storyboard
+
+    assert cmd_editorial(args) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "INCOMPLETE"
+    assert report["storyboard_coverage"]["unmapped_segment_ids"] == ["S001"]
