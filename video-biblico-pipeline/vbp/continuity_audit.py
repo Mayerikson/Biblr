@@ -56,6 +56,17 @@ def audit_continuity(bible: Mapping[str, Any]) -> dict[str, Any]:
                 provenance = entity.get("provenance")
                 if provenance not in {"OBSERVED", "INFERRED", "APPROVED"}:
                     raise ContinuityAuditError(f"{field}/provenance inválida")
+                required_provenance_field = {
+                    "OBSERVED": "evidence_ref",
+                    "INFERRED": "inference_basis",
+                    "APPROVED": "reviewer",
+                }[provenance]
+                if not isinstance(entity.get(required_provenance_field), str) or not entity[required_provenance_field].strip():
+                    raise ContinuityAuditError(f"{field}/{required_provenance_field} ausente")
+                if provenance == "APPROVED" and (
+                    not isinstance(entity.get("approval_ref"), str) or not entity["approval_ref"].strip()
+                ):
+                    raise ContinuityAuditError(f"{field}/approval_ref ausente")
                 description = entity.get("description")
                 if not isinstance(description, str) or not description.strip():
                     raise ContinuityAuditError(f"{field}/description inválida")
