@@ -193,3 +193,26 @@ python scripts/vbp.py research review-source ^
 ```
 
 Decisões aceitas: `VERIFIED`, `REJECTED`, `REVIEW_REQUIRED` e `INACCESSIBLE`. Cada chamada acrescenta uma decisão ao histórico; não edita nem apaga decisões anteriores. Use `python scripts/vbp.py research review-status --source-id "src-..."` para consultar a última decisão e detectar revisão obsoleta; `python scripts/vbp.py research status` mostra a cobertura agregada. Uma decisão `REJECTED` mais recente exclui aquela fonte do contexto de roteiro; o gate só fica `PASS` quando todas as fontes efetivamente usadas têm decisão humana `VERIFIED`.
+
+### Revisão humana de afirmações (claim review)
+
+A avaliação automática `DIRECT` comprova apenas que o trecho sustenta textualmente a afirmação. Ela não aprova a afirmação para publicação.
+
+Registrar a decisão humana:
+
+```bash
+python scripts/vbp.py research review-claim ^
+  --claim-id "claim-..." ^
+  --reviewer "nome-ou-id-do-revisor" ^
+  --decision APPROVED ^
+  --rationale "Afirmação confrontada com o trecho original e contexto conferido."
+```
+
+Decisões: `APPROVED`, `REJECTED` e `REVISION_REQUIRED`. Consultar:
+
+```bash
+python scripts/vbp.py research claim-status --claim-id "claim-..."
+python scripts/vbp.py research status
+```
+
+A revisão é append-only e vinculada ao hash conjunto da afirmação, citações, evidências e conteúdo das fontes. Qualquer alteração torna a decisão anterior `STALE_REVIEW`. Afirmações rejeitadas ou com revisão obsoleta não entram no contexto de roteiro. A liberação editorial exige, separadamente, fontes `VERIFIED` e afirmações `APPROVED`; a geração de rascunhos permanece identificada como pendente até os dois gates passarem.
