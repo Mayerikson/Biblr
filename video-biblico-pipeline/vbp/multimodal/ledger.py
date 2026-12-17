@@ -70,7 +70,7 @@ class AuthorizationLedger:
                     actual_cost TEXT,
                     currency TEXT NOT NULL,
                     status TEXT NOT NULL CHECK(status IN
-                        ('RESERVED','STARTED','UNKNOWN','SETTLED','RELEASED','OVERRUN')),
+                        ('RESERVED','STARTED','UNKNOWN','SETTLED','SETTLED_ESTIMATED','RELEASED','OVERRUN')),
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 );
@@ -294,11 +294,26 @@ class AuthorizationLedger:
             ReservationStatus.UNKNOWN.value, now=now,
         )
 
-    def settle(self, reservation_id: str, actual_cost: Decimal, *, now: datetime | None = None) -> dict:
+    def settle_estimated(self, reservation_id: str, *, now: datetime | None = None) -> dict:
+        """Close a successful operation at its reserved estimate pending reconciliation."""
         return self._transition(
             reservation_id, {ReservationStatus.STARTED.value, ReservationStatus.UNKNOWN.value},
+            ReservationStatus.SETTLED_ESTIMATED.value, now=now,
+        )
+
+    def settle(self, reservation_id: str, actual_cost: Decimal, *, now: datetime | None = None) -> dict:
+        """Record actual provider usage; may reconcile a prior estimated settlement."""
+        return self._transition(
+            reservation_id, {
+                ReservationStatus.STARTED.value,
+                ReservationStatus.UNKNOWN.value,
+                ReservationStatus.SETTLED_ESTIMATED.value,
+            },
             ReservationStatus.SETTLED.value, actual_cost=actual_cost, now=now,
         )
+
+    def reconcile(self, reservation_id: str, actual_cost: Decimal, *, now: datetime | None = None) -> dict:
+        return self.settle(reservation_id, actual_cost, now=now)
 
     def release(self, reservation_id: str, *, now: datetime | None = None) -> dict:
         """Release only a reservation proven not to have been dispatched."""

@@ -1,0 +1,185 @@
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+import pytest
+
+from vbp.multimodal import (
+    AuthorizationGrant, AuthorizationLedger, CapabilityRequest,
+    DispatchBlocked, DispatchOutcome, PriceQuote, ProviderCapability,
+    ProviderRegistry, RouteMode, dispatch_authorized,
+)
+
+
+NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+
+
+def quote(cost="0.10"):
+    return PriceQuote(
+        estimated_cost=Decimal(cost), currency="USD", unit="operation",
+        source="official test fixture", verified_at=NOW - timedelta(hours=1),
+        valid_until=NOW + timedelta(days=1),
+    )
+
+
+def registry(cost="0.10"):
+    return ProviderRegistry([ProviderCapability(
+        provider_id="router", model_id="model-a",
+        capabilities=frozenset({"text"}), operations=frozenset({"complete"}),
+        price=quote(cost), quality_score=0.95, enabled=True,
+        privacy_classes=frozenset({"remote_allowed"}), commercial_use=True,
+        commercial_terms_source="official test terms",
+        commercial_terms_verified_at=NOW - timedelta(hours=1),
+        commercial_terms_valid_until=NOW + timedelta(days=1),
+    )])
+
+
+def request(*, allow_zero=False, key="dispatch-1"):
+    return CapabilityRequest(
+        task_id="task-1", capability="text", operation="complete",
+        editorial_profile_id="biblr-biblical", mode=RouteMode.AUTOMATIC,
+        idempotency_key=key, allow_verified_zero_cost=allow_zero,
+    )
+
+
+def grant(max_cost="1.00"):
+    return AuthorizationGrant(
+        grant_id="grant-1", provider_id="router", model_id="model-a",
+        capability="text", operation="complete", max_cost=Decimal(max_cost),
+        currency="USD", approved_by="owner", approved_at=NOW - timedelta(hours=1),
+        expires_at=NOW + timedelta(days=1), max_calls=2,
+        editorial_profile_id="biblr-biblical",
+    )
+
+
+def test_paid_dispatch_reserves_before_start_and_settles_actual_usage(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    ledger.add_grant(grant())
+    called = []
+
+    def executor(start):
+        start()
+        called.append("called")
+        return DispatchOutcome({"ok": True}, Decimal("0.08"))
+
+    receipt = dispatch_authorized(
+        request(), registry(), ledger, grant=grant(), executor=executor, now=NOW,
+    )
+    assert called == ["called"]
+    assert receipt.reservation_status == "SETTLED"
+    assert receipt.value == {"ok": True}
+
+
+def test_paid_dispatch_without_matching_grant_never_calls_executor(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    called = []
+    with pytest.raises(DispatchBlocked):
+        dispatch_authorized(
+            request(), registry(), ledger,
+            executor=lambda start: called.append("called"), now=NOW,
+        )
+    assert called == []
+
+
+def test_zero_cost_dispatch_uses_explicit_no_charge_policy(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    called = []
+
+    def executor(start):
+        start()
+        called.append(True)
+        return "local-result"
+
+    receipt = dispatch_authorized(
+        request(allow_zero=True), registry("0.00"), ledger,
+        executor=executor, now=NOW,
+    )
+    assert called == [True]
+    assert receipt.reservation_status == "SETTLED_ESTIMATED"
+    assert receipt.value == "local-result"
+
+
+def test_failure_after_external_start_is_retained_as_unknown(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    limited_grant = grant(max_cost="0.10")
+    ledger.add_grant(limited_grant)
+
+    def executor(start):
+        start()
+        raise TimeoutError("response lost after dispatch")
+
+    with pytest.raises(TimeoutError):
+        dispatch_authorized(
+            request(), registry(), ledger, grant=limited_grant, executor=executor, now=NOW,
+        )
+    with pytest.raises(PermissionError, match="spend ceiling"):
+        ledger.reserve(
+            grant_id="grant-1", request=request(key="second"), provider_id="router",
+            model_id="model-a", quote=quote("0.10"), now=NOW,
+        )
+
+
+def test_preflight_failure_releases_reservation_without_dispatch(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    ledger.add_grant(grant())
+
+    def executor(start):
+        raise ValueError("local validation failed before dispatch")
+
+    with pytest.raises(ValueError):
+        dispatch_authorized(
+            request(), registry(), ledger, grant=grant(), executor=executor, now=NOW,
+        )
+    replay = ledger.reserve(
+        grant_id="grant-1", request=request(), provider_id="router",
+        model_id="model-a", quote=quote(), now=NOW,
+    )
+    assert replay["status"] == "RELEASED"
+
+
+def test_cache_hit_or_local_result_releases_reservation(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    ledger.add_grant(grant())
+    receipt = dispatch_authorized(
+        request(), registry(), ledger, grant=grant(),
+        executor=lambda start: {"cache": True}, now=NOW,
+    )
+    assert receipt.reservation_status == "RELEASED"
+    assert receipt.value == {"cache": True}
+
+
+def test_actual_overrun_is_recorded(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    limited_grant = grant(max_cost="0.10")
+    ledger.add_grant(limited_grant)
+
+    def executor(start):
+        start()
+        return DispatchOutcome("ok", Decimal("0.20"))
+
+    receipt = dispatch_authorized(
+        request(), registry(), ledger, grant=limited_grant,
+        executor=executor, now=NOW,
+    )
+    assert receipt.reservation_status == "OVERRUN"
+
+
+def test_estimated_settlement_can_be_reconciled_with_actual_usage(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    ledger.add_grant(grant())
+    receipt = dispatch_authorized(
+        request(), registry(), ledger, grant=grant(),
+        executor=lambda start: (start() or "ok"), now=NOW,
+    )
+    assert receipt.reservation_status == "SETTLED_ESTIMATED"
+    reconciled = ledger.reconcile(receipt.reservation_id, Decimal("0.07"), now=NOW)
+    assert reconciled["status"] == "SETTLED"
+    assert Decimal(reconciled["actual_cost"]) == Decimal("0.07")
+
+
+def test_dispatch_rejects_mismatched_grant_identifier(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    with pytest.raises(DispatchBlocked, match="grant_id_mismatch"):
+        dispatch_authorized(
+            request(), registry(), ledger, grant=grant(), grant_id="another",
+            executor=lambda start: start(), now=NOW,
+        )
