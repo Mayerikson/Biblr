@@ -80,3 +80,23 @@ def test_registry_rejects_corrupt_json(tmp_path):
     db.write_text("{broken", encoding="utf-8")
     with pytest.raises(ValueError, match="corrompido"):
         registry.bind_profile(db, "charon-local", model)
+
+
+def test_changing_rights_evidence_invalidates_review_and_selection(tmp_path):
+    model, sample, result = _fixture(tmp_path)
+    db = tmp_path / "voice-registry.json"
+    registry.bind_profile(db, "charon-local", model)
+    registry.record_sample(db, "charon-local", sample, result)
+    registry.record_human_review(db, "charon-local", score=5, reviewer="editor")
+    registry.record_rights_evidence(
+        db, "charon-local", rights_confirmed=True, evidence_ref="license:version-1"
+    )
+    registry.select_profile(db, "charon-local", approved_by="editor")
+
+    changed = registry.record_rights_evidence(
+        db, "charon-local", rights_confirmed=True, evidence_ref="license:version-2"
+    )
+    assert changed["human_review"] is None
+    assert changed["selection"]["status"] == "NOT_SELECTED"
+    with pytest.raises(ValueError, match="avaliação humana válida"):
+        registry.select_profile(db, "charon-local", approved_by="editor")
