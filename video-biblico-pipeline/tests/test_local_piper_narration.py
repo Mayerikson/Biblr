@@ -1,0 +1,114 @@
+from __future__ import annotations
+
+import wave
+from pathlib import Path
+
+import pytest
+
+from vbp import media
+
+
+class Config:
+    def __init__(self, model: str):
+        self.workspace = Path("workspace-test")
+
+        def get_path(key, default=None):
+            return {
+                "narracao.provedor": "piper",
+                "narracao.piper_modelo": model,
+                "video.palavras_por_minuto": 140,
+                "pronuncia": {},
+            }.get(key, default)
+
+        self.get_path = get_path
+
+
+class MemoryManifest:
+    def __init__(self, folder):
+        self.data = {}
+
+    def reusable(self, stem, path, key):
+        return False
+
+    def record(self, stem, path, key, generated=True):
+        self.data[stem] = {"gerado": generated, "entrada": key}
+
+
+def _board():
+    return {"cenas": [{"id": 1, "texto": "Uma narração de teste."}]}
+
+
+def _install_local_fakes(monkeypatch):
+    monkeypatch.setattr(media.shutil, "which", lambda name: "piper" if name == "piper" else None)
+    monkeypatch.setattr(media, "_find", lambda *args: None)
+    monkeypatch.setattr(media, "Manifest", MemoryManifest)
+
+
+def _write_valid_wav(path: Path):
+    with wave.open(str(path), "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(22050)
+        audio.writeframes(b"\\x00\\x00" * 2205)
+
+
+def test_piper_requires_existing_onnx_model_and_config(tmp_path, monkeypatch):
+    _install_local_fakes(monkeypatch)
+    called = False
+
+    def fake_run(*args, **kwargs):
+        nonlocal called
+        called = True
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+
+    with pytest.raises(media.StageResult, match="modelo .onnx existente"):
+        media.make_narration(_board(), tmp_path / "episode", Config(""))
+
+    assert called is False
+
+
+def test_piper_validates_generated_wav_before_recording(tmp_path, monkeypatch):
+    _install_local_fakes(monkeypatch)
+    model = tmp_path / "pt_BR-test.onnx"
+    model.write_bytes(b"model")
+    Path(str(model) + ".json").write_text("{}", encoding="utf-8")
+
+    def fake_run(command, **kwargs):
+        output = Path(command[command.index("--output_file") + 1])
+        _write_valid_wav(output)
+
+        class Result:
+            returncode = 0
+            stderr = ""
+
+        return Result()
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+    result = media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
+
+    assert result["geradas"] == 1
+    assert (tmp_path / "episode" / "audio" / "cena_001.wav").is_file()
+
+
+def test_piper_discards_corrupt_wav_output(tmp_path, monkeypatch):
+    _install_local_fakes(monkeypatch)
+    model = tmp_path / "pt_BR-test.onnx"
+    model.write_bytes(b"model")
+    Path(str(model) + ".json").write_text("{}", encoding="utf-8")
+
+    def fake_run(command, **kwargs):
+        output = Path(command[command.index("--output_file") + 1])
+        output.write_bytes(b"not-a-wav")
+
+        class Result:
+            returncode = 0
+            stderr = ""
+
+        return Result()
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+    with pytest.raises(RuntimeError, match="WAV"):
+        media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
+
+    assert not (tmp_path / "episode" / "audio" / "cena_001.wav").exists()
