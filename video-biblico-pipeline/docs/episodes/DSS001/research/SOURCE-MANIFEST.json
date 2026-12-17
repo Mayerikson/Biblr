@@ -56,18 +56,9 @@
       "source_key": "DSS-SRC-008",
       "url": "https://library.imaging.org/archiving/articles/23/1/19",
       "title": "Searching for Changes: The Use of High-resolution Multispectral Imaging for the Very-long-term Monitoring of the 2,000-Year-Old Dead Sea Scrolls",
-      "authors": [
-        "Joseph Uziel",
-        "Gregory Bearman",
-        "Shai Halevei",
-        "Ken Boydston",
-        "Henry Wilhelm"
-      ],
-      "organization": "Archiving Conference / Society for Imaging Science and Technology",
+      "organization": "Society for Imaging Science and Technology",
       "published_at": "2026",
-      "doi": "10.2352/issn.2168-3204.2026.23.1.19",
-      "license": "CC BY 4.0",
-      "note": "Confirm full-text availability and metadata during ingestion; article license does not grant rights to reproduce images or scroll assets discussed."
+      "author": "Joseph Uziel et al."
     }
   ]
 }
