@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
-from .editorial_profiles import load_profile
+from .editorial_profiles import EditorialProfileError, load_profile
 
 
 PACKAGE_VERSION = "biblr.translation_package.v1"
@@ -96,7 +96,10 @@ def build_localization_plan(
     episode_id: str | None = None,
 ) -> dict:
     """Plan locale variants without translating, spending LLM budget, or changing workflow state."""
-    profile = load_profile(editorial_profile_id, require_active=True)
+    try:
+        profile = load_profile(editorial_profile_id, require_active=True)
+    except EditorialProfileError as exc:
+        raise LocalizationError(str(exc)) from exc
     source_language = profile.language
     if source_language not in LANGUAGES or LANGUAGES[source_language]["role"] != "source":
         raise LocalizationError(
