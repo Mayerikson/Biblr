@@ -274,6 +274,9 @@ def test_one_command_research_runs_discovery_extraction_and_assessment(tmp_path)
     )
 
     assert result["status"] == "PASS"
+    assert result["execution_status"] == "PASS"
+    assert result["editorial_release_status"] == "BLOCKED_PENDING_HUMAN_REVIEW"
+    assert result["release_eligible"] is False
     assert result["discovery"]["sources_ingested"] == 1
     assert result["knowledge"]["claims_created_or_reused"] == 1
     assert result["knowledge"]["direct_assessments"] == 1
