@@ -159,6 +159,56 @@ class AuthorizationLedger:
         with self._connect() as conn:
             return [dict(row) for row in conn.execute(query, values).fetchall()]
 
+
+    def reject_grant_request(
+        self, request_id: str, *, rejected_by: str, reason: str,
+        now: datetime | None = None,
+    ) -> bool:
+        """Reject a pending request; requester cannot approve/reject their own request."""
+        instant = self._now(now)
+        if not isinstance(rejected_by, str) or not rejected_by.strip():
+            raise ContractError("rejected_by is required")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ContractError("rejection reason is required")
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT * FROM multimodal_grant_requests WHERE request_id = ?",
+                (request_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(request_id)
+            if row["status"] != "PENDING":
+                raise AuthorizationError("grant request is not pending")
+            if row["requested_by"].casefold() == rejected_by.strip().casefold():
+                raise AuthorizationError("requester and reviewer must be different people")
+            if datetime.fromisoformat(row["expires_at"]) <= instant:
+                conn.execute(
+                    "UPDATE multimodal_grant_requests SET status='EXPIRED', decided_by=?, decided_at=? WHERE request_id=?",
+                    (rejected_by.strip(), instant.isoformat(), request_id),
+                )
+                conn.commit()
+                raise AuthorizationError("grant request has expired")
+            conn.execute(
+                """UPDATE multimodal_grant_requests
+                SET status='REJECTED', decided_by=?, decided_at=?
+                WHERE request_id=? AND status='PENDING'""",
+                (rejected_by.strip(), instant.isoformat(), request_id),
+            )
+            return True
+
+    def expire_pending_grant_requests(self, *, now: datetime | None = None) -> int:
+        """Mark all expired pending requests; never issues or revokes a grant."""
+        instant = self._now(now).isoformat()
+        with self._connect() as conn:
+            cursor = conn.execute(
+                """UPDATE multimodal_grant_requests
+                SET status='EXPIRED', decided_at=?
+                WHERE status='PENDING' AND expires_at <= ?""",
+                (instant, instant),
+            )
+            return cursor.rowcount
+
     def approve_grant_request(
         self, request_id: str, *, approved_by: str, now: datetime | None = None,
     ) -> AuthorizationGrant:
