@@ -39,3 +39,9 @@ visual-review.txt
 *.mp3
 licencas.csv.bak
 _antigos/
+.dev.vars*
+.env.authority.local
+authority-worker/.dev.vars*
+authority-worker/.authority-secrets.json
+authority-worker/dist/
+.wrangler/
