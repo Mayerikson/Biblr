@@ -7,6 +7,21 @@ from vbp.research_store import ResearchStore
 from vbp.state import State
 
 
+def _canonical_text_bytes(raw: bytes) -> bytes:
+    """Normalize Windows CRLF checkouts to the manifest's canonical LF bytes."""
+    return raw.replace(b"\r\n", b"\n")
+
+
+def test_research_corpus_hash_normalization_accepts_windows_crlf():
+    canonical = b"first line\nsecond line\n"
+    windows_checkout = canonical.replace(b"\n", b"\r\n")
+
+    assert _canonical_text_bytes(windows_checkout) == canonical
+    assert hashlib.sha256(_canonical_text_bytes(windows_checkout)).hexdigest() == (
+        hashlib.sha256(canonical).hexdigest()
+    )
+
+
 class CorpusSearch:
     def __init__(self, documents):
         self.documents = documents
@@ -102,7 +117,11 @@ def test_versioned_research_corpus_runs_end_to_end_without_external_services(tmp
 
     for document in manifest["documents"]:
         raw = (corpus_root / document["path"]).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == document["sha256"]
+        actual_sha256 = hashlib.sha256(_canonical_text_bytes(raw)).hexdigest()
+        assert actual_sha256 == document["sha256"], (
+            f"Fixture integrity mismatch for {document['path']}: "
+            f"expected {document['sha256']}, got {actual_sha256}"
+        )
 
     store = ResearchStore(State(tmp_path / "research-corpus.sqlite3"))
     search = CorpusSearch(manifest["documents"])
