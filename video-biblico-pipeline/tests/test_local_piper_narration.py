@@ -112,3 +112,45 @@ def test_piper_discards_corrupt_wav_output(tmp_path, monkeypatch):
         media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
 
     assert not (tmp_path / "episode" / "audio" / "cena_001.wav").exists()
+
+
+def test_piper_timeout_removes_partial_output(tmp_path, monkeypatch):
+    _install_local_fakes(monkeypatch)
+    model = tmp_path / "pt_BR-test.onnx"
+    model.write_bytes(b"model")
+    Path(str(model) + ".json").write_text("{}", encoding="utf-8")
+
+    def fake_run(command, **kwargs):
+        output = Path(command[command.index("--output_file") + 1])
+        output.write_bytes(b"partial")
+        raise media.subprocess.TimeoutExpired(command, 300)
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+    with pytest.raises(RuntimeError, match="300 segundos"):
+        media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
+
+    assert not (tmp_path / "episode" / "audio" / "cena_001.wav").exists()
+
+
+def test_piper_nonzero_exit_removes_partial_output(tmp_path, monkeypatch):
+    _install_local_fakes(monkeypatch)
+    model = tmp_path / "pt_BR-test.onnx"
+    model.write_bytes(b"model")
+    Path(str(model) + ".json").write_text("{}", encoding="utf-8")
+
+    def fake_run(command, **kwargs):
+        output = Path(command[command.index("--output_file") + 1])
+        output.write_bytes(b"partial")
+
+        class Result:
+            returncode = 2
+            stderr = "private diagnostic"
+
+        return Result()
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+    with pytest.raises(RuntimeError, match="código 2") as error:
+        media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
+
+    assert "private diagnostic" not in str(error.value)
+    assert not (tmp_path / "episode" / "audio" / "cena_001.wav").exists()
