@@ -113,3 +113,21 @@ def test_changing_rights_evidence_invalidates_review_and_selection(tmp_path):
     assert changed["selection"]["status"] == "NOT_SELECTED"
     with pytest.raises(ValueError, match="avaliação humana válida"):
         registry.select_profile(db, "charon-local", approved_by="editor")
+
+
+def test_reconfirming_same_rights_evidence_preserves_human_review(tmp_path):
+    model, sample, result = _fixture(tmp_path)
+    db = tmp_path / "voice-registry.json"
+    registry.bind_profile(db, "charon-local", model)
+    registry.record_sample(db, "charon-local", sample, result)
+    registry.record_rights_evidence(
+        db, "charon-local", rights_confirmed=True, evidence_ref="license:stable"
+    )
+    registry.record_human_review(db, "charon-local", score=5, reviewer="editor")
+
+    updated = registry.record_rights_evidence(
+        db, "charon-local", rights_confirmed=True, evidence_ref="license:stable"
+    )
+
+    assert updated["human_review"]["status"] == "REVIEWED"
+    assert updated["selection"]["status"] == "NOT_SELECTED"
