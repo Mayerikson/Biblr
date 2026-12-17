@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 
 from .voice_authority import (
     AuthorityError, AudioStream, CharonDispatch, DispatchDenied, DispatchTicket, DispatchUncertain,
-    Event, Snapshot, CAPTURE_STREAM, CHARON_STREAM,
+    Event, Snapshot, CAPTURE_STREAM, CHARON_STREAM, MAX_CHARON_AUDIO_BYTES,
 )
 
 
@@ -40,10 +40,31 @@ class CloudflareVoiceAuthority:
         request = Request(self._url(path), data=data, headers=headers, method=method)
         try:
             with urlopen(request, timeout=timeout or self.timeout) as response:
-                raw = response.read()
-                content_type = response.headers.get("Content-Type", "")
+                content_type = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
                 if audio:
-                    return raw, content_type.split(";", 1)[0].strip().lower()
+                    if content_type not in {"audio/wav", "audio/pcm"}:
+                        raise DispatchUncertain("tipo de áudio Charon inválido; reconciliação necessária")
+                    declared_raw = response.headers.get("Content-Length")
+                    declared = None
+                    if declared_raw is not None:
+                        if not declared_raw.isascii() or not declared_raw.isdecimal():
+                            raise DispatchUncertain("comprimento declarado do áudio inválido; reconciliação necessária")
+                        declared = int(declared_raw)
+                        if not 0 < declared <= MAX_CHARON_AUDIO_BYTES:
+                            raise DispatchUncertain("áudio Charon excede o limite; reconciliação necessária")
+                    chunks = bytearray()
+                    while True:
+                        remaining = MAX_CHARON_AUDIO_BYTES - len(chunks)
+                        chunk = response.read(min(65_536, remaining + 1))
+                        if not isinstance(chunk, bytes) or len(chunk) > remaining:
+                            raise DispatchUncertain("áudio Charon excedeu o limite ou stream inválido; reconciliação necessária")
+                        if not chunk:
+                            break
+                        chunks.extend(chunk)
+                    if not chunks or declared is not None and len(chunks) != declared:
+                        raise DispatchUncertain("resposta de áudio Charon incompleta; reconciliação necessária")
+                    return bytes(chunks), content_type
+                raw = response.read()
                 return json.loads(raw.decode("utf-8"))
         except HTTPError as exc:
             raw = exc.read()
