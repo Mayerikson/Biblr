@@ -208,7 +208,7 @@ def _valid_one_pixel_png() -> bytes:
 
     signature = bytes.fromhex("89504e470d0a1a0a")
     ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)
-    idat = zlib.compress(b"\\x00\\xff\\x00\\x00")
+    idat = zlib.compress(bytes([0, 255, 0, 0]))
     return signature + _png_chunk(b"IHDR", ihdr) + _png_chunk(b"IDAT", idat) + _png_chunk(b"IEND", b"")
 
 
