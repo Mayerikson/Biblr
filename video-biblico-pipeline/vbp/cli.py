@@ -1234,7 +1234,7 @@ def main(argv: list[str] | None = None) -> int:
     editorial_evaluate = editorial_sub.add_parser(
         "evaluate", help="valida um relatório JSON por segmento e aplica gates não compensatórios"
     )
-    editorial_evaluate.add_argument("--input", type=Path, required=True, help="documento JSON conforme biblr.editorial_evaluation.v1")
+    editorial_evaluate.add_argument("--input", type=Path, required=True, help="documento JSON conforme biblr.editorial_evaluation.v2")
     editorial_evaluate.add_argument("--storyboard", type=Path, help="storyboard JSON opcional; exige avaliação mapeada por scene_id e cobertura integral")
     editorial_evaluate.add_argument("--output", type=Path, help="caminho opcional para relatório JSON")
     editorial_evaluate.add_argument("--overwrite", action="store_true", help="permite substituir somente o relatório de destino informado")
