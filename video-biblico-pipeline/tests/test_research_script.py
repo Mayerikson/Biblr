@@ -368,3 +368,41 @@ def test_script_manifest_rejects_evidence_without_provenance_hash(tmp_path):
             "texto": "Afirmação sem hash de proveniência.",
             "claim_ids": [built["claims"][0]["claim_id"]],
         }], context)
+
+def test_manifest_recomputes_release_gates_instead_of_trusting_context(tmp_path):
+    store, _, built = make_context(tmp_path)
+    context = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    # A caller must not be able to turn pending records into a released script
+    # merely by editing summary gate fields in the context object.
+    context["source_review_gate"] = "PASS"
+    context["claim_review_gate"] = "PASS"
+    context["script_release_gate"] = "PASS"
+    manifest = build_script_research_manifest([{
+        "titulo": "Contexto",
+        "texto": "A preservação exige catalogação.",
+        "claim_ids": [built["claims"][0]["claim_id"]],
+    }], context)
+
+    assert manifest["source_review_gate"] == "PENDING"
+    assert manifest["claim_review_gate"] == "PENDING"
+    assert manifest["script_release_gate"] == "PENDING"
+    assert manifest["pending_human_review"] is True
+
+
+def test_manifest_rejects_claim_from_different_editorial_profile(tmp_path):
+    store, _, built = make_context(tmp_path)
+    context = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    context["claims"][0]["editorial_profile_id"] = "biblr-history"
+    import pytest
+    from vbp.research_script import ResearchScriptError
+
+    with pytest.raises(ResearchScriptError, match="outro perfil editorial"):
+        build_script_research_manifest([{
+            "titulo": "Contexto",
+            "texto": "Afirmação fora do perfil.",
+            "claim_ids": [built["claims"][0]["claim_id"]],
+        }], context)
