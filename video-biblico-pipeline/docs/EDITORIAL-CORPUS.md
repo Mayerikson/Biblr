@@ -19,3 +19,8 @@ Run offline with:
 ```cmd
 python -m pytest tests/test_editorial_corpus.py -q
 ```
+
+
+## Próxima etapa de governança
+
+A promoção do scaffold para corpus de referência continua bloqueada até que o owner revise individualmente cada amostra, confirme ou substitua o trecho, registre a justificativa e defina o rótulo de referência. O relatório técnico pode ser executado antes disso apenas como teste de contrato; não pode ser usado para comparar ou selecionar modelos.

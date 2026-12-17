@@ -1,5 +1,9 @@
+from datetime import datetime, timezone
+
 import pytest
 
+import vbp.editorial_evaluation as editorial_evaluation
+from vbp.editorial_profiles import load_profile
 from vbp.editorial_evaluation import (
     CONTRACT_VERSION,
     CRITERIA,
@@ -264,3 +268,67 @@ def test_low_scores_recommend_revision_without_becoming_release_decision():
     assert report["diagnostic_recommendation"] == "REVISION_RECOMMENDED"
     assert report["status"] == "HUMAN_REVIEW_REQUIRED"
     assert report["release_eligible"] is False
+
+
+
+def test_report_includes_reproducible_document_profile_and_excerpt_hashes():
+    report = evaluate_document(
+        document(),
+        evaluated_at=datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc),
+    )
+    segment_report = report["segments"][0]
+    assert report["report_schema_version"] == "biblr.editorial_report.v1"
+    assert report["evaluated_at"] == "2026-12-17T12:00:00Z"
+    assert len(report["document_sha256"]) == 64
+    assert len(report["evaluation_input_sha256"]) == 64
+    assert report["editorial_profile"]["profile_id"] == "biblr-biblical"
+    assert report["editorial_profile"]["schema_version"] == "biblr.editorial_profile.v1"
+    assert len(report["editorial_profile"]["sha256"]) == 64
+    assert len(segment_report["excerpt_sha256"]) == 64
+
+
+def test_report_document_hash_changes_when_excerpt_changes():
+    first = evaluate_document(document())
+    changed = segment()
+    changed["excerpt"] += " Frase adicional."
+    second = evaluate_document(document(changed))
+    assert first["document_sha256"] != second["document_sha256"]
+    assert first["evaluation_input_sha256"] != second["evaluation_input_sha256"]
+
+
+def test_report_document_hash_changes_when_profile_changes(monkeypatch):
+    original_loader = editorial_evaluation.load_profile
+
+    def changed_profile(profile_id, *, require_active=True):
+        profile = original_loader(profile_id, require_active=require_active)
+        altered = dict(profile.raw)
+        altered["display_name"] = altered["display_name"] + " (revised)"
+        return type(profile)(
+            profile_id=profile.profile_id,
+            status=profile.status,
+            display_name=profile.display_name,
+            domain=profile.domain,
+            language=profile.language,
+            audience=profile.audience,
+            research=profile.research,
+            editorial=profile.editorial,
+            raw=altered,
+        )
+
+    baseline = evaluate_document(document())
+    monkeypatch.setattr(editorial_evaluation, "load_profile", changed_profile)
+    changed = evaluate_document(document())
+    assert baseline["editorial_profile"]["sha256"] != changed["editorial_profile"]["sha256"]
+    assert baseline["evaluation_input_sha256"] != changed["evaluation_input_sha256"]
+
+
+def test_report_timestamp_must_be_timezone_aware():
+    with pytest.raises(EditorialEvaluationError, match="fuso horário"):
+        evaluate_document(document(), evaluated_at=datetime(2026, 12, 17, 12, 0))
+
+
+def test_report_rejects_non_json_document_values():
+    item = segment()
+    item["unexpected"] = object()
+    with pytest.raises(EditorialEvaluationError, match="dados JSON válidos"):
+        evaluate_document(document(item))

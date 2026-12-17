@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
+import hashlib
+import json
 from statistics import mean
 from typing import Any
 
@@ -27,6 +29,7 @@ CRITERIA = (
 METHODS = {"RULE", "LLM", "HUMAN"}
 GATE_STATUSES = {"CLEAR", "FLAGGED", "NOT_ASSESSED"}
 GATES = ("factual", "ethics", "rights")
+REPORT_VERSION = "biblr.editorial_report.v1"
 
 
 class EditorialEvaluationError(ValueError):
@@ -202,6 +205,7 @@ def evaluate_segment(segment: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "segment_id": segment_id,
         "excerpt": excerpt,
+        "excerpt_sha256": hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
         "assessments": assessments,
         "missing_criteria": missing,
         "score": round(mean(item["score"] for item in assessments), 2) if assessments else None,
@@ -216,9 +220,22 @@ def evaluate_segment(segment: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _canonical_sha256(value: Any, field: str) -> str:
+    try:
+        payload = json.dumps(
+            value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        raise EditorialEvaluationError(f"{field} deve conter apenas dados JSON válidos") from exc
+    return hashlib.sha256(payload).hexdigest()
+
+
 def evaluate_document(
     document: Mapping[str, Any],
     storyboard_scene_ids: Sequence[int] | None = None,
+    *,
+    evaluated_at: datetime | None = None,
 ) -> dict[str, Any]:
     """Evaluate excerpts; require explicit provenance for all decisions.
 
@@ -239,9 +256,16 @@ def evaluate_document(
         document.get("editorial_profile_id"), "editorial_profile_id", maximum=100
     )
     try:
-        load_profile(profile_id, require_active=True)
+        profile = load_profile(profile_id, require_active=True)
     except EditorialProfileError as exc:
         raise EditorialEvaluationError(str(exc)) from exc
+
+    instant = evaluated_at or datetime.now(timezone.utc)
+    if not isinstance(instant, datetime) or instant.tzinfo is None or instant.utcoffset() is None:
+        raise EditorialEvaluationError("evaluated_at deve incluir fuso horário")
+    evaluated_stamp = (
+        instant.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    )
 
     raw_segments = document.get("segments")
     if (
@@ -308,8 +332,30 @@ def evaluate_document(
         if any(item["diagnostic_flags"] for item in segments)
         else "EDITORIAL_REVIEW"
     )
+    document_sha256 = _canonical_sha256({
+        "episode_id": episode_id,
+        "editorial_profile_id": profile_id,
+        "segments": raw_segments,
+        "storyboard_scene_ids": None if storyboard_scene_ids is None else list(storyboard_scene_ids),
+    }, "document")
+    profile_sha256 = _canonical_sha256(profile.raw, "editorial profile")
+    evaluation_input_sha256 = _canonical_sha256({
+        "contract_version": CONTRACT_VERSION,
+        "document_sha256": document_sha256,
+        "editorial_profile_sha256": profile_sha256,
+    }, "evaluation input")
+
     return {
         "schema_version": CONTRACT_VERSION,
+        "report_schema_version": REPORT_VERSION,
+        "evaluated_at": evaluated_stamp,
+        "evaluation_input_sha256": evaluation_input_sha256,
+        "document_sha256": document_sha256,
+        "editorial_profile": {
+            "profile_id": profile_id,
+            "schema_version": profile.raw["schema_version"],
+            "sha256": profile_sha256,
+        },
         "episode_id": episode_id,
         "editorial_profile_id": profile_id,
         "status": status,
