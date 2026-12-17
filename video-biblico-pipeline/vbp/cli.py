@@ -452,11 +452,25 @@ def cmd_voice(cfg, args) -> int:
                 raise ValueError("perfil Piper não cadastrado; execute voice bind --provider piper primeiro")
             if local_piper_voice.inspect_model(profile["model"]["model_path"]).as_dict() != profile["model"]:
                 raise RuntimeError("modelo mudou; execute voice bind novamente")
+            receipt = args.output.with_suffix(args.output.suffix + ".receipt.json")
+            if receipt.exists() or receipt.is_symlink():
+                raise FileExistsError("recibo Piper já existe; não será sobrescrito")
             result = local_piper_voice.synthesize_sample(
                 profile["model"]["model_path"], args.text, args.output, timeout_seconds=args.timeout
             )
-            receipt = args.output.with_suffix(args.output.suffix + ".receipt.json")
-            receipt.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            payload = (json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+            if hasattr(os, "O_NOFOLLOW"):
+                flags |= os.O_NOFOLLOW
+            fd = os.open(receipt, flags, 0o600)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(payload)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            except Exception:
+                receipt.unlink(missing_ok=True)
+                raise
             _print({"synthesis": result, "receipt": str(receipt)})
             return 0
         except (OSError, ValueError, RuntimeError) as exc:
