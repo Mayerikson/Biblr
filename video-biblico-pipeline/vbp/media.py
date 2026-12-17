@@ -30,6 +30,7 @@ from .tts_providers import NEW_PROVIDERS, PROVIDERS, effective_identity
 from .obs import StageResult
 from .state import State, sha256_file, sha256_text
 from .voice_authority import AudioStream, MAX_CHARON_AUDIO_BYTES, charon_wav_frames, read_charon_audio
+from .storyboard import SUPPORTED_MOTIONS
 
 IMG_EXT = (".png", ".jpg", ".jpeg", ".webp")
 AUD_EXT = (".wav", ".mp3", ".m4a", ".ogg")
@@ -747,6 +748,8 @@ def build_srt(scenes_with_duration: list[tuple[str, float]], max_words: int = 12
 # ------------------------------------------------------------------ render
 def _motion_filter(motion: str, frames: int, w: int, h: int, fps: int) -> str:
     d = max(frames, 1)
+    if motion not in SUPPORTED_MOTIONS:
+        raise ValueError(f"movimento de câmera não suportado: {motion}")
     center = "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
     zooms = {
         "zoom_in": f"z='1+0.15*on/{d}':{center}",
@@ -754,6 +757,8 @@ def _motion_filter(motion: str, frames: int, w: int, h: int, fps: int) -> str:
         "zoom_out": f"z='1.15-0.15*on/{d}':{center}",
         "zoom_out_slow": f"z='1.08-0.08*on/{d}':{center}",
         "pan_right": f"z='1.12':x='(iw-iw/zoom)*on/{d}':y='ih/2-(ih/zoom/2)'",
+        "pan_left": f"z='1.12':x='(iw-iw/zoom)*(1-on/{d})':y='ih/2-(ih/zoom/2)'",
+        "static": f"z='1':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",
         "tilt_up": f"z='1.12':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*(1-on/{d})'",
     }
     pre = f"scale={w * 2}:{h * 2}:force_original_aspect_ratio=increase,crop={w * 2}:{h * 2}"
@@ -761,7 +766,7 @@ def _motion_filter(motion: str, frames: int, w: int, h: int, fps: int) -> str:
         pre += ",rotate=4*PI/180:fillcolor=black"
         z = f"z='1.18+0.04*on/{d}':{center}"
     else:
-        z = zooms.get(motion, zooms["zoom_in_slow"])
+        z = zooms[motion]
     return f"{pre},zoompan={z}:d={d}:s={w}x{h}:fps={fps},format=yuv420p"
 
 
