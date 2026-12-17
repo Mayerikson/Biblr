@@ -144,8 +144,15 @@ def record_rights_evidence(registry_path: str | Path, profile_id: str, *,
     profile = data["profiles"].get(profile_id)
     if not profile:
         raise KeyError("perfil Piper não cadastrado")
-    profile["rights"] = {"status": "HUMAN_CONFIRMED", "evidence_ref": evidence_ref.strip(),
+    normalized_ref = evidence_ref.strip()
+    previous_ref = profile.get("rights", {}).get("evidence_ref")
+    evidence_changed = previous_ref != normalized_ref
+    profile["rights"] = {"status": "HUMAN_CONFIRMED", "evidence_ref": normalized_ref,
                          "confirmed_at": datetime.now(timezone.utc).isoformat()}
+    if evidence_changed:
+        # A different license/rights record changes the basis of approval.
+        # Require a fresh human review before this profile can be selected.
+        profile["human_review"] = None
     profile["selection"] = {"status": "NOT_SELECTED"}
     _save(path, data)
     return profile
