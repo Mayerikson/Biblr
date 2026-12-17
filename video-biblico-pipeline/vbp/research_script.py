@@ -10,6 +10,7 @@ import json
 
 from .editorial_profiles import load_profile
 from .research_store import ResearchStore
+from .source_review import latest_source_reviews
 
 
 class ResearchScriptError(ValueError):
@@ -64,6 +65,8 @@ def build_script_research_context(
         }
 
     placeholders = ",".join("?" for _ in evidence_ids)
+    source_ids = list(dict.fromkeys(item["source_id"] for item in hits if item.get("source_id")))
+    reviews_by_source = latest_source_reviews(store, source_ids)
     with store.state.conn() as conn:
         if not _table_exists(conn, "research_claim_assessments"):
             return {
@@ -97,6 +100,17 @@ def build_script_research_context(
                 AND a.support_status = 'DIRECT'
                 AND NOT EXISTS (
                     SELECT 1
+                    FROM research_source_reviews AS rejected_review
+                    WHERE rejected_review.source_id = s.source_id
+                        AND rejected_review.reviewed_at = (
+                            SELECT MAX(latest_review.reviewed_at)
+                            FROM research_source_reviews AS latest_review
+                            WHERE latest_review.source_id = s.source_id
+                        )
+                        AND rejected_review.decision = 'REJECTED'
+                )
+                AND NOT EXISTS (
+                    SELECT 1
                     FROM research_claim_assessments AS contradictory
                     WHERE contradictory.claim_id = c.claim_id
                         AND contradictory.support_status = 'CONTRADICTORY'
@@ -124,6 +138,8 @@ def build_script_research_context(
             "content_sha256": source.get("content_sha256"),
             "author": source.get("author"),
             "organization": source.get("organization"),
+            "source_review": reviews_by_source.get(source_id),
+            "source_review_decision": reviews_by_source[source_id]["decision"] if source_id in reviews_by_source else "UNREVIEWED",
         }
         item = grouped.setdefault(claim_id, {
             "claim_id": claim_id,
@@ -147,6 +163,7 @@ def build_script_research_context(
             "assessment_reasoning": assessment["reasoning"],
             "review_status": assessment["review_status"],
             "source_verification_status": source.get("verification_status", "UNVERIFIED"),
+            "source_review_decision": reviews_by_source[source_id]["decision"] if source_id in reviews_by_source else "UNREVIEWED",
         })
         if source["title"] not in item["references"]:
             item["references"].append(source["title"])
@@ -171,8 +188,11 @@ def build_script_research_context(
         "claims": claims,
         "sources": sources,
     }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    review_decisions = {source.get("source_review_decision", "UNREVIEWED") for source in sources}
+    source_review_gate = "PASS" if review_decisions and review_decisions == {"VERIFIED"} else "PENDING"
     return {
         "status": "PASS" if claims else "BLOCKED",
+        "source_review_gate": source_review_gate,
         "reason": None if claims else "nenhuma afirmação com suporte direto foi encontrada para o tema",
         "editorial_profile_id": profile.profile_id,
         "topic": topic,
@@ -206,6 +226,7 @@ def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
         "editorial_profile_id": context["editorial_profile_id"],
         "context_sha256": context["context_sha256"],
         "pending_human_review": True,
+        "source_review_gate": context.get("source_review_gate", "PENDING"),
         "claim_ids": used_ids,
         "source_ids": used_sources,
         "claims": [
@@ -227,6 +248,7 @@ def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
                         "assessment_id": item["assessment_id"],
                         "review_status": item["review_status"],
                         "source_verification_status": item["source_verification_status"],
+                        "source_review_decision": item.get("source_review_decision", "UNREVIEWED"),
                     }
                     for item in claim["evidence"]
                 ],
