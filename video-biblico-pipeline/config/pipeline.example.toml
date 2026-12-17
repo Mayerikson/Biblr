@@ -73,6 +73,16 @@ modelo = "openai/gpt-oss-20b"
 api_key_env = "GROQ_API_KEY"
 custo_por_1k_tokens_brl = 0.0
 
+# OpenRouter: adaptador OpenAI-compatible; permanece desativado até preço/modelo verificados.
+# Se enabled=true sem custo configurado, build_provider bloqueia em vez de assumir preço zero.
+[llm.provedores.openrouter]
+enabled = false
+tipo = "openai_compat"
+base_url = "https://openrouter.ai/api/v1"
+modelo = "REPLACE_WITH_BENCHMARKED_MODEL_ID"
+api_key_env = "OPENROUTER_API_KEY"
+require_api_key = true
+
 # Catálogo multimodal de metadados. Não ativa chamadas nem credenciais.
 # OpenRouter é o gateway preferencial para modelos LLM compatíveis.
 [multimodal]

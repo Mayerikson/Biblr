@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import urllib.error
 import urllib.request
@@ -104,21 +105,77 @@ class FakeProvider(Provider):
         return self.responder(prompt)
 
 
+def _build_provider(cfg, key: str, settings: dict) -> Provider | None:
+    if not isinstance(settings, dict):
+        raise LLMError(f"configuração inválida para provedor '{key}'")
+    enabled = settings.get("enabled", True)
+    if not isinstance(enabled, bool):
+        raise LLMError(f"{key}: enabled deve ser booleano")
+    if not enabled:
+        return None
+
+    if "custo_por_1k_tokens_brl" not in settings:
+        raise LLMError(
+            f"{key}: preço por 1k tokens não configurado; provedor não pode ser tratado como gratuito"
+        )
+    try:
+        cost = float(settings["custo_por_1k_tokens_brl"])
+        timeout = int(settings.get("timeout_segundos", cfg.get_path("llm.timeout_segundos", 120)))
+    except (TypeError, ValueError) as exc:
+        raise LLMError(f"{key}: custo ou timeout inválido") from exc
+    if not math.isfinite(cost) or cost < 0:
+        raise LLMError(f"{key}: custo por 1k tokens deve ser finito e não negativo")
+
+    api_key_env = settings.get("api_key_env", "")
+    if not isinstance(api_key_env, str):
+        raise LLMError(f"{key}: api_key_env deve conter o nome da variável de ambiente")
+    api_key = cfg.secret(api_key_env)
+    require_api_key = settings.get("require_api_key", False)
+    if not isinstance(require_api_key, bool):
+        raise LLMError(f"{key}: require_api_key deve ser booleano")
+    if require_api_key and not api_key:
+        raise LLMError(f"{key}: configure a variável de ambiente {api_key_env or '(não definida)'}")
+
+    if settings.get("tipo") == "openai_compat":
+        base_url, model = settings.get("base_url"), settings.get("modelo")
+        if not isinstance(base_url, str) or not base_url.startswith(("https://", "http://")):
+            raise LLMError(f"{key}: base_url inválida")
+        if not isinstance(model, str) or not model.strip():
+            raise LLMError(f"{key}: modelo não configurado")
+        return OpenAICompat(key, base_url, model, api_key, cost, timeout)
+    if settings.get("tipo") == "gemini":
+        model = settings.get("modelo")
+        if not isinstance(model, str) or not model.strip():
+            raise LLMError(f"{key}: modelo não configurado")
+        return Gemini(key, model, api_key, cost, timeout)
+    return None
+
+
 def build_providers(cfg) -> list[Provider]:
     out: list[Provider] = []
     defs = cfg.get_path("llm.provedores", {}) or {}
     for key in cfg.get_path("llm.cadeia", []) or []:
-        d = defs.get(key)
-        if not d:
+        settings = defs.get(key)
+        if not settings:
             continue
-        api_key = cfg.secret(d.get("api_key_env", ""))
-        cost = float(d.get("custo_por_1k_tokens_brl", 0.0))
-        timeout = int(d.get("timeout_segundos", cfg.get_path("llm.timeout_segundos", 120)))
-        if d.get("tipo") == "openai_compat":
-            out.append(OpenAICompat(key, d["base_url"], d["modelo"], api_key, cost, timeout))
-        elif d.get("tipo") == "gemini":
-            out.append(Gemini(key, d["modelo"], api_key, cost, timeout))
+        provider = _build_provider(cfg, key, settings)
+        if provider is not None:
+            out.append(provider)
     return out
+
+
+def build_provider(cfg, provider_id: str) -> Provider:
+    """Build one explicitly selected provider without consulting the fallback chain."""
+    if not isinstance(provider_id, str) or not provider_id.strip():
+        raise LLMError("provider_id é obrigatório")
+    definitions = cfg.get_path("llm.provedores", {}) or {}
+    settings = definitions.get(provider_id)
+    if not settings:
+        raise LLMError(f"provedor '{provider_id}' não está configurado")
+    provider = _build_provider(cfg, provider_id, settings)
+    if provider is None:
+        raise LLMError(f"provedor '{provider_id}' está desativado ou usa tipo não suportado")
+    return provider
 
 
 # ---------------------------------------------------------------- cliente
@@ -159,10 +216,14 @@ def extract_json(text: str) -> Any:
 
 
 class LLMClient:
-    def __init__(self, providers: list[Provider], state: State, obs: Observer, budget: Budget):
+    def __init__(self, providers: list[Provider], state: State, obs: Observer, budget: Budget,
+                 *, allow_fallback: bool = True):
         if not providers:
             raise LLMError("nenhum provedor de LLM configurado (veja [llm] no TOML)")
+        if not isinstance(allow_fallback, bool):
+            raise ValueError("allow_fallback deve ser booleano")
         self.providers, self.state, self.obs, self.budget = providers, state, obs, budget
+        self.allow_fallback = allow_fallback
         self._stage_retries: dict[tuple[str, str, str], int] = {}
         self.broken: set[str] = set()
 
@@ -179,6 +240,8 @@ class LLMClient:
 
         for idx, prov in enumerate(self.providers):
             if prov.name in self.broken:
+                if not self.allow_fallback:
+                    break
                 continue
 
             key = sha256_text(prov.name, prov.model, f"{temperature:.2f}", prompt)
@@ -321,8 +384,10 @@ class LLMClient:
                     "attempts": attempt,
                 }
 
-            if idx + 1 < len(self.providers):
+            if idx + 1 < len(self.providers) and self.allow_fallback:
                 self.obs.count("fallbacks")
+            if not self.allow_fallback:
+                break
 
         raise LLMError(
             f"todos os provedores falharam; último erro: {last_err or 'nenhum disponível'}"
@@ -332,4 +397,4 @@ class LLMClient:
 
 
 __all__ = ["LLMClient", "LLMError", "FakeProvider", "OpenAICompat", "Gemini", "build_providers",
-           "extract_json", "BudgetExceeded"]
+           "build_provider", "extract_json", "BudgetExceeded"]
