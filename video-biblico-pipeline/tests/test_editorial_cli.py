@@ -9,6 +9,40 @@ from vbp.editorial_evaluation import CONTRACT_VERSION, CRITERIA
 
 
 def _document(gate_status="CLEAR"):
+    assessments = []
+    for criterion in CRITERIA:
+        assessments.append({
+            "criterion": criterion,
+            "score": 4,
+            "method": "RULE",
+            "rule_id": "fixture-cli-rule",
+            "rule_version": "1.0.0",
+            "evaluated_at": "2026-12-01T12:00:00Z",
+            "rationale": f"Justificativa {criterion}.",
+            "evidence": "Trecho sintético S001.",
+        })
+    gates = {}
+    for gate in ("factual", "ethics", "rights"):
+        status = gate_status if gate == "factual" else "CLEAR"
+        if status == "CLEAR":
+            provenance = {
+                "method": "HUMAN",
+                "reviewer": "fixture-human-reviewer",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+            }
+        else:
+            provenance = {
+                "method": "RULE",
+                "rule_id": "fixture-gate-rule",
+                "rule_version": "1.0.0",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+            }
+        gates[gate] = {
+            "status": status,
+            **provenance,
+            "rationale": f"Estado de teste: {gate}.",
+            "evidence": f"Trecho sintético para gate {gate}.",
+        }
     return {
         "schema_version": CONTRACT_VERSION,
         "episode_id": "DSS001",
@@ -16,26 +50,10 @@ def _document(gate_status="CLEAR"):
         "segments": [{
             "segment_id": "S001",
             "excerpt": "Trecho sintético para teste do comando.",
-            "assessments": [
-                {
-                    "criterion": criterion,
-                    "score": 4,
-                    "method": "RULE",
-                    "rationale": f"Justificativa {criterion}.",
-                    "evidence": "Trecho sintético S001.",
-                }
-                for criterion in CRITERIA
-            ],
-            "gates": {
-                gate: {
-                    "status": gate_status if gate == "factual" else "CLEAR",
-                    "rationale": f"Estado de teste: {gate}.",
-                }
-                for gate in ("factual", "ethics", "rights")
-            },
+            "assessments": assessments,
+            "gates": gates,
         }],
     }
-
 
 def _args(source: Path, output=None, overwrite=False):
     return Namespace(input=source, output=output, overwrite=overwrite)
