@@ -21,7 +21,7 @@ def _fixture(tmp_path: Path):
         wav.setframerate(22050)
         wav.writeframes(b"\x00\x00" * 2205)
     identity = piper.inspect_model(model).as_dict()
-    result = {"sample_sha256": registry._digest(sample), "model": identity}
+    result = {"status": "SAMPLE_CREATED", "path": str(sample), "sample_sha256": registry._digest(sample), "model": identity, "synthesis": {"provider": "piper", "mode": "local"}}
     return model, sample, result
 
 
@@ -70,6 +70,16 @@ def test_missing_rights_confirmation_is_rejected(tmp_path):
     registry.bind_profile(db, "charon-local", model)
     with pytest.raises(ValueError, match="confirmação explícita"):
         registry.record_rights_evidence(db, "charon-local", rights_confirmed=False, evidence_ref="license:1")
+
+
+def test_record_sample_rejects_non_piper_or_mismatched_receipt(tmp_path):
+    model, sample, result = _fixture(tmp_path)
+    db = tmp_path / "voice-registry.json"
+    registry.bind_profile(db, "charon-local", model)
+    forged = dict(result)
+    forged["synthesis"] = {"provider": "gemini", "mode": "remote"}
+    with pytest.raises(ValueError, match="recibo local Piper"):
+        registry.record_sample(db, "charon-local", sample, forged)
 
 
 def test_registry_rejects_corrupt_json(tmp_path):
