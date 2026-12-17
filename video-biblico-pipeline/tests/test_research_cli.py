@@ -198,3 +198,26 @@ def test_review_queue_never_mixes_editorial_profile_scopes(tmp_path):
     assert [item["claim_id"] for item in biblical["claim_review_queue"]] == ["claim-test-001"]
     assert [item["source_id"] for item in history["source_review_queue"]] == ["src-history-001"]
     assert [item["claim_id"] for item in history["claim_review_queue"]] == ["claim-history-001"]
+
+
+def test_review_queue_keeps_legacy_claims_in_default_biblical_profile(tmp_path):
+    import json
+
+    store = make_store(tmp_path)
+    store.save_bundle(*make_bundle())
+    with store.state.conn() as conn:
+        row = conn.execute(
+            "SELECT record_json FROM research_claims WHERE claim_id = ?",
+            ("claim-test-001",),
+        ).fetchone()
+        legacy = json.loads(row["record_json"])
+        legacy.pop("editorial_profile_id", None)
+        conn.execute(
+            "UPDATE research_claims SET record_json = ? WHERE claim_id = ?",
+            (json.dumps(legacy), "claim-test-001"),
+        )
+
+    biblical = review_queue(store, editorial_profile_id="biblr-biblical")
+    history = review_queue(store, editorial_profile_id="biblr-history")
+    assert [item["claim_id"] for item in biblical["claim_review_queue"]] == ["claim-test-001"]
+    assert history["claim_review_queue"] == []
