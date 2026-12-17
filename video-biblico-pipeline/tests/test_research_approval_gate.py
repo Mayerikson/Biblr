@@ -142,7 +142,11 @@ def test_approve_command_enforces_and_revalidates_research_gates(tmp_path):
         "claim_ids": [claim_id],
     }], context)
     (episode_dir / "roteiro.json").write_text(
-        json.dumps({"titulo": "Teste", "research_manifest": manifest}),
+        json.dumps({
+            "titulo": "Teste",
+            "secoes": [{"titulo": "Contexto", "claim_ids": [claim_id]}],
+            "research_manifest": manifest,
+        }),
         encoding="utf-8",
     )
     approve(state, "TEST-001", episode_dir, "human-editor")
