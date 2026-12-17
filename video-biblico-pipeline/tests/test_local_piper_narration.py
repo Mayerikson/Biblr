@@ -228,3 +228,55 @@ def test_piper_rejects_metadata_without_audio_sample_rate(tmp_path):
 
     with pytest.raises(media.StageResult, match="audio.sample_rate"):
         media._piper_model_identity(str(model))
+
+
+def test_piper_discards_output_if_model_changes_during_synthesis(tmp_path, monkeypatch):
+    _install_local_fakes(monkeypatch)
+    model = tmp_path / "pt_BR-test.onnx"
+    model.write_bytes(b"model-v1")
+    Path(str(model) + ".json").write_text(
+        '{"audio": {"sample_rate": 22050}}', encoding="utf-8"
+    )
+
+    def fake_run(command, **kwargs):
+        output = Path(command[command.index("--output_file") + 1])
+        _write_valid_wav(output)
+        model.write_bytes(b"model-v2")
+
+        class Result:
+            returncode = 0
+            stderr = ""
+
+        return Result()
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+    with pytest.raises(RuntimeError, match="alterados durante a síntese"):
+        media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
+
+    assert not (tmp_path / "episode" / "audio" / "cena_001.wav").exists()
+
+
+def test_piper_discards_output_if_model_disappears_during_synthesis(tmp_path, monkeypatch):
+    _install_local_fakes(monkeypatch)
+    model = tmp_path / "pt_BR-test.onnx"
+    model.write_bytes(b"model-v1")
+    Path(str(model) + ".json").write_text(
+        '{"audio": {"sample_rate": 22050}}', encoding="utf-8"
+    )
+
+    def fake_run(command, **kwargs):
+        output = Path(command[command.index("--output_file") + 1])
+        _write_valid_wav(output)
+        model.unlink()
+
+        class Result:
+            returncode = 0
+            stderr = ""
+
+        return Result()
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+    with pytest.raises(RuntimeError, match="desapareceram durante a síntese"):
+        media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
+
+    assert not (tmp_path / "episode" / "audio" / "cena_001.wav").exists()
