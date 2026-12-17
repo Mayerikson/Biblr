@@ -45,3 +45,10 @@ Comparações de prompts/modelos devem usar corpus versionado, hipótese, variá
 - **Risco:** avaliações automatizadas podem reproduzir preferências estilísticas ou falsos positivos de “slop”.
 - **Mitigação:** exemplos revisados pelo owner, dimensão `NOT_ASSESSED`, revisão humana e métricas de concordância.
 - **Aprovador:** owner — pendente.
+
+
+## Implementação técnica registrada
+
+O contrato consultivo está implementado em vbp/editorial_evaluation.py. O relatório por documento registra versão do contrato/relatório, timestamp, hash do documento, hash do perfil editorial e hash de entrada da avaliação; cada segmento registra o hash do trecho. Esses identificadores tornam alterações de texto ou perfil detectáveis entre execuções.
+
+O corpus em data/editorial/editorial_corpus.v1.json permanece SCAFFOLD_PENDING_OWNER_REVIEW. Seus três cenários sintéticos exercitam resultados positivo, bloqueado e incompleto, mas não são rótulos gold nem foram aprovados pelo owner. A implementação não deve alterar esse estado por inferência automática.
