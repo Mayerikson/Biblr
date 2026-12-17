@@ -21,6 +21,12 @@ local funcionou. Antes de usar Piper no DSS001 ou em qualquer publicação,
 concluir essa integração e registrar evidência verificável da licença do modelo
 e da voz. Até lá, tratar a geração Piper como teste técnico local.
 
+A chave de cache da síntese local inclui os SHA-256 do modelo ONNX e do JSON
+associado. Substituir qualquer um dos arquivos invalida a reutilização do áudio
+anterior, mesmo quando o caminho do modelo permanece igual. Essa proteção de
+reprodutibilidade não substitui a auditoria de licença, a avaliação auditiva ou
+a aprovação editorial.
+
 ## Provedores suportados
 
 - Gemini TTS via Gemini API Interactions (`POST /v1beta/interactions`, saída `audio`); este adaptador usa a chave `GEMINI_API_KEY`.
