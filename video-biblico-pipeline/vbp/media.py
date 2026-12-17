@@ -666,15 +666,18 @@ def _piper_model_identity(voice: str) -> tuple[Path, str, str, int]:
     """Validate local Piper model assets and return content-addressed identity."""
     model_path = Path(str(voice)).expanduser()
     model_config = Path(str(model_path) + ".json")
-    if (model_path.suffix.lower() != ".onnx" or not model_path.is_file()
-            or model_path.stat().st_size == 0 or not model_config.is_file()):
-        raise StageResult(
-            "BLOCKED",
-            "Piper exige um modelo .onnx não vazio e seu arquivo .onnx.json correspondente; "
-            "nenhum áudio foi gerado."
-        )
     try:
+        if (model_path.suffix.lower() != ".onnx" or not model_path.is_file()
+                or model_path.stat().st_size == 0 or not model_config.is_file()
+                or model_config.stat().st_size == 0):
+            raise StageResult(
+                "BLOCKED",
+                "Piper exige um modelo .onnx não vazio e seu arquivo .onnx.json correspondente; "
+                "nenhum áudio foi gerado."
+            )
         config_data = json.loads(model_config.read_text(encoding="utf-8"))
+    except StageResult:
+        raise
     except (OSError, UnicodeError, json.JSONDecodeError):
         raise StageResult(
             "BLOCKED",
@@ -694,7 +697,15 @@ def _piper_model_identity(voice: str) -> tuple[Path, str, str, int]:
             "BLOCKED",
             "A configuração Piper precisa declarar audio.sample_rate válido; nenhum áudio foi gerado."
         )
-    return model_path, sha256_file(model_path), sha256_file(model_config), sample_rate
+    try:
+        model_hash = sha256_file(model_path)
+        config_hash = sha256_file(model_config)
+    except OSError:
+        raise StageResult(
+            "BLOCKED",
+            "Não foi possível calcular a identidade dos arquivos do modelo Piper; nenhum áudio foi gerado."
+        ) from None
+    return model_path, model_hash, config_hash, sample_rate
 
 
 def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
@@ -796,9 +807,9 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
 
 def _validate_piper_wav(path: Path, expected_rate: int | None = None) -> None:
     """Reject missing, truncated or structurally invalid local Piper output."""
-    if not path.is_file() or path.stat().st_size <= 44:
-        raise RuntimeError("Piper não produziu um WAV válido")
     try:
+        if not path.is_file() or path.stat().st_size <= 44:
+            raise RuntimeError("Piper não produziu um WAV válido")
         with wave.open(str(path), "rb") as audio:
             channels = audio.getnchannels()
             width = audio.getsampwidth()
