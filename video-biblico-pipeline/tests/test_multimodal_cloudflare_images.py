@@ -1,0 +1,157 @@
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+import pytest
+
+from vbp.multimodal import (
+    AuthorizationGrant, AuthorizationLedger, PriceQuote, ProviderCapability,
+    ProviderRegistry,
+)
+from vbp.multimodal.cloudflare_images import (
+    CloudflareImageAdapter, ImageAdapterError, ImageRequest,
+)
+
+
+NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+JPEG = bytes.fromhex("ffd8ff") + b"offline-test-image"
+
+
+def quote():
+    return PriceQuote(
+        estimated_cost=Decimal("0.04"), currency="USD", unit="image",
+        source="approved test tariff", verified_at=NOW - timedelta(hours=1),
+        valid_until=NOW + timedelta(days=1),
+    )
+
+
+def grant(*, max_cost="0.20", model="flux-test", provider="cloudflare"):
+    return AuthorizationGrant(
+        grant_id="image-grant", provider_id=provider, model_id=model,
+        capability="image_generation", operation="generate",
+        max_cost=Decimal(max_cost), currency="USD", approved_by="owner",
+        approved_at=NOW - timedelta(hours=1), expires_at=NOW + timedelta(days=1),
+        max_calls=3, editorial_profile_id="biblr-biblical",
+    )
+
+
+def registry(*, enabled=True, model="flux-test", provider="cloudflare"):
+    return ProviderRegistry([ProviderCapability(
+        provider_id=provider, model_id=model,
+        capabilities=frozenset({"image_generation"}),
+        operations=frozenset({"generate"}), price=quote(),
+        quality_score=0.9, enabled=enabled,
+        privacy_classes=frozenset({"remote_allowed"}),
+        commercial_use=True, commercial_terms_source="approved test terms",
+        commercial_terms_verified_at=NOW - timedelta(hours=1),
+        commercial_terms_valid_until=NOW + timedelta(days=1),
+    )])
+
+
+def request(key="episode-1-scene-1"):
+    return ImageRequest(
+        task_id="episode-1-scene-1", operation_id="scene-1",
+        editorial_profile_id="biblr-biblical", idempotency_key=key,
+        prompt="documentary scene", width=1024, height=576, seed=42,
+    )
+
+
+def adapter(tmp_path, transport, *, providers=None, owner_grant=None, validator=None):
+    return CloudflareImageAdapter(
+        account_id="account-test", api_token="secret-test",
+        model_id="flux-test", registry=providers or registry(),
+        ledger=AuthorizationLedger(tmp_path / "multimodal.sqlite3"),
+        grant=owner_grant or grant(), transport=transport,
+        image_validator=validator or (lambda data: None),
+    )
+
+
+def test_authorized_image_dispatch_marks_start_and_settles_estimate(tmp_path):
+    calls = []
+    item = adapter(tmp_path, lambda *args: calls.append(args) or JPEG)
+    receipt = item.generate(request())
+    assert len(calls) == 1
+    assert calls[0][0:3] == ("account-test", "secret-test", "flux-test")
+    assert receipt.reservation_status == "SETTLED_ESTIMATED"
+    assert receipt.value == JPEG
+
+
+def test_disabled_provider_never_calls_transport(tmp_path):
+    calls = []
+    item = adapter(tmp_path, lambda *args: calls.append(args), providers=registry(enabled=False))
+    with pytest.raises(PermissionError):
+        item.generate(request())
+    assert calls == []
+
+
+def test_missing_or_mismatched_grant_never_calls_transport(tmp_path):
+    calls = []
+    item = adapter(tmp_path, lambda *args: calls.append(args),
+                   owner_grant=grant(model="different-model"))
+    with pytest.raises(PermissionError):
+        item.generate(request())
+    assert calls == []
+
+
+def test_invalid_dimensions_are_rejected_before_reservation_or_transport(tmp_path):
+    calls = []
+    item = adapter(tmp_path, lambda *args: calls.append(args))
+    invalid = ImageRequest(
+        task_id="task", operation_id="scene", editorial_profile_id="biblr-biblical",
+        idempotency_key="invalid-dimensions", prompt="scene",
+        width=1001, height=576, seed=1,
+    )
+    with pytest.raises(ValueError, match="multiples of 16"):
+        item.generate(invalid)
+    assert calls == []
+
+
+def test_transport_failure_after_start_is_not_retried_and_is_unknown(tmp_path):
+    calls = []
+
+    def transport(*args):
+        calls.append(1)
+        raise TimeoutError("response lost")
+
+    item = adapter(tmp_path, transport)
+    with pytest.raises(TimeoutError):
+        item.generate(request())
+    assert calls == [1]
+    # Replaying the same idempotency key is blocked by the shared dispatcher.
+    with pytest.raises(PermissionError, match="idempotency_key_already_used"):
+        item.generate(request())
+    assert calls == [1]
+
+
+def test_invalid_image_after_transport_is_unknown_and_not_retried(tmp_path):
+    calls = []
+    item = adapter(
+        tmp_path, lambda *args: calls.append(1) or b"not-an-image",
+        validator=lambda data: (_ for _ in ()).throw(ImageAdapterError("invalid image")),
+    )
+    with pytest.raises(ImageAdapterError):
+        item.generate(request())
+    assert calls == [1]
+    with pytest.raises(PermissionError, match="idempotency_key_already_used"):
+        item.generate(request())
+    assert calls == [1]
+
+
+def test_actual_transport_credentials_are_not_exposed_in_receipt(tmp_path):
+    item = adapter(tmp_path, lambda *args: JPEG)
+    receipt = item.generate(request())
+    assert "secret-test" not in repr(receipt)
+    assert "account-test" not in repr(receipt)
+
+
+def test_image_request_replay_with_changed_payload_is_not_a_second_dispatch(tmp_path):
+    calls = []
+    item = adapter(tmp_path, lambda *args: calls.append(1) or JPEG)
+    item.generate(request())
+    changed = ImageRequest(
+        task_id="episode-1-scene-1", operation_id="scene-1",
+        editorial_profile_id="biblr-biblical", idempotency_key="episode-1-scene-1",
+        prompt="different prompt", width=1024, height=576, seed=43,
+    )
+    with pytest.raises(PermissionError, match="idempotency_key_already_used"):
+        item.generate(changed)
+    assert calls == [1]
