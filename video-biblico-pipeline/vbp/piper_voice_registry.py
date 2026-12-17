@@ -149,8 +149,14 @@ def record_rights_evidence(registry_path: str | Path, profile_id: str, *,
     profile = data["profiles"].get(profile_id)
     if not profile:
         raise KeyError("perfil Piper não cadastrado")
-    profile["rights"] = {"status": "HUMAN_CONFIRMED", "evidence_ref": evidence_ref.strip(),
+    normalized_ref = evidence_ref.strip()
+    previous_ref = profile.get("rights", {}).get("evidence_ref")
+    profile["rights"] = {"status": "HUMAN_CONFIRMED", "evidence_ref": normalized_ref,
                          "confirmed_at": datetime.now(timezone.utc).isoformat()}
+    # A new or changed rights reference invalidates the prior listening review.
+    # Reconfirming the same reference preserves that review.
+    if previous_ref != normalized_ref:
+        profile["human_review"] = None
     profile["selection"] = {"status": "NOT_SELECTED"}
     _save(path, data)
     return profile
