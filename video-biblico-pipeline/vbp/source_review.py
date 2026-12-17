@@ -164,3 +164,33 @@ def latest_source_reviews(
         # Multiple decisions can share a timestamp; deterministic last row wins.
         result[row["source_id"]] = record
     return result
+
+
+
+def source_review_status(store: ResearchStore, source_id: str) -> dict:
+    """Return source identity and its latest valid human review, if any."""
+    _ensure_schema(store)
+    if not isinstance(source_id, str) or not source_id.strip():
+        raise SourceReviewError("source_id inválido")
+    with store.state.conn() as conn:
+        row = conn.execute(
+            """
+            SELECT source.record_json, scope.editorial_profile_id
+            FROM research_sources AS source
+            JOIN research_source_scopes AS scope ON scope.source_id = source.source_id
+            WHERE source.source_id = ?
+            """,
+            (source_id,),
+        ).fetchone()
+    if row is None:
+        raise SourceReviewError("fonte inexistente ou sem namespace editorial")
+    source = json.loads(row["record_json"])
+    latest = latest_source_reviews(store, [source_id]).get(source_id)
+    return {
+        "source_id": source_id,
+        "title": source.get("title"),
+        "editorial_profile_id": row["editorial_profile_id"],
+        "content_sha256": source.get("content_sha256"),
+        "review": latest,
+        "review_status": latest["decision"] if latest else "UNREVIEWED",
+    }
