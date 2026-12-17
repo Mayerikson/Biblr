@@ -17,7 +17,7 @@ The film must not reduce the entire collection to a single discovery event, iden
 | Segment | Target | Dramatic function | Evidence required before script lock |
 |---|---:|---|---|
 | 1. Opening question | 0:00–0:50 | Establish why a collection of ancient manuscripts matters; pose the central question without sensational claims. | Approved claims about the collection's historical and textual significance. |
-| 2. A discovery that unfolded over time | 0:50–2:10 | Explain the initial discovery and subsequent process, distinguishing the first finds from later discoveries. | Verified chronology and definitions from institutional and academic sources; begin with DSS-SRC-001 and corroborate. |
+| 2. A discovery that unfolded over time | 0:50–2:10 | Explain the initial discovery and subsequent process, distinguishing the first finds from later discoveries. | Verified chronology and definitions from institutional and academic sources; begin with DSS-SRC-001 and corroborate with DSS-SRC-007. |
 | 3. What was actually found | 2:10–3:30 | Explain the difference between manuscripts, fragments, reconstructed works, caves and archaeological contexts. | Explicit definitions and carefully reconciled counts; DSS-SRC-001/002/003. Do not use a single number without defining its unit. |
 | 4. Qumran and the interpretive debate | 3:30–5:10 | Present the archaeological site and competing interpretations of its relationship to the manuscripts. | Reviewed archaeological evidence and historiography; DSS-SRC-003. Clearly label hypotheses and scholarly disagreement. |
 | 5. A diverse textual world | 5:10–7:10 | Explore languages, genres, textual traditions and the diversity represented in the collection. | Academic claims and manuscript examples; DSS-SRC-002/004/005. Do not generalize a study of Aramaic texts to the entire corpus. |
@@ -44,6 +44,7 @@ Timings are a planning envelope, not a promise. The final edit must follow the a
 - **DSS-SRC-004 — Robert E. Jones:** focused study of Aramaic scroll research; do not extrapolate its scope to all manuscripts.
 - **DSS-SRC-005 — Israel Museum Digital Dead Sea Scrolls:** primary object imagery and manuscript examples; verify usage rights for each asset.
 - **DSS-SRC-006 — Hasia Rimon / Israel Museum:** recent conservation account; distinguish curatorial observations from settled scholarly conclusions.
+- **DSS-SRC-007 — Israel Antiquities Authority:** discovery, cave excavation, Bedouin participation, publication history and institutional conservation; corroborate counts and chronology.
 
 No source is considered ingested, verified or approved merely because it appears in this treatment. Use the source manifest and ingestion runbook to obtain actual evidence IDs and review decisions.
 
@@ -70,7 +71,7 @@ Do not use generated visuals to impersonate historical manuscript photographs or
 
 ## Script-lock checklist
 
-- [ ] Six source records captured with real IDs, hashes and locators, or failures explicitly documented.
+- [ ] Seven source records captured with real IDs, hashes and locators, or failures explicitly documented.
 - [ ] Source reliability reviewed individually.
 - [ ] Claims extracted from selected evidence and individually reviewed.
 - [ ] Contested interpretations and uncertainty represented accurately.
