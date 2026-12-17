@@ -354,12 +354,44 @@ def cmd_voice(cfg, args) -> int:
                        for row in result["providers"].values()))
     if args.action == "charon-decision":
         from .voice_authority import record_charon_decision
+        from .local_files import pinned_directory
 
         try:
-            event = record_charon_decision(args.sha256, args.decision, args.reference)
+            approval_bytes = evidence_bytes = None
+            if args.decision == "approve":
+                directory_path = ROOT / "config" / "charon-authorizations"
+                with pinned_directory(directory_path) as directory:
+                    approval_bytes = directory.read(args.sha256 + ".json", limit=65_536)
+                    if approval_bytes is None or hashlib.sha256(approval_bytes).hexdigest() != args.sha256:
+                        raise ValueError("registro de aprovação Charon ausente ou SHA-256 divergente")
+                    approval = voices._decode_voice_card(approval_bytes)
+                    evidence_hash = approval.get("evidence_sha256")
+                    if not isinstance(evidence_hash, str) or len(evidence_hash) != 64:
+                        raise ValueError("digest da evidência Charon inválido")
+                    evidence_bytes = directory.read(evidence_hash + ".evidence", limit=2_000_000)
+                    if evidence_bytes is None or hashlib.sha256(evidence_bytes).hexdigest() != evidence_hash:
+                        raise ValueError("evidência Charon ausente ou SHA-256 divergente")
+            event = record_charon_decision(
+                args.sha256, args.decision, args.reference,
+                approval_bytes=approval_bytes, evidence_bytes=evidence_bytes,
+            )
             _print({"status": "PASS", "sequence": event.sequence, "actor": event.actor, "sha256": event.digest})
-        except ValueError as exc:
+        except (OSError, ValueError) as exc:
             print(f"charon-decision: {exc}", file=sys.stderr)
+            return 1
+        return 0
+    if args.action == "charon-status":
+        from .voice_authority import get_authority
+
+        try:
+            status = get_authority().charon_operation_status(args.operation_id)
+            _print({
+                "operation_id": args.operation_id,
+                "status": status or "NOT_FOUND",
+                "automatic_retry": False,
+            })
+        except (ValueError, OSError, RuntimeError, TypeError, AttributeError) as exc:
+            print(f"charon-status: {exc}", file=sys.stderr)
             return 1
         return 0
     if args.action == "capture-ledger":
@@ -984,6 +1016,10 @@ def main(argv: list[str] | None = None) -> int:
     decision.add_argument("decision", choices=("approve", "revoke"))
     decision.add_argument("--sha256", required=True)
     decision.add_argument("--reference", required=True)
+    charon_status = voice_sub.add_parser(
+        "charon-status", help="consulta o estado remoto de uma operação sem repetir o despacho"
+    )
+    charon_status.add_argument("operation_id")
     ledger = voice_sub.add_parser("capture-ledger", help="provisiona ou verifica o histórico de procedência")
     ledger.add_argument("operation", choices=("initialize", "adopt", "verify-restored"))
     ledger.add_argument("--reviewer", required=True)
