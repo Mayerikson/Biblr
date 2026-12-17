@@ -31,6 +31,34 @@ def _print(obj) -> None:
     print(json.dumps(obj, ensure_ascii=False, indent=2))
 
 
+
+def cmd_multimodal(cfg, args) -> int:
+    """Inspeção e revogação explícita do ledger multimodal; nunca cria grants."""
+    from .multimodal import AuthorizationLedger
+
+    ledger = AuthorizationLedger(cfg.workspace / "multimodal.sqlite3")
+    if args.action == "audit":
+        _print(ledger.audit_summary())
+        return 0
+    if args.action == "grants":
+        _print(ledger.list_grants(limit=args.limit, include_revoked=not args.active_only))
+        return 0
+    if args.action == "reservations":
+        _print(ledger.list_reservations(
+            limit=args.limit, grant_id=args.grant_id, status=args.status
+        ))
+        return 0
+    if args.action == "revoke":
+        if not args.confirm:
+            print("revogação não executada: informe --confirm para confirmar a ação", file=sys.stderr)
+            return 2
+        changed = ledger.revoke_grant(args.grant_id)
+        _print({"grant_id": args.grant_id, "revoked_now": changed,
+                "status": "REVOKED" if changed else "NOT_FOUND_OR_ALREADY_REVOKED"})
+        return 0 if changed else 1
+    return 2
+
+
 def cmd_init(cfg, args) -> int:
     local = ROOT / "config" / "pipeline.toml"
     if not local.exists():
@@ -992,6 +1020,23 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--publicar-em", help="agendamento ISO 8601 UTC, ex.: 2026-12-01T21:00:00Z")
     r.add_argument("--fake-llm", action="store_true", help="usa o LLM de demonstração (sem custo)")
     r.add_argument("--rebuild-storyboard", action="store_true", help="reconstrói somente o storyboard, preservando o roteiro")
+
+    mm = sub.add_parser("multimodal", help="auditoria e revogação de autorizações multimodais")
+    mm_sub = mm.add_subparsers(dest="action", required=True)
+    mm_sub.add_parser("audit", help="resumo agregado de grants e reservas")
+    mm_grants = mm_sub.add_parser("grants", help="lista grants sem credenciais")
+    mm_grants.add_argument("--limit", type=int, default=100)
+    mm_grants.add_argument("--active-only", action="store_true")
+    mm_reservations = mm_sub.add_parser("reservations", help="lista reservas e seus estados")
+    mm_reservations.add_argument("--limit", type=int, default=100)
+    mm_reservations.add_argument("--grant-id")
+    mm_reservations.add_argument("--status", choices=[
+        "RESERVED", "STARTED", "UNKNOWN", "SETTLED", "SETTLED_ESTIMATED", "RELEASED", "OVERRUN"
+    ])
+    mm_revoke = mm_sub.add_parser("revoke", help="revoga imediatamente um grant")
+    mm_revoke.add_argument("--grant-id", required=True)
+    mm_revoke.add_argument("--confirm", action="store_true", help="confirma a revogação irreversível")
+
     art = sub.add_parser("review-art", help="inspeciona um storyboard local para revisão editorial")
     art.add_argument("storyboard", type=Path, help="arquivo storyboard.json")
     ap = sub.add_parser("approve", help="aprova roteiro+storyboard (revisão humana)")
@@ -1355,6 +1400,8 @@ def main(argv: list[str] | None = None) -> int:
             _print({"status": "FAIL", "reason": str(exc)})
             return 1
     cfg = load_config(args.config)
+    if args.cmd == "multimodal":
+        return cmd_multimodal(cfg, args)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
