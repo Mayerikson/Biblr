@@ -1,8 +1,8 @@
 # DSS001 — Reconciliação de referências do roteiro e storyboard
 
-**Data:** 2026-12-17  
-**Escopo:** URLs encontradas em `roteiro.md`, `roteiro.json` e `storyboard.json`, comparadas ao manifesto curado.  
-**Resultado:** 18 URLs distintas; 3 correspondências exatas com o manifesto de oito fontes.  
+**Data:** 2026-12-17
+**Escopo:** URLs encontradas em `roteiro.md`, `roteiro.json` e `storyboard.json`, comparadas ao manifesto curado.
+**Resultado:** 18 URLs distintas; 3 correspondências exatas com o manifesto de oito fontes.
 **Estado:** triagem documental; nenhuma URL foi declarada capturada no Research Store ou aprovada como evidência.
 
 ## Regras de decisão
