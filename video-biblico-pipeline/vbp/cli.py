@@ -893,7 +893,7 @@ def cmd_continuity_audit(args: argparse.Namespace) -> int:
     if target:
         target.parent.mkdir(parents=True, exist_ok=True)
         report["report_path"] = str(target)
-        target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     _print(report)
     return 1 if report["status"] == "REVIEW_REQUIRED" else 0
 
