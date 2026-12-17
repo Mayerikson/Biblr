@@ -46,7 +46,7 @@ python scripts\\vbp.py research ingest-url --url "https://academic.oup.com/edite
 python scripts\\vbp.py research ingest-url --url "https://academic.oup.com/edited-volume/62249/chapter-abstract/551359071" --title "Archaeology of Qumran and the Dead Sea Scrolls" --author "Jodi Magness" --organization "Oxford Research Encyclopedia of Religion" --published-at "2024-10-23" --confirm-network
 python scripts\\vbp.py research ingest-url --url "https://journals.sagepub.com/doi/full/10.1177/1476993X231185789" --title "A History of Research on the Aramaic Dead Sea Scrolls" --author "Robert E. Jones" --organization "Journal for the Study of the Pseudepigrapha" --published-at "2023-07-25" --confirm-network
 python scripts\\vbp.py research ingest-url --url "https://dss.collections.imj.org.il/" --title "The Digital Dead Sea Scrolls" --organization "The Israel Museum, Jerusalem" --confirm-network
-python scripts\\vbp.py research ingest-url --url "https://www.imj.org.il/en/node/6594533" --title "Conserving the Great Isaiah Scroll: What We Know — and What We Still Don’t" --author "Hasia Rimon" --organization "The Israel Museum, Jerusalem" --published-at "2026-04" --confirm-network
+python scripts\\vbp.py research ingest-url --url "https://www.imj.org.il/en/node/6594533" --title "Conserving the Great Isaiah Scroll: What We Know — and What We Still Don’t" --author "Hasia Rimon" --organization "The Israel Museum, Jerusalem" --confirm-network
 ```
 
 Para cada execução, registrar em uma planilha/nota operacional:
