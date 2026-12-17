@@ -221,3 +221,46 @@ def test_review_queue_keeps_legacy_claims_in_default_biblical_profile(tmp_path):
     history = review_queue(store, editorial_profile_id="biblr-history")
     assert [item["claim_id"] for item in biblical["claim_review_queue"]] == ["claim-test-001"]
     assert history["claim_review_queue"] == []
+
+
+def test_review_queue_hides_cross_profile_supporting_evidence(tmp_path):
+    import copy
+    import json
+
+    store = make_store(tmp_path)
+    sources, evidences, claims, citations = make_bundle()
+    history_source = copy.deepcopy(sources[0])
+    history_source.update({
+        "source_id": "src-history-review-001",
+        "editorial_profile_id": "biblr-history",
+        "title": "Fonte exclusiva de History",
+    })
+    history_evidence = copy.deepcopy(evidences[0])
+    history_evidence.update({
+        "evidence_id": "ev-history-review-001",
+        "source_id": "src-history-review-001",
+        "excerpt": "Evidência exclusiva do perfil histórico.",
+    })
+    history_evidence["excerpt_sha256"] = hashlib.sha256(
+        history_evidence["excerpt"].encode("utf-8")
+    ).hexdigest()
+    store.save_bundle([history_source], [history_evidence], [], [])
+
+    with store.state.conn() as conn:
+        citation = conn.execute(
+            "SELECT record_json FROM research_citations WHERE citation_id = ?",
+            ("citation-test-001",),
+        ).fetchone()
+        record = json.loads(citation["record_json"])
+        record.update({
+            "source_id": "src-history-review-001",
+            "evidence_id": "ev-history-review-001",
+        })
+        conn.execute(
+            "UPDATE research_citations SET source_id = ?, evidence_id = ?, record_json = ? WHERE citation_id = ?",
+            ("src-history-review-001", "ev-history-review-001", json.dumps(record), "citation-test-001"),
+        )
+
+    queue = review_queue(store, editorial_profile_id="biblr-biblical")
+    claim = next(item for item in queue["claim_review_queue"] if item["claim_id"] == "claim-test-001")
+    assert claim["supporting_records"] == []
