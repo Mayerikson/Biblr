@@ -1,6 +1,6 @@
 # DSS001 — visual baseline and continuity inventory
 
-**Purpose:** inventory the existing editorial storyboard before populating the versioned Visual Bible.  
+**Purpose:** inventory the existing editorial storyboard before populating the versioned Visual Bible.
 **Status:** technical inventory only; not a human visual approval, asset license, image-generation authorization or publication gate.
 
 ## Source of truth and distinct artifacts
