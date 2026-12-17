@@ -135,11 +135,13 @@ class AuthorizationLedger:
             if not isinstance(value, str) or not value.strip():
                 raise ContractError(f"{name} is required")
         amount = decimal_amount(max_cost, field_name="max_cost")
+        if amount <= 0:
+            raise ContractError("max_cost must be greater than zero for a provider grant")
         normalized_currency = _currency(currency, field_name="currency")
         if expiry <= instant:
             raise ContractError("requested grant expiry must be in the future")
-        if isinstance(max_calls, bool) or not isinstance(max_calls, int) or max_calls < 1:
-            raise ContractError("max_calls must be an integer >= 1")
+        if isinstance(max_calls, bool) or not isinstance(max_calls, int) or not 1 <= max_calls <= 1000:
+            raise ContractError("max_calls must be an integer between 1 and 1000")
         if editorial_profile_id is not None and not editorial_profile_id.strip():
             raise ContractError("editorial_profile_id must be non-empty when provided")
         request_id = str(uuid.uuid4())
@@ -266,12 +268,14 @@ class AuthorizationLedger:
                  grant.approved_at.isoformat(), grant.expires_at.isoformat(),
                  grant.max_calls, grant.editorial_profile_id),
             )
-            conn.execute(
+            decision = conn.execute(
                 """UPDATE multimodal_grant_requests
                 SET status='APPROVED', decided_by=?, decided_at=?, grant_id=?
                 WHERE request_id=? AND status='PENDING'""",
                 (approved_by.strip(), instant.isoformat(), grant.grant_id, request_id),
             )
+            if decision.rowcount != 1:
+                raise AuthorizationError("grant request decision raced with another reviewer")
             return grant
 
     def add_grant(self, grant: AuthorizationGrant) -> None:
