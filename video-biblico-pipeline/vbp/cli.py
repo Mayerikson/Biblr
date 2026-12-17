@@ -496,6 +496,9 @@ def cmd_voice(cfg, args) -> int:
             from . import piper_voice_registry
             if not args.source:
                 raise ValueError("Piper exige --source com o WAV gerado localmente")
+            scores = (args.naturalness, args.emotion, args.style_match, args.cleanliness)
+            if any(isinstance(score, bool) or not 1 <= score <= 5 for score in scores):
+                raise ValueError("cada dimensão do score Piper deve ser um inteiro entre 1 e 5")
             receipt_path = args.source.with_suffix(args.source.suffix + ".receipt.json")
             if receipt_path.is_symlink() or not receipt_path.is_file() or receipt_path.stat().st_size > 65_536:
                 raise ValueError("recibo Piper ausente, não regular ou maior que 64 KiB")
