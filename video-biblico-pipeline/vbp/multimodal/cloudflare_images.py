@@ -126,7 +126,10 @@ def _validate_png_chunks(payload: bytes) -> None:
     offset = 8
     seen_ihdr = False
     seen_idat = False
+    idat_closed = False
+    idat_bytes = 0
     seen_iend = False
+    known_critical = {b"IHDR", b"PLTE", b"IDAT", b"IEND"}
     while offset < len(payload):
         if len(payload) - offset < 12:
             raise ImageAdapterError("PNG contains a truncated chunk header")
@@ -149,12 +152,23 @@ def _validate_png_chunks(payload: bytes) -> None:
             seen_ihdr = True
         elif chunk_type == b"IHDR":
             raise ImageAdapterError("PNG must contain exactly one IHDR chunk")
+        if len(chunk_type) != 4 or any(
+            not (65 <= byte <= 90 or 97 <= byte <= 122) for byte in chunk_type
+        ):
+            raise ImageAdapterError("PNG contains an invalid chunk type")
+        if chunk_type[0] & 0x20 == 0 and chunk_type not in known_critical:
+            raise ImageAdapterError("PNG contains an unknown critical chunk")
+        if chunk_type == b"PLTE" and (seen_idat or length == 0 or length % 3 or length > 768):
+            raise ImageAdapterError("PNG PLTE chunk has invalid position or length")
         if chunk_type == b"IDAT":
-            if seen_iend:
-                raise ImageAdapterError("PNG IDAT cannot follow IEND")
+            if idat_closed:
+                raise ImageAdapterError("PNG IDAT chunks must be consecutive")
             seen_idat = True
+            idat_bytes += length
+        elif seen_idat and chunk_type != b"IEND":
+            idat_closed = True
         if chunk_type == b"IEND":
-            if length != 0 or not seen_idat or chunk_end != len(payload):
+            if length != 0 or not seen_idat or idat_bytes == 0 or chunk_end != len(payload):
                 raise ImageAdapterError("PNG IEND must be empty, follow IDAT and end the file")
             seen_iend = True
             break
