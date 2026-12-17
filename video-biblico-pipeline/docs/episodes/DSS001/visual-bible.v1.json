@@ -1,0 +1,1716 @@
+{
+  "schema_version": "biblr.visual_bible.v1",
+  "episode_id": "DSS001",
+  "version": "1.0.0-draft.1",
+  "visual_identity": {
+    "medium": "Pintura digital cinematográfica realista; reconstruções históricas devem ser identificadas como ilustração, nunca como fotografia documental.",
+    "palette": "Paleta terrosa, ocre, areia e tons naturais, conforme orientação textual dos prompts existentes.",
+    "lighting": "Luz natural dramática ou difusa conforme a cena; parâmetros específicos ainda não aprovados.",
+    "texture": "Textura visual realista e documental discreta; sem inscrições ou textos legíveis inventados.",
+    "aspect_ratio": "16:9 como formato de trabalho proposto; confirmar contra a configuração efetiva de renderização antes da produção.",
+    "style_reference": "Nenhuma referência visual-mestra foi localizada/aprovada; identidade derivada apenas das instruções textuais existentes."
+  },
+  "visual_identity_provenance": {
+    "medium": {
+      "provenance": "INFERRED",
+      "description": "Pintura digital cinematográfica realista; reconstruções históricas devem ser identificadas como ilustração, nunca como fotografia documental.",
+      "inference_basis": "Derivado exclusivamente das instruções textuais de direção de arte dos prompts do storyboard DSS001; não é evidência de imagem produzida nem aprovação editorial."
+    },
+    "palette": {
+      "provenance": "INFERRED",
+      "description": "Paleta terrosa, ocre, areia e tons naturais, conforme orientação textual dos prompts existentes.",
+      "inference_basis": "Derivado exclusivamente das instruções textuais de direção de arte dos prompts do storyboard DSS001; não é evidência de imagem produzida nem aprovação editorial."
+    },
+    "lighting": {
+      "provenance": "INFERRED",
+      "description": "Luz natural dramática ou difusa conforme a cena; parâmetros específicos ainda não aprovados.",
+      "inference_basis": "Derivado exclusivamente das instruções textuais de direção de arte dos prompts do storyboard DSS001; não é evidência de imagem produzida nem aprovação editorial."
+    },
+    "texture": {
+      "provenance": "INFERRED",
+      "description": "Textura visual realista e documental discreta; sem inscrições ou textos legíveis inventados.",
+      "inference_basis": "Derivado exclusivamente das instruções textuais de direção de arte dos prompts do storyboard DSS001; não é evidência de imagem produzida nem aprovação editorial."
+    },
+    "aspect_ratio": {
+      "provenance": "INFERRED",
+      "description": "16:9 como formato de trabalho proposto; confirmar contra a configuração efetiva de renderização antes da produção.",
+      "inference_basis": "Derivado exclusivamente das instruções textuais de direção de arte dos prompts do storyboard DSS001; não é evidência de imagem produzida nem aprovação editorial."
+    },
+    "style_reference": {
+      "provenance": "INFERRED",
+      "description": "Nenhuma referência visual-mestra foi localizada/aprovada; identidade derivada apenas das instruções textuais existentes.",
+      "inference_basis": "Derivado exclusivamente das instruções textuais de direção de arte dos prompts do storyboard DSS001; não é evidência de imagem produzida nem aprovação editorial."
+    }
+  },
+  "scenes": [
+    {
+      "scene_id": 1,
+      "narrative_function": "Bloco editorial gancho. Intenção visual declarada: Plano geral das falésias calcárias do Deserto da Judeia junto ao Mar Morto; a abertura escura de uma caverna domina a composição. A imagem estabelece o mistério sem representar a descoberta como fotografia documental.",
+      "visual_category": "paisagem_historica",
+      "composition": {
+        "shot": "wide",
+        "movement": "pan_right"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "JUDEAN_DESERT_DEAD_SEA",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 1; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 1 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": []
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=1]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 2,
+      "narrative_function": "Bloco editorial secao_1. Intenção visual declarada: Mapa cartográfico ilustrado, visto de cima, mostrando a bacia do Mar Morto, o Deserto da Judeia e a localização relativa de Qumran; sem rótulos, legendas ou nomes gerados dentro da imagem.",
+      "visual_category": "visualizacao_geografica",
+      "composition": {
+        "shot": "wide",
+        "movement": "pan_left"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "DEAD_SEA_QUMRAN_GEOGRAPHIC_CONTEXT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 2; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 2 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": []
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=2]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 3,
+      "narrative_function": "Bloco editorial secao_1. Intenção visual declarada: Reconstrução panorâmica da Judeia no período do Segundo Templo, com colinas áridas, caminhos de terra e construções de pedra compatíveis com a Antiguidade; sem monumentos identificáveis não documentados.",
+      "visual_category": "paisagem_historica",
+      "composition": {
+        "shot": "wide",
+        "movement": "pan_right"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "JUDEA_SECOND_TEMPLE_PERIOD",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 3; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 3 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": []
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=3]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 4,
+      "narrative_function": "Bloco editorial secao_1. Intenção visual declarada: Vista ao nível dos olhos de um pequeno grupo de pessoas em um espaço de estudo judaico antigo, reunidas em torno de rolos e recipientes; representação genérica da diversidade do período, sem insígnias sectárias nem afirmar que sejam essênios.",
+      "visual_category": "ilustracao_narrativa",
+      "composition": {
+        "shot": "medium",
+        "movement": "zoom_in_slow"
+      },
+      "continuity": {
+        "characters": [
+          {
+            "entity_id": "GENERIC_ANCIENT_JUDEAN_STUDY_GROUP",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 4; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 4 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "locations": [
+          {
+            "entity_id": "ANCIENT_JUDEAN_STUDY_SPACE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 4; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 4 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": []
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=4]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 5,
+      "narrative_function": "Bloco editorial secao_1. Intenção visual declarada: Detalhe de fragmentos de pergaminho e um fragmento de cerâmica sobre superfície neutra de conservação; composição sugere evidências incompletas e debate acadêmico, sem símbolos que identifiquem uma comunidade específica.",
+      "visual_category": "representacao_de_artefato",
+      "composition": {
+        "shot": "close_up",
+        "movement": "static"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "MANUSCRIPT_CONSERVATION_SURFACE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 5; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 5 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "MANUSCRIPT_FRAGMENT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 5; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 5 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          },
+          {
+            "entity_id": "CERAMIC_FRAGMENT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 5; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 5 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=5]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 6,
+      "narrative_function": "Bloco editorial secao_2. Intenção visual declarada: Reconstituição artística de dois pastores beduínos caminhando com pequeno rebanho junto às falésias de Qumran em 1947; roupas simples e ambiente plausíveis para a região, sem dramatização heroica ou detalhes não documentados.",
+      "visual_category": "paisagem_historica",
+      "composition": {
+        "shot": "wide",
+        "movement": "pan_left"
+      },
+      "continuity": {
+        "characters": [
+          {
+            "entity_id": "GENERIC_BEDOUIN_SHEPHERDS",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 6; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 6 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "locations": [
+          {
+            "entity_id": "QUMRAN_CLIFFS_1947",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 6; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 6 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": []
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=6]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 7,
+      "narrative_function": "Bloco editorial secao_2. Intenção visual declarada: Recipiente antigo de cerâmica parcialmente visível na entrada de uma caverna calcária; enquadramento médio que liga o objeto ao ambiente, sem mostrar uma ação inventada como fato.",
+      "visual_category": "representacao_de_artefato",
+      "composition": {
+        "shot": "medium",
+        "movement": "zoom_in_slow"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "QUMRAN_CAVE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 7; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 7 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "CERAMIC_VESSEL",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 7; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 7 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=7]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 8,
+      "narrative_function": "Bloco editorial secao_2. Intenção visual declarada: Interior amplo de caverna desértica com alguns jarros de cerâmica e pequenos rolos ou fragmentos parcialmente visíveis; evitar fileiras excessivas de objetos ou manuscritos intactos em quantidade irreal.",
+      "visual_category": "representacao_de_artefato",
+      "composition": {
+        "shot": "wide",
+        "movement": "pan_right"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "QUMRAN_CAVE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 8; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 8 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "CERAMIC_VESSEL",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 8; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 8 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          },
+          {
+            "entity_id": "MANUSCRIPT_ROLL_OR_FRAGMENT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 8; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 8 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=8]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 9,
+      "narrative_function": "Bloco editorial secao_2. Intenção visual declarada: Detalhe de mãos de pesquisador organizando notas e observando um fragmento sobre uma mesa de trabalho histórica do século XX; sem transações comerciais, sem documentos com texto legível inventado.",
+      "visual_category": "ilustracao_narrativa",
+      "composition": {
+        "shot": "close_up",
+        "movement": "static"
+      },
+      "continuity": {
+        "characters": [
+          {
+            "entity_id": "GENERIC_RESEARCHER",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 9; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 9 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "locations": [
+          {
+            "entity_id": "TWENTIETH_CENTURY_RESEARCH_WORKSPACE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 9; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 9 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "MANUSCRIPT_FRAGMENT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 9; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 9 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=9]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 10,
+      "narrative_function": "Bloco editorial secao_3. Intenção visual declarada: O Grande Rolo de Isaías 1QIsaᵃ apresentado longitudinalmente em suporte museológico de conservação, mostrando a extensão do manuscrito sem tentar reproduzir letras ou colunas legíveis falsas.",
+      "visual_category": "representacao_de_artefato",
+      "composition": {
+        "shot": "wide",
+        "movement": "pan_left"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "MUSEUM_CONSERVATION_DISPLAY",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 10; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 10 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "GREAT_ISAIAH_SCROLL_1QISAA",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 10; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 10 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=10]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 11,
+      "narrative_function": "Bloco editorial secao_3. Intenção visual declarada: Macro de uma pequena área de pergaminho antigo com colunas de escrita hebraica manuscrita apenas como textura visual não legível; não imitar uma passagem específica nem afirmar reprodução fac-similar.",
+      "visual_category": "representacao_de_artefato",
+      "composition": {
+        "shot": "close_up",
+        "movement": "zoom_in_slow"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "MANUSCRIPT_DETAIL_STUDY",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 11; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 11 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "MANUSCRIPT_FRAGMENT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 11; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 11 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=11]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 12,
+      "narrative_function": "Bloco editorial secao_3. Intenção visual declarada: Pesquisadores em ambiente acadêmico contemporâneo comparando reproduções ampliadas de manuscritos em monitores; foco nas pessoas e na comparação, telas sem texto legível inventado.",
+      "visual_category": "ilustracao_narrativa",
+      "composition": {
+        "shot": "medium",
+        "movement": "pan_right"
+      },
+      "continuity": {
+        "characters": [
+          {
+            "entity_id": "GENERIC_CONTEMPORARY_RESEARCHERS",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 12; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 12 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "locations": [
+          {
+            "entity_id": "CONTEMPORARY_ACADEMIC_WORKSPACE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 12; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 12 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": []
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=12]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 13,
+      "narrative_function": "Bloco editorial secao_3. Intenção visual declarada: Detalhe de dois testemunhos manuscritos ou reproduções lado a lado sobre mesa neutra, com pequenas diferenças visuais de conservação e escrita não legível; não sugerir que as variantes específicas estejam sendo exibidas.",
+      "visual_category": "representacao_de_artefato",
+      "composition": {
+        "shot": "close_up",
+        "movement": "static"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "MANUSCRIPT_COMPARISON_WORKSPACE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 13; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 13 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "MANUSCRIPT_WITNESS_A",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 13; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 13 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          },
+          {
+            "entity_id": "MANUSCRIPT_WITNESS_B",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 13; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 13 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=13]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 14,
+      "narrative_function": "Bloco editorial secao_4. Intenção visual declarada: Composição organizada de diferentes tipos de documentos antigos: rolos, fragmentos, pequenas peças de pergaminho e recipientes; variedade material sem adicionar objetos modernos ou textos inventados.",
+      "visual_category": "representacao_de_artefato",
+      "composition": {
+        "shot": "wide",
+        "movement": "pan_left"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "DOCUMENT_COLLECTION_DISPLAY",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 14; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 14 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "ANCIENT_SCROLL",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 14; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 14 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          },
+          {
+            "entity_id": "MANUSCRIPT_FRAGMENT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 14; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 14 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          },
+          {
+            "entity_id": "CERAMIC_VESSEL",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 14; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 14 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=14]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 15,
+      "narrative_function": "Bloco editorial secao_4. Intenção visual declarada: Cena de vida comunitária judaica antiga em pátio de pedra, com pessoas lendo e conversando em pequenos grupos; reconstrução genérica do período do Segundo Templo, sem identificar o grupo como essênio.",
+      "visual_category": "ilustracao_narrativa",
+      "composition": {
+        "shot": "medium",
+        "movement": "zoom_in_slow"
+      },
+      "continuity": {
+        "characters": [
+          {
+            "entity_id": "GENERIC_ANCIENT_JUDEAN_COMMUNITY",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 15; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 15 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "locations": [
+          {
+            "entity_id": "ANCIENT_JUDEAN_COMMUNAL_COURTYARD",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 15; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 15 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": []
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=15]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 16,
+      "narrative_function": "Bloco editorial secao_4. Intenção visual declarada: Close-up de manuscrito antigo aberto sobre mesa, acompanhado por outro pequeno fragmento; a cena evoca regras, hinos e comentários sem inserir símbolos religiosos específicos ou escrita falsa legível.",
+      "visual_category": "representacao_de_artefato",
+      "composition": {
+        "shot": "close_up",
+        "movement": "static"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "MANUSCRIPT_STUDY_TABLE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 16; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 16 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "ANCIENT_MANUSCRIPT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 16; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 16 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          },
+          {
+            "entity_id": "MANUSCRIPT_FRAGMENT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 16; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 16 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=16]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 17,
+      "narrative_function": "Bloco editorial secao_4. Intenção visual declarada: Pesquisador em laboratório de manuscritos examinando fragmentos com lupa e fichas de catalogação; expressão concentrada, ambiente acadêmico neutro, sem conclusões visuais definitivas sobre autoria.",
+      "visual_category": "ilustracao_narrativa",
+      "composition": {
+        "shot": "medium",
+        "movement": "pan_left"
+      },
+      "continuity": {
+        "characters": [
+          {
+            "entity_id": "GENERIC_MANUSCRIPT_RESEARCHER",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 17; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 17 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "locations": [
+          {
+            "entity_id": "MANUSCRIPT_RESEARCH_LAB",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 17; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 17 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "MANUSCRIPT_FRAGMENT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 17; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 17 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=17]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 18,
+      "narrative_function": "Bloco editorial secao_5. Intenção visual declarada: Vista ampla de caverna natural nas falésias áridas do Deserto da Judeia, com luz diurna entrando pela abertura e interior sombreado; representação sóbria das condições ambientais, sem alegar microclima exato.",
+      "visual_category": "paisagem_historica",
+      "composition": {
+        "shot": "wide",
+        "movement": "pan_right"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "JUDEAN_DESERT_CAVE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 18; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 18 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": []
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=18]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 19,
+      "narrative_function": "Bloco editorial secao_5. Intenção visual declarada: Macro de fragmento de pergaminho antigo com bordas irregulares, fissuras e textura ressecada; material frágil isolado sobre suporte de conservação, sem dramatização de dano.",
+      "visual_category": "representacao_de_artefato",
+      "composition": {
+        "shot": "close_up",
+        "movement": "zoom_in_slow"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "CONSERVATION_SUPPORT_SURFACE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 19; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 19 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "MANUSCRIPT_FRAGMENT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 19; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 19 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=19]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 20,
+      "narrative_function": "Bloco editorial secao_5. Intenção visual declarada: Conservador especializado trabalhando em bancada limpa, com instrumentos delicados e fragmento apoiado em suporte apropriado; luvas apenas se compatíveis com o procedimento representado, sem tocar diretamente o manuscrito.",
+      "visual_category": "ilustracao_narrativa",
+      "composition": {
+        "shot": "medium",
+        "movement": "pan_left"
+      },
+      "continuity": {
+        "characters": [
+          {
+            "entity_id": "GENERIC_MANUSCRIPT_CONSERVATOR",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 20; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 20 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "locations": [
+          {
+            "entity_id": "MANUSCRIPT_CONSERVATION_BENCH",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 20; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 20 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "MANUSCRIPT_FRAGMENT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 20; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 20 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=20]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 21,
+      "narrative_function": "Bloco editorial secao_5. Intenção visual declarada: Detalhe de sistema fotográfico de documentação digital capturando um fragmento sem contato físico; foco no manuscrito e no equipamento óptico, monitor desfocado e sem interface ou texto inventado.",
+      "visual_category": "ilustracao_narrativa",
+      "composition": {
+        "shot": "close_up",
+        "movement": "static"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "DIGITAL_DOCUMENTATION_WORKSPACE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 21; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 21 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "MANUSCRIPT_FRAGMENT",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 21; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 21 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=21]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 22,
+      "narrative_function": "Bloco editorial secao_6. Intenção visual declarada: Sala de pesquisa contemporânea com estudiosos consultando reproduções digitais e documentação de manuscritos; composição ampla que comunica o alcance acadêmico do acervo sem mostrar marcas institucionais inventadas.",
+      "visual_category": "ilustracao_narrativa",
+      "composition": {
+        "shot": "wide",
+        "movement": "pan_right"
+      },
+      "continuity": {
+        "characters": [
+          {
+            "entity_id": "GENERIC_CONTEMPORARY_SCHOLARS",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 22; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 22 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "locations": [
+          {
+            "entity_id": "CONTEMPORARY_RESEARCH_ROOM",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 22; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 22 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": []
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=22]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 23,
+      "narrative_function": "Bloco editorial secao_6. Intenção visual declarada: Dois pesquisadores comparam reproduções de testemunhos textuais em mesa de estudo; enquadramento médio nas mãos, documentos e diálogo, sem apresentar uma conclusão absoluta.",
+      "visual_category": "ilustracao_narrativa",
+      "composition": {
+        "shot": "medium",
+        "movement": "zoom_in_slow"
+      },
+      "continuity": {
+        "characters": [
+          {
+            "entity_id": "GENERIC_TEXTUAL_RESEARCHERS",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 23; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 23 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "locations": [
+          {
+            "entity_id": "TEXTUAL_COMPARISON_WORKSPACE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 23; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 23 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "MANUSCRIPT_REPRODUCTIONS",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 23; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 23 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=23]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 24,
+      "narrative_function": "Bloco editorial secao_6. Intenção visual declarada: Pequenos fragmentos catalogados em sequência sobre fundo neutro, com etiquetas discretas sem caracteres legíveis; a composição destaca que os documentos e suas atribuições são objeto de pesquisa.",
+      "visual_category": "representacao_de_artefato",
+      "composition": {
+        "shot": "close_up",
+        "movement": "static"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "CATALOGUED_FRAGMENT_DISPLAY",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 24; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 24 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "CATALOGUED_MANUSCRIPT_FRAGMENTS",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 24; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 24 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=24]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 25,
+      "narrative_function": "Bloco editorial secao_6. Intenção visual declarada: Plano geral contemplativo das cavernas de Qumran e da paisagem do Mar Morto sob luz do fim da tarde; horizonte amplo e escala humana ausente, sugerindo perguntas ainda abertas.",
+      "visual_category": "paisagem_historica",
+      "composition": {
+        "shot": "wide",
+        "movement": "pan_left"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "QUMRAN_DEAD_SEA_LANDSCAPE",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 25; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 25 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": []
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=25]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 26,
+      "narrative_function": "Bloco editorial conclusao. Intenção visual declarada: Composição museológica sóbria de manuscritos e fragmentos preservados em suportes adequados, sugerindo a diversidade documental e o trabalho de conservação; sem etiquetas legíveis inventadas.",
+      "visual_category": "representacao_de_artefato",
+      "composition": {
+        "shot": "medium",
+        "movement": "zoom_in_slow"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "MUSEUM_CONSERVATION_DISPLAY",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 26; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 26 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": [
+          {
+            "entity_id": "PRESERVED_MANUSCRIPTS_AND_FRAGMENTS",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 26; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 26 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ]
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=26]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    },
+    {
+      "scene_id": 27,
+      "narrative_function": "Bloco editorial conclusao. Intenção visual declarada: Plano final amplo das falésias e cavernas de Qumran junto ao Mar Morto ao entardecer; horizonte amplo e composição contemplativa que encerra o documentário sem texto na imagem.",
+      "visual_category": "paisagem_historica",
+      "composition": {
+        "shot": "wide",
+        "movement": "pan_right"
+      },
+      "continuity": {
+        "characters": [],
+        "locations": [
+          {
+            "entity_id": "JUDEAN_DESERT_DEAD_SEA",
+            "provenance": "INFERRED",
+            "description": "Identidade visual de continuidade proposta para a cena 27; não identifica pessoa, objeto ou local específico documentado.",
+            "inference_basis": "Papel genérico derivado da descrição textual da cena 27 no storyboard DSS001; confirmar por referência visual real antes de aprovar continuidade."
+          }
+        ],
+        "artifacts": []
+      },
+      "references": [],
+      "checks": [
+        {
+          "check_id": "visual_identity",
+          "status": "WARN",
+          "rationale": "A direção de arte foi inferida dos prompts textuais; não existe referência visual-mestra aprovada.",
+          "evidence": "Storyboard DSS001, campo prompt_imagem/descricao; nenhuma imagem de produção anexada."
+        },
+        {
+          "check_id": "scene_composition",
+          "status": "PASS",
+          "rationale": "Metadados de enquadramento e movimento estão presentes e pertencem ao contrato do renderer; este PASS não avalia imagem renderizada.",
+          "evidence": "docs/episodes/DSS001/storyboard.json#cenas[id=27]"
+        },
+        {
+          "check_id": "continuity",
+          "status": "NOT_ASSESSED",
+          "rationale": "Ainda não há conjunto de imagens de produção para comparar identidade, geografia, artefatos e continuidade entre cenas.",
+          "evidence": "Nenhum asset visual de produção foi fornecido ou verificado."
+        },
+        {
+          "check_id": "historical_accuracy",
+          "status": "NOT_ASSESSED",
+          "rationale": "A intenção textual contém salvaguardas, mas nenhuma imagem final foi confrontada com fontes históricas por revisão humana.",
+          "evidence": "Revisão visual de assets pendente; referências textuais do roteiro não são prova visual."
+        },
+        {
+          "check_id": "rights",
+          "status": "NOT_ASSESSED",
+          "rationale": "Nenhum asset visual final ou licença foi registrado. Referências bibliográficas do roteiro não são licenças de imagem.",
+          "evidence": "Registro de assets/licenças ainda vazio."
+        }
+      ]
+    }
+  ]
+}
