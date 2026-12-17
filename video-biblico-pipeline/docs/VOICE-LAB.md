@@ -187,11 +187,19 @@ chamadas TTS remotas. Ele não herda aprovação editorial nem direitos de outro
    do modelo está arquivada na ficha local do perfil.
 5. Execute o episódio até NARRACAO com o ambiente local preparado:
    `python scripts/vbp.py run --episode DSS001 --until NARRACAO`
-6. Inspecione o WAV gerado, ouça a amostra e registre a avaliação humana antes de
-   selecionar a voz para produção.
+6. Inspecione o WAV gerado e faça a avaliação auditiva humana. Registre o resultado
+   e a evidência de licença no pacote editorial/registro de ativos do episódio.
+
+**Limitação de integração atual:** Piper está disponível como provedor local do
+pipeline de narração, mas ainda não faz parte do catálogo de provedores do comando
+`vbp voice bind/score/select`. Portanto, não execute esses comandos com
+`--provider piper`: a CLI rejeita esse valor. A amostra Piper pode ser testada no
+pipeline e avaliada manualmente, mas ainda não recebe seleção versionada pelo Voice
+Lab. A integração formal entre Piper e o ciclo de perfil/auditoria/seleção do Voice
+Lab permanece uma entrega técnica separada.
 
 O adaptador valida a presença e a identidade SHA-256 do modelo e do JSON, confere
-a frequência declarada contra o WAV, e descarta saídas se os arquivos de referência
+a frequência declarada contra o WAV e descarta saídas se os arquivos de referência
 mudarem ou desaparecerem durante a síntese. O cache é vinculado ao conteúdo dos
 dois arquivos, não apenas ao caminho.
 
