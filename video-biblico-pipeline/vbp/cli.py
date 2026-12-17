@@ -33,7 +33,7 @@ def _print(obj) -> None:
 
 
 def cmd_multimodal(cfg, args) -> int:
-    """Inspeção e revogação explícita do ledger multimodal; nunca cria grants."""
+    """Operações explícitas e auditáveis do ledger multimodal; requests não autorizam dispatch."""
     from .multimodal import AuthorizationLedger
 
     ledger = AuthorizationLedger(cfg.workspace / "multimodal.sqlite3")
