@@ -299,9 +299,13 @@ class AuthorizationLedger:
             reservation_rows = conn.execute(
                 "SELECT status, COUNT(*) AS total FROM multimodal_reservations GROUP BY status ORDER BY status"
             ).fetchall()
+            request_rows = conn.execute(
+                "SELECT status, COUNT(*) AS total FROM multimodal_grant_requests GROUP BY status ORDER BY status"
+            ).fetchall()
         return {
             "grants_total": int(grant_rows["total"] or 0),
             "grants_revoked": int(grant_rows["revoked"] or 0),
+            "grant_requests_by_status": {row["status"]: int(row["total"]) for row in request_rows},
             "reservations_by_status": {row["status"]: int(row["total"]) for row in reservation_rows},
         }
 
