@@ -73,6 +73,26 @@ modelo = "openai/gpt-oss-20b"
 api_key_env = "GROQ_API_KEY"
 custo_por_1k_tokens_brl = 0.0
 
+# Catálogo multimodal de metadados. Não ativa chamadas nem credenciais.
+# OpenRouter é o gateway preferencial para modelos LLM compatíveis.
+[multimodal]
+enabled = false
+routing_mode = "manual"           # manual | automatic
+allow_verified_zero_cost = false
+require_commercial_use = true
+
+[multimodal.providers.openrouter]
+provider_id = "openrouter"
+model_id = "REPLACE_WITH_BENCHMARKED_MODEL_ID"
+enabled = false                   # ativação depende de benchmark, preço, termos e autorização
+capabilities = ["text"]
+operations = ["complete"]
+quality_score = 0.0
+privacy_classes = ["remote_allowed"]
+commercial_use = false
+# Não configure price como 0 para representar preço desconhecido.
+# Adicione [multimodal.providers.openrouter.price] somente após verificar tarifa oficial.
+
 [storyboard]
 usar_llm = true                  # LLM só descreve a composição; o plano é escolhido por regras. Falhou? segue com regras.
 
