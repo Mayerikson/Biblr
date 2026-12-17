@@ -224,3 +224,19 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 Quando `research.require_evidence=true`, o estágio ROTEIRO grava no SQLite uma política obrigatória por episódio antes de validar o tipo documental ou iniciar chamadas ao LLM. A aprovação final consulta essa política: se o manifesto de pesquisa for removido do `roteiro.json`, o episódio continua bloqueado. Isso evita que a remoção acidental do manifesto transforme um roteiro fundamentado em roteiro legado aprovável.
 
 A política permanece vinculada ao episódio mesmo que a configuração local seja posteriormente alterada. Para desativar intencionalmente a exigência em um episódio já marcado, é necessária uma operação administrativa explícita e rastreável; não se deve apagar o manifesto nem alterar a configuração como forma de contornar o gate.
+
+
+## Gate estrito do manifesto do roteiro
+
+Quando a pesquisa fundamentada está habilitada, cada seção do roteiro deve
+declarar ao menos um `claim_id` existente no contexto autorizado. O manifesto
+falha fechado se encontrar:
+
+- seção sem `claim_id`;
+- identificador de afirmação inexistente ou fora do contexto;
+- fonte de proveniência ausente para uma afirmação utilizada.
+
+O pipeline não remove referências inválidas silenciosamente nem produz um
+manifesto parcial que pareça completo. Esses controles garantem integridade
+estrutural da rastreabilidade; não substituem a revisão humana das fontes,
+afirmações e do roteiro.
