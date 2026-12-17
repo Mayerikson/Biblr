@@ -761,7 +761,15 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             if proc.returncode != 0:
                 target.unlink(missing_ok=True)
                 raise RuntimeError(f"Piper encerrou com código {proc.returncode}")
-            if (sha256_file(model_path), sha256_file(Path(str(model_path) + ".json"))) != piper_identity[1:3]:
+            try:
+                current_identity = (
+                    sha256_file(model_path),
+                    sha256_file(Path(str(model_path) + ".json")),
+                )
+            except OSError:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("Modelo Piper ou metadados desapareceram durante a síntese") from None
+            if current_identity != piper_identity[1:3]:
                 target.unlink(missing_ok=True)
                 raise RuntimeError("Modelo Piper ou metadados foram alterados durante a síntese")
             try:
