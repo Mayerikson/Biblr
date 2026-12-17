@@ -1,0 +1,50 @@
+import json
+from types import SimpleNamespace
+
+from vbp import cli
+
+
+def test_multimodal_audit_cli_uses_configured_workspace(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "load_config", lambda _path: SimpleNamespace(workspace=tmp_path))
+    assert cli.main(["multimodal", "audit"]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["grants_total"] == 0
+    assert result["grant_requests_by_status"] == {}
+    assert (tmp_path / "multimodal.sqlite3").exists()
+
+
+def test_multimodal_request_cli_creates_pending_only(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "load_config", lambda _path: SimpleNamespace(workspace=tmp_path))
+    code = cli.main([
+        "multimodal", "request",
+        "--provider", "cloudflare", "--model", "flux-test",
+        "--capability", "image_generation", "--operation", "generate",
+        "--max-cost", "0.25", "--currency", "USD",
+        "--requested-by", "producer", "--expires-at", "2026-12-20T00:00:00Z",
+        "--max-calls", "2",
+    ])
+    assert code == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "PENDING"
+    assert "nenhuma autorização foi emitida" in result["message"]
+
+
+def test_multimodal_approval_cli_requires_explicit_confirmation(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "load_config", lambda _path: SimpleNamespace(workspace=tmp_path))
+    code = cli.main([
+        "multimodal", "approve-request",
+        "--request-id", "missing", "--approved-by", "reviewer",
+    ])
+    assert code == 2
+    assert "--confirm" in capsys.readouterr().err
+
+
+def test_multimodal_rejection_cli_requires_explicit_confirmation(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "load_config", lambda _path: SimpleNamespace(workspace=tmp_path))
+    code = cli.main([
+        "multimodal", "reject-request",
+        "--request-id", "missing", "--rejected-by", "reviewer",
+        "--reason", "scope not approved",
+    ])
+    assert code == 2
+    assert "--confirm" in capsys.readouterr().err
