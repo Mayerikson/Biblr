@@ -54,6 +54,12 @@ SHOT_MOTION = {
     "high_angle": "zoom_out", "birds_eye": "zoom_out_slow", "dutch_angle": "zoom_in_slow", "pov": "zoom_in",
 }
 
+# All motions supported by the renderer. SHOT_MOTION contains defaults, not an allowlist.
+SUPPORTED_MOTIONS = frozenset({
+    "zoom_in", "zoom_in_slow", "zoom_out", "zoom_out_slow",
+    "pan_right", "pan_left", "tilt_up", "static", "dutch",
+})
+
 def _normalize_visual_text(value: str) -> str:
     """Normalização estável para regras lexicais em português."""
     normalized = unicodedata.normalize("NFKD", str(value).casefold())
