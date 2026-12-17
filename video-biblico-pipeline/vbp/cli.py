@@ -13,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence
+from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence
 from .art_review import review_storyboard
 from .config import ROOT, load_config
 from .llm import FakeProvider
@@ -700,6 +700,32 @@ def _write_trend_report(output: Path, result: dict) -> None:
         staged.replace(output)
 
 
+def cmd_alerts(cfg, args) -> int:
+    """Monitor curated RSS/Atom feeds and import selected entries into Research."""
+    try:
+        state = _state(cfg)
+        if args.action == "add":
+            _print(alert_intelligence.register_feed(state, args.url, args.label, editorial_profile_id=args.profile))
+            return 0
+        if args.action == "list":
+            _print(alert_intelligence.list_feeds(state)); return 0
+        if args.action == "collect":
+            if not args.confirm_network: raise ValueError("a coleta do feed exige --confirm-network")
+            result = alert_intelligence.collect_feed(state, args.feed_id); _print(result)
+            return 0 if result["status"] == "ok" else 1
+        if args.action == "entries":
+            _print(alert_intelligence.list_entries(state, args.feed_id, limit=args.limit)); return 0
+        if args.action == "import":
+            if not args.confirm_network: raise ValueError("a captura do artigo exige --confirm-network")
+            result = alert_intelligence.import_entry(state, research_cli.ResearchStore(state), args.entry_id)
+            _print(result); return 0
+    except (alert_intelligence.AlertIntelligenceError, research_cli.ResearchDiscoveryError) as exc:
+        print(f"alerts: {exc}", file=sys.stderr); return 2
+    except (OSError, sqlite3.Error) as exc:
+        print(f"alerts: falha ao acessar arquivo ou banco ({type(exc).__name__})", file=sys.stderr); return 1
+    return 2
+
+
 def cmd_backup(cfg, args) -> int:
     backup_dir = cfg.workspace / "backups"
     database = cfg.workspace / "estado.sqlite3"
@@ -986,6 +1012,19 @@ def main(argv: list[str] | None = None) -> int:
     rb.add_argument("--fake-llm", action="store_true",
                     help="usa o provedor fictício de demonstração, sem chamadas externas")
 
+    alerts = sub.add_parser("alerts", help="Alert Intelligence: feeds RSS/Atom monitorados")
+    alerts_sub = alerts.add_subparsers(dest="action", required=True)
+    aa = alerts_sub.add_parser("add", help="registra URL RSS/Atom curada")
+    aa.add_argument("--url", required=True); aa.add_argument("--label", required=True)
+    aa.add_argument("--profile", default="biblr-biblical")
+    alerts_sub.add_parser("list", help="lista feeds sem revelar URLs")
+    ac = alerts_sub.add_parser("collect", help="coleta novas entradas")
+    ac.add_argument("--feed-id", required=True); ac.add_argument("--confirm-network", action="store_true")
+    ae = alerts_sub.add_parser("entries", help="lista sinais descobertos")
+    ae.add_argument("--feed-id"); ae.add_argument("--limit", type=int, default=50)
+    ai = alerts_sub.add_parser("import", help="captura artigo selecionado no Research Store")
+    ai.add_argument("--entry-id", required=True); ai.add_argument("--confirm-network", action="store_true")
+
     trends = sub.add_parser("trends", help="Trend Intelligence: tendências e sazonalidade editorial")
     trends_sub = trends.add_subparsers(dest="action", required=True)
     tc = trends_sub.add_parser("collect", help="coleta tendências atuais do Google Trends RSS")
@@ -1033,7 +1072,7 @@ def main(argv: list[str] | None = None) -> int:
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
                 "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
-                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends}
+                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts}
     return handlers[args.cmd](cfg, args)
 
 
