@@ -144,3 +144,37 @@ def test_approve_command_enforces_and_revalidates_research_gates(tmp_path):
     ok, reason = is_approved(state, "TEST-001", episode_dir)
     assert not ok
     assert "fonte" in reason
+
+
+
+def test_episode_approval_rejects_manifest_ids_not_matching_script_sections(tmp_path):
+    store, claim_id, source_id, episode_dir, _ = make_research_episode(tmp_path)
+    record_source_review(
+        store, source_id, reviewer="source-editor",
+        decision="VERIFIED", rationale="Fonte conferida.",
+    )
+    record_claim_review(
+        store, claim_id, reviewer="fact-editor",
+        decision="APPROVED", rationale="Afirmação conferida.",
+    )
+    context = build_script_research_context(
+        store, "preservação documento", "biblr-biblical"
+    )
+    manifest = build_script_research_manifest([{
+        "titulo": "Contexto",
+        "texto": "O documento foi preservado.",
+        "referencias": context["allowed_references"],
+        "claim_ids": [claim_id],
+    }], context)
+    manifest["source_ids"] = ["src-tampered"]
+    (episode_dir / "roteiro.json").write_text(
+        json.dumps({
+            "titulo": "Teste",
+            "secoes": [{"titulo": "Contexto", "claim_ids": [claim_id]}],
+            "research_manifest": manifest,
+        }),
+        encoding="utf-8",
+    )
+    ok, reason = _research_release_check(store.state, episode_dir)
+    assert not ok
+    assert "não correspondem" in reason
