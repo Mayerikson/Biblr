@@ -240,3 +240,8 @@ O pipeline não remove referências inválidas silenciosamente nem produz um
 manifesto parcial que pareça completo. Esses controles garantem integridade
 estrutural da rastreabilidade; não substituem a revisão humana das fontes,
 afirmações e do roteiro.
+
+O gate do manifesto também verifica que cada afirmação utilizada possui
+ao menos uma evidência vinculada, com identificador de evidência, identificador
+de fonte e hash SHA-256 do trecho. Claims sem evidência ou evidências sem esses
+campos de proveniência bloqueiam o manifesto.
