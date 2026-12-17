@@ -37,7 +37,7 @@ def main() -> int:
         "visual_bible": str(bible_path.relative_to(ROOT)),
         "storyboard": str(storyboard_path.relative_to(ROOT)),
     }
-    rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\\n"
+    rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")
