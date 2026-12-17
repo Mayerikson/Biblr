@@ -375,3 +375,28 @@ def test_existing_request_table_is_migrated_with_rejection_reason_column(tmp_pat
             "PRAGMA table_info(multimodal_grant_requests)"
         ).fetchall()}
     assert "decision_reason" in columns
+
+
+
+@pytest.mark.parametrize("amount", ["0", "-0.01"])
+def test_grant_request_rejects_zero_or_negative_budget(tmp_path, amount):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    with pytest.raises(Exception, match="greater than zero"):
+        ledger.request_grant(
+            provider_id="cloudflare", model_id="flux-test",
+            capability="image_generation", operation="generate",
+            max_cost=amount, currency="USD", requested_by="producer",
+            expires_at=NOW + timedelta(days=1), now=NOW,
+        )
+
+
+@pytest.mark.parametrize("calls", [0, -1, 1001, True])
+def test_grant_request_rejects_unbounded_call_count(tmp_path, calls):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    with pytest.raises(Exception, match="between 1 and 1000"):
+        ledger.request_grant(
+            provider_id="cloudflare", model_id="flux-test",
+            capability="image_generation", operation="generate",
+            max_cost="0.25", currency="USD", requested_by="producer",
+            expires_at=NOW + timedelta(days=1), max_calls=calls, now=NOW,
+        )
