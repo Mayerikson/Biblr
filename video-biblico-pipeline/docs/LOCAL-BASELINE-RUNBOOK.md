@@ -26,6 +26,10 @@ O JSON é salvo por padrão em workspace/baseline/local-baseline-<timestamp>.jso
 
 O arquivo de relatório fica no workspace ignorado pelo Git. O script não executa git checkout, reset, clean, commit ou merge. Se houver falha, o processo retorna código 1 e mantém o relatório para diagnóstico.
 
+## Integridade dos fixtures versionados
+
+Os arquivos Markdown do corpus de pesquisa versionado usam LF via `.gitattributes`. A verificação do manifesto também normaliza CRLF para LF antes de comparar SHA-256, pois o Git pode converter finais de linha no checkout Windows. Isso mantém a verificação do conteúdo independente da plataforma sem desativar a validação de integridade.
+
 ## Limitações
 
 - O relatório descreve o estado local coletado, não uma implantação de nuvem.
