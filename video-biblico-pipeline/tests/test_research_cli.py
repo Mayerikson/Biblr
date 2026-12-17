@@ -263,3 +263,103 @@ def test_review_queue_hides_cross_profile_supporting_evidence(tmp_path):
     queue = review_queue(store, editorial_profile_id="biblr-biblical")
     claim = next(item for item in queue["claim_review_queue"] if item["claim_id"] == "claim-test-001")
     assert claim["supporting_records"] == []
+
+def test_ingest_url_captures_curated_source_without_llm_and_is_idempotent(tmp_path):
+    from vbp.research_cli import ingest_url
+    from vbp.research_discovery import FetchResult
+
+    class FakeFetcher:
+        def __init__(self):
+            self.calls = []
+
+        def fetch(self, url):
+            self.calls.append(url)
+            return FetchResult(
+                url="https://archive.example.org/records",
+                content_type="text/html",
+                data=(
+                    b"<html><body><h1>Archive records</h1>"
+                    b"<p>The archive preserves manuscript records and their provenance.</p>"
+                    b"</body></html>"
+                ),
+            )
+
+    store = make_store(tmp_path)
+    fetcher = FakeFetcher()
+    first = ingest_url(
+        store,
+        "https://archive.example.org/records",
+        "Archive records",
+        organization="Example Archive",
+        fetcher=fetcher,
+    )
+    second = ingest_url(
+        store,
+        "https://archive.example.org/records",
+        "Archive records",
+        organization="Example Archive",
+        fetcher=fetcher,
+    )
+
+    assert first["status"] == "PASS"
+    assert first["verification_status"] == "UNVERIFIED"
+    assert first["human_review_required"] is True
+    assert first["llm_calls"] == 0
+    assert first["canonical_url"] == "https://archive.example.org/records"
+    assert len(first["content_sha256"]) == 64
+    assert first["evidence_count"] >= 1
+    assert first["already_ingested"] is False
+    assert second["source_id"] == first["source_id"]
+    assert second["evidence_ids"] == first["evidence_ids"]
+    assert second["already_ingested"] is True
+    assert fetcher.calls == [
+        "https://archive.example.org/records",
+        "https://archive.example.org/records",
+    ]
+    source = store.get_source(first["source_id"])
+    assert source["verification_status"] == "UNVERIFIED"
+    assert source["organization"] == "Example Archive"
+    assert len(store.search(
+        "manuscript provenance", editorial_profile_id="biblr-biblical"
+    )) >= 1
+
+
+def test_research_ingest_url_cli_requires_explicit_network_confirmation(tmp_path, monkeypatch):
+    from vbp import cli
+
+    store = make_store(tmp_path)
+    captured = []
+    monkeypatch.setattr(cli, "load_config", lambda path=None: {})
+    monkeypatch.setattr(cli, "_state", lambda cfg: store.state)
+    monkeypatch.setattr(cli, "_print", captured.append)
+
+    with pytest.raises(ValueError, match="--confirm-network"):
+        cli.main([
+            "research", "ingest-url",
+            "--url", "https://archive.example.org/records",
+            "--title", "Archive records",
+        ])
+
+    called = []
+
+    def fake_ingest_url(store_arg, url, title, **kwargs):
+        called.append((url, title, kwargs))
+        return {"status": "PASS", "llm_calls": 0, "verification_status": "UNVERIFIED"}
+
+    monkeypatch.setattr(cli.research_cli, "ingest_url", fake_ingest_url)
+    rc = cli.main([
+        "research", "ingest-url",
+        "--url", "https://archive.example.org/records",
+        "--title", "Archive records",
+        "--profile", "biblr-biblical",
+        "--organization", "Example Archive",
+        "--confirm-network",
+    ])
+
+    assert rc == 0
+    assert len(called) == 1
+    assert called[0][0:2] == (
+        "https://archive.example.org/records", "Archive records"
+    )
+    assert called[0][2]["organization"] == "Example Archive"
+    assert captured[-1]["verification_status"] == "UNVERIFIED"
