@@ -74,3 +74,28 @@ def test_synthesis_rejects_invalid_wav_and_existing_destination(tmp_path, monkey
     target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(b"keep")
     with pytest.raises(FileExistsError): piper.synthesize_sample(model, "Texto.", target)
     assert target.read_bytes() == b"keep"
+
+
+def test_synthesis_does_not_clobber_destination_created_during_publish(tmp_path, monkeypatch):
+    model = _model(tmp_path)
+    monkeypatch.setattr(piper.shutil, "which", lambda _: "/usr/bin/piper")
+
+    def fake_run(command, **kwargs):
+        _wav(Path(command[command.index("--output_file") + 1]))
+        class Result:
+            returncode = 0
+        return Result()
+
+    monkeypatch.setattr(piper.subprocess, "run", fake_run)
+    target = tmp_path / "profile" / "piper.wav"
+    real_link = piper.os.link
+
+    def competing_link(source, destination):
+        Path(destination).write_bytes(b"created-by-another-process")
+        return real_link(source, destination)
+
+    monkeypatch.setattr(piper.os, "link", competing_link)
+    with pytest.raises(FileExistsError, match="não será sobrescrito"):
+        piper.synthesize_sample(model, "Texto.", target)
+    assert target.read_bytes() == b"created-by-another-process"
+    assert not list(target.parent.glob(".piper-*.wav"))
