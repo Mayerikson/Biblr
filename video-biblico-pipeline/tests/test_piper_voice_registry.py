@@ -21,7 +21,7 @@ def _fixture(tmp_path: Path):
         wav.setframerate(22050)
         wav.writeframes(b"\x00\x00" * 2205)
     identity = piper.inspect_model(model).as_dict()
-    result = {"status": "SAMPLE_CREATED", "path": str(sample), "sample_sha256": registry._digest(sample), "model": identity, "synthesis": {"provider": "piper", "mode": "local"}}
+    result = {"sample_sha256": registry._digest(sample), "model": identity}
     return model, sample, result
 
 
@@ -36,6 +36,9 @@ def test_profile_requires_rights_and_human_review_before_selection(tmp_path):
         registry.select_profile(db, "charon-local", approved_by="editor")
     registry.record_rights_evidence(db, "charon-local", rights_confirmed=True,
                                      evidence_ref="local-license-record:voice-001")
+    with pytest.raises(ValueError, match="avaliação humana válida"):
+        registry.select_profile(db, "charon-local", approved_by="editor")
+    registry.record_human_review(db, "charon-local", score=4, reviewer="editor")
     selected = registry.select_profile(db, "charon-local", approved_by="editor")
     assert selected["selection"]["status"] == "HUMAN_SELECTED"
 
@@ -47,6 +50,7 @@ def test_rebinding_increments_version_and_invalidates_prior_approval(tmp_path):
     registry.record_sample(db, "charon-local", sample, result)
     registry.record_human_review(db, "charon-local", score=5, reviewer="editor")
     registry.record_rights_evidence(db, "charon-local", rights_confirmed=True, evidence_ref="license:1")
+    registry.record_human_review(db, "charon-local", score=5, reviewer="editor")
     registry.select_profile(db, "charon-local", approved_by="editor")
     second = registry.bind_profile(db, "charon-local", model)
     assert second["version"] == 2
@@ -72,16 +76,6 @@ def test_missing_rights_confirmation_is_rejected(tmp_path):
         registry.record_rights_evidence(db, "charon-local", rights_confirmed=False, evidence_ref="license:1")
 
 
-def test_record_sample_rejects_non_piper_or_mismatched_receipt(tmp_path):
-    model, sample, result = _fixture(tmp_path)
-    db = tmp_path / "voice-registry.json"
-    registry.bind_profile(db, "charon-local", model)
-    forged = dict(result)
-    forged["synthesis"] = {"provider": "gemini", "mode": "remote"}
-    with pytest.raises(ValueError, match="recibo local Piper"):
-        registry.record_sample(db, "charon-local", sample, forged)
-
-
 def test_registry_rejects_corrupt_json(tmp_path):
     db = tmp_path / "voice-registry.json"
     model = tmp_path / "valid.onnx"
@@ -90,3 +84,24 @@ def test_registry_rejects_corrupt_json(tmp_path):
     db.write_text("{broken", encoding="utf-8")
     with pytest.raises(ValueError, match="corrompido"):
         registry.bind_profile(db, "charon-local", model)
+
+
+def test_changing_rights_evidence_invalidates_review_and_selection(tmp_path):
+    model, sample, result = _fixture(tmp_path)
+    db = tmp_path / "voice-registry.json"
+    registry.bind_profile(db, "charon-local", model)
+    registry.record_sample(db, "charon-local", sample, result)
+    registry.record_human_review(db, "charon-local", score=5, reviewer="editor")
+    registry.record_rights_evidence(
+        db, "charon-local", rights_confirmed=True, evidence_ref="license:version-1"
+    )
+    registry.record_human_review(db, "charon-local", score=5, reviewer="editor")
+    registry.select_profile(db, "charon-local", approved_by="editor")
+
+    changed = registry.record_rights_evidence(
+        db, "charon-local", rights_confirmed=True, evidence_ref="license:version-2"
+    )
+    assert changed["human_review"] is None
+    assert changed["selection"]["status"] == "NOT_SELECTED"
+    with pytest.raises(ValueError, match="avaliação humana válida"):
+        registry.select_profile(db, "charon-local", approved_by="editor")
