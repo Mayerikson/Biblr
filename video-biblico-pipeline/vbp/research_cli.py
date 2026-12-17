@@ -128,9 +128,9 @@ def ingest_manifest(
     if (
         isinstance(max_sources, bool)
         or not isinstance(max_sources, int)
-        or not 1 <= max_sources <= 50
+        or not 1 <= max_sources <= 20
     ):
-        raise ValueError("max_sources deve estar entre 1 e 50")
+        raise ValueError("max_sources deve estar entre 1 e 20")
 
     path = Path(manifest_path)
     try:
