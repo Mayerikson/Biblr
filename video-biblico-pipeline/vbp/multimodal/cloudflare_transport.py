@@ -52,6 +52,10 @@ def _multipart_body(prompt: str, width: int, height: int, seed: int) -> tuple[by
     for name, value in (("width", width), ("height", height), ("seed", seed)):
         if isinstance(value, bool) or not isinstance(value, int):
             raise ValueError(f"{name} must be an integer")
+    if not 256 <= width <= 1920 or not 256 <= height <= 1920:
+        raise ValueError("image dimensions must be within 256..1920")
+    if width % 16 or height % 16:
+        raise ValueError("image dimensions must be multiples of 16")
 
     fields = (
         ("prompt", prompt_bytes),
@@ -149,6 +153,7 @@ class CloudflareWorkersAITransport:
         headers = {
             "Authorization": "Bearer " + api_token,
             "Accept": "application/json",
+            "Accept-Encoding": "identity",
             "Content-Type": content_type,
             "Content-Length": str(len(body)),
         }
@@ -167,6 +172,9 @@ class CloudflareWorkersAITransport:
             media_type = content_type_header.split(";", 1)[0].strip().lower()
             if media_type != "application/json":
                 raise CloudflareTransportError("Cloudflare returned an unexpected content type")
+            content_encoding = response_headers.get("Content-Encoding", "identity").strip().lower()
+            if content_encoding not in ("", "identity"):
+                raise CloudflareTransportError("Cloudflare returned an unsupported content encoding")
             declared_length = response_headers.get("Content-Length")
             if declared_length is not None:
                 try:
