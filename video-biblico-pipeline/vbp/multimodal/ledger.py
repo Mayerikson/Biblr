@@ -134,8 +134,11 @@ class AuthorizationLedger:
         ):
             if not isinstance(value, str) or not value.strip():
                 raise ContractError(f"{name} is required")
-        amount = decimal_amount(max_cost, field_name="max_cost")
-        if amount <= 0:
+        try:
+            amount = Decimal(str(max_cost))
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise ContractError("max_cost must be greater than zero for a provider grant") from exc
+        if not amount.is_finite() or amount <= 0:
             raise ContractError("max_cost must be greater than zero for a provider grant")
         normalized_currency = _currency(currency, field_name="currency")
         if expiry <= instant:
