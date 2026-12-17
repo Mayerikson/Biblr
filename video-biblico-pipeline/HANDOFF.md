@@ -3,7 +3,7 @@
 > Documento de continuidade para qualquer pessoa ou IA (Claude, ChatGPT, Gemini, Codex, Cursor…) que assumir o projeto.
 > **Leia este arquivo inteiro antes de propor qualquer mudança.** Depois leia `AGENTS.md` e `docs/DECISIONS.md`.
 
-**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-10 · **Idioma:** português do Brasil
+**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-16 · **Idioma:** português do Brasil
 **Estado SDD:** PRD, TechSpec e plano em **rascunho — pendentes de aprovação do owner** (ver seção 9).
 
 ---
@@ -46,97 +46,21 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 
 ## 4. Estado do desenvolvimento (honesto)
 
-### Implementado e testado (baseline do ZIP recebido em 2026-12-02: `python -m pytest -q` = 85 testes PASS; `python scripts/vbp.py demo` = PASS após gate humano simulado no fluxo isolado da demo)
-- Estado em SQLite: episódios, eventos **append-only** (triggers impedem UPDATE/DELETE), artefatos com hash de entrada, aprovações, cache de LLM.
-- Camada de LLM portátil: `openai_compat` (Ollama/LM Studio/Groq/OpenRouter), `gemini`, `fake`; fallback com circuit breaker; cache por hash; extração robusta de JSON.
-- Roteiro: prompt com guia editorial, validação determinística (campos, 6–8 seções, referência por seção, livro/capítulo válidos, frases de isca proibidas, duração estimada), regeneração com feedback limitada a 2 tentativas, diagnóstico ao bloquear.
-- Storyboard: divisão em cenas, regras de enquadramento com explicação (regra + palavra-gatilho), restrição de variedade, ficha de personagens com seed fixa, LLM só descreve composição (não pode trocar plano), degradação graciosa se o LLM falhar.
-- Gate humano: aprovação selada por SHA-256 de roteiro+storyboard; mudou o conteúdo → aprovação perde validade; pedido de ajuste volta como feedback para o LLM.
-- Mídia: imagens placeholder/externo, narração silêncio/externo, render ffmpeg por cena com Ken Burns por plano (H.264 veryfast), concat, legenda SRT embutida, thumbnail com texto.
-- Publicação em **DRY_RUN** (gera `publish_plan.json`); envio sempre `private` + `containsSyntheticMedia`.
-- Observabilidade: run_id, eventos JSONL + SQLite, `run_summary.json`, `*.explain.json`, `vbp report`, `vbp explain --timeline`, `vbp doctor`, redação de segredos.
-- Orçamento por execução (chamadas, tokens estimados, custo, tentativas, cenas, tempo) → BLOCKED com diagnóstico.
-- CI no GitHub Actions (`.github/workflows/ci.yml` na raiz). A execução mais recente consultada para a main (commit `9f197fb68e465f03921babe4f504c370ea7d0a74`, run 101) concluiu `success`, incluindo instalação, suíte de testes e duas execuções da demo. A contagem exata de testes não foi recuperada do log nesta auditoria; não inferir que permanece em 85.
-- 0.2.0 (2026-11-27; baseline histórico de 50 testes; `demo` duas vezes seguidas; `independent: false`): cache de mídia por
-  conteúdo, proteção contra reenvio, `pronuncia`, `licencas.csv`, referências/créditos na descrição, validação do
-  agendamento e trava de tema repetido. Detalhes no CHANGELOG.
+### Continuidade técnica — Research Intelligence e captura DSS001 (2026-12-16)
 
-### Implementado, mas NOT_RUN (sem ambiente para testar aqui)
-- Chamada real a Ollama/LM Studio/Groq/Gemini (código pronto; testado só com provedor fake).
-- Provedor de imagens `a1111` (API Automatic1111/Forge) — confirmar payload com a sua versão.
-- Narração `piper` (TTS local) e `edge` (serviço online via `edge-tts`).
-- Upload real no YouTube (`--live`), thumbnail e legenda via API — exige OAuth do Google. Confirmar que o campo `status.containsSyntheticMedia` é aceito pela versão atual da API.
-- Telegram (`telegram-review` / `telegram-poll`).
+- PR #93 permanece Draft e sem merge. Branch `feat/research-to-script-editorial-profiles`; HEAD atual no início deste handoff: `06d4dd92f2fdde9c7d428a4755ac4072062d7fdc`.
+- `research ingest-url` captura uma URL HTTP(S) explícita, com validação SSRF/endereço público, redirecionamentos limitados, timeout, tipo de conteúdo e 5 MiB; extrai texto/PDF, cria chunks determinísticos e persiste URL canônica, SHA-256 e evidências no SQLite existente.
+- `research ingest-manifest` adiciona captura em lote por JSON versionado: até 20 fontes, arquivo até 256 KiB, perfil ativo, chaves/URLs únicas, validação completa antes da primeira requisição, processamento sequencial e isolamento de falhas. `PARTIAL` preserva sucessos e retorna código não zero; não há chamadas LLM.
+- O manifesto curado está em `docs/episodes/DSS001/research/SOURCE-MANIFEST.json`, com seis fontes e chaves DSS-SRC-001 a DSS-SRC-006. O comando pode salvar o mapeamento fonte→IDs em JSON via `--output`; sobrescrita exige `--overwrite`, e o relatório não pode substituir o próprio manifesto.
+- As capturas permanecem `UNVERIFIED`; repetição de URL/conteúdo mantém IDs determinísticos. A revisão de fontes e claims segue append-only e humana. Nenhuma aprovação, roteiro, mídia ou publicação é automatizada por este comando.
+- Corrigido o limite de redirecionamentos para contar o total de saltos, inclusive repetições do mesmo destino; há teste específico de regressão.
+- O runbook `docs/episodes/DSS001/research/INGESTION-RUNBOOK.md` agora prioriza a captura em lote, com relatório persistente em `workspace/reports/DSS001-capture.json`, backup, verificação, revisão humana e gates.
+- Auditoria pública das seis URLs: Library of Congress, SAGE e Israel Museum 2026 foram acessíveis; Oxford Academic expõe metadados/resumos, sem garantir o capítulo integral; o Digital Dead Sea Scrolls é acessível por indexação, embora a captura direta possa falhar. A medição curatorial de 2026 do Grande Rolo de Isaías (~7,17 m) diverge do valor tradicional de 7,34 m. Ver fontes/citações no registro DSS001; a auditoria web não equivale a captura no SQLite.
+- CI push do HEAD `c16cc6b38263bdeb590c79b2a1dfd6ff43f94630`: **673 testes PASS em 17,47 s**, incluindo persistência protegida do relatório JSON e salvaguardas contra sobrescrita do manifesto. O run de pull-request desse SHA também concluiu SUCCESS.
+- CI push e pull-request do HEAD `06d4dd92f2fdde9c7d428a4755ac4072062d7fdc`: **673 testes PASS em 16,80 s**, ambos SUCCESS. Esse SHA inclui o changelog e o runbook atualizados.
+- Main preservada em `6aa547db4107da3ed92d1ce5971593d24c028212`. PR continua Draft, sem merge. Não ativar History/Science, não executar TTS/imagens/render/publicação e não consumir LLM remoto nesta etapa.
+- Próximo passo operacional: após CI verde no HEAD exato, executar o runbook no workspace local do owner, com backup e apenas URLs curadas. Depois inspecionar os trechos e só então registrar decisões humanas. Antes de Knowledge Builder, confirmar cadeia LLM sem fallback remoto, mantendo orçamento incremental de R$ 0.
 
-### Não implementado (próximos passos sugeridos)
-- Provedor de imagem ComfyUI e LoRA de personagem para consistência forte.
-- TTS de melhor qualidade (avaliar opções locais/pagas e licença comercial da voz).
-- Bot de devocional diário (WhatsApp/Telegram) — esqueleto existe no Fitness-Manager.
-- Métricas pós-publicação (YouTube Analytics: retenção, CTR) para fechar o ciclo de aprendizado.
-- Página de captura / lista própria (audiência que não depende do algoritmo).
-
-### Verificação adicional do ZIP recebido (2026-12-02)
-
-- `python -m pytest -q`: **85 passed**.
-- `python scripts/vbp.py doctor`: Python, FFmpeg, FFprobe, Pillow, workspace e renderer builtin PASS; configuração local NOT_RUN (usado `pipeline.example.toml`); endpoint LLM local NOT_RUN; `GEMINI_API_KEY` ausente (FAIL apenas para a verificação de credencial Gemini).
-- `python scripts/vbp.py demo`: primeira execução bloqueada no gate humano, conforme esperado; segunda execução da demo passou pela aprovação simulada, gerou MP4 e concluiu o fluxo DRY_RUN.
-- Integrações pagas/reais, OAuth e publicação externa: **NOT_RUN**. Nenhuma chamada paga foi executada.
-- Revisão/implementação independente: **independent: false**.
-
-## 4.1 Extensão arquitetural proposta para 0.4.0
-
-Documento de referência: `docs/ARCHITECTURE-EXTENSION-0.4.0.md`. A proposta combina RAG com fontes/citações rastreáveis, métricas adicionais, Content Quality Gate (qualidade, credibilidade e ética) e sandbox de arquivos.
-
-Auditoria da cópia atual: `vbp/obs.py`, `vbp/budget.py`, `vbp/asset_registry.py`, `vbp/assets.py`, `vbp/compliance.py`, `vbp/approval.py` e `vbp/evidence.py` já cobrem partes importantes. Reutilizar esses módulos; não criar observabilidade, orçamento, procedência de mídia ou aprovação paralelos. O registro de fontes editoriais deverá ser distinto do registro de licenças de assets.
-
-A proposta é documental e ainda não implementada em código. Não importar o stack Django/EpochDB/infraestrutura multi-tenant do Batente-Harness; aproveitar apenas padrões conceituais, sujeito à análise de licença antes de qualquer cópia literal. A `main` não deve ser alterada diretamente: implementar em branch e PR após aprovação do owner.
-
-### Correções HIGH do PR #79 — 2026-12-11
-
-- Branch local `codex/pr79-high-fixes` baseada em `31512af`. Tarifa Fish por modelo, procedência Fish/Chirp, nova revisão do perfil documental legado e reconciliação local de pagamentos registrados.
-- Os três defeitos foram reproduzidos na base, em isolamento de rede. Use `docs/PR-79-HIGH-FIXES.md` para comandos e resultados.
-- Próxima etapa: revisar as correções em segunda auditoria independente. Validação Windows nativa, documentação comercial de voz, captura e faturamento reais continuam NOT_RUN. Transporte remoto bloqueado.
-
-### Segunda rodada do PR #79 — 2026-12-11
-
-- A cotação Fish usa uma referência de preços versionada e um piso conservador. O contexto de narração é revalidado sob o lock da ficha antes do despacho.
-- Fish e Chirp exigem evidência externa aprovada pelo responsável. A recuperação de reservas interrompidas é manual e preserva cobranças incertas.
-- A segunda rodada está na branch local `codex/pr79-high-fixes`. Comandos, evidências e condições operacionais estão em [PR-79-SECOND-ROUND-FIXES](docs/PR-79-SECOND-ROUND-FIXES.md). Próxima etapa: revisão independente.
-
-### Quarta rodada do PR #79 — 2026-12-11
-
-- A recuperação de fichas preserva os arquivos canônicos Charon e mantém journals incompatíveis para inspeção.
-- O SQLite bloqueia reenvio de cenas já comprometidas em execuções interrompidas. O benchmark registra falhas do ledger por captura.
-- A branch local `codex/pr79-high-fixes` segue para nova revisão independente. Evidências, testes e pendências estão no [relatório da quarta rodada](docs/PR-79-FOURTH-ROUND-FIXES.md).
-
-### Quinta rodada do PR #79 — 2026-12-11
-
-- O ledger Fish/Chirp passa a exigir provisionamento explícito e conferência do histórico quando restaurado.
-- Charon exige aprovação humana vinculada ao texto, à referência, à voz e ao modelo. Journals não podem promover direitos.
-- Procedimentos, testes offline e pendências no [relatório da quinta rodada](docs/PR-79-FIFTH-ROUND-FIXES.md). Próxima etapa: revisão independente por terceiro.
-
-### Sexta rodada do PR #79 — 2026-12-11
-
-- Capturas e autorizações Charon exigem autoridade externa com sequência monotônica e CAS. O pacote não inclui backend local de contingência.
-- O contrato e os ensaios sintéticos estão prontos para revisão por terceiro. O adapter e o provisionamento real continuam NOT_RUN.
-- Consulte o [relatório da sexta rodada](docs/PR-79-SIXTH-ROUND-FIXES.md) para recuperação e revogação.
-
-### Sétima rodada do PR #79 — 2026-12-11
-
-- A última decisão de envio do Charon passa pelo gateway atômico da autoridade, com transporte local vedado e sem backend provisionado.
-- Revogação anterior ao início bloqueia. Resultado incerto mantém a reserva para reconciliação. Veja [o relatório da sétima rodada](docs/PR-79-SEVENTH-ROUND-FIXES.md).
-- Próxima etapa: revisão por terceiro e validação do backend quando houver provisionamento autorizado.
-
-### Oitava rodada do PR #79 — 2026-12-11
-
-- O contrato do gateway verifica o escopo aprovado antes de emitir tickets e limita o áudio por bytes recebidos.
-- Um ensaio com subprocessos validou tickets, revogação e idempotência depois de encerrar o gateway sintético abruptamente.
-- Evidências e pendências estão no [relatório da oitava rodada](docs/PR-79-EIGHTH-ROUND-FIXES.md). O backend real permanece indisponível.
-
-### Nona rodada do PR #79 — 2026-12-11
-
-- Instâncias sintéticas do gateway usam transações SQLite compartilhadas. O pipeline valida RIFF/WAV antes de publicar áudio Charon.
-- Veja [o relatório da nona rodada](docs/PR-79-NINTH-ROUND-FIXES.md) para testes e pendências. A revisão independente e a homologação do backend real seguem pendentes.
 
 ## 5. Estrutura do repositório
 
@@ -575,3 +499,83 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - O relatório da terceira auditoria permanece preservado como registro histórico; não deve ser interpretado isoladamente como estado atual do código. A auditoria independente por terceiro continua pendente (`independent: false`).
 - Bloqueios reais ainda abertos: adapter/backend externo de `VoiceAuthority`, autenticação e persistência distribuída, integração TTS real, homologação Windows nativa, evidências reais de captura/faturamento/licenciamento e revisão independente. `get_authority()` permanece fail-closed; nenhum TTS real foi habilitado.
 - **Decisão:** PR pronta no nível de CI e regressão offline, mas não fazer merge até a revisão independente exigida. Não confundir CI verde com homologação operacional.
+
+
+## 10. Continuidade Research Intelligence — 2026-12-16
+
+### Objetivos autorizados
+1. Concluir o primeiro documentário bíblico DSS001.
+2. Integrar pesquisa real, evidências e roteiro.
+3. Preparar núcleo multi-editorial sem misturar conhecimento entre domínios.
+
+### PR #93 — Research Intelligence
+- Branch: feat/research-to-script-editorial-profiles.
+- PR: https://github.com/Mayerikson/Biblr/pull/93 (Draft; não fazer merge automático).
+- Base: main preservada.
+- Implementação: vbp/editorial_profiles.py, vbp/research_discovery.py, vbp/research_script.py, isolamento em research_store.py, knowledge_builder.py, research_cli.py, script.py e pipeline.py.
+- Guia operacional: docs/RESEARCH-INTELLIGENCE-V1.md.
+- ADR: docs/ADR-026-EDITORIAL-PROFILE-ISOLATION.md.
+
+### Comandos previstos
+- python scripts/vbp.py research profiles
+- python scripts/vbp.py research run --topic "..." --profile biblr-biblical --episode DSS001 --confirm-llm --confirm-network
+- python scripts/vbp.py research discover --topic "..." --profile biblr-biblical --episode DSS001 --confirm-llm --confirm-network
+- python scripts/vbp.py research build --evidence EV_ID --episode DSS001 --profile biblr-biblical --confirm-llm
+- Ativar research.require_evidence=true somente depois de revisar o corpus e gerar claims suficientes.
+- Executar python scripts/vbp.py run --episode DSS001 --until ROTEIRO para validar o caminho fundamentado.
+
+### Bloqueios e não inferir
+- CI da PR #93: HEAD `96b119e4e2c49734365108a80003897ea2235054`; runs push #895 e pull-request #896 concluídos com sucesso. Job obrigatório `testes`: **616 testes PASS em 24,12 s**. A execução inclui `pypdf` real instalado via `requirements-dev.txt` e extra `dev`, além de testes para PDF sem camada textual e PDF criptografado. É validação automatizada offline/sintética, não homologação de fontes reais nem mídia DSS001.
+- Pesquisa web é controlada e fontes permanecem UNVERIFIED.
+- O comando research run orquestra planejamento, descoberta, ingestão, extração e avaliação. O estágio ROTEIRO também pode disparar esse fluxo quando research.auto_run, research.allow_network e research.allow_llm estiverem ativos; todos são false por padrão. A tentativa fica registrada em episodios/<id>/pesquisa.json para evitar repetição automática.
+- Perfil History/Science não ativo.
+- Mídia real, voz real, render integral, Shorts e distribuição do DSS001 continuam NOT_RUN até execução no ambiente com credenciais e assets reais.
+
+## Atualização — revisão humana de fontes (2026-12-17)
+
+- Adicionado ledger append-only `research_source_reviews`, separado da avaliação automática de suporte textual.
+- Cada decisão humana (`VERIFIED`, `REJECTED`, `REVIEW_REQUIRED`, `INACCESSIBLE`) registra revisor, justificativa, timestamp, perfil e hash do conteúdo da fonte.
+- A revisão não altera o registro de ingestão nem promove automaticamente `verification_status`; a proveniência original permanece preservada.
+- O contexto e o manifesto do roteiro passam a expor `source_review_gate` e a decisão de revisão por fonte. Fontes cuja decisão humana mais recente seja `REJECTED` deixam de fornecer claims ao roteiro.
+- A decisão humana é válida apenas para o SHA-256 exato revisado. Se o conteúdo associado à fonte mudar, a revisão passa a `STALE_REVIEW`, o gate retorna a `PENDING` e uma rejeição antiga não bloqueia conteúdo novo.
+- Ausência de revisão mantém o gate em `PENDING`; avaliações `DIRECT` continuam significando apenas suporte textual, não autoridade da fonte.
+- Cobertura automatizada adicionada para decisões, histórico append-only, rejeição de fontes e manifesto de rastreabilidade. Homologação depende da CI do novo HEAD.
+
+### Operação do ledger de revisão
+
+Registrar uma decisão humana para uma fonte capturada:
+
+```bash
+python scripts/vbp.py research review-source ^
+  --source-id "src-..." ^
+  --reviewer "nome-ou-id-do-revisor" ^
+  --decision VERIFIED ^
+  --rationale "Identidade institucional, autoria e proveniência conferidas."
+```
+
+Decisões aceitas: `VERIFIED`, `REJECTED`, `REVIEW_REQUIRED` e `INACCESSIBLE`. Cada chamada acrescenta uma decisão ao histórico; não edita nem apaga decisões anteriores. Use `python scripts/vbp.py research review-status --source-id "src-..."` para consultar a última decisão e detectar revisão obsoleta; `python scripts/vbp.py research status` mostra a cobertura agregada. Uma decisão `REJECTED` mais recente exclui aquela fonte do contexto de roteiro; o gate só fica `PASS` quando todas as fontes efetivamente usadas têm decisão humana `VERIFIED`.
+
+### Revisão humana de afirmações (claim review)
+
+A avaliação automática `DIRECT` comprova apenas que o trecho sustenta textualmente a afirmação. Ela não aprova a afirmação para publicação.
+
+Registrar a decisão humana:
+
+```bash
+python scripts/vbp.py research review-claim ^
+  --claim-id "claim-..." ^
+  --reviewer "nome-ou-id-do-revisor" ^
+  --decision APPROVED ^
+  --rationale "Afirmação confrontada com o trecho original e contexto conferido."
+```
+
+Decisões: `APPROVED`, `REJECTED` e `REVISION_REQUIRED`. Consultar:
+
+```bash
+python scripts/vbp.py research claim-status --claim-id "claim-..."
+python scripts/vbp.py research status
+```
+
+A revisão é append-only e vinculada ao hash conjunto da afirmação, citações, evidências e conteúdo das fontes. Qualquer alteração torna a decisão anterior `STALE_REVIEW`. Afirmações rejeitadas ou com revisão obsoleta não entram no contexto de roteiro. A liberação editorial exige, separadamente, fontes `VERIFIED` e afirmações `APPROVED`; a geração de rascunhos permanece identificada como pendente até os dois gates passarem.
+A aprovação final do episódio (`vbp approve`) revalida as decisões atuais diretamente no SQLite: fontes precisam continuar `VERIFIED` e claims precisam continuar `APPROVED`. Uma decisão posterior de rejeição/revisão ou uma alteração de hash bloqueia a aprovação, mesmo que o manifesto antigo ainda mostre `PASS`. É necessário reconstruir o contexto/manifesto após as revisões humanas.
+Nota de governança: o campo `--reviewer` registra a atribuição declarada no ledger, mas não autentica a identidade do operador. A autenticação/autorização do revisor deve ser fornecida pela camada de acesso operacional antes de uso multiusuário em produção.

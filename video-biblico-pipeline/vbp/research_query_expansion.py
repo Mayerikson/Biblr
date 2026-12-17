@@ -32,10 +32,14 @@ def query_variants(query: str, *, max_variants: int = 8) -> list[str]:
     return variants
 
 def search_expanded(store: Any, query: str, *, limit: int = 10,
-                    source_id: str | None = None, match: str = "all") -> list[dict]:
+                    source_id: str | None = None, match: str = "all",
+                    editorial_profile_id: str | None = None) -> list[dict]:
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
         raise ValueError("limit deve estar entre 1 e 100")
-    rows = store.search(query, limit=limit, source_id=source_id, match=match)
+    search_kwargs = {"limit": limit, "source_id": source_id, "match": match}
+    if editorial_profile_id is not None:
+        search_kwargs["editorial_profile_id"] = editorial_profile_id
+    rows = store.search(query, **search_kwargs)
     results: list[dict] = []
     seen: set[str] = set()
     def add(items):
@@ -50,5 +54,12 @@ def search_expanded(store: Any, query: str, *, limit: int = 10,
     for variant in query_variants(query):
         if len(results) >= limit:
             break
-        add(store.search(variant, limit=limit-len(results), source_id=source_id, match=match))
+        variant_kwargs = {
+            "limit": limit-len(results),
+            "source_id": source_id,
+            "match": match,
+        }
+        if editorial_profile_id is not None:
+            variant_kwargs["editorial_profile_id"] = editorial_profile_id
+        add(store.search(variant, **variant_kwargs))
     return results

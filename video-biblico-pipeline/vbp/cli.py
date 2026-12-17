@@ -142,7 +142,7 @@ def _parse_image_scenes(value: str) -> list[int]:
 
 
 def _pipeline(cfg, args, demo: bool = False) -> Pipeline:
-    providers = [FakeProvider(__import__("vbp.demo", fromlist=["responder"]).responder)] if demo or args.fake_llm else None
+    providers = [FakeProvider(__import__("vbp.demo", fromlist=["responder"]).responder)] if demo or getattr(args, "fake_llm", False) else None
     return Pipeline(cfg, providers=providers, live=getattr(args, "live", False),
                     tts_live=getattr(args, "tts_live", False),
                     images_live=getattr(args, "images_live", False),
@@ -436,9 +436,150 @@ def cmd_voice(cfg, args) -> int:
 
 def cmd_research(cfg, args) -> int:
     """CLI entrypoint for the evidence-grounded research subsystem."""
+    if args.action == "profiles":
+        from .editorial_profiles import list_profiles
+        _print(list_profiles())
+        return 0
+
+    if args.action == "run":
+        if not args.confirm_llm:
+            raise ValueError("a pesquisa completa pode consumir orçamento de LLM; informe --confirm-llm")
+        if not args.confirm_network:
+            raise ValueError("a pesquisa completa acessa a internet; informe --confirm-network")
+        pipe = _pipeline(cfg, args)
+        store = research_cli.ResearchStore(pipe.state)
+        result = research_cli.run_research(
+            store, pipe.llm, args.topic,
+            editorial_profile_id=args.profile,
+            max_queries=args.max_queries,
+            results_per_query=args.results_per_query,
+            max_sources=args.max_sources,
+            max_evidence_to_build=args.max_evidence_to_build,
+            max_claims=args.max_claims,
+            max_assessments=args.max_assessments,
+            episode=args.episode,
+        )
+        result["budget"] = pipe.budget.report()
+        _print(result)
+        return 0 if result["status"] in {"PASS", "PARTIAL"} else 1
+
+    if args.action == "discover":
+        if not args.confirm_llm:
+            raise ValueError("a descoberta pode consumir orçamento de LLM; informe --confirm-llm")
+        if not args.confirm_network:
+            raise ValueError("a descoberta acessa a internet; informe --confirm-network")
+        pipe = _pipeline(cfg, args)
+        store = research_cli.ResearchStore(pipe.state)
+        result = research_cli.discover(
+            store, pipe.llm, args.topic,
+            editorial_profile_id=args.profile,
+            max_queries=args.max_queries,
+            results_per_query=args.results_per_query,
+            max_sources=args.max_sources,
+            episode=args.episode,
+        )
+        result["budget"] = pipe.budget.report()
+        _print(result)
+        return 0 if result["status"] in {"PASS", "PARTIAL"} else 1
+
     if args.action == "ingest":
         store = research_cli.ResearchStore(_state(cfg))
-        result = research_cli.ingest(store, args.root, args.file)
+        result = research_cli.ingest(
+            store, args.root, args.file, editorial_profile_id=args.profile
+        )
+        _print(result)
+        return 0
+
+    if args.action == "ingest-url":
+        if not args.confirm_network:
+            raise ValueError(
+                "a captura web exige confirmação explícita; informe --confirm-network"
+            )
+        store = research_cli.ResearchStore(_state(cfg))
+        result = research_cli.ingest_url(
+            store,
+            args.url,
+            args.title,
+            editorial_profile_id=args.profile,
+            author=args.author,
+            organization=args.organization,
+            published_at=args.published_at,
+        )
+        _print(result)
+        return 0
+
+    if args.action == "ingest-manifest":
+        if not args.confirm_network:
+            raise ValueError(
+                "a captura do manifesto exige confirmação explícita; informe --confirm-network"
+            )
+        if args.overwrite and not args.output:
+            raise ValueError("--overwrite exige --output")
+        if args.output and args.output.resolve() == args.file.resolve():
+            raise ValueError("o relatório não pode substituir o próprio manifesto")
+        if args.output and args.output.exists() and not args.overwrite:
+            raise ValueError("relatório já existe; informe --overwrite para substituí-lo")
+        store = research_cli.ResearchStore(_state(cfg))
+        result = research_cli.ingest_manifest(store, args.file)
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            result["report_path"] = str(args.output)
+            args.output.write_text(
+                json.dumps(result, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+        _print(result)
+        return 0 if result["status"] == "PASS" else 1
+
+    if args.action == "review-source":
+        from .source_review import record_source_review
+        store = research_cli.ResearchStore(_state(cfg))
+        result = record_source_review(
+            store,
+            args.source_id,
+            reviewer=args.reviewer,
+            decision=args.decision,
+            rationale=args.rationale,
+        )
+        _print(result)
+        return 0
+
+    if args.action == "review-status":
+        from .source_review import source_review_status
+        store = research_cli.ResearchStore(_state(cfg))
+        _print(source_review_status(store, args.source_id))
+        return 0
+
+    if args.action == "review-claim":
+        from .claim_review import record_claim_review
+        store = research_cli.ResearchStore(_state(cfg))
+        _print(record_claim_review(
+            store,
+            args.claim_id,
+            reviewer=args.reviewer,
+            decision=args.decision,
+            rationale=args.rationale,
+        ))
+        return 0
+
+    if args.action == "claim-status":
+        from .claim_review import claim_review_status
+        store = research_cli.ResearchStore(_state(cfg))
+        _print(claim_review_status(store, args.claim_id))
+        return 0
+
+    if args.action == "review-queue":
+        store = research_cli.ResearchStore(_state(cfg))
+        result = research_cli.review_queue(
+            store, editorial_profile_id=args.profile, limit=args.limit,
+        )
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(
+                json.dumps(result, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            result["output_path"] = str(args.output)
         _print(result)
         return 0
     if args.action == "benchmark":
@@ -469,6 +610,7 @@ def cmd_research(cfg, args) -> int:
         _print(research_cli.search(
             store, args.query, limit=args.limit, source_id=args.source_id,
             match=args.match, expand=args.expand,
+            editorial_profile_id=args.profile,
         ))
         return 0
 
@@ -495,6 +637,7 @@ def cmd_research(cfg, args) -> int:
         result = research_cli.build(
             store, pipe.llm, args.evidence,
             episode=args.episode, temperature=args.temperature,
+            editorial_profile_id=args.profile,
         )
         result["budget"] = pipe.budget.report()
         _print(result)
@@ -651,13 +794,106 @@ def main(argv: list[str] | None = None) -> int:
 
     research = sub.add_parser("research", help="pesquisa documental, evidências e Knowledge Engine")
     research_sub = research.add_subparsers(dest="action", required=True)
+    research_sub.add_parser("profiles", help="lista perfis editoriais e seus estados")
+    rr = research_sub.add_parser("run", help="executa pesquisa web, ingestão, extração de claims e avaliação de evidências")
+    rr.add_argument("--topic", required=True, help="tema da investigação")
+    rr.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo")
+    rr.add_argument("--max-queries", type=int, default=6)
+    rr.add_argument("--results-per-query", type=int, default=4)
+    rr.add_argument("--max-sources", type=int, default=12)
+    rr.add_argument("--max-evidence-to-build", type=int, default=12)
+    rr.add_argument("--max-claims", type=int, default=24)
+    rr.add_argument("--max-assessments", type=int, default=48)
+    rr.add_argument("--episode", help="ID do episódio para rastreabilidade e orçamento")
+    rr.add_argument("--confirm-llm", action="store_true", help="confirma as chamadas de planejamento e Knowledge Builder")
+    rr.add_argument("--confirm-network", action="store_true", help="confirma pesquisa e captura de páginas públicas")
+
+    rd = research_sub.add_parser("discover", help="planeja buscas, consulta fontes web e ingere evidências")
+    rd.add_argument("--topic", required=True, help="tema da investigação")
+    rd.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo")
+    rd.add_argument("--max-queries", type=int, default=6)
+    rd.add_argument("--results-per-query", type=int, default=4)
+    rd.add_argument("--max-sources", type=int, default=12)
+    rd.add_argument("--episode", help="ID do episódio para rastreabilidade e orçamento")
+    rd.add_argument("--confirm-llm", action="store_true", help="confirma uma chamada de planejamento ao LLM")
+    rd.add_argument("--confirm-network", action="store_true", help="confirma pesquisa e captura de páginas públicas")
+
     ri = research_sub.add_parser("ingest", help="ingere um documento local autorizado")
     ri.add_argument("--root", type=Path, required=True, help="raiz autorizada dos documentos")
     ri.add_argument("--file", required=True, help="caminho relativo dentro da raiz autorizada")
+    ri.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo (padrão: biblr-biblical)")
+
+    rui = research_sub.add_parser(
+        "ingest-url",
+        help="captura uma URL pública específica com limites SSRF e ingere evidências sem LLM",
+    )
+    rui.add_argument("--url", required=True, help="URL pública HTTP(S) da fonte")
+    rui.add_argument("--title", required=True, help="título bibliográfico da fonte")
+    rui.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo")
+    rui.add_argument("--author", help="autor da fonte, quando identificado")
+    rui.add_argument("--organization", help="instituição/editora responsável")
+    rui.add_argument("--published-at", help="data de publicação informada pela fonte")
+    rui.add_argument("--confirm-network", action="store_true", help="confirma a captura HTTP(S) da URL indicada")
+
+    rmanifest = research_sub.add_parser(
+        "ingest-manifest",
+        help="captura um manifesto JSON curado de URLs públicas, sem LLM e com falhas isoladas",
+    )
+    rmanifest.add_argument("--file", type=Path, required=True, help="manifesto JSON UTF-8")
+    rmanifest.add_argument("--confirm-network", action="store_true", help="confirma as requisições às URLs explícitas do manifesto")
+    rmanifest.add_argument("--output", type=Path, help="grava o relatório de captura em JSON")
+    rmanifest.add_argument("--overwrite", action="store_true", help="permite substituir o relatório indicado em --output")
+
+    rreview = research_sub.add_parser(
+        "review-source",
+        help="registra uma decisão humana append-only sobre a confiabilidade de uma fonte",
+    )
+    rreview.add_argument("--source-id", required=True, help="ID da fonte capturada")
+    rreview.add_argument("--reviewer", required=True, help="identificação do revisor humano")
+    rreview.add_argument(
+        "--decision",
+        required=True,
+        choices=["VERIFIED", "REJECTED", "REVIEW_REQUIRED", "INACCESSIBLE"],
+    )
+    rreview.add_argument("--rationale", required=True, help="justificativa verificável da decisão")
+
+    rstatus = research_sub.add_parser(
+        "review-status",
+        help="consulta a última revisão humana e verifica se o hash ainda corresponde à fonte",
+    )
+    rstatus.add_argument("--source-id", required=True, help="ID da fonte capturada")
+
+    rclaim = research_sub.add_parser(
+        "review-claim",
+        help="registra decisão humana append-only sobre uma afirmação e suas evidências",
+    )
+    rclaim.add_argument("--claim-id", required=True, help="ID da afirmação extraída")
+    rclaim.add_argument("--reviewer", required=True, help="identificação do revisor humano")
+    rclaim.add_argument(
+        "--decision",
+        required=True,
+        choices=["APPROVED", "REJECTED", "REVISION_REQUIRED"],
+    )
+    rclaim.add_argument("--rationale", required=True, help="justificativa verificável da decisão")
+
+    cstatus = research_sub.add_parser(
+        "claim-status",
+        help="consulta a decisão humana e valida o hash da afirmação, citações e fontes",
+    )
+    cstatus.add_argument("--claim-id", required=True, help="ID da afirmação extraída")
+
+    rqueue = research_sub.add_parser(
+        "review-queue",
+        help="gera pacote somente de leitura com fontes e afirmações pendentes/obsoletas de revisão humana",
+    )
+    rqueue.add_argument("--profile", default="biblr-biblical", help="perfil editorial")
+    rqueue.add_argument("--limit", type=int, default=100, help="limite por tipo de registro (1–100)")
+    rqueue.add_argument("--output", type=Path, help="grava pacote JSON para revisão offline")
     rs = research_sub.add_parser("search", help="busca evidências indexadas")
     rs.add_argument("query")
     rs.add_argument("--limit", type=int, default=10)
     rs.add_argument("--source-id")
+    rs.add_argument("--profile", default="biblr-biblical", help="limita a busca ao perfil editorial")
     rs.add_argument(
         "--match", choices=["all", "any"], default="all",
         help="all: todas as palavras; any: qualquer palavra"
@@ -690,6 +926,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="ID de evidência; pode ser informado várias vezes")
     rb.add_argument("--episode", help="ID do episódio para rastreabilidade")
     rb.add_argument("--temperature", type=float, default=0.0)
+    rb.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo das evidências")
     rb.add_argument("--confirm-llm", action="store_true",
                     help="confirma possível consumo do orçamento LLM configurado")
     rb.add_argument("--fake-llm", action="store_true",

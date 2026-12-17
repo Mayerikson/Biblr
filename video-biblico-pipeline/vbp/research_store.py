@@ -32,6 +32,13 @@ CREATE TABLE IF NOT EXISTS research_sources (
     updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS research_source_scopes (
+    source_id TEXT PRIMARY KEY,
+    editorial_profile_id TEXT NOT NULL,
+    FOREIGN KEY (source_id)
+        REFERENCES research_sources(source_id) ON DELETE RESTRICT
+);
+
 CREATE TABLE IF NOT EXISTS research_claims (
     claim_id TEXT PRIMARY KEY,
     schema_version TEXT NOT NULL,
@@ -153,6 +160,24 @@ class ResearchStore:
         """Create the Research Store schema without replacing existing tables."""
         with self.state.conn() as conn:
             conn.executescript(SCHEMA)
+
+            # Migração compatível: atribui fontes antigas ao perfil bíblico
+            # sem alterar o conteúdo histórico dos registros existentes.
+            source_rows = conn.execute(
+                "SELECT source_id, record_json FROM research_sources"
+            ).fetchall()
+            for source_row in source_rows:
+                try:
+                    source_record = json.loads(source_row["record_json"])
+                except (TypeError, json.JSONDecodeError):
+                    source_record = {}
+                profile_id = source_record.get("editorial_profile_id", "biblr-biblical")
+                if not isinstance(profile_id, str) or not re.fullmatch(r"[a-z][a-z0-9-]{1,62}", profile_id):
+                    profile_id = "biblr-biblical"
+                conn.execute(
+                    "INSERT OR IGNORE INTO research_source_scopes(source_id, editorial_profile_id) VALUES (?, ?)",
+                    (source_row["source_id"], profile_id),
+                )
 
             # Migração compatível: amplia o índice FTS5 sem alterar evidências.
             fts_columns = {
@@ -402,6 +427,20 @@ class ResearchStore:
                     ),
                 )
 
+                profile_id = source.get("editorial_profile_id", "biblr-biblical")
+                if not isinstance(profile_id, str) or not re.fullmatch(r"[a-z][a-z0-9-]{1,62}", profile_id):
+                    raise ResearchStoreError("editorial_profile_id inválido")
+                prior_scope = conn.execute(
+                    "SELECT editorial_profile_id FROM research_source_scopes WHERE source_id = ?",
+                    (source["source_id"],),
+                ).fetchone()
+                if prior_scope is not None and prior_scope["editorial_profile_id"] != profile_id:
+                    raise ResearchStoreError("uma fonte não pode migrar implicitamente entre perfis editoriais")
+                conn.execute(
+                    "INSERT OR IGNORE INTO research_source_scopes(source_id, editorial_profile_id) VALUES (?, ?)",
+                    (source["source_id"], profile_id),
+                )
+
                 conn.execute(
                     "DELETE FROM research_source_claims WHERE source_id = ?",
                     (source["source_id"],),
@@ -581,6 +620,7 @@ class ResearchStore:
         limit: int = 10,
         source_id: str | None = None,
         match: str = "all",
+        editorial_profile_id: str | None = None,
     ) -> list[dict]:
         """Search evidence excerpts using FTS5 relevance ranking."""
 
@@ -600,6 +640,11 @@ class ResearchStore:
 
         if not isinstance(match, str) or match not in ("all", "any"):
             raise ResearchStoreError("match deve ser 'all' ou 'any'")
+        if editorial_profile_id is not None and (
+            not isinstance(editorial_profile_id, str)
+            or not re.fullmatch(r"[a-z][a-z0-9-]{1,62}", editorial_profile_id)
+        ):
+            raise ResearchStoreError("editorial_profile_id inválido")
 
         terms = list(dict.fromkeys(
             re.findall(r"\w+", query, flags=re.UNICODE)
@@ -636,6 +681,13 @@ class ResearchStore:
         if source_id is not None:
             sql += " AND f.source_id = ?"
             params.append(source_id)
+        if editorial_profile_id is not None:
+            sql += """ AND EXISTS (
+                SELECT 1 FROM research_source_scopes AS scope
+                WHERE scope.source_id = f.source_id
+                AND scope.editorial_profile_id = ?
+            )"""
+            params.append(editorial_profile_id)
 
         sql += " ORDER BY relevance LIMIT ?"
         params.append(limit)

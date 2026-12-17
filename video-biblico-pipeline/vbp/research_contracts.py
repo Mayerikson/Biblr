@@ -95,6 +95,12 @@ def validate_source(record: dict) -> None:
     _text(record, "organization", max_length=500)
     _text(record, "language", max_length=32)
     _text(record, "notes", max_length=2000)
+    profile_id = record.get("editorial_profile_id")
+    if profile_id is not None and (
+        not isinstance(profile_id, str)
+        or not re.fullmatch(r"[a-z][a-z0-9-]{1,62}", profile_id)
+    ):
+        raise ValueError("editorial_profile_id inválido")
     _timestamp(record, "accessed_at", required=True)
     _timestamp(record, "published_at")
 
@@ -173,6 +179,12 @@ def validate_claim(record: dict) -> None:
         raise ValueError("claim_type inválido")
 
     _text(record, "notes", max_length=2000)
+    profile_id = record.get("editorial_profile_id")
+    if profile_id is not None and (
+        not isinstance(profile_id, str)
+        or not re.fullmatch(r"[a-z][a-z0-9-]{1,62}", profile_id)
+    ):
+        raise ValueError("editorial_profile_id inválido")
 
 
 def validate_citation(record: dict) -> None:

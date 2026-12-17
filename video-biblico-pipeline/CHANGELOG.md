@@ -1,4 +1,32 @@
+
+
+## Atualização — revisão humana de fontes (2026-12-17)
+
+- Adicionado ledger append-only `research_source_reviews`, separado da avaliação automática de suporte textual.
+- Cada decisão humana (`VERIFIED`, `REJECTED`, `REVIEW_REQUIRED`, `INACCESSIBLE`) registra revisor, justificativa, timestamp, perfil e hash do conteúdo da fonte.
+- A revisão não altera o registro de ingestão nem promove automaticamente `verification_status`; a proveniência original permanece preservada.
+- O contexto e o manifesto do roteiro passam a expor `source_review_gate` e a decisão de revisão por fonte. Fontes cuja decisão humana mais recente seja `REJECTED` deixam de fornecer claims ao roteiro.
+- Ausência de revisão mantém o gate em `PENDING`; avaliações `DIRECT` continuam significando apenas suporte textual, não autoridade da fonte.
+- Cobertura automatizada adicionada para decisões, histórico append-only, rejeição de fontes e manifesto de rastreabilidade. Homologação depende da CI do novo HEAD.
+
 # Changelog
+
+## Unreleased — Research Intelligence e perfis editoriais
+
+- Adiciona `research ingest-url` para capturar uma URL pública curada com confirmação explícita de rede, proteção SSRF/redirecionamentos/bytes, hash SHA-256, chunks determinísticos e estado inicial `UNVERIFIED`, sem chamadas LLM.
+- Adiciona `research ingest-manifest` para capturar até 20 URLs curadas de um JSON validado integralmente antes da rede; inclui chave de fonte, SHA-256 do manifesto, IDs determinísticos, falhas isoladas e relatório JSON com proteção contra sobrescrita acidental.
+- Corrige o limite HTTP para contar todos os redirecionamentos, inclusive repetições do mesmo destino; adiciona testes de regressão para captura em lote, validação prévia, confirmação de rede e relatório persistido.
+- Documenta a captura curada das seis fontes iniciais do DSS001, os limites de acesso dos capítulos Oxford e o runbook de revisão humana.
+- CI push/pull-request no HEAD `06d4dd92f2fdde9c7d428a4755ac4072062d7fdc`: **673 testes PASS em 16,80 s**, ambos SUCCESS, incluindo changelog e runbook atualizados.
+- CI do HEAD de código `a0ff048ac22ead6f9f8d37c8d04f88b8cf8ff528`: **667 testes PASS em 26,13 s**; HEADs documentais posteriores ainda exigem CI própria.
+- Adiciona perfis editoriais versionados e isolamento persistente de fontes/evidências no Research Store.
+- Adiciona descoberta web limitada e o comando research run, que orquestra planejamento LLM, captura HTTP(S), ingestão, extração e avaliação; fontes permanecem UNVERIFIED.
+- Conecta claims com suporte DIRECT ao roteiro segmentado e gera manifesto de rastreabilidade por seção.
+- Permite pesquisa automática dentro do estágio ROTEIRO somente com auto_run, allow_network e allow_llm explicitamente habilitados; tentativas são persistidas para evitar repetição inadvertida.
+- Adiciona ingestão local/web de PDF com dependência opcional `pypdf`, validação de assinatura, limite de 500 páginas/2 milhões de caracteres e rejeição de PDFs criptografados ou sem camada textual.
+- Preserva marcadores de página nos chunks de evidência com locadores PAGE; PDFs digitalizados ainda exigem OCR externo futuro.
+- Mantém perfis History/Science em draft e revisão humana obrigatória. CI anterior: 608 testes PASS no SHA `1a4cca5`; commits posteriores aguardam nova execução.
+
 
 ## Unreleased — Integridade WAV do PR #79
 

@@ -70,10 +70,132 @@ def test_ingests_html_without_executable_content(tmp_path):
     assert "display: none" not in result["text"]
 
 
+def test_extracts_pdf_pages_with_page_markers_and_bounded_page_count(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    class FakePage:
+        def __init__(self, value):
+            self.value = value
+        def extract_text(self):
+            return self.value
+
+    class FakeReader:
+        def __init__(self, stream, strict=True):
+            self.is_encrypted = False
+            self.pages = [FakePage("First page content"), FakePage("Second page content")]
+
+    monkeypatch.setitem(sys.modules, "pypdf", types.SimpleNamespace(PdfReader=FakeReader))
+    create_file(tmp_path, "paper.pdf", b"%PDF-1.7\\nfake")
+    result = ingest_document(tmp_path, "paper.pdf")
+    assert result["metadata"]["format"] == "PDF"
+    assert "[[BIBLR_PAGE:1]]" in result["text"]
+    assert "[[BIBLR_PAGE:2]]" in result["text"]
+    assert result["source"]["verification_status"] == "UNVERIFIED"
+
+
+def test_rejects_scanned_or_image_only_pdf_without_ocr(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    class FakePage:
+        def extract_text(self):
+            return ""
+    class FakeReader:
+        def __init__(self, stream, strict=True):
+            self.is_encrypted = False
+            self.pages = [FakePage()]
+    monkeypatch.setitem(sys.modules, "pypdf", types.SimpleNamespace(PdfReader=FakeReader))
+    create_file(tmp_path, "scan.pdf", b"%PDF-1.7\\nfake")
+    with pytest.raises(IngestionError, match="OCR ainda não está disponível"):
+        ingest_document(tmp_path, "scan.pdf")
+
+
+def test_web_pdf_ingestion_keeps_pdf_source_unverified(monkeypatch):
+    import sys
+    import types
+    from vbp.ingestion import ingest_web_document
+
+    class FakePage:
+        def extract_text(self):
+            return "A manuscript was catalogued in the archive."
+    class FakeReader:
+        def __init__(self, stream, strict=True):
+            self.is_encrypted = False
+            self.pages = [FakePage()]
+    monkeypatch.setitem(sys.modules, "pypdf", types.SimpleNamespace(PdfReader=FakeReader))
+    result = ingest_web_document(
+        "https://archive.example.org/catalogue.pdf",
+        "Archive Catalogue",
+        b"%PDF-1.7\\nfake",
+        "application/pdf",
+    )
+    assert result["metadata"]["format"] == "PDF"
+    assert result["source"]["source_type"] == "OTHER"
+    assert result["source"]["verification_status"] == "UNVERIFIED"
+    assert "[[BIBLR_PAGE:1]]" in result["text"]
+
+
+def test_pdf_chunks_use_page_locators_even_when_chunk_starts_after_marker():
+    from vbp.chunking import chunk_document
+
+    source = {
+        "schema_version": "biblr.source.v1",
+        "source_id": "src-pdf-test",
+        "editorial_profile_id": "biblr-biblical",
+        "title": "PDF test",
+        "source_type": "OTHER",
+        "accessed_at": "2026-12-16T00:00:00+00:00",
+        "verification_status": "UNVERIFIED",
+    }
+    text = "[[BIBLR_PAGE:7]]\\n" + ("A sentence from page seven. " * 12) + "\\n\\n[[BIBLR_PAGE:8]]\\n" + ("A sentence from page eight. " * 12)
+    chunks = chunk_document(source, text, max_chars=180, overlap_chars=20)
+    assert chunks
+    assert all(item["locator"]["type"] == "PAGE" for item in chunks)
+    assert any("pages=7-" in item["locator"]["value"] for item in chunks)
+    assert any("pages=8-" in item["locator"]["value"] for item in chunks)
+
+
+def test_real_pypdf_reader_parses_pdf_and_rejects_image_only_document(tmp_path):
+    from io import BytesIO
+    from pypdf import PdfWriter
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=612, height=792)
+    output = BytesIO()
+    writer.write(output)
+    create_file(tmp_path, "blank.pdf", output.getvalue())
+
+    with pytest.raises(IngestionError, match="OCR ainda não está disponível"):
+        ingest_document(tmp_path, "blank.pdf")
+
+
+def test_real_pypdf_reader_rejects_encrypted_pdf(tmp_path):
+    from io import BytesIO
+    from pypdf import PdfWriter
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=612, height=792)
+    writer.encrypt("test-password")
+    output = BytesIO()
+    writer.write(output)
+    create_file(tmp_path, "encrypted.pdf", output.getvalue())
+
+    with pytest.raises(IngestionError, match="protegido por senha"):
+        ingest_document(tmp_path, "encrypted.pdf")
+
+
 def test_rejects_unsupported_extension(tmp_path):
-    create_file(tmp_path, "document.pdf", b"fake pdf")
+    create_file(tmp_path, "document.docx", b"fake document")
 
     with pytest.raises(IngestionError, match="extensão"):
+        ingest_document(tmp_path, "document.docx")
+
+
+def test_rejects_invalid_pdf_signature(tmp_path):
+    create_file(tmp_path, "document.pdf", b"fake pdf")
+
+    with pytest.raises(IngestionError, match="assinatura PDF inválida"):
         ingest_document(tmp_path, "document.pdf")
 
 
@@ -234,3 +356,15 @@ def test_rejects_symlink_root(tmp_path):
 
     with pytest.raises(IngestionError):
         ingest_document(linked_root, "document.txt")
+
+
+def test_biblical_source_identity_remains_compatible_with_existing_research_store(tmp_path):
+    content = b"Legacy biblical source"
+    create_file(tmp_path, "legacy.txt", content)
+    result = ingest_document(tmp_path, "legacy.txt")
+    content_hash = hashlib.sha256(content).hexdigest()
+    legacy_identity = hashlib.sha256(
+        f"legacy.txt\0{content_hash}".encode("utf-8")
+    ).hexdigest()
+    assert result["source"]["source_id"] == f"src-{legacy_identity[:32]}"
+    assert result["source"]["editorial_profile_id"] == "biblr-biblical"

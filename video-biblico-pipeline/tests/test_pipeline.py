@@ -22,6 +22,25 @@ def _statuses(summary):
     return {s["stage"]: s["status"] for s in summary["stages"]}
 
 
+def test_research_required_policy_is_persisted_before_script_generation(make_pipeline, cfg, episode):
+    cfg["research"] = {
+        "require_evidence": True,
+        "editorial_profile_id": "biblr-biblical",
+    }
+    p = make_pipeline(config=cfg)
+    p.state.add_episode(*episode)
+
+    with pytest.raises(Exception, match="tipo_conteudo=documental"):
+        p.stage_script(p.state.episode("EP001"), {})
+
+    marker = p.state.kv_get("research_required:EP001")
+    assert marker == {
+        "required": True,
+        "editorial_profile_id": "biblr-biblical",
+        "policy": "grounded-script-v1",
+    }
+
+
 def test_e2e_gate_aprovacao_render_e_idempotencia(make_pipeline, episode):  # E2E-01
     p1 = make_pipeline()
     p1.state.add_episode(*episode)

@@ -1,0 +1,46 @@
+{
+  "schema_version": "biblr.editorial_profile.v1",
+  "editorial_profile_id": "biblr-history",
+  "status": "draft",
+  "display_name": "Biblr History",
+  "domain": "history",
+  "language": "pt-BR",
+  "audience": "público geral interessado em história",
+  "research": {
+    "source_priorities": [
+      "documentos primários",
+      "arquivos públicos e coleções institucionais",
+      "historiografia acadêmica",
+      "artigos revisados por pares",
+      "testemunhos contextualizados"
+    ],
+    "distinctions": [
+      "fato documentado",
+      "interpretação historiográfica",
+      "testemunho",
+      "tradição oral",
+      "hipótese",
+      "reconstituição artística"
+    ],
+    "query_guidance": "Priorizar documentos primários e arquivos. Comparar historiografia, datar fontes e distinguir testemunho, memória, interpretação e fato documentado."
+  },
+  "editorial": {
+    "principles": [
+      "contextualização temporal e geográfica",
+      "pluralidade historiográfica",
+      "proveniência explícita",
+      "incerteza explícita",
+      "não projetar categorias atuais sem contextualização"
+    ],
+    "visual_rules": [
+      "identificar reconstituições",
+      "não apresentar ilustração como fotografia de época",
+      "não inventar documentos, uniformes, objetos ou procedimentos"
+    ],
+    "review_roles": [
+      "revisão histórica especializada",
+      "revisão documental",
+      "revisão de direitos e ativos"
+    ]
+  }
+}
