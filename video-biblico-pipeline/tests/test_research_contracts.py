@@ -63,6 +63,21 @@ def test_valid_source():
     validate_source(source)
 
 
+@pytest.mark.parametrize("published_at", ["2026", "2026-04"])
+def test_source_accepts_iso8601_reduced_precision_publication_date(published_at):
+    source, _, _, _ = fixtures()
+    source["published_at"] = published_at
+    validate_source(source)
+
+
+@pytest.mark.parametrize("published_at", ["2026-13", "0000", "2026-00", "2026-04-31"])
+def test_source_rejects_invalid_reduced_precision_publication_date(published_at):
+    source, _, _, _ = fixtures()
+    source["published_at"] = published_at
+    with pytest.raises(ValueError, match="ISO-8601"):
+        validate_source(source)
+
+
 def test_source_rejects_invalid_version():
     source, _, _, _ = fixtures()
     source["schema_version"] = "biblr.source.v2"
