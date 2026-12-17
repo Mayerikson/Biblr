@@ -508,6 +508,24 @@ def cmd_research(cfg, args) -> int:
         store = research_cli.ResearchStore(_state(cfg))
         _print(source_review_status(store, args.source_id))
         return 0
+
+    if args.action == "review-claim":
+        from .claim_review import record_claim_review
+        store = research_cli.ResearchStore(_state(cfg))
+        _print(record_claim_review(
+            store,
+            args.claim_id,
+            reviewer=args.reviewer,
+            decision=args.decision,
+            rationale=args.rationale,
+        ))
+        return 0
+
+    if args.action == "claim-status":
+        from .claim_review import claim_review_status
+        store = research_cli.ResearchStore(_state(cfg))
+        _print(claim_review_status(store, args.claim_id))
+        return 0
     if args.action == "benchmark":
         store = research_cli.ResearchStore(_state(cfg))
 
@@ -767,6 +785,25 @@ def main(argv: list[str] | None = None) -> int:
         help="consulta a última revisão humana e verifica se o hash ainda corresponde à fonte",
     )
     rstatus.add_argument("--source-id", required=True, help="ID da fonte capturada")
+
+    rclaim = research_sub.add_parser(
+        "review-claim",
+        help="registra decisão humana append-only sobre uma afirmação e suas evidências",
+    )
+    rclaim.add_argument("--claim-id", required=True, help="ID da afirmação extraída")
+    rclaim.add_argument("--reviewer", required=True, help="identificação do revisor humano")
+    rclaim.add_argument(
+        "--decision",
+        required=True,
+        choices=["APPROVED", "REJECTED", "REVISION_REQUIRED"],
+    )
+    rclaim.add_argument("--rationale", required=True, help="justificativa verificável da decisão")
+
+    cstatus = research_sub.add_parser(
+        "claim-status",
+        help="consulta a decisão humana e valida o hash da afirmação, citações e fontes",
+    )
+    cstatus.add_argument("--claim-id", required=True, help="ID da afirmação extraída")
     rs = research_sub.add_parser("search", help="busca evidências indexadas")
     rs.add_argument("query")
     rs.add_argument("--limit", type=int, default=10)
