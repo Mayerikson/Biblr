@@ -341,3 +341,11 @@ Novidades:
 - Registra execuções, entradas e importações de forma append-only; deduplica por feed e GUID/ID/URL; redige URLs dos feeds.
 - Importação explícita captura artigo para Research Store e mantém fonte `UNVERIFIED`; revisão humana continua obrigatória.
 - Sem LLM, serviço pago, publicação ou agendamento automático. CI pendente.
+
+
+## Unreleased — Charon external authority (2026-12-17)
+
+- Added Cloudflare Worker + SQLite-backed Durable Object reference backend for monotonic authority, append-only streams, CAS, pinned approval evidence, one-use dispatch tickets and durable operation states.
+- Added fail-closed Python HTTPS adapter, exact approval/evidence byte pinning, local-only credential generation and read-only operation status CLI.
+- Added synthetic Node/pytest coverage, Windows-native adapter tests and Wrangler dry-run/SQLite smoke validation in CI.
+- Cloudflare deployment, production credentials, Google OAuth and TTS remain NOT_RUN. Both TTS gates stay disabled; no paid synthesis or automatic retry is enabled.
