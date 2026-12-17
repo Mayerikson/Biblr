@@ -1,0 +1,2 @@
+# Keep versioned Markdown fixtures byte-stable across Windows and Unix checkouts.
+*.md text eol=lf
