@@ -283,3 +283,33 @@ def test_settlement_failure_after_provider_success_is_marked_unknown(tmp_path, m
         reservations[0]["reservation_id"], Decimal("0.08"), now=NOW,
     )
     assert reconciled["status"] == "SETTLED"
+
+
+def test_estimated_settlement_failure_after_provider_success_is_marked_unknown(tmp_path, monkeypatch):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    ledger.add_grant(grant())
+    original_settle_estimated = ledger.settle_estimated
+
+    def fail_estimated_settlement(*args, **kwargs):
+        raise RuntimeError("estimated ledger write unavailable")
+
+    monkeypatch.setattr(ledger, "settle_estimated", fail_estimated_settlement)
+
+    def executor(start):
+        start()
+        return "provider completed without usage receipt"
+
+    with pytest.raises(RuntimeError, match="estimated ledger write unavailable"):
+        dispatch_authorized(
+            request(), registry(), ledger, grant=grant(),
+            executor=executor, now=NOW,
+        )
+
+    reservations = ledger.list_reservations(limit=10, grant_id="grant-1")
+    assert len(reservations) == 1
+    assert reservations[0]["status"] == "UNKNOWN"
+    monkeypatch.setattr(ledger, "settle_estimated", original_settle_estimated)
+    reconciled = ledger.reconcile(
+        reservations[0]["reservation_id"], Decimal("0.06"), now=NOW,
+    )
+    assert reconciled["status"] == "SETTLED"
