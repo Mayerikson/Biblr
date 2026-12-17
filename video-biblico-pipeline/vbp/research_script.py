@@ -247,11 +247,13 @@ def build_script_research_manifest(sections: list[dict], context: dict) -> dict:
         if not isinstance(section, dict):
             raise ResearchScriptError("seção do roteiro inválida")
         claim_ids = section.get("claim_ids", [])
-        if not isinstance(claim_ids, list) or any(
+        if not isinstance(claim_ids, list) or not claim_ids or any(
             not isinstance(claim_id, str) or not claim_id.strip()
             for claim_id in claim_ids
         ):
-            raise ResearchScriptError("claim_ids da seção são inválidos")
+            raise ResearchScriptError(
+                "cada seção precisa de ao menos um claim_id válido"
+            )
         requested_ids.update(claim_ids)
     unknown_ids = requested_ids - set(by_id)
     if unknown_ids:
