@@ -144,3 +144,21 @@ def test_local_zero_cost_requires_and_accepts_explicit_opt_in(tmp_path):
     providers = build_providers(cfg)
     assert len(providers) == 1
     assert providers[0].cost_per_1k == 0.0
+
+
+
+def test_legacy_localhost_zero_cost_config_remains_compatible(tmp_path):
+    cfg = _cfg(tmp_path, {"llm": {
+        "cadeia": ["local"],
+        "provedores": {
+            "local": {
+                "tipo": "openai_compat",
+                "base_url": "http://localhost:11434/v1",
+                "modelo": "legacy-local-model",
+                "custo_por_1k_tokens_brl": 0.0,
+            }
+        },
+    }})
+    providers = build_providers(cfg)
+    assert len(providers) == 1
+    assert providers[0].name == "local"

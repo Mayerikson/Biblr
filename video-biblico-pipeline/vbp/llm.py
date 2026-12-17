@@ -14,6 +14,7 @@ import math
 import re
 import urllib.error
 import urllib.request
+from urllib.parse import urlparse
 from typing import Any, Callable
 
 from .budget import Budget, BudgetExceeded, estimate_tokens
@@ -128,7 +129,13 @@ def _build_provider(cfg, key: str, settings: dict) -> Provider | None:
     allow_zero_cost = settings.get("allow_zero_cost", False)
     if not isinstance(allow_zero_cost, bool):
         raise LLMError(f"{key}: allow_zero_cost deve ser booleano")
-    if cost == 0 and not allow_zero_cost:
+    base_url_for_cost = settings.get("base_url", "")
+    local_endpoint = (
+        settings.get("tipo") == "openai_compat"
+        and isinstance(base_url_for_cost, str)
+        and urlparse(base_url_for_cost).hostname in {"localhost", "127.0.0.1", "::1"}
+    )
+    if cost == 0 and not allow_zero_cost and not local_endpoint:
         raise LLMError(f"{key}: custo zero exige allow_zero_cost=true explícito")
 
     api_key_env = settings.get("api_key_env", "")
