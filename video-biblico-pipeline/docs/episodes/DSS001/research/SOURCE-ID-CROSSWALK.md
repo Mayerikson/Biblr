@@ -1,6 +1,6 @@
 # DSS001 — Crosswalk de IDs de fontes
 
-**Data:** 2026-12-17  
+**Data:** 2026-12-17
 **Status:** proposta de reconciliação documental; não cria evidências nem altera estados de validação.
 
 ## Princípio
