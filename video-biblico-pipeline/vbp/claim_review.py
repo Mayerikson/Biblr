@@ -75,12 +75,14 @@ def _claim_evidence_fingerprint(store: ResearchStore, claim_id: str) -> tuple[st
             SELECT cit.record_json AS citation_json,
                    evidence.record_json AS evidence_json,
                    source.record_json AS source_json,
+                   scope.editorial_profile_id AS source_profile_id,
                    {assessment_select}
             FROM research_citations AS cit
             JOIN research_evidences AS evidence
               ON evidence.evidence_id = cit.evidence_id
              AND evidence.source_id = cit.source_id
             JOIN research_sources AS source ON source.source_id = cit.source_id
+            JOIN research_source_scopes AS scope ON scope.source_id = source.source_id
             {assessment_join}
             WHERE cit.claim_id = ?
             ORDER BY cit.citation_id
@@ -105,8 +107,21 @@ def _claim_evidence_fingerprint(store: ResearchStore, claim_id: str) -> tuple[st
         ],
     }
     profile_id = claim.get("editorial_profile_id")
+    evidence_profiles = {
+        row["source_profile_id"]
+        for row in rows
+        if isinstance(row["source_profile_id"], str) and row["source_profile_id"]
+    }
     if not isinstance(profile_id, str) or not profile_id:
-        raise ClaimReviewError("afirmação sem perfil editorial")
+        if len(evidence_profiles) != 1:
+            raise ClaimReviewError(
+                "afirmação legada sem perfil editorial único nas fontes vinculadas"
+            )
+        profile_id = next(iter(evidence_profiles))
+    elif evidence_profiles and evidence_profiles != {profile_id}:
+        raise ClaimReviewError(
+            "perfil editorial da afirmação diverge do perfil das fontes vinculadas"
+        )
     canonical = json.dumps(material, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return profile_id, hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
