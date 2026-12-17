@@ -869,7 +869,7 @@ def cmd_visual_bible(args: argparse.Namespace) -> int:
     if args.output:
         target.parent.mkdir(parents=True, exist_ok=True)
         report["report_path"] = str(target)
-        target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     _print(report)
     return 1 if report["status"] in {"FAIL", "NOT_ASSESSED"} else 0
 
