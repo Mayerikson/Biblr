@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from .storyboard import SHOT_MOTION, _normalize_visual_text
+from .storyboard import SHOT_MOTION, SUPPORTED_MOTIONS, _normalize_visual_text
 
 _CLAUSE_BOUNDARY = re.compile(r"[.;!?\n]|\b(?:mas|porem|contudo)\b")
 _NEGATION = re.compile(r"\b(?:nao|sem|evite|evitar|nunca|proibido)\b")
@@ -51,13 +51,13 @@ def review_storyboard(board: object) -> list[dict]:
         normalized = " ".join(re.findall(r"\w+", text))
         shot, movement = scene.get("plano"), scene.get("movimento")
         setup = ((shot, movement) if isinstance(shot, str) and isinstance(movement, str)
-                 and shot in SHOT_MOTION and movement in SHOT_MOTION.values() else None)
+                 and shot in SHOT_MOTION and movement in SUPPORTED_MOTIONS else None)
         missing_fields = []
         if not normalized:
             missing_fields.append("descricao")
         if not isinstance(shot, str) or shot not in SHOT_MOTION:
             missing_fields.append("plano")
-        if not isinstance(movement, str) or movement not in SHOT_MOTION.values():
+        if not isinstance(movement, str) or movement not in SUPPORTED_MOTIONS:
             missing_fields.append("movimento")
         if missing_fields:
             findings.append({

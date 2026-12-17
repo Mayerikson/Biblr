@@ -115,3 +115,19 @@ def test_historical_risk_is_lexical_and_respects_contrast():
     scene = {"id": 1, "plano": "wide", "movimento": "pan_right",
              "descricao": "Sem fac-símile, mas mostrar posição arqueológica exata"}
     assert [f["criterio"] for f in review_storyboard({"cenas": [scene]})] == ["risco_historico"]
+
+
+
+@pytest.mark.parametrize(("shot", "movement"), [
+    ("wide", "pan_left"),
+    ("medium", "pan_right"),
+    ("medium", "pan_left"),
+    ("close_up", "static"),
+    ("close_up", "zoom_in_slow"),
+])
+def test_all_supported_storyboard_camera_moves_are_not_flagged_incomplete(shot, movement):
+    board = {"cenas": [{
+        "id": 1, "plano": shot, "movimento": movement,
+        "descricao": "Composição de teste para movimento de câmera.",
+    }]}
+    assert review_storyboard(board) == []

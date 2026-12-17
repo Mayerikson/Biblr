@@ -139,3 +139,24 @@ def test_unknown_visual_category_is_rejected():
     item["scenes"][0]["visual_category"] = "historical_photo"
     with pytest.raises(VisualBibleError, match="visual_category"):
         evaluate_visual_bible(item)
+
+
+@pytest.mark.parametrize(("shot", "movement"), [
+    ("wide", "pan_left"),
+    ("medium", "pan_right"),
+    ("medium", "pan_left"),
+    ("close_up", "static"),
+    ("close_up", "zoom_in_slow"),
+])
+def test_visual_bible_accepts_renderer_supported_camera_moves(shot, movement):
+    item = bible()
+    item["scenes"][0]["composition"] = {"shot": shot, "movement": movement}
+    report = evaluate_visual_bible(item)
+    assert report["scenes"][0]["composition"] == {"shot": shot, "movement": movement}
+
+
+def test_visual_bible_rejects_unknown_camera_move():
+    item = bible()
+    item["scenes"][0]["composition"]["movement"] = "pan_diagonal"
+    with pytest.raises(VisualBibleError, match="movimento não suportado"):
+        evaluate_visual_bible(item)

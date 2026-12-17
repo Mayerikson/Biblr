@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from .storyboard import SHOT_MOTION
+from .storyboard import SHOT_MOTION, SUPPORTED_MOTIONS
 
 SCHEMA_VERSION = "biblr.visual_bible.v1"
 PROVENANCE = {"OBSERVED", "INFERRED", "APPROVED"}
@@ -135,9 +135,9 @@ def evaluate_visual_bible(
             raise VisualBibleError(f"{field}/composition deve ser um objeto")
         shot = _text(composition.get("shot"), f"{field}/composition/shot")
         movement = _text(composition.get("movement"), f"{field}/composition/movement")
-        if shot not in SHOT_MOTION or SHOT_MOTION[shot] != movement:
+        if shot not in SHOT_MOTION or movement not in SUPPORTED_MOTIONS:
             raise VisualBibleError(
-                f"{field}/composition incompatível com o contrato de planos e movimentos"
+                f"{field}/composition contém plano ou movimento não suportado"
             )
         narrative_function = _text(raw.get("narrative_function"), f"{field}/narrative_function")
 
