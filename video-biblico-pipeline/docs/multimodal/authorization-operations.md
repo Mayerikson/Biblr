@@ -97,3 +97,9 @@ python scripts/vbp.py multimodal expire-requests
 
 The expiry sweep only changes PENDING requests whose expiry timestamp has passed.
 It never creates grants, changes existing grants or initiates provider calls.
+
+
+Grant requests require a strictly positive budget and a bounded call count
+(1–1,000). Zero-cost or negative-budget requests are rejected before they enter
+the approval queue. This workflow is for explicitly budgeted provider operations;
+it is not a mechanism to authorize free local processing.
