@@ -739,10 +739,13 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
         key_parts = [provider, str(voice), text, str(wpm) if provider == "silencio" else ""]
         if piper_identity:
             key_parts.extend(piper_identity[1:3])
-            current_identity = (
-                sha256_file(piper_identity[0]),
-                sha256_file(Path(str(piper_identity[0]) + ".json")),
-            )
+            try:
+                current_identity = (
+                    sha256_file(piper_identity[0]),
+                    sha256_file(Path(str(piper_identity[0]) + ".json")),
+                )
+            except OSError:
+                raise RuntimeError("Modelo Piper ou metadados desapareceram durante a execução") from None
             if current_identity != piper_identity[1:3]:
                 raise RuntimeError("Modelo Piper ou metadados foram alterados durante a execução")
         key = sha256_text(*key_parts)
@@ -797,6 +800,18 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
         else:
             missing.append(f"{stem}.wav")
             continue
+        if piper_identity:
+            try:
+                final_identity = (
+                    sha256_file(piper_identity[0]),
+                    sha256_file(Path(str(piper_identity[0]) + ".json")),
+                )
+            except OSError:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("Modelo Piper ou metadados desapareceram antes do registro do áudio") from None
+            if final_identity != piper_identity[1:3]:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("Modelo Piper ou metadados foram alterados antes do registro do áudio")
         files.record(stem, target, key, generated=True)
         made += 1
     if missing:
