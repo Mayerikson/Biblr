@@ -502,6 +502,12 @@ def cmd_research(cfg, args) -> int:
         )
         _print(result)
         return 0
+
+    if args.action == "review-status":
+        from .source_review import source_review_status
+        store = research_cli.ResearchStore(_state(cfg))
+        _print(source_review_status(store, args.source_id))
+        return 0
     if args.action == "benchmark":
         store = research_cli.ResearchStore(_state(cfg))
 
@@ -755,6 +761,12 @@ def main(argv: list[str] | None = None) -> int:
         choices=["VERIFIED", "REJECTED", "REVIEW_REQUIRED", "INACCESSIBLE"],
     )
     rreview.add_argument("--rationale", required=True, help="justificativa verificável da decisão")
+
+    rstatus = research_sub.add_parser(
+        "review-status",
+        help="consulta a última revisão humana e verifica se o hash ainda corresponde à fonte",
+    )
+    rstatus.add_argument("--source-id", required=True, help="ID da fonte capturada")
     rs = research_sub.add_parser("search", help="busca evidências indexadas")
     rs.add_argument("query")
     rs.add_argument("--limit", type=int, default=10)
