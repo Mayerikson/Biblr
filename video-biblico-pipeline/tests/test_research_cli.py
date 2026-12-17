@@ -155,3 +155,46 @@ def test_review_queue_limit_is_applied_after_pending_filtering(tmp_path):
     assert result["counts"]["claims_pending_or_stale"] == 1
     with pytest.raises(ValueError, match="limit"):
         review_queue(store, limit=101)
+
+
+def test_review_queue_never_mixes_editorial_profile_scopes(tmp_path):
+    import copy
+
+    store = make_store(tmp_path)
+    sources, evidences, claims, citations = make_bundle()
+    history_source = copy.deepcopy(sources[0])
+    history_evidence = copy.deepcopy(evidences[0])
+    history_claim = copy.deepcopy(claims[0])
+    history_citation = copy.deepcopy(citations[0])
+
+    history_source.update({
+        "source_id": "src-history-001",
+        "editorial_profile_id": "biblr-history",
+        "title": "Documento histórico de teste",
+    })
+    history_evidence.update({
+        "evidence_id": "ev-history-001",
+        "source_id": "src-history-001",
+    })
+    history_claim.update({
+        "claim_id": "claim-history-001",
+        "editorial_profile_id": "biblr-history",
+        "text": "Afirmação exclusiva do perfil histórico.",
+    })
+    history_citation.update({
+        "citation_id": "citation-history-001",
+        "claim_id": "claim-history-001",
+        "evidence_id": "ev-history-001",
+        "source_id": "src-history-001",
+    })
+    store.save_bundle(
+        [history_source], [history_evidence], [history_claim], [history_citation]
+    )
+
+    biblical = review_queue(store, editorial_profile_id="biblr-biblical")
+    history = review_queue(store, editorial_profile_id="biblr-history")
+
+    assert [item["source_id"] for item in biblical["source_review_queue"]] == ["src-test-001"]
+    assert [item["claim_id"] for item in biblical["claim_review_queue"]] == ["claim-test-001"]
+    assert [item["source_id"] for item in history["source_review_queue"]] == ["src-history-001"]
+    assert [item["claim_id"] for item in history["claim_review_queue"]] == ["claim-history-001"]
