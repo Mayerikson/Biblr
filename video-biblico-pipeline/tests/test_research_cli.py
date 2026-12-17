@@ -535,3 +535,50 @@ def test_research_ingest_manifest_cli_requires_explicit_network_confirmation(tmp
     assert rc == 0
     assert calls == [tmp_path / "sources.json"]
     assert captured[-1]["sources_ingested"] == 6
+
+def test_ingest_manifest_cli_persists_report_without_overwriting_by_default(tmp_path, monkeypatch):
+    import json
+
+    from vbp import cli
+
+    store = make_store(tmp_path)
+    manifest = tmp_path / "sources.json"
+    manifest.write_text("{}", encoding="utf-8")
+    report = tmp_path / "reports" / "capture.json"
+    monkeypatch.setattr(cli, "load_config", lambda path=None: {})
+    monkeypatch.setattr(cli, "_state", lambda cfg: store.state)
+    monkeypatch.setattr(cli, "_print", lambda value: None)
+    monkeypatch.setattr(
+        cli.research_cli,
+        "ingest_manifest",
+        lambda store_arg, path_arg: {
+            "status": "PASS",
+            "manifest_sha256": "a" * 64,
+            "sources_ingested": 6,
+            "llm_calls": 0,
+        },
+    )
+
+    args = [
+        "research", "ingest-manifest",
+        "--file", str(manifest),
+        "--confirm-network",
+        "--output", str(report),
+    ]
+    assert cli.main(args) == 0
+    saved = json.loads(report.read_text(encoding="utf-8"))
+    assert saved["sources_ingested"] == 6
+    assert saved["report_path"] == str(report)
+
+    with pytest.raises(ValueError, match="já existe"):
+        cli.main(args)
+
+    assert cli.main(args + ["--overwrite"]) == 0
+
+    with pytest.raises(ValueError, match="próprio manifesto"):
+        cli.main([
+            "research", "ingest-manifest",
+            "--file", str(manifest),
+            "--confirm-network",
+            "--output", str(manifest),
+        ])
