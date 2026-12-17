@@ -13,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence, global_topic_intelligence, localization
+from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence, global_topic_intelligence, localization, translation_memory
 from .art_review import review_storyboard
 from .config import ROOT, load_config
 from .llm import FakeProvider
@@ -759,6 +759,36 @@ def cmd_localization(cfg, args) -> int:
                 episode_id=args.episode,
             ))
             return 0
+        if args.action == "memory":
+            database = cfg.workspace / "localization-memory.sqlite3"
+            if args.memory_action == "add":
+                result = translation_memory.add_entry(
+                    database,
+                    editorial_profile_id=args.profile,
+                    source_language=args.source_language,
+                    target_language=args.target_language,
+                    source_text=args.source_text,
+                    translated_text=args.translated_text,
+                    reviewer=args.reviewer,
+                    evidence_reference=args.evidence,
+                )
+            elif args.memory_action == "lookup":
+                result = translation_memory.lookup(
+                    database,
+                    editorial_profile_id=args.profile,
+                    source_language=args.source_language,
+                    target_language=args.target_language,
+                    source_text=args.source_text,
+                )
+            else:
+                result = translation_memory.list_entries(
+                    database,
+                    editorial_profile_id=args.profile,
+                    target_language=args.target_language,
+                    limit=args.limit,
+                )
+            _print(result)
+            return 0
     except ValueError as exc:
         print(f"localization: {exc}", file=sys.stderr)
         return 2
@@ -1059,6 +1089,26 @@ def main(argv: list[str] | None = None) -> int:
     localization_plan.add_argument("--profile", default="biblr-biblical")
     localization_plan.add_argument("--episode", help="ID opcional do episódio")
     localization_plan.add_argument("--target", action="append", help="idioma de destino; pode repetir (padrão: en, es, zh-CN, ru)")
+
+    memory = localization_sub.add_parser("memory", help="memória de tradução aprovada e exata")
+    memory_sub = memory.add_subparsers(dest="memory_action", required=True)
+    memory_add = memory_sub.add_parser("add", help="registra par fonte/tradução após revisão humana")
+    memory_add.add_argument("--profile", default="biblr-biblical")
+    memory_add.add_argument("--source-language", default="pt-BR")
+    memory_add.add_argument("--target-language", required=True, choices=localization.TARGET_LANGUAGES)
+    memory_add.add_argument("--source-text", required=True)
+    memory_add.add_argument("--translated-text", required=True)
+    memory_add.add_argument("--reviewer", required=True)
+    memory_add.add_argument("--evidence", required=True)
+    memory_lookup = memory_sub.add_parser("lookup", help="busca correspondência exata aprovada")
+    memory_lookup.add_argument("--profile", default="biblr-biblical")
+    memory_lookup.add_argument("--source-language", default="pt-BR")
+    memory_lookup.add_argument("--target-language", required=True, choices=localization.TARGET_LANGUAGES)
+    memory_lookup.add_argument("--source-text", required=True)
+    memory_list = memory_sub.add_parser("list", help="lista pares aprovados")
+    memory_list.add_argument("--profile")
+    memory_list.add_argument("--target-language", choices=localization.TARGET_LANGUAGES)
+    memory_list.add_argument("--limit", type=int, default=100)
 
     topics = sub.add_parser("topics", help="Global Topic Intelligence: cruza Trends, Alerts e Research")
     topics_sub = topics.add_subparsers(dest="action", required=True)
