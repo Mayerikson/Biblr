@@ -149,7 +149,7 @@ Se a pesquisa estiver ausente ou insuficiente, a etapa ROTEIRO bloqueia. Não de
 
 ## O que a CI comprova — e o que não comprova
 
-No HEAD de código `96b119e4e2c49734365108a80003897ea2235054`, as execuções GitHub Actions #895 (push) e #896 (pull request) concluíram com sucesso. O job obrigatório `testes` registrou **616 testes aprovados em 24,12 s**, incluindo o parser `pypdf` real e testes de rejeição de PDFs sem camada textual e criptografados. O commit documental subsequente `1287738a728d61f2eefbaa695360a2243023e111` atualiza o HANDOFF e a descrição da PR; sua CI #897/#898 foi disparada separadamente.
+No HEAD de código `96b119e4e2c49734365108a80003897ea2235054`, as execuções GitHub Actions #895 (push) e #896 (pull request) concluíram com sucesso. O job obrigatório `testes` registrou **616 testes aprovados em 24,12 s**, incluindo o parser `pypdf` real e testes de rejeição de PDFs sem camada textual e criptografados. O commit documental subsequente `1287738a728d61f2eefbaa695360a2243023e111` atualiza o HANDOFF e a descrição da PR; sua CI #897/#898 foi disparada separadamente. A atualização documental seguinte, no HEAD `5ffd534a1b01ab2583c566c0c8c5af49f98bd615`, passou na CI #902 com **616 testes PASS em 24,15 s**.
 
 Isso comprova a suíte automatizada offline e os caminhos sintéticos cobertos por ela. Não comprova:
 - pesquisa web real ou validação humana das fontes;
@@ -168,4 +168,4 @@ Isso comprova a suíte automatizada offline e os caminhos sintéticos cobertos p
 5. Validar o roteiro DSS001 fundamentado e congelar o par roteiro/storyboard após aprovação humana.
 6. Só então avançar para homologação de mídia real em lote delimitado, com licenças, orçamento e gates operacionais verificados.
 
-**Estado em 16/12/2026:** Research Intelligence V1 e ingestão PDF textual com localizadores de página implementadas. CI do código PDF: 616 testes PASS no SHA `96b119e4e2c49734365108a80003897ea2235054`. Pesquisa externa real, validação de fontes, revisão humana do corpus e homologação audiovisual DSS001 permanecem pendentes.
+**Estado em 17/12/2026:** Research Intelligence V1 e ingestão PDF textual com localizadores de página implementadas. CI do código PDF: 616 testes PASS no SHA `96b119e4e2c49734365108a80003897ea2235054`. Pesquisa externa real, validação de fontes, revisão humana do corpus e homologação audiovisual DSS001 permanecem pendentes.
