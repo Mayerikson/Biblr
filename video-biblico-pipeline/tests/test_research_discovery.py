@@ -309,3 +309,25 @@ def test_run_research_without_captured_evidence_is_not_release_eligible(tmp_path
     assert result["editorial_release_status"] == "BLOCKED_NO_EVIDENCE"
     assert result["release_eligible"] is False
     assert result["knowledge"] is None
+
+def test_redirect_limit_counts_repeated_redirect_targets():
+    from urllib.request import Request
+
+    from vbp.research_discovery import _SafeRedirectHandler
+
+    resolver = lambda host, port: ["93.184.216.34"]
+    handler = _SafeRedirectHandler(resolver, max_redirects=3)
+    request = Request("https://start.example.org/")
+    # urllib tracks repeated redirects per target URL. Counting only distinct
+    # dictionary keys would allow this request to exceed the configured cap.
+    request.redirect_dict = {"https://loop.example.org/": 3}
+
+    with pytest.raises(ResearchDiscoveryError, match="redirecionamentos"):
+        handler.redirect_request(
+            request,
+            None,
+            302,
+            "Found",
+            {},
+            "https://loop.example.org/next",
+        )
