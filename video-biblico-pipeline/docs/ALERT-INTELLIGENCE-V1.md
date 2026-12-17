@@ -31,4 +31,3 @@ python scripts/vbp.py alerts collect --feed-id FEED_ID --confirm-network
 python scripts/vbp.py alerts entries --feed-id FEED_ID
 python scripts/vbp.py alerts import --entry-id ENTRY_ID --confirm-network
 ```
-
