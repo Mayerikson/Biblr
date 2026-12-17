@@ -1,0 +1,365 @@
+{
+  "schema_version": "biblr.dss001.asset-registry-baseline.v1",
+  "episode_id": "DSS001",
+  "version": "1.0.0-draft.1",
+  "status": "ASSET_INTAKE_NOT_STARTED",
+  "source_visual_claims_matrix": {
+    "path": "docs/episodes/DSS001/visual-claims-matrix.v1.json",
+    "blob_sha": "b6bd3558748b76b59971f52fe4b8f1c43753e658",
+    "scene_count": 27
+  },
+  "policy": {
+    "fail_closed": true,
+    "no_asset_is_implied_by_a_placeholder": true,
+    "publication_authorized": false,
+    "allowed_rights_status": [
+      "OWNED",
+      "LICENSED",
+      "CC0",
+      "CC_BY",
+      "PUBLIC_DOMAIN",
+      "GENERATED",
+      "NOT_CONFIRMED"
+    ],
+    "required_per_asset": [
+      "asset_id",
+      "scene_ids",
+      "file",
+      "kind",
+      "sha256",
+      "source_url_or_generation_record",
+      "creator_or_provider",
+      "license_or_terms",
+      "rights_evidence",
+      "rights_status",
+      "registered_at"
+    ],
+    "generated_asset_requirements": [
+      "provider",
+      "model",
+      "generation_timestamp",
+      "prompt_or_prompt_hash",
+      "generation_job_reference"
+    ],
+    "license_requirements": [
+      "exact_license_name_and_version",
+      "source_or_terms_url",
+      "evidence_locator",
+      "commercial_use_permission",
+      "derivative_or_edit_permission",
+      "attribution_requirements",
+      "territory_or_scope",
+      "expiration_or_revocation_conditions"
+    ],
+    "hash_algorithm": "SHA-256",
+    "duplicate_file_policy": "A file path may not be registered twice; changed bytes require a new hash and explicit version/history record.",
+    "approval_rule": "Rights metadata completeness is not legal approval. Human review is required before an asset is cleared for production."
+  },
+  "scene_slots": [
+    {
+      "scene_id": 1,
+      "visual_claim_id": "DSS001-SC01-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 2,
+      "visual_claim_id": "DSS001-SC02-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 3,
+      "visual_claim_id": "DSS001-SC03-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 4,
+      "visual_claim_id": "DSS001-SC04-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 5,
+      "visual_claim_id": "DSS001-SC05-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 6,
+      "visual_claim_id": "DSS001-SC06-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 7,
+      "visual_claim_id": "DSS001-SC07-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 8,
+      "visual_claim_id": "DSS001-SC08-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 9,
+      "visual_claim_id": "DSS001-SC09-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 10,
+      "visual_claim_id": "DSS001-SC10-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 11,
+      "visual_claim_id": "DSS001-SC11-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 12,
+      "visual_claim_id": "DSS001-SC12-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 13,
+      "visual_claim_id": "DSS001-SC13-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 14,
+      "visual_claim_id": "DSS001-SC14-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 15,
+      "visual_claim_id": "DSS001-SC15-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 16,
+      "visual_claim_id": "DSS001-SC16-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 17,
+      "visual_claim_id": "DSS001-SC17-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 18,
+      "visual_claim_id": "DSS001-SC18-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 19,
+      "visual_claim_id": "DSS001-SC19-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 20,
+      "visual_claim_id": "DSS001-SC20-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 21,
+      "visual_claim_id": "DSS001-SC21-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 22,
+      "visual_claim_id": "DSS001-SC22-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 23,
+      "visual_claim_id": "DSS001-SC23-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 24,
+      "visual_claim_id": "DSS001-SC24-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 25,
+      "visual_claim_id": "DSS001-SC25-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 26,
+      "visual_claim_id": "DSS001-SC26-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    },
+    {
+      "scene_id": 27,
+      "visual_claim_id": "DSS001-SC27-VC01",
+      "required_asset_role": "PRIMARY_SCENE_VISUAL",
+      "intake_status": "MISSING",
+      "asset_ids": [],
+      "rights_review_status": "NOT_ASSESSED",
+      "historical_visual_review_status": "NOT_ASSESSED",
+      "continuity_review_status": "NOT_ASSESSED",
+      "production_use_allowed": false
+    }
+  ],
+  "assets": [],
+  "summary": {
+    "scene_count": 27,
+    "scenes_with_assets": 0,
+    "registered_assets": 0,
+    "rights_cleared_assets": 0,
+    "production_approved_scenes": 0
+  }
+}
