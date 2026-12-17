@@ -8,6 +8,7 @@ from .ledger import AuthorizationError, AuthorizationLedger, ReservationConflict
 from .catalog import registry_from_config
 from .dispatcher import DispatchBlocked, DispatchOutcome, DispatchReceipt, dispatch_authorized
 from .llm import GovernedLLMClient
+from .cloudflare_images import CloudflareImageAdapter, ImageAdapterError, ImageRequest, validate_image_payload
 from .registry import ProviderRegistry
 from .router import decide_route
 
