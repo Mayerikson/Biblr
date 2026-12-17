@@ -25,13 +25,13 @@ def quote():
     )
 
 
-def grant(*, max_cost="0.20", model="flux-test", provider="cloudflare"):
+def grant(*, max_cost="0.20", max_calls=3, model="flux-test", provider="cloudflare"):
     return AuthorizationGrant(
         grant_id="image-grant", provider_id=provider, model_id=model,
         capability="image_generation", operation="generate",
         max_cost=Decimal(max_cost), currency="USD", approved_by="owner",
         approved_at=NOW - timedelta(hours=1), expires_at=NOW + timedelta(days=1),
-        max_calls=3, editorial_profile_id="biblr-biblical",
+        max_calls=max_calls, editorial_profile_id="biblr-biblical",
     )
 
 
