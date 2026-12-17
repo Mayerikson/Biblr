@@ -21,7 +21,59 @@ def content_hash(ep_dir: Path) -> str:
     return sha256_text(*parts)
 
 
+def _research_release_check(state: State, ep_dir: Path) -> tuple[bool, str]:
+    """Revalidate current human research decisions before final episode approval."""
+    script_path = ep_dir / "roteiro.json"
+    if not script_path.exists():
+        return True, ""
+    try:
+        script = json.loads(script_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False, "roteiro.json inválido para conferência de pesquisa"
+    manifest = script.get("research_manifest")
+    if manifest is None:
+        return True, ""
+    if not isinstance(manifest, dict):
+        return False, "manifesto de pesquisa inválido"
+    if manifest.get("script_release_gate") != "PASS":
+        return False, "pesquisa pendente: fontes e afirmações precisam de aprovação humana"
+    source_ids = manifest.get("source_ids")
+    claim_ids = manifest.get("claim_ids")
+    if (
+        not isinstance(source_ids, list) or not source_ids
+        or not all(isinstance(item, str) and item for item in source_ids)
+        or not isinstance(claim_ids, list) or not claim_ids
+        or not all(isinstance(item, str) and item for item in claim_ids)
+    ):
+        return False, "manifesto sem IDs válidos de fontes e afirmações"
+    try:
+        from .research_store import ResearchStore
+        from .source_review import latest_source_reviews
+        from .claim_review import latest_claim_reviews
+        store = ResearchStore(state)
+        source_reviews = latest_source_reviews(store, source_ids)
+        claim_reviews = latest_claim_reviews(store, claim_ids)
+    except Exception as exc:
+        return False, f"não foi possível revalidar as revisões da pesquisa: {exc}"
+    if any(
+        source_id not in source_reviews
+        or source_reviews[source_id].get("decision") != "VERIFIED"
+        for source_id in source_ids
+    ):
+        return False, "revisão de fonte ausente, rejeitada ou obsoleta; atualizar pesquisa"
+    if any(
+        claim_id not in claim_reviews
+        or claim_reviews[claim_id].get("decision") != "APPROVED"
+        for claim_id in claim_ids
+    ):
+        return False, "revisão de afirmação ausente, rejeitada ou obsoleta; atualizar pesquisa"
+    return True, "fontes e afirmações aprovadas e hashes atuais"
+
+
 def is_approved(state: State, ep_id: str, ep_dir: Path) -> tuple[bool, str]:
+    research_ok, research_reason = _research_release_check(state, ep_dir)
+    if not research_ok:
+        return False, research_reason
     last = state.latest_approval(ep_id)
     if not last:
         return False, "nenhuma aprovação registrada"
@@ -35,6 +87,9 @@ def is_approved(state: State, ep_id: str, ep_dir: Path) -> tuple[bool, str]:
 def approve(state: State, ep_id: str, ep_dir: Path, approver: str, note: str = "") -> str:
     if not (ep_dir / "roteiro.json").exists() or not (ep_dir / "storyboard.json").exists():
         raise ValueError("roteiro/storyboard ainda não existem para este episódio")
+    research_ok, research_reason = _research_release_check(state, ep_dir)
+    if not research_ok:
+        raise ValueError(research_reason)
     h = content_hash(ep_dir)
     state.record_approval(ep_id, "APROVADO", approver, h, note)
     state.set_status(ep_id, "APROVADO")
