@@ -703,11 +703,25 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
         elif provider == "piper":
             model_path = Path(str(voice)).expanduser()
             model_config = Path(str(model_path) + ".json")
-            if model_path.suffix.lower() != ".onnx" or not model_path.is_file() or not model_config.is_file():
+            if (model_path.suffix.lower() != ".onnx" or not model_path.is_file()
+                    or model_path.stat().st_size == 0 or not model_config.is_file()):
                 raise StageResult(
                     "BLOCKED",
-                    "Piper exige um modelo .onnx existente e seu arquivo .onnx.json correspondente; "
+                    "Piper exige um modelo .onnx não vazio e seu arquivo .onnx.json correspondente; "
                     "nenhum áudio foi gerado."
+                )
+            try:
+                config_data = json.loads(model_config.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError):
+                raise StageResult(
+                    "BLOCKED",
+                    "A configuração JSON do modelo Piper está ausente, ilegível ou inválida; "
+                    "nenhum áudio foi gerado."
+                ) from None
+            if not isinstance(config_data, dict):
+                raise StageResult(
+                    "BLOCKED",
+                    "A configuração JSON do modelo Piper deve conter um objeto; nenhum áudio foi gerado."
                 )
             try:
                 proc = subprocess.run(
