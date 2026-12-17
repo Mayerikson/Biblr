@@ -813,7 +813,7 @@ def cmd_editorial(args) -> int:
 
     payload = json.loads(source.read_text(encoding="utf-8"))
     storyboard_scene_ids = None
-    if args.storyboard:
+    if getattr(args, "storyboard", None):
         storyboard_path = args.storyboard.resolve()
         if not storyboard_path.is_file():
             raise FileNotFoundError(f"storyboard não encontrado: {storyboard_path}")
