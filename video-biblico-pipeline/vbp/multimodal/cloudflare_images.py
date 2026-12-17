@@ -130,6 +130,7 @@ def _validate_png_chunks(payload: bytes) -> None:
     idat_closed = False
     idat_bytes = 0
     seen_iend = False
+    color_type = None
     known_critical = {b"IHDR", b"PLTE", b"IDAT", b"IEND"}
     while offset < len(payload):
         if len(payload) - offset < 12:
@@ -148,8 +149,20 @@ def _validate_png_chunks(payload: bytes) -> None:
             if chunk_type != b"IHDR" or length != 13:
                 raise ImageAdapterError("PNG must begin with a valid IHDR chunk")
             width, height = struct.unpack(">II", chunk_data[:8])
+            bit_depth, color_type, compression, filtering, interlace = chunk_data[8:13]
+            valid_depths = {
+                0: {1, 2, 4, 8, 16},
+                2: {8, 16},
+                3: {1, 2, 4, 8},
+                4: {8, 16},
+                6: {8, 16},
+            }
             if width < 1 or height < 1:
                 raise ImageAdapterError("PNG dimensions must be positive")
+            if color_type not in valid_depths or bit_depth not in valid_depths[color_type]:
+                raise ImageAdapterError("PNG IHDR has an invalid bit-depth/color-type combination")
+            if compression != 0 or filtering != 0 or interlace not in (0, 1):
+                raise ImageAdapterError("PNG IHDR has unsupported compression, filter or interlace method")
             seen_ihdr = True
         elif chunk_type == b"IHDR":
             raise ImageAdapterError("PNG must contain exactly one IHDR chunk")
@@ -162,10 +175,16 @@ def _validate_png_chunks(payload: bytes) -> None:
         if chunk_type[0] & 0x20 == 0 and chunk_type not in known_critical:
             raise ImageAdapterError("PNG contains an unknown critical chunk")
         if chunk_type == b"PLTE":
-            if seen_plte or seen_idat or length == 0 or length % 3 or length > 768:
+            if (
+                seen_plte or seen_idat or length == 0 or length % 3 or length > 768
+                or color_type in (0, 4)
+                or (color_type == 3 and length // 3 > (1 << bit_depth))
+            ):
                 raise ImageAdapterError("PNG PLTE chunk has invalid position, duplication or length")
             seen_plte = True
         if chunk_type == b"IDAT":
+            if color_type == 3 and not seen_plte:
+                raise ImageAdapterError("indexed-color PNG requires PLTE before IDAT")
             if idat_closed:
                 raise ImageAdapterError("PNG IDAT chunks must be consecutive")
             seen_idat = True
