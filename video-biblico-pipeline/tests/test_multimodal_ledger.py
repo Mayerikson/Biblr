@@ -195,6 +195,7 @@ def test_read_only_audit_lists_grants_and_reservations_without_secrets(tmp_path)
     assert summary == {
         "grants_total": 1,
         "grants_revoked": 0,
+        "grant_requests_by_status": {},
         "reservations_by_status": {"RESERVED": 1},
     }
 
@@ -292,3 +293,13 @@ def test_grant_request_rejects_naive_expiry_and_invalid_limits(tmp_path):
             max_cost="0.25", currency="USD", requested_by="producer",
             expires_at=NOW + timedelta(days=1), max_calls=True, now=NOW,
         )
+
+
+
+def test_audit_summary_reports_pending_grant_requests(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    _request_grant(ledger)
+    summary = ledger.audit_summary()
+    assert summary["grant_requests_by_status"] == {"PENDING": 1}
+    assert summary["grants_total"] == 0
+    assert summary["reservations_by_status"] == {}
