@@ -93,8 +93,13 @@ def record_sample(registry_path: str | Path, profile_id: str, sample_path: str |
     if not sample.is_file() or sample.is_symlink():
         raise ValueError("amostra WAV não encontrada ou inválida")
     actual_hash = _digest(sample)
-    if synthesis_result.get("sample_sha256") != actual_hash or synthesis_result.get("model") != profile["model"]:
-        raise ValueError("amostra não corresponde ao modelo e hash registrados")
+    synthesis = synthesis_result.get("synthesis", {})
+    if (synthesis_result.get("status") != "SAMPLE_CREATED"
+            or synthesis.get("provider") != "piper" or synthesis.get("mode") != "local"
+            or Path(synthesis_result.get("path", "")).resolve() != sample.resolve()
+            or synthesis_result.get("sample_sha256") != actual_hash
+            or synthesis_result.get("model") != profile["model"]):
+        raise ValueError("recibo local Piper, caminho, modelo ou hash da amostra inválido")
     profile["sample"] = {"path": str(sample.resolve()), "sha256": actual_hash,
                          "recorded_at": datetime.now(timezone.utc).isoformat()}
     profile["human_review"] = None
