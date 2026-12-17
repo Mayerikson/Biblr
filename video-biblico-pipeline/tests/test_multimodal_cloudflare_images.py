@@ -14,7 +14,7 @@ from vbp.multimodal.cloudflare_images import (
 
 
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
-JPEG = bytes.fromhex("ffd8ff") + b"offline-test-image"
+JPEG = bytes.fromhex("ffd8ff") + b"offline-test-image" + bytes.fromhex("ffd9")
 
 
 def quote():
