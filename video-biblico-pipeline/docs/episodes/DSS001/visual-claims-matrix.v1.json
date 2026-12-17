@@ -1,0 +1,875 @@
+{
+  "schema_version": "biblr.visual_claims_matrix.v1",
+  "episode_id": "DSS001",
+  "version": "1.0.0-draft.1",
+  "source_storyboard": {
+    "path": "docs/episodes/DSS001/storyboard.json",
+    "blob_sha": "4994a45dcf0e9c01d4bddccdfea3f294e2923397",
+    "scene_count": 27
+  },
+  "policy": {
+    "purpose": "Trace each scene's visual assertion to candidate historical evidence and an explicit review decision.",
+    "fail_closed": true,
+    "distinction": "A narrative bibliography item may support historical context but is not automatically a direct visual reference, an artifact facsimile, a license, or proof that a generated image is accurate.",
+    "statuses": [
+      "UNVALIDATED",
+      "EVIDENCE_LINKED",
+      "HUMAN_REVIEW_REQUIRED",
+      "APPROVED",
+      "REJECTED"
+    ],
+    "approval_requirements": [
+      "specific claim",
+      "verifiable evidence locator",
+      "reviewer identity",
+      "documented rationale",
+      "rights assessment when an asset is involved"
+    ],
+    "automatic_approval": false,
+    "automatic_correction": false,
+    "publication_authorized": false
+  },
+  "sources": [
+    {
+      "source_id": "DSS001-SRC-001",
+      "title": "Library of Congress — Scrolls from the Dead Sea: Introduction",
+      "url": "https://www.loc.gov/exhibits/scrolls/intr.html",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    },
+    {
+      "source_id": "DSS001-SRC-002",
+      "title": "Israel Antiquities Authority — Discovery and Publication",
+      "url": "https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication?locale=en_US",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    },
+    {
+      "source_id": "DSS001-SRC-003",
+      "title": "Library of Congress — The Qumran Community",
+      "url": "https://www.loc.gov/exhibits/scrolls/comm.html",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    },
+    {
+      "source_id": "DSS001-SRC-004",
+      "title": "Library of Congress — The Qumran Library",
+      "url": "https://www.loc.gov/exhibits/scrolls/libr.html",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    },
+    {
+      "source_id": "DSS001-SRC-005",
+      "title": "Israel Museum — Digital Dead Sea Scrolls: Great Isaiah Scroll",
+      "url": "https://dss.collections.imj.org.il/isaiah",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    },
+    {
+      "source_id": "DSS001-SRC-006",
+      "title": "Israel Museum — Great Isaiah Scroll exhibition information",
+      "url": "https://www.imj.org.il/sites/default/files/IMJ%20Great%20Isaiah%20Scroll%20Exhibition.pdf",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    },
+    {
+      "source_id": "DSS001-SRC-007",
+      "title": "Israel Museum — Digital Dead Sea Scrolls",
+      "url": "https://dss.collections.imj.org.il/",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    },
+    {
+      "source_id": "DSS001-SRC-008",
+      "title": "Israel Antiquities Authority — Conservation",
+      "url": "https://iaa-dss.appspot.com/learn-about-the-scrolls/conservation?locale=en_US",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    },
+    {
+      "source_id": "DSS001-SRC-009",
+      "title": "Library of Congress — The Psalms Scroll",
+      "url": "https://www.loc.gov/exhibits/scrolls/scr1.html",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    },
+    {
+      "source_id": "DSS001-SRC-010",
+      "title": "The Metropolitan Museum of Art — Dead Sea Scroll Jar and Lid",
+      "url": "https://www.metmuseum.org/art/collection/search/325659",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    },
+    {
+      "source_id": "DSS001-SRC-011",
+      "title": "Israel Antiquities Authority — Digital Dead Sea Scrolls Library",
+      "url": "https://www.deadseascrolls.org.il/",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    },
+    {
+      "source_id": "DSS001-SRC-012",
+      "title": "Library of Congress — Scrolls from the Dead Sea: Two Thousand Years Later",
+      "url": "https://www.loc.gov/exhibits/scrolls/today.html",
+      "source_kind": "BIBLIOGRAPHY_CANDIDATE",
+      "verification_status": "NOT_VALIDATED_IN_MATRIX",
+      "permitted_use": "HISTORICAL_OR_RESEARCH_CONTEXT_ONLY_UNTIL_REVIEW",
+      "visual_reference": false,
+      "rights_status": "NOT_ASSESSED"
+    }
+  ],
+  "scenes": [
+    {
+      "scene_id": 1,
+      "visual_claim_id": "DSS001-SC01-VC01",
+      "visual_claim": "Plano geral das falésias calcárias do Deserto da Judeia junto ao Mar Morto; a abertura escura de uma caverna domina a composição. A imagem estabelece o mistério sem representar a descoberta como fotografia documental.",
+      "narrative_context": "Em 1947, uma caverna nas falésias do deserto guardava algo que ninguém esperava: antigos rolos escondidos em jarros. A descoberta feita por pastores beduínos desencadearia uma investigação que revelaria milhares de fragmentos e mudaria o estudo do judaísmo do período do Segundo Templo. Mas o que esses manuscritos realmente permitem afirmar — e quais mistérios continuam sem resposta?",
+      "visual_claim_type": "HISTORICAL_LANDSCAPE",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-001",
+        "DSS001-SRC-002"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 2,
+      "visual_claim_id": "DSS001-SC02-VC01",
+      "visual_claim": "Mapa cartográfico ilustrado, visto de cima, mostrando a bacia do Mar Morto, o Deserto da Judeia e a localização relativa de Qumran; sem rótulos, legendas ou nomes gerados dentro da imagem.",
+      "narrative_context": "Às margens do Mar Morto, no Deserto da Judeia, falésias de calcário e cavernas formam uma paisagem marcada pelo clima seco. Próximo dali está Qumran, um sítio arqueológico cuja relação com os manuscritos se tornou uma das grandes questões da pesquisa.",
+      "visual_claim_type": "GEOGRAPHIC_REPRESENTATION",
+      "representation_mode": "ILLUSTRATED_MAP",
+      "candidate_source_ids": [
+        "DSS001-SRC-001"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 3,
+      "visual_claim_id": "DSS001-SC03-VC01",
+      "visual_claim": "Reconstrução panorâmica da Judeia no período do Segundo Templo, com colinas áridas, caminhos de terra e construções de pedra compatíveis com a Antiguidade; sem monumentos identificáveis não documentados.",
+      "narrative_context": "Os textos encontrados nessa região pertencem a um período muito anterior à descoberta moderna. Muitos foram produzidos ou copiados durante os séculos finais antes da era comum e os primeiros anos da era comum, em uma época de profundas transformações políticas e religiosas na Judeia.",
+      "visual_claim_type": "HISTORICAL_LANDSCAPE",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-001"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 4,
+      "visual_claim_id": "DSS001-SC04-VC01",
+      "visual_claim": "Vista ao nível dos olhos de um pequeno grupo de pessoas em um espaço de estudo judaico antigo, reunidas em torno de rolos e recipientes; representação genérica da diversidade do período, sem insígnias sectárias nem afirmar que sejam essênios.",
+      "narrative_context": "Era o período do Segundo Templo, quando diferentes grupos judaicos interpretavam as Escrituras, organizavam suas comunidades e discutiam questões de lei, culto e esperança futura. Os manuscritos encontrados nas cavernas preservaram parte dessa diversidade. Mas uma pergunta permaneceu: quem reuniu esses textos e por que eles foram guardados nas cavernas?",
+      "visual_claim_type": "NARRATIVE_RECONSTRUCTION",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-003",
+        "DSS001-SRC-004"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 5,
+      "visual_claim_id": "DSS001-SC05-VC01",
+      "visual_claim": "Detalhe de fragmentos de pergaminho e um fragmento de cerâmica sobre superfície neutra de conservação; composição sugere evidências incompletas e debate acadêmico, sem símbolos que identifiquem uma comunidade específica.",
+      "narrative_context": "A resposta não é simples. A associação dos manuscritos a uma comunidade essênia de Qumran é uma hipótese influente, mas a identidade dos grupos envolvidos e a relação exata entre o assentamento e todos os manuscritos continuam em debate.",
+      "visual_claim_type": "ARTIFACT_REPRESENTATION",
+      "representation_mode": "OBJECT_OR_PROCESS_DEPICTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-001",
+        "DSS001-SRC-003"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 6,
+      "visual_claim_id": "DSS001-SC06-VC01",
+      "visual_claim": "Reconstituição artística de dois pastores beduínos caminhando com pequeno rebanho junto às falésias de Qumran em 1947; roupas simples e ambiente plausíveis para a região, sem dramatização heroica ou detalhes não documentados.",
+      "narrative_context": "Em 1947, pastores beduínos procuravam um animal nas proximidades de Qumran. Um deles lançou uma pedra em uma abertura na rocha e ouviu o som de cerâmica se quebrando. Ao investigar a caverna, encontrou recipientes antigos e rolos.",
+      "visual_claim_type": "HISTORICAL_LANDSCAPE",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-002",
+        "DSS001-SRC-001"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 7,
+      "visual_claim_id": "DSS001-SC07-VC01",
+      "visual_claim": "Recipiente antigo de cerâmica parcialmente visível na entrada de uma caverna calcária; enquadramento médio que liga o objeto ao ambiente, sem mostrar uma ação inventada como fato.",
+      "narrative_context": "A notícia da descoberta chegou a comerciantes e estudiosos. Os primeiros manuscritos passaram por diferentes mãos antes que pesquisadores reconhecessem a dimensão histórica do achado. A descoberta não aconteceu de uma só vez.",
+      "visual_claim_type": "ARTIFACT_REPRESENTATION",
+      "representation_mode": "OBJECT_OR_PROCESS_DEPICTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-002"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 8,
+      "visual_claim_id": "DSS001-SC08-VC01",
+      "visual_claim": "Interior amplo de caverna desértica com alguns jarros de cerâmica e pequenos rolos ou fragmentos parcialmente visíveis; evitar fileiras excessivas de objetos ou manuscritos intactos em quantidade irreal.",
+      "narrative_context": "Entre 1947 e 1956, outras cavernas da região foram exploradas, revelando milhares de fragmentos e manuscritos. Alguns estavam relativamente preservados; muitos outros chegaram até nós em pedaços pequenos, que exigiram trabalho minucioso de identificação e reconstrução.",
+      "visual_claim_type": "ARTIFACT_REPRESENTATION",
+      "representation_mode": "OBJECT_OR_PROCESS_DEPICTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-002",
+        "DSS001-SRC-001"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 9,
+      "visual_claim_id": "DSS001-SC09-VC01",
+      "visual_claim": "Detalhe de mãos de pesquisador organizando notas e observando um fragmento sobre uma mesa de trabalho histórica do século XX; sem transações comerciais, sem documentos com texto legível inventado.",
+      "narrative_context": "Imagine entrar naquela caverna sem saber o que havia ali. À luz limitada, diante de recipientes antigos e rolos frágeis, seria impossível imaginar imediatamente que aqueles objetos se tornariam peças centrais para o estudo da Antiguidade. O impacto da descoberta só se tornaria claro com o trabalho de conservação, comparação e pesquisa.",
+      "visual_claim_type": "NARRATIVE_RECONSTRUCTION",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-002"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 10,
+      "visual_claim_id": "DSS001-SC10-VC01",
+      "visual_claim": "O Grande Rolo de Isaías 1QIsaᵃ apresentado longitudinalmente em suporte museológico de conservação, mostrando a extensão do manuscrito sem tentar reproduzir letras ou colunas legíveis falsas.",
+      "narrative_context": "Entre os documentos mais conhecidos está o Grande Rolo de Isaías, identificado como 1QIsaᵃ. Encontrado na Caverna 1, ele preserva praticamente todo o livro de Isaías e é um dos manuscritos bíblicos mais importantes do conjunto.",
+      "visual_claim_type": "ARTIFACT_REPRESENTATION",
+      "representation_mode": "OBJECT_OR_PROCESS_DEPICTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-005",
+        "DSS001-SRC-006"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 11,
+      "visual_claim_id": "DSS001-SC11-VC01",
+      "visual_claim": "Macro de uma pequena área de pergaminho antigo com colunas de escrita hebraica manuscrita apenas como textura visual não legível; não imitar uma passagem específica nem afirmar reprodução fac-similar.",
+      "narrative_context": "Sua relevância está no intervalo de tempo que permite investigar. O rolo é muito mais antigo que os principais códices medievais usados como testemunhos do texto hebraico. Ao comparar os documentos, pesquisadores encontram ampla continuidade, mas também diferenças.",
+      "visual_claim_type": "ARTIFACT_REPRESENTATION",
+      "representation_mode": "OBJECT_OR_PROCESS_DEPICTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-005"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 12,
+      "visual_claim_id": "DSS001-SC12-VC01",
+      "visual_claim": "Pesquisadores em ambiente acadêmico contemporâneo comparando reproduções ampliadas de manuscritos em monitores; foco nas pessoas e na comparação, telas sem texto legível inventado.",
+      "narrative_context": "Essas diferenças não devem ser escondidas nem tratadas como prova de que os textos são idênticos. Há variações de grafia, escolhas de palavras, omissões, acréscimos e outras características de transmissão manuscrita. Cada caso precisa ser analisado em seu contexto.",
+      "visual_claim_type": "NARRATIVE_RECONSTRUCTION",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-007",
+        "DSS001-SRC-008"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 13,
+      "visual_claim_id": "DSS001-SC13-VC01",
+      "visual_claim": "Detalhe de dois testemunhos manuscritos ou reproduções lado a lado sobre mesa neutra, com pequenas diferenças visuais de conservação e escrita não legível; não sugerir que as variantes específicas estejam sendo exibidas.",
+      "narrative_context": "O Grande Rolo de Isaías, portanto, não encerra o debate sobre a transmissão bíblica. Ele oferece uma testemunha antiga e concreta, permitindo observar como um texto foi copiado, preservado e transmitido ao longo do tempo.",
+      "visual_claim_type": "ARTIFACT_REPRESENTATION",
+      "representation_mode": "OBJECT_OR_PROCESS_DEPICTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-005",
+        "DSS001-SRC-004"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 14,
+      "visual_claim_id": "DSS001-SC14-VC01",
+      "visual_claim": "Composição organizada de diferentes tipos de documentos antigos: rolos, fragmentos, pequenas peças de pergaminho e recipientes; variedade material sem adicionar objetos modernos ou textos inventados.",
+      "narrative_context": "Os Manuscritos do Mar Morto não são uma coleção formada apenas por cópias de livros que hoje fazem parte da Bíblia. O conjunto inclui textos bíblicos, interpretações desses textos, regras comunitárias, hinos, orações, escritos apocalípticos e documentos relacionados à vida religiosa e jurídica judaica.",
+      "visual_claim_type": "ARTIFACT_REPRESENTATION",
+      "representation_mode": "OBJECT_OR_PROCESS_DEPICTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-004"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 15,
+      "visual_claim_id": "DSS001-SC15-VC01",
+      "visual_claim": "Cena de vida comunitária judaica antiga em pátio de pedra, com pessoas lendo e conversando em pequenos grupos; reconstrução genérica do período do Segundo Templo, sem identificar o grupo como essênio.",
+      "narrative_context": "Essa variedade revela um mundo intelectual mais diverso do que uma visão simplificada poderia sugerir. Os textos registram formas distintas de interpretar tradições, organizar a vida coletiva e imaginar o futuro.",
+      "visual_claim_type": "NARRATIVE_RECONSTRUCTION",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-003",
+        "DSS001-SRC-004"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 16,
+      "visual_claim_id": "DSS001-SC16-VC01",
+      "visual_claim": "Close-up de manuscrito antigo aberto sobre mesa, acompanhado por outro pequeno fragmento; a cena evoca regras, hinos e comentários sem inserir símbolos religiosos específicos ou escrita falsa legível.",
+      "narrative_context": "Alguns documentos apresentam regras rigorosas para a comunidade a que se destinavam. Outros reinterpretam passagens bíblicas ou descrevem conflitos cósmicos entre forças do bem e do mal. A presença desses escritos ajuda a estudar as correntes do judaísmo antigo.",
+      "visual_claim_type": "ARTIFACT_REPRESENTATION",
+      "representation_mode": "OBJECT_OR_PROCESS_DEPICTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-004",
+        "DSS001-SRC-009"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 17,
+      "visual_claim_id": "DSS001-SC17-VC01",
+      "visual_claim": "Pesquisador em laboratório de manuscritos examinando fragmentos com lupa e fichas de catalogação; expressão concentrada, ambiente acadêmico neutro, sem conclusões visuais definitivas sobre autoria.",
+      "narrative_context": "Ainda assim, é necessário separar o que o próprio manuscrito informa das hipóteses modernas sobre seus autores. Nem todos os textos podem ser atribuídos com segurança a um único grupo.",
+      "visual_claim_type": "NARRATIVE_RECONSTRUCTION",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-003",
+        "DSS001-SRC-002"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 18,
+      "visual_claim_id": "DSS001-SC18-VC01",
+      "visual_claim": "Vista ampla de caverna natural nas falésias áridas do Deserto da Judeia, com luz diurna entrando pela abertura e interior sombreado; representação sóbria das condições ambientais, sem alegar microclima exato.",
+      "narrative_context": "A preservação dos documentos está relacionada às condições naturais da região. O clima árido e a baixa umidade de áreas próximas ao Mar Morto favoreceram a sobrevivência de materiais orgânicos que, em ambientes mais úmidos, se degradariam com maior rapidez.",
+      "visual_claim_type": "HISTORICAL_LANDSCAPE",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-001",
+        "DSS001-SRC-010"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 19,
+      "visual_claim_id": "DSS001-SC19-VC01",
+      "visual_claim": "Macro de fragmento de pergaminho antigo com bordas irregulares, fissuras e textura ressecada; material frágil isolado sobre suporte de conservação, sem dramatização de dano.",
+      "narrative_context": "Isso não significa que os manuscritos tenham permanecido intactos. Muitos chegaram fragmentados, e a exposição ao ambiente depois da descoberta trouxe novos desafios.",
+      "visual_claim_type": "ARTIFACT_REPRESENTATION",
+      "representation_mode": "OBJECT_OR_PROCESS_DEPICTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-008"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 20,
+      "visual_claim_id": "DSS001-SC20-VC01",
+      "visual_claim": "Conservador especializado trabalhando em bancada limpa, com instrumentos delicados e fragmento apoiado em suporte apropriado; luvas apenas se compatíveis com o procedimento representado, sem tocar diretamente o manuscrito.",
+      "narrative_context": "Luz, umidade, temperatura, manipulação e o próprio estado de fragilidade dos materiais exigem cuidados especializados. Hoje, conservar esses documentos significa controlar as condições de armazenamento, limitar a manipulação e utilizar técnicas de documentação e digitalização.",
+      "visual_claim_type": "NARRATIVE_RECONSTRUCTION",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-008"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 21,
+      "visual_claim_id": "DSS001-SC21-VC01",
+      "visual_claim": "Detalhe de sistema fotográfico de documentação digital capturando um fragmento sem contato físico; foco no manuscrito e no equipamento óptico, monitor desfocado e sem interface ou texto inventado.",
+      "narrative_context": "A tecnologia permite que pesquisadores examinem imagens detalhadas sem precisar manusear continuamente os originais. Cada fragmento exige atenção: sua forma, material, escrita, posição e relação com outros pedaços podem contribuir para reconstruir um documento antigo.",
+      "visual_claim_type": "NARRATIVE_RECONSTRUCTION",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-008",
+        "DSS001-SRC-011"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 22,
+      "visual_claim_id": "DSS001-SC22-VC01",
+      "visual_claim": "Sala de pesquisa contemporânea com estudiosos consultando reproduções digitais e documentação de manuscritos; composição ampla que comunica o alcance acadêmico do acervo sem mostrar marcas institucionais inventadas.",
+      "narrative_context": "Os Manuscritos do Mar Morto ampliaram o conhecimento sobre o judaísmo do período do Segundo Templo e ofereceram testemunhos fundamentais para a história dos textos bíblicos. Eles permitem comparar versões antigas de livros, observar práticas de escrita e conhecer obras que circularam entre comunidades judaicas.",
+      "visual_claim_type": "NARRATIVE_RECONSTRUCTION",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-004",
+        "DSS001-SRC-011"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 23,
+      "visual_claim_id": "DSS001-SC23-VC01",
+      "visual_claim": "Dois pesquisadores comparam reproduções de testemunhos textuais em mesa de estudo; enquadramento médio nas mãos, documentos e diálogo, sem apresentar uma conclusão absoluta.",
+      "narrative_context": "Também mostram que a transmissão textual na Antiguidade envolvia continuidade e variação — algo que só pode ser compreendido por meio da análise cuidadosa dos manuscritos. A descoberta não resolveu todas as perguntas.",
+      "visual_claim_type": "NARRATIVE_RECONSTRUCTION",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-004",
+        "DSS001-SRC-005"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 24,
+      "visual_claim_id": "DSS001-SC24-VC01",
+      "visual_claim": "Pequenos fragmentos catalogados em sequência sobre fundo neutro, com etiquetas discretas sem caracteres legíveis; a composição destaca que os documentos e suas atribuições são objeto de pesquisa.",
+      "narrative_context": "Permanecem discussões sobre a origem de determinados documentos, a identidade de seus autores, a relação entre Qumran e as cavernas e o significado de algumas passagens.",
+      "visual_claim_type": "ARTIFACT_REPRESENTATION",
+      "representation_mode": "OBJECT_OR_PROCESS_DEPICTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-002",
+        "DSS001-SRC-003"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 25,
+      "visual_claim_id": "DSS001-SC25-VC01",
+      "visual_claim": "Plano geral contemplativo das cavernas de Qumran e da paisagem do Mar Morto sob luz do fim da tarde; horizonte amplo e escala humana ausente, sugerindo perguntas ainda abertas.",
+      "narrative_context": "Mas talvez seja justamente esse o legado mais importante: os manuscritos não entregaram uma história pronta. Eles abriram novas perguntas e deram aos pesquisadores evidências materiais para investigá-las.",
+      "visual_claim_type": "HISTORICAL_LANDSCAPE",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-012"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 26,
+      "visual_claim_id": "DSS001-SC26-VC01",
+      "visual_claim": "Composição museológica sóbria de manuscritos e fragmentos preservados em suportes adequados, sugerindo a diversidade documental e o trabalho de conservação; sem etiquetas legíveis inventadas.",
+      "narrative_context": "A descoberta de 1947 abriu uma janela para um mundo judaico muito mais diverso do que se imaginava. Entre rolos, fragmentos, hinos e textos comunitários, os manuscritos preservaram testemunhos de pessoas e tradições de um período decisivo da Antiguidade.",
+      "visual_claim_type": "ARTIFACT_REPRESENTATION",
+      "representation_mode": "OBJECT_OR_PROCESS_DEPICTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-012",
+        "DSS001-SRC-008"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    },
+    {
+      "scene_id": 27,
+      "visual_claim_id": "DSS001-SC27-VC01",
+      "visual_claim": "Plano final amplo das falésias e cavernas de Qumran junto ao Mar Morto ao entardecer; horizonte amplo e composição contemplativa que encerra o documentário sem texto na imagem.",
+      "narrative_context": "O Grande Rolo de Isaías e os demais manuscritos não oferecem uma história pronta: oferecem evidências que precisam ser comparadas, contextualizadas e interpretadas com cuidado. É por isso que continuam sendo estudados. Qual aspecto dessa descoberta mais despertou sua curiosidade? Compartilhe este documentário e conte nos comentários.",
+      "visual_claim_type": "HISTORICAL_LANDSCAPE",
+      "representation_mode": "ILLUSTRATION_OR_RECONSTRUCTION",
+      "candidate_source_ids": [
+        "DSS001-SRC-012"
+      ],
+      "evidence_status": "UNVALIDATED",
+      "source_role_assessment": "CANDIDATE_CONTEXT_ONLY",
+      "required_review": [
+        "Confirm the exact historical proposition represented by the image.",
+        "Check chronology, geography, material culture and object-specific details where applicable.",
+        "Separate directly documented facts from scholarly hypotheses and artistic reconstruction.",
+        "Use a direct visual/object reference for any claim of artifact-level fidelity.",
+        "Record reviewer, evidence locator and decision before changing this claim to APPROVED."
+      ],
+      "rights_status": "NOT_ASSESSED",
+      "approval": {
+        "status": "NOT_APPROVED",
+        "reviewer": null,
+        "evidence_ref": null
+      }
+    }
+  ]
+}
