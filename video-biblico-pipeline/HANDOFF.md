@@ -610,3 +610,13 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Limite da evidência: esta CI não executou `compileall`, `doctor` ou homologação nativa Windows; esses itens permanecem NOT_RUN. Não declarar baseline local completo.
 - PR #93 foi merged em `e9354b874c949cd1a176ed825ddbab703b2b8b09`; remover a indicação antiga de Draft deste handoff.
 - Issue #104 aberta para provisionar autoridade externa rollback-resistant e gateway Charon. Implementação exige serviço externo, autenticação e segredo de deployment; manter fail-closed, sem serviço pago, sem chamadas TTS e sem aprovação automática.
+
+
+## Charon external authority — integration candidate (2026-12-17)
+
+- The external Cloudflare Worker and Python HTTPS adapter have been ported to a branch based on the current main.
+- The service uses a SQLite-backed Durable Object for append-only streams, CAS, exact approval/evidence pinning, one-use dispatch tickets and STARTED/UNCERTAIN/COMPLETED operation states.
+- The Python adapter fails closed when HTTPS configuration is absent; there is no local fallback.
+- The manual deployment workflow is restricted to main and keeps TTS disabled. Generated tokens and local Worker files are gitignored.
+- CI includes synthetic Worker tests, Wrangler dry-run, local Durable Object smoke coverage and Windows-native Python/Node tests.
+- NOT_RUN: Cloudflare deployment, secrets provisioning, Google service-account OAuth, billable TTS, real audio output and external rollback anchoring. Do not mark Charon rights as cleared; voice rights remain pending evidence.
