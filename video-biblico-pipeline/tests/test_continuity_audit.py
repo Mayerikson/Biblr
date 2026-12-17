@@ -72,8 +72,20 @@ def test_duplicate_scene_id_is_rejected():
         audit_continuity(item)
 
 
-def test_missing_provenance_evidence_is_not_silently_accepted_as_approved():
+def test_approved_provenance_requires_reviewer_and_approval_reference():
     item = bible()
-    item["scenes"][0]["continuity"]["characters"][0]["provenance"] = "APPROVED"
-    report = audit_continuity(item)
-    assert report["status"] == "REVIEW_REQUIRED"
+    entity = item["scenes"][0]["continuity"]["characters"][0]
+    entity["provenance"] = "APPROVED"
+    with pytest.raises(ContinuityAuditError, match="reviewer"):
+        audit_continuity(item)
+    entity["reviewer"] = "editor-1"
+    with pytest.raises(ContinuityAuditError, match="approval_ref"):
+        audit_continuity(item)
+
+
+def test_observed_provenance_requires_evidence_reference():
+    item = bible()
+    entity = item["scenes"][0]["continuity"]["characters"][0]
+    entity["provenance"] = "OBSERVED"
+    with pytest.raises(ContinuityAuditError, match="evidence_ref"):
+        audit_continuity(item)
