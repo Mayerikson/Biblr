@@ -110,13 +110,14 @@ class CloudflareImageAdapter:
                 self.__account_id, self.__api_token, self.model_id,
                 request.prompt, request.width, request.height, request.seed,
             )
-            if self.image_validator is None:
-                validate_image_payload(
-                    payload,
-                    expected_width=request.width,
-                    expected_height=request.height,
-                )
-            else:
+            # Built-in limits are mandatory and cannot be bypassed by an
+            # injected validator. Custom validators may only add stricter checks.
+            validate_image_payload(
+                payload,
+                expected_width=request.width,
+                expected_height=request.height,
+            )
+            if self.image_validator is not None:
                 self.image_validator(payload)
             return payload
 
