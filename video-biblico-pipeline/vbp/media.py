@@ -727,7 +727,13 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
         stem, text = scene_name(sc["id"]), texts[sc["id"]]
         key_parts = [provider, str(voice), text, str(wpm) if provider == "silencio" else ""]
         if piper_identity:
-            key_parts.extend(piper_identity[1:])
+            key_parts.extend(piper_identity[1:3])
+            current_identity = (
+                sha256_file(piper_identity[0]),
+                sha256_file(Path(str(piper_identity[0]) + ".json")),
+            )
+            if current_identity != piper_identity[1:3]:
+                raise RuntimeError("Modelo Piper ou metadados foram alterados durante a execução")
         key = sha256_text(*key_parts)
         found = _find(folder, stem, AUD_EXT)
         if found and files.reusable(stem, found, key):
