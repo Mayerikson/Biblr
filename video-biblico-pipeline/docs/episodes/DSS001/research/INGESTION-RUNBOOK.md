@@ -51,7 +51,7 @@ Para repetir somente uma fonte que falhou, use `research ingest-url` com a URL e
 
 Para cada execução, registrar em uma planilha/nota operacional:
 
-- ID editorial do registro (DSS-SRC-001 a DSS-SRC-006);
+- ID editorial do registro (DSS-SRC-001 a DSS-SRC-007);
 - `source_id`;
 - lista de `evidence_ids`;
 - `canonical_url`;
