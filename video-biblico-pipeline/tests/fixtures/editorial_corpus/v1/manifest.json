@@ -1,0 +1,375 @@
+{
+  "schema_version": "biblr.editorial_corpus.v1",
+  "corpus_id": "editorial-corpus-001",
+  "description": "Synthetic positive, negative and ambiguous examples for contract tests; not a reviewed production corpus.",
+  "review_status": "PENDING_OWNER_REVIEW",
+  "owner_review": null,
+  "cases": [
+    {
+      "case_id": "positive",
+      "category": "positive",
+      "expected_status": "HUMAN_REVIEW_REQUIRED",
+      "expected_recommendation": "EDITORIAL_REVIEW",
+      "document": {
+        "schema_version": "biblr.editorial_evaluation.v2",
+        "episode_id": "EDITORIAL-POSITIVE",
+        "editorial_profile_id": "biblr-biblical",
+        "segments": [
+          {
+            "segment_id": "S001",
+            "excerpt": "Synthetic positive editorial sample for positive.",
+            "assessments": [
+              {
+                "criterion": "opening",
+                "score": 4,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for opening.",
+                "evidence": "Synthetic fixture excerpt evidence for opening."
+              },
+              {
+                "criterion": "clarity",
+                "score": 4,
+                "method": "RULE",
+                "rule_id": "fixture-editorial-rule",
+                "rule_version": "1.0.0",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for clarity.",
+                "evidence": "Synthetic fixture excerpt evidence for clarity."
+              },
+              {
+                "criterion": "progression",
+                "score": 5,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for progression.",
+                "evidence": "Synthetic fixture excerpt evidence for progression."
+              },
+              {
+                "criterion": "coherence",
+                "score": 4,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for coherence.",
+                "evidence": "Synthetic fixture excerpt evidence for coherence."
+              },
+              {
+                "criterion": "repetition",
+                "score": 4,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for repetition.",
+                "evidence": "Synthetic fixture excerpt evidence for repetition."
+              },
+              {
+                "criterion": "rhythm",
+                "score": 4,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for rhythm.",
+                "evidence": "Synthetic fixture excerpt evidence for rhythm."
+              },
+              {
+                "criterion": "audience_fit",
+                "score": 5,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for audience_fit.",
+                "evidence": "Synthetic fixture excerpt evidence for audience_fit."
+              }
+            ],
+            "gates": {
+              "factual": {
+                "status": "CLEAR",
+                "method": "HUMAN",
+                "reviewer": "fixture-human-reviewer",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for factual.",
+                "evidence": "Synthetic fixture evidence for factual."
+              },
+              "ethics": {
+                "status": "CLEAR",
+                "method": "HUMAN",
+                "reviewer": "fixture-human-reviewer",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for ethics.",
+                "evidence": "Synthetic fixture evidence for ethics."
+              },
+              "rights": {
+                "status": "CLEAR",
+                "method": "HUMAN",
+                "reviewer": "fixture-human-reviewer",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for rights.",
+                "evidence": "Synthetic fixture evidence for rights."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "negative",
+      "category": "negative",
+      "expected_status": "BLOCKED",
+      "expected_recommendation": "EDITORIAL_REVIEW",
+      "document": {
+        "schema_version": "biblr.editorial_evaluation.v2",
+        "episode_id": "EDITORIAL-NEGATIVE",
+        "editorial_profile_id": "biblr-biblical",
+        "segments": [
+          {
+            "segment_id": "S001",
+            "excerpt": "Synthetic negative editorial sample for negative.",
+            "assessments": [
+              {
+                "criterion": "opening",
+                "score": 5,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for opening.",
+                "evidence": "Synthetic fixture excerpt evidence for opening."
+              },
+              {
+                "criterion": "clarity",
+                "score": 5,
+                "method": "RULE",
+                "rule_id": "fixture-editorial-rule",
+                "rule_version": "1.0.0",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for clarity.",
+                "evidence": "Synthetic fixture excerpt evidence for clarity."
+              },
+              {
+                "criterion": "progression",
+                "score": 5,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for progression.",
+                "evidence": "Synthetic fixture excerpt evidence for progression."
+              },
+              {
+                "criterion": "coherence",
+                "score": 5,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for coherence.",
+                "evidence": "Synthetic fixture excerpt evidence for coherence."
+              },
+              {
+                "criterion": "repetition",
+                "score": 5,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for repetition.",
+                "evidence": "Synthetic fixture excerpt evidence for repetition."
+              },
+              {
+                "criterion": "rhythm",
+                "score": 5,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for rhythm.",
+                "evidence": "Synthetic fixture excerpt evidence for rhythm."
+              },
+              {
+                "criterion": "audience_fit",
+                "score": 5,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for audience_fit.",
+                "evidence": "Synthetic fixture excerpt evidence for audience_fit."
+              }
+            ],
+            "gates": {
+              "factual": {
+                "status": "FLAGGED",
+                "method": "RULE",
+                "rule_id": "fixture-editorial-rule",
+                "rule_version": "1.0.0",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for factual.",
+                "evidence": "Synthetic fixture evidence for factual."
+              },
+              "ethics": {
+                "status": "CLEAR",
+                "method": "HUMAN",
+                "reviewer": "fixture-human-reviewer",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for ethics.",
+                "evidence": "Synthetic fixture evidence for ethics."
+              },
+              "rights": {
+                "status": "CLEAR",
+                "method": "HUMAN",
+                "reviewer": "fixture-human-reviewer",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for rights.",
+                "evidence": "Synthetic fixture evidence for rights."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "ambiguous",
+      "category": "ambiguous",
+      "expected_status": "INCOMPLETE",
+      "expected_recommendation": "REVISION_RECOMMENDED",
+      "document": {
+        "schema_version": "biblr.editorial_evaluation.v2",
+        "episode_id": "EDITORIAL-AMBIGUOUS",
+        "editorial_profile_id": "biblr-biblical",
+        "segments": [
+          {
+            "segment_id": "S001",
+            "excerpt": "Synthetic ambiguous editorial sample for ambiguous.",
+            "assessments": [
+              {
+                "criterion": "opening",
+                "score": 2,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for opening.",
+                "evidence": "Synthetic fixture excerpt evidence for opening."
+              },
+              {
+                "criterion": "clarity",
+                "score": 3,
+                "method": "RULE",
+                "rule_id": "fixture-editorial-rule",
+                "rule_version": "1.0.0",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for clarity.",
+                "evidence": "Synthetic fixture excerpt evidence for clarity."
+              },
+              {
+                "criterion": "progression",
+                "score": 3,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for progression.",
+                "evidence": "Synthetic fixture excerpt evidence for progression."
+              },
+              {
+                "criterion": "coherence",
+                "score": 3,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for coherence.",
+                "evidence": "Synthetic fixture excerpt evidence for coherence."
+              },
+              {
+                "criterion": "repetition",
+                "score": 2,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for repetition.",
+                "evidence": "Synthetic fixture excerpt evidence for repetition."
+              },
+              {
+                "criterion": "rhythm",
+                "score": 3,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for rhythm.",
+                "evidence": "Synthetic fixture excerpt evidence for rhythm."
+              },
+              {
+                "criterion": "audience_fit",
+                "score": 3,
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for audience_fit.",
+                "evidence": "Synthetic fixture excerpt evidence for audience_fit."
+              }
+            ],
+            "gates": {
+              "factual": {
+                "status": "CLEAR",
+                "method": "HUMAN",
+                "reviewer": "fixture-human-reviewer",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for factual.",
+                "evidence": "Synthetic fixture evidence for factual."
+              },
+              "ethics": {
+                "status": "CLEAR",
+                "method": "HUMAN",
+                "reviewer": "fixture-human-reviewer",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for ethics.",
+                "evidence": "Synthetic fixture evidence for ethics."
+              },
+              "rights": {
+                "status": "NOT_ASSESSED",
+                "method": "LLM",
+                "provider": "fixture-provider",
+                "model": "fixture-model",
+                "prompt_version": "editorial-v1",
+                "evaluated_at": "2026-12-01T12:00:00Z",
+                "rationale": "Synthetic fixture rationale for rights.",
+                "evidence": "Synthetic fixture evidence for rights."
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
