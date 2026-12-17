@@ -109,3 +109,17 @@ Ver também `SOURCE-ID-CROSSWALK.md` para o mapeamento explícito entre os 12 ID
 
 Executar o runbook local de captura das oito URLs no SQLite existente, guardar o relatório `DSS001-capture.json`, comparar o conteúdo capturado com as páginas originais e exportar `DSS001-review-queue.json`. Depois disso, o revisor humano deve registrar decisões individuais `VERIFIED/REJECTED/REVIEW_REQUIRED/INACCESSIBLE` por fonte e `APPROVED/REJECTED/REVISION_REQUIRED` por claim, sempre vinculadas aos hashes efetivamente capturados. Esta checagem externa não preenche esses ledgers.
 
+## Achado adicional — claim textual de Isaías 53:11 e 2:9b–10
+
+A matriz de evidências marca a cena 12 como PASS, mas as referências específicas incluem o blog Evangelical Textual Criticism (Meade, 2020) e o agregador Evidencepage. A própria reconciliação documental já determina que essas duas páginas não sejam promovidas automaticamente como evidência final.
+
+A bibliografia também cita Eugene Ulrich (2015), mas a matriz ainda não informa página, seção ou localizador que demonstre exatamente qual parte da análise sustenta cada uma das duas afirmações. Portanto:
+
+- manter a redação prudente atual, sem declarar qual leitura é original;
+- não considerar a claim plenamente fechada só pela presença de URLs na matriz;
+- localizar e registrar páginas/localizadores precisos de Ulrich ou de outra edição crítica/publicação acadêmica acessível;
+- separar a evidência para Isaías 53:11 (“luz”) da evidência para Isaías 2:9b–10 (ausência no 1QIsaᵃ e testemunhos paralelos);
+- manter a cena 12 em revisão até que cada afirmação tenha evidência primária/acadêmica adequada e decisão humana append-only.
+
+Esta é uma lacuna documental identificada na checagem; não é uma rejeição da afirmação nem uma decisão no ledger de claims.
+
