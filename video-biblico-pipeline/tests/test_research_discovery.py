@@ -286,3 +286,26 @@ def test_one_command_research_runs_discovery_extraction_and_assessment(tmp_path)
     )
     assert context["status"] == "PASS"
     assert context["claims"][0]["text"] == "The archive preserves manuscript records."
+
+def test_run_research_without_captured_evidence_is_not_release_eligible(tmp_path):
+    from vbp.research_cli import run_research
+
+    store = make_store(tmp_path)
+    llm = FakeLLM({
+        "questions": ["Which primary records survive?"],
+        "queries": ["primary manuscript catalogue"],
+    })
+    result = run_research(
+        store,
+        llm,
+        "Dead Sea Scrolls primary records",
+        search_provider=FakeSearch([]),
+        fetcher=FakeFetcher(),
+        max_sources=1,
+    )
+
+    assert result["status"] == "BLOCKED"
+    assert result["execution_status"] == "BLOCKED"
+    assert result["editorial_release_status"] == "BLOCKED_NO_EVIDENCE"
+    assert result["release_eligible"] is False
+    assert result["knowledge"] is None
