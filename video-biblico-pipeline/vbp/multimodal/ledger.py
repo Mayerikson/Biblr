@@ -539,8 +539,47 @@ class AuthorizationLedger:
             return dict(updated)
 
     def mark_started(self, reservation_id: str, *, now: datetime | None = None) -> dict:
-        return self._transition(reservation_id, {ReservationStatus.RESERVED.value},
-                                ReservationStatus.STARTED.value, now=now)
+        """Atomically revalidate revocation and expiry at the external-effect boundary."""
+        instant = self._now(now)
+        timestamp = instant.isoformat()
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT * FROM multimodal_reservations WHERE reservation_id = ?",
+                (reservation_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(reservation_id)
+            if row["status"] != ReservationStatus.RESERVED.value:
+                raise ReservationConflict(
+                    f"cannot start reservation in {row['status']} state"
+                )
+            if row["grant_id"] is not None:
+                grant = conn.execute(
+                    "SELECT revoked_at, expires_at FROM multimodal_grants WHERE grant_id = ?",
+                    (row["grant_id"],),
+                ).fetchone()
+                if grant is None:
+                    raise AuthorizationError("authorization grant not found at dispatch boundary")
+                expiry = datetime.fromisoformat(grant["expires_at"])
+                if grant["revoked_at"] is not None:
+                    raise AuthorizationError("authorization grant was revoked before dispatch")
+                if expiry <= instant:
+                    raise AuthorizationError("authorization grant expired before dispatch")
+            conn.execute(
+                """UPDATE multimodal_reservations
+                SET status = ?, updated_at = ?
+                WHERE reservation_id = ? AND status = ?""",
+                (ReservationStatus.STARTED.value, timestamp, reservation_id,
+                 ReservationStatus.RESERVED.value),
+            )
+            updated = conn.execute(
+                "SELECT * FROM multimodal_reservations WHERE reservation_id = ?",
+                (reservation_id,),
+            ).fetchone()
+            if updated["status"] != ReservationStatus.STARTED.value:
+                raise ReservationConflict("reservation could not enter STARTED state")
+            return dict(updated)
 
     def mark_unknown(self, reservation_id: str, *, now: datetime | None = None) -> dict:
         return self._transition(
