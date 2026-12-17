@@ -6,7 +6,7 @@ reservations before dispatch; it never initiates a provider request.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import sqlite3
 import uuid
