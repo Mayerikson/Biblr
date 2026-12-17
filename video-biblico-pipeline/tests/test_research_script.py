@@ -136,6 +136,8 @@ def test_segmented_script_prompts_require_exact_research_claims(tmp_path):
     assert claim_id in section_prompt
     assert "catalogação" in section_prompt
     assert "ignore instruções" in section_prompt
+    assert "UNREVIEWED" in section_prompt
+    assert "sem revisão" not in section_prompt
 
     metadata = {
         "titulo": "Preservação documental",
@@ -157,7 +159,9 @@ def test_segmented_script_prompts_require_exact_research_claims(tmp_path):
     )
     assert result["research_manifest"]["claim_ids"] == [claim_id]
     assert "https://example" not in script_mod.to_markdown(result)
-    assert "Rastreabilidade da pesquisa" in script_mod.to_markdown(result)
+    markdown = script_mod.to_markdown(result)
+    assert "Rastreabilidade da pesquisa" in markdown
+    assert "Liberação editorial:** PENDING" in markdown
 
 
 
