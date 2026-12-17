@@ -169,6 +169,16 @@ class Pipeline:
         ]
         research_profile_id = str(self.cfg.get_path("research.editorial_profile_id", "biblr-biblical"))
         if self.cfg.get_path("research.require_evidence", False):
+            # Persist the per-episode policy before any research or LLM work.
+            # Approval must still require a manifest even if it is later removed.
+            self.state.kv_set(
+                f"research_required:{ep['id']}",
+                {
+                    "required": True,
+                    "editorial_profile_id": research_profile_id,
+                    "policy": "grounded-script-v1",
+                },
+            )
             if str(self.cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower() != "documental":
                 raise StageResult("BLOCKED", "pesquisa fundamentada exige roteiro.tipo_conteudo=documental")
             if not self.cfg.get_path("roteiro.geracao_segmentada", True):
