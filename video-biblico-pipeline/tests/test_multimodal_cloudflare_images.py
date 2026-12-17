@@ -241,8 +241,13 @@ def test_adapter_default_validator_checks_dimensions_and_png_integrity(tmp_path)
 
 def test_adapter_dimension_mismatch_is_unknown_and_not_retried(tmp_path):
     calls = []
+    validator_calls = []
     payload = _solid_png(256, 256)
-    item = adapter(tmp_path, lambda *args: calls.append(1) or payload)
+    item = adapter(
+        tmp_path,
+        lambda *args: calls.append(1) or payload,
+        validator=lambda data: validator_calls.append(True),
+    )
     mismatch = ImageRequest(
         task_id="episode-1-scene-1", operation_id="scene-1",
         editorial_profile_id="biblr-biblical", idempotency_key="png-mismatch",
@@ -251,6 +256,7 @@ def test_adapter_dimension_mismatch_is_unknown_and_not_retried(tmp_path):
     with pytest.raises(ImageAdapterError, match="width"):
         item.generate(mismatch)
     assert calls == [1]
+    assert validator_calls == []  # custom validator cannot bypass core validation
     reservation = item.ledger.list_reservations(limit=1)[0]
     assert reservation["status"] == "UNKNOWN"
 
