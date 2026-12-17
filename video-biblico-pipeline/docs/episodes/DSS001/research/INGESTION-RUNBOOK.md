@@ -38,16 +38,15 @@ Antes de qualquer operação que invoque LLM, inspecionar `config/pipeline.toml`
 
 ## 3. Captura de URLs curadas
 
-Executar uma linha por vez. Cada comando exige `--confirm-network`, captura a URL indicada, persiste fonte e chunks no SQLite e imprime os IDs para rastreabilidade.
+A captura em lote é o caminho preferencial: o manifesto versionado contém as seis URLs, metadados bibliográficos e chaves de origem. O comando valida todas as entradas antes de iniciar a rede, executa sequencialmente, isola falhas e preserva os sucessos:
 
 ```bat
-python scripts\\vbp.py research ingest-url --url "https://www.loc.gov/exhibits/scrolls/intr.html" --title "Scrolls from the Dead Sea: Introduction" --organization "Library of Congress" --confirm-network
-python scripts\\vbp.py research ingest-url --url "https://academic.oup.com/edited-volume/62249/chapter-abstract/551366799" --title "Dead Sea Scrolls" --author "James C. VanderKam" --organization "Oxford Research Encyclopedia of Religion" --published-at "2025-04-16" --confirm-network
-python scripts\\vbp.py research ingest-url --url "https://academic.oup.com/edited-volume/62249/chapter-abstract/551359071" --title "Archaeology of Qumran and the Dead Sea Scrolls" --author "Jodi Magness" --organization "Oxford Research Encyclopedia of Religion" --published-at "2024-10-23" --confirm-network
-python scripts\\vbp.py research ingest-url --url "https://journals.sagepub.com/doi/full/10.1177/1476993X231185789" --title "A History of Research on the Aramaic Dead Sea Scrolls" --author "Robert E. Jones" --organization "Journal for the Study of the Pseudepigrapha" --published-at "2023-07-25" --confirm-network
-python scripts\\vbp.py research ingest-url --url "https://dss.collections.imj.org.il/" --title "The Digital Dead Sea Scrolls" --organization "The Israel Museum, Jerusalem" --confirm-network
-python scripts\\vbp.py research ingest-url --url "https://www.imj.org.il/en/node/6594533" --title "Conserving the Great Isaiah Scroll: What We Know — and What We Still Don’t" --author "Hasia Rimon" --organization "The Israel Museum, Jerusalem" --confirm-network
+python scripts\\vbp.py research ingest-manifest --file "docs\\episodes\\DSS001\\research\\SOURCE-MANIFEST.json" --confirm-network
 ```
+
+O resultado informa o SHA-256 do manifesto, o status de cada chave `DSS-SRC-001` a `DSS-SRC-006`, os IDs de fonte/evidência e eventuais falhas. `PARTIAL` retorna código diferente de zero, mas não desfaz as capturas concluídas. Todas as fontes continuam `UNVERIFIED`.
+
+Para repetir somente uma fonte que falhou, use `research ingest-url` com a URL e os metadados correspondentes do manifesto. Não execute novamente as seis URLs após um lote concluído, salvo necessidade de atualizar conteúdo.
 
 Para cada execução, registrar em uma planilha/nota operacional:
 
