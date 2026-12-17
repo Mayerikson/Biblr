@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import datetime
-from decimal import Decimal
 
 from .contracts import ContractError, PriceQuote, ProviderCapability
 from .registry import ProviderRegistry
@@ -48,7 +47,7 @@ def _price_quote(raw, provider_key: str) -> PriceQuote | None:
             f"multimodal provider {provider_key}: incomplete price quote; missing {', '.join(missing)}"
         )
     return PriceQuote(
-        estimated_cost=Decimal(str(raw["estimated_cost"])),
+        estimated_cost=raw["estimated_cost"],
         currency=raw["currency"],
         unit=raw["unit"],
         source=raw["source"],
@@ -83,13 +82,13 @@ def registry_from_config(config) -> ProviderRegistry:
         provider = ProviderCapability(
             provider_id=raw.get("provider_id", str(key)),
             model_id=model_id,
-            capabilities=frozenset(capabilities),
-            operations=frozenset(operations),
+            capabilities=capabilities,
+            operations=operations,
             price=quote,
             quality_score=raw.get("quality_score", 0.0),
             latency_ms=raw.get("latency_ms"),
             enabled=raw.get("enabled", False),
-            privacy_classes=frozenset(privacy_classes),
+            privacy_classes=privacy_classes,
             commercial_use=raw.get("commercial_use", False),
             commercial_terms_source=raw.get("commercial_terms_source"),
             commercial_terms_verified_at=(

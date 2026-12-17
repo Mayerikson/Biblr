@@ -121,3 +121,18 @@ def test_duplicate_provider_model_ids_are_rejected():
     }}}
     with pytest.raises(ContractError, match="duplicate provider/model"):
         registry_from_config(config)
+
+
+
+def test_string_capability_list_is_rejected_instead_of_split_into_characters():
+    data = provider_config()
+    data["capabilities"] = "text"
+    with pytest.raises(ContractError, match="capabilities must be a collection"):
+        registry_from_config({"multimodal": {"providers": {"openrouter": data}}})
+
+
+def test_invalid_price_amount_is_a_contract_error():
+    data = provider_config()
+    data["price"]["estimated_cost"] = "not-a-number"
+    with pytest.raises(ContractError, match="estimated_cost"):
+        registry_from_config({"multimodal": {"providers": {"openrouter": data}}})
