@@ -121,12 +121,22 @@ def dispatch_authorized(
         value = result.value if isinstance(result, DispatchOutcome) else result
         return DispatchReceipt(decision, reservation_id, final["status"], value)
 
-    if isinstance(result, DispatchOutcome) and result.actual_cost is not None:
-        final = ledger.settle(reservation_id, result.actual_cost, now=now)
-        value = result.value
-    else:
-        final = ledger.settle_estimated(reservation_id, now=now)
-        value = result.value if isinstance(result, DispatchOutcome) else result
+    try:
+        if isinstance(result, DispatchOutcome) and result.actual_cost is not None:
+            final = ledger.settle(reservation_id, result.actual_cost, now=now)
+            value = result.value
+        else:
+            final = ledger.settle_estimated(reservation_id, now=now)
+            value = result.value if isinstance(result, DispatchOutcome) else result
+    except Exception:
+        # The provider may already have completed. Preserve a reconcilable state;
+        # never release or retry an operation whose external effect may exist.
+        try:
+            ledger.mark_unknown(reservation_id, now=now)
+        except Exception:
+            # Keep the original settlement failure as the actionable exception.
+            pass
+        raise
 
     return DispatchReceipt(decision, reservation_id, final["status"], value)
 
