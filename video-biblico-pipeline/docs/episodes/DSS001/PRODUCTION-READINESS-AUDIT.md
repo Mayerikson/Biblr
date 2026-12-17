@@ -1,7 +1,7 @@
 # DSS001 — Production readiness audit
 
-**Episode:** Os Manuscritos do Mar Morto: o que as cavernas revelaram  
-**Audit basis:** current repository artifacts inspected on 2026-12-17.  
+**Episode:** Os Manuscritos do Mar Morto: o que as cavernas revelaram
+**Audit basis:** current repository artifacts inspected on 2026-12-17.
 **Scope:** documentary package inventory and readiness; no source ingestion or editorial approval is implied.
 
 ## 1. Existing assets found
