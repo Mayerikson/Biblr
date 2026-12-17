@@ -177,3 +177,41 @@ def test_research_status_reports_claim_review_coverage(tmp_path):
     after = status(store)
     assert after["claim_reviews"] == 1
     assert after["claims_without_valid_human_review"] == 0
+
+
+
+def test_claim_review_becomes_stale_when_support_assessment_changes(tmp_path):
+    store, claim_id, _ = make_claim(tmp_path)
+    review = record_claim_review(
+        store, claim_id, reviewer="editor",
+        decision="APPROVED", rationale="Claim and evidence reviewed.",
+    )
+    with store.state.conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM research_claim_assessments WHERE claim_id = ?",
+            (claim_id,),
+        ).fetchone()
+        record = json.loads(row["record_json"])
+        record["assessment_id"] = record["assessment_id"] + "-new"
+        record["reasoning"] = "Reassessment added after editorial approval."
+        record["assessed_at"] = "2026-12-17T12:00:00Z"
+        conn.execute(
+            """
+            INSERT INTO research_claim_assessments(
+                assessment_id, schema_version, claim_id, evidence_id, source_id,
+                support_status, reasoning, review_status, model_provider,
+                model_version, assessed_at, record_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                record["assessment_id"], record["schema_version"], record["claim_id"],
+                record["evidence_id"], record["source_id"], record["support_status"],
+                record["reasoning"], record["review_status"], record.get("model_provider"),
+                record.get("model_version"), record["assessed_at"],
+                json.dumps(record, ensure_ascii=False, sort_keys=True),
+            ),
+        )
+    latest = latest_claim_reviews(store, [claim_id])[claim_id]
+    assert latest["review_id"] == review["review_id"]
+    assert latest["reviewed_decision"] == "APPROVED"
+    assert latest["decision"] == "STALE_REVIEW"
