@@ -1,7 +1,7 @@
 # ADR-027 — Inventário P0 de capacidades multimodais
 
-**Data:** 2026-12-17  
-**Base observada:** `main` após PR #145, commit `ce210418588f3b513629f45bcadf216054740a1a`.  
+**Data:** 2026-12-17
+**Base observada:** `main` após PR #145, commit `ce210418588f3b513629f45bcadf216054740a1a`.
 **Natureza:** auditoria de código e configuração; não é declaração de prontidão de produção.
 
 ## 1. Resumo executivo
