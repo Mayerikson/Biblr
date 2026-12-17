@@ -619,3 +619,13 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Incluídas auditoria histórica/visual de 27 cenas, matriz de evidências, auditoria estrutural do recorte CVI-19, storyboard V2 e registros de revisão editorial.
 - As auditorias são triagem documental e estrutural; não equivalem a aprovação acadêmica independente, validação visual por pixels ou liberação de direitos de mídia.
 - A ingestão das fontes, revisão de claims, aprovação humana final, direitos dos assets, narração, renderização e QA audiovisual permanecem pendentes.
+
+
+## Charon external authority — integration candidate (2026-12-17)
+
+- The external Cloudflare Worker and Python HTTPS adapter are integrated on the current main line.
+- The service uses a SQLite-backed Durable Object for append-only streams, CAS, exact approval/evidence pinning, one-use dispatch tickets and STARTED/UNCERTAIN/COMPLETED operation states.
+- The Python adapter fails closed when HTTPS configuration is absent; there is no local fallback.
+- The manual deployment workflow is restricted to main and keeps TTS disabled. Generated tokens and local Worker files are gitignored.
+- CI includes synthetic Worker tests, Wrangler dry-run, local Durable Object smoke coverage and Windows-native Python/Node tests.
+- NOT_RUN: Cloudflare deployment, secrets provisioning, Google service-account OAuth, billable TTS, real audio output and external rollback anchoring. Do not mark Charon rights as cleared; voice rights remain pending evidence.
