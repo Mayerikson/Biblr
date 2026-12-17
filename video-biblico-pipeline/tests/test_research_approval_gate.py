@@ -1,6 +1,6 @@
 import json
 
-from vbp.approval import _research_release_check
+from vbp.approval import _research_release_check, approve, is_approved
 from vbp.claim_review import record_claim_review
 from vbp.research_script import build_script_research_context, build_script_research_manifest
 from vbp.source_review import record_source_review
@@ -96,3 +96,51 @@ def test_episode_approval_rechecks_latest_human_decisions(tmp_path):
     ok, reason = _research_release_check(store.state, episode_dir)
     assert not ok
     assert "afirmação" in reason
+
+
+
+def test_approve_command_enforces_and_revalidates_research_gates(tmp_path):
+    store, claim_id, source_id, episode_dir, _ = make_research_episode(tmp_path)
+    state = store.state
+    state.add_episode("TEST-001", "Teste", "Tema", "Fonte")
+    (episode_dir / "storyboard.json").write_text(
+        json.dumps({"cenas": []}), encoding="utf-8"
+    )
+    try:
+        approve(state, "TEST-001", episode_dir, "human-editor")
+    except ValueError as exc:
+        assert "pesquisa pendente" in str(exc)
+    else:
+        raise AssertionError("aprovação final deveria ser bloqueada sem revisão humana")
+
+    record_source_review(
+        store, source_id, reviewer="source-editor",
+        decision="VERIFIED", rationale="Fonte original conferida.",
+    )
+    record_claim_review(
+        store, claim_id, reviewer="fact-editor",
+        decision="APPROVED", rationale="Afirmação confrontada com a evidência.",
+    )
+    context = build_script_research_context(
+        store, "preservação documento", "biblr-biblical"
+    )
+    manifest = build_script_research_manifest([{
+        "titulo": "Contexto",
+        "texto": "O documento foi preservado.",
+        "referencias": context["allowed_references"],
+        "claim_ids": [claim_id],
+    }], context)
+    (episode_dir / "roteiro.json").write_text(
+        json.dumps({"titulo": "Teste", "research_manifest": manifest}),
+        encoding="utf-8",
+    )
+    approve(state, "TEST-001", episode_dir, "human-editor")
+    assert is_approved(state, "TEST-001", episode_dir)[0] is True
+
+    record_source_review(
+        store, source_id, reviewer="source-editor-2",
+        decision="REVIEW_REQUIRED", rationale="Nova dúvida sobre a procedência.",
+    )
+    ok, reason = is_approved(state, "TEST-001", episode_dir)
+    assert not ok
+    assert "fonte" in reason
