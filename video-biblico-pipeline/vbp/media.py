@@ -225,6 +225,7 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             except Exception as exc:
                 tmp.unlink(missing_ok=True)
                 raise StageResult(
+                    "BLOCKED",
                     f"Cloudflare governado falhou ao gerar {stem}: {exc}. "
                     "Verifique a reserva no ledger antes de qualquer nova tentativa."
                 ) from exc
