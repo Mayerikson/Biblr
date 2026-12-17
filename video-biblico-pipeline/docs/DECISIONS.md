@@ -182,3 +182,11 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 - **Limite:** esta decisão não ativa novos domínios, não remove revisão humana e não declara o DSS001 homologado. O comando research run orquestra planejamento, descoberta, ingestão, extração e avaliação. O estágio ROTEIRO também pode disparar esse fluxo quando research.auto_run, research.allow_network e research.allow_llm estiverem explicitamente ativos; todos permanecem false por padrão.
 - **Evidências:** docs/ADR-026-EDITORIAL-PROFILE-ISOLATION.md, docs/RESEARCH-INTELLIGENCE-V1.md e PR #93.
 - **Aprovador:** owner — autorização explícita em 2026-12-16.
+
+
+## ADR-027 — Charon external authority backend
+
+- **Status:** implementação de referência em integração; provisionamento operacional pendente.
+- **Decisão:** usar Cloudflare Worker + SQLite-backed Durable Object como autoridade externa de aprovação e despacho, com adapter Python exclusivamente HTTPS e fail-closed.
+- **Controles:** aprovação/evidência exatas por hash, autenticação de revisor separada, ticket de uso único, estados duráveis STARTED/UNCERTAIN/COMPLETED e consulta de status sem reenvio.
+- **Limites:** TTS permanece desabilitado por padrão. Deploy, secrets, OAuth Google, faturamento, áudio real, direitos de voz e anchor anti-rollback em trust domain separado não estão homologados.
