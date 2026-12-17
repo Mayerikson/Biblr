@@ -54,7 +54,7 @@
     },
     {
       "source_key": "DSS-SRC-008",
-      "url": "https://library.imaging.org/archiving/articles/23/1/19",
+      "url": "https://library.imaging.org/admin/apis/public/api/ist/website/downloadArticle/archiving/23/1/19",
       "title": "Searching for Changes: The Use of High-resolution Multispectral Imaging for the Very-long-term Monitoring of the 2,000-Year-Old Dead Sea Scrolls",
       "organization": "Society for Imaging Science and Technology",
       "published_at": "2026",
