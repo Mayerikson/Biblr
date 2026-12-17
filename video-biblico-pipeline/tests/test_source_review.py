@@ -147,3 +147,21 @@ def test_cli_records_source_review_without_network_or_llm(tmp_path, monkeypatch,
     assert '"decision": "VERIFIED"' in output
     assert '"reviewer": "editor-03"' in output
     assert store.get_source(source_id)["verification_status"] == "UNVERIFIED"
+
+
+
+def test_research_status_reports_review_coverage(tmp_path):
+    from vbp.research_cli import status
+
+    store, source_id = make_store_with_source(tmp_path)
+    before = status(store)
+    assert before["sources_without_human_review"] == 1
+    assert before["source_reviews"] == 0
+
+    record_source_review(
+        store, source_id, reviewer="reviewer",
+        decision="VERIFIED", rationale="Source identity and provenance checked.",
+    )
+    after = status(store)
+    assert after["sources_without_human_review"] == 0
+    assert after["source_reviews"] == 1
