@@ -280,3 +280,12 @@ def test_piper_discards_output_if_model_disappears_during_synthesis(tmp_path, mo
         media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
 
     assert not (tmp_path / "episode" / "audio" / "cena_001.wav").exists()
+
+
+def test_piper_rejects_empty_model_metadata_file(tmp_path):
+    model = tmp_path / "pt_BR-test.onnx"
+    model.write_bytes(b"model")
+    Path(str(model) + ".json").write_bytes(b"")
+
+    with pytest.raises(media.StageResult, match="modelo .onnx não vazio"):
+        media._piper_model_identity(str(model))
