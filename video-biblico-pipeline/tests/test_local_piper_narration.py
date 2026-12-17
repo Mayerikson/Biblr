@@ -282,6 +282,40 @@ def test_piper_discards_output_if_model_disappears_during_synthesis(tmp_path, mo
     assert not (tmp_path / "episode" / "audio" / "cena_001.wav").exists()
 
 
+def test_piper_discards_output_if_assets_disappear_before_manifest_commit(tmp_path, monkeypatch):
+    _install_local_fakes(monkeypatch)
+    model = tmp_path / "pt_BR-test.onnx"
+    metadata = Path(str(model) + ".json")
+    model.write_bytes(b"model-v1")
+    metadata.write_text(
+        '{"audio": {"sample_rate": 22050}}', encoding="utf-8"
+    )
+    original_validate = media._validate_piper_wav
+
+    def validate_then_remove_assets(path, expected_rate=None):
+        original_validate(path, expected_rate=expected_rate)
+        model.unlink()
+        metadata.unlink()
+
+    monkeypatch.setattr(media, "_validate_piper_wav", validate_then_remove_assets)
+
+    def fake_run(command, **kwargs):
+        output = Path(command[command.index("--output_file") + 1])
+        _write_valid_wav(output)
+
+        class Result:
+            returncode = 0
+            stderr = ""
+
+        return Result()
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+    with pytest.raises(RuntimeError, match="desapareceram antes do registro"):
+        media.make_narration(_board(), tmp_path / "episode", Config(str(model)))
+
+    assert not (tmp_path / "episode" / "audio" / "cena_001.wav").exists()
+
+
 def test_piper_rejects_empty_model_metadata_file(tmp_path):
     model = tmp_path / "pt_BR-test.onnx"
     model.write_bytes(b"model")
