@@ -15,6 +15,7 @@
 | DSS-SRC-004 | Robert E. Jones — *A History of Research on the Aramaic Dead Sea Scrolls*, Journal for the Study of the Pseudepigrapha (2023) | Artigo acadêmico | Corpus aramaico, história da pesquisa e diversidade de composições | Recorte específico dos manuscritos aramaicos; não generalizar seus percentuais para todo o corpus. |
 | DSS-SRC-005 | Israel Museum — *Digital Dead Sea Scrolls* | Acervo institucional primário / digitalização | Consulta visual dos manuscritos: Grande Rolo de Isaías, Rolo do Templo, Rolo da Guerra, Regra da Comunidade e Pesher de Habacuque | Fonte primária para objetos digitalizados; não substitui estudos paleográficos ou codicológicos. |
 | DSS-SRC-006 | Israel Museum — *Conserving the Great Isaiah Scroll: What We Know — and What We Still Don’t* (2026) | Conservação / curadoria institucional | Materialidade, intervenções de conservação, medição do rolo, imagens recentes e questões ainda abertas | Distinguir observação curatorial recente de conclusões acadêmicas consolidadas. |
+| DSS-SRC-007 | Israel Antiquities Authority — *The Dead Sea Scrolls: Discovery and Publication* | Autoridade patrimonial / síntese institucional | Descobertas nas cavernas, papel dos beduínos, escavações posteriores, história da publicação e conservação institucional | Distinguir síntese institucional de estudos arqueológicos especializados; verificar cada número e cronologia em fontes acadêmicas. |
 
 ## 2. URLs canônicas
 
@@ -24,6 +25,7 @@
 4. https://journals.sagepub.com/doi/10.1177/1476993X231185789
 5. https://dss.collections.imj.org.il/
 6. https://www.imj.org.il/en/node/6594533
+7. https://www.iaa-dss.appspot.com/learn-about-the-scrolls/discovery-and-publication
 
 ## 3. Matriz inicial de investigação
 
@@ -60,7 +62,7 @@ Este registro só poderá ser considerado ingerido quando o comando de descobert
 6. claims e avaliações vinculadas às evidências;
 7. decisões humanas append-only para cada fonte e claim usada no roteiro.
 
-**Status atual:** nenhuma das seis entradas deste registro é declarada como ingerida, verificada ou aprovada pelo Biblr.
+**Status atual:** nenhuma das sete entradas deste registro é declarada como ingerida, verificada ou aprovada pelo Biblr.
 
 ## 6. Verificação bibliográfica preliminar — 2026-12-16
 
@@ -74,6 +76,7 @@ Esta verificação confirma a existência, os metadados básicos e o escopo decl
 | DSS-SRC-004 | Jones, publicado em 25 jul. 2023 e disponível em acesso aberto, trata de aproximadamente trinta composições aramaicas e da pesquisa sobre sua língua, literatura e localização social. | Explorar a diversidade do corpus aramaico e a produção literária judaica do período helenístico. | O artigo é um recorte do corpus aramaico, não um resumo quantitativo de todos os Manuscritos do Mar Morto. O próprio artigo alerta para questões de proveniência e fragmentos não autenticados no mercado posterior a 2002. |
 | DSS-SRC-005 | O acervo digital do Israel Museum lista o Grande Rolo de Isaías, Rolo do Templo, Rolo da Guerra, Regra da Comunidade e Comentário de Habacuque. A página do Grande Rolo de Isaías conserva a medida tradicional de 734 cm. | Consultar objetos, imagens e identificação dos manuscritos sob custódia do museu. | A medida de 734 cm é contestada pela atualização de conservação de 2026 (fonte 006); não a repetir sem qualificação. |
 | DSS-SRC-006 | A página institucional é assinada por Hasia Rimon e datada de abril de 2026. A autora informa medição de aproximadamente 7,17 m, em vez dos 7,34 m historicamente citados; descreve 17 folhas de pele animal, provavelmente de ovelha ou cabra, e mais de mil imagens produzidas em 2024–2025. | Atualizar a descrição material e explicar que a conservação continua produzindo conhecimento. | A própria curadora identifica questões ainda não resolvidas, incluindo depósito mineral branco e marcas de dobra; não apresentar hipóteses como conclusões. |
+| DSS-SRC-007 | A Israel Antiquities Authority descreve a descoberta de milhares de fragmentos em dez cavernas adicionais, totalizando restos de mais de 900 manuscritos; destaca a participação dos beduínos, a concentração de fragmentos da Caverna 4 e o processo de publicação iniciado em 1953, com expansão da equipe internacional nos anos 1990. | Explicar a passagem da descoberta à escavação, organização e publicação científica. | Conferir unidade de contagem e cronologia com fontes arqueológicas; não misturar os números da IAA com estimativas de outras fontes sem explicar seus critérios. |
 
 ### Regras factuais adicionais para o roteiro
 
