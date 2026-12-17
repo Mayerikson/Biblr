@@ -63,6 +63,24 @@ def status(store: ResearchStore) -> dict:
         result["source_reviews"] = conn.execute(
             "SELECT COUNT(*) FROM research_source_reviews"
         ).fetchone()[0] if _table_exists(conn, "research_source_reviews") else 0
+        result["claim_reviews"] = conn.execute(
+            "SELECT COUNT(*) FROM research_claim_reviews"
+        ).fetchone()[0] if _table_exists(conn, "research_claim_reviews") else 0
+        claim_ids = [
+            row["claim_id"] for row in conn.execute(
+                "SELECT claim_id FROM research_claims ORDER BY claim_id"
+            ).fetchall()
+        ]
+        if _table_exists(conn, "research_claim_reviews"):
+            from .claim_review import latest_claim_reviews
+            latest_claims = latest_claim_reviews(store, claim_ids)
+            result["claims_without_valid_human_review"] = sum(
+                1 for claim_id in claim_ids
+                if claim_id not in latest_claims
+                or latest_claims[claim_id].get("decision") != "APPROVED"
+            )
+        else:
+            result["claims_without_valid_human_review"] = len(claim_ids)
         result["sources_without_human_review"] = conn.execute(
             """
             SELECT COUNT(*)
