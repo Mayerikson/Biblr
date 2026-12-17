@@ -48,7 +48,7 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 
 ### Continuidade técnica — Research Intelligence e captura DSS001 (2026-12-16)
 
-- PR #93 permanece Draft e sem merge. Branch `feat/research-to-script-editorial-profiles`; HEAD atual no início deste handoff: `06d4dd92f2fdde9c7d428a4755ac4072062d7fdc`.
+- PR #93 — `Research Intelligence: profile-scoped web research and grounded scripts` — foi incorporada à `main` em 2026-12-17; merge commit `e9354b874c949cd1a176ed825ddbab703b2b8b09`. O texto histórico abaixo descreve a implementação e a validação da branch antes do merge.
 - `research ingest-url` captura uma URL HTTP(S) explícita, com validação SSRF/endereço público, redirecionamentos limitados, timeout, tipo de conteúdo e 5 MiB; extrai texto/PDF, cria chunks determinísticos e persiste URL canônica, SHA-256 e evidências no SQLite existente.
 - `research ingest-manifest` adiciona captura em lote por JSON versionado: até 20 fontes, arquivo até 256 KiB, perfil ativo, chaves/URLs únicas, validação completa antes da primeira requisição, processamento sequencial e isolamento de falhas. `PARTIAL` preserva sucessos e retorna código não zero; não há chamadas LLM.
 - O manifesto curado está em `docs/episodes/DSS001/research/SOURCE-MANIFEST.json`, com seis fontes e chaves DSS-SRC-001 a DSS-SRC-006. O comando pode salvar o mapeamento fonte→IDs em JSON via `--output`; sobrescrita exige `--overwrite`, e o relatório não pode substituir o próprio manifesto.
@@ -58,7 +58,7 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 - Auditoria pública das seis URLs: Library of Congress, SAGE e Israel Museum 2026 foram acessíveis; Oxford Academic expõe metadados/resumos, sem garantir o capítulo integral; o Digital Dead Sea Scrolls é acessível por indexação, embora a captura direta possa falhar. A medição curatorial de 2026 do Grande Rolo de Isaías (~7,17 m) diverge do valor tradicional de 7,34 m. Ver fontes/citações no registro DSS001; a auditoria web não equivale a captura no SQLite.
 - CI push do HEAD `c16cc6b38263bdeb590c79b2a1dfd6ff43f94630`: **673 testes PASS em 17,47 s**, incluindo persistência protegida do relatório JSON e salvaguardas contra sobrescrita do manifesto. O run de pull-request desse SHA também concluiu SUCCESS.
 - CI push e pull-request do HEAD `06d4dd92f2fdde9c7d428a4755ac4072062d7fdc`: **673 testes PASS em 16,80 s**, ambos SUCCESS. Esse SHA inclui o changelog e o runbook atualizados.
-- Main preservada em `6aa547db4107da3ed92d1ce5971593d24c028212`. PR continua Draft, sem merge. Não ativar History/Science, não executar TTS/imagens/render/publicação e não consumir LLM remoto nesta etapa.
+- Estado histórico no início da revisão: `main` em `6aa547db4107da3ed92d1ce5971593d24c028212`. Correção posterior: PR #93 foi merged em `e9354b874c949cd1a176ed825ddbab703b2b8b09`; PR #103 foi merged em `6da4b1663219303078ff849592626859ebfa11cf`. A autoridade externa Charon continua indisponível por design; nenhuma aprovação ou chamada TTS foi executada.
 - Próximo passo operacional: após CI verde no HEAD exato, executar o runbook no workspace local do owner, com backup e apenas URLs curadas. Depois inspecionar os trechos e só então registrar decisões humanas. Antes de Knowledge Builder, confirmar cadeia LLM sem fallback remoto, mantendo orçamento incremental de R$ 0.
 
 
@@ -598,3 +598,15 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Coleta reutiliza SafeWebFetcher com validação SSRF e limites existentes; DTD/entities XML são recusados. Entradas permanecem sinais; importação captura artigo e mantém fonte `UNVERIFIED`.
 - Rede exige `--confirm-network`; nenhum LLM, episódio, mídia ou publicação é acionado. CI desta branch ainda pendente.
 - PR #94 foi integrada em `95b03600b9434cf89c3a205bf8a93ed27a1c058a`; CI da PR no HEAD `afd354bd7bf4da068d4550b6d6bec7b418c515d2`: **708 testes PASS**. RSS real ainda não homologado.
+
+
+## 15. Atualização — integração Charon CLI e baseline CI (2026-12-17)
+
+- PR #103 merged na `main`: `6da4b1663219303078ff849592626859ebfa11cf`.
+- Corrigida a ordem dos argumentos de `record_charon_decision(pin, decision, reference)` no adaptador CLI `voice charon-decision`; teste de regressão cobre `approve` e `revoke`.
+- CI push do HEAD testado `bbe3b09b955059fad9888ce1ba41564ca39497ee`: **740 testes PASS em 28,00 s**; Ubuntu 24.04.5, Python 3.12.16, FFmpeg/FFprobe 6.1.1.1.
+- Duas demos sintéticas independentes PASS: primeira execução BLOCKED no gate humano, segunda PASS com placeholders, áudio silencioso, MP4 verificado e publicação DRY_RUN. A CI executou em namespace de rede isolado.
+- O SHA testado contém o mesmo conteúdo de código/documentação incorporado pelo squash merge; a execução de CI do merge commit deve ser acompanhada separadamente.
+- Limite da evidência: esta CI não executou `compileall`, `doctor` ou homologação nativa Windows; esses itens permanecem NOT_RUN. Não declarar baseline local completo.
+- PR #93 foi merged em `e9354b874c949cd1a176ed825ddbab703b2b8b09`; remover a indicação antiga de Draft deste handoff.
+- Issue #104 aberta para provisionar autoridade externa rollback-resistant e gateway Charon. Implementação exige serviço externo, autenticação e segredo de deployment; manter fail-closed, sem serviço pago, sem chamadas TTS e sem aprovação automática.
