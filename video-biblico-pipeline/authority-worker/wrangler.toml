@@ -1,0 +1,23 @@
+name = "biblr-charon-authority"
+main = "src/index.mjs"
+compatibility_date = "2026-12-16"
+workers_dev = true
+
+[vars]
+TTS_ENABLED = "false"
+TTS_BILLING_ACKNOWLEDGED = "false"
+GCP_PROJECT_ID = ""
+
+[secrets]
+required = ["APP_TOKEN_SHA256", "REVIEWER_TOKEN_SHA256", "REVIEWER_ID"]
+
+[[durable_objects.bindings]]
+name = "AUTHORITY"
+class_name = "VoiceAuthorityDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VoiceAuthorityDO"]
+
+[observability]
+enabled = true
