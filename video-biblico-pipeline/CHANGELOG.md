@@ -315,3 +315,12 @@ Novidades:
 - Sincronizada a branch com `main`; CI de push e pull request aprovados no HEAD final `8bbae4e` (**586 testes PASS**).
 - Registradas as correções e regressões dos achados da terceira auditoria nas rodadas posteriores, incluindo integridade da recuperação Charon, bloqueio de reenvio de cena comprometida e isolamento de falhas do ledger no benchmark.
 - PR permanece sem merge até revisão independente por terceiro. Backend externo de autoridade, TTS real, Windows nativo, faturamento e licenciamento permanecem NOT_RUN; nenhum transporte pago foi liberado.
+
+
+## Unreleased — Trend Intelligence rebased sobre Research Intelligence
+
+- Recupera o módulo Trend Intelligence da PR #56 sobre a main atual, sem mesclar a branch divergente antiga.
+- Integra coleta Google Trends RSS por mercado, importação de histórico CSV, ranking editorial transparente e comandos CLI `trends collect/import-history/report/status`.
+- Reutiliza o SQLite `State` existente; não cria banco paralelo, não chama LLM, não cria episódios e não publica conteúdo.
+- Mantém limitações do RSS e da série histórica explícitas; ranking é sinal preliminar e exige revisão editorial.
+- Validação desta revisão depende da CI da branch rebased; RSS real permanece sujeito a homologação de rede.
