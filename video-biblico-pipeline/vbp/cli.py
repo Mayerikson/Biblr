@@ -489,6 +489,19 @@ def cmd_research(cfg, args) -> int:
         )
         _print(result)
         return 0
+
+    if args.action == "review-source":
+        from .source_review import record_source_review
+        store = research_cli.ResearchStore(_state(cfg))
+        result = record_source_review(
+            store,
+            args.source_id,
+            reviewer=args.reviewer,
+            decision=args.decision,
+            rationale=args.rationale,
+        )
+        _print(result)
+        return 0
     if args.action == "benchmark":
         store = research_cli.ResearchStore(_state(cfg))
 
@@ -729,6 +742,19 @@ def main(argv: list[str] | None = None) -> int:
     ri.add_argument("--root", type=Path, required=True, help="raiz autorizada dos documentos")
     ri.add_argument("--file", required=True, help="caminho relativo dentro da raiz autorizada")
     ri.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo (padrão: biblr-biblical)")
+
+    rreview = research_sub.add_parser(
+        "review-source",
+        help="registra uma decisão humana append-only sobre a confiabilidade de uma fonte",
+    )
+    rreview.add_argument("--source-id", required=True, help="ID da fonte capturada")
+    rreview.add_argument("--reviewer", required=True, help="identificação do revisor humano")
+    rreview.add_argument(
+        "--decision",
+        required=True,
+        choices=["VERIFIED", "REJECTED", "REVIEW_REQUIRED", "INACCESSIBLE"],
+    )
+    rreview.add_argument("--rationale", required=True, help="justificativa verificável da decisão")
     rs = research_sub.add_parser("search", help="busca evidências indexadas")
     rs.add_argument("query")
     rs.add_argument("--limit", type=int, default=10)
