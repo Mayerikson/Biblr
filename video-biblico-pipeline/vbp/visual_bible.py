@@ -8,6 +8,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from .storyboard import SHOT_MOTION
+
 SCHEMA_VERSION = "biblr.visual_bible.v1"
 PROVENANCE = {"OBSERVED", "INFERRED", "APPROVED"}
 CHECK_STATUSES = {"PASS", "WARN", "FAIL", "NOT_ASSESSED"}
@@ -133,6 +135,10 @@ def evaluate_visual_bible(
             raise VisualBibleError(f"{field}/composition deve ser um objeto")
         shot = _text(composition.get("shot"), f"{field}/composition/shot")
         movement = _text(composition.get("movement"), f"{field}/composition/movement")
+        if shot not in SHOT_MOTION or SHOT_MOTION[shot] != movement:
+            raise VisualBibleError(
+                f"{field}/composition incompatível com o contrato de planos e movimentos"
+            )
         narrative_function = _text(raw.get("narrative_function"), f"{field}/narrative_function")
 
         continuity = raw.get("continuity")
@@ -255,7 +261,7 @@ def evaluate_visual_bible(
         "publication_eligible": False,
         "limitations": [
             "Proveniência OBSERVED exige referência verificável; INFERRED exige base declarada.",
-            "PROVENIENCE APPROVED exige revisor e referência de aprovação explícitos.",
+            "PROVENANCE APPROVED exige revisor e referência de aprovação explícitos.",
             "PASS indica somente que os checks declarados passaram; não comprova verdade histórica.",
             "Referências PENDING geram WARN; RESTRICTED gera FAIL.",
             "Nenhum gate gera imagens, altera cenas ou autoriza publicação automaticamente.",
