@@ -102,12 +102,19 @@ def build_script_research_context(
                     SELECT 1
                     FROM research_source_reviews AS rejected_review
                     WHERE rejected_review.source_id = s.source_id
-                        AND rejected_review.reviewed_at = (
-                            SELECT MAX(latest_review.reviewed_at)
-                            FROM research_source_reviews AS latest_review
-                            WHERE latest_review.source_id = s.source_id
-                        )
                         AND rejected_review.decision = 'REJECTED'
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM research_source_reviews AS newer_review
+                            WHERE newer_review.source_id = rejected_review.source_id
+                                AND (
+                                    newer_review.reviewed_at > rejected_review.reviewed_at
+                                    OR (
+                                        newer_review.reviewed_at = rejected_review.reviewed_at
+                                        AND newer_review.review_id > rejected_review.review_id
+                                    )
+                                )
+                        )
                 )
                 AND NOT EXISTS (
                     SELECT 1
