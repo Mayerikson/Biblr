@@ -85,6 +85,8 @@ def dispatch_authorized(
         quote=provider.price,
         now=now,
     )
+    if reservation["status"] != "RESERVED":
+        raise _blocked("idempotency_key_already_used")
     reservation_id = reservation["reservation_id"]
     started = False
 

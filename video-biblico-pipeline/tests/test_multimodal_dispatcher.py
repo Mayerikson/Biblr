@@ -183,3 +183,25 @@ def test_dispatch_rejects_mismatched_grant_identifier(tmp_path):
             request(), registry(), ledger, grant=grant(), grant_id="another",
             executor=lambda start: start(), now=NOW,
         )
+
+
+
+def test_replayed_idempotency_key_never_executes_a_second_time(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
+    ledger.add_grant(grant())
+    calls = []
+
+    def executor(start):
+        start()
+        calls.append("one")
+        return DispatchOutcome("done", Decimal("0.08"))
+
+    first = dispatch_authorized(
+        request(), registry(), ledger, grant=grant(), executor=executor, now=NOW,
+    )
+    assert first.reservation_status == "SETTLED"
+    with pytest.raises(DispatchBlocked, match="idempotency_key_already_used"):
+        dispatch_authorized(
+            request(), registry(), ledger, grant=grant(), executor=executor, now=NOW,
+        )
+    assert calls == ["one"]
