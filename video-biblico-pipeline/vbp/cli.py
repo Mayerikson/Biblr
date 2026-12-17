@@ -8,7 +8,9 @@ import json
 import os
 import platform
 import shutil
+import sqlite3
 import sys
+import tempfile
 from pathlib import Path
 
 from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence
