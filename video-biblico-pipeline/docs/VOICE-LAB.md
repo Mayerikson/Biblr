@@ -201,4 +201,3 @@ A execução local não comprova qualidade auditiva, direitos comerciais, consen
 ou aprovação editorial. Não usar voz clonada nem referência de pessoa real sem
 autorização documentada. Não adicionar modelos, WAVs, chaves ou documentos privados
 ao Git.
-
