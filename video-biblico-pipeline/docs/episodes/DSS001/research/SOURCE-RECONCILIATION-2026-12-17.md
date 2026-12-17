@@ -122,4 +122,3 @@ A bibliografia também cita Eugene Ulrich (2015), mas a matriz ainda não inform
 - manter a cena 12 em revisão até que cada afirmação tenha evidência primária/acadêmica adequada e decisão humana append-only.
 
 Esta é uma lacuna documental identificada na checagem; não é uma rejeição da afirmação nem uma decisão no ledger de claims.
-
