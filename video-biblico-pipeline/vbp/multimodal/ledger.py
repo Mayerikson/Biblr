@@ -184,6 +184,7 @@ class AuthorizationLedger:
                     "UPDATE multimodal_grant_requests SET status='EXPIRED', decided_by=?, decided_at=? WHERE request_id=?",
                     (approved_by.strip(), instant.isoformat(), request_id),
                 )
+                conn.commit()
                 raise AuthorizationError("grant request has expired")
             grant = AuthorizationGrant(
                 grant_id=str(uuid.uuid4()), provider_id=row["provider_id"],
