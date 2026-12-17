@@ -138,7 +138,8 @@ A primeira fase de pesquisa DSS001 só está concluída quando:
 Antes da captura, consultar também:
 
 - `SOURCE-RECONCILIATION-2026-12-17.md`: triagem das 18 URLs identificadas no roteiro/storyboard.
-- `SOURCE-ID-CROSSWALK.md`: relação entre as 12 fontes candidatas da matriz visual e as oito fontes selecionadas para captura.
+- `SOURCE-ID-CROSSWALK.md`: explicação editorial da relação entre inventários.
+- `SOURCE-ID-CROSSWALK.v1.json`: crosswalk legível por máquina; registra três correspondências exatas, fontes candidatas não selecionadas, rota legada substituída e fontes do manifesto sem ID visual.
 - `SOURCE-MANIFEST.json`: lista efetiva de oito URLs que o comando de ingestão utilizará.
 
 O manifesto foi atualizado para usar a URL institucional atual da IAA em `DSS-SRC-007`; a rota antiga `iaa-dss.appspot.com` é mantida apenas como referência legada, não como uma nona fonte.
