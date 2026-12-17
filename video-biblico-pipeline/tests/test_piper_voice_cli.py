@@ -94,3 +94,32 @@ def test_piper_synthesize_refuses_to_overwrite_existing_receipt(tmp_path, monkey
                      "--output", str(output)]) == 1
     assert receipt.read_text(encoding="utf-8") == '{"keep": true}'
     assert not output.exists()
+
+
+def test_piper_score_rejects_wav_changed_after_receipt(tmp_path, monkeypatch):
+    voice_root = tmp_path / "voices"
+    voice_root.mkdir()
+    monkeypatch.setattr(cli, "load_config", lambda _: SimpleNamespace(voice_library=voice_root))
+    model = _model(tmp_path)
+    output = tmp_path / "sample.wav"
+
+    assert cli.main(["voice", "bind", "--profile", "pilot", "--provider", "piper",
+                     "--model-path", str(model)]) == 0
+    monkeypatch.setattr(local_piper_voice.shutil, "which", lambda _: "/usr/bin/piper")
+
+    def fake_run(command, **kwargs):
+        _wav(Path(command[command.index("--output_file") + 1]))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(local_piper_voice.subprocess, "run", fake_run)
+    assert cli.main(["voice", "piper-synthesize", "--profile", "pilot",
+                     "--text", "Amostra de integridade.", "--output", str(output)]) == 0
+
+    output.write_bytes(output.read_bytes() + b"tampered")
+    with pytest.raises(ValueError, match="hash da amostra inválido"):
+        cli.main(["voice", "score", "--profile", "pilot", "--provider", "piper",
+                  "--naturalness", "4", "--emotion", "4", "--style-match", "4",
+                  "--cleanliness", "4", "--auditor", "editor", "--source", str(output)])
+
+    registry = json.loads((voice_root / "piper-registry.json").read_text(encoding="utf-8"))
+    assert registry["profiles"]["pilot"]["sample"] is None
