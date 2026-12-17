@@ -134,8 +134,9 @@ def latest_source_reviews(
     with store.state.conn() as conn:
         rows = conn.execute(
             f"""
-            SELECT r.source_id, r.record_json
+            SELECT r.source_id, r.record_json, s.record_json AS source_json
             FROM research_source_reviews AS r
+            JOIN research_sources AS s ON s.source_id = r.source_id
             JOIN (
                 SELECT source_id, MAX(reviewed_at) AS latest_at
                 FROM research_source_reviews
@@ -152,6 +153,14 @@ def latest_source_reviews(
     result: dict[str, dict] = {}
     for row in rows:
         record = json.loads(row["record_json"])
+        source = json.loads(row["source_json"])
+        # A human decision is valid only for the exact content reviewed.
+        if record.get("content_sha256") != source.get("content_sha256"):
+            record = {
+                **record,
+                "reviewed_decision": record["decision"],
+                "decision": "STALE_REVIEW",
+            }
         # Multiple decisions can share a timestamp; deterministic last row wins.
         result[row["source_id"]] = record
     return result
