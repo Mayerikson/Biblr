@@ -15,6 +15,7 @@
 | DSS-SRC-004 | Robert E. Jones — *A History of Research on the Aramaic Dead Sea Scrolls*, Journal for the Study of the Pseudepigrapha (2023) | Artigo acadêmico | Corpus aramaico, história da pesquisa e diversidade de composições | Recorte específico dos manuscritos aramaicos; não generalizar seus percentuais para todo o corpus. |
 | DSS-SRC-005 | Israel Museum — *Digital Dead Sea Scrolls* | Acervo institucional primário / digitalização | Consulta visual dos manuscritos: Grande Rolo de Isaías, Rolo do Templo, Rolo da Guerra, Regra da Comunidade e Pesher de Habacuque | Fonte primária para objetos digitalizados; não substitui estudos paleográficos ou codicológicos. |
 | DSS-SRC-006 | Israel Museum — *Conserving the Great Isaiah Scroll: What We Know — and What We Still Don’t* (2026) | Conservação / curadoria institucional | Materialidade, intervenções de conservação, medição do rolo, imagens recentes e questões ainda abertas | Distinguir observação curatorial recente de conclusões acadêmicas consolidadas. |
+| DSS-SRC-007 | Israel Antiquities Authority — *The Dead Sea Scrolls: Discovery and Publication* | Autoridade patrimonial / síntese institucional | Descobertas nas cavernas, papel dos beduínos, escavações posteriores, história da publicação e conservação institucional | Distinguir síntese institucional de estudos arqueológicos especializados; verificar cada número e cronologia em fontes acadêmicas. |
 
 ## 2. URLs canônicas
 
@@ -24,6 +25,7 @@
 4. https://journals.sagepub.com/doi/10.1177/1476993X231185789
 5. https://dss.collections.imj.org.il/
 6. https://www.imj.org.il/en/node/6594533
+7. https://www.iaa-dss.appspot.com/learn-about-the-scrolls/discovery-and-publication
 
 ## 3. Matriz inicial de investigação
 
@@ -60,7 +62,7 @@ Este registro só poderá ser considerado ingerido quando o comando de descobert
 6. claims e avaliações vinculadas às evidências;
 7. decisões humanas append-only para cada fonte e claim usada no roteiro.
 
-**Status atual:** nenhuma das seis entradas deste registro é declarada como ingerida, verificada ou aprovada pelo Biblr.
+**Status atual:** nenhuma das sete entradas deste registro é declarada como ingerida, verificada ou aprovada pelo Biblr.
 
 ## 6. Verificação bibliográfica preliminar — 2026-12-16
 
@@ -83,3 +85,6 @@ Esta verificação confirma a existência, os metadados básicos e o escopo decl
 - Não usar fragmentos sem proveniência arqueológica segura como evidência primária do corpus de Qumran.
 - Para o comprimento do Grande Rolo de Isaías, registrar a divergência entre o valor tradicional de 7,34 m no portal digital e a medição de aproximadamente 7,17 m divulgada pela responsável pela conservação em 2026.
 - A descrição material “17 folhas de pele animal, provavelmente ovelha ou cabra” deve ser atribuída à publicação curatorial de 2026, não generalizada a todos os manuscritos.
+
+
+| DSS-SRC-007 | A Israel Antiquities Authority descreve a descoberta de milhares de fragmentos em dez cavernas adicionais, totalizando restos de mais de 900 manuscritos; destaca a participação dos beduínos, a concentração de fragmentos da Caverna 4 e o processo de publicação iniciado em 1953, com expansão da equipe internacional nos anos 1990. | Explicar a passagem da descoberta à escavação, organização e publicação científica. | Conferir unidade de contagem e cronologia com fontes arqueológicas; não misturar os números da IAA com estimativas de outras fontes sem explicar seus critérios. |
