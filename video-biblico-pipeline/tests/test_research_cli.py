@@ -204,7 +204,6 @@ def test_review_queue_keeps_legacy_claims_in_default_biblical_profile(tmp_path):
     import json
 
     store = make_store(tmp_path)
-    store.save_bundle(*make_bundle())
     with store.state.conn() as conn:
         row = conn.execute(
             "SELECT record_json FROM research_claims WHERE claim_id = ?",
