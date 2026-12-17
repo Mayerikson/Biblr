@@ -46,6 +46,17 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 
 ## 4. Estado do desenvolvimento (honesto)
 
+### Continuidade técnica — ingestão curada de fontes DSS001 (2026-12-16)
+
+- PR #93 permanece Draft e sem merge. Branch `feat/research-to-script-editorial-profiles`; HEAD documental mais recente consultado: `e0fda18fc50bc32b597c45804651bbd426b8a4ef`.
+- Implementado `python scripts/vbp.py research ingest-url`: captura uma URL HTTP(S) pública explicitamente indicada, usa o mesmo fetcher com validação de endereços públicos/SSRF, limite de redirecionamentos, timeout e 5 MiB; extrai texto/PDF, gera chunks e persiste URL canônica, SHA-256 e evidências no SQLite existente.
+- A captura exige `--confirm-network`, não chama LLM e mantém a fonte como `UNVERIFIED`. IDs são determinísticos; reexecução com URL e conteúdo iguais é idempotente. Testes verificam captura, hash, isolamento por perfil, idempotência e bloqueio sem confirmação de rede.
+- Criado `docs/episodes/DSS001/research/SEED-SOURCE-REGISTER.md` com seis fontes identificadas e `INGESTION-RUNBOOK.md` com sequência CMD, backup, captura, revisão e gates. **As fontes ainda não foram capturadas no workspace local do owner**; documentação e URLs verificadas não equivalem a ingestão operacional.
+- A CI do commit de código `a0ff048ac22ead6f9f8d37c8d04f88b8cf8ff528` concluiu SUCCESS: **667 testes PASS em 26,13 s** (inclui duas demos sintéticas). Os commits de documentação posteriores culminaram no HEAD `e0fda18`; a CI desse HEAD ainda deve ser conferida.
+- A CI de `a3b21cb` havia falhado apenas por trailing whitespace no registro de fontes; corrigido em `95bc1d1e14e38cf1dc46837151b8b00b3d789416`, com push e pull-request SUCCESS.
+- Main preservada em `6aa547db4107da3ed92d1ce5971593d24c028212`. Comparação atual: 223 commits à frente, 0 atrás; 42 arquivos alterados. Não fazer merge enquanto a CI do HEAD exato não estiver verde e a integração não for deliberada.
+- Próximo passo operacional: executar o runbook no ambiente local com backup e somente captura de URLs curadas. Antes de Knowledge Builder, confirmar que a cadeia LLM não contém fallback remoto, mantendo orçamento incremental de R$ 0. TTS, imagens, render, publicação e ativação de History/Science continuam fora desta etapa.
+
 ### Atualização de continuidade — 2026-12-16
 ### Continuidade técnica — evolução PDF Research Intelligence
 
