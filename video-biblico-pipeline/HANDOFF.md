@@ -620,3 +620,15 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - Sem geração de mídia, TTS real, render do DSS001, publicação, deploy ou chamadas pagas.
 
 **Próxima ação:** concluir a revisão humana da matriz de evidências e da CVI-19 V2; em seguida, executar uma revisão de coerência visual das 27 cenas antes de homologar provedores.
+
+## 4.19 Auditoria estrutural CVI-19 V2 e CI — 2026-12-17
+
+- Criado `docs/episodes/DSS001/AUDITORIA-ESTRUTURAL-CVI19-V2.md` para registrar verificações reproduzíveis do JSON de trabalho V2.
+- Resultado estrutural: JSON parseável; 19 cenas; IDs únicos e ordenados de 1 a 19; descrição e prompt presentes em todas as cenas; referências presentes em todas as cenas; nenhum placeholder genérico detectado.
+- Triagem lexical de termos como `papiro`, `luvas`, `antiestático`, `fogueira` e `prateleiras dentro`: ocorrências inspecionadas nas cenas 3, 6, 7, 12 e 15 estavam em instruções negativas. Isso não prova obediência do gerador de imagem e não equivale a aprovação semântica.
+- A primeira execução da CI (#900) falhou somente por trailing whitespace no novo Markdown. Espaços finais removidos no commit `12630b5ca97e8502785db281276755e966c8ecd7`.
+- CI push #903 no HEAD `12630b5ca97e8502785db281276755e966c8ecd7`: **586 testes PASS em 21,32 s**. A execução é offline/sintética e não representa homologação audiovisual.
+- PR #92 permanece Draft e sem merge. A revisão humana da CVI-19 V2 e da matriz de evidências continua obrigatória; DEC-002 da V1 não é transferida.
+- Nenhuma imagem, TTS real, render integral, Shorts ou publicação foi produzida/autorizada por esta validação.
+
+**Próxima ação:** obter a conclusão da CI de pull request no HEAD corrigido; depois executar a revisão editorial humana da V2 e manter o gate de mídia fechado até haver decisão registrada.
