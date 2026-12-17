@@ -22,8 +22,8 @@ These are existing draft artifacts, not newly created by this audit. The audit d
 - Existing storyboard: **27 scenes**, IDs 1–27.
 - All 27 scenes have a non-empty visual description, image prompt and at least one source reference.
 - Scene narration maps to the script text after whitespace normalization.
-- Distinct URLs cited across the script and storyboard: **12**.
-- URLs represented in the current seven-source manifest: **2 exact URL matches**. The other ten are supplementary URLs or alternate institutional paths and need reconciliation before the final evidence review.
+- Distinct URLs cited across the script, structured script and storyboard: **18**.
+- URLs represented in the current seven-source manifest: **2 exact URL matches**. The other sixteen are supplementary URLs, object pages, alternate institutional paths or secondary references and need individual decisions before the final evidence review.
 
 The runtime calculation is an estimate. Final duration must be measured from the approved Charon audio, including pauses, scene transitions and any title/closing cards.
 
@@ -72,7 +72,7 @@ This list is a reconciliation queue, not a declaration that the sources are inva
 | Storyboard exists | PASS | 27 scenes located. |
 | Script/storyboard alignment | PASS preliminarily | Re-run repository validator on the exact candidate SHA. |
 | Runtime target | FAIL / short | Revised, evidence-supported narration and measured audio duration. |
-| Source coverage | BLOCKED | Resolve 10 supplementary/alternate URL references and ingest selected sources. |
+| Source coverage | BLOCKED | Resolve 16 supplementary/alternate URL references and ingest selected sources; see `research/SOURCE-RECONCILIATION-2026-12-17.md`. |
 | Claim traceability | BLOCKED | Map each factual passage to real Research Store evidence and reviewed claim IDs. |
 | Human editorial approval | PENDING | Owner/editor decision on exact script and storyboard hashes. |
 | Charon rights and provider authorization | BLOCKED pending existing voice compliance checks | Pass the existing rights, provenance and provider authorization controls. |
@@ -93,3 +93,13 @@ This list is a reconciliation queue, not a declaration that the sources are inva
 10. Produce images/audio/edit/render, then conduct full audiovisual QA.
 
 **No TTS, image generation, rendering or publication was performed by this audit.**
+
+
+## 7. Checkpoint after Charon integration and source audit (2026-12-17)
+
+- PR #125 merged into main: external Charon authority reference backend, fail-closed Python adapter, Worker/SQLite Durable Object tests, Windows-native adapter tests and Wrangler dry-run CI.
+- Merge commit: `c45ce9e02d8fa9729bd4b7c92ea3d95a27c781c7`.
+- The merge validates code and synthetic/local tests only. Cloudflare deployment, production secrets, Google OAuth, voice rights, billable TTS and real audio remain NOT RUN.
+- A new source reconciliation identified 18 distinct URLs in the script/storyboard package, with only two exact URL matches in the seven-source manifest. The detailed triage is in `research/SOURCE-RECONCILIATION-2026-12-17.md`.
+- The blog and aggregator cited for the Isaiah 53:11 textual variant are not accepted as primary evidence; replace them with an academic edition/publication or a traceable manuscript witness before factual approval.
+- This audit remains a readiness inventory, not a claim review, source capture report or production approval.
