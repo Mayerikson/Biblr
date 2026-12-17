@@ -48,7 +48,7 @@ def _positive_id(value: Any, field: str) -> int:
 
 def _validate_provenance(item: Mapping[str, Any], field: str) -> dict[str, Any]:
     provenance = item.get("provenance")
-    if provenance not in PROVENANCE:
+    if not isinstance(provenance, str) or provenance not in PROVENANCE:
         raise VisualBibleError(f"{field}/provenance inválida")
     result = {
         "provenance": provenance,
@@ -69,7 +69,7 @@ def _validate_reference(reference: Any, field: str) -> dict[str, Any]:
         raise VisualBibleError(f"{field} deve ser um objeto")
     provenance = _validate_provenance(reference, field)
     license_status = reference.get("license_status")
-    if license_status not in {"CLEAR", "PENDING", "RESTRICTED", "NOT_APPLICABLE"}:
+    if not isinstance(license_status, str) or license_status not in {"CLEAR", "PENDING", "RESTRICTED", "NOT_APPLICABLE"}:
         raise VisualBibleError(f"{field}/license_status inválido")
     return {
         "reference_id": _text(reference.get("reference_id"), f"{field}/reference_id"),
@@ -84,7 +84,7 @@ def _validate_check(check: Any, field: str) -> dict[str, str]:
     if not isinstance(check, Mapping):
         raise VisualBibleError(f"{field} deve ser um objeto")
     status = check.get("status")
-    if status not in CHECK_STATUSES:
+    if not isinstance(status, str) or status not in CHECK_STATUSES:
         raise VisualBibleError(f"{field}/status inválido")
     return {
         "check_id": _text(check.get("check_id"), f"{field}/check_id"),
@@ -128,7 +128,7 @@ def evaluate_visual_bible(
             raise VisualBibleError(f"scene_id duplicado: {scene_id}")
         seen_ids.add(scene_id)
         category = raw.get("visual_category")
-        if category not in VISUAL_CATEGORIES:
+        if not isinstance(category, str) or category not in VISUAL_CATEGORIES:
             raise VisualBibleError(f"{field}/visual_category inválida")
         composition = raw.get("composition")
         if not isinstance(composition, Mapping):
