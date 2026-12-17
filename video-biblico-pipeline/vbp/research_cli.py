@@ -66,13 +66,20 @@ def ingest_url(
         max_chars=4000,
         overlap_chars=400,
     )
-    store.save_bundle(
-        sources=[source],
-        evidences=evidences,
-        claims=[],
-        citations=[],
-        replace_evidence_sources={source["source_id"]},
+    expected_ids = [item["evidence_id"] for item in evidences]
+    existing_source = store.get_source(source["source_id"])
+    already_ingested = (
+        existing_source is not None
+        and all(store.get_evidence(evidence_id) is not None for evidence_id in expected_ids)
     )
+    if not already_ingested:
+        store.save_bundle(
+            sources=[source],
+            evidences=evidences,
+            claims=[],
+            citations=[],
+            replace_evidence_sources={source["source_id"]},
+        )
     return {
         "status": "PASS",
         "editorial_profile_id": editorial_profile_id,
@@ -86,7 +93,7 @@ def ingest_url(
         "human_review_required": True,
         "llm_calls": 0,
         "bytes_captured": document["metadata"]["size_bytes"],
-        "already_ingested": False,
+        "already_ingested": already_ingested,
     }
 
 
