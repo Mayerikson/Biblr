@@ -5,6 +5,7 @@ from vbp.source_review import (
     SourceReviewError,
     latest_source_reviews,
     record_source_review,
+    source_review_status,
 )
 from vbp.state import State
 from vbp.research_workflow import ingest_local_document
@@ -193,3 +194,46 @@ def test_source_review_becomes_stale_when_content_hash_changes(tmp_path):
     assert latest["decision"] == "STALE_REVIEW"
     from vbp.research_cli import status
     assert status(store)["sources_without_human_review"] == 1
+
+
+
+def test_source_review_status_distinguishes_unreviewed_and_reviewed(tmp_path):
+    store, source_id = make_store_with_source(tmp_path)
+    assert source_review_status(store, source_id)["review_status"] == "UNREVIEWED"
+    record_source_review(
+        store, source_id, reviewer="reviewer",
+        decision="REVIEW_REQUIRED", rationale="Need a second independent source.",
+    )
+    status = source_review_status(store, source_id)
+    assert status["review_status"] == "REVIEW_REQUIRED"
+    assert status["review"]["reviewer"] == "reviewer"
+
+
+def test_cli_can_inspect_source_review_status(tmp_path, monkeypatch, capsys):
+    from types import SimpleNamespace
+    from vbp import cli
+
+    root = tmp_path / "cli-status-sources"
+    root.mkdir()
+    (root / "source.md").write_text("Primary archive catalogue.", encoding="utf-8")
+    store = ResearchStore(State(tmp_path / "estado.sqlite3"))
+    source_id = ingest_local_document(store, root, "source.md")["source_id"]
+    monkeypatch.setattr(
+        cli, "load_config", lambda _path: SimpleNamespace(workspace=tmp_path)
+    )
+    assert cli.main([
+        "--config", str(tmp_path / "pipeline.toml"),
+        "research", "review-source",
+        "--source-id", source_id,
+        "--reviewer", "editor-04",
+        "--decision", "VERIFIED",
+        "--rationale", "Institutional provenance checked.",
+    ]) == 0
+    capsys.readouterr()
+    assert cli.main([
+        "--config", str(tmp_path / "pipeline.toml"),
+        "research", "review-status",
+        "--source-id", source_id,
+    ]) == 0
+    output = capsys.readouterr().out
+    assert '"review_status": "VERIFIED"' in output
