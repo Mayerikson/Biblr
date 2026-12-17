@@ -642,3 +642,17 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - O contexto e o manifesto do roteiro passam a expor `source_review_gate` e a decisão de revisão por fonte. Fontes cuja decisão humana mais recente seja `REJECTED` deixam de fornecer claims ao roteiro.
 - Ausência de revisão mantém o gate em `PENDING`; avaliações `DIRECT` continuam significando apenas suporte textual, não autoridade da fonte.
 - Cobertura automatizada adicionada para decisões, histórico append-only, rejeição de fontes e manifesto de rastreabilidade. Homologação depende da CI do novo HEAD.
+
+### Operação do ledger de revisão
+
+Registrar uma decisão humana para uma fonte capturada:
+
+```bash
+python scripts/vbp.py research review-source ^
+  --source-id "src-..." ^
+  --reviewer "nome-ou-id-do-revisor" ^
+  --decision VERIFIED ^
+  --rationale "Identidade institucional, autoria e proveniência conferidas."
+```
+
+Decisões aceitas: `VERIFIED`, `REJECTED`, `REVIEW_REQUIRED` e `INACCESSIBLE`. Cada chamada acrescenta uma decisão ao histórico; não edita nem apaga decisões anteriores. Use `python scripts/vbp.py research status` para consultar a cobertura de revisão. Uma decisão `REJECTED` mais recente exclui aquela fonte do contexto de roteiro; o gate só fica `PASS` quando todas as fontes efetivamente usadas têm decisão humana `VERIFIED`.
