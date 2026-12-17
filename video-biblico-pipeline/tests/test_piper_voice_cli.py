@@ -58,3 +58,23 @@ def test_voice_cli_supports_local_piper_bind_synthesize_score_select(tmp_path, m
     assert cli.main(["voice", "select", "--profile", "pilot", "--provider", "piper",
                      "--reviewer", "editor", "--rights-evidence", "license:pilot",
                      "--confirm-rights"]) == 0
+
+
+def test_piper_synthesize_refuses_to_overwrite_existing_receipt(tmp_path, monkeypatch, capsys):
+    voice_root = tmp_path / "voices"
+    voice_root.mkdir()
+    monkeypatch.setattr(cli, "load_config", lambda _: SimpleNamespace(voice_library=voice_root))
+    model = _model(tmp_path)
+    assert cli.main(["voice", "bind", "--profile", "pilot", "--provider", "piper",
+                     "--model-path", str(model)]) == 0
+    monkeypatch.setattr(local_piper_voice.shutil, "which", lambda _: "/usr/bin/piper")
+    def must_not_run(*args, **kwargs):
+        raise AssertionError("Piper synthesis must not run when a receipt already exists")
+    monkeypatch.setattr(local_piper_voice, "synthesize_sample", must_not_run)
+    output = tmp_path / "sample.wav"
+    receipt = output.with_suffix(".wav.receipt.json")
+    receipt.write_text('{"keep": true}', encoding="utf-8")
+    assert cli.main(["voice", "piper-synthesize", "--profile", "pilot", "--text", "Teste.",
+                     "--output", str(output)]) == 1
+    assert receipt.read_text(encoding="utf-8") == '{"keep": true}'
+    assert not output.exists()
