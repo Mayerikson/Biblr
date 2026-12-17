@@ -124,6 +124,60 @@ class AuthorizationLedger:
             )
             return cursor.rowcount == 1
 
+
+    def list_grants(self, *, limit: int = 100, include_revoked: bool = True) -> list[dict]:
+        """Return grant metadata for audit; never exposes provider credentials."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        query = "SELECT * FROM multimodal_grants"
+        if not include_revoked:
+            query += " WHERE revoked_at IS NULL"
+        query += " ORDER BY approved_at DESC, grant_id LIMIT ?"
+        with self._connect() as conn:
+            rows = conn.execute(query, (limit,)).fetchall()
+        return [dict(row) for row in rows]
+
+    def list_reservations(
+        self, *, limit: int = 100, grant_id: str | None = None,
+        status: str | None = None,
+    ) -> list[dict]:
+        """Return reservation metadata for audit; bounded and newest-first."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        allowed = {item.value for item in ReservationStatus}
+        if status is not None and status not in allowed:
+            raise ValueError("invalid reservation status")
+        clauses, values = [], []
+        if grant_id is not None:
+            clauses.append("grant_id = ?")
+            values.append(grant_id)
+        if status is not None:
+            clauses.append("status = ?")
+            values.append(status)
+        query = "SELECT * FROM multimodal_reservations"
+        if clauses:
+            query += " WHERE " + " AND ".join(clauses)
+        query += " ORDER BY created_at DESC, reservation_id LIMIT ?"
+        values.append(limit)
+        with self._connect() as conn:
+            rows = conn.execute(query, values).fetchall()
+        return [dict(row) for row in rows]
+
+    def audit_summary(self) -> dict:
+        """Aggregate grant/reservation states without returning prompts or secrets."""
+        with self._connect() as conn:
+            grant_rows = conn.execute(
+                "SELECT COUNT(*) AS total, SUM(CASE WHEN revoked_at IS NOT NULL THEN 1 ELSE 0 END) AS revoked FROM multimodal_grants"
+            ).fetchone()
+            reservation_rows = conn.execute(
+                "SELECT status, COUNT(*) AS total FROM multimodal_reservations GROUP BY status ORDER BY status"
+            ).fetchall()
+        return {
+            "grants_total": int(grant_rows["total"] or 0),
+            "grants_revoked": int(grant_rows["revoked"] or 0),
+            "reservations_by_status": {row["status"]: int(row["total"]) for row in reservation_rows},
+        }
+
     @staticmethod
     def _scope_matches(grant: AuthorizationGrant, request: CapabilityRequest,
                        provider_id: str, model_id: str, quote: PriceQuote, now: datetime) -> bool:
