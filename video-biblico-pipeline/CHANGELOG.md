@@ -1,3 +1,12 @@
+## Atualização — Charon CLI e baseline CI (2026-12-17)
+
+- Corrigida a ordem dos argumentos da decisão Charon no CLI; testes de regressão cobrem aprovação e revogação.
+- PR #103 integrada à main (`6da4b1663219303078ff849592626859ebfa11cf`).
+- CI do HEAD `bbe3b09b955059fad9888ce1ba41564ca39497ee`: 740 testes PASS em 28,00 s; duas demos sintéticas PASS, com gate humano e publicação DRY_RUN.
+- Ambiente medido: Ubuntu 24.04.5, Python 3.12.16, FFmpeg/FFprobe 6.1.1.
+- `compileall`, `doctor` e homologação Windows permanecem NOT_RUN; não representam homologação local completa.
+- Autoridade externa Charon permanece fail-closed e depende da Issue #104; nenhuma chamada TTS ou serviço pago foi ativado.
+
 
 
 ## Atualização — revisão humana de fontes (2026-12-17)
