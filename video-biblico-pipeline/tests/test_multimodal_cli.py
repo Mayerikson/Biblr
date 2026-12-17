@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from vbp import cli
@@ -15,12 +16,13 @@ def test_multimodal_audit_cli_uses_configured_workspace(tmp_path, monkeypatch, c
 
 def test_multimodal_request_cli_creates_pending_only(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "load_config", lambda _path: SimpleNamespace(workspace=tmp_path))
+    expires_at = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat().replace("+00:00", "Z")
     code = cli.main([
         "multimodal", "request",
         "--provider", "cloudflare", "--model", "flux-test",
         "--capability", "image_generation", "--operation", "generate",
         "--max-cost", "0.25", "--currency", "USD",
-        "--requested-by", "producer", "--expires-at", "2026-12-20T00:00:00Z",
+        "--requested-by", "producer", "--expires-at", expires_at,
         "--max-calls", "2",
     ])
     assert code == 0
