@@ -1,3 +1,5 @@
+import hashlib
+
 import pytest
 
 from vbp.knowledge_builder import KnowledgeBuilder
@@ -20,6 +22,10 @@ class FakeLLM:
 def make_store(tmp_path):
     store = ResearchStore(State(tmp_path / "research-cli.sqlite3"))
     sources, evidences, claims, citations = make_bundle()
+    sources[0]["content_sha256"] = hashlib.sha256(
+        b"Conteudo documental de teste."
+    ).hexdigest()
+    claims[0]["editorial_profile_id"] = "biblr-biblical"
     store.save_bundle(sources, evidences, claims, citations)
     return store
 
