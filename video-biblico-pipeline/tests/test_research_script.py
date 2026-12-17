@@ -50,6 +50,8 @@ def test_script_context_uses_only_direct_claims_from_selected_profile(tmp_path):
         store, "preservação documental", "biblr-biblical"
     )
     assert context["status"] == "PASS"
+    assert context["source_review_gate"] == "PENDING"
+    assert context["sources"][0]["source_review_decision"] == "UNREVIEWED"
     assert context["pending_human_review"] is True
     assert len(context["claims"]) == 1
     assert context["claims"][0]["claim_id"] == built["claims"][0]["claim_id"]
@@ -82,6 +84,7 @@ def test_script_manifest_is_deterministic_and_keeps_source_provenance(tmp_path):
     second = build_script_research_manifest(sections, context)
     assert first == second
     assert first["pending_human_review"] is True
+    assert first["source_review_gate"] == "PENDING"
     assert first["claim_ids"] == [built["claims"][0]["claim_id"]]
     assert first["claims"][0]["evidence"][0]["evidence_id"] == built["citations"][0]["evidence_id"]
     assert first["claims"][0]["evidence"][0]["excerpt_preview"]
@@ -150,3 +153,51 @@ def test_segmented_script_prompts_require_exact_research_claims(tmp_path):
     assert result["research_manifest"]["claim_ids"] == [claim_id]
     assert "https://example" not in script_mod.to_markdown(result)
     assert "Rastreabilidade da pesquisa" in script_mod.to_markdown(result)
+
+
+
+def test_script_context_excludes_claims_from_rejected_sources(tmp_path):
+    from vbp.source_review import record_source_review
+
+    store, _, built = make_context(tmp_path)
+    evidence = store.get_evidence(built["citations"][0]["evidence_id"])
+    record_source_review(
+        store,
+        evidence["source_id"],
+        reviewer="editor-01",
+        decision="REJECTED",
+        rationale="Source provenance could not be established.",
+    )
+    context = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    assert context["status"] == "BLOCKED"
+    assert context["claims"] == []
+    assert context["allowed_references"] == []
+
+
+def test_script_manifest_records_verified_source_review(tmp_path):
+    from vbp.source_review import record_source_review
+
+    store, _, built = make_context(tmp_path)
+    evidence = store.get_evidence(built["citations"][0]["evidence_id"])
+    record_source_review(
+        store,
+        evidence["source_id"],
+        reviewer="editor-02",
+        decision="VERIFIED",
+        rationale="Original institutional catalogue and provenance checked.",
+    )
+    context = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    assert context["source_review_gate"] == "PASS"
+    assert context["sources"][0]["source_review_decision"] == "VERIFIED"
+    manifest = build_script_research_manifest([{
+        "titulo": "Contexto",
+        "texto": "A preservação exige catalogação.",
+        "referencias": ["source"],
+        "claim_ids": [built["claims"][0]["claim_id"]],
+    }], context)
+    assert manifest["source_review_gate"] == "PASS"
+    assert manifest["sources"][0]["source_review"]["reviewer"] == "editor-02"
