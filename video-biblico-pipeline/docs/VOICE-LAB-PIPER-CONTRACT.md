@@ -13,7 +13,7 @@ Disponibilizar primitivas locais reutilizáveis para inspecionar um par ONNX/JSO
 - Execução local limitada a 300 segundos; sem HTTP, API key ou faturamento remoto.
 - WAV PCM validado quanto a canais, largura, taxa, frames completos e limite de 30 MB.
 - Revalidação dos hashes após a síntese; alteração invalida e descarta o resultado.
-- Escrita temporária no diretório de destino e substituição atômica; nunca sobrescreve amostra existente.
+- Escrita temporária no diretório de destino e publicação atômica sem sobrescrita, inclusive se outro processo criar o destino durante a síntese.
 - Resultado declara `rights_status=NOT_VERIFIED` e `human_review_status=NOT_REVIEWED`.
 
 ## Limites e próximo passo
