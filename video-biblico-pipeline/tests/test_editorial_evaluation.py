@@ -264,5 +264,3 @@ def test_low_scores_recommend_revision_without_becoming_release_decision():
     assert report["diagnostic_recommendation"] == "REVISION_RECOMMENDED"
     assert report["status"] == "HUMAN_REVIEW_REQUIRED"
     assert report["release_eligible"] is False
-
-
