@@ -102,6 +102,7 @@ def build_script_research_context(
                     SELECT 1
                     FROM research_source_reviews AS rejected_review
                     WHERE rejected_review.source_id = s.source_id
+                        AND rejected_review.content_sha256 = json_extract(s.record_json, '$.content_sha256')
                         AND rejected_review.decision = 'REJECTED'
                         AND NOT EXISTS (
                             SELECT 1
