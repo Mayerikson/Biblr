@@ -834,10 +834,14 @@ def _validate_piper_wav(path: Path, expected_rate: int | None = None) -> None:
                 raise RuntimeError("Piper produziu WAV com formato PCM não suportado")
             if not 8000 <= rate <= 192000 or frames <= 0:
                 raise RuntimeError("Piper produziu WAV vazio ou com taxa inválida")
+            if expected_rate is not None and rate != expected_rate:
+                raise RuntimeError(
+                    "Piper produziu WAV com taxa diferente de audio.sample_rate do modelo"
+                )
             raw = audio.readframes(frames)
             if len(raw) != frames * channels * width:
                 raise RuntimeError("Piper produziu WAV truncado")
-    except (EOFError, wave.Error) as exc:
+    except (EOFError, OSError, wave.Error) as exc:
         raise RuntimeError("Piper produziu WAV corrompido ou ilegível") from exc
 
 
