@@ -275,6 +275,12 @@ class SafeWebFetcher:
             if exc.reason:
                 detail += f" {str(exc.reason)[:120]}"
             raise ResearchDiscoveryError(detail) from exc
+        except ssl.SSLCertVerificationError as exc:
+            raise ResearchDiscoveryError(
+                "TLS_CERTIFICATE_ERROR: certificado do servidor não foi validado"
+            ) from exc
+        except ssl.SSLError as exc:
+            raise ResearchDiscoveryError("TLS_ERROR: falha na negociação TLS") from exc
         except URLError as exc:
             reason = exc.reason
             if isinstance(reason, ssl.SSLCertVerificationError):
