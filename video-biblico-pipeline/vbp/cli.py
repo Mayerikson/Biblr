@@ -490,6 +490,24 @@ def cmd_research(cfg, args) -> int:
         _print(result)
         return 0
 
+    if args.action == "ingest-url":
+        if not args.confirm_network:
+            raise ValueError(
+                "a captura web exige confirmação explícita; informe --confirm-network"
+            )
+        store = research_cli.ResearchStore(_state(cfg))
+        result = research_cli.ingest_url(
+            store,
+            args.url,
+            args.title,
+            editorial_profile_id=args.profile,
+            author=args.author,
+            organization=args.organization,
+            published_at=args.published_at,
+        )
+        _print(result)
+        return 0
+
     if args.action == "review-source":
         from .source_review import record_source_review
         store = research_cli.ResearchStore(_state(cfg))
@@ -781,6 +799,18 @@ def main(argv: list[str] | None = None) -> int:
     ri.add_argument("--root", type=Path, required=True, help="raiz autorizada dos documentos")
     ri.add_argument("--file", required=True, help="caminho relativo dentro da raiz autorizada")
     ri.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo (padrão: biblr-biblical)")
+
+    rui = research_sub.add_parser(
+        "ingest-url",
+        help="captura uma URL pública específica com limites SSRF e ingere evidências sem LLM",
+    )
+    rui.add_argument("--url", required=True, help="URL pública HTTP(S) da fonte")
+    rui.add_argument("--title", required=True, help="título bibliográfico da fonte")
+    rui.add_argument("--profile", default="biblr-biblical", help="perfil editorial ativo")
+    rui.add_argument("--author", help="autor da fonte, quando identificado")
+    rui.add_argument("--organization", help="instituição/editora responsável")
+    rui.add_argument("--published-at", help="data de publicação informada pela fonte")
+    rui.add_argument("--confirm-network", action="store_true", help="confirma a captura HTTP(S) da URL indicada")
 
     rreview = research_sub.add_parser(
         "review-source",
