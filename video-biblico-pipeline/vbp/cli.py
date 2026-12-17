@@ -48,6 +48,42 @@ def cmd_multimodal(cfg, args) -> int:
             limit=args.limit, grant_id=args.grant_id, status=args.status
         ))
         return 0
+    if args.action == "requests":
+        _print(ledger.list_grant_requests(limit=args.limit, status=args.status))
+        return 0
+    if args.action == "request":
+        from datetime import datetime
+        try:
+            expiry = datetime.fromisoformat(args.expires_at.replace("Z", "+00:00"))
+            request_id = ledger.request_grant(
+                provider_id=args.provider, model_id=args.model,
+                capability=args.capability, operation=args.operation,
+                max_cost=args.max_cost, currency=args.currency,
+                requested_by=args.requested_by, expires_at=expiry,
+                max_calls=args.max_calls, editorial_profile_id=args.editorial_profile,
+            )
+        except (ValueError, PermissionError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        _print({"request_id": request_id, "status": "PENDING",
+                "message": "solicitação registrada; nenhuma autorização foi emitida"})
+        return 0
+    if args.action == "approve-request":
+        if not args.confirm:
+            print("aprovação não executada: informe --confirm para confirmar", file=sys.stderr)
+            return 2
+        try:
+            grant = ledger.approve_grant_request(args.request_id, approved_by=args.approved_by)
+        except (ValueError, PermissionError, KeyError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        _print({"grant_id": grant.grant_id, "request_id": args.request_id,
+                "provider_id": grant.provider_id, "model_id": grant.model_id,
+                "capability": grant.capability, "operation": grant.operation,
+                "max_cost": str(grant.max_cost), "currency": grant.currency,
+                "max_calls": grant.max_calls, "approved_by": grant.approved_by,
+                "expires_at": grant.expires_at.isoformat(), "status": "APPROVED"})
+        return 0
     if args.action == "revoke":
         if not args.confirm:
             print("revogação não executada: informe --confirm para confirmar a ação", file=sys.stderr)
@@ -1033,6 +1069,24 @@ def main(argv: list[str] | None = None) -> int:
     mm_reservations.add_argument("--status", choices=[
         "RESERVED", "STARTED", "UNKNOWN", "SETTLED", "SETTLED_ESTIMATED", "RELEASED", "OVERRUN"
     ])
+    mm_requests = mm_sub.add_parser("requests", help="lista solicitações de autorização")
+    mm_requests.add_argument("--limit", type=int, default=100)
+    mm_requests.add_argument("--status", choices=["PENDING", "APPROVED", "REJECTED", "EXPIRED"])
+    mm_request = mm_sub.add_parser("request", help="solicita grant; não autoriza execução")
+    mm_request.add_argument("--provider", required=True)
+    mm_request.add_argument("--model", required=True)
+    mm_request.add_argument("--capability", required=True)
+    mm_request.add_argument("--operation", required=True)
+    mm_request.add_argument("--max-cost", required=True, type=str)
+    mm_request.add_argument("--currency", default="USD")
+    mm_request.add_argument("--requested-by", required=True)
+    mm_request.add_argument("--expires-at", required=True, help="ISO 8601 com fuso, ex.: 2026-12-20T00:00:00Z")
+    mm_request.add_argument("--max-calls", type=int, default=1)
+    mm_request.add_argument("--editorial-profile")
+    mm_approve = mm_sub.add_parser("approve-request", help="aprova solicitação com segundo responsável")
+    mm_approve.add_argument("--request-id", required=True)
+    mm_approve.add_argument("--approved-by", required=True)
+    mm_approve.add_argument("--confirm", action="store_true")
     mm_revoke = mm_sub.add_parser("revoke", help="revoga imediatamente um grant")
     mm_revoke.add_argument("--grant-id", required=True)
     mm_revoke.add_argument("--confirm", action="store_true", help="confirma a revogação irreversível")
