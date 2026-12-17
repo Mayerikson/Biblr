@@ -181,16 +181,19 @@ def test_piper_model_identity_changes_when_model_or_metadata_changes(tmp_path):
     metadata.write_text('{"audio": {"sample_rate": 22050}}', encoding="utf-8")
 
     first_path, first_model_hash, first_config_hash, first_rate = media._piper_model_identity(str(model))
-    assert first_path == model\n    assert first_rate == 22050
+    assert first_path == model
+    assert first_rate == 22050
     model.write_bytes(b"model-v2")
     _, second_model_hash, second_config_hash, second_rate = media._piper_model_identity(str(model))
     assert second_model_hash != first_model_hash
-    assert second_config_hash == first_config_hash\n    assert second_rate == first_rate
+    assert second_config_hash == first_config_hash
+    assert second_rate == first_rate
 
     metadata.write_text('{"audio": {"sample_rate": 24000}}', encoding="utf-8")
     _, third_model_hash, third_config_hash, third_rate = media._piper_model_identity(str(model))
     assert third_model_hash == second_model_hash
-    assert third_config_hash != second_config_hash\n    assert third_rate == 24000
+    assert third_config_hash != second_config_hash
+    assert third_rate == 24000
 
 
 def test_piper_rejects_wav_with_rate_different_from_model_metadata(tmp_path, monkeypatch):
