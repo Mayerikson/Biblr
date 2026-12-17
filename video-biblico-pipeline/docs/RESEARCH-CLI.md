@@ -99,3 +99,18 @@ referência cruzada inconsistente no banco.
 Afirmações antigas que não possuem `editorial_profile_id` são tratadas como
 `biblr-biblical` para manter a compatibilidade com o corpus bíblico existente.
 Essa regra não concede acesso a esses registros aos perfis History ou Science.
+
+
+## 7. Execução técnica não significa liberação editorial
+
+O comando `research run` informa separadamente:
+
+- `execution_status`: resultado técnico da execução de pesquisa e avaliação;
+- `editorial_release_status`: estado de liberação editorial;
+- `release_eligible`: permanece `false` enquanto houver revisão humana pendente.
+
+Mesmo quando `status` e `execution_status` forem `PASS`, o resultado significa
+somente que a execução técnica concluiu com evidências e avaliações diretas.
+Não significa que fontes foram verificadas, afirmações aprovadas ou roteiro
+liberado. A liberação depende dos ledgers de revisão humana e dos gates do
+manifesto do roteiro.
