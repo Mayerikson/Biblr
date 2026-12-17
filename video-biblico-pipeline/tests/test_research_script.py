@@ -288,3 +288,35 @@ def test_script_context_excludes_claims_assigned_to_another_profile(tmp_path):
     )
     assert biblical["status"] == "BLOCKED"
     assert biblical["claims"] == []
+
+def test_script_manifest_rejects_unknown_claim_ids(tmp_path):
+    import pytest
+    from vbp.research_script import ResearchScriptError
+
+    store, _, built = make_context(tmp_path)
+    context = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    with pytest.raises(ResearchScriptError, match="ausentes ou não autorizadas"):
+        build_script_research_manifest([{
+            "titulo": "Seção",
+            "texto": "Afirmação sem lastro.",
+            "claim_ids": [built["claims"][0]["claim_id"], "claim-not-in-context"],
+        }], context)
+
+
+def test_script_manifest_rejects_missing_source_provenance(tmp_path):
+    import pytest
+    from vbp.research_script import ResearchScriptError
+
+    store, _, built = make_context(tmp_path)
+    context = build_script_research_context(
+        store, "preservação documental", "biblr-biblical"
+    )
+    context["sources"] = []
+    with pytest.raises(ResearchScriptError, match="fontes ausentes"):
+        build_script_research_manifest([{
+            "titulo": "Seção",
+            "texto": "Afirmação rastreável.",
+            "claim_ids": [built["claims"][0]["claim_id"]],
+        }], context)
