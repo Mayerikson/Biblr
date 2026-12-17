@@ -278,3 +278,35 @@ def test_png_validator_rejects_nonzero_reserved_chunk_type_bit():
     invalid_type = _png_chunk(b"tEaT", b"reserved-bit")
     with pytest.raises(ImageAdapterError, match="reserved bit"):
         validate_image_payload(payload[:8] + ihdr + invalid_type + idat + iend)
+
+
+def test_png_validator_rejects_invalid_ihdr_bit_depth_color_pair():
+    import struct
+
+    payload = _valid_one_pixel_png()
+    ihdr_data = struct.pack(">IIBBBBB", 1, 1, 4, 2, 0, 0, 0)
+    idat_start = 33
+    length = int.from_bytes(payload[idat_start:idat_start + 4], "big")
+    idat_end = idat_start + 12 + length
+    malformed = (
+        payload[:8] + _png_chunk(b"IHDR", ihdr_data)
+        + payload[idat_start:idat_end] + payload[idat_end:]
+    )
+    with pytest.raises(ImageAdapterError, match="bit-depth/color-type"):
+        validate_image_payload(malformed)
+
+
+def test_png_validator_requires_palette_for_indexed_color():
+    import struct
+
+    payload = _valid_one_pixel_png()
+    ihdr_data = struct.pack(">IIBBBBB", 1, 1, 8, 3, 0, 0, 0)
+    idat_start = 33
+    length = int.from_bytes(payload[idat_start:idat_start + 4], "big")
+    idat_end = idat_start + 12 + length
+    malformed = (
+        payload[:8] + _png_chunk(b"IHDR", ihdr_data)
+        + payload[idat_start:idat_end] + payload[idat_end:]
+    )
+    with pytest.raises(ImageAdapterError, match="requires PLTE"):
+        validate_image_payload(malformed)
