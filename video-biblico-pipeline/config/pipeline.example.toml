@@ -59,6 +59,7 @@ base_url = "http://localhost:11434/v1"
 modelo = "qwen2.5:14b"
 api_key_env = ""                 # vazio = sem chave (local)
 custo_por_1k_tokens_brl = 0.0
+allow_zero_cost = true        # somente inferência local; provedores remotos exigem preço verificado
 
 [llm.provedores.gemini]
 tipo = "gemini"

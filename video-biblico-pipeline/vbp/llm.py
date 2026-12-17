@@ -125,6 +125,11 @@ def _build_provider(cfg, key: str, settings: dict) -> Provider | None:
         raise LLMError(f"{key}: custo ou timeout inválido") from exc
     if not math.isfinite(cost) or cost < 0:
         raise LLMError(f"{key}: custo por 1k tokens deve ser finito e não negativo")
+    allow_zero_cost = settings.get("allow_zero_cost", False)
+    if not isinstance(allow_zero_cost, bool):
+        raise LLMError(f"{key}: allow_zero_cost deve ser booleano")
+    if cost == 0 and not allow_zero_cost:
+        raise LLMError(f"{key}: custo zero exige allow_zero_cost=true explícito")
 
     api_key_env = settings.get("api_key_env", "")
     if not isinstance(api_key_env, str):

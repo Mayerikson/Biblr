@@ -21,7 +21,7 @@ Before enabling the provider:
 1. Select the exact OpenRouter model ID using the Biblr model benchmark.
 2. Verify current input/output pricing, model capabilities, privacy/data handling and commercial terms from official sources.
 3. Record a current operation-level quote in `[multimodal.providers.openrouter.price]`.
-4. Configure the legacy LLM estimate `custo_por_1k_tokens_brl` only after a documented conversion/estimation method is agreed. Missing cost blocks provider construction; it is not interpreted as free.
+4. Configure the legacy LLM estimate `custo_por_1k_tokens_brl` only after a documented conversion/estimation method is agreed. Missing cost blocks provider construction; it is not interpreted as free. A zero estimate also requires explicit `allow_zero_cost = true`; the example grants this only to local inference.
 5. Set `enabled = true`, configure `OPENROUTER_API_KEY`, and explicitly include `openrouter` in `llm.cadeia` only if using the legacy chain. The governed route can build it directly with `build_provider(cfg, "openrouter")`.
 6. Use `LLMClient(..., allow_fallback=False)` for a manually or automatically selected governed route. A failed provider must not fall through to another provider without a new route decision and authorization.
 

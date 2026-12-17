@@ -109,3 +109,38 @@ def test_legacy_client_keeps_existing_fallback_behavior_by_default(tmp_path):
     assert metadata["provider"] == "fallback"
     assert len(fallback_calls) == 1
     assert obs.metrics["fallbacks"] == 1
+
+
+
+def test_zero_cost_requires_explicit_opt_in(tmp_path):
+    cfg = _cfg(tmp_path, {"llm": {
+        "cadeia": ["remote"],
+        "provedores": {
+            "remote": {
+                "tipo": "openai_compat",
+                "base_url": "https://provider.example/v1",
+                "modelo": "model",
+                "custo_por_1k_tokens_brl": 0.0,
+            }
+        },
+    }})
+    with pytest.raises(LLMError, match="custo zero exige allow_zero_cost=true"):
+        build_providers(cfg)
+
+
+def test_local_zero_cost_requires_and_accepts_explicit_opt_in(tmp_path):
+    cfg = _cfg(tmp_path, {"llm": {
+        "cadeia": ["local"],
+        "provedores": {
+            "local": {
+                "tipo": "openai_compat",
+                "base_url": "http://localhost:11434/v1",
+                "modelo": "local-model",
+                "custo_por_1k_tokens_brl": 0.0,
+                "allow_zero_cost": True,
+            }
+        },
+    }})
+    providers = build_providers(cfg)
+    assert len(providers) == 1
+    assert providers[0].cost_per_1k == 0.0
