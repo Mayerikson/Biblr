@@ -61,3 +61,25 @@ Este registro só poderá ser considerado ingerido quando o comando de descobert
 7. decisões humanas append-only para cada fonte e claim usada no roteiro.
 
 **Status atual:** nenhuma das seis entradas deste registro é declarada como ingerida, verificada ou aprovada pelo Biblr.
+
+## 6. Verificação bibliográfica preliminar — 2026-12-16
+
+Esta verificação confirma a existência, os metadados básicos e o escopo declarado das páginas. Ela **não** equivale à captura no SQLite nem à aprovação humana das afirmações.
+
+| Fonte | Metadado/observação confirmado | Uso permitido nesta fase | Limite |
+|---|---|---|---|
+| DSS-SRC-001 | A Library of Congress informa que a descoberta inicial de 1947 rendeu sete rolos; a busca posterior durou quase uma década e produziu milhares de fragmentos de onze cavernas. | Contextualizar a descoberta como processo, não como achado único. | A exposição não substitui bibliografia arqueológica especializada. |
+| DSS-SRC-002 | VanderKam, publicado em 16 abr. 2025, descreve a coleção como restos fragmentários de cerca de 930 manuscritos, em onze cavernas, com datação geral do século III a.C. ao século I d.C. | Usar a ordem de grandeza com a unidade de contagem explícita: manuscritos. | Não misturar “manuscritos”, “rolos”, “fragmentos” e “composições” como se fossem a mesma unidade. |
+| DSS-SRC-003 | Magness, publicado em 23 out. 2024, resume a descoberta de aproximadamente mil rolos em onze cavernas e apresenta a interpretação de uma seita judaica aparentemente essênia ligada ao assentamento. | Apresentar a hipótese de associação entre Qumran e os manuscritos com atribuição à autora. | A hipótese essênia e a relação entre o sítio e o corpus devem permanecer debatidas, não declaradas como consenso incontroverso. |
+| DSS-SRC-004 | Jones, publicado em 25 jul. 2023 e disponível em acesso aberto, trata de aproximadamente trinta composições aramaicas e da pesquisa sobre sua língua, literatura e localização social. | Explorar a diversidade do corpus aramaico e a produção literária judaica do período helenístico. | O artigo é um recorte do corpus aramaico, não um resumo quantitativo de todos os Manuscritos do Mar Morto. O próprio artigo alerta para questões de proveniência e fragmentos não autenticados no mercado posterior a 2002. |
+| DSS-SRC-005 | O acervo digital do Israel Museum lista o Grande Rolo de Isaías, Rolo do Templo, Rolo da Guerra, Regra da Comunidade e Comentário de Habacuque. A página do Grande Rolo de Isaías conserva a medida tradicional de 734 cm. | Consultar objetos, imagens e identificação dos manuscritos sob custódia do museu. | A medida de 734 cm é contestada pela atualização de conservação de 2026 (fonte 006); não a repetir sem qualificação. |
+| DSS-SRC-006 | A página institucional é assinada por Hasia Rimon e datada de abril de 2026. A autora informa medição de aproximadamente 7,17 m, em vez dos 7,34 m historicamente citados; descreve 17 folhas de pele animal, provavelmente de ovelha ou cabra, e mais de mil imagens produzidas em 2024–2025. | Atualizar a descrição material e explicar que a conservação continua produzindo conhecimento. | A própria curadora identifica questões ainda não resolvidas, incluindo depósito mineral branco e marcas de dobra; não apresentar hipóteses como conclusões. |
+
+### Regras factuais adicionais para o roteiro
+
+- Quando forem citadas quantidades, declarar a unidade: manuscritos, rolos, fragmentos, composições ou cavernas.
+- Não fixar uma única contagem sem explicar que as fontes usam unidades e critérios diferentes.
+- Tratar a hipótese essênia como hipótese acadêmica atribuída, não como identidade provada de todos os manuscritos.
+- Não usar fragmentos sem proveniência arqueológica segura como evidência primária do corpus de Qumran.
+- Para o comprimento do Grande Rolo de Isaías, registrar a divergência entre o valor tradicional de 7,34 m no portal digital e a medição de aproximadamente 7,17 m divulgada pela responsável pela conservação em 2026.
+- A descrição material “17 folhas de pele animal, provavelmente ovelha ou cabra” deve ser atribuída à publicação curatorial de 2026, não generalizada a todos os manuscritos.
