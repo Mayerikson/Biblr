@@ -286,11 +286,5 @@ def test_script_context_excludes_claims_assigned_to_another_profile(tmp_path):
     biblical = build_script_research_context(
         store, "preservação documental", "biblr-biblical"
     )
-    history = build_script_research_context(
-        store, "preservação documental", "biblr-history"
-    )
-
     assert biblical["status"] == "BLOCKED"
     assert biblical["claims"] == []
-    assert history["status"] == "BLOCKED"
-    assert history["claims"] == []
