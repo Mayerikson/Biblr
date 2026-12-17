@@ -84,7 +84,7 @@ def test_manual_route_never_falls_back_to_another_model():
         provider("direct", "fallback", "0.00", quality=1.0),
     ])
     pinned = request(mode=RouteMode.MANUAL, provider_id="router", model_id="selected")
-    decision = decide_route(pinned, registry, grant=grant(), now=NOW)
+    decision = decide_route(pinned, registry, grant=grant(model_id="selected"), now=NOW)
     assert decision.status is DecisionStatus.PASS
     assert (decision.provider_id, decision.model_id) == ("router", "selected")
     assert all(item.reason == "not_the_manually_selected_model"
