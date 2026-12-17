@@ -189,3 +189,40 @@ def test_adapter_enforces_grant_call_limit_under_concurrent_dispatch(tmp_path):
 def test_structural_image_validation_rejects_truncated_or_unsupported_payloads(payload):
     with pytest.raises(ImageAdapterError):
         validate_image_payload(payload)
+
+
+
+def _png_chunk(kind: bytes, data: bytes) -> bytes:
+    import struct
+    import zlib
+
+    return (
+        struct.pack(">I", len(data)) + kind + data
+        + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    )
+
+
+def _valid_one_pixel_png() -> bytes:
+    import struct
+    import zlib
+
+    signature = bytes.fromhex("89504e470d0a1a0a")
+    ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)
+    idat = zlib.compress(b"\\x00\\xff\\x00\\x00")
+    return signature + _png_chunk(b"IHDR", ihdr) + _png_chunk(b"IDAT", idat) + _png_chunk(b"IEND", b"")
+
+
+def test_png_validator_accepts_complete_crc_checked_png():
+    validate_image_payload(_valid_one_pixel_png())
+
+
+def test_png_validator_rejects_corrupt_chunk_crc():
+    payload = bytearray(_valid_one_pixel_png())
+    payload[29] ^= 0x01  # First byte of the IHDR CRC.
+    with pytest.raises(ImageAdapterError, match="CRC"):
+        validate_image_payload(bytes(payload))
+
+
+def test_png_validator_rejects_trailing_bytes_after_iend():
+    with pytest.raises(ImageAdapterError, match="IEND"):
+        validate_image_payload(_valid_one_pixel_png() + b"trailing")
