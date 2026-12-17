@@ -37,8 +37,9 @@ an owner-approved grant lifecycle and a verified provider quote are wired in.
   processes. Unknown outcomes retain their reservation.
 - Idempotency keys cannot be reused for another payload or operation.
 - Transport failures after `mark_started()` are recorded as UNKNOWN.
-- JPEG/PNG structural checks run even when Pillow is not installed; Pillow
-  verification adds a deeper decode check when available.
+- JPEG/PNG structural checks run even when Pillow is not installed. PNG chunk
+  framing, ordering, IHDR dimensions, CRCs and terminal IEND are checked in the
+  standard library; Pillow verification adds a deeper decode check when available.
 - Successful dispatch is settled at the verified estimate until an authoritative
   provider usage record is reconciled.
 
