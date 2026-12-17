@@ -662,6 +662,33 @@ def _make_elevenlabs_narration(board: dict, folder: Path, cfg, texts: dict,
     return _make_paid_tts_narration(board, folder, cfg, texts, files, allow_paid, "elevenlabs")
 
 
+def _piper_model_identity(voice: str) -> tuple[Path, str, str]:
+    """Validate local Piper model assets and return content-addressed identity."""
+    model_path = Path(str(voice)).expanduser()
+    model_config = Path(str(model_path) + ".json")
+    if (model_path.suffix.lower() != ".onnx" or not model_path.is_file()
+            or model_path.stat().st_size == 0 or not model_config.is_file()):
+        raise StageResult(
+            "BLOCKED",
+            "Piper exige um modelo .onnx não vazio e seu arquivo .onnx.json correspondente; "
+            "nenhum áudio foi gerado."
+        )
+    try:
+        config_data = json.loads(model_config.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        raise StageResult(
+            "BLOCKED",
+            "A configuração JSON do modelo Piper está ausente, ilegível ou inválida; "
+            "nenhum áudio foi gerado."
+        ) from None
+    if not isinstance(config_data, dict):
+        raise StageResult(
+            "BLOCKED",
+            "A configuração JSON do modelo Piper deve conter um objeto; nenhum áudio foi gerado."
+        )
+    return model_path, sha256_file(model_path), sha256_file(model_config)
+
+
 def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
                    *, observer_run_id: str | None = None, budget: Budget | None = None) -> dict:
     folder = ep_dir / "audio"
@@ -687,9 +714,13 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
 
     voice = {"piper": cfg.get_path("narracao.piper_modelo", ""),
              "edge": cfg.get_path("narracao.edge_voz", "pt-BR-AntonioNeural")}.get(provider, "")
+    piper_identity = _piper_model_identity(voice) if provider == "piper" else None
     for sc in board["cenas"]:
         stem, text = scene_name(sc["id"]), texts[sc["id"]]
-        key = sha256_text(provider, str(voice), text, str(wpm) if provider == "silencio" else "")
+        key_parts = [provider, str(voice), text, str(wpm) if provider == "silencio" else ""]
+        if piper_identity:
+            key_parts.extend(piper_identity[1:])
+        key = sha256_text(*key_parts)
         found = _find(folder, stem, AUD_EXT)
         if found and files.reusable(stem, found, key):
             reused += 1
@@ -701,28 +732,7 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
                  "-t", f"{dur:.2f}", str(target)])
         elif provider == "piper":
-            model_path = Path(str(voice)).expanduser()
-            model_config = Path(str(model_path) + ".json")
-            if (model_path.suffix.lower() != ".onnx" or not model_path.is_file()
-                    or model_path.stat().st_size == 0 or not model_config.is_file()):
-                raise StageResult(
-                    "BLOCKED",
-                    "Piper exige um modelo .onnx não vazio e seu arquivo .onnx.json correspondente; "
-                    "nenhum áudio foi gerado."
-                )
-            try:
-                config_data = json.loads(model_config.read_text(encoding="utf-8"))
-            except (OSError, UnicodeError, json.JSONDecodeError):
-                raise StageResult(
-                    "BLOCKED",
-                    "A configuração JSON do modelo Piper está ausente, ilegível ou inválida; "
-                    "nenhum áudio foi gerado."
-                ) from None
-            if not isinstance(config_data, dict):
-                raise StageResult(
-                    "BLOCKED",
-                    "A configuração JSON do modelo Piper deve conter um objeto; nenhum áudio foi gerado."
-                )
+            model_path = piper_identity[0]
             try:
                 proc = subprocess.run(
                     ["piper", "--model", str(model_path), "--output_file", str(target)],
