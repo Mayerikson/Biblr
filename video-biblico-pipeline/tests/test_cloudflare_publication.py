@@ -146,6 +146,27 @@ def test_cache_validation_rejects_sidecar_metadata_tampering(tmp_path):
     assert not manifest.reusable("cena_001", image, "old-input")
 
 
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("width", 0),
+        ("height", -1),
+        ("generated_at", "2026-12-18T00:00:00"),
+        ("generated_at", "not-a-timestamp"),
+    ],
+)
+def test_cache_validation_rejects_invalid_dimensions_or_timestamp(tmp_path, field, value):
+    image, sidecar, manifest = _existing_pair(tmp_path)
+    provenance = json.loads(sidecar.read_text(encoding="utf-8"))
+    provenance[field] = value
+    sidecar_bytes = json.dumps(provenance, ensure_ascii=False, indent=2).encode("utf-8")
+    sidecar.write_bytes(sidecar_bytes)
+    manifest.data["cena_001"]["proveniencia_sha256"] = hashlib.sha256(sidecar_bytes).hexdigest()
+    manifest.save()
+
+    assert not manifest.cloudflare_provenance_valid("cena_001", image)
+
+
 def test_crash_leftover_image_cannot_be_reclassified_as_external_asset(tmp_path):
     image, sidecar, manifest = _existing_pair(tmp_path)
     image.write_bytes(b"new-image-before-manifest-commit")
