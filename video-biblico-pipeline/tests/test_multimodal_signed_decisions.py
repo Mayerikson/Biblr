@@ -273,5 +273,3 @@ def test_reviewer_decision_audit_is_append_only(tmp_path):
             )
 
     assert ledger.list_reviewer_decisions()[0]["reason"] is None
-
-
