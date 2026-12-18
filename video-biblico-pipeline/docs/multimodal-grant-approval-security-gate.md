@@ -6,7 +6,7 @@ Grant requests can be created and inspected, but grant issuance is intentionally
 
 The previous approval path accepted `--approved-by` as a free-form string and compared it with `requested_by`. This only detects identical strings. It does not authenticate a reviewer or prove that a distinct human approved the request.
 
-The ledger API now fails closed for every grant-issuance attempt. This applies to direct Python calls as well as the CLI. A different name, an explicit `--confirm`, or a caller-supplied boolean must never be treated as reviewer authentication.
+The public ledger methods for grant issuance now fail closed, as does the CLI. A private persistence helper remains only for controlled test-fixture setup; Python privacy conventions are not a security boundary against code running with the same process or database permissions. A different name, an explicit `--confirm`, or a caller-supplied boolean must never be treated as reviewer authentication.
 
 ## Re-enablement criteria
 
