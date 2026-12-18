@@ -213,3 +213,11 @@ def test_trust_store_validator_rejects_duplicate_scopes(tmp_path):
     trust["keys"][0]["scopes"].append(dict(trust["keys"][0]["scopes"][0]))
     with pytest.raises(ReviewerProofError, match="duplicate scopes"):
         validate_trust_store(json.dumps(trust))
+
+def test_trust_store_validator_rejects_non_iso_currency_code(tmp_path):
+    _, public, _ = _keypair(tmp_path)
+    trust = _trust(public)
+    trust["keys"][0]["scopes"][0]["currency"] = "US$"
+    with pytest.raises(ReviewerProofError, match="currency"):
+        validate_trust_store(json.dumps(trust))
+
