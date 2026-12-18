@@ -13,7 +13,8 @@ from vbp.multimodal.cloudflare_images import (
 )
 
 
-NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+# Synthetic grants must be current when the adapter uses the real UTC clock.
+NOW = datetime.now(timezone.utc)
 JPEG = bytes.fromhex("ffd8ff") + b"offline-test-image" + bytes.fromhex("ffd9")
 
 

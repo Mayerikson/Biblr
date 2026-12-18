@@ -21,7 +21,8 @@ from vbp.multimodal import (
 from vbp.multimodal.cloudflare_transport import CloudflareTransportError
 
 
-NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+# Synthetic grants must be current when the adapter uses the real UTC clock.
+NOW = datetime.now(timezone.utc)
 ACCOUNT = "a" * 32
 TOKEN = "offline-test-token"
 MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
