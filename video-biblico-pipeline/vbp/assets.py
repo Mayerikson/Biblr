@@ -124,7 +124,7 @@ class Manifest:
                 temp_path.unlink(missing_ok=True)
         journal_path.unlink()
 
-    def cloudflare_provenance_valid(self, stem: str, found: Path) -> bool:
+    def cloudflare_provenance_valid(self, stem: str, found: Path, *, usage_scope: str = "commercial") -> bool:
         """Validate the image/sidecar pair before reusing a Cloudflare artifact."""
         entry = self.data.get(stem, {})
         if not isinstance(entry, dict) or entry.get("proveniencia") != "cloudflare_workers_ai":
@@ -141,6 +141,7 @@ class Manifest:
                 and entry.get("arquivo_hash") == digest
                 and entry.get("proveniencia_sha256") == sidecar_digest
                 and provenance.get("provider") == "cloudflare_workers_ai"
+                and provenance.get("usage_scope", "commercial") == usage_scope
                 and provenance.get("image_sha256") == digest
                 and isinstance(provenance.get("model"), str)
                 and bool(provenance["model"].strip())
@@ -163,12 +164,12 @@ class Manifest:
         except (OSError, ValueError, TypeError, json.JSONDecodeError):
             return False
 
-    def reusable(self, stem: str, found: Path, input_hash: str) -> bool:
+    def reusable(self, stem: str, found: Path, input_hash: str, *, usage_scope: str = "commercial") -> bool:
         """True se o arquivo existente serve para a entrada atual; se estiver velho, arquiva e devolve False."""
         entry = self.data.get(stem)
         file_hash = sha256_file(found)
         if entry and entry.get("proveniencia") == "cloudflare_workers_ai":
-            if not self.cloudflare_provenance_valid(stem, found):
+            if not self.cloudflare_provenance_valid(stem, found, usage_scope=usage_scope):
                 return False
         if entry and entry["arquivo_hash"] == file_hash:
             if entry["entrada"] == input_hash:
@@ -353,3 +354,4 @@ def check_licenses(ep_dir: Path) -> tuple[list[str], list[str]]:
         if credit not in credits:
             credits.append(credit)
     return problems, credits
+

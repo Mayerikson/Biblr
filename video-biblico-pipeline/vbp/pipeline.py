@@ -778,6 +778,8 @@ class Pipeline:
             if parent.is_symlink() or parent.resolve().parent != episode_dir.resolve():
                 raise StageResult("BLOCKED", "pasta de amostras inválida")
             d = Path(tempfile.mkdtemp(prefix="sample-", dir=parent))
+            if getattr(self.governed_image_adapter, "internal_preview", False) is True:
+                (d / "USO_INTERNO.txt").write_text("Amostra interna DSS001. Sem publicacao ou uso comercial. Issue #160 pendente.\n", encoding="utf-8")
             for folder, extensions in (("imagens", media.IMG_EXT), ("audio", media.AUD_EXT)):
                 manifest = media.Manifest(episode_dir / folder)
                 target = d / folder
@@ -790,7 +792,8 @@ class Pipeline:
                         raise StageResult("BLOCKED", f"manifesto da amostra sem mídia válida: {stem}")
                     source = manifest.folder / entry["arquivo"]
                     if folder == "imagens" and self.cfg.get_path("imagens.provedor") == "cloudflare":
-                        if entry.get("proveniencia") != "cloudflare_workers_ai" or not manifest.cloudflare_provenance_valid(stem, source):
+                        scope = "internal_preview" if getattr(self.governed_image_adapter, "internal_preview", False) is True else "commercial"
+                        if entry.get("proveniencia") != "cloudflare_workers_ai" or not manifest.cloudflare_provenance_valid(stem, source, usage_scope=scope):
                             raise StageResult("BLOCKED", f"amostra FLUX exige procedência interna: {stem}")
                     if source.is_symlink() or not source.is_file():
                         raise StageResult("BLOCKED", f"mídia da amostra inválida: {stem}")
@@ -887,3 +890,4 @@ class Pipeline:
             info["reason"] = "DRY_RUN: publish_plan.json gerado; nada foi enviado"
             if plan.get("pendencias_licenca"):
                 info["reason"] += f" ({len(plan['pendencias_licenca'])} licença(s) pendente(s); --live será bloqueado)"
+

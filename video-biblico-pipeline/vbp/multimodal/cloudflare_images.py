@@ -20,6 +20,10 @@ class ImageAdapterError(RuntimeError):
 
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 MAX_IMAGE_PIXELS = 1920 * 1920
+INTERNAL_PREVIEW_MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
+INTERNAL_PREVIEW_OPERATION = "generate_internal_preview"
+INTERNAL_PREVIEW_PROFILE = "dss001-internal-preview"
+INTERNAL_PREVIEW_TASKS = frozenset(f"DSS001:cena_{i:03d}" for i in range(1, 5))
 
 
 @dataclass(frozen=True)
@@ -55,6 +59,7 @@ class CloudflareImageAdapter:
         transport: Callable[[str, str, str, str, int, int, int], bytes],
         provider_id: str = "cloudflare",
         image_validator: Callable[[bytes], None] | None = None,
+        internal_preview: bool = False,
     ) -> None:
         for name, value in (
             ("account_id", account_id), ("api_token", api_token),
@@ -73,6 +78,17 @@ class CloudflareImageAdapter:
         self.grant = grant
         self.transport = transport
         self.image_validator = image_validator
+        if type(internal_preview) is not bool:
+            raise ValueError("internal_preview must be a boolean")
+        self.internal_preview = internal_preview
+        if internal_preview and (
+            provider_id != "cloudflare" or model_id != INTERNAL_PREVIEW_MODEL
+            or grant.operation != INTERNAL_PREVIEW_OPERATION
+            or grant.editorial_profile_id != INTERNAL_PREVIEW_PROFILE
+            or grant.max_cost != 0 or grant.max_calls > 4
+            or ledger.get_signed_grant(grant.grant_id) != grant
+        ):
+            raise ValueError("internal preview requires a signed zero-cost DSS001 grant")
 
     def generate(self, request: ImageRequest) -> DispatchReceipt:
         if not isinstance(request, ImageRequest):
@@ -90,17 +106,23 @@ class CloudflareImageAdapter:
         if isinstance(request.seed, bool) or not isinstance(request.seed, int):
             raise ValueError("image seed must be an integer")
 
+        if self.internal_preview and (
+            request.task_id not in INTERNAL_PREVIEW_TASKS
+            or request.operation_id != INTERNAL_PREVIEW_OPERATION
+            or request.editorial_profile_id != INTERNAL_PREVIEW_PROFILE
+        ):
+            raise ValueError("request is outside the four-scene internal preview scope")
         capability_request = CapabilityRequest(
             task_id=request.task_id,
             capability="image_generation",
-            operation="generate",
+            operation=INTERNAL_PREVIEW_OPERATION if self.internal_preview else "generate",
             editorial_profile_id=request.editorial_profile_id,
             mode=RouteMode.MANUAL,
             idempotency_key=request.idempotency_key,
             requested_provider=self.provider_id,
             requested_model=self.model_id,
             privacy_class="remote_allowed",
-            require_commercial_use=True,
+            require_commercial_use=not self.internal_preview,
         )
 
         def execute(mark_started):
@@ -273,3 +295,4 @@ def validate_image_payload(
 
 
 __all__ = ["CloudflareImageAdapter", "ImageAdapterError", "ImageRequest", "validate_image_payload"]
+

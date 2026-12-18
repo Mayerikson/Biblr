@@ -128,6 +128,12 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     if provider not in ("placeholder", "externo", "a1111", "cloudflare"):
         raise StageResult("BLOCKED", f"provedor de imagens desconhecido: '{provider}'")
 
+    internal_preview = getattr(governed_image_adapter, "internal_preview", False) is True
+    if internal_preview and (provider != "cloudflare" or ep_dir.name != "DSS001"
+                             or ep_dir.parent.name != "internal-previews"
+                             or selected_ids is None or not selected_ids <= {1, 2, 3, 4}):
+        raise StageResult("BLOCKED", "internal FLUX preview requires isolated DSS001 scenes 1-4")
+    usage_scope = "internal_preview" if internal_preview else "commercial"
     jobs = []
     for sc in selected_scenes:
         stem = scene_name(sc["id"])
@@ -137,9 +143,12 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             str(sc["seed"]),
             f"{w}x{h}",
             str(cfg.get_path("imagens.cloudflare_model", "")) if provider == "cloudflare" else "",
+            *(["internal-preview-v1"] if internal_preview else []),
         )
         found = _find(folder, stem, IMG_EXT)
-        if found and (provider != "cloudflare" or files.cloudflare_provenance_valid(stem, found)) and files.reusable(stem, found, key):
+        if found and (provider != "cloudflare" or files.cloudflare_provenance_valid(
+            stem, found, usage_scope=usage_scope
+        )) and files.reusable(stem, found, key, **({"usage_scope": usage_scope} if internal_preview else {})):
             reused += 1
             continue
         if provider == "placeholder":
@@ -182,10 +191,11 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             prompt = _cloudflare_prompt(sc, cfg)
             request = ImageRequest(
                 task_id=f"{ep_dir.name}:{stem}",
-                operation_id="generate",
+                operation_id="generate_internal_preview" if internal_preview else "generate",
                 editorial_profile_id=profile_id,
                 idempotency_key=sha256_text(
-                    "cloudflare-image-v1", ep_dir.name, stem, key, prompt,
+                    "cloudflare-image-internal-preview-v1" if internal_preview else "cloudflare-image-v1",
+                    ep_dir.name, stem, key, prompt,
                     str(out_w), str(out_h), str(sc.get("seed", 0)),
                 ),
                 prompt=prompt,
@@ -216,6 +226,7 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
                     "seed": int(sc.get("seed", 0)),
                     "prompt_sha256": sha256_text(prompt),
                     "generated_at": datetime.now(timezone.utc).isoformat(),
+                    **({"usage_scope": "internal_preview"} if internal_preview else {}),
                 }
                 # Image, provenance and manifest are committed together with
                 # rollback protection. Old encodings remain untouched until
@@ -930,3 +941,4 @@ def make_thumbnail(board: dict, ep_dir: Path) -> str | None:
     draw.text((60, 520), text, font=font, fill=(255, 215, 0), stroke_width=6, stroke_fill=(0, 0, 0))
     img.save(target)
     return str(target)
+

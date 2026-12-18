@@ -555,6 +555,35 @@ class AuthorizationLedger:
                     raise ReservationConflict("idempotency key already belongs to a different operation")
                 return dict(existing)
 
+            if request.operation == "generate_internal_preview":
+                if (grant is None or provider_id != "cloudflare"
+                        or model_id != "@cf/black-forest-labs/flux-2-klein-4b"
+                        or request.editorial_profile_id != "dss001-internal-preview"
+                        or request.task_id not in {f"DSS001:cena_{i:03d}" for i in range(1, 5)}
+                        or quote.estimated_cost != 0 or grant.max_cost != 0 or grant.max_calls > 4):
+                    raise AuthorizationError("invalid internal preview scope")
+                signed = conn.execute(
+                    """SELECT 1 FROM multimodal_reviewer_decisions d
+                       JOIN multimodal_grant_requests r ON r.request_id=d.request_id
+                       WHERE d.grant_id=? AND d.decision='APPROVE'
+                         AND r.status='APPROVED' AND r.grant_id=d.grant_id""",
+                    (grant_id,),
+                ).fetchone()
+                if not signed:
+                    raise AuthorizationError("internal preview requires a persisted signed owner decision")
+                daily = conn.execute(
+                    """SELECT COUNT(*) FROM multimodal_reservations
+                       WHERE provider_id='cloudflare' AND status!='RELEASED' AND created_at>=?""",
+                    (instant.replace(hour=0, minute=0, second=0, microsecond=0).isoformat(),),
+                ).fetchone()[0]
+                total = conn.execute(
+                    """SELECT COUNT(*) FROM multimodal_reservations
+                       WHERE operation='generate_internal_preview'
+                         AND editorial_profile_id='dss001-internal-preview' AND status!='RELEASED'"""
+                ).fetchone()[0]
+                if daily >= 3 or total >= 4:
+                    raise AuthorizationError("DSS001 internal preview daily or total call limit exhausted")
+
             rows = conn.execute(
                 "SELECT estimated_cost, actual_cost, status FROM multimodal_reservations WHERE grant_id IS ?",
                 (grant_id,),
@@ -732,3 +761,4 @@ class AuthorizationLedger:
 
 
 __all__ = ["AuthorizationLedger", "AuthorizationError", "ReservationConflict"]
+
