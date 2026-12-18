@@ -243,4 +243,3 @@ Added the separate `vbp-reviewer` command (security extra required):
 The trust-store runbook documents the complete offline flow and the distinction between public-key metadata and administrator enrollment. Windows private-key ACLs remain a host setup responsibility; the tool does not attempt to modify Windows ACLs automatically.
 
 **Current gate:** key generation and signing do not enroll reviewers or confer authority. The public key must be independently reviewed and enrolled by a trust administrator. The latest branch commits are undergoing exact-SHA CI. PR #164 remains Draft pending final CI, independent security review, and the separate Cloudflare/BFL commercial-rights decision in Issue #160.
-
