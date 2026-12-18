@@ -243,6 +243,26 @@ manifest.publish_cloudflare(
     assert not (tmp_path / ".manifesto.json.cloudflare-txn").exists()
 
 
+@pytest.mark.parametrize("image_name", ["../outside.png", r"..\\outside.png", "manifesto.json"])
+def test_recovery_rejects_unsafe_journal_destination_names(tmp_path, image_name):
+    journal = {
+        "version": 1,
+        "image_name": image_name,
+        "sidecar_name": f"{image_name}.json",
+        "files": [
+            {"name": image_name, "previous_b64": None},
+            {"name": f"{image_name}.json", "previous_b64": None},
+            {"name": "manifesto.json", "previous_b64": None},
+        ],
+    }
+    (tmp_path / ".manifesto.json.cloudflare-txn").write_text(
+        json.dumps(journal), encoding="utf-8"
+    )
+
+    with pytest.raises(RuntimeError, match="unsafe destination names"):
+        Manifest(tmp_path)
+
+
 def test_crash_leftover_image_cannot_be_reclassified_as_external_asset(tmp_path):
     image, sidecar, manifest = _existing_pair(tmp_path)
     image.write_bytes(b"new-image-before-manifest-commit")
