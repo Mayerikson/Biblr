@@ -188,7 +188,7 @@ def validate_trust_store(trust_store_json: str | bytes) -> dict[str, Any]:
             for field in ("provider_id", "model_id", "capability", "operation", "currency"):
                 if not isinstance(scope[field], str) or not scope[field].strip():
                     raise ReviewerProofError(f"trust record {index} scope {scope_index} {field} must be non-empty")
-            if scope["currency"] != scope["currency"].upper() or len(scope["currency"]) != 3:
+            if not re.fullmatch(r"[A-Z]{3}", scope["currency"]):
                 raise ReviewerProofError(f"trust record {index} scope {scope_index} currency must be a three-letter uppercase code")
             try:
                 ceiling = Decimal(str(scope["max_cost"]))
