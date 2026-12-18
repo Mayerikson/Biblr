@@ -18,6 +18,10 @@ class ImageAdapterError(RuntimeError):
     """The provider returned an invalid image payload."""
 
 
+MAX_IMAGE_BYTES = 20 * 1024 * 1024
+MAX_IMAGE_PIXELS = 1920 * 1920
+
+
 @dataclass(frozen=True)
 class ImageRequest:
     task_id: str
@@ -68,7 +72,7 @@ class CloudflareImageAdapter:
         self.ledger = ledger
         self.grant = grant
         self.transport = transport
-        self.image_validator = image_validator or validate_image_payload
+        self.image_validator = image_validator
 
     def generate(self, request: ImageRequest) -> DispatchReceipt:
         if not isinstance(request, ImageRequest):
@@ -106,7 +110,15 @@ class CloudflareImageAdapter:
                 self.__account_id, self.__api_token, self.model_id,
                 request.prompt, request.width, request.height, request.seed,
             )
-            self.image_validator(payload)
+            # Built-in limits are mandatory and cannot be bypassed by an
+            # injected validator. Custom validators may only add stricter checks.
+            validate_image_payload(
+                payload,
+                expected_width=request.width,
+                expected_height=request.height,
+            )
+            if self.image_validator is not None:
+                self.image_validator(payload)
             return payload
 
         return dispatch_authorized(
@@ -118,7 +130,7 @@ class CloudflareImageAdapter:
         )
 
 
-def _validate_png_chunks(payload: bytes) -> None:
+def _validate_png_chunks(payload: bytes) -> tuple[int, int]:
     """Validate PNG chunk framing, ordering, CRCs and terminal IEND without Pillow."""
     import struct
     import zlib
@@ -131,6 +143,7 @@ def _validate_png_chunks(payload: bytes) -> None:
     idat_bytes = 0
     seen_iend = False
     color_type = None
+    width = height = 0
     known_critical = {b"IHDR", b"PLTE", b"IDAT", b"IEND"}
     while offset < len(payload):
         if len(payload) - offset < 12:
@@ -199,34 +212,64 @@ def _validate_png_chunks(payload: bytes) -> None:
         offset = chunk_end
     if not (seen_ihdr and seen_idat and seen_iend):
         raise ImageAdapterError("PNG is missing IHDR, IDAT or IEND")
+    return width, height
 
 
-def validate_image_payload(payload: bytes) -> None:
-    """Reject empty, unsupported, or structurally corrupt JPEG/PNG payloads."""
+def validate_image_payload(
+    payload: bytes,
+    *,
+    expected_width: int | None = None,
+    expected_height: int | None = None,
+    max_bytes: int = MAX_IMAGE_BYTES,
+) -> None:
+    """Validate bounded JPEG/PNG payloads and enforce decoded dimensions.
+
+    PNG framing and IHDR dimensions are checked without optional dependencies.
+    JPEG requires Pillow for a real decoder; marker-only acceptance is unsafe.
+    """
     if not isinstance(payload, bytes) or not payload:
         raise ImageAdapterError("provider returned an empty or non-byte image")
+    if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 1:
+        raise ValueError("max_bytes must be a positive integer")
+    if len(payload) > max_bytes:
+        raise ImageAdapterError(f"provider image exceeds the {max_bytes}-byte limit")
+
     is_jpeg = payload.startswith(bytes.fromhex("ffd8ff")) and payload.endswith(bytes.fromhex("ffd9"))
     is_png = payload.startswith(bytes.fromhex("89504e470d0a1a0a"))
-    if is_png:
-        _validate_png_chunks(payload)
     if not (is_jpeg or is_png):
         raise ImageAdapterError("provider response is not a structurally complete JPEG/PNG image")
+
+    dimensions = _validate_png_chunks(payload) if is_png else None
     try:
         from PIL import Image
         import io
         with Image.open(io.BytesIO(payload)) as image:
+            actual_dimensions = image.size
             image.verify()
     except ImportError as exc:
-        # PNG chunk framing is independently checked above. JPEG marker
-        # framing alone is not a safe decoder: SOI/EOI can surround malformed
-        # segments, so fail closed when Pillow is unavailable.
         if is_jpeg:
             raise ImageAdapterError(
-                "JPEG validation requires Pillow; refusing marker-only validation"
+                "Pillow is required to validate JPEG payloads safely"
             ) from exc
-        return
+        actual_dimensions = dimensions
     except Exception as exc:
         raise ImageAdapterError("provider returned a corrupt image payload") from exc
+
+    if actual_dimensions is None:
+        raise ImageAdapterError("provider image dimensions could not be verified")
+    width, height = actual_dimensions
+    if (
+        isinstance(width, bool) or isinstance(height, bool)
+        or not isinstance(width, int) or not isinstance(height, int)
+        or width < 1 or height < 1
+        or width > 1920 or height > 1920
+        or width * height > MAX_IMAGE_PIXELS
+    ):
+        raise ImageAdapterError("provider image dimensions exceed the allowed bounds")
+    if expected_width is not None and width != expected_width:
+        raise ImageAdapterError("provider image width does not match the requested width")
+    if expected_height is not None and height != expected_height:
+        raise ImageAdapterError("provider image height does not match the requested height")
 
 
 __all__ = ["CloudflareImageAdapter", "ImageAdapterError", "ImageRequest", "validate_image_payload"]
