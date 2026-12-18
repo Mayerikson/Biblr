@@ -204,4 +204,3 @@ if __name__ == "__main__":
     except (ValueError, OSError, RuntimeError) as exc:
         print("BLOQUEADO:", exc, file=sys.stderr)
         raise SystemExit(1)
-
