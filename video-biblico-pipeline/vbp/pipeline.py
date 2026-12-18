@@ -35,12 +35,13 @@ class Pipeline:
                  tts_live: bool = False, images_live: bool = False,
                  image_scene_ids: list[int] | None = None,
                  governed_image_adapter=None,
-                 editorial_profile_id: str | None = None):
+                 editorial_profile_id: str | None = None, retry_charon_reviewer: str | None = None):
         self.cfg = cfg
         self.live = live
         self.tts_live = tts_live
         self.images_live = images_live
         self.image_scene_ids = image_scene_ids
+        self.retry_charon_reviewer = retry_charon_reviewer
         # Provider adapters are injected by an explicitly configured, trusted caller.
         # The pipeline never constructs credentials, grants, or network transports.
         self.governed_image_adapter = governed_image_adapter
@@ -94,6 +95,10 @@ class Pipeline:
         ep = self.state.episode(ep_id)
         if not ep:
             raise ValueError(f"episódio {ep_id} não existe (use import-pauta ou add)")
+        if self.retry_charon_reviewer is not None and (
+                len(self.image_scene_ids or []) != 1 or (until or "").upper() != "NARRACAO"
+                or not self.tts_live or self.live or self.images_live or publish_at or rebuild_storyboard):
+            raise ValueError("recuperação Charon exige uma cena, NARRACAO e --tts-live, sem imagens ou publicação")
         if self.image_scene_ids:
             if ((until or "").upper() not in ("IMAGENS", "NARRACAO", "RENDER") or self.live or publish_at or rebuild_storyboard
                     or ((until or "").upper() == "NARRACAO" and self.images_live)):
@@ -751,7 +756,8 @@ class Pipeline:
 
     def stage_narration(self, ep: dict, info: dict) -> None:
         result = media.make_narration(self._selected_board(ep["id"]), self.ep_dir(ep["id"]), self.cfg,
-                                      allow_paid=self.tts_live, observer_run_id=self.obs.run_id, budget=self.budget)
+                                      allow_paid=self.tts_live, observer_run_id=self.obs.run_id, budget=self.budget,
+                                      **({"retry_reviewer": self.retry_charon_reviewer} if self.retry_charon_reviewer is not None else {}))
         info["reason"] = f"{result['geradas']} geradas, {result['reaproveitadas']} reaproveitadas"
         self.obs.event("narration_done", episode=ep["id"], stage="NARRACAO", **result)
         if self.image_scene_ids is None:

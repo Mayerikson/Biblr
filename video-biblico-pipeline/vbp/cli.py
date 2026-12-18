@@ -300,11 +300,17 @@ def _pipeline(cfg, args, demo: bool = False) -> Pipeline:
                     tts_live=getattr(args, "tts_live", False),
                     images_live=getattr(args, "images_live", False),
                     image_scene_ids=getattr(args, "image_scenes", None),
-                    governed_image_adapter=_configured_image_adapter(cfg, args))
+                    governed_image_adapter=_configured_image_adapter(cfg, args),
+                    retry_charon_reviewer=getattr(args, "retry_charon_uncertain", None))
 
 
 def cmd_run(cfg, args) -> int:
     rebuild = getattr(args, "rebuild_storyboard", False)
+    if getattr(args, "retry_charon_uncertain", None) is not None and (
+            not args.episode or len(args.image_scenes or []) != 1 or (args.until or "").upper() != "NARRACAO"
+            or not args.tts_live or args.live or args.images_live or args.publicar_em or rebuild):
+        print("--retry-charon-uncertain exige uma cena, NARRACAO e --tts-live, sem imagens ou publicação", file=sys.stderr)
+        return 2
     if rebuild and (not args.episode or (args.until and args.until.upper() != "STORYBOARD")
                     or args.live or args.tts_live or args.images_live or args.image_scenes
                     or args.publicar_em):
@@ -1153,6 +1159,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="autoriza geração paga de imagens Cloudflare (independente de --live e --tts-live; respeita limites)")
     r.add_argument("--image-scenes", type=_parse_image_scenes,
                    help="IDs das cenas; --until IMAGENS, NARRACAO ou RENDER (amostra isolada); padrão: todas")
+    r.add_argument("--retry-charon-uncertain", metavar="REVIEWER",
+                   help="autoriza UMA nova tentativa Charon gratuita após resultado incerto; quota anterior pode ter sido consumida")
     r.add_argument("--image-grant-id", help="ID de grant Cloudflare já aprovado por decisão assinada")
     r.add_argument("--publicar-em", help="agendamento ISO 8601 UTC, ex.: 2026-12-01T21:00:00Z")
     r.add_argument("--fake-llm", action="store_true", help="usa o LLM de demonstração (sem custo)")

@@ -232,3 +232,28 @@ def test_zero_cost_state_reservation_does_not_release_paid_history(tmp_path):
     state.mark_tts_job(run_id, "cena_001", "STARTED", "COMMITTED")
     state.finish_tts(run_id, "PASS", None)
     assert _plan(state, "paid", cost=1, ceiling=0)[1] == "BLOCKED"
+
+def test_reviewed_charon_retry_preserves_original_and_is_single_use(tmp_path):
+    from vbp.state import sha256_text
+    state = State(tmp_path / "state.sqlite3")
+    scene, key = "cena_001", "a" * 64
+    model = "gemini-3.8-flash-tts"
+    def plan(**kwargs):
+        return state.plan_tts("DSS001", "gemini", None, [(scene, key, 0)], 0,
+                              "RESERVED", None, model=model, **kwargs)
+    old, status, _ = plan()
+    assert status == "RESERVED"
+    state.mark_tts_job(old, scene, "RESERVED", "STARTED")
+    state.finish_tts(old, "FAIL", "uncertain")
+    assert plan()[1] == "BLOCKED"
+    original = sha256_text("DSS001", scene, key)
+    child = sha256_text(original, "reviewed-retry-v1")
+    assert plan(retry_reviewer="owner", retry_check=lambda _: None)[1] == "BLOCKED"
+    retry, status, _ = plan(retry_reviewer="owner", retry_check=lambda op: "UNCERTAIN" if op == original else None)
+    assert status == "RESERVED"
+    state.mark_tts_job(retry, scene, "RESERVED", "STARTED")
+    state.finish_tts(retry, "FAIL", "uncertain again")
+    assert plan(retry_reviewer="owner", retry_check=lambda op: "UNCERTAIN" if op == original else None)[1] == "BLOCKED"
+    with state.conn() as conn:
+        assert conn.execute("SELECT status FROM tts_jobs WHERE run_id=?", (old,)).fetchone()[0] == "STARTED"
+        assert tuple(conn.execute("SELECT original_run_id,retry_run_id,original_operation_id,retry_operation_id,reviewer FROM tts_reviewed_retries").fetchone()) == (old,retry,original,child,"owner")
