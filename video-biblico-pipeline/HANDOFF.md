@@ -639,3 +639,11 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - The manual deployment workflow is restricted to main and keeps TTS disabled. Generated tokens and local Worker files are gitignored.
 - CI includes synthetic Worker tests, Wrangler dry-run, local Durable Object smoke coverage and Windows-native Python/Node tests.
 - NOT_RUN: Cloudflare deployment, secrets provisioning, Google service-account OAuth, billable TTS, real audio output and external rollback anchoring. Voice rights remain pending evidence.
+
+
+## DSS001 — retomada exclusiva de produção (17/12/2026)
+
+- Owner restringiu a frente Biblr à recuperação dos ativos, fechamento editorial, amostra 60–120 s, homologação e documentário final. Preservar PRs de infraestrutura, sem novas frentes e sem transferência da entrega principal ICS.
+- Na PR #157, corrigidas apenas as referências bibliográficas das cenas 11/12 e documentada a recuperação de captura/fila local e master Charon no backup de 10/12. Validação estrutural: os 27 IDs, textos, prompts e movimentos não mudaram. Master WAV PCM24 48 kHz mono verificado com FFprobe e SHA-256 correspondente ao perfil aprovado; sem TTS final ou assets finais nesse backup.
+- Amostra definida por cenas 1–4, 193 palavras, 83–89 s estimados. Direitos/autorizações, atual workspace Windows e decisões individuais da fila ainda pendentes. Não confundir pesquisa assistida, smoke test ou escolha da voz com aprovação de mídia. Não houve geração, render, gasto ou publicação. CI exato pendente.
+- Próxima ação única: recuperar o estado atual do workspace Windows do owner e reconciliar os gates reais necessários à amostra; não regenerar nada existente.
