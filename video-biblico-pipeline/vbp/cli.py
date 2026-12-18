@@ -329,7 +329,9 @@ def cmd_run(cfg, args) -> int:
         print(f"\n{ep_id}: {summary['status']}  (run {summary['run_id']}, resumo em {pipe.obs.dir / 'run_summary.json'})")
         if summary["status"] == "CANCELLED":
             return 130
-        if summary["status"] == "FAIL" or (rebuild and summary["status"] == "BLOCKED"):
+        if summary["status"] == "FAIL" or (
+            (rebuild or getattr(args, "image_scenes", None)) and summary["status"] == "BLOCKED"
+        ):
             rc = 1
     return rc
 

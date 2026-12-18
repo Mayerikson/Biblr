@@ -388,3 +388,32 @@ def test_selected_scene_sample_without_approval_does_not_generate(make_pipeline,
     result = pipe.run("EP001", until="RENDER")
     assert _statuses(result) == {"APROVACAO": "BLOCKED"}
     assert not (pipe.ep_dir("EP001") / "imagens").exists()
+
+
+
+def test_live_sample_checks_charon_before_images(make_pipeline, cfg, episode, monkeypatch):
+    from vbp import voices, media
+    from vbp.pipeline import Pipeline
+
+    initial = make_pipeline()
+    initial.state.add_episode(*episode)
+    initial.run("EP001")
+    folder = initial.ep_dir("EP001")
+    approval.approve(initial.state, "EP001", folder, "synthetic-test-reviewer")
+    scene = json.loads((folder / "storyboard.json").read_text(encoding="utf-8"))["cenas"][0]["id"]
+    cfg["narracao"]["provedor"] = "gemini"
+    cfg["narracao"]["voice_profile"] = "m-documentario-charon"
+
+    def blocked(*args):
+        raise ValueError("synthetic authority unavailable")
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("image generation must not start before Charon authorization")
+
+    monkeypatch.setattr(voices, "prepare_selected_voice", blocked)
+    monkeypatch.setattr(media, "make_images", unexpected)
+    sample = Pipeline(cfg, image_scene_ids=[scene], images_live=True, tts_live=True, echo=False)
+    result = sample.run("EP001", until="RENDER")
+    assert result["status"] == "BLOCKED"
+    assert _statuses(result) == {"PREFLIGHT_CHARON": "BLOCKED"}
+    assert not (folder / "samples").exists()

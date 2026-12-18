@@ -103,7 +103,25 @@ class Pipeline:
                 with self.obs.span("APROVACAO", ep_id):
                     raise StageResult("BLOCKED", f"amostra exige aprovação vigente: {reason}")
                 return self.obs.summary(self.budget.report())
-            self._selected_board(ep_id)
+            selected = self._selected_board(ep_id)
+            # Check the existing Charon authorization before any live FLUX
+            # generation in a sample intended for rendering. This neither
+            # synthesizes audio nor replaces the dispatch-time checks.
+            if ((until or "").upper() == "RENDER" and self.images_live
+                    and self.cfg.get_path("narracao.provedor") == "gemini"
+                    and self.cfg.get_path("narracao.voice_profile") == "m-documentario-charon"):
+                from . import voices
+                with self.obs.span("PREFLIGHT_CHARON", ep_id) as info:
+                    try:
+                        context = voices.prepare_selected_voice(
+                            self.cfg.voice_library, voices.CHARON_PROFILE, "gemini")
+                        dictionary = self.cfg.get_path("pronuncia", {}) or {}
+                        for scene in selected["cenas"]:
+                            voices.validate_charon_text(media.spoken_for_tts(scene, dictionary), context)
+                    except (ValueError, OSError, RuntimeError) as exc:
+                        raise StageResult("BLOCKED", f"Charon indisponível antes de gerar imagens: {exc}") from None
+                if info["status"] != "PASS":
+                    return self.obs.summary(self.budget.report())
         if self._llm is not None:
             self._llm.reset_run()
         # A human approval freezes the exact script + storyboard pair. Check it

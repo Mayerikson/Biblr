@@ -124,3 +124,15 @@ def test_unsigned_grant_cannot_be_used_by_cli(tmp_path):
     ledger._persist_grant(grant)  # synthetic legacy fixture, not production authorization
     assert ledger.get_grant(grant.grant_id) is not None
     assert ledger.get_signed_grant(grant.grant_id) is None
+
+
+
+def test_selected_sample_blocked_returns_nonzero(monkeypatch):
+    pipe = SimpleNamespace(
+        run=lambda *a, **kw: {"status": "BLOCKED", "run_id": "synthetic"},
+        obs=SimpleNamespace(dir=__import__("pathlib").Path("synthetic")),
+    )
+    monkeypatch.setattr(cli, "_pipeline", lambda *a: pipe)
+    args = SimpleNamespace(episode="DSS001", until="RENDER", image_scenes=[1, 2, 3, 4],
+                           live=False, publicar_em=None, rebuild_storyboard=False)
+    assert cli.cmd_run(None, args) == 1
