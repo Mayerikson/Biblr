@@ -34,16 +34,17 @@ JPEG = base64.b64decode(
 
 
 class FakeGovernedImageAdapter:
-    def __init__(self, *, fail_at=None):
+    def __init__(self, *, fail_at=None, image=JPEG):
         self.requests = []
         self.fail_at = fail_at
+        self.image = image
 
     def generate(self, request):
         self.requests.append(request)
         if self.fail_at == len(self.requests):
             raise TimeoutError("simulated transport timeout")
         return SimpleNamespace(
-            value=JPEG,
+            value=self.image,
             reservation_id=f"reservation-{len(self.requests)}",
             reservation_status="SETTLED_ESTIMATED",
         )
@@ -147,3 +148,27 @@ def test_cloudflare_cache_invalidates_when_visual_style_changes(cfg, tmp_path):
     assert refreshed["geradas"] == 1
     assert len(adapter.requests) == 2
     assert adapter.requests[0].prompt != adapter.requests[1].prompt
+
+
+
+def test_governed_adapter_preserves_png_extension_and_sidecar(cfg, tmp_path):
+    from io import BytesIO
+    from PIL import Image
+
+    _cfg(cfg, tmp_path)
+    buffer = BytesIO()
+    Image.new("RGB", (1024, 576), (20, 40, 60)).save(buffer, format="PNG")
+    adapter = FakeGovernedImageAdapter(image=buffer.getvalue())
+    episode = tmp_path / "EP6"
+
+    result = media.make_images(
+        _board(), episode, cfg, allow_paid=True,
+        governed_image_adapter=adapter, editorial_profile_id="biblr-biblical",
+    )
+
+    folder = episode / "imagens"
+    assert result["geradas"] == 1
+    assert (folder / "cena_001.png").is_file()
+    assert (folder / "cena_001.png.json").is_file()
+    assert not (folder / "cena_001.jpg").exists()
+    assert not (folder / "cena_001.jpg.json").exists()
