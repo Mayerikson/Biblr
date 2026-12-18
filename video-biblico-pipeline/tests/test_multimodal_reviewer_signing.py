@@ -213,4 +213,3 @@ def test_trust_store_validator_rejects_duplicate_scopes(tmp_path):
     trust["keys"][0]["scopes"].append(dict(trust["keys"][0]["scopes"][0]))
     with pytest.raises(ReviewerProofError, match="duplicate scopes"):
         validate_trust_store(json.dumps(trust))
-
