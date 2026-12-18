@@ -36,7 +36,7 @@ def _signed_fixture(ledger, request_id, *, decision="APPROVE", nonce=None):
         "request_sha256": hashlib.sha256(rfc8785.dumps(snapshot)).hexdigest(),
         "decision": decision,
         "reviewer_subject": "reviewer-2",
-        "key_id": "reviewer-key-1",
+        "key_id": f"reviewer-key-{uuid.uuid4()}",
         "reviewer_role": "multimodal-reviewer",
         "issued_at": NOW.isoformat().replace("+00:00", "Z"),
         "expires_at": (NOW + timedelta(minutes=5)).isoformat().replace("+00:00", "Z"),
@@ -48,7 +48,7 @@ def _signed_fixture(ledger, request_id, *, decision="APPROVE", nonce=None):
     trust = {
         "schema": TRUST_SCHEMA,
         "keys": [{
-            "key_id": "reviewer-key-1",
+            "key_id": payload["key_id"],
             "subject": "reviewer-2",
             "role": "multimodal-reviewer",
             "public_key": _b64(public),
