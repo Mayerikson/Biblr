@@ -139,7 +139,7 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             str(cfg.get_path("imagens.cloudflare_model", "")) if provider == "cloudflare" else "",
         )
         found = _find(folder, stem, IMG_EXT)
-        if found and files.reusable(stem, found, key):
+        if found and (provider != "cloudflare" or files.cloudflare_provenance_valid(stem, found)) and files.reusable(stem, found, key):
             reused += 1
             continue
         if provider == "placeholder":
@@ -179,7 +179,6 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
         from .multimodal.cloudflare_images import ImageRequest
 
         for stem, sc, key in jobs:
-            tmp = None
             prompt = _cloudflare_prompt(sc, cfg)
             request = ImageRequest(
                 task_id=f"{ep_dir.name}:{stem}",
@@ -207,10 +206,6 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
                     else ".jpg"
                 )
                 target = folder / f"{stem}{extension}"
-                tmp = target.with_suffix(target.suffix + ".tmp")
-                tmp.write_bytes(image_bytes)
-                tmp.replace(target)
-                files.record(stem, target, key, generated=True)
                 sidecar = {
                     "provider": "cloudflare_workers_ai",
                     "model": str(cfg.get_path("imagens.cloudflare_model", "")),
@@ -220,15 +215,12 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
                     "height": out_h,
                     "seed": int(sc.get("seed", 0)),
                     "prompt_sha256": sha256_text(prompt),
-                    "image_sha256": sha256_file(target),
                     "generated_at": datetime.now(timezone.utc).isoformat(),
                 }
-                sidecar_path = target.with_suffix(target.suffix + ".json")
-                sidecar_path.write_text(
-                    json.dumps(sidecar, ensure_ascii=False, indent=2), encoding="utf-8"
-                )
-                # Remove stale encodings only after the replacement and its
-                # provenance sidecar have been committed successfully.
+                # Image, provenance and manifest are committed together with
+                # rollback protection. Old encodings remain untouched until
+                # the new artifact set is fully published.
+                files.publish_cloudflare(stem, target, key, image_bytes, sidecar)
                 for stale_extension in (".png", ".jpg", ".jpeg", ".webp"):
                     stale_target = folder / f"{stem}{stale_extension}"
                     if stale_target != target:
@@ -236,11 +228,9 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
                         stale_target.with_suffix(stale_target.suffix + ".json").unlink(missing_ok=True)
                 made += 1
             except Exception as exc:
-                if tmp is not None:
-                    tmp.unlink(missing_ok=True)
                 raise StageResult(
                     "BLOCKED",
-                    f"Cloudflare governado falhou ao gerar {stem}: {exc}. "
+                    f"Cloudflare governado falhou ao gerar/publicar {stem}: {exc}. "
                     "Verifique a reserva no ledger antes de qualquer nova tentativa."
                 ) from exc
     if missing:
