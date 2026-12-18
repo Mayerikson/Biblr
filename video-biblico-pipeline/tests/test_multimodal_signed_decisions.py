@@ -1,0 +1,218 @@
+import base64
+import hashlib
+import json
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from threading import Barrier
+
+import pytest
+import rfc8785
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from vbp.multimodal import AuthorizationError, AuthorizationLedger
+from vbp.multimodal.reviewer_proof import DOMAIN, PAYLOAD_SCHEMA, TRUST_SCHEMA
+
+
+NOW = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+
+
+def _b64(value: bytes) -> str:
+    return base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
+
+
+def _signed_fixture(ledger, request_id, *, decision="APPROVE", nonce=None):
+    private = Ed25519PrivateKey.generate()
+    public = private.public_key().public_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PublicFormat.Raw,
+    )
+    snapshot = ledger.grant_request_snapshot(request_id)
+    payload = {
+        "schema": PAYLOAD_SCHEMA,
+        "decision_id": str(uuid.uuid4()),
+        "request_id": request_id,
+        "request_sha256": hashlib.sha256(rfc8785.dumps(snapshot)).hexdigest(),
+        "decision": decision,
+        "reviewer_subject": "reviewer-2",
+        "key_id": "reviewer-key-1",
+        "reviewer_role": "multimodal-reviewer",
+        "issued_at": NOW.isoformat().replace("+00:00", "Z"),
+        "expires_at": (NOW + timedelta(minutes=5)).isoformat().replace("+00:00", "Z"),
+        "nonce": nonce or _b64(uuid.uuid4().bytes + uuid.uuid4().bytes),
+        "reason": "outside approved editorial scope" if decision == "REJECT" else None,
+    }
+    signature = private.sign(DOMAIN + rfc8785.dumps(payload))
+    envelope = json.dumps({"payload": payload, "signature": _b64(signature)})
+    trust = {
+        "schema": TRUST_SCHEMA,
+        "keys": [{
+            "key_id": "reviewer-key-1",
+            "subject": "reviewer-2",
+            "role": "multimodal-reviewer",
+            "public_key": _b64(public),
+            "scopes": [{
+                "provider_id": snapshot["provider_id"],
+                "model_id": snapshot["model_id"],
+                "capability": snapshot["capability"],
+                "operation": snapshot["operation"],
+                "currency": snapshot["currency"],
+                "max_cost": "1.00",
+                "max_calls": 10,
+            }],
+            "not_before": (NOW - timedelta(days=1)).isoformat().replace("+00:00", "Z"),
+            "expires_at": (NOW + timedelta(days=30)).isoformat().replace("+00:00", "Z"),
+            "revoked": False,
+        }],
+    }
+    return envelope, json.dumps(trust), payload
+
+
+def _request(ledger, *, expiry=NOW + timedelta(days=1)):
+    return ledger.request_grant(
+        provider_id="cloudflare", model_id="flux-test",
+        capability="image_generation", operation="generate",
+        max_cost="0.25", currency="USD", requested_by="producer-1",
+        expires_at=expiry, max_calls=2, editorial_profile_id="biblr-biblical",
+        now=NOW,
+    )
+
+
+def test_signed_approval_atomically_creates_grant_and_audit(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    request_id = _request(ledger)
+    envelope, trust, payload = _signed_fixture(ledger, request_id)
+
+    result = ledger.apply_signed_decision(
+        request_id, envelope_json=envelope, trust_store_json=trust, now=NOW
+    )
+
+    assert result["decision"] == "APPROVE"
+    assert result["status"] == "APPROVED"
+    assert result["reviewer_subject"] == "reviewer-2"
+    assert result["grant_id"]
+    request = ledger.list_grant_requests(status="APPROVED")[0]
+    grant = ledger.get_grant(result["grant_id"])
+    audit = ledger.list_reviewer_decisions()
+
+    assert request["decision_reason"] is None
+    assert request["decided_by"] == "reviewer-2"
+    assert grant is not None
+    assert grant.approved_by == "reviewer-2"
+    assert grant.max_cost == 0.25
+    assert audit[0]["decision_id"] == payload["decision_id"]
+    assert audit[0]["nonce_sha256"] == hashlib.sha256(payload["nonce"].encode("ascii")).hexdigest()
+
+
+def test_signed_rejection_is_audited_without_creating_grant(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    request_id = _request(ledger)
+    envelope, trust, _ = _signed_fixture(ledger, request_id, decision="REJECT")
+
+    result = ledger.apply_signed_decision(
+        request_id, envelope_json=envelope, trust_store_json=trust, now=NOW
+    )
+
+    assert result["status"] == "REJECTED"
+    assert result["grant_id"] is None
+    request = ledger.list_grant_requests(status="REJECTED")[0]
+    assert request["decision_reason"] == "outside approved editorial scope"
+    assert ledger.list_grants() == []
+    assert ledger.list_reviewer_decisions()[0]["decision"] == "REJECT"
+
+
+def test_signed_decision_cannot_be_replayed(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    request_id = _request(ledger)
+    envelope, trust, _ = _signed_fixture(ledger, request_id)
+    ledger.apply_signed_decision(request_id, envelope_json=envelope, trust_store_json=trust, now=NOW)
+
+    with pytest.raises(AuthorizationError, match="not pending"):
+        ledger.apply_signed_decision(request_id, envelope_json=envelope, trust_store_json=trust, now=NOW)
+
+    assert len(ledger.list_reviewer_decisions()) == 1
+    assert len(ledger.list_grants()) == 1
+
+
+def test_invalid_signature_leaves_request_and_grants_unchanged(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    request_id = _request(ledger)
+    envelope, trust, _ = _signed_fixture(ledger, request_id)
+    data = json.loads(envelope)
+    data["signature"] = _b64(b"x" * 64)
+
+    with pytest.raises(AuthorizationError, match="signature verification failed"):
+        ledger.apply_signed_decision(
+            request_id, envelope_json=json.dumps(data), trust_store_json=trust, now=NOW
+        )
+
+    assert len(ledger.list_grant_requests(status="PENDING")) == 1
+    assert ledger.list_grants() == []
+    assert ledger.list_reviewer_decisions() == []
+
+
+def test_expired_request_cannot_be_approved_even_with_valid_signature(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    request_id = _request(ledger, expiry=NOW + timedelta(minutes=1))
+    envelope, trust, _ = _signed_fixture(ledger, request_id)
+
+    with pytest.raises(AuthorizationError, match="request has expired"):
+        ledger.apply_signed_decision(
+            request_id, envelope_json=envelope, trust_store_json=trust,
+            now=NOW + timedelta(minutes=2),
+        )
+
+    assert len(ledger.list_grant_requests(status="PENDING")) == 1
+    assert ledger.list_grants() == []
+
+
+def test_concurrent_duplicate_approvals_apply_exactly_once(tmp_path):
+    path = tmp_path / "state.sqlite3"
+    ledger = AuthorizationLedger(path)
+    request_id = _request(ledger)
+    envelope, trust, _ = _signed_fixture(ledger, request_id)
+    barrier = Barrier(2)
+
+    def worker():
+        local = AuthorizationLedger(path)
+        barrier.wait(timeout=5)
+        try:
+            local.apply_signed_decision(
+                request_id, envelope_json=envelope, trust_store_json=trust, now=NOW
+            )
+            return "APPROVED"
+        except AuthorizationError:
+            return "BLOCKED"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(lambda _: worker(), range(2)))
+
+    assert sorted(outcomes) == ["APPROVED", "BLOCKED"]
+    assert len(ledger.list_reviewer_decisions()) == 1
+    assert len(ledger.list_grants()) == 1
+
+
+def test_nonce_is_unique_across_different_requests(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    first_request = _request(ledger)
+    second_request = _request(ledger)
+    shared_nonce = _b64(b"z" * 32)
+    first_envelope, first_trust, _ = _signed_fixture(
+        ledger, first_request, nonce=shared_nonce
+    )
+    second_envelope, second_trust, _ = _signed_fixture(
+        ledger, second_request, nonce=shared_nonce
+    )
+    ledger.apply_signed_decision(
+        first_request, envelope_json=first_envelope, trust_store_json=first_trust, now=NOW
+    )
+
+    with pytest.raises(AuthorizationError, match="uniqueness constraint"):
+        ledger.apply_signed_decision(
+            second_request, envelope_json=second_envelope, trust_store_json=second_trust, now=NOW
+        )
+
+    assert len(ledger.list_reviewer_decisions()) == 1
+    assert len(ledger.list_grants()) == 1
+    assert len(ledger.list_grant_requests(status="PENDING")) == 1
