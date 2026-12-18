@@ -19,6 +19,7 @@ dev = ["pytest>=8", "Pillow>=10", "pypdf>=5,<7", "fonttools>=4.50", "cryptograph
 
 [project.scripts]
 vbp = "vbp.cli:main"
+vbp-reviewer = "vbp.multimodal.reviewer_signing:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
