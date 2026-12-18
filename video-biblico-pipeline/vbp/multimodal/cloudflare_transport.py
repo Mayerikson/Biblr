@@ -126,8 +126,12 @@ class CloudflareWorkersAITransport:
             raise ValueError("timeout must be a positive number")
         if isinstance(max_image_bytes, bool) or not isinstance(max_image_bytes, int) or max_image_bytes < 1:
             raise ValueError("max_image_bytes must be a positive integer")
+        if max_image_bytes > MAX_IMAGE_BYTES:
+            raise ValueError("max_image_bytes cannot exceed the hard image byte limit")
         if isinstance(max_response_bytes, bool) or not isinstance(max_response_bytes, int) or max_response_bytes < 1:
             raise ValueError("max_response_bytes must be a positive integer")
+        if max_response_bytes > MAX_RESPONSE_BYTES:
+            raise ValueError("max_response_bytes cannot exceed the hard response byte limit")
         self.timeout = float(timeout)
         self.max_image_bytes = max_image_bytes
         self.max_response_bytes = max_response_bytes
