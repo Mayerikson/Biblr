@@ -203,3 +203,13 @@ second grant to recover from uncertainty.
 This section is a design contract, not an implementation claim. Until the sequence is
 complete, grant approval and rejection remain disabled, providers remain disabled,
 and no live inference or spend is permitted.
+
+### Implementation status — 2026-12-18
+
+Phase 1 of section 8 is implemented in stacked PR #164:
+- Side-effect-free Ed25519 proof verification using the vetted `cryptography` package.
+- RFC 8785 canonical JSON, duplicate-key rejection, domain-separated signatures and strict base64url decoding.
+- Immutable request-snapshot digest binding, trusted key/subject/role checks, key activation/expiry/revocation checks, requester separation, bounded proof lifetime, and provider/model/capability/operation/currency/budget scope checks.
+- Positive and negative offline tests.
+
+This is **verification only**. It does not mutate SQLite, consume/replay-protect nonces, persist decisions, approve/reject requests, issue grants, enroll keys, or activate providers. Those operations remain blocked pending the atomic transaction/replay implementation, out-of-band trust-store administration, exact-SHA CI, and security review. No production key or private key material is stored in the repository.
