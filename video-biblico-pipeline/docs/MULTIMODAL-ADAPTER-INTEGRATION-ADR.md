@@ -102,3 +102,104 @@ Falha antes de `mark_started()`: liberar a reserva. Falha depois do início: reg
 - Remover o ledger TTS, a autoridade Charon, os controles de direitos ou a revisão humana.
 - Trocar FFmpeg como renderer final.
 - Publicar vídeos, imagens, áudio ou conteúdo gerado.
+
+
+## 8. Reviewer identity — signed decision contract (implementation gate)
+
+Approval **and rejection** are privileged decisions. Both remain disabled until this
+contract is implemented and independently reviewed. A CLI name, environment variable,
+boolean flag, GitHub commit author field or self-declared email is not identity proof.
+
+### 8.1 Cryptographic profile
+
+- Use Ed25519 signatures over a deterministic UTF-8 canonical JSON payload (RFC 8785
+  JCS, with duplicate keys rejected before canonicalization).
+- Use a vetted, maintained cryptographic implementation; do not implement Ed25519,
+  JSON canonicalization or constant-time primitives locally.
+- Separate key generation/signing from the pipeline process. The private key must not
+  be stored in the repository, workspace, SQLite database, CI variables or application
+  host. Prefer an operator-controlled hardware-backed key or isolated signing device.
+- The verifier receives only a public-key trust store provisioned out-of-band by an
+  administrator. The same CLI invocation that submits a decision must not add, replace
+  or trust a public key.
+- Trust records bind `key_id`, reviewer subject, allowed role/scope, activation time,
+  optional expiry and revocation state. Unknown, expired, revoked or out-of-scope keys
+  fail closed.
+
+### 8.2 Signed envelope
+
+The signed payload must include all of the following fields, with a fixed schema and
+version; unknown fields and duplicate JSON keys are rejected:
+
+- `schema`: fixed version identifier (for example `biblr.multimodal.grant-decision.v1`);
+- `decision_id`: cryptographically random unique identifier;
+- `request_id` and `request_sha256`: digest of the immutable request snapshot;
+- `decision`: exactly `APPROVE` or `REJECT`;
+- `reviewer_subject`, `key_id`, and `reviewer_role`;
+- `issued_at` and `expires_at` in UTC RFC 3339 format;
+- `nonce`: at least 256 bits from an OS cryptographic random source;
+- `reason`: mandatory for rejection; optional bounded rationale for approval.
+
+The request digest is computed from a canonical snapshot containing provider, model,
+capability, operation, maximum cost, currency, maximum calls, editorial profile,
+requester identity, request creation time and requested expiry. The verifier reloads
+the request from SQLite and recomputes this digest; it never trusts request fields
+copied into the envelope.
+
+Use domain separation: sign the UTF-8 bytes of a fixed prefix such as
+`BIBLR-MULTIMODAL-DECISION-V1\\0` concatenated with the canonical payload bytes.
+The signature is detached and encoded as strict base64url. The envelope itself is
+not accepted as proof unless every schema, identity, scope, time and signature check
+passes.
+
+### 8.3 Atomic decision and replay protection
+
+Inside one SQLite `BEGIN IMMEDIATE` transaction:
+
+1. Load the request and require status PENDING and an unexpired request.
+2. Recompute and compare `request_sha256`.
+3. Resolve `key_id` against the externally provisioned trust store; verify Ed25519.
+4. Require the signed reviewer subject to match the trusted key record and differ
+   from the requester using stable subject IDs, not display names.
+5. Require reviewer role/scope to authorize this exact provider/model/capability and
+   budget ceiling.
+6. Check signed issue/expiry times, bounded clock skew and nonce length.
+7. Insert `decision_id`, signature digest and nonce into a table with UNIQUE
+   constraints; reject any replay or duplicate decision.
+8. Apply exactly one state transition. APPROVE may create the scoped grant in the
+   same transaction; REJECT stores the signed reason. Commit atomically.
+
+Any failure leaves the request unchanged and creates no grant. A failed or ambiguous
+database commit must be reconciled by decision ID before any retry; never create a
+second grant to recover from uncertainty.
+
+### 8.4 Key lifecycle and audit
+
+- Key enrollment, rotation and revocation are administrator-controlled operations
+  outside the decision CLI, with their own immutable audit events.
+- Revoking a key blocks future decisions. Define and document whether historical
+  decisions remain valid for audit; revocation must not silently rewrite history.
+- Persist the canonical payload hash, signature hash, key ID, reviewer subject,
+  decision ID, request digest, verification timestamp and resulting grant ID.
+  Do not persist private key material.
+- Keep audit events append-only at the application layer; restrict SQLite file
+  permissions and back up the ledger. Treat local database administrators as inside
+  the host trust boundary.
+- Test forged signatures, changed request fields, duplicate JSON keys, unknown or
+  revoked keys, requester self-approval, wrong role/scope, expired proofs, future
+  timestamps beyond allowed skew, nonce replay, decision replay, concurrent
+  approvals/rejections and crash/commit ambiguity.
+
+### 8.5 Delivery order
+
+1. Define and review the canonical schema and test vectors.
+2. Add trust-store parsing and signature verification only; no grant mutation.
+3. Add negative tests and cross-platform deterministic test vectors.
+4. Add atomic decision/replay tables and migration tests.
+5. Add the signing workflow as a separate operator-controlled tool.
+6. Keep both CLI decision commands blocked until all gates pass on exact Linux and
+   Windows SHAs and an independent reviewer signs off.
+
+This section is a design contract, not an implementation claim. Until the sequence is
+complete, grant approval and rejection remain disabled, providers remain disabled,
+and no live inference or spend is permitted.
