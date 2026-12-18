@@ -355,3 +355,36 @@ def test_pipeline_forwards_explicit_tts_consent_and_budget(monkeypatch, cfg, epi
     assert captured["allow_paid"] is tts_live
     assert captured["observer_run_id"] == pipeline.obs.run_id
     assert captured["budget"] is pipeline.budget
+
+
+def test_selected_scene_sample_never_marks_full_episode_ready(make_pipeline, cfg, episode):
+    from vbp.pipeline import Pipeline
+
+    initial = make_pipeline()
+    initial.state.add_episode(*episode)
+    initial.run("EP001")
+    folder = initial.ep_dir("EP001")
+    approved = approval.approve(initial.state, "EP001", folder, "synthetic-test-reviewer")
+    board = json.loads((folder / "storyboard.json").read_text(encoding="utf-8"))
+    scene = board["cenas"][0]["id"]
+    sample = Pipeline(cfg, image_scene_ids=[scene], echo=False)
+    result = sample.run("EP001", until="RENDER")
+    assert _statuses(result)["RENDER"] == "PASS"
+    assert not (folder / "video.mp4").exists()
+    assert sample.state.episode("EP001")["status"] != "PRONTO"
+    assert approval.content_hash(folder) == approved
+    assert len(list((folder / "samples").glob("sample-*/video.mp4"))) == 1
+    assert len(list((folder / "audio").glob("cena_*.wav"))) == 1
+    assert len(list((folder / "imagens").glob("cena_*.png"))) == 1
+    with pytest.raises(ValueError, match="seleção de cenas"):
+        sample.run("EP001")
+
+
+def test_selected_scene_sample_without_approval_does_not_generate(make_pipeline, cfg, episode):
+    from vbp.pipeline import Pipeline
+
+    pipe = Pipeline(cfg, image_scene_ids=[1], echo=False)
+    pipe.state.add_episode(*episode)
+    result = pipe.run("EP001", until="RENDER")
+    assert _statuses(result) == {"APROVACAO": "BLOCKED"}
+    assert not (pipe.ep_dir("EP001") / "imagens").exists()

@@ -404,6 +404,18 @@ class AuthorizationLedger:
                  grant.revoked_at.isoformat() if grant.revoked_at else None),
             )
 
+    def get_signed_grant(self, grant_id: str) -> AuthorizationGrant | None:
+        """Resolve only a grant emitted by a verified, persisted reviewer decision."""
+        with self._connect() as conn:
+            row = conn.execute(
+                """SELECT d.grant_id FROM multimodal_reviewer_decisions d
+                   JOIN multimodal_grant_requests r ON r.request_id = d.request_id
+                   WHERE d.grant_id = ? AND d.decision = 'APPROVE'
+                     AND r.status = 'APPROVED' AND r.grant_id = d.grant_id""",
+                (grant_id,),
+            ).fetchone()
+        return self.get_grant(grant_id) if row is not None else None
+
     def get_grant(self, grant_id: str) -> AuthorizationGrant | None:
         with self._connect() as conn:
             row = conn.execute("SELECT * FROM multimodal_grants WHERE grant_id = ?", (grant_id,)).fetchone()

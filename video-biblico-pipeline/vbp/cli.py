@@ -250,12 +250,57 @@ def _parse_image_scenes(value: str) -> list[int]:
     return ids
 
 
+def _configured_image_adapter(cfg, args):
+    """Wire the existing FLUX transport; never create a grant or call the provider here."""
+    grant_id = getattr(args, "image_grant_id", None)
+    if not grant_id:
+        if getattr(args, "images_live", False) and cfg.get_path("imagens.provedor") == "cloudflare":
+            raise ValueError("Cloudflare LIVE exige --image-grant-id com decisão assinada")
+        return None
+    if not getattr(args, "images_live", False) or cfg.get_path("imagens.provedor") != "cloudflare":
+        raise ValueError("--image-grant-id exige --images-live e imagens.provedor=cloudflare")
+    if cfg.get_path("multimodal.enabled", False) is not True:
+        raise ValueError("multimodal desabilitado; nenhuma chamada foi feita")
+    from datetime import datetime, timezone
+    from .multimodal import AuthorizationLedger
+    from .multimodal.catalog import registry_from_config
+    from .multimodal.cloudflare_images import CloudflareImageAdapter
+    from .multimodal.cloudflare_transport import CloudflareWorkersAITransport
+
+    model = cfg.get_path("imagens.cloudflare_model", "")
+    registry = registry_from_config(cfg)
+    capability = registry.get("cloudflare", model)
+    now = datetime.now(timezone.utc)
+    if (capability is None or not capability.enabled
+            or not capability.commercial_terms_current(now)
+            or capability.price is None or not capability.price.is_current(now)):
+        raise ValueError("Cloudflare sem modelo habilitado, direitos comerciais ou preço vigente")
+    ledger = AuthorizationLedger(cfg.workspace / "multimodal.sqlite3")
+    grant = ledger.get_signed_grant(grant_id)
+    profile = cfg.get_path("research.editorial_profile_id", "biblr-biblical")
+    if grant is None or not grant.permits(
+        provider_id="cloudflare", model_id=model, capability="image_generation",
+        operation="generate", cost=capability.price.estimated_cost,
+        currency=capability.price.currency, editorial_profile_id=profile, now=now,
+    ):
+        raise ValueError("grant assinado ausente, inválido, revogado ou fora de escopo")
+    account = os.environ.get(cfg.get_path("imagens.cloudflare_account_id_env", "CLOUDFLARE_ACCOUNT_ID"), "")
+    token = os.environ.get(cfg.get_path("imagens.cloudflare_api_token_env", "CLOUDFLARE_API_TOKEN"), "")
+    if not account or not token:
+        raise ValueError("credenciais Cloudflare ausentes no ambiente local")
+    return CloudflareImageAdapter(
+        account_id=account, api_token=token, model_id=model, registry=registry,
+        ledger=ledger, grant=grant, transport=CloudflareWorkersAITransport(),
+    )
+
+
 def _pipeline(cfg, args, demo: bool = False) -> Pipeline:
     providers = [FakeProvider(__import__("vbp.demo", fromlist=["responder"]).responder)] if demo or getattr(args, "fake_llm", False) else None
     return Pipeline(cfg, providers=providers, live=getattr(args, "live", False),
                     tts_live=getattr(args, "tts_live", False),
                     images_live=getattr(args, "images_live", False),
-                    image_scene_ids=getattr(args, "image_scenes", None))
+                    image_scene_ids=getattr(args, "image_scenes", None),
+                    governed_image_adapter=_configured_image_adapter(cfg, args))
 
 
 def cmd_run(cfg, args) -> int:
@@ -265,7 +310,17 @@ def cmd_run(cfg, args) -> int:
                     or args.publicar_em):
         print("--rebuild-storyboard exige --episode e aceita apenas a etapa STORYBOARD, sem opções de mídia ou publicação", file=sys.stderr)
         return 2
-    pipe = _pipeline(cfg, args)
+    if getattr(args, "image_scenes", None) and (
+        not args.episode or (args.until or "").upper() not in ("IMAGENS", "RENDER")
+        or args.live or args.publicar_em
+    ):
+        print("--image-scenes exige --episode e --until IMAGENS ou RENDER, sem publicação", file=sys.stderr)
+        return 2
+    try:
+        pipe = _pipeline(cfg, args)
+    except (ValueError, PermissionError) as exc:
+        print(f"preflight: {exc}", file=sys.stderr)
+        return 2
     ids = [args.episode.upper()] if args.episode else [e["id"] for e in pipe.state.episodes()
                                                        if e["status"] not in ("PUBLICADO",)]
     rc = 0
@@ -1095,7 +1150,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--images-live", action="store_true",
                    help="autoriza geração paga de imagens Cloudflare (independente de --live e --tts-live; respeita limites)")
     r.add_argument("--image-scenes", type=_parse_image_scenes,
-                   help="IDs das cenas a processar, separados por vírgula (ex.: 1,8,10); padrão: todas")
+                   help="IDs das cenas; --until IMAGENS ou RENDER (amostra isolada); padrão: todas")
+    r.add_argument("--image-grant-id", help="ID de grant Cloudflare já aprovado por decisão assinada")
     r.add_argument("--publicar-em", help="agendamento ISO 8601 UTC, ex.: 2026-12-01T21:00:00Z")
     r.add_argument("--fake-llm", action="store_true", help="usa o LLM de demonstração (sem custo)")
     r.add_argument("--rebuild-storyboard", action="store_true", help="reconstrói somente o storyboard, preservando o roteiro")

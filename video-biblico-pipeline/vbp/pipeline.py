@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import errno
 import json
+import shutil
 import tempfile
 from contextlib import ExitStack
 from pathlib import Path
@@ -21,7 +22,7 @@ from .budget import Budget, BudgetExceeded
 from .config import ROOT, Config
 from .llm import LLMClient, LLMError, Provider, build_providers
 from .obs import Observer, StageResult
-from .state import State, sha256_text
+from .state import State, sha256_file, sha256_text
 from .local_files import lock_episode
 from .renderers import RenderRequest, load_renderer
 from .policy import ActionRequest, DecisionStatus, PolicyEngine, RiskClass, ToolRegistry, ToolSpec
@@ -93,6 +94,16 @@ class Pipeline:
         ep = self.state.episode(ep_id)
         if not ep:
             raise ValueError(f"episódio {ep_id} não existe (use import-pauta ou add)")
+        if self.image_scene_ids:
+            if (until or "").upper() not in ("IMAGENS", "RENDER") or self.live or publish_at or rebuild_storyboard:
+                raise ValueError("seleção de cenas exige IMAGENS ou RENDER, sem publicação ou reconstrução")
+            # Partial production never regenerates an unapproved full script.
+            valid, reason = approval.is_approved(self.state, ep_id, self.ep_dir(ep_id))
+            if not valid:
+                with self.obs.span("APROVACAO", ep_id):
+                    raise StageResult("BLOCKED", f"amostra exige aprovação vigente: {reason}")
+                return self.obs.summary(self.budget.report())
+            self._selected_board(ep_id)
         if self._llm is not None:
             self._llm.reset_run()
         # A human approval freezes the exact script + storyboard pair. Check it
@@ -680,7 +691,8 @@ class Pipeline:
         d = self.ep_dir(ep["id"])
         ok, why = approval.is_approved(self.state, ep["id"], d)
         if ok:
-            self.state.set_status(ep["id"], "APROVADO")
+            if self.image_scene_ids is None:
+                self.state.set_status(ep["id"], "APROVADO")
             info["reason"] = why
             return
         self.state.set_status(ep["id"], "AGUARDANDO_APROVACAO")
@@ -691,6 +703,17 @@ class Pipeline:
     def _board(self, ep_id: str) -> dict:
         return json.loads((self.ep_dir(ep_id) / "storyboard.json").read_text(encoding="utf-8"))
 
+    def _selected_board(self, ep_id: str) -> dict:
+        board = self._board(ep_id)
+        if self.image_scene_ids is None:
+            return board
+        ids = self.image_scene_ids
+        available = {scene["id"] for scene in board["cenas"]}
+        if (not ids or len(ids) != len(set(ids)) or not set(ids) <= available
+                or any(type(scene_id) is not int or scene_id <= 0 for scene_id in ids)):
+            raise ValueError("seleção de cenas inválida")
+        return {**board, "cenas": [scene for scene in board["cenas"] if scene["id"] in ids]}
+
     def stage_images(self, ep: dict, info: dict) -> None:
         result = media.make_images(
             self._board(ep["id"]), self.ep_dir(ep["id"]), self.cfg,
@@ -700,18 +723,57 @@ class Pipeline:
         )
         info["reason"] = f"{result['geradas']} geradas, {result['reaproveitadas']} reaproveitadas"
         self.obs.event("images_done", episode=ep["id"], stage="IMAGENS", **result)
-        self.state.set_status(ep["id"], "IMAGENS")
+        if self.image_scene_ids is None:
+            self.state.set_status(ep["id"], "IMAGENS")
 
     def stage_narration(self, ep: dict, info: dict) -> None:
-        result = media.make_narration(self._board(ep["id"]), self.ep_dir(ep["id"]), self.cfg,
+        result = media.make_narration(self._selected_board(ep["id"]), self.ep_dir(ep["id"]), self.cfg,
                                       allow_paid=self.tts_live, observer_run_id=self.obs.run_id, budget=self.budget)
         info["reason"] = f"{result['geradas']} geradas, {result['reaproveitadas']} reaproveitadas"
         self.obs.event("narration_done", episode=ep["id"], stage="NARRACAO", **result)
-        self.state.set_status(ep["id"], "NARRACAO")
+        if self.image_scene_ids is None:
+            self.state.set_status(ep["id"], "NARRACAO")
 
     def stage_render(self, ep: dict, info: dict) -> None:
-        d = self.ep_dir(ep["id"])
-        board = self._board(ep["id"])
+        episode_dir = self.ep_dir(ep["id"])
+        d = episode_dir
+        board = self._selected_board(ep["id"])
+        if self.image_scene_ids is not None:
+            # Keep approved originals and reusable scene media in the episode;
+            # render only a fresh isolated sample, never overwrite the final MP4.
+            valid, reason = approval.is_approved(self.state, ep["id"], episode_dir)
+            if not valid:
+                raise StageResult("BLOCKED", f"aprovação da amostra inválida: {reason}")
+            parent = episode_dir / "samples"
+            parent.mkdir(exist_ok=True)
+            if parent.is_symlink() or parent.resolve().parent != episode_dir.resolve():
+                raise StageResult("BLOCKED", "pasta de amostras inválida")
+            d = Path(tempfile.mkdtemp(prefix="sample-", dir=parent))
+            for folder, extensions in (("imagens", media.IMG_EXT), ("audio", media.AUD_EXT)):
+                manifest = media.Manifest(episode_dir / folder)
+                target = d / folder
+                target.mkdir()
+                entries = {}
+                for scene in board["cenas"]:
+                    stem = media.scene_name(scene["id"])
+                    entry = manifest.data.get(stem)
+                    if not isinstance(entry, dict) or entry.get("arquivo") not in [stem + ext for ext in extensions]:
+                        raise StageResult("BLOCKED", f"manifesto da amostra sem mídia válida: {stem}")
+                    source = manifest.folder / entry["arquivo"]
+                    if folder == "imagens" and self.cfg.get_path("imagens.provedor") == "cloudflare":
+                        if entry.get("proveniencia") != "cloudflare_workers_ai" or not manifest.cloudflare_provenance_valid(stem, source):
+                            raise StageResult("BLOCKED", f"amostra FLUX exige procedência interna: {stem}")
+                    if source.is_symlink() or not source.is_file():
+                        raise StageResult("BLOCKED", f"mídia da amostra inválida: {stem}")
+                    copy = target / source.name
+                    shutil.copyfile(source, copy)
+                    if sha256_file(copy) != entry.get("arquivo_hash"):
+                        raise StageResult("BLOCKED", f"hash da mídia da amostra divergente: {stem}")
+                    entries[stem] = entry
+                    sidecar = source.with_suffix(source.suffix + ".json")
+                    if sidecar.is_file() and not sidecar.is_symlink():
+                        shutil.copyfile(sidecar, target / sidecar.name)
+                (target / "manifesto.json").write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
         renderer = load_renderer(self.cfg)
         request = RenderRequest(board=board, episode_dir=d, config=self.cfg, run_id=self.obs.run_id)
         issues = renderer.validate(request)
@@ -733,12 +795,18 @@ class Pipeline:
         renderer_meta = {"id": renderer.plugin_id, "version": renderer.version,
                          "api_version": renderer.api_version}
         result.update({"renderer": renderer_meta, "estimate": estimate, "probe": probe})
-        self.obs.event("render_completed", episode=ep["id"], stage="RENDER", status="PASS",
+        self.obs.event("render_completed" if self.image_scene_ids is None else "sample_probe_completed",
+                       episode=ep["id"], stage="RENDER", status="PASS",
                        renderer=renderer_meta, estimate=estimate, probe=probe)
         Observer.explain(output, {"etapa": "RENDER", "run_id": self.obs.run_id, **result,
                                   "movimentos": "por plano, ver vbp/storyboard.py::SHOT_MOTION"})
-        self.state.save_artifact(ep["id"], "RENDER", output, approval.content_hash(d))
-        self.state.set_status(ep["id"], "PRONTO")
+        if self.image_scene_ids is None:
+            self.state.save_artifact(ep["id"], "RENDER", output, approval.content_hash(episode_dir))
+            self.state.set_status(ep["id"], "PRONTO")
+        else:
+            self.obs.event("sample_render_completed", episode=ep["id"], stage="RENDER", status="PASS",
+                           sample=str(output), scene_ids=[scene["id"] for scene in board["cenas"]],
+                           approved_content_hash=approval.content_hash(episode_dir), probe=probe)
         info["reason"] = f"{result['cenas']} cenas, {result['duracao_s']}s via {renderer.plugin_id}"
 
     def stage_publish(self, ep: dict, info: dict, publish_at: str | None) -> None:

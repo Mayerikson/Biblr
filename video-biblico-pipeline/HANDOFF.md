@@ -649,3 +649,10 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Local syntax check: `python -m compileall -q vbp/cli.py tests/test_multimodal_reviewer_e2e.py` PASS. Local targeted pytest NOT_RUN (pytest unavailable in the partial workspace). Hosted exact-head CI pending; prior 1,091 tests are baseline only.
 - Gates: owner sign-off PENDING; Issue #160 commercial rights BLOCKED; provider activation BLOCKED; no spend or external generation. Both PRs stay Draft.
 - Next action: verify hosted CI on the integration commit, including both parameterized recovery paths.
+
+
+## DSS001 — correção direta de execução de amostra (2026-12-18)
+
+- O CLI passa a injetar o adaptador FLUX existente somente com consentimento `--images-live`, catálogo habilitado, termos/preço vigentes, credenciais locais e `--image-grant-id` proveniente de decisão assinada; nenhum grant gerado automaticamente. Configuração de exemplo continua desabilitada, sem quote fictício.
+- `run -e DSS001 --image-scenes 1,2,3,4 --until RENDER` restringe imagens e narração às cenas selecionadas, exige aprovação íntegra do original antes do gasto, copia apenas mídias com hash validado para amostra isolada e usa o renderer existente. Não publica nem marca episódio completo PRONTO. A amostra FLUX rejeita mídia manual sem procedência Cloudflare.
+- Testes regressivos adicionados; homologação real NOT_RUN: ausência de configuração autorizada, direitos Charon/FLUX e revisão humana do Research Store. Imagens geradas manualmente no ChatGPT explicitamente excluídas da homologação. Próxima ação: validar CI e resolver gates de acesso/provedor antes da execução real. independent: false.

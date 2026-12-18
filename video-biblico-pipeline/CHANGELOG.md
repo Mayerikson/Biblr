@@ -362,3 +362,8 @@ Novidades:
 - Added fail-closed Python HTTPS adapter, exact approval/evidence byte pinning, local-only credential generation and read-only operation status CLI.
 - Added synthetic Node/pytest coverage, Windows-native adapter tests and Wrangler dry-run/SQLite smoke validation in CI.
 - Cloudflare deployment, secrets provisioning, Google OAuth and TTS remain NOT_RUN. Both TTS gates stay disabled; no paid synthesis or automatic retry is enabled.
+
+
+### DSS001 — correções de execução (2026-12-18)
+- Conecta o adaptador Cloudflare governado ao CLI com grant assinado explícito, preservando todos os bloqueios de uso.
+- Limita o modo de amostra selecionada a imagens/narração/render isolado sem alteração do MP4 final ou publicação.

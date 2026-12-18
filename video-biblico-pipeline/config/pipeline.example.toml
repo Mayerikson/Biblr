@@ -104,6 +104,17 @@ commercial_use = false
 # Não configure price como 0 para representar preço desconhecido.
 # Adicione [multimodal.providers.openrouter.price] somente após verificar tarifa oficial.
 
+# FLUX permanece inativo até verificar direitos (issue #160), preço e grant assinado.
+[multimodal.providers.cloudflare]
+provider_id = "cloudflare"
+model_id = "@cf/black-forest-labs/flux-2-klein-4b"
+enabled = false
+capabilities = ["image_generation"]
+operations = ["generate"]
+privacy_classes = ["remote_allowed"]
+commercial_use = false
+# Não inventar quote de custo zero.
+
 [storyboard]
 usar_llm = true                  # LLM só descreve a composição; o plano é escolhido por regras. Falhou? segue com regras.
 
