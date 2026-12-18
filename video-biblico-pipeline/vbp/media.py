@@ -179,8 +179,7 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
         from .multimodal.cloudflare_images import ImageRequest
 
         for stem, sc, key in jobs:
-            target = folder / f"{stem}.jpg"
-            tmp = target.with_suffix(".jpg.tmp")
+            tmp = None
             prompt = _cloudflare_prompt(sc, cfg)
             request = ImageRequest(
                 task_id=f"{ep_dir.name}:{stem}",
@@ -203,6 +202,12 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
                     )
                 image_bytes = receipt.value
                 _validate_generated_image(image_bytes)
+                extension = (
+                    ".png" if image_bytes.startswith(bytes.fromhex("89504e470d0a1a0a"))
+                    else ".jpg"
+                )
+                target = folder / f"{stem}{extension}"
+                tmp = target.with_suffix(target.suffix + ".tmp")
                 tmp.write_bytes(image_bytes)
                 tmp.replace(target)
                 files.record(stem, target, key, generated=True)
@@ -218,12 +223,21 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
                     "image_sha256": sha256_file(target),
                     "generated_at": datetime.now(timezone.utc).isoformat(),
                 }
-                target.with_suffix(".jpg.json").write_text(
+                sidecar_path = target.with_suffix(target.suffix + ".json")
+                sidecar_path.write_text(
                     json.dumps(sidecar, ensure_ascii=False, indent=2), encoding="utf-8"
                 )
+                # Remove stale encodings only after the replacement and its
+                # provenance sidecar have been committed successfully.
+                for stale_extension in (".png", ".jpg", ".jpeg", ".webp"):
+                    stale_target = folder / f"{stem}{stale_extension}"
+                    if stale_target != target:
+                        stale_target.unlink(missing_ok=True)
+                        stale_target.with_suffix(stale_target.suffix + ".json").unlink(missing_ok=True)
                 made += 1
             except Exception as exc:
-                tmp.unlink(missing_ok=True)
+                if tmp is not None:
+                    tmp.unlink(missing_ok=True)
                 raise StageResult(
                     "BLOCKED",
                     f"Cloudflare governado falhou ao gerar {stem}: {exc}. "
