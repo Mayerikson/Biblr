@@ -249,3 +249,29 @@ def test_signed_decision_fails_closed_without_host_trust_store(tmp_path):
     assert ledger.list_reviewer_decisions() == []
 
 
+def test_reviewer_decision_audit_is_append_only(tmp_path):
+    import sqlite3
+
+    trust_path = tmp_path / "reviewers.json"
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3", trust_store_path=trust_path)
+    request_id = _request(ledger)
+    envelope, trust, _ = _signed_fixture(ledger, request_id)
+    trust_path.write_text(trust, encoding="utf-8")
+    ledger.apply_signed_decision(request_id, envelope_json=envelope, now=NOW)
+    decision_id = ledger.list_reviewer_decisions()[0]["decision_id"]
+
+    with ledger._connect() as conn:
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            conn.execute(
+                "UPDATE multimodal_reviewer_decisions SET reason = 'tampered' WHERE decision_id = ?",
+                (decision_id,),
+            )
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            conn.execute(
+                "DELETE FROM multimodal_reviewer_decisions WHERE decision_id = ?",
+                (decision_id,),
+            )
+
+    assert ledger.list_reviewer_decisions()[0]["reason"] is None
+
+
