@@ -53,7 +53,7 @@ def grant(max_cost="1.00"):
 
 def test_paid_dispatch_reserves_before_start_and_settles_actual_usage(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     called = []
 
     def executor(start):
@@ -101,7 +101,7 @@ def test_zero_cost_dispatch_uses_explicit_no_charge_policy(tmp_path):
 def test_failure_after_external_start_is_retained_as_unknown(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
     limited_grant = grant(max_cost="0.10")
-    ledger.add_grant(limited_grant)
+    ledger._persist_grant(limited_grant)
 
     def executor(start):
         start()
@@ -120,7 +120,7 @@ def test_failure_after_external_start_is_retained_as_unknown(tmp_path):
 
 def test_preflight_failure_releases_reservation_without_dispatch(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
 
     def executor(start):
         raise ValueError("local validation failed before dispatch")
@@ -138,7 +138,7 @@ def test_preflight_failure_releases_reservation_without_dispatch(tmp_path):
 
 def test_cache_hit_or_local_result_releases_reservation(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     receipt = dispatch_authorized(
         request(), registry(), ledger, grant=grant(),
         executor=lambda start: {"cache": True}, now=NOW,
@@ -150,7 +150,7 @@ def test_cache_hit_or_local_result_releases_reservation(tmp_path):
 def test_actual_overrun_is_recorded(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
     limited_grant = grant(max_cost="0.10")
-    ledger.add_grant(limited_grant)
+    ledger._persist_grant(limited_grant)
 
     def executor(start):
         start()
@@ -165,7 +165,7 @@ def test_actual_overrun_is_recorded(tmp_path):
 
 def test_estimated_settlement_can_be_reconciled_with_actual_usage(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     receipt = dispatch_authorized(
         request(), registry(), ledger, grant=grant(),
         executor=lambda start: (start() or "ok"), now=NOW,
@@ -188,7 +188,7 @@ def test_dispatch_rejects_mismatched_grant_identifier(tmp_path):
 
 def test_replayed_idempotency_key_never_executes_a_second_time(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     calls = []
 
     def executor(start):
@@ -210,7 +210,7 @@ def test_replayed_idempotency_key_never_executes_a_second_time(tmp_path):
 def test_revoked_grant_is_rechecked_at_dispatch_boundary(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
     approved = grant()
-    ledger.add_grant(approved)
+    ledger._persist_grant(approved)
     external_calls = []
 
     def executor(start):
@@ -232,7 +232,7 @@ def test_revoked_grant_is_rechecked_at_dispatch_boundary(tmp_path):
 def test_executor_cannot_swallow_dispatch_boundary_authorization_failure(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
     approved = grant()
-    ledger.add_grant(approved)
+    ledger._persist_grant(approved)
     external_calls = []
 
     def executor(start):
@@ -257,7 +257,7 @@ def test_executor_cannot_swallow_dispatch_boundary_authorization_failure(tmp_pat
 
 def test_settlement_failure_after_provider_success_is_marked_unknown(tmp_path, monkeypatch):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     original_settle = ledger.settle
 
     def fail_settlement(*args, **kwargs):
@@ -287,7 +287,7 @@ def test_settlement_failure_after_provider_success_is_marked_unknown(tmp_path, m
 
 def test_estimated_settlement_failure_after_provider_success_is_marked_unknown(tmp_path, monkeypatch):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     original_settle_estimated = ledger.settle_estimated
 
     def fail_estimated_settlement(*args, **kwargs):
