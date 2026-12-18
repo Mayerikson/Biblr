@@ -295,6 +295,18 @@ def test_publish_rejects_destination_outside_manifest_folder(tmp_path):
         manifest.publish_cloudflare("cena_001", outside, "new-input", b"image", _sidecar())
 
 
+def test_recovery_rejects_oversized_journal_before_parsing(tmp_path):
+    from vbp.assets import MAX_CLOUDFLARE_JOURNAL_BYTES
+
+    journal_path = tmp_path / ".manifesto.json.cloudflare-txn"
+    with journal_path.open("wb") as stream:
+        stream.truncate(MAX_CLOUDFLARE_JOURNAL_BYTES + 1)
+
+    with pytest.raises(RuntimeError, match="exceeds the recovery size limit"):
+        Manifest(tmp_path)
+    assert journal_path.exists()
+
+
 def test_recovery_rejects_reserved_journal_filename(tmp_path):
     journal_name = ".manifesto.json.cloudflare-txn"
     journal = {
