@@ -54,7 +54,16 @@ class Manifest:
         if not isinstance(journal, dict) or journal.get("version") != 1:
             raise RuntimeError("Cloudflare publication journal is invalid; manual recovery required")
         entries = journal.get("files")
-        expected = {"manifesto.json", journal.get("image_name"), journal.get("sidecar_name")}
+        image_name = journal.get("image_name")
+        sidecar_name = journal.get("sidecar_name")
+        if (
+            not isinstance(image_name, str) or Path(image_name).name != image_name
+            or not isinstance(sidecar_name, str) or Path(sidecar_name).name != sidecar_name
+            or image_name in {"manifesto.json", sidecar_name}
+            or sidecar_name == "manifesto.json"
+        ):
+            raise RuntimeError("Cloudflare publication journal contains unsafe destination names")
+        expected = {"manifesto.json", image_name, sidecar_name}
         if not isinstance(entries, list) or len(entries) != 3:
             raise RuntimeError("Cloudflare publication journal has an invalid file set")
         restored = set()
