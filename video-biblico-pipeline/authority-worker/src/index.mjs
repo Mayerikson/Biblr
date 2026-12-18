@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { AuthorityService, AuthorityError, CAPTURE_STREAM, CHARON_STREAM, parseJsonStrict, ttsEnabled } from "./authority-core.mjs";
+import { generateDeveloperTts } from "./gemini-developer.mjs";
 
 const SCHEMA = [
 "CREATE TABLE IF NOT EXISTS streams (stream TEXT PRIMARY KEY, sequence INTEGER NOT NULL, head TEXT NOT NULL)",
@@ -181,6 +182,8 @@ async function googleAccessToken(serviceAccount) {
 }
 
 async function generateGeminiTts(request, env) {
+  if (!ttsEnabled(env)) throw new Error("TTS transport disabled");
+  if (env.TTS_ROUTE === "developer-free") return generateDeveloperTts(request, env);
   let serviceAccount;
   try { serviceAccount = JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON); }
   catch { throw new Error("Google service account configuration invalid"); }

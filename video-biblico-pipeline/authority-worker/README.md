@@ -7,7 +7,7 @@ Backend de autoridade externa para o Voice Lab. A implantação usa Cloudflare W
 - TTS_ENABLED = false.
 - TTS_BILLING_ACKNOWLEDGED = false.
 - Nenhuma chave Google é incluída no repositório.
-- Sem os dois gates de TTS e a service account, o backend recusa a emissão de ticket antes de marcar uma operação como iniciada.
+- Sem uma rota explicitamente autorizada e suas credenciais correspondentes, o backend recusa a emissão de ticket antes de marcar uma operação como iniciada.
 - O adapter Python não possui fallback local: sem URL e token HTTPS, a autoridade permanece indisponível.
 
 ### API
@@ -55,6 +55,21 @@ O SQLite-backed Durable Object oferece Point-in-Time Recovery por até 30 dias. 
 O gateway implementa Gemini 3.8 Flash TTS via Google Cloud Agent Platform API com service account OAuth, mas a integração é deliberadamente inoperante por padrão. O modelo usa Pay-as-you-go, sem franquia gratuita para essa versão. A tabela oficial informa US$ 0,50 por 1 milhão de contagem de texto e US$ 9 por 1 milhão de contagem de áudio até 31/12/2026; a partir de 01/01/2027, US$ 1 e US$ 18, respectivamente. Valores em USD, sujeitos à medição e às regras do Google Cloud. Para qualquer homologação tarifada, o owner deve primeiro revisar preço, projeto Google Cloud, permissões IAM e política de faturamento. Só então pode provisionar GOOGLE_SERVICE_ACCOUNT_JSON, GCP_PROJECT_ID, TTS_ENABLED=true e TTS_BILLING_ACKNOWLEDGED=I_ACKNOWLEDGE_BILLABLE_TTS. O projeto deve ser definido em GCP_PROJECT_ID no wrangler.toml.
 
 O adapter solicita WAV PCM de 16 bits, mono, 48 kHz (`AUDIO_WAV`), formato documentado pelo Gemini 3.8 Flash TTS. A chamada ao provedor ocorre uma única vez depois do commit de STARTED. Qualquer timeout, erro de transporte ou resposta inválida passa a UNCERTAIN; não há retry automático. O áudio não é persistido pelo serviço de autoridade. Se a resposta HTTP se perder depois de COMPLETED, o status e o hash permanecem disponíveis, mas o áudio deverá ser reconciliado pela evidência do provedor; não reenvie a operação.
+
+### Alternativa Gemini Developer API (Free, não homologada ao vivo)
+
+A mesma voz nativa Charon e o modelo `gemini-3.8-flash-tts` podem ser solicitados pelo endpoint Interactions, sem service account. A [tabela do Gemini Developer API](https://ai.google.dev/gemini-api/docs/pricing) lista uma modalidade gratuita e uma tarifada distintas; uma chave não prova elegibilidade gratuita. A configuração permanece desabilitada por padrão.
+
+Pré-condições antes de qualquer ativação: confirmar que a chave pertence ao projeto **sem faturamento habilitado**, confirmar quota disponível para o modelo e aceitar os termos aplicáveis (inclusive uso de dados no Free), provisionar a autoridade externa e registrar aprovação de voz com evidência e escopo. Não usar a chave de um projeto pago. A confirmação do owner é declaração operacional, não verificação automática da conta pelo Worker.
+
+Configuração da rota, somente após esses gates:
+- `TTS_ROUTE=developer-free`
+- `TTS_BILLING_ACKNOWLEDGED=false`
+- `TTS_FREE_PROJECT_ACKNOWLEDGED=I_VERIFIED_UNBILLED_GEMINI_PROJECT`
+- Secret de deployment: `GEMINI_API_KEY` (secret, não TOML/Git).
+- `TTS_ENABLED` deve permanecer `false` até autorização explícita de um teste delimitado; a produção integral depende da homologação dessa amostra.
+
+A rota não tenta Agent Platform se houver falha, limite de quota ou resposta inválida. Solicita explicitamente WAV mono PCM a 48 kHz; a [documentação de áudio](https://ai.google.dev/gemini-api/docs/speech-generation#output-formats) documenta WAV a 24 kHz por padrão e permite solicitar outra taxa. A aceitação de 48 kHz pelo endpoint real ainda não foi comprovada. O contrato existente de 48 kHz, os hashes, os tickets, a revogação e a reconciliação continuam obrigatórios: se o provedor retornar 24 kHz ou outro formato incompatível, a operação fica UNCERTAIN e não é reenviada. O limite do corpo JSON é aplicado na leitura, antes da decodificação do áudio. O orçamento local de TTS ainda deve ser reconciliado com a modalidade selecionada antes de ativar produção zero custo.
 
 ### Verificações locais/CI
 

@@ -212,8 +212,15 @@ function base64ToBytes(value) {
 }
 
 export function ttsEnabled(env) {
-  if (env?.TTS_ENABLED !== "true"
-      || env?.TTS_BILLING_ACKNOWLEDGED !== "I_ACKNOWLEDGE_BILLABLE_TTS"
+  if (env?.TTS_ENABLED !== "true") return false;
+  const route = env.TTS_ROUTE ?? "agent-platform";
+  if (route === "developer-free") {
+    return env.TTS_BILLING_ACKNOWLEDGED === "false"
+      && env.TTS_FREE_PROJECT_ACKNOWLEDGED === "I_VERIFIED_UNBILLED_GEMINI_PROJECT"
+      && typeof env.GEMINI_API_KEY === "string" && env.GEMINI_API_KEY.trim().length > 0;
+  }
+  if (route !== "agent-platform"
+      || env.TTS_BILLING_ACKNOWLEDGED !== "I_ACKNOWLEDGE_BILLABLE_TTS"
       || typeof env?.GCP_PROJECT_ID !== "string" || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(env.GCP_PROJECT_ID)
       || typeof env?.GOOGLE_SERVICE_ACCOUNT_JSON !== "string" || !env.GOOGLE_SERVICE_ACCOUNT_JSON) return false;
   try {
@@ -414,7 +421,7 @@ export class AuthorityService {
 
   _requireProductionTransport() {
     if (!ttsEnabled(this.env) || typeof this.transport !== "function") {
-      throw new AuthorityError(503, "tts_gateway_disabled", "gateway TTS Charon permanece bloqueado; transporte billable não provisionado", "denied");
+      throw new AuthorityError(503, "tts_gateway_disabled", "gateway TTS Charon permanece bloqueado; transporte não autorizado", "denied");
     }
   }
 
