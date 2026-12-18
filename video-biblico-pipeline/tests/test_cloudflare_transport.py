@@ -7,6 +7,8 @@ from vbp.multimodal.cloudflare_transport import (
     API_HOST,
     CloudflareTransportError,
     CloudflareWorkersAITransport,
+    MAX_IMAGE_BYTES,
+    MAX_RESPONSE_BYTES,
     _decode_image_base64,
 )
 
@@ -200,3 +202,10 @@ def test_request_identifiers_and_token_header_injection_are_rejected_before_conn
     with pytest.raises(ValueError, match="64-bit"):
         transport(ACCOUNT, TOKEN, MODEL, "prompt", 1024, 576, 1 << 80)
     assert calls == []
+
+
+def test_transport_configuration_cannot_raise_hard_payload_ceilings():
+    with pytest.raises(ValueError, match="hard image byte limit"):
+        CloudflareWorkersAITransport(max_image_bytes=MAX_IMAGE_BYTES + 1)
+    with pytest.raises(ValueError, match="hard response byte limit"):
+        CloudflareWorkersAITransport(max_response_bytes=MAX_RESPONSE_BYTES + 1)
