@@ -177,6 +177,72 @@ def test_cache_validation_fails_closed_on_non_object_sidecar_or_manifest(tmp_pat
     assert not manifest.cloudflare_provenance_valid("cena_001", image)
 
 
+@pytest.mark.parametrize("replacement_count", [2, 3, 4])
+def test_process_crash_recovers_previous_complete_pair(tmp_path, replacement_count):
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    image, sidecar, manifest = _existing_pair(tmp_path)
+    old_image = image.read_bytes()
+    old_sidecar = sidecar.read_bytes()
+    old_manifest = manifest.path.read_bytes()
+    script = r"""
+import os
+import sys
+from pathlib import Path
+from vbp.assets import Manifest
+
+folder = Path(sys.argv[1])
+crash_after = int(sys.argv[2])
+manifest = Manifest(folder)
+real_replace = os.replace
+calls = 0
+
+def crash_after_replace(source, destination):
+    global calls
+    real_replace(source, destination)
+    calls += 1
+    if calls == crash_after:
+        os._exit(77)
+
+os.replace = crash_after_replace
+manifest.publish_cloudflare(
+    "cena_001",
+    folder / "cena_001.png",
+    "new-input",
+    b"new-image",
+    {
+        "provider": "cloudflare_workers_ai",
+        "model": "@cf/test/model",
+        "reservation_id": "reservation-2",
+        "reservation_status": "SETTLED",
+        "width": 1024,
+        "height": 576,
+        "seed": 8,
+        "prompt_sha256": "c" * 64,
+        "generated_at": "2026-12-18T00:00:00+00:00",
+    },
+)
+"""
+    project_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "-c", script, str(tmp_path), str(replacement_count)],
+        cwd=project_root,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 77
+    assert (tmp_path / ".manifesto.json.cloudflare-txn").exists()
+
+    recovered = Manifest(tmp_path)
+    assert image.read_bytes() == old_image
+    assert sidecar.read_bytes() == old_sidecar
+    assert recovered.path.read_bytes() == old_manifest
+    assert recovered.data["cena_001"]["entrada"] == "old-input"
+    assert not (tmp_path / ".manifesto.json.cloudflare-txn").exists()
+
+
 def test_crash_leftover_image_cannot_be_reclassified_as_external_asset(tmp_path):
     image, sidecar, manifest = _existing_pair(tmp_path)
     image.write_bytes(b"new-image-before-manifest-commit")
