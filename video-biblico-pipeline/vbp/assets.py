@@ -24,6 +24,7 @@ from .state import sha256_file
 LICENSE_FILE = "licencas.csv"
 LICENSE_FIELDS = ("arquivo", "autor", "licenca", "origem")
 FORBIDDEN = re.compile(r"(?<![a-z])(nc|nd)(?![a-z])|n[ãa]o[ -]comercial|sem deriva", re.I)
+MAX_CLOUDFLARE_JOURNAL_BYTES = 64 * 1024 * 1024
 
 
 def _valid_aware_timestamp(value: str) -> bool:
@@ -51,7 +52,13 @@ class Manifest:
         if not journal_path.exists():
             return
         try:
-            journal = json.loads(journal_path.read_text(encoding="utf-8"))
+            with journal_path.open("rb") as stream:
+                journal_bytes = stream.read(MAX_CLOUDFLARE_JOURNAL_BYTES + 1)
+            if len(journal_bytes) > MAX_CLOUDFLARE_JOURNAL_BYTES:
+                raise RuntimeError("Cloudflare publication journal exceeds the recovery size limit")
+            journal = json.loads(journal_bytes.decode("utf-8"))
+        except RuntimeError:
+            raise
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise RuntimeError("Cloudflare publication journal is unreadable; manual recovery required") from exc
         if not isinstance(journal, dict) or journal.get("version") != 1:
