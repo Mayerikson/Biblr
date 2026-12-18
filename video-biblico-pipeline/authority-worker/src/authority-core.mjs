@@ -16,6 +16,16 @@ export class AuthorityError extends Error {
   }
 }
 
+// Only fixed diagnostic codes, never upstream body, headers, or exception text.
+export class DeveloperTtsFailure extends Error {
+  constructor(code) {
+    const safe = /^(developer_http_[345][0-9]{2}|developer_transport_error|developer_invalid_json|developer_invalid_audio|developer_invalid_wav|developer_disabled)$/.test(code)
+      ? code : "developer_transport_error";
+    super(safe);
+    this.code = safe;
+  }
+}
+
 function plainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
@@ -496,10 +506,13 @@ export class AuthorityService {
       result = await this.transport(request);
       if (!result || result.audio.length > MAX_AUDIO_BYTES || result.mime !== "audio/wav"
           || !isGeminiWavMonoPcm(result.audio, request.route === "developer-free" ? 24_000 : 48_000)) {
+        if (request.route === "developer-free") throw new DeveloperTtsFailure("developer_invalid_wav");
         throw new Error("invalid Gemini route-specific mono PCM WAV response");
       }
-    } catch {
-      this.store.transactionSync(() => this.store.markOperationUncertain(request.operation_id, "provider_or_response_uncertain"));
+    } catch (error) {
+      const code = request.route === "developer-free" && error instanceof DeveloperTtsFailure
+        ? new DeveloperTtsFailure(error.code).code : "provider_or_response_uncertain";
+      this.store.transactionSync(() => this.store.markOperationUncertain(request.operation_id, code));
       throw new AuthorityError(502, "dispatch_uncertain", "resultado TTS incerto; não repetir automaticamente", "uncertain");
     }
     const audioHash = await sha256Hex(result.audio);

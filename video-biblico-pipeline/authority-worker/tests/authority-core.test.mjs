@@ -392,3 +392,20 @@ test("free route requires matching explicit approved route and rejects paid tran
     assert.equal(calls,0);
   }
 });
+
+test("Developer failure retains only safe diagnostic code and still blocks replay", async () => {
+  let calls = 0;
+  const transport = request => generateDeveloperTts(request,developerEnv,async () => {
+    calls++;
+    return new Response("private upstream response synthetic-test-key",{status:403});
+  });
+  const {service,request} = await setup({overrideEnv:developerEnv,transport,approvalRoute:"developer-free",requestRoute:"developer-free"});
+  const ticket = await service.issueTicket(request,"app");
+  await assert.rejects(service.dispatch(ticket,request,"app"), error => error.dispatchState === "uncertain");
+  const op = service.operationStatus(request.operation_id,"app");
+  assert.equal(op.status,"UNCERTAIN");
+  assert.equal(op.failure_code,"developer_http_403");
+  assert.ok(!JSON.stringify(op).includes("synthetic-test-key"));
+  await assert.rejects(service.dispatch(ticket,request,"app"));
+  assert.equal(calls,1);
+});

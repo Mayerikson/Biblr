@@ -1,4 +1,4 @@
-import { MAX_AUDIO_BYTES, ttsEnabled } from "./authority-core.mjs";
+import { MAX_AUDIO_BYTES, ttsEnabled, DeveloperTtsFailure } from "./authority-core.mjs";
 
 // Allow base64 expansion plus bounded JSON metadata; never buffer unlimited bodies.
 const MAX_JSON_BYTES = 4 * Math.ceil(MAX_AUDIO_BYTES / 3) + 128_000;
@@ -32,11 +32,13 @@ async function boundedJson(response) {
 export async function generateDeveloperTts(request, env, fetchImpl = fetch) {
   if (env?.TTS_ROUTE !== "developer-free" || !ttsEnabled(env)
       || request.route !== "developer-free" || request.model !== "gemini-3.8-flash-tts" || request.voice !== "Charon") {
-    throw new Error("Gemini Developer route disabled or outside scope");
+    throw new DeveloperTtsFailure("developer_disabled");
   }
   // The project must remain unbilled in Google AI Studio; an API key alone
   // cannot demonstrate free-tier eligibility. The owner verifies this before enabling.
-  const response = await fetchImpl(ENDPOINT, {
+  let response;
+  try {
+    response = await fetchImpl(ENDPOINT, {
     method:"POST", redirect:"error",
     headers:{"Content-Type":"application/json", "x-goog-api-key":env.GEMINI_API_KEY},
     body:JSON.stringify({
@@ -49,23 +51,30 @@ export async function generateDeveloperTts(request, env, fetchImpl = fetch) {
       generation_config:{speech_config:[{voice:request.voice}]},
     }),
     signal:AbortSignal.timeout(90_000),
-  });
+    });
+  } catch {
+    throw new DeveloperTtsFailure("developer_transport_error");
+  }
   if (!response.ok) {
     await response.body?.cancel().catch(() => {});
-    throw new Error("Gemini Developer TTS request failed");
+    throw new DeveloperTtsFailure("developer_http_" + response.status);
   }
-  const payload = await boundedJson(response);
+  let payload;
+  try { payload = await boundedJson(response); }
+  catch { throw new DeveloperTtsFailure("developer_invalid_json"); }
   const blocks = (Array.isArray(payload.steps) ? payload.steps : [])
     .filter(step => step?.type === "model_output" && Array.isArray(step.content))
     .flatMap(step => step.content.filter(item => item?.type === "audio"));
-  if (blocks.length !== 1) throw new Error("Gemini Developer requires one audio block");
+  if (blocks.length !== 1) throw new DeveloperTtsFailure("developer_invalid_audio");
   const block = blocks[0];
   if (block.mime_type !== "audio/wav" || typeof block.data !== "string"
       || block.data.length === 0 || block.data.length > 4*Math.ceil(MAX_AUDIO_BYTES/3)) {
-    throw new Error("Gemini Developer audio encoding invalid");
+    throw new DeveloperTtsFailure("developer_invalid_audio");
   }
-  const raw = atob(block.data);
-  if (!raw.length || raw.length > MAX_AUDIO_BYTES) throw new Error("Gemini audio too large");
+  let raw;
+  try { raw = atob(block.data); }
+  catch { throw new DeveloperTtsFailure("developer_invalid_audio"); }
+  if (!raw.length || raw.length > MAX_AUDIO_BYTES) throw new DeveloperTtsFailure("developer_invalid_audio");
   const audio = Uint8Array.from(raw, c => c.charCodeAt(0));
   // AuthorityService validates the exact WAV format and hash before completion.
   return {audio,mime:"audio/wav"};
