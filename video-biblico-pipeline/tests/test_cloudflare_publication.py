@@ -107,7 +107,7 @@ def test_staging_failure_leaves_previous_pair_and_manifest_untouched(tmp_path, m
     def fail_second_stage(*args, **kwargs):
         nonlocal calls
         calls += 1
-        if calls == 2:
+        if calls == 3:
             raise OSError("simulated sidecar staging failure")
         return real_mkstemp(*args, **kwargs)
 
