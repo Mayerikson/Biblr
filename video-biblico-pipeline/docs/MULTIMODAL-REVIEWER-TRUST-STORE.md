@@ -109,7 +109,7 @@ vbp-reviewer keygen --private-key reviewer-private.pem --public-metadata reviewe
 
 The passphrase is entered interactively twice and is never accepted as a command-line argument. The private key is encrypted PKCS#8 PEM; on POSIX systems its file mode is restricted to owner read/write. Windows file permissions must be restricted separately using the host's ACL tooling. Key generation refuses to overwrite existing key material. Keep the private key outside the repository and never upload it to GitHub, CI, the workspace, or the trust store.
 
-The generated public metadata is **not enrolled**. A trust administrator must independently review the public key, assign least-privilege scopes and validity dates, then install it through the controlled process above.
+The generated public metadata is **not a trust-store record and is not enrolled**. It includes an explanatory `note` field and intentionally omits scopes, validity dates, and revocation state. A trust administrator must create a valid trust-store record from the public key fields only, assign least-privilege scopes and validity dates, then install it through the controlled process above.
 
 Export a persisted request snapshot from the Biblr ledger:
 
