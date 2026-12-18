@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from vbp.multimodal.reviewer_proof import TRUST_SCHEMA, ReviewerProofError, verify_decision_envelope
+from vbp.multimodal.reviewer_proof import TRUST_SCHEMA, ReviewerProofError, validate_trust_store, verify_decision_envelope
 from vbp.multimodal.reviewer_signing import create_keypair, sign_decision
 
 
@@ -170,3 +170,47 @@ def test_signed_proof_cannot_be_replayed_after_snapshot_changes(tmp_path):
         verify_decision_envelope(
             json.dumps(envelope), json.dumps(_trust(public)), changed, now=NOW,
         )
+
+
+def test_trust_store_validator_returns_metadata_without_public_key_material(tmp_path):
+    _, public, _ = _keypair(tmp_path)
+    report = validate_trust_store(json.dumps(_trust(public)))
+    assert report["valid"] is True
+    assert report["key_count"] == 1
+    assert report["non_revoked_key_count"] == 1
+    assert report["keys"][0]["key_id"] == public["key_id"]
+    assert "public_key" not in report["keys"][0]
+
+
+def test_trust_store_validator_rejects_duplicate_key_ids(tmp_path):
+    _, public, _ = _keypair(tmp_path)
+    trust = _trust(public)
+    trust["keys"].append(dict(trust["keys"][0]))
+    with pytest.raises(ReviewerProofError, match="key_id values must be unique"):
+        validate_trust_store(json.dumps(trust))
+
+
+def test_trust_store_validator_rejects_duplicate_public_keys_under_different_ids(tmp_path):
+    _, public, _ = _keypair(tmp_path)
+    trust = _trust(public)
+    duplicate = dict(trust["keys"][0], key_id="reviewer-key-duplicate")
+    trust["keys"].append(duplicate)
+    with pytest.raises(ReviewerProofError, match="duplicate public keys"):
+        validate_trust_store(json.dumps(trust))
+
+
+def test_trust_store_validator_rejects_unbounded_scope(tmp_path):
+    _, public, _ = _keypair(tmp_path)
+    trust = _trust(public)
+    trust["keys"][0]["scopes"][0]["max_calls"] = 1001
+    with pytest.raises(ReviewerProofError, match="max_calls"):
+        validate_trust_store(json.dumps(trust))
+
+
+def test_trust_store_validator_rejects_duplicate_scopes(tmp_path):
+    _, public, _ = _keypair(tmp_path)
+    trust = _trust(public)
+    trust["keys"][0]["scopes"].append(dict(trust["keys"][0]["scopes"][0]))
+    with pytest.raises(ReviewerProofError, match="duplicate scopes"):
+        validate_trust_store(json.dumps(trust))
+
