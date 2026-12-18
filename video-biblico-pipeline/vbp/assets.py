@@ -8,6 +8,7 @@ Licença: todo arquivo que NÃO foi gerado pelo pipeline precisa de uma linha em
 """
 from __future__ import annotations
 
+import base64
 import csv
 import hashlib
 import json
@@ -37,7 +38,60 @@ class Manifest:
     def __init__(self, folder: Path):
         self.folder = folder
         self.path = folder / "manifesto.json"
+        self._recover_cloudflare_publication()
         self.data: dict = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
+
+    @property
+    def _cloudflare_journal_path(self) -> Path:
+        return self.folder / ".manifesto.json.cloudflare-txn"
+
+    def _recover_cloudflare_publication(self) -> None:
+        """Restore the previous complete artifact set after an interrupted publish."""
+        journal_path = self._cloudflare_journal_path
+        if not journal_path.exists():
+            return
+        journal = json.loads(journal_path.read_text(encoding="utf-8"))
+        if not isinstance(journal, dict) or journal.get("version") != 1:
+            raise RuntimeError("Cloudflare publication journal is invalid; manual recovery required")
+        entries = journal.get("files")
+        expected = {"manifesto.json", journal.get("image_name"), journal.get("sidecar_name")}
+        if not isinstance(entries, list) or len(entries) != 3:
+            raise RuntimeError("Cloudflare publication journal has an invalid file set")
+        restored = set()
+        for item in entries:
+            if not isinstance(item, dict) or item.get("name") not in expected:
+                raise RuntimeError("Cloudflare publication journal contains an unexpected path")
+            name = item["name"]
+            if name in restored:
+                raise RuntimeError("Cloudflare publication journal contains duplicate paths")
+            restored.add(name)
+            destination = self.folder / name
+            encoded = item.get("previous_b64")
+            if encoded is None:
+                destination.unlink(missing_ok=True)
+                continue
+            if not isinstance(encoded, str):
+                raise RuntimeError("Cloudflare publication journal payload is invalid")
+            try:
+                payload = base64.b64decode(encoded, validate=True)
+            except (ValueError, TypeError) as exc:
+                raise RuntimeError("Cloudflare publication journal payload is corrupt") from exc
+            fd, temp_name = tempfile.mkstemp(
+                prefix=f".{destination.name}.recover.", suffix=".tmp",
+                dir=str(destination.parent),
+            )
+            temp_path = Path(temp_name)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(payload)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.replace(temp_path, destination)
+            finally:
+                temp_path.unlink(missing_ok=True)
+        if restored != expected:
+            raise RuntimeError("Cloudflare publication journal is incomplete")
+        journal_path.unlink()
 
     def cloudflare_provenance_valid(self, stem: str, found: Path) -> bool:
         """Validate the image/sidecar pair before reusing a Cloudflare artifact."""
@@ -112,12 +166,11 @@ class Manifest:
         self, stem: str, path: Path, input_hash: str, image_bytes: bytes,
         sidecar: dict,
     ) -> None:
-        """Publish image, provenance and manifest with rollback on any failed step.
+        """Publish the three-file set with a durable rollback journal.
 
-        All staged files live beside their destinations so os.replace remains
-        atomic per file. Previous bytes and manifest state are retained until
-        the manifest replacement succeeds; stale sibling formats are removed
-        by the caller only after this method returns.
+        The journal is persisted before the first replacement. If the process
+        or host stops mid-publication, the next Manifest initialization restores
+        the previous complete set before loading the manifest.
         """
         if not isinstance(image_bytes, bytes) or not image_bytes:
             raise ValueError("Cloudflare image bytes must be non-empty")
@@ -133,6 +186,9 @@ class Manifest:
         old_manifest = self.path.read_bytes() if self.path.exists() else None
         staged = []
         destinations = (path, sidecar_path, self.path)
+        journal_path = self._cloudflare_journal_path
+        if journal_path.exists():
+            raise RuntimeError("Unrecovered Cloudflare publication journal; reopen Manifest to recover")
 
         def stage(destination: Path, payload: bytes) -> Path:
             fd, name = tempfile.mkstemp(prefix=f".{destination.name}.", suffix=".tmp",
@@ -162,6 +218,21 @@ class Manifest:
                 temp_path.unlink(missing_ok=True)
 
         try:
+            journal_data = {
+                "version": 1,
+                "image_name": path.name,
+                "sidecar_name": sidecar_path.name,
+                "files": [
+                    {"name": destination.name,
+                     "previous_b64": base64.b64encode(previous).decode("ascii") if previous is not None else None}
+                    for destination, previous in zip(destinations, (old_image, old_sidecar, old_manifest))
+                ],
+            }
+            journal_tmp = stage(
+                journal_path,
+                json.dumps(journal_data, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
+            )
+            os.replace(journal_tmp, journal_path)
             image_tmp = stage(path, image_bytes)
             sidecar_bytes = json.dumps(
                 sidecar_data, ensure_ascii=False, indent=2
@@ -184,18 +255,16 @@ class Manifest:
             os.replace(sidecar_tmp, sidecar_path)
             os.replace(manifest_tmp, self.path)
             self.data = next_data
+            journal_path.unlink()
         except Exception:
             self.data = old_data
-            for destination, previous in zip(
-                destinations, (old_image, old_sidecar, old_manifest)
-            ):
-                try:
-                    restore(destination, previous)
-                except OSError:
-                    # Preserve the original publication exception. The caller
-                    # will fail closed and the next cache check rejects a
-                    # missing or hash-mismatched provenance pair.
-                    pass
+            try:
+                self._recover_cloudflare_publication()
+            except Exception as recovery_error:
+                raise RuntimeError(
+                    "Cloudflare publication failed and journal recovery also failed; "
+                    "preserve the journal and do not reuse these assets"
+                ) from recovery_error
             raise
         finally:
             for temp_path in staged:
