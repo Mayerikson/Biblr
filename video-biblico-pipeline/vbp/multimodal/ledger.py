@@ -8,8 +8,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+import hashlib
+import json
 import sqlite3
 import uuid
+
+import rfc8785
+
+from .reviewer_proof import ReviewerProofError, verify_decision_envelope
 
 from .contracts import (
     AuthorizationGrant, CapabilityRequest, ContractError, PriceQuote,
@@ -95,6 +101,23 @@ class AuthorizationLedger:
                     grant_id TEXT UNIQUE REFERENCES multimodal_grants(grant_id),
                     decision_reason TEXT
                 );
+                CREATE TABLE IF NOT EXISTS multimodal_reviewer_decisions (
+                    decision_id TEXT PRIMARY KEY,
+                    request_id TEXT NOT NULL UNIQUE REFERENCES multimodal_grant_requests(request_id),
+                    nonce_sha256 TEXT NOT NULL UNIQUE,
+                    payload_sha256 TEXT NOT NULL,
+                    signature_sha256 TEXT NOT NULL,
+                    request_sha256 TEXT NOT NULL,
+                    reviewer_subject TEXT NOT NULL,
+                    reviewer_role TEXT NOT NULL,
+                    key_id TEXT NOT NULL,
+                    decision TEXT NOT NULL CHECK(decision IN ('APPROVE','REJECT')),
+                    reason TEXT,
+                    grant_id TEXT UNIQUE REFERENCES multimodal_grants(grant_id),
+                    verified_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_multimodal_decisions_reviewer
+                    ON multimodal_reviewer_decisions(reviewer_subject, verified_at);
             """)
 
             request_columns = {
@@ -176,6 +199,120 @@ class AuthorizationLedger:
         with self._connect() as conn:
             return [dict(row) for row in conn.execute(query, values).fetchall()]
 
+
+
+    def grant_request_snapshot(self, request_id: str) -> dict:
+        """Return only immutable fields covered by a signed reviewer decision."""
+        fields = ("request_id", "provider_id", "model_id", "capability", "operation",
+                  "max_cost", "currency", "max_calls", "requested_by", "requested_at",
+                  "expires_at", "editorial_profile_id")
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM multimodal_grant_requests WHERE request_id = ?",
+                               (request_id,)).fetchone()
+        if row is None:
+            raise KeyError(request_id)
+        return {field: row[field] for field in fields}
+
+    def apply_signed_decision(self, request_id: str, *, envelope_json: str | bytes,
+                              trust_store_json: str | bytes,
+                              now: datetime | None = None) -> dict:
+        """Verify and atomically apply one signed decision; never calls a provider."""
+        instant = self._now(now)
+        try:
+            envelope = json.loads(envelope_json.decode("utf-8") if isinstance(envelope_json, bytes) else envelope_json)
+            payload = envelope["payload"]
+            if payload["request_id"] != request_id:
+                raise AuthorizationError("signed decision targets a different request")
+            with self._connect() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                row = conn.execute("SELECT * FROM multimodal_grant_requests WHERE request_id = ?",
+                                   (request_id,)).fetchone()
+                if row is None:
+                    raise KeyError(request_id)
+                if row["status"] != "PENDING":
+                    raise AuthorizationError(f"grant request is not pending (current status: {row['status']})")
+                request_expiry = datetime.fromisoformat(row["expires_at"])
+                if request_expiry <= instant:
+                    raise AuthorizationError("grant request has expired")
+                fields = ("request_id", "provider_id", "model_id", "capability", "operation",
+                          "max_cost", "currency", "max_calls", "requested_by", "requested_at",
+                          "expires_at", "editorial_profile_id")
+                snapshot = {field: row[field] for field in fields}
+                verified = verify_decision_envelope(envelope_json, trust_store_json, snapshot, now=instant)
+                nonce_sha256 = hashlib.sha256(payload["nonce"].encode("ascii")).hexdigest()
+                payload_sha256 = hashlib.sha256(rfc8785.dumps(payload)).hexdigest()
+                duplicate = conn.execute(
+                    """SELECT decision_id FROM multimodal_reviewer_decisions
+                       WHERE decision_id = ? OR nonce_sha256 = ? OR request_id = ?""",
+                    (verified.decision_id, nonce_sha256, request_id)).fetchone()
+                if duplicate is not None:
+                    raise AuthorizationError("signed decision, nonce, or request has already been consumed")
+
+                grant_id = None
+                reason = payload["reason"]
+                if verified.decision == "APPROVE":
+                    grant_id = str(uuid.uuid4())
+                    grant = AuthorizationGrant(
+                        grant_id=grant_id, provider_id=row["provider_id"], model_id=row["model_id"],
+                        capability=row["capability"], operation=row["operation"],
+                        max_cost=Decimal(row["max_cost"]), currency=row["currency"],
+                        approved_by=verified.reviewer_subject, approved_at=instant,
+                        expires_at=request_expiry, max_calls=row["max_calls"],
+                        editorial_profile_id=row["editorial_profile_id"])
+                    conn.execute(
+                        """INSERT INTO multimodal_grants
+                           (grant_id, provider_id, model_id, capability, operation, max_cost,
+                            currency, approved_by, approved_at, expires_at, max_calls,
+                            editorial_profile_id, revoked_at)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)""",
+                        (grant.grant_id, grant.provider_id, grant.model_id, grant.capability,
+                         grant.operation, str(grant.max_cost), grant.currency, grant.approved_by,
+                         grant.approved_at.isoformat(), grant.expires_at.isoformat(),
+                         grant.max_calls, grant.editorial_profile_id))
+                    new_status = "APPROVED"
+                else:
+                    new_status = "REJECTED"
+
+                conn.execute(
+                    """INSERT INTO multimodal_reviewer_decisions
+                       (decision_id, request_id, nonce_sha256, payload_sha256, signature_sha256,
+                        request_sha256, reviewer_subject, reviewer_role, key_id, decision,
+                        reason, grant_id, verified_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (verified.decision_id, request_id, nonce_sha256, payload_sha256,
+                     verified.signature_sha256, verified.request_sha256, verified.reviewer_subject,
+                     verified.reviewer_role, verified.key_id, verified.decision, reason,
+                     grant_id, instant.isoformat()))
+                updated = conn.execute(
+                    """UPDATE multimodal_grant_requests
+                       SET status = ?, decided_by = ?, decided_at = ?, grant_id = ?, decision_reason = ?
+                       WHERE request_id = ? AND status = 'PENDING'""",
+                    (new_status, verified.reviewer_subject, instant.isoformat(), grant_id, reason, request_id))
+                if updated.rowcount != 1:
+                    raise AuthorizationError("grant request state changed during decision")
+                return {"decision_id": verified.decision_id, "request_id": request_id,
+                        "decision": verified.decision, "status": new_status,
+                        "reviewer_subject": verified.reviewer_subject, "grant_id": grant_id,
+                        "verified_at": instant.isoformat()}
+        except ReviewerProofError as exc:
+            raise AuthorizationError(f"signed reviewer proof rejected: {exc}") from exc
+        except sqlite3.IntegrityError as exc:
+            raise AuthorizationError("signed decision, nonce, or grant uniqueness constraint was violated") from exc
+        except (TypeError, ValueError, UnicodeDecodeError) as exc:
+            raise AuthorizationError("signed reviewer envelope is malformed") from exc
+
+    def list_reviewer_decisions(self, *, limit: int = 100) -> list[dict]:
+        """List immutable decision metadata without exposing signed payloads or secrets."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        with self._connect() as conn:
+            rows = conn.execute(
+                """SELECT decision_id, request_id, nonce_sha256, payload_sha256, signature_sha256,
+                          request_sha256, reviewer_subject, reviewer_role, key_id, decision,
+                          reason, grant_id, verified_at
+                   FROM multimodal_reviewer_decisions ORDER BY verified_at DESC, decision_id LIMIT ?""",
+                (limit,)).fetchall()
+        return [dict(row) for row in rows]
 
     def reject_grant_request(
         self, request_id: str, *, rejected_by: str, reason: str,
