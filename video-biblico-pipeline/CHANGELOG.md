@@ -1,3 +1,8 @@
+## Unreleased — multimodal offline reviewer integration
+
+- Fix invalid JSON snapshot suffix in the operator CLI; add offline integration coverage for key generation, trust-check, signing, verification, revocation denial, SQLite rollback and recovery, approval/rejection and replay prevention.
+- Clarify interrupted-decision reconciliation, trust-store custody and owner sign-off in the operations runbook. Exact-head CI pending; no external inference or production key enrollment.
+
 ## Atualização — Charon CLI e baseline CI (2026-12-17)
 
 - Corrigida a ordem dos argumentos da decisão Charon no CLI; testes de regressão cobrem aprovação e revogação.

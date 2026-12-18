@@ -84,11 +84,11 @@ Until a dedicated administrator workflow exists:
 6. For revocation, set the key record's `revoked` field to `true` through the same controlled change process. Do not delete historical decision rows.
 7. For rotation, enroll a new key under a new key ID, validate it, then revoke the old key in a separately reviewed change.
 
-This is an operational checklist, not a cryptographic signing tool. Key generation, private-key custody, reviewer signing, enrollment approvals, rotation automation, and key-lifecycle audit events remain separate backlog items.
+This is an operational checklist, not a cryptographic signing tool. Offline key generation and reviewer signing are implemented below. Production private-key custody, administrative enrollment, rotation automation, and key-lifecycle audit events remain separate operational gates/backlog items.
 
 ## Current release gate
 
-PR #164 implements verification and atomic application of a signed decision, but remains Draft. Exact-SHA CI must pass and an independent security review must approve the implementation and trust-store operations before this mechanism is enabled in a production workflow.
+PR #164 implements verification and atomic application of a signed decision, but remains Draft. Exact-SHA CI must pass and the designated owner must complete the documented owner sign-off (PR #147); this is not an independent security review before this mechanism is enabled in a production workflow.
 
 Cloudflare FLUX remains disabled pending the separate commercial-terms decision in Issue #160. No live inference, provider activation, credentials, quota use, publication, or spend is authorized by this runbook.
 
@@ -147,3 +147,12 @@ vbp multimodal apply-signed-decision --request-id REQUEST_UUID --envelope decisi
 The command reloads the request and applies the signed decision transactionally. A replay, expired request, missing trust store, invalid signature, duplicate nonce, or scope mismatch fails closed. Approval creates a scoped grant; rejection creates no grant. Neither command invokes a provider.
 
 These commands are a cryptographic mechanism, not a substitute for organizational reviewer authorization. Only an independently approved public key enrolled by an administrator is trusted.
+
+## Recovery after an interrupted or failed decision
+
+- Stop dispatch and inspect the persisted request status, grant list and reviewer decision audit using the same host database. Do not manually edit ledger rows or issue an unsigned replacement grant.
+- If the request remains PENDING and no decision or grant was committed, correct the database/disk issue and verify the original envelope against the current trust store and clock; retry only while its proof, request and key remain valid. Otherwise export the persisted snapshot and obtain a new signed decision.
+- If a terminal request and audit row already exist, treat their persisted result as the outcome even if the CLI response was lost; do not retry or duplicate the grant. Inconsistency requires disabling dispatch and investigation.
+- A revoked key blocks new decisions using that key. Revocation does not automatically invalidate grants previously issued by that key: identify those grants from the audit and explicitly revoke them when required. Coordinate revocation and decision submission under the administrator-controlled operational boundary; replacing a filesystem trust store is not atomic with a SQLite transaction.
+- A permitted host operator must choose the administrator-owned trust-store path; this CLI is not a multi-user authorization boundary and must not expose arbitrary path selection to untrusted callers.
+- Test only with ephemeral keys and isolated SQLite; do not create a production key or enable any provider during homologation.

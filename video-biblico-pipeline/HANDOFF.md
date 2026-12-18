@@ -639,3 +639,13 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - The manual deployment workflow is restricted to main and keeps TTS disabled. Generated tokens and local Worker files are gitignored.
 - CI includes synthetic Worker tests, Wrangler dry-run, local Durable Object smoke coverage and Windows-native Python/Node tests.
 - NOT_RUN: Cloudflare deployment, secrets provisioning, Google service-account OAuth, billable TTS, real audio output and external rollback anchoring. Voice rights remain pending evidence.
+
+
+## Multimodal governance — offline integration follow-up (2026-12-17, America/Sao_Paulo)
+
+- Portfolio: ICS-AFFILIATE-001 ACTIVE (canonical AVP YAML); IN-SCOPE bounded supporting governance explicitly authorized, no principal delivery transition. Local AGENTS references an older ICS ID; preserve central state.
+- PR #164 stacked on #147; starting head `6e1b5afb6c17b638562270e6286e7b239fcf4032`. Fixed literal backslash-n suffix in exported JSON snapshot (invalid JSON). Added offline CLI integration regression for approval/rejection, current trust-store revocation, injected SQLite final-write failure, rollback, retry after reopening, terminal replay rejection and audit consistency. No provider dispatch or production key enrollment.
+- Updated trust-store runbook with failure recovery, revocation limitations and designated owner review gate. No claim of independent review (independent: false).
+- Local syntax check: `python -m compileall -q vbp/cli.py tests/test_multimodal_reviewer_e2e.py` PASS. Local targeted pytest NOT_RUN (pytest unavailable in the partial workspace). Hosted exact-head CI pending; prior 1,091 tests are baseline only.
+- Gates: owner sign-off PENDING; Issue #160 commercial rights BLOCKED; provider activation BLOCKED; no spend or external generation. Both PRs stay Draft.
+- Next action: verify hosted CI on the integration commit, including both parameterized recovery paths.

@@ -42,7 +42,7 @@ def cmd_multimodal(cfg, args) -> int:
     )
     if args.action == "snapshot":
         snapshot = ledger.grant_request_snapshot(args.request_id)
-        rendered = json.dumps(snapshot, ensure_ascii=False, indent=2) + "\\n"
+        rendered = json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n"
         if args.output:
             if args.output.exists() and not args.overwrite:
                 print("arquivo de saída já existe; use --overwrite somente se intencional", file=sys.stderr)
