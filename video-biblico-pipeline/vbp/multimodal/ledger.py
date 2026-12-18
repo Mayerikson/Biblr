@@ -227,7 +227,7 @@ class AuthorizationLedger:
     def add_grant(self, grant: AuthorizationGrant) -> None:
         """Public grant creation is disabled until authenticated approval exists."""
         raise AuthorizationError(
-            "grant issuance is disabled: use the authenticated owner-approval workflow "
+            "grant issuance is disabled: authenticated approval is required; use the owner-approval workflow "
             "once implemented; direct add_grant is not an authorization path"
         )
 
