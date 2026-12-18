@@ -1,5 +1,6 @@
 import base64
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -65,7 +66,7 @@ def test_keygen_creates_encrypted_private_key_and_public_only_metadata(tmp_path)
     assert "private_key" not in public
     assert public["key_id"] == "reviewer-key-test"
     assert result["public_key_sha256"]
-    if private.stat().st_mode:
+    if os.name != "nt":
         assert private.stat().st_mode & 0o077 == 0
 
 
