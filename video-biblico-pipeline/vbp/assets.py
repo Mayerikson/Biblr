@@ -50,17 +50,21 @@ class Manifest:
         journal_path = self._cloudflare_journal_path
         if not journal_path.exists():
             return
-        journal = json.loads(journal_path.read_text(encoding="utf-8"))
+        try:
+            journal = json.loads(journal_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise RuntimeError("Cloudflare publication journal is unreadable; manual recovery required") from exc
         if not isinstance(journal, dict) or journal.get("version") != 1:
             raise RuntimeError("Cloudflare publication journal is invalid; manual recovery required")
-        entries = journal.get("files")
         image_name = journal.get("image_name")
         sidecar_name = journal.get("sidecar_name")
+        reserved = {"manifesto.json", journal_path.name}
         if (
             not isinstance(image_name, str)
-            or not image_name or image_name in {".", "..", "manifesto.json"}
+            or not image_name or image_name in {".", ".."} | reserved
             or Path(image_name).name != image_name
             or "/" in image_name or "\\" in image_name or chr(0) in image_name
+            or Path(image_name).suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}
             or not isinstance(sidecar_name, str)
             or sidecar_name != f"{image_name}.json"
             or Path(sidecar_name).name != sidecar_name
@@ -68,27 +72,36 @@ class Manifest:
         ):
             raise RuntimeError("Cloudflare publication journal contains unsafe destination names")
         expected = {"manifesto.json", image_name, sidecar_name}
+        entries = journal.get("files")
         if not isinstance(entries, list) or len(entries) != 3:
             raise RuntimeError("Cloudflare publication journal has an invalid file set")
-        restored = set()
+
+        # Validate the entire recovery plan before changing any destination.
+        payloads = {}
         for item in entries:
             if not isinstance(item, dict) or item.get("name") not in expected:
                 raise RuntimeError("Cloudflare publication journal contains an unexpected path")
             name = item["name"]
-            if name in restored:
+            if name in payloads:
                 raise RuntimeError("Cloudflare publication journal contains duplicate paths")
-            restored.add(name)
-            destination = self.folder / name
             encoded = item.get("previous_b64")
             if encoded is None:
+                payloads[name] = None
+            elif isinstance(encoded, str):
+                try:
+                    payloads[name] = base64.b64decode(encoded, validate=True)
+                except (ValueError, TypeError) as exc:
+                    raise RuntimeError("Cloudflare publication journal payload is corrupt") from exc
+            else:
+                raise RuntimeError("Cloudflare publication journal payload is invalid")
+        if set(payloads) != expected:
+            raise RuntimeError("Cloudflare publication journal is incomplete")
+
+        for name, payload in payloads.items():
+            destination = self.folder / name
+            if payload is None:
                 destination.unlink(missing_ok=True)
                 continue
-            if not isinstance(encoded, str):
-                raise RuntimeError("Cloudflare publication journal payload is invalid")
-            try:
-                payload = base64.b64decode(encoded, validate=True)
-            except (ValueError, TypeError) as exc:
-                raise RuntimeError("Cloudflare publication journal payload is corrupt") from exc
             fd, temp_name = tempfile.mkstemp(
                 prefix=f".{destination.name}.recover.", suffix=".tmp",
                 dir=str(destination.parent),
@@ -102,8 +115,6 @@ class Manifest:
                 os.replace(temp_path, destination)
             finally:
                 temp_path.unlink(missing_ok=True)
-        if restored != expected:
-            raise RuntimeError("Cloudflare publication journal is incomplete")
         journal_path.unlink()
 
     def cloudflare_provenance_valid(self, stem: str, found: Path) -> bool:
@@ -187,6 +198,12 @@ class Manifest:
         """
         if not isinstance(image_bytes, bytes) or not image_bytes:
             raise ValueError("Cloudflare image bytes must be non-empty")
+        if path.parent.resolve() != self.folder.resolve():
+            raise ValueError("Cloudflare image destination must be inside the manifest folder")
+        if path.name in {"manifesto.json", self._cloudflare_journal_path.name}:
+            raise ValueError("Cloudflare image destination uses a reserved filename")
+        if path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+            raise ValueError("Cloudflare image destination has an unsupported extension")
         sidecar_path = path.with_suffix(path.suffix + ".json")
         if not isinstance(sidecar, dict):
             raise TypeError("Cloudflare provenance must be a mapping")
