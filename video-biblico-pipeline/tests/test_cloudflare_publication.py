@@ -13,15 +13,26 @@ def _existing_pair(folder):
     image.write_bytes(b"previous-image")
     digest = hashlib.sha256(image.read_bytes()).hexdigest()
     sidecar = image.with_suffix(".png.json")
-    sidecar.write_text(json.dumps({
+    sidecar_data = {
         "provider": "cloudflare_workers_ai",
+        "model": "@cf/test/model",
+        "reservation_id": "old-reservation",
+        "reservation_status": "SETTLED",
+        "width": 1024,
+        "height": 576,
+        "seed": 1,
+        "prompt_sha256": "a" * 64,
+        "generated_at": "2026-12-18T00:00:00+00:00",
         "image_sha256": digest,
-    }), encoding="utf-8")
+    }
+    sidecar_bytes = json.dumps(sidecar_data, ensure_ascii=False, indent=2).encode("utf-8")
+    sidecar.write_bytes(sidecar_bytes)
     manifest = Manifest(folder)
     manifest.data["cena_001"] = {
         "arquivo": image.name,
         "entrada": "old-input",
         "arquivo_hash": digest,
+        "proveniencia_sha256": hashlib.sha256(sidecar_bytes).hexdigest(),
         "gerado": True,
         "proveniencia": "cloudflare_workers_ai",
     }
@@ -38,7 +49,7 @@ def _sidecar():
         "width": 1024,
         "height": 576,
         "seed": 7,
-        "prompt_sha256": "prompt-digest",
+        "prompt_sha256": "b" * 64,
         "generated_at": "2026-12-18T00:00:00+00:00",
     }
 
@@ -121,6 +132,18 @@ def test_cache_validation_rejects_missing_or_hash_mismatched_sidecar(tmp_path):
         "image_sha256": "not-the-image-hash",
     }), encoding="utf-8")
     assert not manifest.cloudflare_provenance_valid("cena_001", image)
+
+
+def test_cache_validation_rejects_sidecar_metadata_tampering(tmp_path):
+    image, sidecar, manifest = _existing_pair(tmp_path)
+    assert manifest.cloudflare_provenance_valid("cena_001", image)
+
+    provenance = json.loads(sidecar.read_text(encoding="utf-8"))
+    provenance["model"] = "@cf/attacker/altered-model"
+    sidecar.write_text(json.dumps(provenance, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    assert not manifest.cloudflare_provenance_valid("cena_001", image)
+    assert not manifest.reusable("cena_001", image, "old-input")
 
 
 def test_crash_leftover_image_cannot_be_reclassified_as_external_asset(tmp_path):
