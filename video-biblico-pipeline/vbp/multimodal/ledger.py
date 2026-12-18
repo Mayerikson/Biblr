@@ -119,6 +119,16 @@ class AuthorizationLedger:
                 );
                 CREATE INDEX IF NOT EXISTS idx_multimodal_decisions_reviewer
                     ON multimodal_reviewer_decisions(reviewer_subject, verified_at);
+                CREATE TRIGGER IF NOT EXISTS trg_multimodal_reviewer_decisions_no_update
+                BEFORE UPDATE ON multimodal_reviewer_decisions
+                BEGIN
+                    SELECT RAISE(ABORT, 'reviewer decision audit is append-only');
+                END;
+                CREATE TRIGGER IF NOT EXISTS trg_multimodal_reviewer_decisions_no_delete
+                BEFORE DELETE ON multimodal_reviewer_decisions
+                BEGIN
+                    SELECT RAISE(ABORT, 'reviewer decision audit is append-only');
+                END;
             """)
 
             request_columns = {
