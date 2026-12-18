@@ -213,3 +213,19 @@ Phase 1 of section 8 is implemented in stacked PR #164:
 - Positive and negative offline tests.
 
 This is **verification only**. It does not mutate SQLite, consume/replay-protect nonces, persist decisions, approve/reject requests, issue grants, enroll keys, or activate providers. Those operations remain blocked pending the atomic transaction/replay implementation, out-of-band trust-store administration, exact-SHA CI, and security review. No production key or private key material is stored in the repository.
+
+### Atomic signed-decision implementation — phase 2
+
+The second implementation slice is now present on the feature branch (CI and review pending):
+
+- The ledger reads the reviewer trust store only from a host-configured `trust_store_path`; the decision API no longer accepts caller-supplied trust-store JSON. A missing or unavailable host trust store fails closed.
+- `apply_signed_decision()` opens `BEGIN IMMEDIATE`, reloads the pending request, checks its expiry and immutable snapshot, verifies the signed envelope, and applies the decision inside the same SQLite transaction.
+- Approval inserts the scoped grant, immutable decision record, and APPROVED request transition atomically. Rejection inserts the immutable decision record and REJECTED transition without creating a grant.
+- Decision ID, request ID, and nonce digest have database uniqueness constraints. Replays and duplicate nonces are rejected.
+- Reviewer decision records have SQLite triggers rejecting UPDATE and DELETE operations.
+- Audit queries expose decision metadata and digests, never private keys or credentials.
+- Tests cover approval, rejection, forged signatures, expired requests, replay, cross-request nonce reuse, concurrent duplicate approvals, missing host trust configuration, and append-only audit behavior.
+
+The trust-store file and its parent directory remain part of the host administrator's trust boundary and must be provisioned and permissioned out-of-band. This phase does not enroll or rotate keys and does not add a signing CLI.
+
+**Not yet enabled:** no CLI approval/rejection command is unblocked; no provider activation, inference, publication, credential creation, quota use, or spend. Keep the PR in Draft until the exact final SHA passes Linux and Windows CI and receives independent security review.
