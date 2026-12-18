@@ -224,7 +224,7 @@ def test_nonce_is_unique_across_different_requests(tmp_path):
         first_request, envelope_json=first_envelope, now=NOW
     )
 
-    with pytest.raises(AuthorizationError, match="uniqueness constraint"):
+    with pytest.raises(AuthorizationError, match="already been consumed"):
         ledger.apply_signed_decision(
             second_request, envelope_json=second_envelope, now=NOW
         )
