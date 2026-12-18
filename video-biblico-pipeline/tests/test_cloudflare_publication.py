@@ -167,6 +167,16 @@ def test_cache_validation_rejects_invalid_dimensions_or_timestamp(tmp_path, fiel
     assert not manifest.cloudflare_provenance_valid("cena_001", image)
 
 
+def test_cache_validation_fails_closed_on_non_object_sidecar_or_manifest(tmp_path):
+    image, sidecar, manifest = _existing_pair(tmp_path)
+
+    sidecar.write_text("[]", encoding="utf-8")
+    assert not manifest.cloudflare_provenance_valid("cena_001", image)
+
+    manifest.data["cena_001"] = []
+    assert not manifest.cloudflare_provenance_valid("cena_001", image)
+
+
 def test_crash_leftover_image_cannot_be_reclassified_as_external_asset(tmp_path):
     image, sidecar, manifest = _existing_pair(tmp_path)
     image.write_bytes(b"new-image-before-manifest-commit")
