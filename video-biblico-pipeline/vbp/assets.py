@@ -37,14 +37,30 @@ class Manifest:
             return False
         try:
             digest = sha256_file(found)
-            provenance = json.loads(
-                found.with_suffix(found.suffix + ".json").read_text(encoding="utf-8")
-            )
+            sidecar_bytes = found.with_suffix(found.suffix + ".json").read_bytes()
+            provenance = json.loads(sidecar_bytes.decode("utf-8"))
+            sidecar_digest = hashlib.sha256(sidecar_bytes).hexdigest()
             return (
                 entry.get("arquivo") == found.name
                 and entry.get("arquivo_hash") == digest
+                and entry.get("proveniencia_sha256") == sidecar_digest
                 and provenance.get("provider") == "cloudflare_workers_ai"
                 and provenance.get("image_sha256") == digest
+                and isinstance(provenance.get("model"), str)
+                and bool(provenance["model"].strip())
+                and isinstance(provenance.get("reservation_id"), str)
+                and bool(provenance["reservation_id"].strip())
+                and provenance.get("reservation_status") in {"SETTLED", "SETTLED_ESTIMATED"}
+                and isinstance(provenance.get("width"), int)
+                and not isinstance(provenance.get("width"), bool)
+                and isinstance(provenance.get("height"), int)
+                and not isinstance(provenance.get("height"), bool)
+                and isinstance(provenance.get("seed"), int)
+                and not isinstance(provenance.get("seed"), bool)
+                and isinstance(provenance.get("prompt_sha256"), str)
+                and bool(re.fullmatch(r"[0-9a-f]{64}", provenance["prompt_sha256"]))
+                and isinstance(provenance.get("generated_at"), str)
+                and bool(provenance["generated_at"].strip())
             )
         except (OSError, ValueError, TypeError, json.JSONDecodeError):
             return False
@@ -134,15 +150,16 @@ class Manifest:
 
         try:
             image_tmp = stage(path, image_bytes)
-            sidecar_tmp = stage(
-                sidecar_path,
-                json.dumps(sidecar_data, ensure_ascii=False, indent=2).encode("utf-8"),
-            )
+            sidecar_bytes = json.dumps(
+                sidecar_data, ensure_ascii=False, indent=2
+            ).encode("utf-8")
+            sidecar_tmp = stage(sidecar_path, sidecar_bytes)
             next_data = dict(self.data)
             next_data[stem] = {
                 "arquivo": path.name,
                 "entrada": input_hash,
                 "arquivo_hash": image_hash,
+                "proveniencia_sha256": hashlib.sha256(sidecar_bytes).hexdigest(),
                 "gerado": True,
                 "proveniencia": "cloudflare_workers_ai",
             }
