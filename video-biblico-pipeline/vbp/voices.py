@@ -665,6 +665,9 @@ def _charon_authorization(profile: dict, voice: str, model: str, reference_sha25
              "model": model, "reference_sha256": reference_sha256, "purpose": "episode_narration"}
     if any(approval.get(key) != value for key, value in scope.items()):
         raise ValueError("aprovação humana Charon incompatível com voz, modelo, referência ou finalidade")
+    route = approval.get("route", "agent-platform")
+    if route not in ("agent-platform", "developer-free"):
+        raise ValueError("rota Charon da aprovação inválida")
     reviewer = approval.get("reviewer")
     if (not _nonempty_text(reviewer) or reviewer != profile["rights"]["reviewer"]
             or not _nonempty_text(approval.get("evidence_reference"))):
@@ -682,7 +685,10 @@ def _charon_authorization(profile: dict, voice: str, model: str, reference_sha25
             not isinstance(item, str) or not re.fullmatch(r"[a-f0-9]{64}", item) for item in contents)):
         raise ValueError("aprovação humana Charon sem escopo de conteúdo válido")
     require_charon_decision(pin, reviewer)
-    return {"sha256": pin, "reviewer": reviewer, "text_sha256": frozenset(contents)}
+    authorized = {"sha256": pin, "reviewer": reviewer, "text_sha256": frozenset(contents)}
+    if route == "developer-free":
+        authorized["route"] = route
+    return authorized
 
 
 def inspect_charon_reference(voice_root: Path, profile: dict | None = None) -> dict:
@@ -864,9 +870,19 @@ def _effective_settings(profile: dict, provider: str, *, require_enabled: bool =
     return settings
 
 
+def is_charon_developer_free(context: dict) -> bool:
+    approval = context.get("charon_authorization")
+    return (context.get("provider") == "gemini" and context.get("profile_id") == CHARON_PROFILE
+            and context.get("voice_name") == "Charon"
+            and context.get("settings", {}).get("model") == CHARON_MODEL
+            and isinstance(approval, dict) and approval.get("route") == "developer-free")
+
+
 def estimate_selected_voice_cost(text: str, context: dict) -> float:
     """Return the configured estimate for one production scene."""
     provider, settings = context.get("provider"), context["settings"]
+    if is_charon_developer_free(context):
+        return 0.0
     if provider == "google_cloud":
         if not text.strip() or len(text.encode("utf-8")) > 5000:
             raise ValueError("texto Chirp excede o limite de 5.000 bytes ou está vazio")
@@ -966,7 +982,7 @@ def synthesize_selected_voice(text: str, context: dict) -> tuple[bytes, str]:
             request = CharonDispatch(
                 operation, approval["sha256"], approval["reviewer"], current["provider"],
                 current["voice_name"], current["settings"]["model"], current["reference_sha256"],
-                "episode_narration", text, current["style"],
+                "episode_narration", text, current["style"], approval.get("route"),
             )
             try:
                 return dispatch_charon(request)

@@ -72,7 +72,7 @@ function makeWav({sampleRate=48_000,channels=1,bits=16}={}) {
   return bytes;
 }
 
-async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"}), enabled = true, overrideEnv = null, expiresAt = "2026-12-17T20:00:00.000Z"} = {}) {
+async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"}), enabled = true, overrideEnv = null, approvalRoute = null, requestRoute = null, expiresAt = "2026-12-17T20:00:00.000Z"} = {}) {
   const store = new MemoryStore();
   let now = NOW;
   let sequence = 0;
@@ -92,6 +92,7 @@ async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"
     evidence_sha256:await sha256Hex(evidence),
     text_sha256:[await sha256Hex(text)],
   };
+  if (approvalRoute !== null) approval.route = approvalRoute;
   const approvalBytes = new TextEncoder().encode(JSON.stringify(approval));
   const pin = await sha256Hex(approvalBytes);
   await service.registerApproval(pin,approvalBytes,evidence,"reviewer","owner-reviewer");
@@ -103,6 +104,7 @@ async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"
     model:"gemini-3.8-flash-tts", reference_sha256:"a".repeat(64),
     purpose:"episode_narration", text, style:"documentário, pausado",
   };
+  if (requestRoute !== null) request.route = requestRoute;
   return {service,store,request,pin,setNow:value=>{now=value;}};
 }
 
@@ -322,7 +324,7 @@ test("Developer route requires explicit unbilled project and rejects mixed billi
   ]) assert.equal(ttsEnabled({...developerEnv,...override}),false);
 });
 test("Developer route uses only authenticated Interactions request with Charon and exact text", async () => {
-  const request = {model:"gemini-3.8-flash-tts",voice:"Charon",text:"Teste editorial.",style:"documentary"};
+  const request = {route:"developer-free",model:"gemini-3.8-flash-tts",voice:"Charon",text:"Teste editorial.",style:"documentary"};
   let calls = 0;
   const result = await generateDeveloperTts(request,developerEnv,async (url, options) => {
     calls++;
@@ -330,7 +332,7 @@ test("Developer route uses only authenticated Interactions request with Charon a
     assert.equal(options.redirect,"error");
     assert.equal(options.headers["x-goog-api-key"],developerEnv.GEMINI_API_KEY);
     const body = JSON.parse(options.body);
-    assert.deepEqual(body.response_format,{type:"audio",mime_type:"audio/wav",sample_rate:48000});
+    assert.deepEqual(body.response_format,{type:"audio",mime_type:"audio/wav",sample_rate:24000});
     assert.deepEqual(body.generation_config.speech_config,[{voice:"Charon"}]);
     assert.equal(body.input[0].content[0].text,request.text);
     assert.equal(body.input[0].content[0].annotations[0].style,request.style);
@@ -340,7 +342,7 @@ test("Developer route uses only authenticated Interactions request with Charon a
   assert.deepEqual([...result.audio],[1,2,3]);
 });
 test("Developer transport refuses disabled configuration, quota failure and wrong response format without fallback", async () => {
-  const request = {model:"gemini-3.8-flash-tts",voice:"Charon",text:"Teste",style:"documentary"};
+  const request = {route:"developer-free",model:"gemini-3.8-flash-tts",voice:"Charon",text:"Teste",style:"documentary"};
   let calls = 0;
   const fail = async () => { calls++; return new Response(null,{status:429}); };
   await assert.rejects(generateDeveloperTts(request,{...developerEnv,TTS_ENABLED:"false"},fail));
@@ -362,9 +364,9 @@ test("Developer dispatch retains approval, receipt, exact WAV validation and rep
         type:"audio",mime_type:"audio/wav",data:btoa(String.fromCharCode(...audio)),
       }]}]});
     });
-    const {service,request} = await setup({overrideEnv:developerEnv,transport});
+    const {service,request} = await setup({overrideEnv:developerEnv,transport,approvalRoute:"developer-free",requestRoute:"developer-free"});
     const ticket = await service.issueTicket(request,"app");
-    if (sampleRate === 48_000) {
+    if (sampleRate === 24_000) {
       const result = await service.dispatch(ticket,request,"app");
       assert.equal(result.audio_sha256,await sha256Hex(audio));
       assert.equal(service.operationStatus(request.operation_id,"app").status,"COMPLETED");
@@ -374,5 +376,19 @@ test("Developer dispatch retains approval, receipt, exact WAV validation and rep
     }
     await assert.rejects(service.dispatch(ticket,request,"app"));
     assert.equal(calls,1);
+  }
+});
+
+test("free route requires matching explicit approved route and rejects paid transport", async () => {
+  for (const [overrideEnv,approvalRoute,requestRoute] of [
+    [developerEnv,null,"developer-free"],
+    [developerEnv,"developer-free",null],
+    [null,"developer-free","developer-free"],
+  ]) {
+    let calls=0;
+    const {service,request}=await setup({overrideEnv,approvalRoute,requestRoute,
+      transport:async()=>{calls++;return {audio:makeWav(),mime:"audio/wav"};}});
+    await assert.rejects(service.issueTicket(request,"app"),error=>error.status===403);
+    assert.equal(calls,0);
   }
 });

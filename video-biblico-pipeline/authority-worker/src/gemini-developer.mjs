@@ -31,7 +31,7 @@ async function boundedJson(response) {
 
 export async function generateDeveloperTts(request, env, fetchImpl = fetch) {
   if (env?.TTS_ROUTE !== "developer-free" || !ttsEnabled(env)
-      || request.model !== "gemini-3.8-flash-tts" || request.voice !== "Charon") {
+      || request.route !== "developer-free" || request.model !== "gemini-3.8-flash-tts" || request.voice !== "Charon") {
     throw new Error("Gemini Developer route disabled or outside scope");
   }
   // The project must remain unbilled in Google AI Studio; an API key alone
@@ -45,7 +45,7 @@ export async function generateDeveloperTts(request, env, fetchImpl = fetch) {
         type:"text", text:request.text,
         annotations:[{type:"speech_metadata",style:request.style}],
       }]}],
-      response_format:{type:"audio",mime_type:"audio/wav",sample_rate:48000},
+      response_format:{type:"audio",mime_type:"audio/wav",sample_rate:24000},
       generation_config:{speech_config:[{voice:request.voice}]},
     }),
     signal:AbortSignal.timeout(90_000),

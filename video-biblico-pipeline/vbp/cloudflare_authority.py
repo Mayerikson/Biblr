@@ -119,13 +119,13 @@ class CloudflareVoiceAuthority:
         return self._call("PUT", f"/v1/charon/approvals/{quote(pin, safe='')}", body=body, reviewer=True)
 
     def issue_charon_dispatch(self, request: CharonDispatch) -> DispatchTicket:
-        raw = self._call("POST", "/v1/charon/tickets", body=asdict(request), timeout=30)
+        raw = self._call("POST", "/v1/charon/tickets", body=request.payload(), timeout=30)
         return DispatchTicket(token=raw["token"], scope_sha256=raw["scope_sha256"], expires_at=raw["expires_at"])
 
     def dispatch_charon(self, ticket: DispatchTicket, request: CharonDispatch) -> tuple[bytes, str] | AudioStream:
         raw, mime = self._call(
             "POST", "/v1/charon/dispatch",
-            body={"ticket": asdict(ticket), "request": asdict(request)},
+            body={"ticket": asdict(ticket), "request": request.payload()},
             timeout=120, audio=True,
         )
         return raw, mime

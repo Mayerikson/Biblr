@@ -43,10 +43,17 @@ class CharonDispatch:
     purpose: str
     text: str
     style: str
+    route: str | None = None
+
+    def payload(self) -> dict:
+        data = asdict(self)
+        if self.route is None:
+            data.pop("route")
+        return data
 
     @property
     def scope_sha256(self) -> str:
-        raw = json.dumps(asdict(self), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        raw = json.dumps(self.payload(), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
@@ -187,6 +194,8 @@ def validate_charon_gateway_scope(request: CharonDispatch, approval_bytes: bytes
                  "purpose": request.purpose, "reviewer": request.reviewer}
         if (not isinstance(approval, dict) or request.provider != "gemini" or request.voice != "Charon"
                 or request.purpose != "episode_narration"
+                or (request.route or "agent-platform") not in ("agent-platform", "developer-free")
+                or approval.get("route", "agent-platform") != (request.route or "agent-platform")
                 or any(approval.get(key) != value for key, value in scope.items())):
             raise ValueError("escopo")
         hashes = approval.get("text_sha256")

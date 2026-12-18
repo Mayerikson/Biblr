@@ -427,8 +427,11 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         max_calls = int(cfg.get_path("narracao.max_calls", 60))
     except (TypeError, ValueError) as exc:
         raise StageResult("BLOCKED", "limites de TTS inválidos em [narracao]") from exc
-    if not math.isfinite(max_cost) or max_cost <= 0 or not 1 <= max_calls <= 120:
-        raise StageResult("BLOCKED", "narracao.max_cost_usd deve ser > 0 e max_calls deve ficar entre 1 e 120")
+    free_charon = voices.is_charon_developer_free(context)
+    if not math.isfinite(max_cost) or max_cost < 0 or (max_cost == 0 and not free_charon) or not 1 <= max_calls <= 120:
+        raise StageResult("BLOCKED", "narracao.max_cost_usd inválido; zero exige rota Charon Developer Free e max_calls deve ficar entre 1 e 120")
+    if free_charon:
+        max_cost = 0.0
 
     settings = context["settings"]
     model = str(settings.get("model", ""))
@@ -439,6 +442,8 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
     output_format = "wav_pcm_s24le_48000" if is_wav else str(settings.get("output_format", "mp3_44100_128"))
     language_code = "pt-BR" if is_gemini else str(settings.get("language_code", spec.default_language))
     extra_identity = [effective_identity(provider, settings)] if provider in NEW_PROVIDERS else []
+    if free_charon:
+        extra_identity.append("developer-free")
     preset = DOCUMENTARY_AUDIO_PRESET if is_gemini and profile_id == DOCUMENTARY_AUDIO_PROFILE_ID else "none"
     reference_hash = context["reference_sha256"]
     style = context.get("style", "")
