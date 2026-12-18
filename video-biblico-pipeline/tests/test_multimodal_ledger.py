@@ -269,14 +269,17 @@ def test_grant_approval_fails_closed_without_authenticated_reviewer_proof(tmp_pa
     assert ledger.list_grant_requests(status="APPROVED") == []
 
 
-def test_expired_grant_request_is_marked_expired_and_never_issued(tmp_path):
+def test_expired_grant_request_is_swept_and_never_issued(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
     request_id = _request_grant(ledger, expires=NOW + timedelta(minutes=1))
-    with pytest.raises(AuthorizationError, match="expired"):
+
+    # Expiry maintenance is independent from the disabled approval path.
+    assert ledger.expire_pending_grant_requests(now=NOW + timedelta(minutes=2)) == 1
+    assert ledger.list_grant_requests(status="EXPIRED")[0]["request_id"] == request_id
+    with pytest.raises(AuthorizationError, match="authenticated reviewer proof"):
         ledger.approve_grant_request(
             request_id, approved_by="reviewer", now=NOW + timedelta(minutes=2)
         )
-    assert ledger.list_grant_requests(status="EXPIRED")[0]["request_id"] == request_id
     assert ledger.list_grants() == []
 
 
