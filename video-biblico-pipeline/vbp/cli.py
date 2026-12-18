@@ -36,7 +36,33 @@ def cmd_multimodal(cfg, args) -> int:
     """Operações explícitas e auditáveis do ledger multimodal; requests não autorizam dispatch."""
     from .multimodal import AuthorizationLedger
 
-    ledger = AuthorizationLedger(cfg.workspace / "multimodal.sqlite3")
+    ledger = AuthorizationLedger(
+        cfg.workspace / "multimodal.sqlite3",
+        trust_store_path=getattr(args, "trust_store", None),
+    )
+    if args.action == "snapshot":
+        snapshot = ledger.grant_request_snapshot(args.request_id)
+        rendered = json.dumps(snapshot, ensure_ascii=False, indent=2) + "\\n"
+        if args.output:
+            if args.output.exists() and not args.overwrite:
+                print("arquivo de saída já existe; use --overwrite somente se intencional", file=sys.stderr)
+                return 2
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(rendered, encoding="utf-8")
+            _print({"status": "SNAPSHOT_EXPORTED", "output": str(args.output), "request_id": args.request_id})
+        else:
+            print(rendered, end="")
+        return 0
+    if args.action == "apply-signed-decision":
+        try:
+            result = ledger.apply_signed_decision(
+                args.request_id, envelope_json=args.envelope.read_bytes()
+            )
+        except (OSError, ValueError, PermissionError, KeyError) as exc:
+            print(f"decisão assinada não aplicada: {exc}", file=sys.stderr)
+            return 2
+        _print(result)
+        return 0
     if args.action == "audit":
         _print(ledger.audit_summary())
         return 0
@@ -1077,6 +1103,14 @@ def main(argv: list[str] | None = None) -> int:
     mm = sub.add_parser("multimodal", help="auditoria e revogação de autorizações multimodais")
     mm_sub = mm.add_subparsers(dest="action", required=True)
     mm_sub.add_parser("audit", help="resumo agregado de grants e reservas")
+    mm_snapshot = mm_sub.add_parser("snapshot", help="exporta snapshot imutável de solicitação para assinatura offline")
+    mm_snapshot.add_argument("--request-id", required=True)
+    mm_snapshot.add_argument("--output", type=Path)
+    mm_snapshot.add_argument("--overwrite", action="store_true")
+    mm_signed = mm_sub.add_parser("apply-signed-decision", help="verifica e aplica decisão Ed25519 usando trust store administrado pelo host")
+    mm_signed.add_argument("--request-id", required=True)
+    mm_signed.add_argument("--envelope", type=Path, required=True)
+    mm_signed.add_argument("--trust-store", type=Path, required=True)
     mm_grants = mm_sub.add_parser("grants", help="lista grants sem credenciais")
     mm_grants.add_argument("--limit", type=int, default=100)
     mm_grants.add_argument("--active-only", action="store_true")
