@@ -11,13 +11,15 @@ dependencies = [
 [project.optional-dependencies]
 pdf = ["pypdf>=5,<7", "fonttools>=4.50"]
 imagens = ["Pillow>=10"]
+security = ["cryptography>=44", "rfc8785>=0.1.4"]
 youtube = ["google-api-python-client>=2.100", "google-auth-oauthlib>=1.2"]
 voz = ["edge-tts>=7"]
 voz-google-cloud = ["google-cloud-texttospeech>=2.25,<3"]
-dev = ["pytest>=8", "Pillow>=10", "pypdf>=5,<7", "fonttools>=4.50"]
+dev = ["pytest>=8", "Pillow>=10", "pypdf>=5,<7", "fonttools>=4.50", "cryptography>=44", "rfc8785>=0.1.4"]
 
 [project.scripts]
 vbp = "vbp.cli:main"
+vbp-reviewer = "vbp.multimodal.reviewer_signing:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

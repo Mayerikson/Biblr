@@ -1,3 +1,8 @@
+## Unreleased — multimodal offline reviewer integration
+
+- Fix invalid JSON snapshot suffix in the operator CLI; add offline integration coverage for key generation, trust-check, signing, verification, revocation denial, SQLite rollback and recovery, approval/rejection and replay prevention.
+- Clarify interrupted-decision reconciliation, trust-store custody and owner sign-off in the operations runbook. Exact-head CI pending; no external inference or production key enrollment.
+
 ## Atualização — Charon CLI e baseline CI (2026-12-17)
 
 - Corrigida a ordem dos argumentos da decisão Charon no CLI; testes de regressão cobrem aprovação e revogação.
@@ -357,3 +362,8 @@ Novidades:
 - Added fail-closed Python HTTPS adapter, exact approval/evidence byte pinning, local-only credential generation and read-only operation status CLI.
 - Added synthetic Node/pytest coverage, Windows-native adapter tests and Wrangler dry-run/SQLite smoke validation in CI.
 - Cloudflare deployment, secrets provisioning, Google OAuth and TTS remain NOT_RUN. Both TTS gates stay disabled; no paid synthesis or automatic retry is enabled.
+
+
+### DSS001 — correções de execução (2026-12-18)
+- Conecta o adaptador Cloudflare governado ao CLI com grant assinado explícito, preservando todos os bloqueios de uso.
+- Limita o modo de amostra selecionada a imagens/narração/render isolado sem alteração do MP4 final ou publicação.

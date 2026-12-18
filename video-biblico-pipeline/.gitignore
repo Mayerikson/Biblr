@@ -45,3 +45,5 @@ authority-worker/.dev.vars*
 authority-worker/.authority-secrets.json
 authority-worker/dist/
 .wrangler/
+# registros locais de autorização de voz (não publicar dados do revisor)
+config/charon-authorizations/

@@ -5,6 +5,8 @@ workers_dev = true
 
 [vars]
 TTS_ENABLED = "false"
+TTS_ROUTE = "agent-platform"
+TTS_FREE_PROJECT_ACKNOWLEDGED = "false"
 TTS_BILLING_ACKNOWLEDGED = "false"
 GCP_PROJECT_ID = ""
 

@@ -36,7 +36,33 @@ def cmd_multimodal(cfg, args) -> int:
     """Operações explícitas e auditáveis do ledger multimodal; requests não autorizam dispatch."""
     from .multimodal import AuthorizationLedger
 
-    ledger = AuthorizationLedger(cfg.workspace / "multimodal.sqlite3")
+    ledger = AuthorizationLedger(
+        cfg.workspace / "multimodal.sqlite3",
+        trust_store_path=getattr(args, "trust_store", None),
+    )
+    if args.action == "snapshot":
+        snapshot = ledger.grant_request_snapshot(args.request_id)
+        rendered = json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n"
+        if args.output:
+            if args.output.exists() and not args.overwrite:
+                print("arquivo de saída já existe; use --overwrite somente se intencional", file=sys.stderr)
+                return 2
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(rendered, encoding="utf-8")
+            _print({"status": "SNAPSHOT_EXPORTED", "output": str(args.output), "request_id": args.request_id})
+        else:
+            print(rendered, end="")
+        return 0
+    if args.action == "apply-signed-decision":
+        try:
+            result = ledger.apply_signed_decision(
+                args.request_id, envelope_json=args.envelope.read_bytes()
+            )
+        except (OSError, ValueError, PermissionError, KeyError) as exc:
+            print(f"decisão assinada não aplicada: {exc}", file=sys.stderr)
+            return 2
+        _print(result)
+        return 0
     if args.action == "audit":
         _print(ledger.audit_summary())
         return 0
@@ -224,22 +250,83 @@ def _parse_image_scenes(value: str) -> list[int]:
     return ids
 
 
+def _configured_image_adapter(cfg, args):
+    """Wire the existing FLUX transport; never create a grant or call the provider here."""
+    grant_id = getattr(args, "image_grant_id", None)
+    if not grant_id:
+        if getattr(args, "images_live", False) and cfg.get_path("imagens.provedor") == "cloudflare":
+            raise ValueError("Cloudflare LIVE exige --image-grant-id com decisão assinada")
+        return None
+    if not getattr(args, "images_live", False) or cfg.get_path("imagens.provedor") != "cloudflare":
+        raise ValueError("--image-grant-id exige --images-live e imagens.provedor=cloudflare")
+    if cfg.get_path("multimodal.enabled", False) is not True:
+        raise ValueError("multimodal desabilitado; nenhuma chamada foi feita")
+    from datetime import datetime, timezone
+    from .multimodal import AuthorizationLedger
+    from .multimodal.catalog import registry_from_config
+    from .multimodal.cloudflare_images import CloudflareImageAdapter
+    from .multimodal.cloudflare_transport import CloudflareWorkersAITransport
+
+    model = cfg.get_path("imagens.cloudflare_model", "")
+    registry = registry_from_config(cfg)
+    capability = registry.get("cloudflare", model)
+    now = datetime.now(timezone.utc)
+    if (capability is None or not capability.enabled
+            or not capability.commercial_terms_current(now)
+            or capability.price is None or not capability.price.is_current(now)):
+        raise ValueError("Cloudflare sem modelo habilitado, direitos comerciais ou preço vigente")
+    ledger = AuthorizationLedger(cfg.workspace / "multimodal.sqlite3")
+    grant = ledger.get_signed_grant(grant_id)
+    profile = cfg.get_path("research.editorial_profile_id", "biblr-biblical")
+    if grant is None or not grant.permits(
+        provider_id="cloudflare", model_id=model, capability="image_generation",
+        operation="generate", cost=capability.price.estimated_cost,
+        currency=capability.price.currency, editorial_profile_id=profile, now=now,
+    ):
+        raise ValueError("grant assinado ausente, inválido, revogado ou fora de escopo")
+    account = os.environ.get(cfg.get_path("imagens.cloudflare_account_id_env", "CLOUDFLARE_ACCOUNT_ID"), "")
+    token = os.environ.get(cfg.get_path("imagens.cloudflare_api_token_env", "CLOUDFLARE_API_TOKEN"), "")
+    if not account or not token:
+        raise ValueError("credenciais Cloudflare ausentes no ambiente local")
+    return CloudflareImageAdapter(
+        account_id=account, api_token=token, model_id=model, registry=registry,
+        ledger=ledger, grant=grant, transport=CloudflareWorkersAITransport(),
+    )
+
+
 def _pipeline(cfg, args, demo: bool = False) -> Pipeline:
     providers = [FakeProvider(__import__("vbp.demo", fromlist=["responder"]).responder)] if demo or getattr(args, "fake_llm", False) else None
     return Pipeline(cfg, providers=providers, live=getattr(args, "live", False),
                     tts_live=getattr(args, "tts_live", False),
                     images_live=getattr(args, "images_live", False),
-                    image_scene_ids=getattr(args, "image_scenes", None))
+                    image_scene_ids=getattr(args, "image_scenes", None),
+                    governed_image_adapter=_configured_image_adapter(cfg, args),
+                    retry_charon_reviewer=getattr(args, "retry_charon_uncertain", None))
 
 
 def cmd_run(cfg, args) -> int:
     rebuild = getattr(args, "rebuild_storyboard", False)
+    if getattr(args, "retry_charon_uncertain", None) is not None and (
+            not args.episode or len(args.image_scenes or []) != 1 or (args.until or "").upper() != "NARRACAO"
+            or not args.tts_live or args.live or args.images_live or args.publicar_em or rebuild):
+        print("--retry-charon-uncertain exige uma cena, NARRACAO e --tts-live, sem imagens ou publicação", file=sys.stderr)
+        return 2
     if rebuild and (not args.episode or (args.until and args.until.upper() != "STORYBOARD")
                     or args.live or args.tts_live or args.images_live or args.image_scenes
                     or args.publicar_em):
         print("--rebuild-storyboard exige --episode e aceita apenas a etapa STORYBOARD, sem opções de mídia ou publicação", file=sys.stderr)
         return 2
-    pipe = _pipeline(cfg, args)
+    if getattr(args, "image_scenes", None) and (
+        not args.episode or (args.until or "").upper() not in ("IMAGENS", "NARRACAO", "RENDER")
+        or args.live or args.publicar_em or ((args.until or "").upper() == "NARRACAO" and args.images_live)
+    ):
+        print("--image-scenes exige --episode e --until IMAGENS, NARRACAO ou RENDER, sem publicação ou imagens LIVE na narração", file=sys.stderr)
+        return 2
+    try:
+        pipe = _pipeline(cfg, args)
+    except (ValueError, PermissionError) as exc:
+        print(f"preflight: {exc}", file=sys.stderr)
+        return 2
     ids = [args.episode.upper()] if args.episode else [e["id"] for e in pipe.state.episodes()
                                                        if e["status"] not in ("PUBLICADO",)]
     rc = 0
@@ -248,7 +335,9 @@ def cmd_run(cfg, args) -> int:
         print(f"\n{ep_id}: {summary['status']}  (run {summary['run_id']}, resumo em {pipe.obs.dir / 'run_summary.json'})")
         if summary["status"] == "CANCELLED":
             return 130
-        if summary["status"] == "FAIL" or (rebuild and summary["status"] == "BLOCKED"):
+        if summary["status"] == "FAIL" or (
+            (rebuild or getattr(args, "image_scenes", None)) and summary["status"] == "BLOCKED"
+        ):
             rc = 1
     return rc
 
@@ -1069,7 +1158,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--images-live", action="store_true",
                    help="autoriza geração paga de imagens Cloudflare (independente de --live e --tts-live; respeita limites)")
     r.add_argument("--image-scenes", type=_parse_image_scenes,
-                   help="IDs das cenas a processar, separados por vírgula (ex.: 1,8,10); padrão: todas")
+                   help="IDs das cenas; --until IMAGENS, NARRACAO ou RENDER (amostra isolada); padrão: todas")
+    r.add_argument("--retry-charon-uncertain", metavar="REVIEWER",
+                   help="autoriza UMA nova tentativa Charon gratuita após resultado incerto; quota anterior pode ter sido consumida")
+    r.add_argument("--image-grant-id", help="ID de grant Cloudflare já aprovado por decisão assinada")
     r.add_argument("--publicar-em", help="agendamento ISO 8601 UTC, ex.: 2026-12-01T21:00:00Z")
     r.add_argument("--fake-llm", action="store_true", help="usa o LLM de demonstração (sem custo)")
     r.add_argument("--rebuild-storyboard", action="store_true", help="reconstrói somente o storyboard, preservando o roteiro")
@@ -1077,6 +1169,14 @@ def main(argv: list[str] | None = None) -> int:
     mm = sub.add_parser("multimodal", help="auditoria e revogação de autorizações multimodais")
     mm_sub = mm.add_subparsers(dest="action", required=True)
     mm_sub.add_parser("audit", help="resumo agregado de grants e reservas")
+    mm_snapshot = mm_sub.add_parser("snapshot", help="exporta snapshot imutável de solicitação para assinatura offline")
+    mm_snapshot.add_argument("--request-id", required=True)
+    mm_snapshot.add_argument("--output", type=Path)
+    mm_snapshot.add_argument("--overwrite", action="store_true")
+    mm_signed = mm_sub.add_parser("apply-signed-decision", help="verifica e aplica decisão Ed25519 usando trust store administrado pelo host")
+    mm_signed.add_argument("--request-id", required=True)
+    mm_signed.add_argument("--envelope", type=Path, required=True)
+    mm_signed.add_argument("--trust-store", type=Path, required=True)
     mm_grants = mm_sub.add_parser("grants", help="lista grants sem credenciais")
     mm_grants.add_argument("--limit", type=int, default=100)
     mm_grants.add_argument("--active-only", action="store_true")

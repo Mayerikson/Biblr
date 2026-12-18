@@ -143,3 +143,35 @@ Every update must distinguish:
 Never report a GitHub CI pass as proof that the owner-local workspace has Charon assets, rights authorization, API access, research approvals, real images or a completed documentary.
 
 **Current repository-recorded status:** Charon rights pending verification; DSS001 TTS previously recorded as NOT_RUN; no current local workspace inspection has been performed by this runbook. The next action is Phase A on the owner's machine, not a speculative live API call.
+
+
+## 10. Four-scene acceptance run — 2026-12-18
+
+The existing sample integration on this branch selects scenes 1–4 for images, narration and an isolated render. The editorial references corrected in PR #157 are included here without changing narration or visual direction (27 scene IDs maintained; references only in scenes 11–12). The scene 1 and 6 narration already qualifies the traditional discovery account; do not regenerate either.
+
+First reconcile the actual Windows workspace, not an empty test database. From the current checkout, use the read-only status commands below (no inference):
+
+```bat
+git status -sb
+python scripts\vbp.py status
+python scripts\vbp.py research status
+python scripts\vbp.py research claim-status --claim-id claim-504cd718406b17ce5531c61892ce83ad
+python scripts\vbp.py voice inspect-charon --library workspace\voices
+```
+
+Compare the canonical repository script/storyboard with the owner-local files and preserve the latter before any intentional replacement; the updated reference hashes require a new editorial seal. Do not overwrite or reinitialize the production workspace. The reviewed claim and source captures must be reconciled using their actual hashes; no automatic approval. A previously reported REVISION_REQUIRED decision is not replaced by the revised text alone.
+
+Public provider documentation checked on 2026-12-18:
+- Google lists Charon as a prebuilt informative voice: https://ai.google.dev/gemini-api/docs/speech-generation .
+- The exact `gemini-3.8-flash-tts` pricing table lists standard free-tier text input and audio output, subject to actual account eligibility/quota; free-tier content may be used for product improvement. Paid audio pricing changes on 2027-01-01. https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash-tts .
+- Gemini additional terms state Google does not claim ownership of generated original content; this does not establish rights over the local reference, third-party content, or account-specific terms. https://ai.google.dev/gemini-api/terms .
+- Cloudflare Workers AI publishes a shared 10,000-neuron daily free allocation, with excess on Workers Paid billed; FLUX.2 Klein 4B output is listed at 26.05 neurons / 512x512 tile. https://developers.cloudflare.com/workers-ai/platform/pricing/ . Actual account plan, remaining quota, tile rounding, exact BFL endpoint terms and usage receipt are unresolved (#160).
+- This execution environment has no configured voice-authority URL/token, Cloudflare account/token or OpenRouter key. No external production calls or actual audio/video were made. #104 and #160 remain OPEN.
+
+After all editorial, rights, authorization and zero-cost account gates pass, the existing CLI invocation is:
+```bat
+python scripts\vbp.py run -e DSS001 --image-scenes 1,2,3,4 --until RENDER --tts-live --images-live --image-grant-id SIGNED_GRANT_ID
+```
+**Do not run this command now:** live flags authorize provider calls that can be billable, and the account/gates are not established. Replace SIGNED_GRANT_ID only with an actual valid scoped signed grant. The workspace episode must already contain the approved script/storyboard; do not use a fake LLM, external/manual images, alternate voice, or publication flag. Inspect the run summary for BLOCKED rather than relying on the CLI exit code alone.
+
+Expected artifact: `workspace/episodios/DSS001/samples/sample-*/video.mp4` (under the configured workspace), with selected scene media and subtitles. Acceptance: actual Charon audio, FLUX provider provenance, four scenes only, target 83–89 s (measure actual duration), no placeholders, manual listening/playback and subtitle timing review. Record output path, hashes, provider usage and any defects. Do not run the full 27 scenes until that real sample passes. Reuse validated scene assets; no public upload.

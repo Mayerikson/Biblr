@@ -203,3 +203,44 @@ second grant to recover from uncertainty.
 This section is a design contract, not an implementation claim. Until the sequence is
 complete, grant approval and rejection remain disabled, providers remain disabled,
 and no live inference or spend is permitted.
+
+### Implementation status — 2026-12-18
+
+Phase 1 of section 8 is implemented in stacked PR #164:
+- Side-effect-free Ed25519 proof verification using the vetted `cryptography` package.
+- RFC 8785 canonical JSON, duplicate-key rejection, domain-separated signatures and strict base64url decoding.
+- Immutable request-snapshot digest binding, trusted key/subject/role checks, key activation/expiry/revocation checks, requester separation, bounded proof lifetime, and provider/model/capability/operation/currency/budget scope checks.
+- Positive and negative offline tests.
+
+This is **verification only**. It does not mutate SQLite, consume/replay-protect nonces, persist decisions, approve/reject requests, issue grants, enroll keys, or activate providers. Those operations remain blocked pending the atomic transaction/replay implementation, out-of-band trust-store administration, exact-SHA CI, and security review. No production key or private key material is stored in the repository.
+
+### Atomic signed-decision implementation — phase 2
+
+The second implementation slice is implemented on the feature branch. Exact HEAD `65e7378f6dae98ca7a3bd158d900682954be4560` passed CI #2133 (push) and #2134 (pull request), with all three workflows passing in both runs and 1,076 Python tests passing.
+
+- The ledger reads the reviewer trust store only from a host-configured `trust_store_path`; the decision API no longer accepts caller-supplied trust-store JSON. A missing or unavailable host trust store fails closed.
+- `apply_signed_decision()` opens `BEGIN IMMEDIATE`, reloads the pending request, checks its expiry and immutable snapshot, verifies the signed envelope, and applies the decision inside the same SQLite transaction.
+- Approval inserts the scoped grant, immutable decision record, and APPROVED request transition atomically. Rejection inserts the immutable decision record and REJECTED transition without creating a grant.
+- Decision ID, request ID, and nonce digest have database uniqueness constraints. Replays and duplicate nonces are rejected.
+- Reviewer decision records have SQLite triggers rejecting UPDATE and DELETE operations.
+- Audit queries expose decision metadata and digests, never private keys or credentials.
+- Tests cover approval, rejection, forged signatures, expired requests, replay, cross-request nonce reuse, concurrent duplicate approvals, missing host trust configuration, and append-only audit behavior.
+
+The trust-store file and its parent directory remain part of the host administrator's trust boundary and must be provisioned and permissioned out-of-band. The later phase 3 section below documents the offline signing CLI; neither phase enrolls or rotates keys.
+
+**Not yet enabled:** no provider activation, inference, publication, credential creation, quota use, or spend. Keep PR #164 in Draft until exact final-SHA CI passes and the repository owner completes the designated owner review. The repository owner has waived the separate-independent-review requirement in PR #147; do not describe this waiver as independent review. Host trust-store provisioning and key enrollment remain administrator-controlled.
+
+### Offline reviewer signing utility — phase 3
+
+Added the separate `vbp-reviewer` command (security extra required):
+
+- `keygen` creates an Ed25519 keypair; private key is encrypted PKCS#8 PEM with an interactive passphrase and restrictive POSIX file mode. Existing key material is never overwritten. Public metadata is **not enrolled** and requires administrator review.
+- `sign` signs a request snapshot with RFC 8785 + domain-separated Ed25519. It enforces reviewer/requester separation, exact snapshot fields, bounded proof lifetime (maximum 15 minutes), random 32-byte nonce, and signed rejection rationale.
+- `verify` performs offline verification against the administrator trust store and request snapshot without applying the decision.
+- `trust-check` validates the entire trust store (record shape, unique key IDs/public keys, key validity intervals, scope bounds, duplicate scopes and currency codes) without modifying it or exposing public-key bytes.
+- `vbp multimodal snapshot` exports the persisted immutable request snapshot.
+- `vbp multimodal apply-signed-decision` loads the externally provisioned trust store and atomically applies a verified proof. It does not call a provider.
+
+The trust-store runbook documents the complete offline flow and the distinction between public-key metadata and administrator enrollment. Windows private-key ACLs remain a host setup responsibility; the tool does not attempt to modify Windows ACLs automatically.
+
+**Current gate:** key generation and signing do not enroll reviewers or confer authority. The public key must be reviewed and enrolled by the designated repository owner/trust administrator under the owner-review policy recorded in PR #147. The latest branch commits are undergoing exact-SHA CI. PR #164 remains Draft pending final exact-SHA CI and owner sign-off. The separate Cloudflare/BFL commercial-rights decision in Issue #160 remains a distinct provider-activation gate.

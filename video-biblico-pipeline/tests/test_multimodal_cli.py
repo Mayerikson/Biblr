@@ -95,3 +95,44 @@ def test_multimodal_rejection_cli_fails_closed_even_with_confirmation(tmp_path, 
     assert "authenticated reviewer proof" in capsys.readouterr().err
     assert ledger.list_grant_requests(status="PENDING")[0]["request_id"] == request_id
     assert ledger.list_grant_requests(status="REJECTED") == []
+
+
+def test_image_grant_requires_explicit_provider_consent(cfg):
+    import pytest
+    with pytest.raises(ValueError, match="--images-live"):
+        cli._configured_image_adapter(cfg, SimpleNamespace(image_grant_id="g", images_live=False))
+
+
+def test_image_grant_does_not_enable_disabled_multimodal(cfg):
+    import pytest
+    cfg["imagens"]["provedor"] = "cloudflare"
+    with pytest.raises(ValueError, match="desabilitado"):
+        cli._configured_image_adapter(cfg, SimpleNamespace(image_grant_id="g", images_live=True))
+
+
+def test_unsigned_grant_cannot_be_used_by_cli(tmp_path):
+    from vbp.multimodal import AuthorizationLedger
+    from vbp.multimodal.contracts import AuthorizationGrant
+    ledger = AuthorizationLedger(tmp_path / "multimodal.sqlite3")
+    now = datetime.now(timezone.utc)
+    grant = AuthorizationGrant(
+        grant_id="synthetic-unsigned", provider_id="cloudflare", model_id="flux-test",
+        capability="image_generation", operation="generate", max_cost="0.25",
+        currency="USD", approved_by="fixture", approved_at=now,
+        expires_at=now + timedelta(days=1),
+    )
+    ledger._persist_grant(grant)  # synthetic legacy fixture, not production authorization
+    assert ledger.get_grant(grant.grant_id) is not None
+    assert ledger.get_signed_grant(grant.grant_id) is None
+
+
+
+def test_selected_sample_blocked_returns_nonzero(monkeypatch):
+    pipe = SimpleNamespace(
+        run=lambda *a, **kw: {"status": "BLOCKED", "run_id": "synthetic"},
+        obs=SimpleNamespace(dir=__import__("pathlib").Path("synthetic")),
+    )
+    monkeypatch.setattr(cli, "_pipeline", lambda *a: pipe)
+    args = SimpleNamespace(episode="DSS001", until="RENDER", image_scenes=[1, 2, 3, 4],
+                           live=False, publicar_em=None, rebuild_storyboard=False)
+    assert cli.cmd_run(None, args) == 1

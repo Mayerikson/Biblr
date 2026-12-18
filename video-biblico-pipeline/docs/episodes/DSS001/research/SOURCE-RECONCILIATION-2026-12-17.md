@@ -80,3 +80,54 @@ O artigo de Uziel et al. (2026), *Searching for Changes: The Use of High-resolut
 
 
 Ver também `SOURCE-ID-CROSSWALK.md` para o mapeamento explícito entre os 12 IDs da matriz visual e as oito chaves do manifesto. Após a correção da URL canônica da IAA, existem três correspondências exatas por URL.
+
+## Checagem pública de acesso e escopo das oito fontes do manifesto — 2026-12-17
+
+**Natureza:** verificação externa assistida por navegador para confirmar disponibilidade pública, metadados e escopo aparente. Não é captura no Research Store, não compara hashes do SQLite e não constitui decisão humana append-only. Nenhuma fonte foi marcada `VERIFIED` e nenhuma claim foi marcada `APPROVED`.
+
+| Chave | Resultado da checagem pública | Uso/limite confirmado |
+|---|---|---|
+| DSS-SRC-001 | A página da Library of Congress abriu integralmente. | Sustenta a descoberta inicial de 1947, sete rolos, busca de quase uma década, milhares de fragmentos em onze cavernas, datação ampla e aridez regional. Manter as perguntas sobre identidade dos depositantes como debate. |
+| DSS-SRC-002 | A página de capítulo da Oxford Research Encyclopedia não foi acessível pelo leitor público usado nesta checagem. | Não usar como evidência de texto integral. Metadados/abstract, se capturados, só sustentam o que estiver efetivamente visível. Obter acesso autorizado para argumentos específicos do capítulo. |
+| DSS-SRC-003 | A página de capítulo da Oxford Research Encyclopedia não foi acessível pelo leitor público usado nesta checagem. | Mesma restrição: não atribuir argumentos arqueológicos ao capítulo integral a partir de metadados. |
+| DSS-SRC-004 | Artigo SAGE abriu como Open Access; autoria, título e data de publicação (25/07/2023) visíveis. | O resumo informa cerca de trinta composições aramaicas; o texto também estima que correspondem a aproximadamente 10–15% dos manuscritos de Qumran (cerca de 120–130 de mais de 900). É recorte do corpus aramaico, não estatística de todo o conjunto. |
+| DSS-SRC-005 | O portal Digital Dead Sea Scrolls não foi acessível pelo leitor público usado nesta checagem. | Não declarar a fonte indisponível em definitivo. A ficha de objeto deve ser capturada/inspecionada separadamente quando necessária; acesso público a uma imagem não concede licença audiovisual. |
+| DSS-SRC-006 | Página institucional do Israel Museum abriu; autora Hasia Rimon e data abril de 2026 confirmadas. | A curadora informa comprimento aproximado de 7,17 m, em vez dos 7,34 m tradicionalmente citados; descreve 17 folhas de pele animal, provavelmente ovelha ou cabra, e campanha com mais de mil imagens em 2024–2025. Também declara questões materiais ainda não resolvidas. Atribuir esses dados ao Grande Rolo de Isaías, não a todos os manuscritos. |
+| DSS-SRC-007 | Página atual da Israel Antiquities Authority abriu integralmente. | A própria página qualifica o relato da pedra com “As the story goes”; registra sete rolos iniciais, dez cavernas adicionais, restos de mais de 900 manuscritos e cerca de 500 rolos representados por fragmentos da Caverna 4. Distinguir manuscritos, textos, rolos e fragmentos. |
+| DSS-SRC-008 | PDF técnico abriu; seis páginas; autores e licença CC BY 4.0 aparecem no documento. | Sustenta o histórico de monitoramento multiespectral e protocolos de imagem. A licença do artigo não licencia automaticamente fotografias ou imagens de terceiros nele reproduzidas. |
+
+### Consequências para a revisão editorial
+
+1. A narrativa da descoberta deve conservar a ressalva de tradição/relato para o episódio da pedra; a página da IAA usa explicitamente “As the story goes”.
+2. A contagem deve conservar a unidade e a formulação da fonte. “Mais de 900 manuscritos” não deve ser convertido em “900 fragmentos” ou “900 composições”.
+3. O dado de 7,17 m é uma medição curatorial de 2026 atribuída a Hasia Rimon; registrar a divergência em relação aos 7,34 m históricos, sem apagar a proveniência da medida anterior.
+4. O artigo de Jones é adequado para contextualizar o corpus aramaico, mas não deve fundamentar afirmações sobre todos os manuscritos.
+5. As páginas Oxford e o portal Digital Dead Sea Scrolls continuam pendentes de captura e inspeção no ambiente local. Falha de acesso pelo navegador desta checagem não prova falha de ingestão HTTP do Biblr.
+6. A fonte de imagem multiespectral pode sustentar a explicação técnica de monitoramento, mas não a reutilização de imagens sem licença própria.
+
+### Próxima operação verificável
+
+Executar o runbook local de captura das oito URLs no SQLite existente, guardar o relatório `DSS001-capture.json`, comparar o conteúdo capturado com as páginas originais e exportar `DSS001-review-queue.json`. Depois disso, o revisor humano deve registrar decisões individuais `VERIFIED/REJECTED/REVIEW_REQUIRED/INACCESSIBLE` por fonte e `APPROVED/REJECTED/REVISION_REQUIRED` por claim, sempre vinculadas aos hashes efetivamente capturados. Esta checagem externa não preenche esses ledgers.
+
+## Achado adicional — claim textual de Isaías 53:11 e 2:9b–10
+
+A matriz de evidências marca a cena 12 como PASS, mas as referências específicas incluem o blog Evangelical Textual Criticism (Meade, 2020) e o agregador Evidencepage. A própria reconciliação documental já determina que essas duas páginas não sejam promovidas automaticamente como evidência final.
+
+A bibliografia também cita Eugene Ulrich (2015), mas a matriz ainda não informa página, seção ou localizador que demonstre exatamente qual parte da análise sustenta cada uma das duas afirmações. Portanto:
+
+- manter a redação prudente atual, sem declarar qual leitura é original;
+- não considerar a claim plenamente fechada só pela presença de URLs na matriz;
+- localizar e registrar páginas/localizadores precisos de Ulrich ou de outra edição crítica/publicação acadêmica acessível;
+- separar a evidência para Isaías 53:11 (“luz”) da evidência para Isaías 2:9b–10 (ausência no 1QIsaᵃ e testemunhos paralelos);
+- manter a cena 12 em revisão até que cada afirmação tenha evidência primária/acadêmica adequada e decisão humana append-only.
+
+Esta é uma lacuna documental identificada na checagem; não é uma rejeição da afirmação nem uma decisão no ledger de claims.
+
+
+## Retomada operacional DSS001 — 17/12/2026 (America/Sao_Paulo)
+
+- O relatório local `DSS001-capture.json` (arquivo recuperado do owner, não uma nova captura) registra 8 tentativas, 3 fontes ingeridas, 17 evidências e 5 falhas: 4 HTTP 403 (001–004) e 1 negociação TLS (005). As fontes 006/007/008 foram capturadas e permanecem UNVERIFIED. A fila local `DSS001-review-queue.json` registra 8 fontes e 1 claim pendentes, sem revisão humana. Não repetir as três capturas bem-sucedidas. A claim da descoberta contém detalhes do relato tradicional; manter a formulação cautelosa já existente no roteiro.
+- Para a cena 12, duas referências acadêmicas acessíveis foram localizadas e lidas nos trechos pertinentes: Darrell D. Hannah — Isaiah within Judaism of the Second Temple Period, in Isaiah in the New Testament (2005), p. 9 (https://api.pageplace.de/preview/DT0400.9780567611666_A23695789/preview-9780567611666_A23695789.pdf#page=22), e Joshua R. Scott — Second Temple Jewish Messianism as Social Political Discourse, University of Michigan PhD dissertation (2022), p. 41 (https://deepblue.lib.umich.edu/bitstream/handle/2027.42/174405/scottjos_1.pdf?sequence=1#page=53). A primeira sustenta 53:11; a segunda documenta a diferença em 2:9b–10, sem resolver a direção da variante. Substituídas as referências de blog/agregador no roteiro JSON/Markdown e nas cenas 11/12; narração, prompts, enquadramentos e as 27 cenas permanecem idênticos. Não registrar essas consultas como ingestão do Research Store nem fingir decisões no ledger. O registro histórico de auditoria é preservado.
+- Backup do owner `BIBLR-V1.2-PROJETO.zip` de 10/12 inspecionado: o master Charon e referencia.wav têm o mesmo SHA-256 público já registrado (b7771ef820fade744e74238a0281b24cc4c5ddbc39919569750821abfd109c3d), WAV PCM24, mono 48 kHz, 18,74 s. Há um smoke TTS MP3 de 10,848 s e um JPEG FLUX de 512×512; não são comprovadamente mídias finais por cena. Registro de ativos DSS001 do backup vazio. Sem narração integral, imagens definitivas ou MP4 DSS001 nesse backup. Estado do Windows atual ainda precisa ser confirmado; não copiar credenciais nem regenerar arquivos existentes.
+- Amostra planejada: cenas oficiais 1–4 (193 palavras; 83–89 s estimados a 140–130 ppm), movimentos pan_right, pan_left, pan_right e zoom_in_slow, Charon documental e SRT sincronizado ao áudio real. Nenhuma mídia produzida nesta atualização: dependem de revisão dos hashes, direitos, autorização Charon (Issue #104), direitos dos ativos e orçamento. Não substituir por voz diferente ou placeholder.
+- Próxima operação: recuperar os arquivos reais do workspace Windows atual e os registros de aprovação/direitos para as cenas 1–4, reconciliar a fila já capturada e completar os gates antes de renderizar a amostra. Nenhum novo recurso de software ou provedor será desenvolvido nesta frente.

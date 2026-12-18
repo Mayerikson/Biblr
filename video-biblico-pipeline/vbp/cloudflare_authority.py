@@ -32,7 +32,8 @@ class CloudflareVoiceAuthority:
         token = self.reviewer_token if reviewer else self.app_token
         if not token:
             raise AuthorityError("credencial da autoridade externa ausente")
-        headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
+        headers = {"Authorization": "Bearer " + token, "Accept": "application/json",
+                   "User-Agent": "Biblr-VoiceAuthority/1.0"}
         data = None
         if body is not None:
             data = json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
@@ -119,13 +120,13 @@ class CloudflareVoiceAuthority:
         return self._call("PUT", f"/v1/charon/approvals/{quote(pin, safe='')}", body=body, reviewer=True)
 
     def issue_charon_dispatch(self, request: CharonDispatch) -> DispatchTicket:
-        raw = self._call("POST", "/v1/charon/tickets", body=asdict(request), timeout=30)
+        raw = self._call("POST", "/v1/charon/tickets", body=request.payload(), timeout=30)
         return DispatchTicket(token=raw["token"], scope_sha256=raw["scope_sha256"], expires_at=raw["expires_at"])
 
     def dispatch_charon(self, ticket: DispatchTicket, request: CharonDispatch) -> tuple[bytes, str] | AudioStream:
         raw, mime = self._call(
             "POST", "/v1/charon/dispatch",
-            body={"ticket": asdict(ticket), "request": asdict(request)},
+            body={"ticket": asdict(ticket), "request": request.payload()},
             timeout=120, audio=True,
         )
         return raw, mime
