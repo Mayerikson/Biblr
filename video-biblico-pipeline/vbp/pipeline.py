@@ -95,8 +95,9 @@ class Pipeline:
         if not ep:
             raise ValueError(f"episódio {ep_id} não existe (use import-pauta ou add)")
         if self.image_scene_ids:
-            if (until or "").upper() not in ("IMAGENS", "RENDER") or self.live or publish_at or rebuild_storyboard:
-                raise ValueError("seleção de cenas exige IMAGENS ou RENDER, sem publicação ou reconstrução")
+            if ((until or "").upper() not in ("IMAGENS", "NARRACAO", "RENDER") or self.live or publish_at or rebuild_storyboard
+                    or ((until or "").upper() == "NARRACAO" and self.images_live)):
+                raise ValueError("seleção de cenas exige IMAGENS, NARRACAO ou RENDER, sem publicação, reconstrução ou imagens LIVE na narração")
             # Partial production never regenerates an unapproved full script.
             valid, reason = approval.is_approved(self.state, ep_id, self.ep_dir(ep_id))
             if not valid:
@@ -147,6 +148,10 @@ class Pipeline:
                       ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
                       ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
                       ("PUBLICACAO", lambda e, i: self.stage_publish(e, i, publish_at))]
+        if self.image_scene_ids and (until or "").upper() == "NARRACAO":
+            # Audio-only scoped run: reuse the approved board and scene media
+            # ledger without calling or requiring an image provider.
+            stages = [(name, fn) for name, fn in stages if name != "IMAGENS"]
         if rebuild_storyboard:
             def rebuild(e: dict, info: dict) -> None:
                 if ((until and until.upper() != "STORYBOARD") or publish_at

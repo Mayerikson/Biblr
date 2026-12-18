@@ -311,10 +311,10 @@ def cmd_run(cfg, args) -> int:
         print("--rebuild-storyboard exige --episode e aceita apenas a etapa STORYBOARD, sem opções de mídia ou publicação", file=sys.stderr)
         return 2
     if getattr(args, "image_scenes", None) and (
-        not args.episode or (args.until or "").upper() not in ("IMAGENS", "RENDER")
-        or args.live or args.publicar_em
+        not args.episode or (args.until or "").upper() not in ("IMAGENS", "NARRACAO", "RENDER")
+        or args.live or args.publicar_em or ((args.until or "").upper() == "NARRACAO" and args.images_live)
     ):
-        print("--image-scenes exige --episode e --until IMAGENS ou RENDER, sem publicação", file=sys.stderr)
+        print("--image-scenes exige --episode e --until IMAGENS, NARRACAO ou RENDER, sem publicação ou imagens LIVE na narração", file=sys.stderr)
         return 2
     try:
         pipe = _pipeline(cfg, args)
@@ -1152,7 +1152,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--images-live", action="store_true",
                    help="autoriza geração paga de imagens Cloudflare (independente de --live e --tts-live; respeita limites)")
     r.add_argument("--image-scenes", type=_parse_image_scenes,
-                   help="IDs das cenas; --until IMAGENS ou RENDER (amostra isolada); padrão: todas")
+                   help="IDs das cenas; --until IMAGENS, NARRACAO ou RENDER (amostra isolada); padrão: todas")
     r.add_argument("--image-grant-id", help="ID de grant Cloudflare já aprovado por decisão assinada")
     r.add_argument("--publicar-em", help="agendamento ISO 8601 UTC, ex.: 2026-12-01T21:00:00Z")
     r.add_argument("--fake-llm", action="store_true", help="usa o LLM de demonstração (sem custo)")

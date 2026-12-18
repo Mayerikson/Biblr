@@ -417,3 +417,32 @@ def test_live_sample_checks_charon_before_images(make_pipeline, cfg, episode, mo
     assert result["status"] == "BLOCKED"
     assert _statuses(result) == {"PREFLIGHT_CHARON": "BLOCKED"}
     assert not (folder / "samples").exists()
+
+
+def test_selected_audio_only_never_calls_images_or_marks_full_episode_ready(make_pipeline, cfg, episode, monkeypatch):
+    from vbp import media
+    from vbp.pipeline import Pipeline
+
+    initial = make_pipeline()
+    initial.state.add_episode(*episode)
+    initial.run("EP001")
+    folder = initial.ep_dir("EP001")
+    approved = approval.approve(initial.state, "EP001", folder, "synthetic-test-reviewer")
+    scene = json.loads((folder / "storyboard.json").read_text(encoding="utf-8"))["cenas"][0]["id"]
+    seen = []
+    def narration(board, ep_dir, cfg, **kwargs):
+        seen.extend(sc["id"] for sc in board["cenas"])
+        assert kwargs["allow_paid"] is True
+        return {"geradas": 1, "reaproveitadas": 0}
+    monkeypatch.setattr(media, "make_narration", narration)
+    monkeypatch.setattr(media, "make_images", lambda *args, **kwargs: pytest.fail("image stage called"))
+    sample = Pipeline(cfg, image_scene_ids=[scene], tts_live=True, echo=False)
+    result = sample.run("EP001", until="NARRACAO")
+    assert _statuses(result)["NARRACAO"] == "PASS"
+    assert "IMAGENS" not in _statuses(result)
+    assert seen == [scene]
+    assert sample.state.episode("EP001")["status"] == "APROVADO"
+    assert approval.content_hash(folder) == approved
+    assert not (folder / "video.mp4").exists()
+    with pytest.raises(ValueError, match="seleção de cenas"):
+        Pipeline(cfg, image_scene_ids=[scene], images_live=True, echo=False).run("EP001", until="NARRACAO")
