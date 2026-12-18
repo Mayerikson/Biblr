@@ -147,7 +147,6 @@ def _scope_allows(scope: Any, request: Mapping[str, Any]) -> bool:
 
 def validate_trust_store(trust_store_json: str | bytes) -> dict[str, Any]:
     """Validate the complete administrator trust store without exposing key bytes."""
-    validate_trust_store(trust_store_json)
     trust = _load_json(trust_store_json, label="trust store")
     if not isinstance(trust, dict) or set(trust) != {"schema", "keys"} or trust["schema"] != TRUST_SCHEMA:
         raise ReviewerProofError("unsupported trust-store schema")
@@ -227,6 +226,7 @@ def verify_decision_envelope(
     single SQLite transaction. This function is intentionally side-effect free.
     """
     envelope = _load_json(envelope_json, label="envelope")
+    validate_trust_store(trust_store_json)
     trust = _load_json(trust_store_json, label="trust store")
     if not isinstance(envelope, dict) or set(envelope) != {"payload", "signature"}:
         raise ReviewerProofError("envelope must contain exactly payload and signature")
