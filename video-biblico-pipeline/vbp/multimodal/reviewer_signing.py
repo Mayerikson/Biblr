@@ -22,7 +22,7 @@ import rfc8785
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from .reviewer_proof import DOMAIN, PAYLOAD_SCHEMA, ReviewerProofError, verify_decision_envelope
+from .reviewer_proof import DOMAIN, PAYLOAD_SCHEMA, ReviewerProofError, validate_trust_store, verify_decision_envelope
 
 
 def _b64(value: bytes) -> str:
@@ -205,6 +205,9 @@ def main(argv: list[str] | None = None) -> int:
     sign.add_argument("--output", type=Path, required=True)
     sign.add_argument("--force", action="store_true")
 
+    trust_check = commands.add_parser("trust-check", help="validates the full admin trust store without changing it")
+    trust_check.add_argument("--trust-store", type=Path, required=True)
+
     verify = commands.add_parser("verify", help="offline proof verification against an admin trust store")
     verify.add_argument("--request-snapshot", type=Path, required=True)
     verify.add_argument("--trust-store", type=Path, required=True)
@@ -219,6 +222,10 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(json.dumps(result, ensure_ascii=False, indent=2))
             print("NOT ENROLLED: public metadata requires separate administrator review.")
+            return 0
+        if args.command == "trust-check":
+            result = validate_trust_store(args.trust_store.read_bytes())
+            print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
         if args.command == "sign":
             snapshot = json.loads(args.request_snapshot.read_text(encoding="utf-8"))
