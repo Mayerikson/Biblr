@@ -30,21 +30,39 @@ class Manifest:
         self.path = folder / "manifesto.json"
         self.data: dict = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
 
+    def cloudflare_provenance_valid(self, stem: str, found: Path) -> bool:
+        """Validate the image/sidecar pair before reusing a Cloudflare artifact."""
+        entry = self.data.get(stem, {})
+        if entry.get("proveniencia") != "cloudflare_workers_ai":
+            return False
+        try:
+            digest = sha256_file(found)
+            provenance = json.loads(
+                found.with_suffix(found.suffix + ".json").read_text(encoding="utf-8")
+            )
+            return (
+                entry.get("arquivo") == found.name
+                and entry.get("arquivo_hash") == digest
+                and provenance.get("provider") == "cloudflare_workers_ai"
+                and provenance.get("image_sha256") == digest
+            )
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            return False
+
     def reusable(self, stem: str, found: Path, input_hash: str) -> bool:
         """True se o arquivo existente serve para a entrada atual; se estiver velho, arquiva e devolve False."""
         entry = self.data.get(stem)
         file_hash = sha256_file(found)
+        if entry and entry.get("proveniencia") == "cloudflare_workers_ai":
+            if not self.cloudflare_provenance_valid(stem, found):
+                return False
         if entry and entry["arquivo_hash"] == file_hash:
-            if entry.get("proveniencia") == "cloudflare_workers_ai":
-                sidecar = found.with_suffix(found.suffix + ".json")
-                try:
-                    provenance = json.loads(sidecar.read_text(encoding="utf-8"))
-                    if provenance.get("image_sha256") != file_hash:
-                        return False
-                except (OSError, ValueError, TypeError, json.JSONDecodeError):
-                    return False
             if entry["entrada"] == input_hash:
                 return True
+        if entry and entry.get("proveniencia") == "cloudflare_workers_ai":
+            # A crash between per-file replacements must never reclassify a
+            # generated Cloudflare image as a user-supplied external asset.
+            return False
             self._archive(found)
             del self.data[stem]
             self.save()
