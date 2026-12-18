@@ -49,8 +49,7 @@ an owner-approved grant lifecycle and a verified provider quote are wired in.
 
 ## Remaining integration work
 
-- Add a reviewed grant-issuance/revocation command backed by the owner approval
-  workflow; never auto-approve on configuration load.
+- Implement authenticated grant issuance backed by an operator-managed trust anchor and a proof bound to the immutable request; do not expose direct grant insertion as an operational command.
 - Adapt `media.make_images` to create one stable idempotency key per episode
   and scene, resolve the catalog entry, load the ledger and call this adapter.
 - Preserve the current cache/manifest behavior and keep local, placeholder and
