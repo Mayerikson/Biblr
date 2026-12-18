@@ -46,10 +46,17 @@ def reserve(ledger, key="idempotency-1", cost="0.40"):
     )
 
 
+def test_public_add_grant_fails_closed_without_authenticated_approval(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    with pytest.raises(AuthorizationError, match="authenticated approval"):
+        ledger.add_grant(grant())
+    assert ledger.list_grants() == []
+
+
 def test_reservation_survives_reopening_and_settles(tmp_path):
     path = tmp_path / "multimodal.sqlite3"
     ledger = AuthorizationLedger(path)
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     created = reserve(ledger)
     assert created["status"] == "RESERVED"
     ledger.mark_started(created["reservation_id"], now=NOW)
@@ -62,7 +69,7 @@ def test_reservation_survives_reopening_and_settles(tmp_path):
 
 def test_idempotency_prevents_duplicate_reservation(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     first = reserve(ledger)
     again = reserve(ledger)
     assert first["reservation_id"] == again["reservation_id"]
@@ -73,7 +80,7 @@ def test_idempotency_prevents_duplicate_reservation(tmp_path):
 def test_concurrent_reservations_cannot_exceed_grant_ceiling(tmp_path):
     path = tmp_path / "state.sqlite3"
     ledger = AuthorizationLedger(path)
-    ledger.add_grant(grant(max_cost="0.50", max_calls=5))
+    ledger._persist_grant(grant(max_cost="0.50", max_calls=5))
     barrier = Barrier(2)
 
     def worker(key):
@@ -95,7 +102,7 @@ def test_concurrent_reservations_cannot_exceed_grant_ceiling(tmp_path):
 
 def test_unknown_outcome_keeps_reservation_and_cannot_be_released(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
-    ledger.add_grant(grant(max_cost="0.50", max_calls=3))
+    ledger._persist_grant(grant(max_cost="0.50", max_calls=3))
     item = reserve(ledger, cost="0.40")
     ledger.mark_started(item["reservation_id"], now=NOW)
     unknown = ledger.mark_unknown(item["reservation_id"], now=NOW)
@@ -108,7 +115,7 @@ def test_unknown_outcome_keeps_reservation_and_cannot_be_released(tmp_path):
 
 def test_release_is_allowed_only_before_dispatch(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     item = reserve(ledger)
     released = ledger.release(item["reservation_id"], now=NOW)
     assert released["status"] == "RELEASED"
@@ -117,7 +124,7 @@ def test_release_is_allowed_only_before_dispatch(tmp_path):
 
 def test_overrun_is_recorded_and_settlement_is_idempotent(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
-    ledger.add_grant(grant(max_cost="0.50"))
+    ledger._persist_grant(grant(max_cost="0.50"))
     item = reserve(ledger, cost="0.40")
     ledger.mark_started(item["reservation_id"], now=NOW)
     settled = ledger.settle(item["reservation_id"], Decimal("0.60"), now=NOW)
@@ -130,7 +137,7 @@ def test_overrun_is_recorded_and_settlement_is_idempotent(tmp_path):
 
 def test_revoked_or_expired_grants_cannot_reserve(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     assert ledger.revoke_grant("grant-1", now=NOW)
     with pytest.raises(AuthorizationError):
         reserve(ledger)
@@ -182,7 +189,7 @@ def test_zero_cost_without_explicit_policy_cannot_reserve_without_grant(tmp_path
 
 def test_read_only_audit_lists_grants_and_reservations_without_secrets(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     item = reserve(ledger)
     grants = ledger.list_grants()
     reservations = ledger.list_reservations(grant_id="grant-1")
@@ -202,7 +209,7 @@ def test_read_only_audit_lists_grants_and_reservations_without_secrets(tmp_path)
 
 def test_audit_filters_and_revocation_are_idempotent(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     item = reserve(ledger)
     assert ledger.list_grants(include_revoked=False)[0]["grant_id"] == "grant-1"
     assert ledger.list_reservations(status="RESERVED")[0]["reservation_id"] == item["reservation_id"]
