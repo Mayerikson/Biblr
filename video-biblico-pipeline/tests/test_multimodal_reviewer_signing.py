@@ -72,10 +72,11 @@ def test_keygen_creates_encrypted_private_key_and_public_only_metadata(tmp_path)
 
 def test_keygen_refuses_to_overwrite_existing_key_material(tmp_path):
     private, public, _ = _keypair(tmp_path)
+    public_path = tmp_path / "reviewer-public.json"
     original = private.read_bytes()
     with pytest.raises(FileExistsError, match="refusing to overwrite"):
         create_keypair(
-            private, public, key_id="replacement", subject="reviewer-3",
+            private, public_path, key_id="replacement", subject="reviewer-3",
             passphrase=PASSPHRASE,
         )
     assert private.read_bytes() == original
