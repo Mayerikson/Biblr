@@ -71,7 +71,7 @@ class StubProvider(Provider):
 
 def client(tmp_path, provider, *, builder=None):
     ledger = AuthorizationLedger(tmp_path / "ledger.sqlite3")
-    ledger.add_grant(grant())
+    ledger._persist_grant(grant())
     return GovernedLLMClient(
         config=None,
         registry=registry(),
