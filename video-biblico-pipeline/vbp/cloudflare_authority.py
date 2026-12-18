@@ -32,7 +32,8 @@ class CloudflareVoiceAuthority:
         token = self.reviewer_token if reviewer else self.app_token
         if not token:
             raise AuthorityError("credencial da autoridade externa ausente")
-        headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
+        headers = {"Authorization": "Bearer " + token, "Accept": "application/json",
+                   "User-Agent": "Biblr-VoiceAuthority/1.0"}
         data = None
         if body is not None:
             data = json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")

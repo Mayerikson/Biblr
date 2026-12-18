@@ -43,13 +43,15 @@ def test_snapshot_uses_app_token_and_maps_external_events(monkeypatch):
     payload = {"sequence":1,"previous":GENESIS,"kind":"initialize","actor":"biblr-service",
                "payload":{"history_sha256":"c"*64},"digest":event.digest,"created_at":"2026-12-16T00:00:00Z"}
     def fake(req, timeout):
-        seen.update(url=req.full_url,auth=req.get_header("Authorization"),timeout=timeout)
+        seen.update(url=req.full_url,auth=req.get_header("Authorization"),
+                    user_agent=req.get_header("User-agent"),timeout=timeout)
         return Response({"sequence":1,"head":event.digest,"events":[payload]})
     monkeypatch.setattr(adapter,"urlopen",fake)
     client = adapter.CloudflareVoiceAuthority("https://authority.example","app-secret","reviewer-secret")
     snapshot = client.snapshot(CAPTURE_STREAM)
     assert seen["url"] == "https://authority.example/v1/streams/capture/snapshot"
     assert seen["auth"] == "Bearer app-secret"
+    assert seen["user_agent"] == "Biblr-VoiceAuthority/1.0"
     assert snapshot.head == event.digest
     assert snapshot.events[0].actor == "biblr-service"
     assert snapshot.events[0].digest == event.digest
