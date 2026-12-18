@@ -23,6 +23,7 @@ The trust anchor must not be supplied by the same untrusted CLI invocation that 
 ## Operational status
 
 - Request creation: enabled; creates PENDING only.
-- Request inspection/rejection/expiry: enabled.
+- Request inspection/expiry: enabled.
+- Manual rejection: **BLOCKED** until authenticated reviewer proof exists; it is a privileged audit-state transition.
 - Grant issuance: **BLOCKED**.
 - Provider activation, credentials, live inference and spend: separately gated and remain disabled.
