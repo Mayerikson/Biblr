@@ -15,6 +15,7 @@ import os
 import re
 import shutil
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 from .state import sha256_file
@@ -22,6 +23,14 @@ from .state import sha256_file
 LICENSE_FILE = "licencas.csv"
 LICENSE_FIELDS = ("arquivo", "autor", "licenca", "origem")
 FORBIDDEN = re.compile(r"(?<![a-z])(nc|nd)(?![a-z])|n[ãa]o[ -]comercial|sem deriva", re.I)
+
+
+def _valid_aware_timestamp(value: str) -> bool:
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed.tzinfo is not None and parsed.utcoffset() is not None
+    except (TypeError, ValueError):
+        return False
 
 
 class Manifest:
@@ -53,14 +62,16 @@ class Manifest:
                 and provenance.get("reservation_status") in {"SETTLED", "SETTLED_ESTIMATED"}
                 and isinstance(provenance.get("width"), int)
                 and not isinstance(provenance.get("width"), bool)
+                and provenance["width"] > 0
                 and isinstance(provenance.get("height"), int)
                 and not isinstance(provenance.get("height"), bool)
+                and provenance["height"] > 0
                 and isinstance(provenance.get("seed"), int)
                 and not isinstance(provenance.get("seed"), bool)
                 and isinstance(provenance.get("prompt_sha256"), str)
                 and bool(re.fullmatch(r"[0-9a-f]{64}", provenance["prompt_sha256"]))
                 and isinstance(provenance.get("generated_at"), str)
-                and bool(provenance["generated_at"].strip())
+                and _valid_aware_timestamp(provenance["generated_at"])
             )
         except (OSError, ValueError, TypeError, json.JSONDecodeError):
             return False
