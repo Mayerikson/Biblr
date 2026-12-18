@@ -1106,7 +1106,7 @@ def main(argv: list[str] | None = None) -> int:
     mm_reject.add_argument("--reason", required=True)
     mm_reject.add_argument("--confirm", action="store_true")
     mm_sub.add_parser("expire-requests", help="marca solicitações pendentes vencidas")
-    mm_approve = mm_sub.add_parser("approve-request", help="aprova solicitação com segundo responsável")
+    mm_approve = mm_sub.add_parser("approve-request", help="bloqueado até existir prova autenticada de segundo revisor")
     mm_approve.add_argument("--request-id", required=True)
     mm_approve.add_argument("--approved-by", required=True)
     mm_approve.add_argument("--confirm", action="store_true")
