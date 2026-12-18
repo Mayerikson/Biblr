@@ -310,3 +310,20 @@ def test_png_validator_requires_palette_for_indexed_color():
     )
     with pytest.raises(ImageAdapterError, match="requires PLTE"):
         validate_image_payload(malformed)
+
+
+
+def test_jpeg_is_rejected_when_pillow_decoder_is_unavailable(monkeypatch):
+    import builtins
+
+    malformed_jpeg = bytes.fromhex("ffd8ff00ffd9")
+    real_import = builtins.__import__
+
+    def without_pillow(name, *args, **kwargs):
+        if name == "PIL" or name.startswith("PIL."):
+            raise ImportError("Pillow intentionally unavailable in test")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", without_pillow)
+    with pytest.raises(ImageAdapterError, match="requires Pillow"):
+        validate_image_payload(malformed_jpeg)
