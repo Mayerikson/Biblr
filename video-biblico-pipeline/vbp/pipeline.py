@@ -32,12 +32,18 @@ STORYBOARD_RULES_VERSION = "8"  # invalida storyboards sem classificação visua
 class Pipeline:
     def __init__(self, cfg: Config, providers: list[Provider] | None = None, live: bool = False, echo: bool = True,
                  tts_live: bool = False, images_live: bool = False,
-                 image_scene_ids: list[int] | None = None):
+                 image_scene_ids: list[int] | None = None,
+                 governed_image_adapter=None,
+                 editorial_profile_id: str | None = None):
         self.cfg = cfg
         self.live = live
         self.tts_live = tts_live
         self.images_live = images_live
         self.image_scene_ids = image_scene_ids
+        # Provider adapters are injected by an explicitly configured, trusted caller.
+        # The pipeline never constructs credentials, grants, or network transports.
+        self.governed_image_adapter = governed_image_adapter
+        self.editorial_profile_id = editorial_profile_id
         self.ws = cfg.workspace
         self.ws.mkdir(parents=True, exist_ok=True)
         self.state = State(self.ws / "estado.sqlite3")
@@ -689,6 +695,8 @@ class Pipeline:
         result = media.make_images(
             self._board(ep["id"]), self.ep_dir(ep["id"]), self.cfg,
             allow_paid=self.images_live, scene_ids=self.image_scene_ids,
+            governed_image_adapter=self.governed_image_adapter,
+            editorial_profile_id=self.editorial_profile_id,
         )
         info["reason"] = f"{result['geradas']} geradas, {result['reaproveitadas']} reaproveitadas"
         self.obs.event("images_done", episode=ep["id"], stage="IMAGENS", **result)

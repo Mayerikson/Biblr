@@ -89,12 +89,18 @@ def dispatch_authorized(
         raise _blocked("idempotency_key_already_used")
     reservation_id = reservation["reservation_id"]
     started = False
+    start_error: Exception | None = None
 
     def mark_started() -> None:
-        nonlocal started
-        if not started:
+        nonlocal started, start_error
+        if started:
+            return
+        try:
             ledger.mark_started(reservation_id, now=now)
-            started = True
+        except Exception as exc:
+            start_error = exc
+            raise
+        started = True
 
     try:
         result = executor(mark_started)
@@ -105,17 +111,32 @@ def dispatch_authorized(
             ledger.release(reservation_id, now=now)
         raise
 
+    # An executor must not be able to swallow a failed authorization boundary.
+    if start_error is not None:
+        ledger.release(reservation_id, now=now)
+        raise start_error
+
     if not started:
         final = ledger.release(reservation_id, now=now)
         value = result.value if isinstance(result, DispatchOutcome) else result
         return DispatchReceipt(decision, reservation_id, final["status"], value)
 
-    if isinstance(result, DispatchOutcome) and result.actual_cost is not None:
-        final = ledger.settle(reservation_id, result.actual_cost, now=now)
-        value = result.value
-    else:
-        final = ledger.settle_estimated(reservation_id, now=now)
-        value = result.value if isinstance(result, DispatchOutcome) else result
+    try:
+        if isinstance(result, DispatchOutcome) and result.actual_cost is not None:
+            final = ledger.settle(reservation_id, result.actual_cost, now=now)
+            value = result.value
+        else:
+            final = ledger.settle_estimated(reservation_id, now=now)
+            value = result.value if isinstance(result, DispatchOutcome) else result
+    except Exception:
+        # The provider may already have completed. Preserve a reconcilable state;
+        # never release or retry an operation whose external effect may exist.
+        try:
+            ledger.mark_unknown(reservation_id, now=now)
+        except Exception:
+            # Keep the original settlement failure as the actionable exception.
+            pass
+        raise
 
     return DispatchReceipt(decision, reservation_id, final["status"], value)
 

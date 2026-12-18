@@ -6,7 +6,7 @@ reservations before dispatch; it never initiates a provider request.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import sqlite3
 import uuid
@@ -76,7 +76,37 @@ class AuthorizationLedger:
                 );
                 CREATE INDEX IF NOT EXISTS idx_multimodal_reservations_grant
                     ON multimodal_reservations(grant_id, status);
+                CREATE TABLE IF NOT EXISTS multimodal_grant_requests (
+                    request_id TEXT PRIMARY KEY,
+                    provider_id TEXT NOT NULL,
+                    model_id TEXT NOT NULL,
+                    capability TEXT NOT NULL,
+                    operation TEXT NOT NULL,
+                    max_cost TEXT NOT NULL,
+                    currency TEXT NOT NULL,
+                    requested_by TEXT NOT NULL,
+                    requested_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    max_calls INTEGER NOT NULL CHECK(max_calls >= 1),
+                    editorial_profile_id TEXT,
+                    status TEXT NOT NULL CHECK(status IN ('PENDING','APPROVED','REJECTED','EXPIRED')),
+                    decided_by TEXT,
+                    decided_at TEXT,
+                    grant_id TEXT UNIQUE REFERENCES multimodal_grants(grant_id),
+                    decision_reason TEXT
+                );
             """)
+
+            request_columns = {
+                row["name"] for row in conn.execute(
+                    "PRAGMA table_info(multimodal_grant_requests)"
+                ).fetchall()
+            }
+            if "decision_reason" not in request_columns:
+                conn.execute(
+                    "ALTER TABLE multimodal_grant_requests ADD COLUMN decision_reason TEXT"
+                )
+
 
     @staticmethod
     def _now(now: datetime | None = None) -> datetime:
@@ -85,7 +115,124 @@ class AuthorizationLedger:
             raise ContractError("ledger timestamps must be timezone-aware")
         return instant.astimezone(timezone.utc)
 
+
+    def request_grant(
+        self, *, provider_id: str, model_id: str, capability: str, operation: str,
+        max_cost: Decimal, currency: str, requested_by: str, expires_at: datetime,
+        max_calls: int = 1, editorial_profile_id: str | None = None,
+        now: datetime | None = None,
+    ) -> str:
+        """Create a pending grant request. This does not authorize any dispatch."""
+        from .contracts import _currency
+
+        instant = self._now(now)
+        expiry = self._now(expires_at)
+        for name, value in (
+            ("provider_id", provider_id), ("model_id", model_id),
+            ("capability", capability), ("operation", operation),
+            ("requested_by", requested_by),
+        ):
+            if not isinstance(value, str) or not value.strip():
+                raise ContractError(f"{name} is required")
+        try:
+            amount = Decimal(str(max_cost))
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise ContractError("max_cost must be greater than zero for a provider grant") from exc
+        if not amount.is_finite() or amount <= 0:
+            raise ContractError("max_cost must be greater than zero for a provider grant")
+        normalized_currency = _currency(currency, field_name="currency")
+        if expiry <= instant:
+            raise ContractError("requested grant expiry must be in the future")
+        if isinstance(max_calls, bool) or not isinstance(max_calls, int) or not 1 <= max_calls <= 1000:
+            raise ContractError("max_calls must be an integer between 1 and 1000")
+        if editorial_profile_id is not None and not editorial_profile_id.strip():
+            raise ContractError("editorial_profile_id must be non-empty when provided")
+        request_id = str(uuid.uuid4())
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO multimodal_grant_requests
+                (request_id, provider_id, model_id, capability, operation, max_cost,
+                 currency, requested_by, requested_at, expires_at, max_calls,
+                 editorial_profile_id, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING')""",
+                (request_id, provider_id.strip(), model_id.strip(), capability.strip(),
+                 operation.strip(), str(amount), normalized_currency, requested_by.strip(),
+                 instant.isoformat(), expiry.isoformat(), max_calls, editorial_profile_id),
+            )
+        return request_id
+
+    def list_grant_requests(self, *, limit: int = 100, status: str | None = None) -> list[dict]:
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        if status is not None and status not in {"PENDING", "APPROVED", "REJECTED", "EXPIRED"}:
+            raise ValueError("invalid grant request status")
+        query = "SELECT * FROM multimodal_grant_requests"
+        values = []
+        if status is not None:
+            query += " WHERE status = ?"
+            values.append(status)
+        query += " ORDER BY requested_at DESC, request_id LIMIT ?"
+        values.append(limit)
+        with self._connect() as conn:
+            return [dict(row) for row in conn.execute(query, values).fetchall()]
+
+
+    def reject_grant_request(
+        self, request_id: str, *, rejected_by: str, reason: str,
+        now: datetime | None = None,
+    ) -> bool:
+        """Fail closed until reviewer identity and decision proof are authenticated.
+
+        Rejection does not issue a grant, but it is still a privileged state
+        transition and must not record a caller-supplied name as an authenticated
+        reviewer. Keep the request pending until signed decision evidence exists.
+        """
+        if not isinstance(rejected_by, str) or not rejected_by.strip():
+            raise ContractError("rejected_by is required")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ContractError("rejection reason is required")
+        raise AuthorizationError(
+            "grant-request rejection is disabled: authenticated reviewer proof is not implemented"
+        )
+
+    def expire_pending_grant_requests(self, *, now: datetime | None = None) -> int:
+        """Mark all expired pending requests; never issues or revokes a grant."""
+        instant = self._now(now).isoformat()
+        with self._connect() as conn:
+            cursor = conn.execute(
+                """UPDATE multimodal_grant_requests
+                SET status='EXPIRED', decided_at=?
+                WHERE status='PENDING' AND expires_at <= ?""",
+                (instant, instant),
+            )
+            return cursor.rowcount
+
+    def approve_grant_request(
+        self, request_id: str, *, approved_by: str, now: datetime | None = None,
+    ) -> AuthorizationGrant:
+        """Fail closed until an authenticated reviewer proof is implemented.
+
+        A caller-supplied name is metadata, not identity evidence. Comparing it
+        with requested_by does not establish that a second person approved.
+        This method intentionally issues no grants until a separately
+        authenticated, auditable reviewer-verification mechanism is available.
+        """
+        if not isinstance(approved_by, str) or not approved_by.strip():
+            raise ContractError("approved_by is required")
+        raise AuthorizationError(
+            "grant issuance is disabled: authenticated reviewer proof is not implemented; "
+            "a different --approved-by name is not sufficient"
+        )
+
     def add_grant(self, grant: AuthorizationGrant) -> None:
+        """Public grant creation is disabled until authenticated approval exists."""
+        raise AuthorizationError(
+            "grant issuance is disabled: authenticated approval is required; use the owner-approval workflow "
+            "once implemented; direct add_grant is not an authorization path"
+        )
+
+    def _persist_grant(self, grant: AuthorizationGrant) -> None:
+        """Internal persistence primitive; callers must enforce an authenticated approval gate."""
         if not isinstance(grant, AuthorizationGrant):
             raise ContractError("grant must be an AuthorizationGrant")
         with self._connect() as conn:
@@ -123,6 +270,64 @@ class AuthorizationLedger:
                 (instant, grant_id),
             )
             return cursor.rowcount == 1
+
+
+    def list_grants(self, *, limit: int = 100, include_revoked: bool = True) -> list[dict]:
+        """Return grant metadata for audit; never exposes provider credentials."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        query = "SELECT * FROM multimodal_grants"
+        if not include_revoked:
+            query += " WHERE revoked_at IS NULL"
+        query += " ORDER BY approved_at DESC, grant_id LIMIT ?"
+        with self._connect() as conn:
+            rows = conn.execute(query, (limit,)).fetchall()
+        return [dict(row) for row in rows]
+
+    def list_reservations(
+        self, *, limit: int = 100, grant_id: str | None = None,
+        status: str | None = None,
+    ) -> list[dict]:
+        """Return reservation metadata for audit; bounded and newest-first."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        allowed = {item.value for item in ReservationStatus}
+        if status is not None and status not in allowed:
+            raise ValueError("invalid reservation status")
+        clauses, values = [], []
+        if grant_id is not None:
+            clauses.append("grant_id = ?")
+            values.append(grant_id)
+        if status is not None:
+            clauses.append("status = ?")
+            values.append(status)
+        query = "SELECT * FROM multimodal_reservations"
+        if clauses:
+            query += " WHERE " + " AND ".join(clauses)
+        query += " ORDER BY created_at DESC, reservation_id LIMIT ?"
+        values.append(limit)
+        with self._connect() as conn:
+            rows = conn.execute(query, values).fetchall()
+        return [dict(row) for row in rows]
+
+    def audit_summary(self) -> dict:
+        """Aggregate grant/reservation states without returning prompts or secrets."""
+        with self._connect() as conn:
+            grant_rows = conn.execute(
+                "SELECT COUNT(*) AS total, SUM(CASE WHEN revoked_at IS NOT NULL THEN 1 ELSE 0 END) AS revoked FROM multimodal_grants"
+            ).fetchone()
+            reservation_rows = conn.execute(
+                "SELECT status, COUNT(*) AS total FROM multimodal_reservations GROUP BY status ORDER BY status"
+            ).fetchall()
+            request_rows = conn.execute(
+                "SELECT status, COUNT(*) AS total FROM multimodal_grant_requests GROUP BY status ORDER BY status"
+            ).fetchall()
+        return {
+            "grants_total": int(grant_rows["total"] or 0),
+            "grants_revoked": int(grant_rows["revoked"] or 0),
+            "grant_requests_by_status": {row["status"]: int(row["total"]) for row in request_rows},
+            "reservations_by_status": {row["status"]: int(row["total"]) for row in reservation_rows},
+        }
 
     @staticmethod
     def _scope_matches(grant: AuthorizationGrant, request: CapabilityRequest,
@@ -285,8 +490,47 @@ class AuthorizationLedger:
             return dict(updated)
 
     def mark_started(self, reservation_id: str, *, now: datetime | None = None) -> dict:
-        return self._transition(reservation_id, {ReservationStatus.RESERVED.value},
-                                ReservationStatus.STARTED.value, now=now)
+        """Atomically revalidate revocation and expiry at the external-effect boundary."""
+        instant = self._now(now)
+        timestamp = instant.isoformat()
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT * FROM multimodal_reservations WHERE reservation_id = ?",
+                (reservation_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(reservation_id)
+            if row["status"] != ReservationStatus.RESERVED.value:
+                raise ReservationConflict(
+                    f"cannot start reservation in {row['status']} state"
+                )
+            if row["grant_id"] is not None:
+                grant = conn.execute(
+                    "SELECT revoked_at, expires_at FROM multimodal_grants WHERE grant_id = ?",
+                    (row["grant_id"],),
+                ).fetchone()
+                if grant is None:
+                    raise AuthorizationError("authorization grant not found at dispatch boundary")
+                expiry = datetime.fromisoformat(grant["expires_at"])
+                if grant["revoked_at"] is not None:
+                    raise AuthorizationError("authorization grant was revoked before dispatch")
+                if expiry <= instant:
+                    raise AuthorizationError("authorization grant expired before dispatch")
+            conn.execute(
+                """UPDATE multimodal_reservations
+                SET status = ?, updated_at = ?
+                WHERE reservation_id = ? AND status = ?""",
+                (ReservationStatus.STARTED.value, timestamp, reservation_id,
+                 ReservationStatus.RESERVED.value),
+            )
+            updated = conn.execute(
+                "SELECT * FROM multimodal_reservations WHERE reservation_id = ?",
+                (reservation_id,),
+            ).fetchone()
+            if updated["status"] != ReservationStatus.STARTED.value:
+                raise ReservationConflict("reservation could not enter STARTED state")
+            return dict(updated)
 
     def mark_unknown(self, reservation_id: str, *, now: datetime | None = None) -> dict:
         return self._transition(
