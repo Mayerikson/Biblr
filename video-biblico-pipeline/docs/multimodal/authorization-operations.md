@@ -48,7 +48,7 @@ attempt reports that the grant was already revoked or was not found.
 
 Grant issuance is **disabled** until authenticated reviewer identity is implemented.
 
-The former CLI accepted a free-form `--approved-by` name. That value is not identity proof and must not be used to issue a grant. The ledger API now fails closed too, so direct Python calls cannot bypass the CLI restriction.
+The former CLI accepted a free-form `--approved-by` name. That value is not identity proof and must not be used to issue a grant. The public ledger methods also fail closed. The private persistence helper is only for test fixtures and is not a security boundary against code running with the same process or database permissions.
 
 Do not use the former `approve-request` command to authorize a provider. A pending request remains pending until a future, separately reviewed identity-verification workflow is deployed.
 
