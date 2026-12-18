@@ -216,7 +216,7 @@ This is **verification only**. It does not mutate SQLite, consume/replay-protect
 
 ### Atomic signed-decision implementation — phase 2
 
-The second implementation slice is now present on the feature branch (CI and review pending):
+The second implementation slice is implemented on the feature branch. Exact HEAD `65e7378f6dae98ca7a3bd158d900682954be4560` passed CI #2133 (push) and #2134 (pull request), with all three workflows passing in both runs and 1,076 Python tests passing.
 
 - The ledger reads the reviewer trust store only from a host-configured `trust_store_path`; the decision API no longer accepts caller-supplied trust-store JSON. A missing or unavailable host trust store fails closed.
 - `apply_signed_decision()` opens `BEGIN IMMEDIATE`, reloads the pending request, checks its expiry and immutable snapshot, verifies the signed envelope, and applies the decision inside the same SQLite transaction.
@@ -228,4 +228,4 @@ The second implementation slice is now present on the feature branch (CI and rev
 
 The trust-store file and its parent directory remain part of the host administrator's trust boundary and must be provisioned and permissioned out-of-band. This phase does not enroll or rotate keys and does not add a signing CLI.
 
-**Not yet enabled:** no CLI approval/rejection command is unblocked; no provider activation, inference, publication, credential creation, quota use, or spend. Keep the PR in Draft until the exact final SHA passes Linux and Windows CI and receives independent security review.
+**Not yet enabled:** no CLI approval/rejection command is unblocked; no provider activation, inference, publication, credential creation, quota use, or spend. Keep PR #164 in Draft. Exact-SHA Linux/Windows/Authority Worker CI is green; independent security review, host trust-store provisioning/runbook, and a separate signing workflow remain outstanding. No provider is enabled.
