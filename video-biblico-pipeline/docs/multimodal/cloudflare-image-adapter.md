@@ -37,10 +37,13 @@ an owner-approved grant lifecycle and a verified provider quote are wired in.
   processes. Unknown outcomes retain their reservation.
 - Idempotency keys cannot be reused for another payload or operation.
 - Transport failures after `mark_started()` are recorded as UNKNOWN.
-- JPEG/PNG structural checks run even when Pillow is not installed. PNG chunk
-  framing, consecutive IDAT ordering, critical-chunk support, reserved chunk bits,
-  PLTE uniqueness/position, IHDR dimensions, CRCs and terminal IEND are checked
-  in the standard library; Pillow verification adds a deeper decode check when available.
+- PNG chunk framing, consecutive IDAT ordering, critical-chunk support, reserved
+  chunk bits, PLTE uniqueness/position, IHDR dimensions, CRCs and terminal IEND
+  are checked in the standard library even without Pillow; Pillow verification
+  adds a deeper decode check when available.
+- JPEG is rejected when Pillow is unavailable. SOI/EOI marker checks alone do
+  not prove valid JPEG segment structure, so the adapter fails closed rather
+  than accepting marker-only payloads.
 - Successful dispatch is settled at the verified estimate until an authoritative
   provider usage record is reconciled.
 
