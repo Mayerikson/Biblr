@@ -244,6 +244,14 @@ class AuthorizationLedger:
         )
 
     def add_grant(self, grant: AuthorizationGrant) -> None:
+        """Public grant creation is disabled until authenticated approval exists."""
+        raise AuthorizationError(
+            "grant issuance is disabled: use the authenticated owner-approval workflow "
+            "once implemented; direct add_grant is not an authorization path"
+        )
+
+    def _persist_grant(self, grant: AuthorizationGrant) -> None:
+        """Internal persistence primitive; callers must enforce an authenticated approval gate."""
         if not isinstance(grant, AuthorizationGrant):
             raise ContractError("grant must be an AuthorizationGrant")
         with self._connect() as conn:
