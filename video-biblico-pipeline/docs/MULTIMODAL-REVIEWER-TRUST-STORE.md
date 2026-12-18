@@ -125,6 +125,13 @@ vbp-reviewer sign --request-snapshot request-snapshot.json --private-key reviewe
 
 For a rejection, add `--reason "specific review rationale"`. The default proof lifetime is five minutes and the utility enforces a maximum of fifteen minutes. The signer refuses self-approval and binds the signature to the exact persisted request snapshot. The output is only a signed envelope; it does not change the ledger.
 
+
+Validate the entire trust store (including duplicate key IDs/public keys, scope bounds, field shape and key validity intervals) without changing it:
+
+```text
+vbp-reviewer trust-check --trust-store reviewer-trust.json
+```
+
 Optionally verify the envelope offline before submission:
 
 ```text
