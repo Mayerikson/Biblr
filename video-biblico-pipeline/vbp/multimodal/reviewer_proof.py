@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
 import re
 import uuid
@@ -182,7 +183,7 @@ def verify_decision_envelope(
     if not isinstance(payload["request_sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", payload["request_sha256"]):
         raise ReviewerProofError("request_sha256 must be a lowercase SHA-256 digest")
     request_digest = hashlib.sha256(_canonical(dict(request_snapshot))).hexdigest()
-    if not hashlib.compare_digest(payload["request_sha256"], request_digest):
+    if not hmac.compare_digest(payload["request_sha256"], request_digest):
         raise ReviewerProofError("request snapshot digest mismatch")
     if not isinstance(payload["reviewer_subject"], str) or not payload["reviewer_subject"]:
         raise ReviewerProofError("reviewer_subject is required")
