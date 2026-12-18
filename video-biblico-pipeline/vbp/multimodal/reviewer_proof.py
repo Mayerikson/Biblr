@@ -144,6 +144,76 @@ def _scope_allows(scope: Any, request: Mapping[str, Any]) -> bool:
     )
 
 
+
+def validate_trust_store(trust_store_json: str | bytes) -> dict[str, Any]:
+    """Validate the complete administrator trust store without exposing key bytes."""
+    validate_trust_store(trust_store_json)
+    trust = _load_json(trust_store_json, label="trust store")
+    if not isinstance(trust, dict) or set(trust) != {"schema", "keys"} or trust["schema"] != TRUST_SCHEMA:
+        raise ReviewerProofError("unsupported trust-store schema")
+    keys = trust["keys"]
+    if not isinstance(keys, list) or len(keys) > 1000:
+        raise ReviewerProofError("trust-store keys must be an array of at most 1000 records")
+    seen_ids: set[str] = set()
+    seen_public: set[str] = set()
+    active = 0
+    summaries = []
+    for index, record in enumerate(keys):
+        if not isinstance(record, dict) or set(record) != TRUST_FIELDS:
+            raise ReviewerProofError(f"trust record {index} fields are invalid")
+        for field in ("key_id", "subject", "role"):
+            if not isinstance(record[field], str) or not record[field].strip():
+                raise ReviewerProofError(f"trust record {index} {field} must be non-empty")
+        if record["key_id"] in seen_ids:
+            raise ReviewerProofError("trust-store key_id values must be unique")
+        seen_ids.add(record["key_id"])
+        if not isinstance(record["revoked"], bool):
+            raise ReviewerProofError(f"trust record {index} revoked must be boolean")
+        public_key = _b64url(record["public_key"], expected_bytes=32, label=f"trust record {index} public_key")
+        public_digest = hashlib.sha256(public_key).hexdigest()
+        if public_digest in seen_public:
+            raise ReviewerProofError("trust store must not contain duplicate public keys")
+        seen_public.add(public_digest)
+        start = _timestamp(record["not_before"], label=f"trust record {index} not_before")
+        end = _timestamp(record["expires_at"], label=f"trust record {index} expires_at")
+        if start >= end:
+            raise ReviewerProofError(f"trust record {index} validity interval is empty or reversed")
+        scopes = record["scopes"]
+        if not isinstance(scopes, list) or not 1 <= len(scopes) <= 100:
+            raise ReviewerProofError(f"trust record {index} must contain 1–100 scopes")
+        seen_scopes: set[bytes] = set()
+        for scope_index, scope in enumerate(scopes):
+            if not isinstance(scope, dict) or set(scope) != SCOPE_FIELDS:
+                raise ReviewerProofError(f"trust record {index} scope {scope_index} fields are invalid")
+            for field in ("provider_id", "model_id", "capability", "operation", "currency"):
+                if not isinstance(scope[field], str) or not scope[field].strip():
+                    raise ReviewerProofError(f"trust record {index} scope {scope_index} {field} must be non-empty")
+            if scope["currency"] != scope["currency"].upper() or len(scope["currency"]) != 3:
+                raise ReviewerProofError(f"trust record {index} scope {scope_index} currency must be a three-letter uppercase code")
+            try:
+                ceiling = Decimal(str(scope["max_cost"]))
+            except (InvalidOperation, TypeError, ValueError) as exc:
+                raise ReviewerProofError(f"trust record {index} scope {scope_index} max_cost is invalid") from exc
+            if not ceiling.is_finite() or ceiling <= 0:
+                raise ReviewerProofError(f"trust record {index} scope {scope_index} max_cost must be finite and positive")
+            calls = scope["max_calls"]
+            if isinstance(calls, bool) or not isinstance(calls, int) or not 1 <= calls <= 1000:
+                raise ReviewerProofError(f"trust record {index} scope {scope_index} max_calls must be between 1 and 1000")
+            scope_digest = _canonical(scope)
+            if scope_digest in seen_scopes:
+                raise ReviewerProofError(f"trust record {index} contains duplicate scopes")
+            seen_scopes.add(scope_digest)
+        if not record["revoked"]:
+            active += 1
+        summaries.append({
+            "key_id": record["key_id"], "subject": record["subject"],
+            "role": record["role"], "public_key_sha256": public_digest,
+            "scope_count": len(scopes), "revoked": record["revoked"],
+            "not_before": start.isoformat(), "expires_at": end.isoformat(),
+        })
+    return {"valid": True, "key_count": len(keys), "non_revoked_key_count": active, "keys": summaries}
+
+
 def verify_decision_envelope(
     envelope_json: str | bytes,
     trust_store_json: str | bytes,
@@ -255,4 +325,4 @@ def verify_decision_envelope(
     )
 
 
-__all__ = ["ReviewerProofError", "VerifiedDecision", "verify_decision_envelope"]
+__all__ = ["ReviewerProofError", "VerifiedDecision", "validate_trust_store", "verify_decision_envelope"]
