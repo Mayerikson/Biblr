@@ -172,3 +172,35 @@ def test_governed_adapter_preserves_png_extension_and_sidecar(cfg, tmp_path):
     assert (folder / "cena_001.png.json").is_file()
     assert not (folder / "cena_001.jpg").exists()
     assert not (folder / "cena_001.jpg.json").exists()
+
+
+
+def test_cloudflare_format_change_replaces_stale_cached_extension(cfg, tmp_path):
+    from io import BytesIO
+    from PIL import Image
+
+    _cfg(cfg, tmp_path)
+    episode = tmp_path / "EP7"
+    adapter = FakeGovernedImageAdapter()
+    media.make_images(
+        _board(), episode, cfg, allow_paid=True,
+        governed_image_adapter=adapter, editorial_profile_id="biblr-biblical",
+    )
+    assert (episode / "imagens" / "cena_001.jpg").is_file()
+
+    buffer = BytesIO()
+    Image.new("RGB", (1024, 576), (70, 40, 20)).save(buffer, format="PNG")
+    adapter.image = buffer.getvalue()
+    changed_board = _board()
+    changed_board["cenas"][0]["prompt_imagem"] = "changed documentary scene"
+    result = media.make_images(
+        changed_board, episode, cfg, allow_paid=True,
+        governed_image_adapter=adapter, editorial_profile_id="biblr-biblical",
+    )
+
+    folder = episode / "imagens"
+    assert result["geradas"] == 1
+    assert (folder / "cena_001.png").is_file()
+    assert (folder / "cena_001.png.json").is_file()
+    assert not (folder / "cena_001.jpg").exists()
+    assert not (folder / "cena_001.jpg.json").exists()
