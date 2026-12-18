@@ -229,3 +229,18 @@ The second implementation slice is implemented on the feature branch. Exact HEAD
 The trust-store file and its parent directory remain part of the host administrator's trust boundary and must be provisioned and permissioned out-of-band. This phase does not enroll or rotate keys and does not add a signing CLI.
 
 **Not yet enabled:** no CLI approval/rejection command is unblocked; no provider activation, inference, publication, credential creation, quota use, or spend. Keep PR #164 in Draft. Exact-SHA Linux/Windows/Authority Worker CI is green; independent security review, host trust-store provisioning/runbook, and a separate signing workflow remain outstanding. No provider is enabled.
+
+### Offline reviewer signing utility — phase 3
+
+Added the separate `vbp-reviewer` command (security extra required):
+
+- `keygen` creates an Ed25519 keypair; private key is encrypted PKCS#8 PEM with an interactive passphrase and restrictive POSIX file mode. Existing key material is never overwritten. Public metadata is **not enrolled** and requires administrator review.
+- `sign` signs a request snapshot with RFC 8785 + domain-separated Ed25519. It enforces reviewer/requester separation, exact snapshot fields, bounded proof lifetime (maximum 15 minutes), random 32-byte nonce, and signed rejection rationale.
+- `verify` performs offline verification against the administrator trust store and request snapshot without applying the decision.
+- `vbp multimodal snapshot` exports the persisted immutable request snapshot.
+- `vbp multimodal apply-signed-decision` loads the externally provisioned trust store and atomically applies a verified proof. It does not call a provider.
+
+The trust-store runbook documents the complete offline flow and the distinction between public-key metadata and administrator enrollment. Windows private-key ACLs remain a host setup responsibility; the tool does not attempt to modify Windows ACLs automatically.
+
+**Current gate:** key generation and signing do not enroll reviewers or confer authority. The public key must be independently reviewed and enrolled by a trust administrator. The latest branch commits are undergoing exact-SHA CI. PR #164 remains Draft pending final CI, independent security review, and the separate Cloudflare/BFL commercial-rights decision in Issue #160.
+
