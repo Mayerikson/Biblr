@@ -232,3 +232,20 @@ def test_nonce_is_unique_across_different_requests(tmp_path):
     assert len(ledger.list_reviewer_decisions()) == 1
     assert len(ledger.list_grants()) == 1
     assert len(ledger.list_grant_requests(status="PENDING")) == 1
+
+
+def test_signed_decision_fails_closed_without_host_trust_store(tmp_path):
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    request_id = _request(ledger)
+    envelope, trust, _ = _signed_fixture(ledger, request_id)
+
+    with pytest.raises(AuthorizationError, match="trust store is not configured"):
+        ledger.apply_signed_decision(
+            request_id, envelope_json=envelope, now=NOW
+        )
+
+    assert len(ledger.list_grant_requests(status="PENDING")) == 1
+    assert ledger.list_grants() == []
+    assert ledger.list_reviewer_decisions() == []
+
+
