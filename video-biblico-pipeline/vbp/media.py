@@ -139,7 +139,7 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             str(cfg.get_path("imagens.cloudflare_model", "")) if provider == "cloudflare" else "",
         )
         found = _find(folder, stem, IMG_EXT)
-        if found and files.reusable(stem, found, key):
+        if found and (provider != "cloudflare" or files.cloudflare_provenance_valid(stem, found)) and files.reusable(stem, found, key):
             reused += 1
             continue
         if provider == "placeholder":
