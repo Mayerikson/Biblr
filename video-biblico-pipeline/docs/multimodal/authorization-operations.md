@@ -56,16 +56,12 @@ See [multimodal grant approval security gate](../multimodal-grant-approval-secur
 
 ## Reject and expire pending requests
 
-A reviewer can reject a pending request with an explicit reason:
+Manual rejection is **disabled** until reviewer identity is authenticated. A free-form
+`--rejected-by` value is not proof of identity; the public ledger API and CLI fail
+closed even when `--confirm` is supplied. Pending requests remain pending until the
+signed reviewer-decision workflow is implemented and independently reviewed.
 
-```cmd
-python scripts/vbp.py multimodal reject-request --request-id REQUEST_ID --rejected-by reviewer --reason "scope not approved" --confirm
-```
-
-The requester cannot reject their own request. The reviewer identity, timestamp and
-reason are persisted for audit. Existing SQLite ledgers are migrated additively to
-include the decision-reason field. Rejection does not create a grant.
-Expired pending requests can be marked in a bounded maintenance pass:
+Expired pending requests can still be marked in a bounded maintenance pass:
 
 ```cmd
 python scripts/vbp.py multimodal expire-requests
