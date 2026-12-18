@@ -94,6 +94,9 @@ def _b64url(value: Any, *, expected_bytes: int, label: str) -> bytes:
         raise ReviewerProofError(f"{label} is invalid base64url") from exc
     if len(decoded) != expected_bytes:
         raise ReviewerProofError(f"{label} must decode to {expected_bytes} bytes")
+    canonical = base64.urlsafe_b64encode(decoded).decode("ascii").rstrip("=")
+    if canonical != value:
+        raise ReviewerProofError(f"{label} must use canonical unpadded base64url")
     return decoded
 
 
