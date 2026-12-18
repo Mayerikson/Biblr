@@ -15,7 +15,7 @@ The trust-store file and its parent directory are part of the host trust boundar
 - Back up the trust store securely and retain an auditable change record outside the decision ledger.
 - If the file is missing or unreadable, reviewer decisions must fail closed.
 
-The repository does not yet provide a key-enrollment or rotation CLI. Do not invent one by editing the trust file from the same process that submits a decision.
+The repository provides an offline key-generation/signing/verification utility (`vbp-reviewer`), but it deliberately does not enroll or rotate keys. Do not edit the trust file from the same process that submits a decision.
 
 ## JSON format
 
@@ -91,3 +91,53 @@ This is an operational checklist, not a cryptographic signing tool. Key generati
 PR #164 implements verification and atomic application of a signed decision, but remains Draft. Exact-SHA CI must pass and an independent security review must approve the implementation and trust-store operations before this mechanism is enabled in a production workflow.
 
 Cloudflare FLUX remains disabled pending the separate commercial-terms decision in Issue #160. No live inference, provider activation, credentials, quota use, publication, or spend is authorized by this runbook.
+
+## Offline reviewer utility
+
+Install the project security extra, then use the separate executable:
+
+```text
+pip install -e ".[security]"
+vbp-reviewer --help
+```
+
+Generate a local encrypted Ed25519 private key and a public metadata file:
+
+```text
+vbp-reviewer keygen --private-key reviewer-private.pem --public-metadata reviewer-public.json --key-id reviewer-2027-01 --subject reviewer-alice
+```
+
+The passphrase is entered interactively twice and is never accepted as a command-line argument. The private key is encrypted PKCS#8 PEM; on POSIX systems its file mode is restricted to owner read/write. Windows file permissions must be restricted separately using the host's ACL tooling. Key generation refuses to overwrite existing key material. Keep the private key outside the repository and never upload it to GitHub, CI, the workspace, or the trust store.
+
+The generated public metadata is **not enrolled**. A trust administrator must independently review the public key, assign least-privilege scopes and validity dates, then install it through the controlled process above.
+
+Export a persisted request snapshot from the Biblr ledger:
+
+```text
+vbp multimodal snapshot --request-id REQUEST_UUID --output request-snapshot.json
+```
+
+Sign an approval or rejection offline:
+
+```text
+vbp-reviewer sign --request-snapshot request-snapshot.json --private-key reviewer-private.pem --key-id reviewer-2027-01 --subject reviewer-alice --decision APPROVE --output decision-envelope.json
+```
+
+For a rejection, add `--reason "specific review rationale"`. The default proof lifetime is five minutes and the utility enforces a maximum of fifteen minutes. The signer refuses self-approval and binds the signature to the exact persisted request snapshot. The output is only a signed envelope; it does not change the ledger.
+
+Optionally verify the envelope offline before submission:
+
+```text
+vbp-reviewer verify --request-snapshot request-snapshot.json --trust-store reviewer-trust.json --envelope decision-envelope.json
+```
+
+Apply the proof to the ledger only from the host configured with the administrator-controlled trust store:
+
+```text
+vbp multimodal apply-signed-decision --request-id REQUEST_UUID --envelope decision-envelope.json --trust-store C:\\secure\\biblr\\reviewer-trust.json
+```
+
+The command reloads the request and applies the signed decision transactionally. A replay, expired request, missing trust store, invalid signature, duplicate nonce, or scope mismatch fails closed. Approval creates a scoped grant; rejection creates no grant. Neither command invokes a provider.
+
+These commands are a cryptographic mechanism, not a substitute for organizational reviewer authorization. Only an independently approved public key enrolled by an administrator is trusted.
+
