@@ -120,7 +120,9 @@ def _build_adapter(tmp_path, connection):
         editorial_profile_id="biblr-biblical",
     )
     ledger = AuthorizationLedger(tmp_path / "multimodal.sqlite3")
-    ledger.add_grant(grant)
+    # Test-only fixture: persist a synthetic grant directly. Production
+    # grant issuance remains fail-closed behind authenticated owner approval.
+    ledger._persist_grant(grant)
 
     def factory(host, *, timeout):
         connection.host = host
