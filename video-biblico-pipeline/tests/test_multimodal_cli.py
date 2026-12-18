@@ -50,3 +50,25 @@ def test_multimodal_rejection_cli_requires_explicit_confirmation(tmp_path, monke
     ])
     assert code == 2
     assert "--confirm" in capsys.readouterr().err
+
+def test_multimodal_approval_cli_fails_closed_even_with_confirmation(tmp_path, monkeypatch, capsys):
+    from vbp.multimodal import AuthorizationLedger
+
+    monkeypatch.setattr(cli, "load_config", lambda _path: SimpleNamespace(workspace=tmp_path))
+    ledger = AuthorizationLedger(tmp_path / "multimodal.sqlite3")
+    request_id = ledger.request_grant(
+        provider_id="cloudflare", model_id="flux-test",
+        capability="image_generation", operation="generate",
+        max_cost="0.25", currency="USD", requested_by="producer",
+        expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+    )
+
+    code = cli.main([
+        "multimodal", "approve-request",
+        "--request-id", request_id, "--approved-by", "different-name", "--confirm",
+    ])
+
+    assert code == 2
+    assert "authenticated reviewer proof" in capsys.readouterr().err
+    assert ledger.list_grant_requests(status="PENDING")[0]["request_id"] == request_id
+    assert ledger.list_grants() == []
