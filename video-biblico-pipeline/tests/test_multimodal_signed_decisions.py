@@ -80,12 +80,14 @@ def _request(ledger, *, expiry=NOW + timedelta(days=1)):
 
 
 def test_signed_approval_atomically_creates_grant_and_audit(tmp_path):
-    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    trust_path = tmp_path / "reviewers.json"
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3", trust_store_path=trust_path)
     request_id = _request(ledger)
     envelope, trust, payload = _signed_fixture(ledger, request_id)
+    trust_path.write_text(trust, encoding="utf-8")
 
     result = ledger.apply_signed_decision(
-        request_id, envelope_json=envelope, trust_store_json=trust, now=NOW
+        request_id, envelope_json=envelope, now=NOW
     )
 
     assert result["decision"] == "APPROVE"
@@ -106,12 +108,14 @@ def test_signed_approval_atomically_creates_grant_and_audit(tmp_path):
 
 
 def test_signed_rejection_is_audited_without_creating_grant(tmp_path):
-    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    trust_path = tmp_path / "reviewers.json"
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3", trust_store_path=trust_path)
     request_id = _request(ledger)
     envelope, trust, _ = _signed_fixture(ledger, request_id, decision="REJECT")
+    trust_path.write_text(trust, encoding="utf-8")
 
     result = ledger.apply_signed_decision(
-        request_id, envelope_json=envelope, trust_store_json=trust, now=NOW
+        request_id, envelope_json=envelope, now=NOW
     )
 
     assert result["status"] == "REJECTED"
@@ -123,28 +127,32 @@ def test_signed_rejection_is_audited_without_creating_grant(tmp_path):
 
 
 def test_signed_decision_cannot_be_replayed(tmp_path):
-    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    trust_path = tmp_path / "reviewers.json"
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3", trust_store_path=trust_path)
     request_id = _request(ledger)
     envelope, trust, _ = _signed_fixture(ledger, request_id)
-    ledger.apply_signed_decision(request_id, envelope_json=envelope, trust_store_json=trust, now=NOW)
+    trust_path.write_text(trust, encoding="utf-8")
+    ledger.apply_signed_decision(request_id, envelope_json=envelope, now=NOW)
 
     with pytest.raises(AuthorizationError, match="not pending"):
-        ledger.apply_signed_decision(request_id, envelope_json=envelope, trust_store_json=trust, now=NOW)
+        ledger.apply_signed_decision(request_id, envelope_json=envelope, now=NOW)
 
     assert len(ledger.list_reviewer_decisions()) == 1
     assert len(ledger.list_grants()) == 1
 
 
 def test_invalid_signature_leaves_request_and_grants_unchanged(tmp_path):
-    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    trust_path = tmp_path / "reviewers.json"
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3", trust_store_path=trust_path)
     request_id = _request(ledger)
     envelope, trust, _ = _signed_fixture(ledger, request_id)
+    trust_path.write_text(trust, encoding="utf-8")
     data = json.loads(envelope)
     data["signature"] = _b64(b"x" * 64)
 
     with pytest.raises(AuthorizationError, match="signature verification failed"):
         ledger.apply_signed_decision(
-            request_id, envelope_json=json.dumps(data), trust_store_json=trust, now=NOW
+            request_id, envelope_json=json.dumps(data), now=NOW
         )
 
     assert len(ledger.list_grant_requests(status="PENDING")) == 1
@@ -153,13 +161,15 @@ def test_invalid_signature_leaves_request_and_grants_unchanged(tmp_path):
 
 
 def test_expired_request_cannot_be_approved_even_with_valid_signature(tmp_path):
-    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    trust_path = tmp_path / "reviewers.json"
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3", trust_store_path=trust_path)
     request_id = _request(ledger, expiry=NOW + timedelta(minutes=1))
     envelope, trust, _ = _signed_fixture(ledger, request_id)
+    trust_path.write_text(trust, encoding="utf-8")
 
     with pytest.raises(AuthorizationError, match="request has expired"):
         ledger.apply_signed_decision(
-            request_id, envelope_json=envelope, trust_store_json=trust,
+            request_id, envelope_json=envelope,
             now=NOW + timedelta(minutes=2),
         )
 
@@ -169,17 +179,19 @@ def test_expired_request_cannot_be_approved_even_with_valid_signature(tmp_path):
 
 def test_concurrent_duplicate_approvals_apply_exactly_once(tmp_path):
     path = tmp_path / "state.sqlite3"
-    ledger = AuthorizationLedger(path)
+    trust_path = tmp_path / "reviewers.json"
+    ledger = AuthorizationLedger(path, trust_store_path=trust_path)
     request_id = _request(ledger)
     envelope, trust, _ = _signed_fixture(ledger, request_id)
+    trust_path.write_text(trust, encoding="utf-8")
     barrier = Barrier(2)
 
     def worker():
-        local = AuthorizationLedger(path)
+        local = AuthorizationLedger(path, trust_store_path=trust_path)
         barrier.wait(timeout=5)
         try:
             local.apply_signed_decision(
-                request_id, envelope_json=envelope, trust_store_json=trust, now=NOW
+                request_id, envelope_json=envelope, now=NOW
             )
             return "APPROVED"
         except AuthorizationError:
@@ -194,7 +206,8 @@ def test_concurrent_duplicate_approvals_apply_exactly_once(tmp_path):
 
 
 def test_nonce_is_unique_across_different_requests(tmp_path):
-    ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
+    trust_path = tmp_path / "reviewers.json"
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3", trust_store_path=trust_path)
     first_request = _request(ledger)
     second_request = _request(ledger)
     shared_nonce = _b64(b"z" * 32)
@@ -204,13 +217,16 @@ def test_nonce_is_unique_across_different_requests(tmp_path):
     second_envelope, second_trust, _ = _signed_fixture(
         ledger, second_request, nonce=shared_nonce
     )
+    combined_trust = json.loads(first_trust)
+    combined_trust["keys"].extend(json.loads(second_trust)["keys"])
+    trust_path.write_text(json.dumps(combined_trust), encoding="utf-8")
     ledger.apply_signed_decision(
-        first_request, envelope_json=first_envelope, trust_store_json=first_trust, now=NOW
+        first_request, envelope_json=first_envelope, now=NOW
     )
 
     with pytest.raises(AuthorizationError, match="uniqueness constraint"):
         ledger.apply_signed_decision(
-            second_request, envelope_json=second_envelope, trust_store_json=second_trust, now=NOW
+            second_request, envelope_json=second_envelope, now=NOW
         )
 
     assert len(ledger.list_reviewer_decisions()) == 1
