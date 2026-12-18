@@ -61,7 +61,6 @@ def create_keypair(
     subject: str,
     role: str = "multimodal-reviewer",
     passphrase: str,
-    force: bool = False,
 ) -> dict[str, str]:
     """Create an encrypted PKCS8 private key and a public-key metadata file.
 
@@ -74,8 +73,8 @@ def create_keypair(
         raise ValueError("passphrase must contain at least 12 characters")
     if private_path.resolve() == public_path.resolve():
         raise ValueError("private and public outputs must be different files")
-    if not force and (private_path.exists() or public_path.exists()):
-        raise FileExistsError("one or more output files already exist; use --force only to replace intentionally")
+    if private_path.exists() or public_path.exists():
+        raise FileExistsError("refusing to overwrite existing key material")
 
     private_key = Ed25519PrivateKey.generate()
     encrypted_pem = private_key.private_bytes(
@@ -95,12 +94,11 @@ def create_keypair(
         "note": "PUBLIC KEY ONLY; not enrolled. Administrator must add reviewed scopes and lifecycle metadata.",
     }
     # Write private material first; never print it or return it.
-    _write_exclusive(private_path, encrypted_pem, force=force)
+    _write_exclusive(private_path, encrypted_pem)
     try:
         _write_exclusive(
             public_path,
             (json.dumps(public_record, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
-            force=force,
         )
     except Exception:
         # Avoid leaving a private key without its matching public metadata.
@@ -194,7 +192,6 @@ def main(argv: list[str] | None = None) -> int:
     keygen.add_argument("--key-id", required=True)
     keygen.add_argument("--subject", required=True)
     keygen.add_argument("--role", default="multimodal-reviewer")
-    keygen.add_argument("--force", action="store_true")
 
     sign = commands.add_parser("sign", help="signs an offline request snapshot; does not apply the decision")
     sign.add_argument("--request-snapshot", type=Path, required=True)
@@ -219,7 +216,6 @@ def main(argv: list[str] | None = None) -> int:
             result = create_keypair(
                 args.private_key, args.public_metadata, key_id=args.key_id,
                 subject=args.subject, role=args.role, passphrase=_passphrase(confirm=True),
-                force=args.force,
             )
             print(json.dumps(result, ensure_ascii=False, indent=2))
             print("NOT ENROLLED: public metadata requires separate administrator review.")
