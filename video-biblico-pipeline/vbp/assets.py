@@ -60,11 +60,11 @@ class Manifest:
             not isinstance(image_name, str)
             or not image_name or image_name in {".", "..", "manifesto.json"}
             or Path(image_name).name != image_name
-            or "/" in image_name or "\\" in image_name or "\\x00" in image_name
+            or "/" in image_name or "\\" in image_name or chr(0) in image_name
             or not isinstance(sidecar_name, str)
             or sidecar_name != f"{image_name}.json"
             or Path(sidecar_name).name != sidecar_name
-            or "/" in sidecar_name or "\\" in sidecar_name or "\\x00" in sidecar_name
+            or "/" in sidecar_name or "\\" in sidecar_name or chr(0) in sidecar_name
         ):
             raise RuntimeError("Cloudflare publication journal contains unsafe destination names")
         expected = {"manifesto.json", image_name, sidecar_name}
