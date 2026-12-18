@@ -10,7 +10,7 @@ NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
 
 
 def _price_manifest(tmp_path, *, amount=0.0, zero_basis="verified no-charge quota",
-                    valid_until="2026-12-18T00:00:00Z"):
+                    valid_until="2099-12-31T23:59:59Z"):
     quotes = {}
     for key, (provider, model, _env, _endpoint) in benchmark.MODELS.items():
         quotes[key] = {
@@ -28,7 +28,7 @@ def _price_manifest(tmp_path, *, amount=0.0, zero_basis="verified no-charge quot
                 "data_handling": "Somente fixtures sintéticas; retenção revisada.",
                 "commercial_use": True,
                 "verified_at": "2026-12-16T00:00:00Z",
-                "valid_until": "2026-12-18T00:00:00Z",
+                "valid_until": valid_until,
             },
         }
     path = tmp_path / "prices.json"
