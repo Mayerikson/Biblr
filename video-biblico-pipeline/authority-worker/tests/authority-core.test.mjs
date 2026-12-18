@@ -308,7 +308,7 @@ test("concurrent append requests using the same head cannot both commit", async 
   assert.equal((await service.snapshot(CAPTURE_STREAM)).sequence,1);
 });
 
-import { generateDeveloperTts } from "../src/gemini-developer.mjs";
+import { generateDeveloperTts, probeDeveloperTts } from "../src/gemini-developer.mjs";
 
 const developerEnv = {
   TTS_ROUTE:"developer-free", TTS_ENABLED:"true", TTS_BILLING_ACKNOWLEDGED:"false",
@@ -329,7 +329,7 @@ test("Developer route uses only authenticated Interactions request with Charon a
   const result = await generateDeveloperTts(request,developerEnv,async (url, options) => {
     calls++;
     assert.equal(url,"https://generativelanguage.googleapis.com/v1beta/interactions");
-    assert.equal(options.redirect,"error");
+    assert.equal(options.redirect,"manual");
     assert.equal(options.headers["x-goog-api-key"],developerEnv.GEMINI_API_KEY);
     const body = JSON.parse(options.body);
     assert.deepEqual(body.response_format,{type:"audio",mime_type:"audio/wav",sample_rate:24000});
@@ -408,4 +408,29 @@ test("Developer failure retains only safe diagnostic code and still blocks repla
   assert.ok(!JSON.stringify(op).includes("synthetic-test-key"));
   await assert.rejects(service.dispatch(ticket,request,"app"));
   assert.equal(calls,1);
+});
+
+test("Developer preflight preserves native fetch receiver and performs only GET", async () => {
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = function(url, options) {
+    assert.equal(this,globalThis);
+    assert.equal(url,"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts");
+    assert.equal(options.method,"GET");
+    assert.equal(options.redirect,"manual");
+    assert.equal(options.headers["x-goog-api-key"],developerEnv.GEMINI_API_KEY);
+    calls++;
+    return Promise.resolve(new Response("model metadata",{status:200}));
+  };
+  try {
+    assert.deepEqual(await probeDeveloperTts(developerEnv),{ok:true, code:"model_reachable",http:200});
+    assert.deepEqual(await probeDeveloperTts({...developerEnv,TTS_ENABLED:"false"}),{ok:false,code:"developer_disabled"});
+    assert.equal(calls,1);
+  } finally { globalThis.fetch = original; }
+});
+
+test("Developer preflight returns only safe codes and never follows redirects", async () => {
+  const redirect = await probeDeveloperTts(developerEnv, async () => new Response("private",{status:302,headers:{Location:"https://example.com"}}));
+  assert.deepEqual(redirect,{ok:false,code:"developer_http_302",http:302});
+  assert.deepEqual(await probeDeveloperTts(developerEnv,async () => {throw new TypeError("Illegal invocation");}),{ok:false,code:"developer_fetch_binding"});
 });

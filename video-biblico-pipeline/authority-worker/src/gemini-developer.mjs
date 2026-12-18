@@ -3,6 +3,34 @@ import { MAX_AUDIO_BYTES, ttsEnabled, DeveloperTtsFailure } from "./authority-co
 // Allow base64 expansion plus bounded JSON metadata; never buffer unlimited bodies.
 const MAX_JSON_BYTES = 4 * Math.ceil(MAX_AUDIO_BYTES / 3) + 128_000;
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const MODEL_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts";
+
+// Keep the runtime receiver when invoking Cloudflare's native fetch.
+const nativeFetch = (input, init) => globalThis.fetch(input, init);
+
+function transportFailure(error) {
+  if (error instanceof TypeError && /illegal invocation/i.test(error.message)) return "developer_fetch_binding";
+  if (error?.name === "TimeoutError" || error?.name === "AbortError") return "developer_timeout";
+  return "developer_transport_error";
+}
+
+// Authenticated model metadata lookup, never creates an interaction or TTS job.
+export async function probeDeveloperTts(env, fetchImpl = nativeFetch) {
+  if (env?.TTS_ROUTE !== "developer-free" || !ttsEnabled(env)) {
+    return {ok:false, code:"developer_disabled"};
+  }
+  let response;
+  try {
+    response = await fetchImpl(MODEL_ENDPOINT, {
+      method:"GET", redirect:"manual", headers:{"x-goog-api-key":env.GEMINI_API_KEY},
+      signal:AbortSignal.timeout(15_000),
+    });
+  } catch (error) {
+    return {ok:false, code:transportFailure(error)};
+  }
+  await response.body?.cancel().catch(() => {});
+  return {ok:response.ok, code:response.ok ? "model_reachable" : "developer_http_" + response.status, http:response.status};
+}
 
 async function boundedJson(response) {
   if (!response.body) throw new Error("Gemini response body missing");
@@ -29,7 +57,7 @@ async function boundedJson(response) {
   return JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(bytes));
 }
 
-export async function generateDeveloperTts(request, env, fetchImpl = fetch) {
+export async function generateDeveloperTts(request, env, fetchImpl = nativeFetch) {
   if (env?.TTS_ROUTE !== "developer-free" || !ttsEnabled(env)
       || request.route !== "developer-free" || request.model !== "gemini-3.8-flash-tts" || request.voice !== "Charon") {
     throw new DeveloperTtsFailure("developer_disabled");
@@ -39,7 +67,7 @@ export async function generateDeveloperTts(request, env, fetchImpl = fetch) {
   let response;
   try {
     response = await fetchImpl(ENDPOINT, {
-    method:"POST", redirect:"error",
+    method:"POST", redirect:"manual",
     headers:{"Content-Type":"application/json", "x-goog-api-key":env.GEMINI_API_KEY},
     body:JSON.stringify({
       model:request.model,
@@ -52,8 +80,8 @@ export async function generateDeveloperTts(request, env, fetchImpl = fetch) {
     }),
     signal:AbortSignal.timeout(90_000),
     });
-  } catch {
-    throw new DeveloperTtsFailure("developer_transport_error");
+  } catch (error) {
+    throw new DeveloperTtsFailure(transportFailure(error));
   }
   if (!response.ok) {
     await response.body?.cancel().catch(() => {});

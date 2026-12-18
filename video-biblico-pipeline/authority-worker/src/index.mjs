@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { AuthorityService, AuthorityError, CAPTURE_STREAM, CHARON_STREAM, parseJsonStrict, ttsEnabled } from "./authority-core.mjs";
-import { generateDeveloperTts } from "./gemini-developer.mjs";
+import { generateDeveloperTts, probeDeveloperTts } from "./gemini-developer.mjs";
 
 const SCHEMA = [
 "CREATE TABLE IF NOT EXISTS streams (stream TEXT PRIMARY KEY, sequence INTEGER NOT NULL, head TEXT NOT NULL)",
@@ -236,6 +236,10 @@ export class VoiceAuthorityDO extends DurableObject {
     const url = new URL(request.url);
     const path = url.pathname;
     try {
+      if (request.method === "GET" && path === "/v1/charon/developer-preflight") {
+        if (role !== "app") return json({error:"forbidden"},403);
+        return json(await probeDeveloperTts(this.service.env));
+      }
       if (request.method === "GET" && path === "/v1/streams/capture/snapshot") {
         return json(await this.service.snapshot(CAPTURE_STREAM));
       }

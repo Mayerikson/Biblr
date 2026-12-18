@@ -19,7 +19,7 @@ export class AuthorityError extends Error {
 // Only fixed diagnostic codes, never upstream body, headers, or exception text.
 export class DeveloperTtsFailure extends Error {
   constructor(code) {
-    const safe = /^(developer_http_[345][0-9]{2}|developer_transport_error|developer_invalid_json|developer_invalid_audio|developer_invalid_wav|developer_disabled)$/.test(code)
+    const safe = /^(developer_http_[345][0-9]{2}|developer_transport_error|developer_fetch_binding|developer_timeout|developer_invalid_json|developer_invalid_audio|developer_invalid_wav|developer_disabled)$/.test(code)
       ? code : "developer_transport_error";
     super(safe);
     this.code = safe;
