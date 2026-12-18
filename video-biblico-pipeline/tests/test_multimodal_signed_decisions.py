@@ -296,6 +296,7 @@ def test_signed_zero_ceiling_never_authorizes_positive_quote_or_more_spend(tmp_p
             request=CapabilityRequest(
                 task_id="synthetic-task", capability="image_generation", operation="generate",
                 editorial_profile_id="biblr-biblical", mode=RouteMode.MANUAL,
+                requested_provider="cloudflare", requested_model="flux-test",
                 idempotency_key=key,
             ),
             quote=PriceQuote(
