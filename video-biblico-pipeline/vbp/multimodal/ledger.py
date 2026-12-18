@@ -181,38 +181,19 @@ class AuthorizationLedger:
         self, request_id: str, *, rejected_by: str, reason: str,
         now: datetime | None = None,
     ) -> bool:
-        """Reject a pending request; requester cannot approve/reject their own request."""
-        instant = self._now(now)
+        """Fail closed until reviewer identity and decision proof are authenticated.
+
+        Rejection does not issue a grant, but it is still a privileged state
+        transition and must not record a caller-supplied name as an authenticated
+        reviewer. Keep the request pending until signed decision evidence exists.
+        """
         if not isinstance(rejected_by, str) or not rejected_by.strip():
             raise ContractError("rejected_by is required")
         if not isinstance(reason, str) or not reason.strip():
             raise ContractError("rejection reason is required")
-        with self._connect() as conn:
-            conn.execute("BEGIN IMMEDIATE")
-            row = conn.execute(
-                "SELECT * FROM multimodal_grant_requests WHERE request_id = ?",
-                (request_id,),
-            ).fetchone()
-            if row is None:
-                raise KeyError(request_id)
-            if row["status"] != "PENDING":
-                raise AuthorizationError("grant request is not pending")
-            if row["requested_by"].casefold() == rejected_by.strip().casefold():
-                raise AuthorizationError("requester and reviewer must be different people")
-            if datetime.fromisoformat(row["expires_at"]) <= instant:
-                conn.execute(
-                    "UPDATE multimodal_grant_requests SET status='EXPIRED', decided_by=?, decided_at=? WHERE request_id=?",
-                    (rejected_by.strip(), instant.isoformat(), request_id),
-                )
-                conn.commit()
-                raise AuthorizationError("grant request has expired")
-            conn.execute(
-                """UPDATE multimodal_grant_requests
-                SET status='REJECTED', decided_by=?, decided_at=?, decision_reason=?
-                WHERE request_id=? AND status='PENDING'""",
-                (rejected_by.strip(), instant.isoformat(), reason.strip(), request_id),
-            )
-            return True
+        raise AuthorizationError(
+            "grant-request rejection is disabled: authenticated reviewer proof is not implemented"
+        )
 
     def expire_pending_grant_requests(self, *, now: datetime | None = None) -> int:
         """Mark all expired pending requests; never issues or revokes a grant."""
