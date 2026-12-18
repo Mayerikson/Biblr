@@ -42,12 +42,14 @@ class Manifest:
     def cloudflare_provenance_valid(self, stem: str, found: Path) -> bool:
         """Validate the image/sidecar pair before reusing a Cloudflare artifact."""
         entry = self.data.get(stem, {})
-        if entry.get("proveniencia") != "cloudflare_workers_ai":
+        if not isinstance(entry, dict) or entry.get("proveniencia") != "cloudflare_workers_ai":
             return False
         try:
             digest = sha256_file(found)
             sidecar_bytes = found.with_suffix(found.suffix + ".json").read_bytes()
             provenance = json.loads(sidecar_bytes.decode("utf-8"))
+            if not isinstance(provenance, dict):
+                return False
             sidecar_digest = hashlib.sha256(sidecar_bytes).hexdigest()
             return (
                 entry.get("arquivo") == found.name
