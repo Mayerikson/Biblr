@@ -226,9 +226,9 @@ The second implementation slice is implemented on the feature branch. Exact HEAD
 - Audit queries expose decision metadata and digests, never private keys or credentials.
 - Tests cover approval, rejection, forged signatures, expired requests, replay, cross-request nonce reuse, concurrent duplicate approvals, missing host trust configuration, and append-only audit behavior.
 
-The trust-store file and its parent directory remain part of the host administrator's trust boundary and must be provisioned and permissioned out-of-band. This phase does not enroll or rotate keys and does not add a signing CLI.
+The trust-store file and its parent directory remain part of the host administrator's trust boundary and must be provisioned and permissioned out-of-band. The later phase 3 section below documents the offline signing CLI; neither phase enrolls or rotates keys.
 
-**Not yet enabled:** no CLI approval/rejection command is unblocked; no provider activation, inference, publication, credential creation, quota use, or spend. Keep PR #164 in Draft. Exact-SHA Linux/Windows/Authority Worker CI is green; independent security review, host trust-store provisioning/runbook, and a separate signing workflow remain outstanding. No provider is enabled.
+**Not yet enabled:** no provider activation, inference, publication, credential creation, quota use, or spend. Keep PR #164 in Draft until exact final-SHA CI passes and the repository owner completes the designated owner review. The repository owner has waived the separate-independent-review requirement in PR #147; do not describe this waiver as independent review. Host trust-store provisioning and key enrollment remain administrator-controlled.
 
 ### Offline reviewer signing utility — phase 3
 
@@ -242,4 +242,4 @@ Added the separate `vbp-reviewer` command (security extra required):
 
 The trust-store runbook documents the complete offline flow and the distinction between public-key metadata and administrator enrollment. Windows private-key ACLs remain a host setup responsibility; the tool does not attempt to modify Windows ACLs automatically.
 
-**Current gate:** key generation and signing do not enroll reviewers or confer authority. The public key must be independently reviewed and enrolled by a trust administrator. The latest branch commits are undergoing exact-SHA CI. PR #164 remains Draft pending final CI, independent security review, and the separate Cloudflare/BFL commercial-rights decision in Issue #160.
+**Current gate:** key generation and signing do not enroll reviewers or confer authority. The public key must be reviewed and enrolled by the designated repository owner/trust administrator under the owner-review policy recorded in PR #147. The latest branch commits are undergoing exact-SHA CI. PR #164 remains Draft pending final exact-SHA CI and owner sign-off. The separate Cloudflare/BFL commercial-rights decision in Issue #160 remains a distinct provider-activation gate.
