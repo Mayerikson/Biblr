@@ -59,13 +59,15 @@ class Manifest:
         if entry and entry["arquivo_hash"] == file_hash:
             if entry["entrada"] == input_hash:
                 return True
+            self._archive(found)
+            if entry.get("proveniencia") == "cloudflare_workers_ai":
+                found.with_suffix(found.suffix + ".json").unlink(missing_ok=True)
+            del self.data[stem]
+            self.save()
+            return False
         if entry and entry.get("proveniencia") == "cloudflare_workers_ai":
             # A crash between per-file replacements must never reclassify a
             # generated Cloudflare image as a user-supplied external asset.
-            return False
-            self._archive(found)
-            del self.data[stem]
-            self.save()
             return False
         # arquivo novo ou trocado por uma pessoa (também cobre workspaces criados antes do manifesto)
         self.record(stem, found, input_hash, generated=False)
