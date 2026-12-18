@@ -44,39 +44,15 @@ attempt reports that the grant was already revoked or was not found.
 - This interface does not enable any provider or initiate a network request.
 
 
-## Two-person grant approval
+## Grant approval gate
 
-A grant request is a proposal only; it cannot authorize provider dispatch.
+Grant issuance is **disabled** until authenticated reviewer identity is implemented.
 
-Create a bounded request:
+The former CLI accepted a free-form `--approved-by` name. That value is not identity proof and must not be used to issue a grant. The ledger API now fails closed too, so direct Python calls cannot bypass the CLI restriction.
 
-```cmd
-python scripts/vbp.py multimodal request --provider cloudflare --model flux-test --capability image_generation --operation generate --max-cost 0.25 --currency USD --requested-by producer --expires-at 2026-12-20T00:00:00Z --max-calls 2 --editorial-profile biblr-biblical
-```
+Do not use the former `approve-request` command to authorize a provider. A pending request remains pending until a future, separately reviewed identity-verification workflow is deployed.
 
-Review pending requests:
-
-```cmd
-python scripts/vbp.py multimodal requests --status PENDING
-```
-
-A second, distinct responsible person must approve the exact request ID:
-
-```cmd
-python scripts/vbp.py multimodal approve-request --request-id REQUEST_ID --approved-by reviewer --confirm
-```
-
-The ledger rejects self-approval (case-insensitive), expired requests and repeat approval.
-The grant is inserted and the request marked APPROVED in one SQLite transaction.
-The approved scope, ceiling, call count, profile and expiry are copied exactly from
-the request; the approver identity and approval timestamp are recorded separately.
-
-This is a two-person control within the CLI, not cryptographic identity proof.
-The operating organization must authenticate the requester and approver out of band.
-Do not treat a typed name as proof of identity, and do not approve requests without
-independent owner verification. Provider enablement and production activation remain
-separate gates.
-
+See [multimodal grant approval security gate](../multimodal-grant-approval-security-gate.md) for the required re-enablement criteria.
 
 ## Reject and expire pending requests
 
