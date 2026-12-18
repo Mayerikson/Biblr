@@ -1,0 +1,131 @@
+import hashlib
+import json
+import os
+
+import pytest
+
+from vbp import assets
+from vbp.assets import Manifest
+
+
+def _existing_pair(folder):
+    image = folder / "cena_001.png"
+    image.write_bytes(b"previous-image")
+    digest = hashlib.sha256(image.read_bytes()).hexdigest()
+    sidecar = image.with_suffix(".png.json")
+    sidecar.write_text(json.dumps({
+        "provider": "cloudflare_workers_ai",
+        "image_sha256": digest,
+    }), encoding="utf-8")
+    manifest = Manifest(folder)
+    manifest.data["cena_001"] = {
+        "arquivo": image.name,
+        "entrada": "old-input",
+        "arquivo_hash": digest,
+        "gerado": True,
+        "proveniencia": "cloudflare_workers_ai",
+    }
+    manifest.save()
+    return image, sidecar, manifest
+
+
+def _sidecar():
+    return {
+        "provider": "cloudflare_workers_ai",
+        "model": "@cf/test/model",
+        "reservation_id": "reservation-1",
+        "reservation_status": "SETTLED",
+        "width": 1024,
+        "height": 576,
+        "seed": 7,
+        "prompt_sha256": "prompt-digest",
+        "generated_at": "2026-12-18T00:00:00+00:00",
+    }
+
+
+def test_cloudflare_publication_commits_image_sidecar_and_manifest(tmp_path):
+    image, sidecar, manifest = _existing_pair(tmp_path)
+    new_bytes = b"new-image"
+    manifest.publish_cloudflare("cena_001", image, "new-input", new_bytes, _sidecar())
+
+    digest = hashlib.sha256(new_bytes).hexdigest()
+    provenance = json.loads(sidecar.read_text(encoding="utf-8"))
+    entry = manifest.data["cena_001"]
+    assert image.read_bytes() == new_bytes
+    assert provenance["image_sha256"] == digest
+    assert entry["arquivo_hash"] == digest
+    assert entry["entrada"] == "new-input"
+    assert entry["proveniencia"] == "cloudflare_workers_ai"
+    assert manifest.cloudflare_provenance_valid("cena_001", image)
+
+
+def test_manifest_replace_failure_restores_previous_complete_pair(tmp_path, monkeypatch):
+    image, sidecar, manifest = _existing_pair(tmp_path)
+    old_image = image.read_bytes()
+    old_sidecar = sidecar.read_bytes()
+    old_manifest = manifest.path.read_bytes()
+    real_replace = os.replace
+    failed = False
+
+    def fail_manifest_once(source, destination):
+        nonlocal failed
+        if not failed and os.fspath(destination) == os.fspath(manifest.path):
+            failed = True
+            raise OSError("simulated manifest publication failure")
+        return real_replace(source, destination)
+
+    monkeypatch.setattr(assets.os, "replace", fail_manifest_once)
+    with pytest.raises(OSError, match="simulated manifest"):
+        manifest.publish_cloudflare("cena_001", image, "new-input", b"new-image", _sidecar())
+
+    assert failed
+    assert image.read_bytes() == old_image
+    assert sidecar.read_bytes() == old_sidecar
+    assert manifest.path.read_bytes() == old_manifest
+    assert manifest.data["cena_001"]["entrada"] == "old-input"
+
+
+def test_staging_failure_leaves_previous_pair_and_manifest_untouched(tmp_path, monkeypatch):
+    image, sidecar, manifest = _existing_pair(tmp_path)
+    old_image = image.read_bytes()
+    old_sidecar = sidecar.read_bytes()
+    old_manifest = manifest.path.read_bytes()
+    real_mkstemp = assets.tempfile.mkstemp
+    calls = 0
+
+    def fail_second_stage(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise OSError("simulated sidecar staging failure")
+        return real_mkstemp(*args, **kwargs)
+
+    monkeypatch.setattr(assets.tempfile, "mkstemp", fail_second_stage)
+    with pytest.raises(OSError, match="sidecar staging"):
+        manifest.publish_cloudflare("cena_001", image, "new-input", b"new-image", _sidecar())
+
+    assert image.read_bytes() == old_image
+    assert sidecar.read_bytes() == old_sidecar
+    assert manifest.path.read_bytes() == old_manifest
+
+
+def test_cache_validation_rejects_missing_or_hash_mismatched_sidecar(tmp_path):
+    image, sidecar, manifest = _existing_pair(tmp_path)
+    assert manifest.cloudflare_provenance_valid("cena_001", image)
+
+    sidecar.unlink()
+    assert not manifest.cloudflare_provenance_valid("cena_001", image)
+
+    sidecar.write_text(json.dumps({
+        "provider": "cloudflare_workers_ai",
+        "image_sha256": "not-the-image-hash",
+    }), encoding="utf-8")
+    assert not manifest.cloudflare_provenance_valid("cena_001", image)
+
+
+def test_crash_leftover_image_cannot_be_reclassified_as_external_asset(tmp_path):
+    image, sidecar, manifest = _existing_pair(tmp_path)
+    image.write_bytes(b"new-image-before-manifest-commit")
+    assert not manifest.reusable("cena_001", image, "new-input")
+    assert manifest.data["cena_001"]["gerado"] is True
+    assert manifest.data["cena_001"]["proveniencia"] == "cloudflare_workers_ai"
