@@ -32,8 +32,9 @@ class ReservationConflict(RuntimeError):
 
 
 class AuthorizationLedger:
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, *, trust_store_path: str | Path | None = None):
         self.path = Path(path)
+        self.trust_store_path = Path(trust_store_path) if trust_store_path is not None else None
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
@@ -214,10 +215,19 @@ class AuthorizationLedger:
         return {field: row[field] for field in fields}
 
     def apply_signed_decision(self, request_id: str, *, envelope_json: str | bytes,
-                              trust_store_json: str | bytes,
                               now: datetime | None = None) -> dict:
-        """Verify and atomically apply one signed decision; never calls a provider."""
+        """Verify against the externally provisioned trust store and atomically decide.
+
+        The trust store is configured by the host process, not supplied with the
+        decision envelope. This prevents a caller from self-enrolling a signing key.
+        """
         instant = self._now(now)
+        if self.trust_store_path is None:
+            raise AuthorizationError("reviewer trust store is not configured by the host")
+        try:
+            trust_store_json = self.trust_store_path.read_bytes()
+        except OSError as exc:
+            raise AuthorizationError("configured reviewer trust store is unavailable") from exc
         try:
             envelope = json.loads(envelope_json.decode("utf-8") if isinstance(envelope_json, bytes) else envelope_json)
             payload = envelope["payload"]
