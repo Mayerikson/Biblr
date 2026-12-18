@@ -220,4 +220,3 @@ def test_trust_store_validator_rejects_non_iso_currency_code(tmp_path):
     trust["keys"][0]["scopes"][0]["currency"] = "US$"
     with pytest.raises(ReviewerProofError, match="currency"):
         validate_trust_store(json.dumps(trust))
-
