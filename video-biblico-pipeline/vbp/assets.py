@@ -9,9 +9,12 @@ Licença: todo arquivo que NÃO foi gerado pelo pipeline precisa de uma linha em
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
+import os
 import re
 import shutil
+import tempfile
 from pathlib import Path
 
 from .state import sha256_file
@@ -32,6 +35,14 @@ class Manifest:
         entry = self.data.get(stem)
         file_hash = sha256_file(found)
         if entry and entry["arquivo_hash"] == file_hash:
+            if entry.get("proveniencia") == "cloudflare_workers_ai":
+                sidecar = found.with_suffix(found.suffix + ".json")
+                try:
+                    provenance = json.loads(sidecar.read_text(encoding="utf-8"))
+                    if provenance.get("image_sha256") != file_hash:
+                        return False
+                except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                    return False
             if entry["entrada"] == input_hash:
                 return True
             self._archive(found)
@@ -46,6 +57,99 @@ class Manifest:
         self.data[stem] = {"arquivo": path.name, "entrada": input_hash, "arquivo_hash": sha256_file(path),
                            "gerado": generated}
         self.save()
+
+
+    def publish_cloudflare(
+        self, stem: str, path: Path, input_hash: str, image_bytes: bytes,
+        sidecar: dict,
+    ) -> None:
+        """Publish image, provenance and manifest with rollback on any failed step.
+
+        All staged files live beside their destinations so os.replace remains
+        atomic per file. Previous bytes and manifest state are retained until
+        the manifest replacement succeeds; stale sibling formats are removed
+        by the caller only after this method returns.
+        """
+        if not isinstance(image_bytes, bytes) or not image_bytes:
+            raise ValueError("Cloudflare image bytes must be non-empty")
+        sidecar_path = path.with_suffix(path.suffix + ".json")
+        if not isinstance(sidecar, dict):
+            raise TypeError("Cloudflare provenance must be a mapping")
+        sidecar_data = dict(sidecar)
+        sidecar_data["image_sha256"] = hashlib.sha256(image_bytes).hexdigest()
+        image_hash = sidecar_data["image_sha256"]
+        old_data = dict(self.data)
+        old_image = path.read_bytes() if path.exists() else None
+        old_sidecar = sidecar_path.read_bytes() if sidecar_path.exists() else None
+        old_manifest = self.path.read_bytes() if self.path.exists() else None
+        staged = []
+        destinations = (path, sidecar_path, self.path)
+
+        def stage(destination: Path, payload: bytes) -> Path:
+            fd, name = tempfile.mkstemp(prefix=f".{destination.name}.", suffix=".tmp",
+                                        dir=str(destination.parent))
+            temp_path = Path(name)
+            staged.append(temp_path)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            return temp_path
+
+        def restore(destination: Path, previous: bytes | None) -> None:
+            if previous is None:
+                destination.unlink(missing_ok=True)
+                return
+            fd, name = tempfile.mkstemp(prefix=f".{destination.name}.rollback.",
+                                        suffix=".tmp", dir=str(destination.parent))
+            temp_path = Path(name)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(previous)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.replace(temp_path, destination)
+            finally:
+                temp_path.unlink(missing_ok=True)
+
+        try:
+            image_tmp = stage(path, image_bytes)
+            sidecar_tmp = stage(
+                sidecar_path,
+                json.dumps(sidecar_data, ensure_ascii=False, indent=2).encode("utf-8"),
+            )
+            next_data = dict(self.data)
+            next_data[stem] = {
+                "arquivo": path.name,
+                "entrada": input_hash,
+                "arquivo_hash": image_hash,
+                "gerado": True,
+                "proveniencia": "cloudflare_workers_ai",
+            }
+            manifest_tmp = stage(
+                self.path,
+                json.dumps(next_data, ensure_ascii=False, indent=2).encode("utf-8"),
+            )
+            os.replace(image_tmp, path)
+            os.replace(sidecar_tmp, sidecar_path)
+            os.replace(manifest_tmp, self.path)
+            self.data = next_data
+        except Exception:
+            self.data = old_data
+            for destination, previous in zip(
+                destinations, (old_image, old_sidecar, old_manifest)
+            ):
+                try:
+                    restore(destination, previous)
+                except OSError:
+                    # Preserve the original publication exception. The caller
+                    # will fail closed and the next cache check rejects a
+                    # missing or hash-mismatched provenance pair.
+                    pass
+            raise
+        finally:
+            for temp_path in staged:
+                temp_path.unlink(missing_ok=True)
 
     def save(self) -> None:
         self.path.write_text(json.dumps(self.data, ensure_ascii=False, indent=2), encoding="utf-8")
