@@ -229,57 +229,19 @@ class AuthorizationLedger:
     def approve_grant_request(
         self, request_id: str, *, approved_by: str, now: datetime | None = None,
     ) -> AuthorizationGrant:
-        """Approve a pending request using a distinct approver; atomically issues grant."""
-        instant = self._now(now)
+        """Fail closed until an authenticated reviewer proof is implemented.
+
+        A caller-supplied name is metadata, not identity evidence. Comparing it
+        with requested_by does not establish that a second person approved.
+        This method intentionally issues no grants until a separately
+        authenticated, auditable reviewer-verification mechanism is available.
+        """
         if not isinstance(approved_by, str) or not approved_by.strip():
             raise ContractError("approved_by is required")
-        with self._connect() as conn:
-            conn.execute("BEGIN IMMEDIATE")
-            row = conn.execute(
-                "SELECT * FROM multimodal_grant_requests WHERE request_id = ?",
-                (request_id,),
-            ).fetchone()
-            if row is None:
-                raise KeyError(request_id)
-            if row["status"] != "PENDING":
-                raise AuthorizationError("grant request is not pending")
-            if row["requested_by"].casefold() == approved_by.strip().casefold():
-                raise AuthorizationError("requester and approver must be different people")
-            expiry = datetime.fromisoformat(row["expires_at"])
-            if expiry <= instant:
-                conn.execute(
-                    "UPDATE multimodal_grant_requests SET status='EXPIRED', decided_by=?, decided_at=? WHERE request_id=?",
-                    (approved_by.strip(), instant.isoformat(), request_id),
-                )
-                conn.commit()
-                raise AuthorizationError("grant request has expired")
-            grant = AuthorizationGrant(
-                grant_id=str(uuid.uuid4()), provider_id=row["provider_id"],
-                model_id=row["model_id"], capability=row["capability"],
-                operation=row["operation"], max_cost=Decimal(row["max_cost"]),
-                currency=row["currency"], approved_by=approved_by.strip(),
-                approved_at=instant, expires_at=expiry, max_calls=row["max_calls"],
-                editorial_profile_id=row["editorial_profile_id"],
-            )
-            conn.execute(
-                """INSERT INTO multimodal_grants
-                (grant_id, provider_id, model_id, capability, operation, max_cost, currency,
-                 approved_by, approved_at, expires_at, max_calls, editorial_profile_id, revoked_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)""",
-                (grant.grant_id, grant.provider_id, grant.model_id, grant.capability,
-                 grant.operation, str(grant.max_cost), grant.currency, grant.approved_by,
-                 grant.approved_at.isoformat(), grant.expires_at.isoformat(),
-                 grant.max_calls, grant.editorial_profile_id),
-            )
-            decision = conn.execute(
-                """UPDATE multimodal_grant_requests
-                SET status='APPROVED', decided_by=?, decided_at=?, grant_id=?
-                WHERE request_id=? AND status='PENDING'""",
-                (approved_by.strip(), instant.isoformat(), grant.grant_id, request_id),
-            )
-            if decision.rowcount != 1:
-                raise AuthorizationError("grant request decision raced with another reviewer")
-            return grant
+        raise AuthorizationError(
+            "grant issuance is disabled: authenticated reviewer proof is not implemented; "
+            "a different --approved-by name is not sufficient"
+        )
 
     def add_grant(self, grant: AuthorizationGrant) -> None:
         if not isinstance(grant, AuthorizationGrant):
