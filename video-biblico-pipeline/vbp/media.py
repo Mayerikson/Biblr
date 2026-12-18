@@ -223,9 +223,17 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
                     "image_sha256": sha256_file(target),
                     "generated_at": datetime.now(timezone.utc).isoformat(),
                 }
-                target.with_suffix(target.suffix + ".json").write_text(
+                sidecar_path = target.with_suffix(target.suffix + ".json")
+                sidecar_path.write_text(
                     json.dumps(sidecar, ensure_ascii=False, indent=2), encoding="utf-8"
                 )
+                # Remove stale encodings only after the replacement and its
+                # provenance sidecar have been committed successfully.
+                for stale_extension in (".png", ".jpg", ".jpeg", ".webp"):
+                    stale_target = folder / f"{stem}{stale_extension}"
+                    if stale_target != target:
+                        stale_target.unlink(missing_ok=True)
+                        stale_target.with_suffix(stale_target.suffix + ".json").unlink(missing_ok=True)
                 made += 1
             except Exception as exc:
                 if tmp is not None:
