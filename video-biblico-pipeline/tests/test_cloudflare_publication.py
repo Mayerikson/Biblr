@@ -263,6 +263,56 @@ def test_recovery_rejects_unsafe_journal_destination_names(tmp_path, image_name)
         Manifest(tmp_path)
 
 
+def test_recovery_validates_entire_journal_before_mutating_any_file(tmp_path):
+    image, sidecar, manifest = _existing_pair(tmp_path)
+    old_image = image.read_bytes()
+    journal = {
+        "version": 1,
+        "image_name": image.name,
+        "sidecar_name": sidecar.name,
+        "files": [
+            {"name": image.name, "previous_b64": None},
+            {"name": sidecar.name, "previous_b64": "%%%invalid%%%"},
+            {"name": "manifesto.json", "previous_b64": None},
+        ],
+    }
+    (tmp_path / ".manifesto.json.cloudflare-txn").write_text(
+        json.dumps(journal), encoding="utf-8"
+    )
+
+    with pytest.raises(RuntimeError, match="payload is corrupt"):
+        Manifest(tmp_path)
+    assert image.read_bytes() == old_image
+    assert sidecar.exists()
+    assert (tmp_path / ".manifesto.json.cloudflare-txn").exists()
+
+
+def test_publish_rejects_destination_outside_manifest_folder(tmp_path):
+    _, _, manifest = _existing_pair(tmp_path)
+    outside = tmp_path.parent / "outside.png"
+
+    with pytest.raises(ValueError, match="inside the manifest folder"):
+        manifest.publish_cloudflare("cena_001", outside, "new-input", b"image", _sidecar())
+
+
+def test_recovery_rejects_reserved_journal_filename(tmp_path):
+    journal_name = ".manifesto.json.cloudflare-txn"
+    journal = {
+        "version": 1,
+        "image_name": journal_name,
+        "sidecar_name": f"{journal_name}.json",
+        "files": [
+            {"name": journal_name, "previous_b64": None},
+            {"name": f"{journal_name}.json", "previous_b64": None},
+            {"name": "manifesto.json", "previous_b64": None},
+        ],
+    }
+    (tmp_path / journal_name).write_text(json.dumps(journal), encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="unsafe destination names"):
+        Manifest(tmp_path)
+
+
 def test_crash_leftover_image_cannot_be_reclassified_as_external_asset(tmp_path):
     image, sidecar, manifest = _existing_pair(tmp_path)
     image.write_bytes(b"new-image-before-manifest-commit")
