@@ -249,21 +249,17 @@ def test_grant_request_is_pending_and_does_not_authorize_dispatch(tmp_path):
     assert requests[0]["status"] == "PENDING"
 
 
-def test_grant_approval_requires_a_distinct_second_person_and_is_atomic(tmp_path):
+def test_grant_approval_fails_closed_without_authenticated_reviewer_proof(tmp_path):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
     request_id = _request_grant(ledger, requested_by="alice")
-    with pytest.raises(AuthorizationError, match="different people"):
-        ledger.approve_grant_request(request_id, approved_by="Alice", now=NOW)
-    assert ledger.list_grant_requests(status="PENDING")
 
-    issued = ledger.approve_grant_request(request_id, approved_by="bob", now=NOW)
-    persisted = ledger.get_grant(issued.grant_id)
-    assert persisted == issued
-    assert persisted.approved_by == "bob"
-    assert persisted.max_cost == Decimal("0.25")
-    assert ledger.list_grant_requests(status="APPROVED")[0]["grant_id"] == issued.grant_id
-    with pytest.raises(AuthorizationError, match="not pending"):
-        ledger.approve_grant_request(request_id, approved_by="carol", now=NOW)
+    # A different free-form name is not proof that a second person approved.
+    with pytest.raises(AuthorizationError, match="authenticated reviewer proof"):
+        ledger.approve_grant_request(request_id, approved_by="bob", now=NOW)
+
+    assert ledger.list_grant_requests(status="PENDING")[0]["request_id"] == request_id
+    assert ledger.list_grants() == []
+    assert ledger.list_grant_requests(status="APPROVED") == []
 
 
 def test_expired_grant_request_is_marked_expired_and_never_issued(tmp_path):
