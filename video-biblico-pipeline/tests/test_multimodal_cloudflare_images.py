@@ -64,18 +64,19 @@ def adapter(tmp_path, transport, *, providers=None, owner_grant=None, validator=
         account_id="account-test", api_token="secret-test",
         model_id="flux-test", registry=providers or registry(),
         ledger=ledger, grant=owner, transport=transport,
-        image_validator=validator or (lambda data: None),
+        image_validator=validator,
     )
 
 
 def test_authorized_image_dispatch_marks_start_and_settles_estimate(tmp_path):
     calls = []
-    item = adapter(tmp_path, lambda *args: calls.append(args) or JPEG)
+    payload = _solid_png(1024, 576)
+    item = adapter(tmp_path, lambda *args: calls.append(args) or payload)
     receipt = item.generate(request())
     assert len(calls) == 1
     assert calls[0][0:3] == ("account-test", "secret-test", "flux-test")
     assert receipt.reservation_status == "SETTLED_ESTIMATED"
-    assert receipt.value == JPEG
+    assert receipt.value == payload
 
 
 def test_disabled_provider_never_calls_transport(tmp_path):
@@ -140,7 +141,8 @@ def test_invalid_image_after_transport_is_unknown_and_not_retried(tmp_path):
 
 
 def test_actual_transport_credentials_are_not_exposed_in_receipt(tmp_path):
-    item = adapter(tmp_path, lambda *args: JPEG)
+    payload = _solid_png(1024, 576)
+    item = adapter(tmp_path, lambda *args: payload)
     receipt = item.generate(request())
     assert "secret-test" not in repr(receipt)
     assert "account-test" not in repr(receipt)
@@ -148,7 +150,8 @@ def test_actual_transport_credentials_are_not_exposed_in_receipt(tmp_path):
 
 def test_image_request_replay_with_changed_payload_is_not_a_second_dispatch(tmp_path):
     calls = []
-    item = adapter(tmp_path, lambda *args: calls.append(1) or JPEG)
+    payload = _solid_png(1024, 576)
+    item = adapter(tmp_path, lambda *args: calls.append(1) or payload)
     item.generate(request())
     changed = ImageRequest(
         task_id="episode-1-scene-1", operation_id="scene-1",
@@ -164,7 +167,8 @@ def test_image_request_replay_with_changed_payload_is_not_a_second_dispatch(tmp_
 def test_adapter_enforces_grant_call_limit_under_concurrent_dispatch(tmp_path):
     calls = []
     owner = grant(max_calls=1)
-    item = adapter(tmp_path, lambda *args: calls.append(1) or JPEG, owner_grant=owner)
+    payload = _solid_png(1024, 576)
+    item = adapter(tmp_path, lambda *args: calls.append(1) or payload, owner_grant=owner)
 
     def run(index):
         try:
@@ -211,9 +215,71 @@ def _valid_one_pixel_png() -> bytes:
     idat = zlib.compress(bytes([0, 255, 0, 0]))
     return signature + _png_chunk(b"IHDR", ihdr) + _png_chunk(b"IDAT", idat) + _png_chunk(b"IEND", b"")
 
+def _solid_png(width: int, height: int) -> bytes:
+    import struct
+    import zlib
+
+    signature = bytes.fromhex("89504e470d0a1a0a")
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    scanline = bytes([0]) + bytes(width * 3)
+    raw = scanline * height
+    return signature + _png_chunk(b"IHDR", ihdr) + _png_chunk(b"IDAT", zlib.compress(raw)) + _png_chunk(b"IEND", b"")
+
+
+def test_adapter_default_validator_checks_dimensions_and_png_integrity(tmp_path):
+    payload = _solid_png(256, 256)
+    item = adapter(tmp_path, lambda *args: payload)
+    request_256 = ImageRequest(
+        task_id="episode-1-scene-1", operation_id="scene-1",
+        editorial_profile_id="biblr-biblical", idempotency_key="png-256",
+        prompt="scene", width=256, height=256, seed=42,
+    )
+    receipt = item.generate(request_256)
+    assert receipt.value == payload
+    assert receipt.reservation_status == "SETTLED_ESTIMATED"
+
+
+def test_adapter_dimension_mismatch_is_unknown_and_not_retried(tmp_path):
+    calls = []
+    validator_calls = []
+    payload = _solid_png(256, 256)
+    item = adapter(
+        tmp_path,
+        lambda *args: calls.append(1) or payload,
+        validator=lambda data: validator_calls.append(True),
+    )
+    mismatch = ImageRequest(
+        task_id="episode-1-scene-1", operation_id="scene-1",
+        editorial_profile_id="biblr-biblical", idempotency_key="png-mismatch",
+        prompt="scene", width=512, height=256, seed=42,
+    )
+    with pytest.raises(ImageAdapterError, match="width"):
+        item.generate(mismatch)
+    assert calls == [1]
+    assert validator_calls == []  # custom validator cannot bypass core validation
+    reservation = item.ledger.list_reservations(limit=1)[0]
+    assert reservation["status"] == "UNKNOWN"
+
 
 def test_png_validator_accepts_complete_crc_checked_png():
     validate_image_payload(_valid_one_pixel_png())
+
+def test_image_payload_rejects_oversized_bytes():
+    with pytest.raises(ImageAdapterError, match="byte limit"):
+        validate_image_payload(_valid_one_pixel_png(), max_bytes=8)
+
+
+def test_png_validator_enforces_expected_dimensions():
+    payload = _valid_one_pixel_png()
+    validate_image_payload(payload, expected_width=1, expected_height=1)
+    with pytest.raises(ImageAdapterError, match="width"):
+        validate_image_payload(payload, expected_width=2, expected_height=1)
+
+
+def test_jpeg_marker_pair_alone_is_not_accepted_as_a_valid_image():
+    # This fixture has SOI and EOI markers but no valid JPEG segment stream.
+    with pytest.raises(ImageAdapterError):
+        validate_image_payload(JPEG)
 
 
 def test_png_validator_rejects_corrupt_chunk_crc():
@@ -313,7 +379,7 @@ def test_png_validator_requires_palette_for_indexed_color():
 
 
 
-def test_jpeg_is_rejected_when_pillow_decoder_is_unavailable(monkeypatch):
+def test_jpeg_fails_closed_when_pillow_is_unavailable(monkeypatch):
     import builtins
 
     malformed_jpeg = bytes.fromhex("ffd8ff00ffd9")
@@ -325,5 +391,5 @@ def test_jpeg_is_rejected_when_pillow_decoder_is_unavailable(monkeypatch):
         return real_import(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", without_pillow)
-    with pytest.raises(ImageAdapterError, match="requires Pillow"):
+    with pytest.raises(ImageAdapterError, match="Pillow is required"):
         validate_image_payload(malformed_jpeg)
