@@ -354,4 +354,3 @@ def check_licenses(ep_dir: Path) -> tuple[list[str], list[str]]:
         if credit not in credits:
             credits.append(credit)
     return problems, credits
-

@@ -761,4 +761,3 @@ class AuthorizationLedger:
 
 
 __all__ = ["AuthorizationLedger", "AuthorizationError", "ReservationConflict"]
-

@@ -941,4 +941,3 @@ def make_thumbnail(board: dict, ep_dir: Path) -> str | None:
     draw.text((60, 520), text, font=font, fill=(255, 215, 0), stroke_width=6, stroke_fill=(0, 0, 0))
     img.save(target)
     return str(target)
-
