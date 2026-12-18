@@ -237,6 +237,7 @@ Added the separate `vbp-reviewer` command (security extra required):
 - `keygen` creates an Ed25519 keypair; private key is encrypted PKCS#8 PEM with an interactive passphrase and restrictive POSIX file mode. Existing key material is never overwritten. Public metadata is **not enrolled** and requires administrator review.
 - `sign` signs a request snapshot with RFC 8785 + domain-separated Ed25519. It enforces reviewer/requester separation, exact snapshot fields, bounded proof lifetime (maximum 15 minutes), random 32-byte nonce, and signed rejection rationale.
 - `verify` performs offline verification against the administrator trust store and request snapshot without applying the decision.
+- `trust-check` validates the entire trust store (record shape, unique key IDs/public keys, key validity intervals, scope bounds, duplicate scopes and currency codes) without modifying it or exposing public-key bytes.
 - `vbp multimodal snapshot` exports the persisted immutable request snapshot.
 - `vbp multimodal apply-signed-decision` loads the externally provisioned trust store and atomically applies a verified proof. It does not call a provider.
 
