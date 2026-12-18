@@ -228,7 +228,7 @@ class AuthorizationLedger:
                 row = conn.execute("SELECT * FROM multimodal_grant_requests WHERE request_id = ?",
                                    (request_id,)).fetchone()
                 if row is None:
-                    raise KeyError(request_id)
+                    raise AuthorizationError("grant request not found")
                 if row["status"] != "PENDING":
                     raise AuthorizationError(f"grant request is not pending (current status: {row['status']})")
                 request_expiry = datetime.fromisoformat(row["expires_at"])
@@ -298,7 +298,7 @@ class AuthorizationLedger:
             raise AuthorizationError(f"signed reviewer proof rejected: {exc}") from exc
         except sqlite3.IntegrityError as exc:
             raise AuthorizationError("signed decision, nonce, or grant uniqueness constraint was violated") from exc
-        except (TypeError, ValueError, UnicodeDecodeError) as exc:
+        except (KeyError, TypeError, ValueError, UnicodeDecodeError) as exc:
             raise AuthorizationError("signed reviewer envelope is malformed") from exc
 
     def list_reviewer_decisions(self, *, limit: int = 100) -> list[dict]:
