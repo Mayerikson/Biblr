@@ -140,4 +140,3 @@ vbp multimodal apply-signed-decision --request-id REQUEST_UUID --envelope decisi
 The command reloads the request and applies the signed decision transactionally. A replay, expired request, missing trust store, invalid signature, duplicate nonce, or scope mismatch fails closed. Approval creates a scoped grant; rejection creates no grant. Neither command invokes a provider.
 
 These commands are a cryptographic mechanism, not a substitute for organizational reviewer authorization. Only an independently approved public key enrolled by an administrator is trusted.
-
