@@ -11,7 +11,8 @@ import rfc8785
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from vbp.multimodal import AuthorizationError, AuthorizationLedger
+from vbp.multimodal import (AuthorizationError, AuthorizationLedger, CapabilityRequest,
+                            PriceQuote, RouteMode)
 from vbp.multimodal.reviewer_proof import DOMAIN, PAYLOAD_SCHEMA, TRUST_SCHEMA
 
 
@@ -69,11 +70,11 @@ def _signed_fixture(ledger, request_id, *, decision="APPROVE", nonce=None):
     return envelope, json.dumps(trust), payload
 
 
-def _request(ledger, *, expiry=NOW + timedelta(days=1)):
+def _request(ledger, *, expiry=NOW + timedelta(days=1), max_cost="0.25"):
     return ledger.request_grant(
         provider_id="cloudflare", model_id="flux-test",
         capability="image_generation", operation="generate",
-        max_cost="0.25", currency="USD", requested_by="producer-1",
+        max_cost=max_cost, currency="USD", requested_by="producer-1",
         expires_at=expiry, max_calls=2, editorial_profile_id="biblr-biblical",
         now=NOW,
     )
@@ -273,3 +274,54 @@ def test_reviewer_decision_audit_is_append_only(tmp_path):
             )
 
     assert ledger.list_reviewer_decisions()[0]["reason"] is None
+
+
+def test_signed_zero_ceiling_never_authorizes_positive_quote_or_more_spend(tmp_path):
+    from decimal import Decimal
+
+    trust_path = tmp_path / "reviewers.json"
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3", trust_store_path=trust_path)
+    request_id = _request(ledger, max_cost="0")
+    envelope, trust, _ = _signed_fixture(ledger, request_id)
+    trust_data = json.loads(trust)
+    trust_data["keys"][0]["scopes"][0]["max_cost"] = "0"
+    trust_path.write_text(json.dumps(trust_data), encoding="utf-8")
+    result = ledger.apply_signed_decision(request_id, envelope_json=envelope, now=NOW)
+    grant = ledger.get_signed_grant(result["grant_id"])
+    assert grant.max_cost == Decimal("0")
+
+    def reserve(key, cost):
+        return ledger.reserve(
+            grant_id=grant.grant_id, provider_id="cloudflare", model_id="flux-test",
+            request=CapabilityRequest(
+                task_id="synthetic-task", capability="image_generation", operation="generate",
+                editorial_profile_id="biblr-biblical", mode=RouteMode.MANUAL,
+                idempotency_key=key,
+            ),
+            quote=PriceQuote(
+                estimated_cost=Decimal(cost), currency="USD", unit="request",
+                source="synthetic no-charge fixture only", verified_at=NOW - timedelta(minutes=1),
+                valid_until=NOW + timedelta(hours=1),
+            ), now=NOW,
+        )
+
+    with pytest.raises(AuthorizationError, match="cost ceiling"):
+        reserve("synthetic-paid", "0.01")
+    item = reserve("synthetic-free", "0")
+    ledger.mark_started(item["reservation_id"], now=NOW)
+    assert ledger.settle(item["reservation_id"], Decimal("0.01"), now=NOW)["status"] == "OVERRUN"
+    with pytest.raises(AuthorizationError, match="spend ceiling"):
+        reserve("synthetic-free-after-overrun", "0")
+
+
+def test_zero_ceiling_reviewer_cannot_approve_positive_request(tmp_path):
+    trust_path = tmp_path / "reviewers.json"
+    ledger = AuthorizationLedger(tmp_path / "state.sqlite3", trust_store_path=trust_path)
+    request_id = _request(ledger)
+    envelope, trust, _ = _signed_fixture(ledger, request_id)
+    trust_data = json.loads(trust)
+    trust_data["keys"][0]["scopes"][0]["max_cost"] = "0"
+    trust_path.write_text(json.dumps(trust_data), encoding="utf-8")
+    with pytest.raises(AuthorizationError, match="authority scope"):
+        ledger.apply_signed_decision(request_id, envelope_json=envelope, now=NOW)
+    assert ledger.list_grants() == []

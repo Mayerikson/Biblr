@@ -135,7 +135,7 @@ def _scope_allows(scope: Any, request: Mapping[str, Any]) -> bool:
     return (
         ceiling.is_finite()
         and requested.is_finite()
-        and ceiling >= requested > 0
+        and ceiling >= requested >= 0
         and isinstance(max_calls, int)
         and not isinstance(max_calls, bool)
         and isinstance(requested_calls, int)
@@ -193,8 +193,8 @@ def validate_trust_store(trust_store_json: str | bytes) -> dict[str, Any]:
                 ceiling = Decimal(str(scope["max_cost"]))
             except (InvalidOperation, TypeError, ValueError) as exc:
                 raise ReviewerProofError(f"trust record {index} scope {scope_index} max_cost is invalid") from exc
-            if not ceiling.is_finite() or ceiling <= 0:
-                raise ReviewerProofError(f"trust record {index} scope {scope_index} max_cost must be finite and positive")
+            if not ceiling.is_finite() or ceiling < 0:
+                raise ReviewerProofError(f"trust record {index} scope {scope_index} max_cost must be finite and non-negative")
             calls = scope["max_calls"]
             if isinstance(calls, bool) or not isinstance(calls, int) or not 1 <= calls <= 1000:
                 raise ReviewerProofError(f"trust record {index} scope {scope_index} max_calls must be between 1 and 1000")

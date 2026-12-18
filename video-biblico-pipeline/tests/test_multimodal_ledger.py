@@ -379,10 +379,10 @@ def test_existing_request_table_is_migrated_with_rejection_reason_column(tmp_pat
 
 
 
-@pytest.mark.parametrize("amount", ["0", "-0.01"])
-def test_grant_request_rejects_zero_or_negative_budget(tmp_path, amount):
+@pytest.mark.parametrize("amount", ["-0.01", "NaN", "Infinity", True])
+def test_grant_request_rejects_negative_or_invalid_budget(tmp_path, amount):
     ledger = AuthorizationLedger(tmp_path / "state.sqlite3")
-    with pytest.raises(Exception, match="greater than zero"):
+    with pytest.raises(Exception, match="non-negative"):
         ledger.request_grant(
             provider_id="cloudflare", model_id="flux-test",
             capability="image_generation", operation="generate",

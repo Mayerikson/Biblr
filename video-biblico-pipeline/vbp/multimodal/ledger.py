@@ -6,7 +6,7 @@ reservations before dispatch; it never initiates a provider request.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from pathlib import Path
 import hashlib
 import json
@@ -168,12 +168,9 @@ class AuthorizationLedger:
         ):
             if not isinstance(value, str) or not value.strip():
                 raise ContractError(f"{name} is required")
-        try:
-            amount = Decimal(str(max_cost))
-        except (InvalidOperation, TypeError, ValueError) as exc:
-            raise ContractError("max_cost must be greater than zero for a provider grant") from exc
-        if not amount.is_finite() or amount <= 0:
-            raise ContractError("max_cost must be greater than zero for a provider grant")
+        # A zero ceiling authorizes no spend, not an unbounded or unpriced call.
+        # Reservation still requires a current quote and the exact signed scope.
+        amount = decimal_amount(max_cost, field_name="max_cost")
         normalized_currency = _currency(currency, field_name="currency")
         if expiry <= instant:
             raise ContractError("requested grant expiry must be in the future")
