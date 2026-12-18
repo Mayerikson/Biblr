@@ -216,7 +216,14 @@ def validate_image_payload(payload: bytes) -> None:
         import io
         with Image.open(io.BytesIO(payload)) as image:
             image.verify()
-    except ImportError:
+    except ImportError as exc:
+        # PNG chunk framing is independently checked above. JPEG marker
+        # framing alone is not a safe decoder: SOI/EOI can surround malformed
+        # segments, so fail closed when Pillow is unavailable.
+        if is_jpeg:
+            raise ImageAdapterError(
+                "JPEG validation requires Pillow; refusing marker-only validation"
+            ) from exc
         return
     except Exception as exc:
         raise ImageAdapterError("provider returned a corrupt image payload") from exc
