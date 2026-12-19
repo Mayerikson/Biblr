@@ -1,7 +1,7 @@
 # M2-01B — BigQuery Sandbox: read-only Google Trends evaluation
 
-**Delivery:** BIBLR-MVP2-MOTION-001 · **WIP:** 1 · **Budget:** R$ 0 incremental  
-**Baseline:** `b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12` (main, PR #177 merged; CI #2345 SUCCESS).  
+**Delivery:** BIBLR-MVP2-MOTION-001 · **WIP:** 1 · **Budget:** R$ 0 incremental
+**Baseline:** `b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12` (main, PR #177 merged; CI #2345 SUCCESS).
 **State:** preparation only. No BigQuery account, project, query, credential, API, billing account, table, or external service was activated by this change.
 
 ## 1. Decision and purpose
@@ -92,8 +92,8 @@ This is a source-discovery sample, not an editorial ranking:
 
 ## 6. Acceptance and rollback
 
-**PASS** when the Sandbox runs the bounded query without billing activation, returns an actual country/region-scoped CSV, the exact query and payload hashes are recorded, and the result schema is preserved.  
-**BLOCKED** if Sandbox access requires billing/card, the table/partition is unavailable, the query exceeds the 1 GB guard, or the source returns an unrecognized schema.  
+**PASS** when the Sandbox runs the bounded query without billing activation, returns an actual country/region-scoped CSV, the exact query and payload hashes are recorded, and the result schema is preserved.
+**BLOCKED** if Sandbox access requires billing/card, the table/partition is unavailable, the query exceeds the 1 GB guard, or the source returns an unrecognized schema.
 **NOT_RUN** until the owner executes the query in the account-controlled Sandbox; this session cannot access the owner's Google Cloud console.
 
 Rollback: remove the SQL/runbook files. No runtime code, database, credential, cloud resource, recurring job, dependency or provider configuration changes.
@@ -108,7 +108,7 @@ Rollback: remove the SQL/runbook files. No runtime code, database, credential, c
 | AVP | `portfolio/active-delivery.yml` at `ca0bd7b297af8ec60ae62503f6c5b59cf3e7758f`, `portfolio/EXECUTION_BOARD.md` at `2f2e3beb52ce08b923cf473768d2f4bba9dd3cd0`, focus lock at `834ca42f3012f35e2bc30bdc60d0e442692a9c8f` | WIP=1 unchanged: Biblr active, ICS paused, PIA frozen. No second delivery or portfolio-state edit. |
 | External | Google Trends dataset guide, BigQuery Sandbox docs, FAQ and export/attribution guide (links above) | Sandbox is the zero-card path; one-partition read-only queries selected. No paid service, API, scraper, new dependency or third-party code. |
 
-**Measured:** repository baseline and cross-project file SHAs; PR #177 and CI #2345 status.  
-**Not measured:** live BigQuery access, bytes processed, query result, source coverage, legal review and editorial performance.  
-**Independent review:** false (single-agent implementation/review).  
+**Measured:** repository baseline and cross-project file SHAs; PR #177 and CI #2345 status.
+**Not measured:** live BigQuery access, bytes processed, query result, source coverage, legal review and editorial performance.
+**Independent review:** false (single-agent implementation/review).
 **Next action:** run the Sandbox query and return the real CSV plus capture metadata; then implement and test the dedicated BigQuery adapter against the actual export.
