@@ -182,7 +182,7 @@
         "generated": 0,
         "reused": 4,
         "calls": 0,
-        "estimated_cost_usd": 0.0,
+        "estimated_cost_usd": 0,
         "cost_confirmed": false,
         "audio_preset": "charon-documentary-v1"
       }
