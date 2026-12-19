@@ -95,8 +95,10 @@
         "zh-CN",
         "ru"
       ],
-      "endpoint_reference": "https://www.gdeltproject.org/",
-      "reliability": "UNKNOWN"
+      "endpoint_reference": "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/",
+      "reliability": "UNKNOWN",
+      "terms_reference": "https://gdeltproject.org/about.html",
+      "license_reference": "https://gdeltproject.org/about.html"
     },
     {
       "source_id": "wikimedia.pageviews",
