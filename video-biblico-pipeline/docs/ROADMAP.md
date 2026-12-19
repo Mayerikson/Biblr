@@ -4,7 +4,7 @@
 
 Status: backlog inicial consolidado a partir dos documentos existentes; prioridades propostas, sujeitas à aprovação do owner.
 
-> **Fundação de inteligência editorial MVP 2:** [Editorial Opportunity & Experiment Intelligence 001](EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md). Define descoberta automática + avaliação de tema escolhido pelo owner, score consultivo com confiança/cobertura separadas, decisão explicável e experimentos falsificáveis. Não promete viralização nem altera o runtime nesta etapa.
+> **Fundação de inteligência editorial MVP 2:** [Editorial Opportunity & Experiment Intelligence 001](EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md). Define descoberta automática + avaliação de tema escolhido pelo owner, score consultivo com confiança/cobertura separadas, decisão explicável e experimentos falsificáveis. O primeiro contrato puro e seus testes offline estão na branch desta PR; CLI, coleta real e integração de fontes ainda não foram ativadas. Não promete viralização.
 Atualizado: 2026-12-10.
 Regra: roadmap não declara funcionalidades implementadas. Cada entrega exige issue, critérios de aceite, evidência e PR.
 
