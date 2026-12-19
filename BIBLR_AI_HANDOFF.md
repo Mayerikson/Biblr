@@ -13,7 +13,7 @@
 > externa validada. Quando houver dúvida, inspecione o código e os
 > testes atuais.
 
-**Última atualização deste registro:** 18/12/2026\
+**Última atualização deste registro:** 19/12/2026\
 **Repositório:** https://github.com/Mayerikson/Biblr\
 **Versão atual:** 0.3.0 (baseline técnico auditado; MVP ainda em desenvolvimento)\
 **Iniciativas aprovadas:** Biblr Affiliate Commerce e Biblr Audience
@@ -23,9 +23,9 @@ Intelligence (direções de produto aprovadas; não implementadas)\
 
 ------------------------------------------------------------------------
 
-> **Decisão posterior do owner — 18/12/2026:** [plano canônico MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md) e PR #165 substituem as direções históricas em conflito. PR #165 foi merged em 18/12/2026 BRT, merge commit 5f4f40248046c843a30945358aee581972ed82c2; merge push CI #2243 SUCCESS. Biblr é um estúdio audiovisual multi-editorial, com inteligência de audiência, movimento/atuação, crítica externa e ciclo de aprendizado. O MVP 1 ilustrado está congelado; não concluir DSS001. O quadro central requer reconciliação na PR AVP #39 antes de executar M2-01. Não tratar a integração ICS ou métricas como implementadas.
+> **Decisão posterior do owner — 18/12/2026:** [plano canônico MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md) e PR #165 substituem as direções históricas em conflito. PR #165 foi merged (commit 5f4f40248046c843a30945358aee581972ed82c2; CI #2243 SUCCESS). PR #166 — GitHub-first workflow e exportador seguro de SQLite — foi merged (commit 504543fd39bc74e0b92d77ba83f88ed4c363e17a; CI #2262 SUCCESS, 959 testes). AVP PR #39 foi merged (commit 775fe99aeaba5e0ec2b5213bc9172b3d8efa639a; CI #38 SUCCESS), tornando BIBLR-MVP2-MOTION-001 a entrega WIP=1 canônica; ICS permanece pausado e PIA congelado. O MVP 1 ilustrado está congelado; não concluir DSS001.
 
-> **Checkpoint operacional — 18/12/2026:** o SQLite fornecido pelo owner foi inspecionado em modo somente leitura; snapshot sanitizado versionado em [CURRENT.md](video-biblico-pipeline/docs/checkpoints/CURRENT.md) e [JSON](video-biblico-pipeline/docs/checkpoints/DSS001-operational-checkpoint-2026-12-18.json). O banco original NÃO foi enviado ao repositório público. Próxima dependência: AVP PR #39; depois M2-01. Não refazer auditorias já concluídas.
+> **Checkpoint operacional — 19/12/2026:** [CURRENT.md](video-biblico-pipeline/docs/checkpoints/CURRENT.md) registra PR #165/#166 e AVP #39 merged. O SQLite original NÃO foi enviado ao repositório público; o snapshot JSON sanitizado está versionado. M2-01A (reconciliação estática de capacidades) está completa; M2-01B está BLOCKED porque o banco não contém tabelas/snapshots de Trends nem feeds/entradas de Alerts. M2-01C (shortlist) está NOT_RUN. Próxima ação: obter CSV histórico do Trends ou autorização explícita para coleta pública gratuita. Não refazer auditorias concluídas.
 
 > **Modelo de execução vigente:** [GitHub-first operating model](video-biblico-pipeline/docs/REMOTE-FIRST-OPERATING-MODE.md). O owner autorizou execução autônoma de trabalho de engenharia sem custo dentro do roadmap: branches, commits, PRs, CI, correções e checkpoints. Merge pode ocorrer quando critérios e CI estiverem verdes e não houver decisão humana pendente. Gastos, ativações externas, publicação, credenciais, mudanças destrutivas, direitos e decisões editoriais reservadas continuam exigindo autorização específica.
 
@@ -41,7 +41,7 @@ Antes de responder ou editar:
     `video-biblico-pipeline/HANDOFF.md` e
     `video-biblico-pipeline/AGENTS.md`.
 3.  Confira o estado real do GitHub, da branch, do Pull Request e do CI.
-    O estado abaixo é um retrato de 02/12/2026 e pode ter mudado.
+    O estado histórico abaixo pode estar desatualizado; o estado vigente está em video-biblico-pipeline/docs/checkpoints/CURRENT.md e deve ser confirmado no GitHub.
 4.  Inspecione o código atual antes de sugerir ou implementar uma
     funcionalidade. Preserve o que já existe.
 5.  Leia as seções **Biblr Affiliate Commerce** e **Biblr Audience
@@ -69,8 +69,9 @@ Antes de responder ou editar:
 -   Python 3.11 ou superior; FFmpeg e FFprobe precisam estar no `PATH`.
 -   Não sobrescreva `main` diretamente. Trabalhe em branch e use Pull
     Request.
--   Não faça commit, push, merge, publicação ou chamada paga sem
-    autorização explícita do usuário para aquela ação.
+-   O owner autorizou branches, commits, push, PRs, CI, correções e checkpoints sem custo dentro do roadmap aprovado. Não desenvolva diretamente em main.
+-   Faça merge de PR in-scope somente com critérios de aceite satisfeitos, CI obrigatório verde, sem bloqueio/revisão pendente e sem efeito externo.
+-   Gastos, chamadas pagas, ativação/deploy externo, publicação, credenciais, permissões, migrações destrutivas, direitos e decisões editoriais reservadas continuam exigindo autorização específica.
 -   Não invente resultados de teste, chaves, custos, licenças, métricas,
     compatibilidade ou integrações.
 -   Não instale motores de renderização ou plugins externos sem revisão

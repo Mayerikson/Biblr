@@ -114,6 +114,8 @@ def test_snapshot_is_read_only_and_contains_safe_operational_facts(tmp_path):
     assert snapshot["source_database"]["integrity_check"] == "ok"
     assert snapshot["episodes"][0]["status"] == "APROVADO"
     assert snapshot["research"]["sources"] == 1
+    assert snapshot["editorial_intelligence"]["trend_schema_present"] is False
+    assert snapshot["editorial_intelligence"]["alert_schema_present"] is False
     assert snapshot["research"]["evidences"] == 1
     assert snapshot["media"]["committed_tts_scenes"] == ["cena_001"]
     assert snapshot["media"]["sample_render"]["duration_seconds"] == 86.5
@@ -135,3 +137,92 @@ def test_snapshot_excludes_local_paths_and_cache_payloads(tmp_path):
 def test_missing_database_is_rejected(tmp_path):
     with pytest.raises(FileNotFoundError):
         build_snapshot(tmp_path / "missing.sqlite3")
+
+
+def test_snapshot_exports_public_trend_titles_but_not_private_alert_data(tmp_path):
+    database = tmp_path / "estado.sqlite3"
+    make_database(database)
+    connection = sqlite3.connect(database)
+    connection.executescript(
+        """
+        CREATE TABLE trend_snapshots (
+            snapshot_id TEXT PRIMARY KEY, geo TEXT, fetched_at TEXT,
+            source_url TEXT, item_count INTEGER, payload_sha256 TEXT
+        );
+        CREATE TABLE trend_items (
+            id INTEGER PRIMARY KEY, snapshot_id TEXT, geo TEXT, title TEXT,
+            traffic_label TEXT, published_at TEXT, news_json TEXT,
+            normalized_title TEXT
+        );
+        CREATE TABLE trend_current (
+            geo TEXT PRIMARY KEY, snapshot_id TEXT, observed_at TEXT
+        );
+        CREATE TABLE trend_history (
+            geo TEXT, term TEXT, normalized_term TEXT, period TEXT,
+            interest REAL, imported_at TEXT
+        );
+        CREATE TABLE trend_history_verified (
+            geo TEXT, normalized_term TEXT, period TEXT, source_sha256 TEXT,
+            original_header TEXT, qualifier TEXT
+        );
+        CREATE TABLE alert_feeds (
+            feed_id TEXT PRIMARY KEY, feed_url TEXT, label TEXT,
+            editorial_profile_id TEXT, created_at TEXT
+        );
+        CREATE TABLE alert_runs (
+            run_id TEXT PRIMARY KEY, feed_id TEXT, fetched_at TEXT,
+            status TEXT, entries_seen INTEGER, entries_new INTEGER,
+            payload_sha256 TEXT, error_code TEXT
+        );
+        CREATE TABLE alert_entries (
+            entry_id TEXT PRIMARY KEY, feed_id TEXT, source_key_hash TEXT,
+            title TEXT, article_url TEXT, published_at TEXT, summary TEXT,
+            payload_sha256 TEXT, first_seen_at TEXT
+        );
+        CREATE TABLE alert_imports (
+            entry_id TEXT PRIMARY KEY, research_source_id TEXT, imported_at TEXT
+        );
+        """
+    )
+    connection.execute(
+        "INSERT INTO trend_snapshots VALUES ('snap1', 'BR', '2026-12-18T12:00:00Z', 'https://trends.google.com/public-rss', 1, ?)",
+        ("d" * 64,),
+    )
+    connection.execute(
+        "INSERT INTO trend_items VALUES (1, 'snap1', 'BR', 'História de Roma', '2K+', '2026-12-18', '{}', 'historia de roma')"
+    )
+    connection.execute(
+        "INSERT INTO trend_current VALUES ('BR', 'snap1', '2026-12-18T12:00:00Z')"
+    )
+    private_feed = "https://www.google.com/alerts/feeds/private-account-token"
+    connection.execute(
+        "INSERT INTO alert_feeds VALUES ('feed1', ?, 'Private Alert Label', 'biblr-biblical', '2026-12-18')",
+        (private_feed,),
+    )
+    connection.execute(
+        "INSERT INTO alert_runs VALUES ('alert-run1', 'feed1', '2026-12-18T13:00:00Z', 'ok', 1, 1, ?, NULL)",
+        ("e" * 64,),
+    )
+    connection.execute(
+        "INSERT INTO alert_entries VALUES ('entry1', 'feed1', 'f', 'Private Alert Title', 'https://example.com/article', NULL, 'private summary', ?, '2026-12-18')",
+        ("f" * 64,),
+    )
+    connection.commit()
+    connection.close()
+
+    snapshot = build_snapshot(database)
+    editorial = snapshot["editorial_intelligence"]
+    encoded = json.dumps(snapshot, ensure_ascii=False)
+
+    assert editorial["trend_schema_present"] is True
+    assert editorial["trend_snapshots"] == 1
+    assert editorial["current_trend_count"] == 1
+    assert editorial["current_trends"][0]["title"] == "História de Roma"
+    assert editorial["alert_schema_present"] is True
+    assert editorial["alert_feeds"] == 1
+    assert editorial["alert_entries"] == 1
+    assert editorial["latest_alert_run"]["status"] == "ok"
+    assert private_feed not in encoded
+    assert "Private Alert Label" not in encoded
+    assert "Private Alert Title" not in encoded
+    assert "private summary" not in encoded
