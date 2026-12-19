@@ -1,6 +1,6 @@
 {
   "schema_version": "biblr.operational-checkpoint.v1",
-  "generated_at": "2026-12-19T03:01:04.774964+00:00",
+  "generated_at": "2026-12-19T03:04:20.808159+00:00",
   "source_database": {
     "filename": "estado.sqlite3",
     "size_bytes": 770048,
@@ -130,7 +130,7 @@
         "generated": 1,
         "reused": 0,
         "calls": 1,
-        "estimated_cost_usd": 0,
+        "estimated_cost_usd": 0.0,
         "cost_confirmed": false,
         "audio_preset": "charon-documentary-v1"
       },
@@ -143,7 +143,7 @@
         "generated": 1,
         "reused": 0,
         "calls": 1,
-        "estimated_cost_usd": 0,
+        "estimated_cost_usd": 0.0,
         "cost_confirmed": false,
         "audio_preset": "charon-documentary-v1"
       },
@@ -156,7 +156,7 @@
         "generated": 1,
         "reused": 0,
         "calls": 1,
-        "estimated_cost_usd": 0,
+        "estimated_cost_usd": 0.0,
         "cost_confirmed": false,
         "audio_preset": "charon-documentary-v1"
       },
@@ -169,7 +169,7 @@
         "generated": 1,
         "reused": 0,
         "calls": 1,
-        "estimated_cost_usd": 0,
+        "estimated_cost_usd": 0.0,
         "cost_confirmed": false,
         "audio_preset": "charon-documentary-v1"
       },
@@ -182,7 +182,7 @@
         "generated": 0,
         "reused": 4,
         "calls": 0,
-        "estimated_cost_usd": 0,
+        "estimated_cost_usd": 0.0,
         "cost_confirmed": false,
         "audio_preset": "charon-documentary-v1"
       }
