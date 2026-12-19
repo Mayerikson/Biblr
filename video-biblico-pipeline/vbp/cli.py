@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 
 from . import registry_reporting
 
-from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence, global_topic_intelligence, localization, translation_memory
+from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence, global_topic_intelligence, localization, translation_memory, source_ingestion
 from .art_review import review_storyboard
 from .config import ROOT, load_config
 from .llm import FakeProvider
@@ -735,6 +735,43 @@ def _write_trend_report(output: Path, result: dict) -> None:
         staged.replace(output)
 
 
+def cmd_sources(cfg, args) -> int:
+    """Run governed read-only collectors; network access requires per-run confirmation."""
+    try:
+        state = _state(cfg)
+        if args.action == "status":
+            _print(source_ingestion.status(state, limit=args.limit))
+            return 0
+        if args.action == "collect":
+            if not args.confirm_network:
+                raise ValueError("source collection requires --confirm-network")
+            pages = []
+            for raw in args.wiki_page or []:
+                project, separator, article = raw.partition(":")
+                if not separator or not project.strip() or not article.strip():
+                    raise ValueError("--wiki-page must use project:article")
+                pages.append({"project": project.strip(), "article": article.strip()})
+            result = source_ingestion.collect(
+                state,
+                sources=args.source,
+                geos=args.geo,
+                gdelt_queries=args.gdelt_query,
+                gdelt_locale=args.gdelt_locale,
+                wiki_pages=pages,
+                github_queries=args.github_query,
+                github_locale=args.github_locale,
+                github_limit=args.github_limit,
+                window_days=args.window_days,
+                network_authorized=True,
+            )
+            _print(result)
+            return {"ok": 0, "partial": 3, "error": 1, "skipped": 0}[result["status"]]
+    except (ValueError, OSError, sqlite3.Error) as exc:
+        print(f"sources: {type(exc).__name__}: {str(exc)[:200]}", file=sys.stderr)
+        return 2
+    return 2
+
+
 def cmd_alerts(cfg, args) -> int:
     """Monitor curated RSS/Atom feeds and import selected entries into Research."""
     try:
@@ -1345,6 +1382,22 @@ def main(argv: list[str] | None = None) -> int:
     trep.add_argument("--output", type=Path)
     trends_sub.add_parser("status", help="mostra volume de coletas e histórico importado")
 
+    sources = sub.add_parser("sources", help="Source Ingestion: coleta mult fonte com APIs e feeds")
+    sources_sub = sources.add_subparsers(dest="action", required=True)
+    sc = sources_sub.add_parser("collect", help="executa coletores somente leitura; exige confirmação de rede")
+    sc.add_argument("--source", action="append", choices=source_ingestion.SOURCE_IDS, required=True)
+    sc.add_argument("--geo", action="append", help="mercado Google Trends ISO; pode repetir")
+    sc.add_argument("--gdelt-query", action="append", help="consulta GDELT; máximo 5")
+    sc.add_argument("--gdelt-locale", default="en", choices=sorted(source_ingestion.LOCALES))
+    sc.add_argument("--wiki-page", action="append", help="página Wikimedia no formato project:article; máximo 10")
+    sc.add_argument("--github-query", action="append", help="consulta GitHub REST Search; máximo 5")
+    sc.add_argument("--github-locale", default="en", choices=sorted(source_ingestion.LOCALES))
+    sc.add_argument("--github-limit", type=int, default=20)
+    sc.add_argument("--window-days", type=int, default=14, help="janela fechada UTC de 8 a 90 dias")
+    sc.add_argument("--confirm-network", action="store_true", help="confirma esta execução de consultas públicas somente leitura")
+    ss = sources_sub.add_parser("status", help="mostra histórico de coletas e observações")
+    ss.add_argument("--limit", type=int, default=30)
+
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)
     bk_sub.add_parser("create", help="cria backup consistente do banco SQLite")
@@ -1387,7 +1440,7 @@ def main(argv: list[str] | None = None) -> int:
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
                 "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
-                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts, "topics": cmd_topics, "localization": cmd_localization}
+                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts, "sources": cmd_sources, "topics": cmd_topics, "localization": cmd_localization}
     return handlers[args.cmd](cfg, args)
 
 

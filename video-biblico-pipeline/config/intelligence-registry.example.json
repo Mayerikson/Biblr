@@ -121,6 +121,21 @@
       "license_reference": "https://creativecommons.org/publicdomain/zero/1.0/"
     },
     {
+      "source_id": "github.repositories",
+      "provider_id": "github_api",
+      "classification": "UNVERIFIED",
+      "policy": "not_approved",
+      "countries": [
+        "ZZ"
+      ],
+      "locales": [
+        "en"
+      ],
+      "endpoint_reference": "https://docs.github.com/en/rest/search/search",
+      "terms_reference": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+      "reliability": "UNKNOWN"
+    },
+    {
       "source_id": "baidu.index",
       "provider_id": "baidu",
       "classification": "UNVERIFIED",

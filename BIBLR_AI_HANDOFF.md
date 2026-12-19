@@ -1318,8 +1318,19 @@ não adaptar os fatos para combinar com o plano.
 
 - PR #178 MERGED at `fae707da4f96f08eccfb9c10ca7d80b3c710bd2d`; branch `docs/bigquery-trends-sandbox-readonly-001`, tested head `d9eafcb8ba5b8ebf0fb34c6efe33be0ce32eebbf`; PR CI #2352 SUCCESS (1,018 tests + 26 subtests; Authority Worker and Charon Windows PASS); post-merge CI #2353 SUCCESS.
 - Checkpoint reconciliation PR #179 MERGED at `760db4eca7b005128063e77063d8966ea1193a82`; PR CI #2357 SUCCESS (1,018 tests + 26 subtests; all three jobs PASS); post-merge CI #2358 SUCCESS.
-- Checkpoint reconciliation PR #179 MERGED at `760db4eca7b005128063e77063d8966ea1193a82`; PR CI #2357 SUCCESS (1,018 tests + 26 subtests; all three jobs PASS); post-merge CI #2358 SUCCESS.
 - Baseline main `b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12`; PR #177 merged, CI #2345 SUCCESS.
 - Prepared a read-only BigQuery Sandbox runbook and five SQL files for Brazil region inventory and country/region Top/Rising samples. Queries use one `refresh_date` partition, explicit fields, BR filter and row limits. No billing, card, credentials, account/project activation or live query was performed.
 - Fresh transversal audit confirmed ICS remains paused/provider-specific, PIA remains frozen/sanitized, AVP WIP=1 remains Biblr active. No cross-repository code or private data transferred.
 - M2-01B PARTIAL/BLOCKED pending actual owner-run export; M2-01C NOT_RUN. Next action: run Sandbox queries, export raw CSV privately, record SQL/payload SHA-256 and capture context; implement a dedicated adapter after live schema inspection.
+
+
+## 2026-12-19 — Source Ingestion Engine V1 (PR #181 in review)
+
+- Baseline main `250d846719ce7e2a4428448b7326a64a920273cc`; PR #180 merged; post-merge CI #2362 SUCCESS.
+- Added provider-neutral read-only collection for Google Trends RSS, registered Alerts RSS/Atom, GDELT DOC 2.0 JSON, Wikimedia Analytics Pageviews REST and GitHub REST repository search.
+- Reused the existing Trends and Alerts stores, hardened SafeWebFetcher, GDELT/Wikimedia converters and SQLite State. Added append-only source run/observation ledger and CLI `sources collect/status`.
+- Synthetic tests cover URL construction, strict payloads, source failure isolation, append-only provenance and per-run network confirmation. Exact-head CI pending; no live collection is claimed.
+- No scheduled workflow, durable remote storage, OAuth, deployment, source promotion, ranking or cost. Each source remains UNVERIFIED/not_approved pending real payload, terms, coverage and reliability review.
+- Fresh transversal audit: ICS paused and authorization-gated; PIA frozen/auditor-only; AVP decision boundary preserved. No cross-repository writes.
+- Next: merge after CI; implement canonical query planner; then design private-safe scheduled execution and durable storage before requesting any recurring activation.
+- Design: [Source Ingestion Engine V1](video-biblico-pipeline/docs/SOURCE-INGESTION-ENGINE-V1.md).

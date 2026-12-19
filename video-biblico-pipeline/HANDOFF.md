@@ -742,3 +742,14 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Fresh cross-audit: ICS Mercado Livre Trends code SHA `4076a1044e555706259d3317003d157f273d2497` remains provider-specific/auth-gated; PIA Opportunity Learning spec SHA `d09aad50e5fc128c3cb2f22fdd12604f003c3605` requires sanitized learning and no auto-promotion; AVP active-delivery SHA `ca0bd7b297af8ec60ae62503f6c5b59cf3e7758f` retains WIP=1 Biblr active / ICS paused / PIA frozen. No other repo written.
 - M2-01B remains PARTIAL/BLOCKED; M2-01C NOT_RUN. No source promotion or ranking. No new dependencies, code, API client, recurring job, provider activation or cost.
 - Next action: owner runs the SQL in Sandbox, exports the actual CSV privately, and provides the file plus exact capture metadata. Build the dedicated importer only after inspecting the live CSV schema.
+
+
+## 16. 2026-12-19 — Source Ingestion Engine V1
+
+- Baseline main `250d846719ce7e2a4428448b7326a64a920273cc`; PR #180 merged; post-merge CI #2362 SUCCESS.
+- PR #181 introduces a provider-neutral read-only collector: Trends RSS, registered Alerts RSS/Atom, GDELT DOC JSON, Wikimedia Pageviews REST and GitHub REST repository search. It reuses existing collectors and SafeWebFetcher, and adds append-only source run/observation tables.
+- New CLI: `python scripts/vbp.py sources collect --source <source-id> ... --confirm-network`; inspect `python scripts/vbp.py sources status`. Query/page bounds, strict JSON and source-specific metrics are documented in [Source Ingestion Engine V1](docs/SOURCE-INGESTION-ENGINE-V1.md).
+- No live network collection was run by CI; tests use synthetic payloads and injected fetchers. The per-run network confirmation is mandatory. No cron, recurring workflow, OAuth, cloud storage, deployment or provider activation was enabled.
+- All source rows remain UNVERIFIED/not_approved. GDELT and Wikimedia metrics are not audience demand; GitHub metrics are developer ecosystem signals; Google Trends traffic labels are not exact counts. No ranking.
+- Cross-audit: ICS remains paused and its provider gates remain intact; PIA frozen; AVP decision boundary unchanged. No code/data copied across repositories.
+- Exact-head CI and PR merge are pending. After merge: build canonical query planner, then design privacy-safe durable scheduling/storage before any recurring activation.

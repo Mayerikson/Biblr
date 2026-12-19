@@ -1,7 +1,7 @@
 # Biblr — operational checkpoint
 
-**Status:** M2-01B — first actual Wikimedia sample validated; BigQuery Sandbox query pack prepared; Trends export, source homologation and market ranking remain BLOCKED.
-**As of:** 2026-12-19 (checkpoint reconciliation PR #179 merge commit 760db4eca7b005128063e77063d8966ea1193a82; post-merge CI #2358 SUCCESS; Wikimedia capture 08:15 BRT).
+**Status:** M2-01B — Source Ingestion Engine V1 implemented in PR #181; exact-head CI pending. Live Trends/Alerts/GDELT/Wikimedia/GitHub collection, source homologation and market ranking remain BLOCKED until real captures and review.
+**As of:** 2026-12-19 (main baseline `250d846719ce7e2a4428448b7326a64a920273cc`; PR #180 merged; post-merge CI #2362 SUCCESS; Source Ingestion Engine PR #181 in review).
 **Source:** owner-uploaded estado.sqlite3.
 **Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).
 **Operating contract:** [GitHub-first operating model](../REMOTE-FIRST-OPERATING-MODE.md).
@@ -152,3 +152,17 @@ The raw SQLite file was **not** committed because the repository is public and t
 - Fresh read-only audit: ICS Mercado Livre Trends adapter remains isolated/auth-gated; PIA Learning Pattern remains sanitized/no auto-promotion; AVP WIP=1 remains Biblr active, ICS paused, PIA frozen. No other repository modified.
 - M2-01B remains PARTIAL/BLOCKED pending owner-run actual export, exact query/payload hashes, live schema/coverage and terms review. M2-01C NOT_RUN. No source promotion, ranking, cost, provider activation, credentials or database writes.
 - Next action: run the bounded Sandbox query, export CSV privately and provide the CSV plus actual capture metadata. Then implement a dedicated BigQuery adapter against the real export; do not route this schema through the existing Trends UI CSV converter.
+
+
+## 16. Source Ingestion Engine V1 — 2026-12-19
+
+- Baseline: main `250d846719ce7e2a4428448b7326a64a920273cc`; PR #180 merged; post-merge CI #2362 SUCCESS.
+- PR #181 adds `vbp.source_ingestion`, `vbp sources collect/status`, JSON support in the existing SafeWebFetcher, an append-only source-run ledger and normalized observation storage.
+- First-wave read-only connectors: Google Trends RSS (reuses existing collector), registered Alerts RSS/Atom (reuses existing feed store), GDELT DOC 2.0 JSON, Wikimedia Analytics Pageviews REST and GitHub REST repository search.
+- Provider metrics remain distinct: Trends RSS is item presence, Alerts are mentions, GDELT is monitored-media coverage, Wikimedia is page attention, GitHub is developer-ecosystem activity. No composite score or market ranking is authorized.
+- Each collection invocation requires `--confirm-network`; per-provider limits and strict JSON/content-type/URL validation apply. Source failures are isolated. Private Alerts feed URLs are not copied into the new run ledger.
+- CLI writes to the existing local `estado.sqlite3`; no scheduled job, cloud storage, OAuth, deployment, recurring collection, external service or cost was activated. BigQuery REST, Google Trends API alpha, Baidu and Yandex remain gated by documented access/authorization limits.
+- Tests added for request bounds, provider isolation, provenance persistence, idempotency, strict payload validation and explicit network confirmation. Exact-head CI pending; do not report live API homologation from synthetic tests.
+- Transversal read-only audit: ICS provider-specific/authorization-gated adapters reused only as a design pattern; ICS remains PAUSED. PIA remains FROZEN and auditor-only; AVP decision boundary preserved. No other repository modified.
+- Next action: complete PR #181 exact-head CI, reconcile after merge, then build canonical query planning and a privacy-safe durable scheduling design. No ranking before real evidence, source terms/coverage review and canonical topic resolution.
+- Detailed design and operation: [SOURCE-INGESTION-ENGINE-V1.md](../SOURCE-INGESTION-ENGINE-V1.md).

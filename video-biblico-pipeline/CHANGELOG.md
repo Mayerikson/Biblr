@@ -1,3 +1,10 @@
+## Unreleased — Source Ingestion Engine V1 (2026-12-19)
+
+- Adds provider-neutral, read-only orchestration for Google Trends RSS, registered Alerts RSS/Atom, GDELT DOC JSON, Wikimedia Pageviews REST and GitHub REST repository search.
+- Adds append-only source run/observation records, strict JSON handling, per-provider failure isolation, bounded query/page counts and explicit per-invocation network confirmation.
+- Reuses existing Trends/Alerts collectors and SafeWebFetcher; no new dependency or external code copied.
+- No scheduled workflow, OAuth, cloud storage, deployment, live collection, provider promotion, ranking or cost. Exact-head CI pending.
+
 ## Unreleased — BigQuery Sandbox read-only evaluation pack (2026-12-19)
 
 - PR #178 MERGED at `fae707da4f96f08eccfb9c10ca7d80b3c710bd2d`; branch `docs/bigquery-trends-sandbox-readonly-001`, tested head `d9eafcb8ba5b8ebf0fb34c6efe33be0ce32eebbf`; PR CI #2352 SUCCESS (1,018 tests + 26 subtests; Authority Worker and Charon Windows PASS); post-merge CI #2353 SUCCESS.
