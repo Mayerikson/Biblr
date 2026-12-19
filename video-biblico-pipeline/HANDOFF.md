@@ -734,6 +734,7 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 ## 15. 2026-12-19 — BigQuery Sandbox read-only evaluation prepared
 
 - PR #178 MERGED at `fae707da4f96f08eccfb9c10ca7d80b3c710bd2d`; branch `docs/bigquery-trends-sandbox-readonly-001`, tested head `d9eafcb8ba5b8ebf0fb34c6efe33be0ce32eebbf`; PR CI #2352 SUCCESS (1,018 tests + 26 subtests; Authority Worker and Charon Windows PASS); post-merge CI #2353 SUCCESS.
+- Checkpoint reconciliation PR #179 MERGED at `760db4eca7b005128063e77063d8966ea1193a82`; PR CI #2357 SUCCESS (1,018 tests + 26 subtests; all three jobs PASS); post-merge CI #2358 SUCCESS.
 - Baseline: main `b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12`; PR #177 merged and push CI #2345 SUCCESS.
 - Added the read-only BigQuery Sandbox runbook and SQL query pack under `docs/BIGQUERY-SANDBOX-READONLY-RUNBOOK.md` and `docs/sql/google-trends-br-*.sql`. Queries are partition-filtered, country-scoped to BR, SELECT-only and bounded; country-level rows are attempted first, with a region inventory and explicit region-code query fallback.
 - Official Google documentation confirms the public international Top 25/Top 25 Rising dataset and a Sandbox path without billing account or credit card. The documented Sandbox limit is 1 TiB/month query processing; this runbook recommends a stricter 1 GB per-query guard and no storage/table writes.
