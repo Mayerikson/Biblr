@@ -1,3 +1,8 @@
+## Unreleased — real Wikimedia evidence replay (2026-12-19)
+
+- Actual public CC0 response with capture metadata, exact SHA-256 and offline regression. Seven days processed; governed readiness denies all seven. No source promotion, score, provider activation or ranking.
+- 43 focused tests PASS; compileall PASS; full local suite NOT_RUN; PR CI pending.
+
 ## Unreleased — offline GDELT media coverage bridge (2026-12-19)
 
 - Local GDELT DOC 2.0 TimelineVolRaw daily importer, strict fixed request context and attribution, matching/monitored counts as distinct metrics, non-market ZZ, unknown coverage. No network, source promotion or ranking.

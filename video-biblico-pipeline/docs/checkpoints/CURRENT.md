@@ -1,7 +1,7 @@
 # Biblr — operational checkpoint
 
-**Status:** GLOBAL INTELLIGENCE AUDIT COMPLETE — architecture recommendation documented; runtime collection remains BLOCKED pending historical exports and account/feed access. No local files modified.
-**As of:** 2026-12-19 (runtime evidence from 00:17 BRT; GitHub baseline updated below).
+**Status:** M2-01B — first actual Wikimedia sample validated; production source homologation and market ranking remain BLOCKED.
+**As of:** 2026-12-19 (real sample capture 08:15 BRT; previous runtime evidence retained).
 **Source:** owner-uploaded estado.sqlite3.
 **Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).
 **Operating contract:** [GitHub-first operating model](../REMOTE-FIRST-OPERATING-MODE.md).
@@ -134,3 +134,10 @@ The raw SQLite file was **not** committed because the repository is public and t
 - GDELT DOC 2.0 TimelineVolRaw local converter validates original official request context, fixed whole UTC dates, unsmoothed daily article counts, denominator, raw payload and request hashes. Two distinct metrics, non-market ZZ, unknown coverage and GDELT attribution, no score or factual verification. Catalog terms reference updated, classification UNVERIFIED.
 - 42 focused synthetic tests PASS and compileall PASS; full CI pending preparation; independent review false. Attempted public GDELT raw response via web retrieval not accessible; actual response schema/availability NOT_HOMOLOGATED. No account, provider activation, deployment, cost or database write. See [bridge and audit](../GDELT-OBSERVATION-BRIDGE.md).
 - Next action: obtain actual raw GDELT, Wikimedia or Trends response/export plus capture context, run converter and registry preflight locally; source review remains required. M2-01B BLOCKED, M2-01C NOT_RUN; no fabricated demand. ICS paused, PIA frozen.
+
+## 14. M2-01B first actual Wikimedia response (2026-12-19)
+
+- PR #176 MERGED at d59a023bf667eaa89c300be7c46c6a4271e8d7d7; [post-merge CI #2341](https://github.com/Mayerikson/Biblr/actions/runs/50443368924) SUCCESS. BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE.
+- Actual Wikimedia public API HTTP 200 on 2026-12-19 08:15 BRT; original CC0 aggregate response and capture context retained. 7/7 daily observations, zero missing days; offline adapter PASS. Registry readiness BLOCKED: 7 blocked, 0 eligible, ZZ non-market, Rute alias unresolved, unknown coverage. No ranking, no score or source promotion. M2-01B partial technical evidence, production homologation BLOCKED; M2-01C NOT_RUN.
+- 43/43 focused tests PASS (including real-byte regression); compileall PASS; full local suite NOT_RUN (partial checkout); PR CI pending; independent review false. Transversal audit AVP/ICS/PIA/Biblr complete for this slice. No new cost, provider activation, database modification, content production or publication.
+- Next action: capture actual country-scoped Trends CSV/RSS with original provenance and coverage, run converter/readiness; source review still required. ICS paused, PIA frozen; MVP1/DSS001 preserved. Detailed record: [validation and audit](../WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md).
