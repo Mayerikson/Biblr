@@ -8,9 +8,9 @@
 
 ---
 
-> **Checkpoint vigente de produto (18/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). PR #165 foi merged em 18/12/2026 BRT (merge commit 5f4f40248046c843a30945358aee581972ed82c2; CI #2243 SUCCESS). O MVP 1 ilustrado está congelado; não concluir DSS001. A WIP central ainda depende da reconciliação da AVP PR #39; não iniciar M2-01 antes dessa etapa.
+> **Checkpoint vigente de produto (19/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). PR #165, PR #166 e AVP PR #39 estão merged; o WIP=1 canônico é BIBLR-MVP2-MOTION-001. ICS permanece pausado; PIA congelado. O MVP 1 ilustrado está congelado; não concluir DSS001.
 
-> **Checkpoint de dados:** o SQLite enviado pelo owner foi verificado em modo somente leitura e exportado sem caminhos locais, payloads de cache ou segredos: [checkpoint atual](docs/checkpoints/CURRENT.md) e [snapshot JSON](docs/checkpoints/DSS001-operational-checkpoint-2026-12-18.json). O MP4 não foi anexado nem inspecionado nesta sessão.
+> **Checkpoint de dados:** o SQLite foi verificado em modo somente leitura e exportado sem caminhos locais, cache ou segredos: [checkpoint atual](docs/checkpoints/CURRENT.md) e [snapshot JSON](docs/checkpoints/DSS001-operational-checkpoint-2026-12-18.json). O banco não contém tabelas/snapshots de Trends nem feeds/entradas de Alerts; M2-01B está BLOCKED por ausência de sinais. O MP4 não foi anexado nem inspecionado.
 
 > **Execução:** seguir o [modelo GitHub-first](docs/REMOTE-FIRST-OPERATING-MODE.md). O owner autorizou branches, commits, PRs, CI, correções e checkpoints sem custo dentro do roadmap. Merge apenas com critérios atendidos, CI verde e sem decisão humana pendente. Custos, ativações externas, publicação, segredos, direitos e mudanças destrutivas continuam sob autorização específica.
 
