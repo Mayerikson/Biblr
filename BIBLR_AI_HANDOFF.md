@@ -1343,5 +1343,5 @@ não adaptar os fatos para combinar com o plano.
 - The first draft's custom observation schema was replaced by the existing canonical `Observation` contract and SourceRegistry/CanonicalTopicRegistry readiness. GitHub repository search was removed as irrelevant to editorial demand.
 - India BigQuery Sandbox Top/Rising and region-inventory SQL added. No account, query or export executed. Full country-targeted web search remains blocked by no-card/R$0 constraints.
 - PIA remains frozen/read-only. AVP machine-readable active-delivery says Biblr active WIP=1 / ICS paused; human-readable ACTIVE-DELIVERY.md is stale from 12/15 and requires separate AVP reconciliation. No other repository changed.
-- Initial PR #181 head `36ddf1dea3644f9aeda8736f3da9be69cd54c731` CI run #2365 failed in `testes`; corrected implementation must pass a new exact-head CI before merge.
+- PR #181 CI runs #2365/#2366 stopped at `git diff --check` because new Markdown docs contained trailing whitespace; no test assertion failure was reported. The docs have been cleaned; exact-head CI must be rerun before merge.
 - Detailed audit: [Source Ingestion Transversal Audit](video-biblico-pipeline/docs/SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).

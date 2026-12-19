@@ -6,7 +6,7 @@
 - Removes GitHub repository search as irrelevant to Biblr editorial demand. No new dependency or cross-repository code copied.
 - Adds India BigQuery Sandbox Top/Rising and region-inventory SQL; no live query/export performed.
 - SIRO-001 was audited as an ICS documentation-only architecture reference, not a running search engine. ICS remains paused; PIA frozen/read-only; AVP governance-only.
-- Initial PR #181 head CI run #2365 failed in the `testes` job; corrected head is pending exact-head rerun. No scheduler, OAuth, cloud storage, deployment, live source collection, provider promotion, ranking or cost.
+- PR #181 CI runs #2365/#2366 stopped at `git diff --check` due trailing whitespace in new Markdown docs; no test assertion failure was reported. Docs cleaned; exact-head CI rerun pending. No scheduler, OAuth, cloud storage, deployment, live source collection, provider promotion, ranking or cost.
 
 ## Unreleased — BigQuery Sandbox read-only evaluation pack (2026-12-19)
 

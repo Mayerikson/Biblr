@@ -519,7 +519,15 @@ def collect(
         raise SourceIngestionError("unsupported source ID")
     if gdelt_locale not in LOCALES:
         raise SourceIngestionError("unsupported GDELT locale")
-    geos = list(dict.fromkeys(geos or DEFAULT_TREND_GEOS))
+    requested_geos = geos or DEFAULT_TREND_GEOS
+    if (not isinstance(requested_geos, (list, tuple)) or not requested_geos
+            or any(not isinstance(geo, str) or not geo.strip() for geo in requested_geos)):
+        raise SourceIngestionError("geos must be a nonempty list of ISO country codes")
+    if gdelt_queries is not None and not isinstance(gdelt_queries, (list, tuple)):
+        raise SourceIngestionError("GDELT queries must be a list")
+    if wiki_pages is not None and not isinstance(wiki_pages, (list, tuple)):
+        raise SourceIngestionError("Wikimedia pages must be a list")
+    geos = list(dict.fromkeys(geo.strip().upper() for geo in requested_geos))
     gdelt_queries = list(gdelt_queries or [])
     wiki_pages = list(wiki_pages or [])
     if len(geos) > MAX_TREND_MARKETS:

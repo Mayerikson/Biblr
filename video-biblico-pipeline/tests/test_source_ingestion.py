@@ -271,3 +271,14 @@ def test_alert_feed_count_is_bounded_before_network(monkeypatch, tmp_path):
     assert result["sources"][0]["error_code"] == "feed_count_exceeds_run_limit"
     assert result["sources"][0]["metadata"]["maximum_feeds_per_run"] == 20
     assert fetcher.calls == []
+
+
+def test_invalid_geo_container_fails_closed_before_network(tmp_path):
+    state = State(tmp_path / "state.sqlite3")
+    fetcher = FakeFetcher([])
+    with pytest.raises(SourceIngestionError, match="ISO country codes"):
+        collect(
+            state, sources=["trends.rss"], geos=[{"country": "IN"}],
+            network_authorized=True, fetcher=fetcher, now=NOW,
+        )
+    assert fetcher.calls == []

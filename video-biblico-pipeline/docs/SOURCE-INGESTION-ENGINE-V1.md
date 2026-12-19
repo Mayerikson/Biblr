@@ -1,7 +1,7 @@
 # Source Ingestion Engine V1 — provider-neutral collection
 
-**Delivery:** BIBLR-MVP2-MOTION-001 · **WIP:** 1 · **Budget:** R$ 0 incremental  
-**Baseline:** main `250d846719ce7e2a4428448b7326a64a920273cc` (PR #180 merged; post-merge CI #2362 SUCCESS).  
+**Delivery:** BIBLR-MVP2-MOTION-001 · **WIP:** 1 · **Budget:** R$ 0 incremental
+**Baseline:** main `250d846719ce7e2a4428448b7326a64a920273cc` (PR #180 merged; post-merge CI #2362 SUCCESS).
 **State:** implementation candidate in PR #181; exact-head CI must pass before merge. No live source homologation, provider promotion, scheduler or deployment.
 
 ## 1. Objective

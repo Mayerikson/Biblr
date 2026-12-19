@@ -1,6 +1,6 @@
 # Biblr — operational checkpoint
 
-**Status:** M2-01B — PR #181 is under transversal architecture correction after its first CI test job failed. India coverage and canonical Observation integration are being restored. No live collection, source homologation or market ranking.
+**Status:** M2-01B — PR #181 is under transversal architecture correction. India coverage and canonical Observation integration are restored in the revised branch. CI runs #2365/#2366 stopped at the Markdown whitespace check; no test assertion failure was reported. No live collection, source homologation or market ranking.
 **As of:** 2026-12-19 (main baseline `250d846719ce7e2a4428448b7326a64a920273cc`; PR #180 merged; post-merge CI #2362 SUCCESS; PR #181 initial head CI run #2365 failed in the `testes` job; corrected head pending rerun).
 **Source:** owner-uploaded estado.sqlite3.
 **Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).
@@ -176,5 +176,5 @@ The raw SQLite file was **not** committed because the repository is public and t
 - Replaced the first draft's custom observation shape with the existing canonical `intelligence_registry.Observation` contract and added metadata readiness through the existing SourceRegistry/CanonicalTopicRegistry.
 - Added India BigQuery Sandbox Top/Rising and region-inventory SQL. No query, export or account session was run. Full India-local web search remains unavailable in the current no-card/R$0 boundary; the DDG adapter is query-only and Brave API activation requires a card.
 - PIA remains frozen/read-only; AVP remains governance-only. Machine-readable AVP `active-delivery.yml` records Biblr WIP=1 active / ICS paused. Human-readable `ACTIVE-DELIVERY.md` is stale (12/15) and needs separate AVP reconciliation; no AVP file changed.
-- Initial PR #181 head `36ddf1dea3644f9aeda8736f3da9be69cd54c731` CI run #2365 failed in `testes`; the exact failing test detail was not available in the fetched job summary. A timestamp-format mismatch in the Trends snapshot read path was corrected alongside the architecture issues. Do not report CI PASS until the revised exact head completes.
+- Initial PR #181 head `36ddf1dea3644f9aeda8736f3da9be69cd54c731` CI run #2365 failed at `git diff --check` because the new engine document contained trailing whitespace; no test assertion failure was reported. Revised head `cabd0c8e898c444a0d2f4e13fa15df89a52f2f29` run #2366 also found trailing whitespace in the audit document. Both Markdown files have been cleaned; exact-head CI must be rerun before merge.
 - Detailed audit: [SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md](../SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).

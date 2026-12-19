@@ -1,7 +1,7 @@
 # Transversal Source Intelligence Audit — 2026-12-19
 
-**Delivery:** BIBLR-MVP2-MOTION-001 · **WIP:** 1 · **Budget:** R$ 0 incremental  
-**Decision scope:** Biblr Source Ingestion Engine and international discovery, with read-only review of ICS, PIA and AVP.  
+**Delivery:** BIBLR-MVP2-MOTION-001 · **WIP:** 1 · **Budget:** R$ 0 incremental
+**Decision scope:** Biblr Source Ingestion Engine and international discovery, with read-only review of ICS, PIA and AVP.
 **No cross-repository writes:** ICS remains paused; PIA remains frozen; AVP is governance-only.
 
 ## Executive conclusion
