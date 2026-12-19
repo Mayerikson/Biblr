@@ -7,11 +7,12 @@ from vbp.editorial_opportunity import (
 )
 
 
-def _dimension(score, source="src-1", policy="cross_source_composable"):
+def _dimension(score, source="src-1", policy="cross_source_composable", provider="google_trends"):
     return {
         "score": score,
         "evidence_count": 2,
         "source_ids": [source],
+        "provider_ids": [provider],
         "source_policy": policy,
     }
 
@@ -90,7 +91,7 @@ def test_isolated_source_cannot_be_used_in_composite_score():
             {
                 "demand": _dimension(80),
                 "audience_fit": _dimension(70),
-                "attention": _dimension(95, policy="isolated"),
+                "attention": _dimension(95, policy="isolated", provider="youtube_api"),
                 "editorial_gap": _dimension(70),
             },
         )
@@ -177,3 +178,17 @@ def test_experiment_requires_sample_and_duration():
 def test_unknown_dimension_is_rejected():
     with pytest.raises(EditorialOpportunityError, match="dimensões desconhecidas"):
         assess_topic("Tema", {"viral_probability": _dimension(99)})
+
+
+
+def test_youtube_api_provider_is_rejected_even_if_mislabelled_composable():
+    with pytest.raises(EditorialOpportunityError, match="métricas YouTube isoladas"):
+        assess_topic(
+            "Tema",
+            {
+                "demand": _dimension(80),
+                "audience_fit": _dimension(70),
+                "attention": _dimension(95, provider="youtube_api"),
+                "editorial_gap": _dimension(70),
+            },
+        )
