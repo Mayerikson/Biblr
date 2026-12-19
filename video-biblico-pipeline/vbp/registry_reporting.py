@@ -15,6 +15,11 @@ MAX_BYTES = 256 * 1024
 MAX_ROWS = 500
 
 
+def encode_observation_bundle(body):
+    """Canonical ASCII-safe wire encoding for local observation manifests."""
+    return (json.dumps(body, ensure_ascii=True, allow_nan=False, separators=(",", ":")) + "\n").encode("utf-8")
+
+
 def _pairs(pairs):
     result = {}
     for key, value in pairs:

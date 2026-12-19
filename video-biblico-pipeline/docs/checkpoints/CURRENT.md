@@ -9,7 +9,7 @@
 ## 1. GitHub state
 
 - Repository: Mayerikson/Biblr (public; all committed content is public).
-- Default branch: main; observed baseline before this PR 427f1dfad4c3c80b522a6a29e5617ca5e54abbd5.
+- Default branch: main; observed baseline before this PR f50bd22cf17c8b40c657447e715f0b0194b2c957.
 - AVP main HEAD: d817e62344a2db8c9975d9f701e13b2a7f28ab94.
 - Biblr PR #165 — MVP 1 closure / MVP 2 scope: **MERGED** 2026-12-19 02:56:23Z; merge commit 5f4f40248046c843a30945358aee581972ed82c2; merge CI #2243 SUCCESS.
 - Biblr PR #166 — GitHub-first workflow / safe SQLite exporter: **MERGED** 2026-12-19 03:07:54Z; merge commit 504543fd39bc74e0b92d77ba83f88ed4c363e17a; CI #2262 SUCCESS (959 tests).
@@ -110,3 +110,11 @@ The raw SQLite file was **not** committed because the repository is public and t
 - PR #172 MERGED at `427f1dfad4c3c80b522a6a29e5617ca5e54abbd5`; post-merge [CI #2325](https://github.com/Mayerikson/Biblr/actions/runs/50441334183) SUCCESS. PR #172 exact-head CI #2324 SUCCESS.
 - New slice: [offline Trends provenance bridge](../TREND-OBSERVATION-BRIDGE.md) converts owner-held RSS and CSV bytes to version 1 observations without opening SQLite or calling the network; source coverage remains unknown and ranking unauthorized. Focused synthetic tests 21/21 PASS; compile and CLI smoke PASS; full CI pending at commit preparation.
 - M2-01B remains BLOCKED on real data/source homologation; no external activation, no cost, WIP unchanged. Next action: obtain a real owner-exported Trends CSV (or authorized RSS capture) with market, locale, capture timestamp and source context; run offline bridge and registry readiness locally. Never commit raw private exports.
+
+
+## 11. M2-01 offline Alerts observation bridge
+
+- PR #173 merged at f50bd22cf17c8b40c657447e715f0b0194b2c957; post-merge CI #2329 SUCCESS ([run 50441821105](https://github.com/Mayerikson/Biblr/actions/runs/50441821105)). BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE.
+- Local curated RSS/Atom converter and shared hardened XML parser; raw payload digest, feed-scoped series, title membership (not article count/demand), no URLs/keys/summaries in local observation output. DTD rejected at any offset/UTF encoding; over-limit feed rejected rather than silently truncated. Shared manifest encoder. No migration, network in converter, account access or cost.
+- Focused 28/28 tests PASS, compileall PASS; full CI pending preparation. Independent review false. Public Trends RSS file inaccessible via web retrieval; real dataset absent, no data fabricated. Details: [bridge and audit](../ALERT-OBSERVATION-BRIDGE.md).
+- Next action: obtain real owner-held Trends CSV or raw public RSS capture with original metadata; optional Alerts RSS/Atom file kept private. Run the existing offline adapters and governed readiness. M2-01B BLOCKED; M2-01C NOT_RUN. No other delivery.
