@@ -254,6 +254,40 @@ As seguintes funcionalidades deverão ser preservadas no planejamento futuro, se
 - Gerenciamento de contas.
 - Relatórios de distribuição.
 
+## Pós-MVP — Bible Content Protection (BCP)
+
+**Status:** aprovado para o roadmap; planejado, não implementado. Esta iniciativa não altera os gates nem o caminho crítico do MVP audiovisual/DSS001.
+
+**Objetivo:** adicionar proteção de procedência e identificação forense aos ativos audiovisuais produzidos pelo Biblr, permitindo relacionar uma cópia recuperada ao ativo e à versão de origem. O BCP é uma camada de proteção e auditoria, não uma garantia de impedir cópia, remoção de marca ou remoção automática de conteúdo em plataformas.
+
+### Escopo planejado
+
+- [ ] **BCP-01 — Requisitos e modelo de ameaças:** mapear cópia, recodificação, recorte, alteração de volume/velocidade, mixagem, regravação e remoção deliberada; definir limites, falsos positivos e critérios de evidência.
+- [ ] **BCP-02 — Registro de ativos:** definir identificador único por obra, episódio, master, derivado e versão; vincular manifesto de produção, hashes, data, direitos, aprovações e cadeia de custódia.
+- [ ] **BCP-03 — Assinatura e integridade:** assinar digitalmente manifestos e recibos; manter hashes dos masters e trilha de auditoria append-only. Hash identifica integridade do arquivo exato, mas não sobrevive por si só a transformações.
+- [ ] **BCP-04 — Audio Forensic Watermarking:** pesquisar e comparar implementações locais/licenças adequadas; prototipar marca d'água imperceptível com payload identificador por ativo/versão; manter chave/segredo fora do repositório.
+- [ ] **BCP-05 — Detector e relatório:** construir verificador independente que estime presença, confiança, versão do algoritmo e limitações; emitir relatório reproduzível, sem declarar autoria conclusiva apenas por uma detecção.
+- [ ] **BCP-06 — Robustez de áudio:** testar WAV/AAC/MP3, recompressão, ganho, ruído, equalização, mixagem, cortes, mudança de velocidade, transcodificação e captura/regravação; medir taxa de detecção, falsos positivos e degradação perceptual.
+- [ ] **BCP-07 — Video Forensic Watermarking:** avaliar marca visual distribuída em quadros, sincronizada ao registro do ativo; testar redimensionamento, recorte, recompressão, frame-rate, overlays e edições.
+- [ ] **BCP-08 — Integração opcional ao pipeline:** oferecer etapa pós-render, com política explícita por tipo de ativo; preservar master limpo, gerar cópia protegida e registrar ambos os hashes e recibos.
+- [ ] **BCP-09 — Procedimento de resposta:** preparar pacote de evidências e instruções para revisão humana e eventual denúncia na plataforma; nenhuma remoção/takedown automático.
+
+### Critérios de aceite
+
+- Identificação consistente de ativo e versão em amostras transformadas dentro do perfil de robustez declarado.
+- Limiares e taxas de falso positivo/negativo documentados em corpus de teste.
+- Qualidade perceptual avaliada por escuta humana cega e comparação A/B.
+- Master original preservado e verificável; artefato protegido versionado separadamente.
+- Detector reproduzível, com relatório que explicite confiança e limitações.
+- Manifesto assinado, gestão segura de chaves e cadeia de custódia verificável.
+- Testes offline e sem serviço pago obrigatório; qualquer serviço externo exige avaliação e autorização separadas.
+
+**Princípios:** priorizar soluções locais e custo incremental zero; não inserir sinais audíveis deliberadamente; não prometer resistência absoluta; não usar watermark como substituto de licenças, registros de direitos ou processo jurídico. A detecção pode apoiar uma reclamação, mas não garante que uma plataforma remova a cópia.
+
+**Ordem de prioridade:** iniciar somente após a homologação do primeiro documentário e dos derivados do MVP. Primeiro validar o registro de ativos e assinatura dos manifestos; depois prototipar áudio; somente então avaliar vídeo. A iniciativa não deve atrasar a entrega audiovisual inicial.
+
+---
+
 # 6. CRITÉRIOS DE ACEITAÇÃO DO MVP
 
 O MVP somente será considerado concluído quando:
