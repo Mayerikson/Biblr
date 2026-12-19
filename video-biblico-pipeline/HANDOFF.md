@@ -3,7 +3,7 @@
 > Documento de continuidade para qualquer pessoa ou IA (Claude, ChatGPT, Gemini, Codex, Cursor…) que assumir o projeto.
 > **Leia este arquivo inteiro antes de propor qualquer mudança.** Depois leia `AGENTS.md` e `docs/DECISIONS.md`.
 
-**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-18 · **Idioma:** português do Brasil
+**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-19 · **Idioma:** português do Brasil
 **Estado SDD:** PRD, TechSpec e plano em **rascunho — pendentes de aprovação do owner** (ver seção 9).
 
 ---
@@ -649,19 +649,19 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 
 ## 18/12/2026 — encerramento MVP 1 e repriorização cinematográfica
 
-- Classificação: OWNER-REPRIORITIZATION; controle central ainda registrava ICS-AFFILIATE-001 ACTIVE na consulta, e a decisão explícita do owner prioriza Biblr MVP 2. Não declarar ICS concluído.
+- Registro histórico anterior à integração da AVP PR #39: o quadro central ainda registrava ICS-AFFILIATE-001 ACTIVE. A decisão do owner foi integrada em AVP PR #39; o estado atual está em docs/checkpoints/CURRENT.md. ICS permanece pausado, não concluído.
 - Escopo desta PR: documentação apenas, main de referência 19b4ef4d7307ce6c906b99f9a522d2453ee33949; checkpoint draft #164 em a2d93bca0b2ca0c33afbbce8bde6821fa472919b preservado. Não há merge ou release.
 - PASS (inspeção GitHub): PRs #93, #94, #95, #97, #98 e #66 merged; #56, #147 e #164 draft; issue #160 aberta; CI #2226 de #164 SUCCESS. CLI e referências Antares/Piloto Rute lidos em main.
 - Avaliação do proprietário: voz e amostra ilustrada aprovadas como aprendizado, continuidade e atuação insuficientes; 27 cenas completas não produzidas. Ver documento de fechamento.
 - NOT_RUN: novos testes locais, geração, render, publicação, revisão independente. Nenhuma alteração de runtime ou custo novo.
-- Próxima ação única: reconciliar WIP central e executar M2-01, sem reabrir DSS001. A escolha preliminar Rute/Noemi é hipótese técnica, não resultado de pesquisa de demanda.
+- Próxima ação histórica, agora superada: reconciliar WIP central. AVP PR #39 foi merged; M2-01A está concluída, M2-01B está BLOCKED por ausência de dados de Trends/Alerts e M2-01C está NOT_RUN. Consulte docs/checkpoints/CURRENT.md.
 
 ## 18/12/2026 — refinamento comercial do MVP 2 (PR #165)
 
 - Owner concordou com estúdio audiovisual multi-editorial, inteligência de audiência, calendário retroativo de produção, validação externa e aprendizado medido; futura integração com ICS sem duplicação. Classificação IN-SCOPE documental da repriorização autorizada; main central ICS-AFFILIATE-001 ACTIVE, proposta BIBLR-MVP2-MOTION-001 na [AVP #39](https://github.com/Mayerikson/ai-venture-powerhouse/pull/39) ainda draft. Não ativar segundo WIP.
 - Atualizados plano canônico, README raiz/app, arquitetura, roadmaps e este handoff no mesmo commit; não alterado runtime/testes. Tema público não selecionado; pesos iniciais hipóteses, janela de janeiro exemplo, métricas/feedback ainda NOT_RUN. Nenhuma inferência, publicação, compra de tráfego ou chamada paga; revisão independente NOT_RUN.
 - Evidência anterior preservada: CI #2229 falhou em duas fixtures sintéticas com validade expirada (954 Python aprovados; Charon Windows e Worker PASS). Não reabrir MVP 1 para corrigir nesta entrega. CI novo não presumido aprovado; verificar HEAD na PR.
-- Próxima ação única: reconciliar prioridade central via PR AVP #39 antes de executar M2-01 com fontes autorizadas e R$ 0. Nenhum merge autorizado por esta alteração.
+- Registro histórico supersedido: a AVP PR #39 foi merged e o WIP=1 canônico é BIBLR-MVP2-MOTION-001. A próxima dependência de M2-01 é dado histórico do Trends ou autorização para coleta pública gratuita; não iniciar M2-02 antes do shortlist.
 
 
 ## 18/12/2026 — Biblr Motion: prioridade e checkpoint de preparação
