@@ -253,7 +253,7 @@ class SafeWebFetcher:
             url,
             headers={
                 "User-Agent": "BiblrResearch/1.0 (+https://github.com/Mayerikson/Biblr)",
-                "Accept": "text/html,application/xhtml+xml,text/plain,application/pdf,application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.8",
+                "Accept": "application/json,text/html,application/xhtml+xml,text/plain,application/pdf,application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.8",
             },
         )
         try:
@@ -261,7 +261,7 @@ class SafeWebFetcher:
                 final_url = response.geturl()
                 _validate_public_url(final_url, self.resolver)
                 content_type = response.headers.get_content_type().lower()
-                if content_type not in {"text/html", "application/xhtml+xml", "text/plain", "application/pdf", "application/rss+xml", "application/atom+xml", "application/xml", "text/xml"}:
+                if content_type not in {"application/json", "text/html", "application/xhtml+xml", "text/plain", "application/pdf", "application/rss+xml", "application/atom+xml", "application/xml", "text/xml"}:
                     raise ResearchDiscoveryError("tipo de conteúdo não textual ou não suportado")
                 length = response.headers.get("Content-Length")
                 if length and int(length) > self.max_bytes:

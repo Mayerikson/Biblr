@@ -360,3 +360,40 @@ def test_safe_web_fetcher_classifies_tls_certificate_errors():
     fetcher.opener = FakeOpener()
     with pytest.raises(ResearchDiscoveryError, match="TLS_CERTIFICATE_ERROR"):
         fetcher.fetch("https://archive.example.org/records")
+
+
+def test_safe_web_fetcher_accepts_json_for_official_read_only_apis():
+    from vbp.research_discovery import SafeWebFetcher
+
+    class Headers:
+        def get_content_type(self):
+            return "application/json"
+
+        def get(self, name):
+            return None
+
+    class Response:
+        headers = Headers()
+
+        def geturl(self):
+            return "https://api.example.org/metrics"
+
+        def read(self, limit):
+            return b'{"items":[]}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    class FakeOpener:
+        def open(self, request, timeout):
+            assert "application/json" in request.get_header("Accept")
+            return Response()
+
+    fetcher = SafeWebFetcher(resolver=lambda host, port: ["93.184.216.34"])
+    fetcher.opener = FakeOpener()
+    result = fetcher.fetch("https://api.example.org/metrics")
+    assert result.content_type == "application/json"
+    assert result.data == b'{"items":[]}'

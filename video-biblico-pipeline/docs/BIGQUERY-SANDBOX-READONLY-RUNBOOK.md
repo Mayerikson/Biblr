@@ -30,7 +30,7 @@ The BigQuery Sandbox is documented to work without a Google Cloud billing accoun
 5. In query settings, set a maximum billed/processed-bytes guard of 1 GB if the UI exposes it. If the query estimate exceeds that guard, stop and inspect the partition and geography filters; do not raise the guard as a workaround.
 6. Export the result grid to CSV locally. No Biblr runtime network collector or Google API client is enabled by this work.
 
-The Sandbox's free quota is a documented ceiling, not a reason to run broad scans. Each query below filters one `refresh_date` partition, restricts `country_code = 'BR'`, selects explicit columns and returns at most 25 result rows (the inventory query is capped at 100).
+The Sandbox's free quota is a documented ceiling, not a reason to run broad scans. Each query filters one `refresh_date` partition, restricts one country (`BR` or `IN`), selects explicit columns and returns at most 25 result rows (inventory queries are capped at 100).
 
 ## 3. Query sequence
 
@@ -43,7 +43,21 @@ Run each SQL file separately in BigQuery Studio:
    - `sql/google-trends-br-region-top-terms.sql`
    - `sql/google-trends-br-region-rising-terms.sql`
 
-The region queries deliberately require a code returned by the inventory query; they do not assume a Brazilian state-code convention. A regional result is evidence for that region only, not for all of Brazil.
+The Brazil region queries deliberately require a code returned by the inventory query; they do not assume a state-code convention. A regional result is evidence for that region only, not for all of Brazil.
+
+### India pilot (new)
+
+Run the following separately in the same Sandbox session:
+
+1. `sql/google-trends-in-country-top-terms.sql` — national Top 25, if the dataset exposes national rows.
+2. `sql/google-trends-in-country-rising-terms.sql` — national Top 25 Rising, if exposed.
+3. `sql/google-trends-in-region-inventory.sql` — discover actual India region codes.
+4. If national rows are absent, do not convert absence into zero demand. Choose a region code returned by step 3 and replace the placeholder in:
+   - `sql/google-trends-in-region-top-terms.sql`
+   - `sql/google-trends-in-region-rising-terms.sql`
+
+Do not assume the inventory contains every Indian state or that a region code follows a familiar naming convention. A regional result is evidence for that region only. The India queries are prepared, not executed; actual row availability and schema remain NOT_RUN.
+
 
 The exact public tables are:
 - `bigquery-public-data.google_trends.international_top_terms`
@@ -61,7 +75,7 @@ For each exported CSV, preserve the original file privately and record:
 | Query | Exact SQL text actually executed, including any region-code replacement |
 | Query SHA-256 | Hash of the exact saved SQL text |
 | Payload SHA-256 | Hash of the exported CSV bytes |
-| Country | `BR`, plus returned `country_name` |
+| Country | Exact `BR` or `IN`, plus returned `country_name` |
 | Region | Exact returned `region_code` and `region_name`, or explicit national NULL scope |
 | `refresh_date` | Source partition date returned by the dataset |
 | `week` | Historical period returned by the dataset; do not substitute capture time |
@@ -73,8 +87,8 @@ For each exported CSV, preserve the original file privately and record:
 Windows CMD hash examples (replace paths with the real files):
 
 ```cmd
-certutil -hashfile "C:\private\trends-br-top-terms.csv" SHA256
-certutil -hashfile "C:\private\trends-br-top-terms.sql" SHA256
+certutil -hashfile "C:\private\trends-in-country-top-terms.csv" SHA256
+certutil -hashfile "C:\private\google-trends-in-country-top-terms.sql" SHA256
 ```
 
 Keep the original CSV, exact SQL and capture notes together in a private local folder. Do not commit raw exports, private feed URLs, credentials or account details to this public repository. Google asks users to attribute reused Trends information to Google Trends and to comply with Google's Terms of Service.
@@ -86,7 +100,7 @@ This is a source-discovery sample, not an editorial ranking:
 - Keep the original table, country, region, refresh date, week, query, native score/rank and payload/query hashes.
 - Preserve missing rows and NULL fields as unknown; never synthesize zeroes or infer country-level coverage from a region-level sample.
 - Do not merge BigQuery score, manual CSV relative indices, RSS presence, Wikimedia pageviews or GDELT media counts into one raw score.
-- The current source registry entry `trends.bigquery` remains `UNVERIFIED` / `not_approved`. A successful Sandbox query does not itself verify source coverage, rights, operational reliability or permission for production collection.
+- The current source registry entry `trends.bigquery` remains `UNVERIFIED` / `not_approved`; India is a candidate market, not a homologated production source. A successful Sandbox query does not itself verify source coverage, rights, operational reliability or permission for production collection.
 - The existing `vbp.trend_observations` converter is for Google Trends UI historical CSV/RSS. BigQuery exports have a different row contract; do not feed them into that converter. Implement a dedicated adapter only after inspecting the first actual export and its exact live schema.
 - M2-01C remains NOT_RUN until real evidence is converted, provenance/terms/coverage reviewed, and canonical topic identity is resolved. An unresolved term is not a candidate winner.
 
@@ -111,4 +125,4 @@ Rollback: remove the SQL/runbook files. No runtime code, database, credential, c
 **Measured:** repository baseline and cross-project file SHAs; PR #177 and CI #2345 status.
 **Not measured:** live BigQuery access, bytes processed, query result, source coverage, legal review and editorial performance.
 **Independent review:** false (single-agent implementation/review).
-**Next action:** run the Sandbox query and return the real CSV plus capture metadata; then implement and test the dedicated BigQuery adapter against the actual export.
+**Next action:** run the bounded Brazil and India Sandbox queries separately, return the real CSV(s) plus capture metadata, and implement/test the dedicated BigQuery adapter only against the actual export schema.

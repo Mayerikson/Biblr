@@ -1,7 +1,7 @@
 # Biblr — operational checkpoint
 
-**Status:** M2-01B — first actual Wikimedia sample validated; BigQuery Sandbox query pack prepared; Trends export, source homologation and market ranking remain BLOCKED.
-**As of:** 2026-12-19 (checkpoint reconciliation PR #179 merge commit 760db4eca7b005128063e77063d8966ea1193a82; post-merge CI #2358 SUCCESS; Wikimedia capture 08:15 BRT).
+**Status:** M2-01B — PR #181 is under transversal architecture correction. India coverage and canonical Observation integration are restored in the revised branch. CI runs #2365/#2366 stopped at the Markdown whitespace check; no test assertion failure was reported. No live collection, source homologation or market ranking.
+**As of:** 2026-12-19 (main baseline `250d846719ce7e2a4428448b7326a64a920273cc`; PR #180 merged; post-merge CI #2362 SUCCESS; PR #181 initial head CI run #2365 failed in the `testes` job; corrected head pending rerun).
 **Source:** owner-uploaded estado.sqlite3.
 **Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).
 **Operating contract:** [GitHub-first operating model](../REMOTE-FIRST-OPERATING-MODE.md).
@@ -152,3 +152,38 @@ The raw SQLite file was **not** committed because the repository is public and t
 - Fresh read-only audit: ICS Mercado Livre Trends adapter remains isolated/auth-gated; PIA Learning Pattern remains sanitized/no auto-promotion; AVP WIP=1 remains Biblr active, ICS paused, PIA frozen. No other repository modified.
 - M2-01B remains PARTIAL/BLOCKED pending owner-run actual export, exact query/payload hashes, live schema/coverage and terms review. M2-01C NOT_RUN. No source promotion, ranking, cost, provider activation, credentials or database writes.
 - Next action: run the bounded Sandbox query, export CSV privately and provide the CSV plus actual capture metadata. Then implement a dedicated BigQuery adapter against the real export; do not route this schema through the existing Trends UI CSV converter.
+
+
+## 16. Source Ingestion Engine V1 — 2026-12-19
+
+- Baseline: main `250d846719ce7e2a4428448b7326a64a920273cc`; PR #180 merged; post-merge CI #2362 SUCCESS.
+- PR #181 adds `vbp.source_ingestion`, `vbp sources collect/status`, JSON support in the existing SafeWebFetcher, an append-only source-run ledger and normalized observation storage.
+- First-wave read-only connectors: Google Trends RSS (reuses existing collector), registered Alerts RSS/Atom (reuses existing feed store), GDELT DOC 2.0 JSON, Wikimedia Analytics Pageviews REST and GitHub REST repository search.
+- Provider metrics remain distinct: Trends RSS is item presence, Alerts are mentions, GDELT is monitored-media coverage, Wikimedia is page attention, GitHub is developer-ecosystem activity. No composite score or market ranking is authorized.
+- Each collection invocation requires `--confirm-network`; per-provider limits and strict JSON/content-type/URL validation apply. Source failures are isolated. Private Alerts feed URLs are not copied into the new run ledger.
+- CLI writes to the existing local `estado.sqlite3`; no scheduled job, cloud storage, OAuth, deployment, recurring collection, external service or cost was activated. BigQuery REST, Google Trends API alpha, Baidu and Yandex remain gated by documented access/authorization limits.
+- Tests added for request bounds, provider isolation, provenance persistence, idempotency, strict payload validation and explicit network confirmation. Exact-head CI pending; do not report live API homologation from synthetic tests.
+- Transversal read-only audit: ICS provider-specific/authorization-gated adapters reused only as a design pattern; ICS remains PAUSED. PIA remains FROZEN and auditor-only; AVP decision boundary preserved. No other repository modified.
+- Next action: complete PR #181 exact-head CI, reconcile after merge, then build canonical query planning and a privacy-safe durable scheduling design. No ranking before real evidence, source terms/coverage review and canonical topic resolution.
+- Detailed design and operation: [SOURCE-INGESTION-ENGINE-V1.md](../SOURCE-INGESTION-ENGINE-V1.md).
+
+
+## 17. Transversal Source Intelligence Audit — 2026-12-19
+
+- SIRO-001 in ICS is a documentation-only architecture reference (PR #194 merged 17/12), not a deployed search engine. Reuse source grants, quota reservations, source benchmarking, provenance and adaptive scheduling patterns only; ICS remains paused and no ICS code was copied.
+- Biblr's existing Trends collector already supports seven default markets `BR,US,GB,CA,AU,IN,JP`; the initial PR #181 draft accidentally narrowed this to four. Corrected implementation reuses `trend_intelligence.DEFAULT_GEOS`, maps India to `en` and Japan to `ja`, and adds `ja` only to the intelligence query registry (not production localization).
+- Removed the GitHub repository-search connector: developer stars are not a Biblr editorial-demand signal.
+- Replaced the first draft's custom observation shape with the existing canonical `intelligence_registry.Observation` contract and added metadata readiness through the existing SourceRegistry/CanonicalTopicRegistry.
+- Added India BigQuery Sandbox Top/Rising and region-inventory SQL. No query, export or account session was run. Full India-local web search remains unavailable in the current no-card/R$0 boundary; the DDG adapter is query-only and Brave API activation requires a card.
+- PIA remains frozen/read-only; AVP remains governance-only. Machine-readable AVP `active-delivery.yml` records Biblr WIP=1 active / ICS paused. Human-readable `ACTIVE-DELIVERY.md` is stale (12/15) and needs separate AVP reconciliation; no AVP file changed.
+- Initial PR #181 head `36ddf1dea3644f9aeda8736f3da9be69cd54c731` CI run #2365 failed at `git diff --check` because the new engine document contained trailing whitespace; no test assertion failure was reported. Revised head `cabd0c8e898c444a0d2f4e13fa15df89a52f2f29` run #2366 also found trailing whitespace in the audit document. Both Markdown files have been cleaned; exact-head CI must be rerun before merge.
+- Detailed audit: [SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md](../SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).
+
+
+## 2026-12-19 — Source Ingestion Engine checkpoint
+
+Current operational checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](SOURCE-INGESTION-CHECKPOINT-2026-12-19.md).
+
+PR #181 remains open and unmerged on `feat/source-ingestion-engine-v1`, head `07fc6af212c9065f78db0759ed3c7e02eb008acf`. Exact-head CI: `charon-windows` PASS, `authority-worker` PASS, `testes` FAIL (1 failed, 1033 passed, 26 subtests passed). The sole failure is `test_trends_market_limit`: curated-locale validation currently runs before the maximum-market-count guard. Next action is to move the count guard before locale validation, retain both checks, and rerun exact-head CI. Do not merge until all required checks pass.
+
+The transversal audit is complete. SIRO-001 in ICS is a documentation-only architecture reference; reusable patterns were recorded without copying ICS code. Biblr's four-provider ingestion path, canonical Observation integration, source isolation, deduplication, bounds, India Trends coverage and BigQuery Sandbox SQL pack are documented. India BigQuery queries were not executed; no live sources were homologated. India-specific GDELT publisher-country filtering remains an uncommitted experiment and is outside current PR acceptance. No scheduler, OAuth, credentials, deployment, new dependency, billing or cost was introduced. ICS remains paused; PIA frozen/read-only; AVP governance-only.

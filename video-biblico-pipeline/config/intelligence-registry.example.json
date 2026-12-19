@@ -7,10 +7,25 @@
       "classification": "UNVERIFIED",
       "policy": "not_approved",
       "countries": [
-        "BR"
+        "BR",
+        "US",
+        "GB",
+        "CA",
+        "AU",
+        "IN",
+        "JP",
+        "ES",
+        "MX",
+        "CN",
+        "RU"
       ],
       "locales": [
-        "pt-BR"
+        "pt-BR",
+        "en",
+        "es",
+        "zh-CN",
+        "ru",
+        "ja"
       ],
       "reliability": "UNKNOWN"
     },
@@ -49,13 +64,22 @@
         "BR",
         "US",
         "GB",
+        "CA",
+        "AU",
+        "IN",
+        "JP",
         "ES",
-        "MX"
+        "MX",
+        "CN",
+        "RU"
       ],
       "locales": [
         "pt-BR",
         "en",
-        "es"
+        "es",
+        "zh-CN",
+        "ru",
+        "ja"
       ],
       "endpoint_reference": "https://support.google.com/trends/answer/12764470",
       "reliability": "UNKNOWN"
