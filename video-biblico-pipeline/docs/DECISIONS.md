@@ -203,3 +203,8 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 ## ADR — M2-01 registry manifest preflight (2026-12-19)
 
 - Contexto: relatórios legados não comprovam vínculo de identidade, fonte e observação. Decisão: manifestos locais versionados e validados com biblioteca padrão; relatório opt-in separa metadados de triagem antiga e nunca libera score. Sem nova base, serviço, dependência ou provedor. Rejeitada promoção direta de score legado; integração real depende de proveniência/adaptadores. Rollback por revert sem migração. Ver [implementação e auditoria](INTELLIGENCE-REGISTRY-MANIFEST-V1.md).
+
+
+## ADR — Offline Trends provenance bridge (2026-12-19)
+
+- Decision: reuse parsers offline, keep raw export identity per digest, treat RSS membership only and censored values as null in governed path; no guessing coverage or normalization. Legacy import stays backwards compatible. No provider/network, schema migration or dependency. Rejected direct legacy aggregate promotion and automatic cross-export comparison; rollback via revert. See [bridge](TREND-OBSERVATION-BRIDGE.md).

@@ -1,7 +1,7 @@
 # Biblr — operational checkpoint
 
 **Status:** GLOBAL INTELLIGENCE AUDIT COMPLETE — architecture recommendation documented; runtime collection remains BLOCKED pending historical exports and account/feed access. No local files modified.
-**As of:** 2026-12-19 00:17 BRT.
+**As of:** 2026-12-19 (runtime evidence from 00:17 BRT; GitHub baseline updated below).
 **Source:** owner-uploaded estado.sqlite3.
 **Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).
 **Operating contract:** [GitHub-first operating model](../REMOTE-FIRST-OPERATING-MODE.md).
@@ -9,7 +9,7 @@
 ## 1. GitHub state
 
 - Repository: Mayerikson/Biblr (public; all committed content is public).
-- Default branch: main; observed baseline before this PR 2ba32c24d9f56388fccb7667717cb9aaee725000.
+- Default branch: main; observed baseline before this PR 427f1dfad4c3c80b522a6a29e5617ca5e54abbd5.
 - AVP main HEAD: d817e62344a2db8c9975d9f701e13b2a7f28ab94.
 - Biblr PR #165 — MVP 1 closure / MVP 2 scope: **MERGED** 2026-12-19 02:56:23Z; merge commit 5f4f40248046c843a30945358aee581972ed82c2; merge CI #2243 SUCCESS.
 - Biblr PR #166 — GitHub-first workflow / safe SQLite exporter: **MERGED** 2026-12-19 03:07:54Z; merge commit 504543fd39bc74e0b92d77ba83f88ed4c363e17a; CI #2262 SUCCESS (959 tests).
@@ -103,3 +103,10 @@ The raw SQLite file was **not** committed because the repository is public and t
 - PR #171 post-merge CI [#2321](https://github.com/Mayerikson/Biblr/actions/runs/50440656826) SUCCESS at baseline SHA `2ba32c24d9f56388fccb7667717cb9aaee725000`.
 - This slice: [manifest contract and transversal evidence](../INTELLIGENCE-REGISTRY-MANIFEST-V1.md), [mandatory cycle](../DEVELOPMENT-CYCLE.md). 14 registry tests PASS; full CLI/CI pending at commit preparation. No real source observations, no score and no provider activation.
 - Next action: bind RSS/CSV import provenance to observation contract. Data homologation, shortlist and motion proof remain blocked/not run. WIP unchanged; no added cost.
+
+
+## 10. Offline Trends provenance bridge — 2026-12-19
+
+- PR #172 MERGED at `427f1dfad4c3c80b522a6a29e5617ca5e54abbd5`; post-merge [CI #2325](https://github.com/Mayerikson/Biblr/actions/runs/50441334183) SUCCESS. PR #172 exact-head CI #2324 SUCCESS.
+- New slice: [offline Trends provenance bridge](../TREND-OBSERVATION-BRIDGE.md) converts owner-held RSS and CSV bytes to version 1 observations without opening SQLite or calling the network; source coverage remains unknown and ranking unauthorized. Focused synthetic tests 21/21 PASS; compile and CLI smoke PASS; full CI pending at commit preparation.
+- M2-01B remains BLOCKED on real data/source homologation; no external activation, no cost, WIP unchanged. Next action: obtain a real owner-exported Trends CSV (or authorized RSS capture) with market, locale, capture timestamp and source context; run offline bridge and registry readiness locally. Never commit raw private exports.

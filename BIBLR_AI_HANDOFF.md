@@ -1273,3 +1273,11 @@ não adaptar os fatos para combinar com o plano.
 ------------------------------------------------------------------------
 
 **Fim do handoff Biblr.**
+
+
+## 19/12/2026 — M2-01 offline Trends observation bridge
+
+- PR #172 merged at 427f1dfad4c3c80b522a6a29e5617ca5e54abbd5; CI pós-merge #2325 SUCCESS. WIP BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE.
+- Shared CSV parser extracted, RSS/CSV local converter binds original payload hash, market, locale, capture timestamp, window and distinct series. Unknown coverage and censored indices cannot authorize ranking; no SQLite write, activation, cost or publication.
+- PASS 21 focused tests, compileall and synthetic CLI smoke; full CI pending at preparation. Independent: false. Real source data NOT_RUN. See video-biblico-pipeline/docs/TREND-OBSERVATION-BRIDGE.md and video-biblico-pipeline/docs/checkpoints/CURRENT.md.
+- Next action: obtain actual owner export/capture metadata and run local conversion/readiness; M2-01B remains blocked, no fabricated ranking. ICS paused, PIA frozen.
