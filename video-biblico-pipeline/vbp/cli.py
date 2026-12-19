@@ -12,6 +12,9 @@ import sqlite3
 import sys
 import tempfile
 from pathlib import Path
+from datetime import datetime, timezone
+
+from . import registry_reporting
 
 from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence, global_topic_intelligence, localization, translation_memory
 from .art_review import review_storyboard
@@ -761,6 +764,19 @@ def cmd_alerts(cfg, args) -> int:
 def cmd_topics(cfg, args) -> int:
     """Fuse Trends, alert feeds and profile-scoped research for human triage."""
     try:
+        manifest_path = getattr(args, "registry_manifest", None)
+        observations_path = getattr(args, "registry_observations", None)
+        if observations_path and not manifest_path:
+            raise ValueError("--registry-observations exige --registry-manifest")
+        readiness = None
+        if manifest_path:
+            manifest = registry_reporting.load_registry_manifest(manifest_path)
+            observations, digest = (registry_reporting.load_observations(observations_path)
+                                    if observations_path else ((), None))
+            readiness = registry_reporting.build_registry_readiness(
+                manifest, observations, observations_sha256=digest,
+                as_of=datetime.now(timezone.utc).date(),
+            )
         state = _state(cfg)
         store = research_cli.ResearchStore(state)
         result = global_topic_intelligence.build_report(
@@ -768,6 +784,16 @@ def cmd_topics(cfg, args) -> int:
             target_month=args.target_month, limit=args.limit,
             evidence_per_topic=args.evidence_per_topic,
         )
+        if readiness is not None:
+            _print({
+                "report_version": 2,
+                "status": readiness["status"],
+                "registry_readiness": readiness,
+                "legacy_triage_not_governed": result,
+                "opportunity_score": None,
+                "ranking_authorized": False,
+            })
+            return 4  # Metadata readiness never authorizes the ranking.
         _print(result)
         return 0 if result["status"] == "ok" else 4
     except ValueError as exc:
@@ -1290,6 +1316,8 @@ def main(argv: list[str] | None = None) -> int:
     topics_report.add_argument("--target-month", default="2027-01")
     topics_report.add_argument("--limit", type=int, default=10)
     topics_report.add_argument("--evidence-per-topic", type=int, default=5)
+    topics_report.add_argument("--registry-manifest", type=Path, help="manifesto local de fontes e tópicos (schema v1)")
+    topics_report.add_argument("--registry-observations", type=Path, help="observações locais com proveniência (schema v1)")
 
     alerts = sub.add_parser("alerts", help="Alert Intelligence: feeds RSS/Atom monitorados")
     alerts_sub = alerts.add_subparsers(dest="action", required=True)

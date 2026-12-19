@@ -56,6 +56,11 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 
 ## 4. Estado do desenvolvimento (honesto)
 
+### M2-01 — manifesto versionado e preflight (19/12/2026)
+
+PR #171 merged; CI pós-merge #2321 SUCCESS. [Manifesto e auditoria transversal](docs/INTELLIGENCE-REGISTRY-MANIFEST-V1.md) adicionam validação local com hash, sinais bloqueados/ausentes, integração opt-in ao relatório topics e separação da triagem legada. 14 testes focados PASS; CI integral desta entrega pendente. [Ciclo obrigatório](docs/DEVELOPMENT-CYCLE.md) aplica a autorização reconfirmada. Próxima ação única: ligar RSS/CSV existentes ao contrato Observation com proveniência; dados reais ainda bloqueados. Sem custo, publicação ou segundo WIP.
+
+
 ### P0 — Source / Canonical Topic Registry (19/12/2026)
 
 Contratos offline imutáveis e envelope de observação implementados em `vbp/intelligence_registry.py`; [registro de decisão, auditoria transversal e testes](docs/INTELLIGENCE-REGISTRY-P0.md). Sete testes unitários e compileall PASS; suite completa local NOT_RUN (checkout TLS / pytest indisponível), CI pendente. Sem persistência, coleta, ranking real, custo, aprovação ou ativação. Fonte não homologada continua inelegível para composição; MVP 1 congelado. Próxima ação única: conectar manifestos versionados ao relatório offline M2-01, bloqueando sinais não revisados ou ambíguos.

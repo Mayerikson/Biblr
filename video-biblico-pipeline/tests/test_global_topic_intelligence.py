@@ -91,3 +91,36 @@ def test_rejects_inactive_profile_and_invalid_limits(tmp_path):
 def test_title_match_does_not_accept_unrelated_alerts():
     assert gti._alert_matches("Dead Sea Scrolls", "New Dead Sea Scrolls study")
     assert not gti._alert_matches("Dead Sea Scrolls", "Quantum computing breakthrough")
+
+
+def test_registry_report_keeps_legacy_triage_separate(tmp_path, monkeypatch, capsys):
+    import json
+    from types import SimpleNamespace
+    from vbp import cli
+
+    manifest = tmp_path / "registry.json"
+    manifest.write_text('{"schema_version":1,"sources":[],"topics":[]}', encoding="utf-8")
+    monkeypatch.setattr(cli, "_state", lambda cfg: object())
+    monkeypatch.setattr(cli.research_cli, "ResearchStore", lambda state: object())
+    legacy = {"status": "ok", "candidates": [{"topic": "unverified", "score": 100}]}
+    monkeypatch.setattr(cli.global_topic_intelligence, "build_report", lambda *a, **kw: legacy)
+    args = SimpleNamespace(profile="biblr-biblical", target_month="2027-01", limit=10,
+                           evidence_per_topic=5, registry_manifest=manifest, registry_observations=None)
+    assert cli.cmd_topics(None, args) == 4
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "NO_DATA"
+    assert report["opportunity_score"] is None
+    assert report["ranking_authorized"] is False
+    assert report["legacy_triage_not_governed"] == legacy
+
+
+def test_invalid_manifest_does_not_open_database(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from vbp import cli
+
+    manifest = tmp_path / "invalid.json"
+    manifest.write_text("{}", encoding="utf-8")
+    def fail(cfg):
+        pytest.fail("state opened before manifest validation")
+    monkeypatch.setattr(cli, "_state", fail)
+    assert cli.cmd_topics(None, SimpleNamespace(registry_manifest=manifest, registry_observations=None)) == 2
