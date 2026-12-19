@@ -339,13 +339,10 @@ def _history_term(header: str, geo: str) -> str:
     return term
 
 
-def import_history_csv(state, path: Path, *, geo: str = "BR") -> dict:
-    """Validate the full export and atomically append observations."""
+def parse_history_csv(payload: bytes, geo: str) -> dict:
+    """Parse an export without opening SQLite; preserve legacy validation."""
     geo = validate_geo(geo)
-    path = Path(path)
-    with path.open("rb") as source:
-        payload = source.read(MAX_CSV_BYTES + 1)
-    if len(payload) > MAX_CSV_BYTES:
+    if not isinstance(payload, bytes) or len(payload) > MAX_CSV_BYTES:
         raise TrendIntelligenceError("CSV excede o limite de 10 MB")
     digest = hashlib.sha256(payload).hexdigest()
     try:
@@ -407,6 +404,17 @@ def import_history_csv(state, path: Path, *, geo: str = "BR") -> dict:
     if not records:
         raise TrendIntelligenceError("nenhuma observação válida no CSV")
 
+    return {"terms": terms, "records": records, "missing": missing,
+            "header": normalize_term(header[0]), "sha256": digest}
+
+
+def import_history_csv(state, path: Path, *, geo: str = "BR") -> dict:
+    """Validate the full export and atomically append observations."""
+    geo = validate_geo(geo)
+    path = Path(path)
+    with path.open("rb") as source:
+        parsed = parse_history_csv(source.read(MAX_CSV_BYTES + 1), geo)
+    terms, records, missing, digest = (parsed[key] for key in ("terms", "records", "missing", "sha256"))
     initialize(state)
     imported_at = _iso()
     changed = 0

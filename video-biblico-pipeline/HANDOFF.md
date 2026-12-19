@@ -690,3 +690,11 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Candidatos temáticos (não ranking de demanda): Rute e Noemi (piloto técnico), pirâmides do Egito (evergreen), origem do Carnaval (sazonal/cultural). São Sebastião/Rio permanece alternativa local. Nenhum tema foi selecionado sem evidência.
 - Restrições: R$ 0 incremental; sem troca de provedor, ativação de API, geração externa, instalação de engines ou publicação. FFmpeg continua renderer padrão. HyperFrames, Blender, Rhubarb e Mira/D3.js são candidatos sob benchmark isolado e gate de direitos.
 - Próximo passo: concluir M2-01B com os relatórios locais e M2-01C com evidências; depois M2-02 comparar engines. Não repetir auditorias do MVP 1.
+
+
+## 19/12/2026 — M2-01 offline Trends observation bridge
+
+- PR #172 merged at 427f1dfad4c3c80b522a6a29e5617ca5e54abbd5; CI pós-merge #2325 SUCCESS. WIP BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE.
+- Shared CSV parser extracted, RSS/CSV local converter binds original payload hash, market, locale, capture timestamp, window and distinct series. Unknown coverage and censored indices cannot authorize ranking; no SQLite write, activation, cost or publication.
+- PASS 21 focused tests, compileall and synthetic CLI smoke; full CI pending at preparation. Independent: false. Real source data NOT_RUN. See docs/TREND-OBSERVATION-BRIDGE.md and docs/checkpoints/CURRENT.md.
+- Next action: obtain actual owner export/capture metadata and run local conversion/readiness; M2-01B remains blocked, no fabricated ranking. ICS paused, PIA frozen.

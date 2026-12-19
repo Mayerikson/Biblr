@@ -1,3 +1,8 @@
+## Unreleased — offline Trends provenance bridge (2026-12-19)
+
+- Shared CSV parser and local RSS/CSV converter to version 1 observations, with payload hash and export-scoped series. Missing/censored values and unknown coverage remain non-promotable. No new provider or state mutation.
+- 21 focused tests PASS, compile and CLI smoke PASS; full CI pending at preparation.
+
 ## Unreleased — registry manifest preflight (2026-12-19)
 
 - Carregamento local de manifestos versionados, limites, rejeição de chaves duplicadas, hash de entrada e preflight de observações; opção `topics report --registry-manifest` separa triagem legada não governada, não autoriza ranking.
