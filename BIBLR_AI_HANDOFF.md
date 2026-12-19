@@ -1316,6 +1316,7 @@ não adaptar os fatos para combinar com o plano.
 
 ## 2026-12-19 — M2-01B BigQuery Sandbox query preparation
 
+- PR #178 open: https://github.com/Mayerikson/Biblr/pull/178; branch `docs/bigquery-trends-sandbox-readonly-001`; current head `5e5c31daf02f392a4a24bc9e8e03a74631ac913e`; CI pending.
 - Baseline main `b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12`; PR #177 merged, CI #2345 SUCCESS.
 - Prepared a read-only BigQuery Sandbox runbook and five SQL files for Brazil region inventory and country/region Top/Rising samples. Queries use one `refresh_date` partition, explicit fields, BR filter and row limits. No billing, card, credentials, account/project activation or live query was performed.
 - Fresh transversal audit confirmed ICS remains paused/provider-specific, PIA remains frozen/sanitized, AVP WIP=1 remains Biblr active. No cross-repository code or private data transferred.

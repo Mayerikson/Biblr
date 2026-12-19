@@ -144,6 +144,7 @@ The raw SQLite file was **not** committed because the repository is public and t
 
 ## 15. M2-01B — BigQuery Sandbox read-only query pack (2026-12-19)
 
+- PR #178 open: https://github.com/Mayerikson/Biblr/pull/178; branch `docs/bigquery-trends-sandbox-readonly-001`; current head `5e5c31daf02f392a4a24bc9e8e03a74631ac913e`; CI pending.
 - Baseline: main `b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12`; PR #177 merged, push CI #2345 SUCCESS. No code/runtime changes in this slice.
 - Added `docs/BIGQUERY-SANDBOX-READONLY-RUNBOOK.md` and five partition-filtered SQL files for Brazil region inventory, national Top/Rising rows and single-region Top/Rising rows.
 - BigQuery Sandbox documented no-card/no-billing-account access; query pack uses SELECT only, one refresh_date partition, BR country filter, explicit fields and 25-row cap (inventory 100). 1 GB query guard recommended. No account/project/query executed in this session.
