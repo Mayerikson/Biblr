@@ -223,3 +223,7 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 ## ADR — GDELT media coverage, not demand (2026-12-19)
 
 - Decision: use documented DOC TimelineVolRaw rather than scrape or count capped article-list results. Preserve matched/monitored raw counts separately with request and payload identity, no normalization or score. Require explicit unsmoothed daily UTC window, unknown coverage, ZZ non-market; retain attribution and source review. No external activation or dependency. Strict candidate wire shape based on docs/client reference, real validation pending. Rollback by revert. See [bridge](GDELT-OBSERVATION-BRIDGE.md).
+
+## ADR — preserve actual public source evidence (2026-12-19)
+
+- Decision: retain exact public Wikimedia aggregate CC0 response bytes plus capture metadata and deterministic offline replay; do not promote source, geography, canonical identity or ranking from one sample. Reuse existing contracts, no new dependency. Private Alerts exports remain excluded from public Git. See [validation](WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md). Rollback by revert.

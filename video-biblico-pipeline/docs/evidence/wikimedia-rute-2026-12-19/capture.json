@@ -1,0 +1,14 @@
+{
+  "request_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Rute/daily/20261201/20261207",
+  "captured_at": "2026-12-19T11:15:29.755933+00:00",
+  "http_status": 200,
+  "content_type": "application/json",
+  "bytes": 977,
+  "sha256": "812c2f0cf9b494e51aa7505ba311fade14f77ade54ae77d55916b47eb914fdcb",
+  "project": "pt.wikipedia",
+  "article": "Rute",
+  "start": "2026-12-01",
+  "end": "2026-12-07",
+  "access": "all-access",
+  "agent": "user"
+}
