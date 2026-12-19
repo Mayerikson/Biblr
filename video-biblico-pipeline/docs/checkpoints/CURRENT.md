@@ -1,8 +1,8 @@
 # Biblr — operational checkpoint (2026-12-18)
 
-**Status:** CHECKPOINTED — SQLite snapshot inspected and exported; no local files modified.  
-**Source:** owner-uploaded estado.sqlite3.  
-**Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).  
+**Status:** CHECKPOINTED — SQLite snapshot inspected and exported; no local files modified.
+**Source:** owner-uploaded estado.sqlite3.
+**Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).
 **Operating contract:** [GitHub-first operating model](../REMOTE-FIRST-OPERATING-MODE.md).
 
 ## 1. GitHub state
