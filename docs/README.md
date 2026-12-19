@@ -21,3 +21,11 @@ Comece por:
 - [Adendo de continuidade para IA](operations/AI-HANDOFF-ADDENDUM.md)
 
 O handoff principal permanece na raiz em [`BIBLR_AI_HANDOFF.md`](../BIBLR_AI_HANDOFF.md), como ponto de entrada para continuidade entre sessões.
+
+
+## Continuidade operacional
+
+- [Modelo GitHub-first e execução autônoma](../video-biblico-pipeline/docs/REMOTE-FIRST-OPERATING-MODE.md)
+- [Checkpoint operacional atual](../video-biblico-pipeline/docs/checkpoints/CURRENT.md)
+- [Snapshot sanitizado DSS001](../video-biblico-pipeline/docs/checkpoints/DSS001-operational-checkpoint-2026-12-18.json)
+- [Handoff da aplicação](../video-biblico-pipeline/HANDOFF.md)
