@@ -3,6 +3,8 @@
 > **Atualização de prioridade — 18/12/2026:** MVP 1 encerrado como prova de conceito; o [plano MVP 2](MVP1-CLOSURE-MVP2-PLAN.md) é a sequência proposta de trabalho cinematográfico, após reconciliação central do WIP. O aceite agora inclui seleção baseada em demanda, prazo/sazonalidade, crítica externa e ciclo mínimo de aprendizagem com audiência real após autorização. Os itens abaixo são preservados como backlog/histórico e não autorizam reabrir DSS001 ou iniciar frentes paralelas.
 
 Status: backlog inicial consolidado a partir dos documentos existentes; prioridades propostas, sujeitas à aprovação do owner.
+
+> **Fundação de inteligência editorial MVP 2:** [Editorial Opportunity & Experiment Intelligence 001](EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md). Define descoberta automática + avaliação de tema escolhido pelo owner, score consultivo com confiança/cobertura separadas, decisão explicável e experimentos falsificáveis. O primeiro contrato puro e seus testes offline estão na branch desta PR; CLI, coleta real e integração de fontes ainda não foram ativadas. Não promete viralização.
 Atualizado: 2026-12-10.
 Regra: roadmap não declara funcionalidades implementadas. Cada entrega exige issue, critérios de aceite, evidência e PR.
 

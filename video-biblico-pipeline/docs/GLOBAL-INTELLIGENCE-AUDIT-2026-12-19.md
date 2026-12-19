@@ -190,3 +190,27 @@ Até essas dependências, o trabalho pode continuar em documentação, contratos
 - YouTube videos.list mostPopular: https://developers.google.com/youtube/data/reference/rest/v3/videos/list
 
 **Estado da auditoria:** recomendação arquitetural documentada; nenhuma integração internacional declarada como homologada.
+
+
+---
+
+## Addendum — novas fontes, open source e restrições de plataforma (2026-12-19)
+
+A auditoria transversal do MVP 2 identificou fontes e reuso adicionais:
+
+- **GDELT:** fonte global de acontecimentos/notícias, com cobertura declarada em mais de 100 idiomas e arquivo histórico desde 1979. Os datasets do projeto são disponibilizados sem taxa para uso comercial, acadêmico ou governamental; redistribuição/uso exige citação e link. É sinal de cobertura noticiosa/eventos, não volume de buscas.
+- **Wikimedia Pageviews/Trending:** sinal secundário de atenção a páginas/entidades. A documentação indica janela de 30 dias na Attribution API, atualização diária e possível valor nulo; não representa o público geral e não mede qualidade ou intenção de assistir a vídeos.
+- **Easel (Apache-2.0):** referência de workflow integrado de descoberta, planejamento, criação, publicação e atribuição, com perfis e outputs organizados. Reusar padrões e estudar adaptadores; não importar o agente completo nem seu fluxo de publicação.
+- **Open Social Listening (MIT):** referência de arquitetura para inbox, fontes e alertas. A coleta depende da SocQ API, cobrada por resultado; portanto, o software MIT não é uma solução operacional R$ 0. Não ativar.
+- **YouTube API:** as Developer Policies proíbem combinar dados da API com dados de outras fontes e restringem métricas derivadas e scores de canais. Métricas YouTube devem ficar isoladas, claramente identificadas e usadas conforme os termos; não entram no score cross-platform do Biblr.
+
+Detalhes e decisão de implementação estão em [EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md](EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md).
+
+### Auditoria transversal de reuso
+
+- **Biblr:** Global Topic já faz triagem determinística de Trends + Alerts + Research; não avalia temas escolhidos manualmente nem prevê audiência. PR #149 já propõe scorecards técnicos, de mercado e editoriais separados; deve ser reconciliada, não duplicada.
+- **ICS:** PR #40 Research & Evidence fornece proveniência, candidatos, indicadores separados e promoção humana; PCCI-DV #198 e SIRO #189 contêm métodos de contexto/experimentos e inventário de fontes. ICS continua pausado; nenhum código foi importado nem alterado.
+- **PIA:** Knowledge Model, Opportunity & Learning e Cross-Portfolio Intelligence oferecem vocabulário de Opportunity/Experiment/Learning Pattern, estados epistemológicos e reuso sanitizado. PIA continua FROZEN; nenhuma alteração foi feita.
+- **AVP:** `portfolio/active-delivery.yml` é a fonte canônica e confirma BIBLR-MVP2-MOTION-001 como WIP=1 ACTIVE. O arquivo Markdown `ACTIVE-DELIVERY.md` está desatualizado e não prevalece sobre o YAML. Future Idea Register é estacionamento, não backlog automático.
+
+Esta auditoria é específica para a fundação editorial do Biblr MVP 2; não é auditoria empresarial 360° e não altera os outros repositórios.

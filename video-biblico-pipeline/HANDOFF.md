@@ -11,6 +11,8 @@
 > **Checkpoint vigente de produto (19/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). PR #165, PR #166, PR #167, AVP PR #39 e AVP PR #40 estão merged; o WIP=1 canônico é BIBLR-MVP2-MOTION-001. ICS permanece pausado; PIA congelado. O MVP 1 ilustrado está congelado; não concluir DSS001.
 
 > **Auditoria de inteligência global (19/12/2026):** [GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md](docs/GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md) concluiu que CSV e RSS são complementares. A proposta adiciona dataset público BigQuery para descoberta ampla, fontes locais e uma identidade canônica de tópicos por mercado/idioma. Nenhum runtime ou provedor foi ativado.
+> **Fundação de oportunidade editorial (19/12/2026):** [EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md](docs/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md) define os dois modos (descoberta e tema do owner), score consultivo, confiança/cobertura separadas, experimentos falsificáveis e aprendizado. Score não é probabilidade de viralização; métricas YouTube API permanecem isoladas por política. Auditoria transversal específica: Biblr, ICS, PIA e AVP; ICS pausado, PIA congelado, Biblr MVP2 WIP=1 ativo.
+
 
 > **Checkpoint de dados:** o SQLite foi verificado em modo somente leitura e exportado sem caminhos locais, cache ou segredos: [checkpoint atual](docs/checkpoints/CURRENT.md) e [snapshot JSON](docs/checkpoints/DSS001-operational-checkpoint-2026-12-18.json). O banco não contém tabelas/snapshots de Trends nem feeds/entradas de Alerts; M2-01B está BLOCKED por ausência de sinais. O MP4 não foi anexado nem inspecionado.
 
