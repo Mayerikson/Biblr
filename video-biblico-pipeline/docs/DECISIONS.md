@@ -218,3 +218,8 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 ## ADR — Multi-source catalog and global non-market observations (2026-12-19)
 
 - Decision: retain a single registry and independent source adapters. Wikimedia per-article pageviews identify project/edition, not viewer country; use reserved Biblr non-market sentinel ZZ and refuse metadata scoring eligibility for ZZ. Never map wiki language to geography or count views as search demand. Future non-market qualitative review requires explicit contract. All new source rows UNVERIFIED; YouTube isolated, Naver parked pending Korean locale. No live integration or approval. Rollback by revert. See [catalog and bridge](MULTI-SOURCE-CATALOG-WIKIMEDIA.md).
+
+
+## ADR — GDELT media coverage, not demand (2026-12-19)
+
+- Decision: use documented DOC TimelineVolRaw rather than scrape or count capped article-list results. Preserve matched/monitored raw counts separately with request and payload identity, no normalization or score. Require explicit unsmoothed daily UTC window, unknown coverage, ZZ non-market; retain attribution and source review. No external activation or dependency. Strict candidate wire shape based on docs/client reference, real validation pending. Rollback by revert. See [bridge](GDELT-OBSERVATION-BRIDGE.md).

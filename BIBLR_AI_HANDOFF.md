@@ -1297,3 +1297,11 @@ não adaptar os fatos para combinar com o plano.
 - Example registry expanded to 10 UNVERIFIED source rows, YouTube isolated, non-market ZZ cannot be scoring eligible. Offline Wikimedia daily per-article user pageviews adapter binds raw JSON hash, edition, date window and counts; missing days distinct from zero, no geographic assumption. Locale is edition-language alias selector, not market. Naver parked pending Korean locale support. Research Store remains separate factual evidence.
 - 35 focused synthetic tests PASS, compileall and catalog load PASS; full CI pending at preparation; independent review false. Public Wikimedia API raw payload attempt via web retrieval not accessible, no source payload captured, no external activation or cost. See video-biblico-pipeline/docs/MULTI-SOURCE-CATALOG-WIKIMEDIA.md.
 - Next action: obtain a raw official Wikimedia Pageviews response or Trends CSV with actual request/capture context; run offline readiness. M2-01B BLOCKED on evidence, no invented ranking. ICS paused, PIA frozen.
+
+
+## 19/12/2026 — M2-01 GDELT media coverage bridge
+
+- PR #175 merged at 27dc2c423c32cee55708dc9bf6e746af28b79ffd; [post-merge CI #2337](https://github.com/Mayerikson/Biblr/actions/runs/50442818147) SUCCESS. BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE.
+- GDELT DOC 2.0 TimelineVolRaw local converter validates original official request context, fixed whole UTC dates, unsmoothed daily article counts, denominator, raw payload and request hashes. Two distinct metrics, non-market ZZ, unknown coverage and GDELT attribution, no score or factual verification. Catalog terms reference updated, classification UNVERIFIED.
+- 42 focused synthetic tests PASS and compileall PASS; full CI pending preparation; independent review false. Attempted public GDELT raw response via web retrieval not accessible; actual response schema/availability NOT_HOMOLOGATED. No account, provider activation, deployment, cost or database write. See video-biblico-pipeline/docs/GDELT-OBSERVATION-BRIDGE.md.
+- Next action: obtain actual raw GDELT, Wikimedia or Trends response/export plus capture context, run converter and registry preflight locally; source review remains required. M2-01B BLOCKED, M2-01C NOT_RUN; no fabricated demand. ICS paused, PIA frozen.

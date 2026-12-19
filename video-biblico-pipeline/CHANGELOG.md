@@ -1,3 +1,8 @@
+## Unreleased — offline GDELT media coverage bridge (2026-12-19)
+
+- Local GDELT DOC 2.0 TimelineVolRaw daily importer, strict fixed request context and attribution, matching/monitored counts as distinct metrics, non-market ZZ, unknown coverage. No network, source promotion or ranking.
+- 42 focused synthetic tests PASS; compileall PASS; full CI pending preparation.
+
 ## Unreleased — multi-source catalog and Wikimedia bridge (2026-12-19)
 
 - Ten unverified candidate source rows; YouTube isolated. Offline per-article Wikimedia Pageviews daily adapter, request-window and provenance validation, missing-day counts and ZZ non-market sentinel blocked for scoring eligibility.
