@@ -1,5 +1,7 @@
 # Biblr — Post-MVP AI & Media Opportunities
 
+> **18/12/2026:** a ordem histórica C0–C7 foi substituída pelo [plano MVP 2](MVP1-CLOSURE-MVP2-PLAN.md); candidatos seguem condicionados a prova isolada, direitos e orçamento zero. Não foram instalados.
+
 **Status:** research register only; not implemented or authorized for the active MVP.  
 **Priority boundary:** the first complete audiovisual episode and existing C0–C7 gates remain protected.  
 **Related:** [Image Provider Strategy](IMAGE-PROVIDER-STRATEGY.md)

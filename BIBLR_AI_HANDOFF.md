@@ -23,6 +23,8 @@ Intelligence (direções de produto aprovadas; não implementadas)\
 
 ------------------------------------------------------------------------
 
+> **Decisão posterior do owner — 18/12/2026:** [plano canônico MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md) e PR #165 substituem as direções históricas em conflito. Biblr é um estúdio audiovisual multi-editorial, com inteligência de audiência, movimento/atuação, crítica externa e ciclo de aprendizado. O MVP 1 ilustrado está congelado; não concluir DSS001. O quadro central requer reconciliação na PR AVP #39 antes de executar M2-01. Não tratar a integração ICS ou métricas como implementadas.
+
 ## 1. Instruções para a próxima IA
 
 Você está continuando um projeto existente. Não comece do zero e não

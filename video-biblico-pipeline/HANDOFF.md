@@ -8,6 +8,8 @@
 
 ---
 
+> **Checkpoint vigente de produto (18/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). As instruções de continuidade anteriores são históricas quando conflitarem com essa decisão. A WIP central requer reconciliação; não iniciar frentes paralelas. A decisão aceita de Audience Intelligence no mesmo plano acrescenta seleção de pauta por demanda/calendário, crítica externa e ciclo de métricas; Rute/Noemi permanece somente referência técnica.
+
 ## 1. Resumo em 30 segundos
 
 O owner (programador, faz automação com Python/APIs/GitHub Actions) quer gerar renda com conteúdo automatizado por IA.
@@ -639,3 +641,34 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - The manual deployment workflow is restricted to main and keeps TTS disabled. Generated tokens and local Worker files are gitignored.
 - CI includes synthetic Worker tests, Wrangler dry-run, local Durable Object smoke coverage and Windows-native Python/Node tests.
 - NOT_RUN: Cloudflare deployment, secrets provisioning, Google service-account OAuth, billable TTS, real audio output and external rollback anchoring. Voice rights remain pending evidence.
+
+
+## 18/12/2026 — encerramento MVP 1 e repriorização cinematográfica
+
+- Classificação: OWNER-REPRIORITIZATION; controle central ainda registrava ICS-AFFILIATE-001 ACTIVE na consulta, e a decisão explícita do owner prioriza Biblr MVP 2. Não declarar ICS concluído.
+- Escopo desta PR: documentação apenas, main de referência 19b4ef4d7307ce6c906b99f9a522d2453ee33949; checkpoint draft #164 em a2d93bca0b2ca0c33afbbce8bde6821fa472919b preservado. Não há merge ou release.
+- PASS (inspeção GitHub): PRs #93, #94, #95, #97, #98 e #66 merged; #56, #147 e #164 draft; issue #160 aberta; CI #2226 de #164 SUCCESS. CLI e referências Antares/Piloto Rute lidos em main.
+- Avaliação do proprietário: voz e amostra ilustrada aprovadas como aprendizado, continuidade e atuação insuficientes; 27 cenas completas não produzidas. Ver documento de fechamento.
+- NOT_RUN: novos testes locais, geração, render, publicação, revisão independente. Nenhuma alteração de runtime ou custo novo.
+- Próxima ação única: reconciliar WIP central e executar M2-01, sem reabrir DSS001. A escolha preliminar Rute/Noemi é hipótese técnica, não resultado de pesquisa de demanda.
+
+## 18/12/2026 — refinamento comercial do MVP 2 (PR #165)
+
+- Owner concordou com estúdio audiovisual multi-editorial, inteligência de audiência, calendário retroativo de produção, validação externa e aprendizado medido; futura integração com ICS sem duplicação. Classificação IN-SCOPE documental da repriorização autorizada; main central ICS-AFFILIATE-001 ACTIVE, proposta BIBLR-MVP2-MOTION-001 na [AVP #39](https://github.com/Mayerikson/ai-venture-powerhouse/pull/39) ainda draft. Não ativar segundo WIP.
+- Atualizados plano canônico, README raiz/app, arquitetura, roadmaps e este handoff no mesmo commit; não alterado runtime/testes. Tema público não selecionado; pesos iniciais hipóteses, janela de janeiro exemplo, métricas/feedback ainda NOT_RUN. Nenhuma inferência, publicação, compra de tráfego ou chamada paga; revisão independente NOT_RUN.
+- Evidência anterior preservada: CI #2229 falhou em duas fixtures sintéticas com validade expirada (954 Python aprovados; Charon Windows e Worker PASS). Não reabrir MVP 1 para corrigir nesta entrega. CI novo não presumido aprovado; verificar HEAD na PR.
+- Próxima ação única: reconciliar prioridade central via PR AVP #39 antes de executar M2-01 com fontes autorizadas e R$ 0. Nenhum merge autorizado por esta alteração.
+
+
+## 18/12/2026 — Biblr Motion: prioridade e checkpoint de preparação
+
+- Prioridade vigente: MVP 2 cinematográfico / Biblr Motion. MVP 1 permanece congelado; não reabrir DSS001 nem repetir auditorias.
+- Documento canônico: [MVP1-CLOSURE-MVP2-PLAN.md](docs/MVP1-CLOSURE-MVP2-PLAN.md). Catálogo audiovisual: [BIBLR-MOTION-PRODUCTION-CATALOG.md](docs/BIBLR-MOTION-PRODUCTION-CATALOG.md).
+- PR de documentação: [Biblr #165](https://github.com/Mayerikson/Biblr/pull/165), branch `docs/mvp1-closure-mvp2-cinematic-priority`, Draft. Esta atualização adiciona catálogo recuperado, cenários, estimativas, shortlist temática e gates M2-01 a M2-06. Nenhum runtime/teste/workflow foi alterado.
+- M2-01A (inspeção estática de código, CLI e documentação) concluído nesta atualização. M2-01B (comandos no workspace/SQLite local do owner) NOT_RUN; não há acesso ao workspace local nesta sessão. M2-01C (ranking temático por evidência) aguarda M2-01B.
+- Comandos locais de baixo risco: `python scripts\\vbp.py research profiles`; `python scripts\\vbp.py trends status`; `python scripts\\vbp.py trends report --target-month 2027-01 --limit 10`; `python scripts\\vbp.py alerts list`; `python scripts\\vbp.py topics report --profile biblr-biblical --target-month 2027-01 --limit 10`. Não coletam rede nem chamam LLM. Registrar saídas, status e cobertura; `no_data` não é demanda zero.
+- Governança central: [AVP #39](https://github.com/Mayerikson/ai-venture-powerhouse/pull/39) ainda aberta em Draft; ela registra a transição WIP=1 de ICS-AFFILIATE-001 para BIBLR-MVP2-MOTION-001. Não declarar merge. Enquanto não reconciliada, limitar atividade a documentação e inspeção estática, sem iniciar implementação paralela.
+- Cenários: prova 10–20 s em 3–6 semanas (base); curta 60–120 s em 10–16 semanas; ciclo com crítica externa e métricas em 12–20 semanas; plataforma ampliada em 6–9 meses. Probabilidades são estimativas subjetivas registradas no plano, não garantias.
+- Candidatos temáticos (não ranking de demanda): Rute e Noemi (piloto técnico), pirâmides do Egito (evergreen), origem do Carnaval (sazonal/cultural). São Sebastião/Rio permanece alternativa local. Nenhum tema foi selecionado sem evidência.
+- Restrições: R$ 0 incremental; sem troca de provedor, ativação de API, geração externa, instalação de engines ou publicação. FFmpeg continua renderer padrão. HyperFrames, Blender, Rhubarb e Mira/D3.js são candidatos sob benchmark isolado e gate de direitos.
+- Próximo passo: concluir M2-01B com os relatórios locais e M2-01C com evidências; depois M2-02 comparar engines. Não repetir auditorias do MVP 1.

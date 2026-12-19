@@ -1,5 +1,7 @@
 # Biblr — Plano de Implementação do MVP após Baseline
 
+> **Registro histórico:** o owner encerrou o MVP 1 em 18/12/2026 sem completar as 27 cenas. O [plano MVP 2](MVP1-CLOSURE-MVP2-PLAN.md) substitui C0–C7 como prioridade; as evidências e gates anteriores ficam preservados.
+
 **Base:** `docs/BASELINE-TECHNICO.md`
 **Capacidade:** 10 horas por semana, owner + IA, sem contratação.
 **Princípio:** primeiro um fluxo audiovisual completo e reproduzível; depois distribuição, analytics e agentes adicionais. O padrão de duração foi definido em 12 minutos, dentro da faixa de 8–15 minutos.

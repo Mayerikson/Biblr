@@ -8,6 +8,8 @@ Pipeline local-first que transforma título + tema + referências bíblicas em v
 roteiro validado → storyboard com enquadramentos cinematográficos → **aprovação humana** → imagens → narração →
 render com movimento de câmera, legendas e thumbnail → publicação privada/agendada no YouTube.
 
+> **Estado do produto (18/12/2026):** MVP 1 congelado como prova de conceito ilustrada. O [encerramento e plano do MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md) registra evidências, motores editoriais já integrados e a prioridade de produção cinematográfica. A direção aceita é um estúdio audiovisual de uso multi-editorial (bíblico como linha inicial), com escolha de tema baseada em demanda, calendário, revisão externa e aprendizado com métricas; futura integração ICS. A demonstração abaixo é do pipeline existente, não um sistema de animação ou inteligência de audiência já homologado. Não reexecutar DSS001 nem ativar provedores externos para esta entrega.
+
 > Novo por aqui (pessoa ou IA)? Comece por **[HANDOFF.md](HANDOFF.md)**.
 
 ## Por que existe
@@ -49,6 +51,8 @@ python -m pytest -q        # execute a suíte atual; registre a contagem obtida 
 | Arquivo | Conteúdo |
 |---|---|
 | [docs/PILOTO-RENDER-RUTE.md](docs/PILOTO-RENDER-RUTE.md) | piloto comparativo de renderização com Rute 1 (ainda não executado) |
+| [docs/MVP1-CLOSURE-MVP2-PLAN.md](docs/MVP1-CLOSURE-MVP2-PLAN.md) | plano canônico do MVP 2, etapas, gates e estimativas |
+| [docs/BIBLR-MOTION-PRODUCTION-CATALOG.md](docs/BIBLR-MOTION-PRODUCTION-CATALOG.md) | catálogo de templates, workflows, engines e capacidades audiovisuais recuperadas |
 | [HANDOFF.md](HANDOFF.md) | contexto da conversa, estado real, próximos passos, prompt de continuidade |
 | [AGENTS.md](AGENTS.md) | regras para qualquer IA que trabalhar no repositório |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | ADRs: decisões, alternativas, justificativas, riscos |
