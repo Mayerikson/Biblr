@@ -13,6 +13,7 @@ Comece por:
 - [Roadmap de engenharia](../video-biblico-pipeline/docs/ROADMAP.md)
 - [Decisões arquiteturais](../video-biblico-pipeline/docs/DECISIONS.md)
 - [Runbook](../video-biblico-pipeline/docs/RUNBOOK.md)
+- [Inteligência editorial, ranking e experimentos](../video-biblico-pipeline/docs/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md)
 
 ## Organização e manutenção
 
