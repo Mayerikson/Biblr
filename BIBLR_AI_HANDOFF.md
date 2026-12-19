@@ -83,14 +83,7 @@ Antes de responder ou editar:
 
 ### Prompt curto para iniciar uma nova sessão
 
-> Estou continuando o projeto Biblr. Leia `BIBLR_AI_HANDOFF.md`
-> integralmente antes de agir. Depois confira o estado real do
-> repositório e do Pull Request indicado no documento. Não me peça para
-> repetir contexto já registrado. Diferencie implementado, validado,
-> planejado e NOT_RUN. Preserve a arquitetura existente, trabalhe
-> incrementalmente em branch, use Windows CMD e atualize o handoff ao
-> concluir cada marco. Não faça push, merge, publicação nem chamadas
-> pagas sem minha autorização explícita.
+> Estou continuando Biblr. Leia BIBLR_AI_HANDOFF.md, video-biblico-pipeline/HANDOFF.md e docs/checkpoints/CURRENT.md. Confirme main, PRs e CI no GitHub. Não refaça auditorias concluídas. Execute autonomamente branches, commits, PRs, testes, CI, correções e checkpoints sem custo dentro do roadmap. Peça somente o token, arquivo local, acesso externo ou decisão editorial/comercial que realmente faltar. Não exponha segredos, gaste, troque provedores, faça deploy ou publique sem autorização específica.
 
 ------------------------------------------------------------------------
 
