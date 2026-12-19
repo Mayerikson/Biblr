@@ -1334,3 +1334,14 @@ não adaptar os fatos para combinar com o plano.
 - Fresh transversal audit: ICS paused and authorization-gated; PIA frozen/auditor-only; AVP decision boundary preserved. No cross-repository writes.
 - Next: merge after CI; implement canonical query planner; then design private-safe scheduled execution and durable storage before requesting any recurring activation.
 - Design: [Source Ingestion Engine V1](video-biblico-pipeline/docs/SOURCE-INGESTION-ENGINE-V1.md).
+
+
+## 2026-12-19 — Source Intelligence transversal audit and PR #181 correction
+
+- SIRO-001 in ICS PR #194 is a post-MVP documentation specification, not a deployed search engine. Its reusable patterns are versioned source grants, quota reservation, provider benchmarking, provenance and adaptive scheduling; no ICS runtime code or credentials copied.
+- Biblr already supports seven default Google Trends RSS markets `BR,US,GB,CA,AU,IN,JP`. The first PR #181 draft narrowed the list accidentally; the corrected branch reuses the canonical default and registers India/English and Japan/Japanese query locales.
+- The first draft's custom observation schema was replaced by the existing canonical `Observation` contract and SourceRegistry/CanonicalTopicRegistry readiness. GitHub repository search was removed as irrelevant to editorial demand.
+- India BigQuery Sandbox Top/Rising and region-inventory SQL added. No account, query or export executed. Full country-targeted web search remains blocked by no-card/R$0 constraints.
+- PIA remains frozen/read-only. AVP machine-readable active-delivery says Biblr active WIP=1 / ICS paused; human-readable ACTIVE-DELIVERY.md is stale from 12/15 and requires separate AVP reconciliation. No other repository changed.
+- Initial PR #181 head `36ddf1dea3644f9aeda8736f3da9be69cd54c731` CI run #2365 failed in `testes`; corrected implementation must pass a new exact-head CI before merge.
+- Detailed audit: [Source Ingestion Transversal Audit](video-biblico-pipeline/docs/SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).

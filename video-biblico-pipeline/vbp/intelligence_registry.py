@@ -14,7 +14,7 @@ SOURCE_CLASSES = frozenset({
 SOURCE_POLICIES = frozenset({
     "cross_source_composable", "manual_qualitative", "isolated", "not_approved",
 })
-LOCALES = frozenset({"pt-BR", "en", "es", "zh-CN", "ru"})
+LOCALES = frozenset({"pt-BR", "en", "es", "zh-CN", "ru", "ja"})
 SCHEMA_VERSION = 1
 
 

@@ -753,3 +753,15 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - All source rows remain UNVERIFIED/not_approved. GDELT and Wikimedia metrics are not audience demand; GitHub metrics are developer ecosystem signals; Google Trends traffic labels are not exact counts. No ranking.
 - Cross-audit: ICS remains paused and its provider gates remain intact; PIA frozen; AVP decision boundary unchanged. No code/data copied across repositories.
 - Exact-head CI and PR merge are pending. After merge: build canonical query planner, then design privacy-safe durable scheduling/storage before any recurring activation.
+
+
+## 17. 2026-12-19 — Transversal audit correction for PR #181
+
+- Confirmed the remembered ICS component is SIRO-001 (PR #194 merged 17/12), a documentation-only post-MVP source-intelligence architecture, not a deployed search engine.
+- Audited ICS provider ports, authorization, Brazil-only Mercado Livre Trends adapter; Biblr Trends, Research Discovery, Research Store, Global Topic, SourceRegistry and canonical Observation; PIA frozen/read-only knowledge-reuse specification; AVP active-delivery and authorization controls.
+- India was already in Biblr's original seven-market Trends RSS default. The first PR #181 draft narrowed it accidentally. The corrected branch reuses `trend_intelligence.DEFAULT_GEOS`, includes IN and JP, and extends intelligence query locales with `ja`.
+- Removed GitHub repository search as irrelevant to Biblr editorial demand. Replaced the custom observation schema with canonical `Observation` fields and added registry metadata-readiness integration.
+- Added India-specific BigQuery Sandbox Top/Rising and region-inventory SQL. No query, export or live API call was performed. Country-targeted web search is still blocked by current no-card/R$0 provider constraints; no provider is activated.
+- No ICS, PIA or AVP repository was modified. AVP's machine-readable active-delivery YAML records Biblr WIP=1 active / ICS paused; its human-readable board remains stale from 12/15 and is recorded for a separate AVP documentation reconciliation.
+- Initial PR #181 head `36ddf1dea3644f9aeda8736f3da9be69cd54c731` CI run #2365 failed in the `testes` job. The fetched job summary did not expose the exact failing test. A timestamp serialization mismatch in the Trends current-snapshot lookup was corrected in the revised implementation. Exact-head CI must be rerun before merge.
+- Full findings and source references: [SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md](docs/SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).

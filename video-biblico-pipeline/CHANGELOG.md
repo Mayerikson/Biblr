@@ -1,9 +1,12 @@
-## Unreleased — Source Ingestion Engine V1 (2026-12-19)
+## Unreleased — Source Ingestion Engine V1 and transversal audit (2026-12-19)
 
-- Adds provider-neutral, read-only orchestration for Google Trends RSS, registered Alerts RSS/Atom, GDELT DOC JSON, Wikimedia Pageviews REST and GitHub REST repository search.
-- Adds append-only source run/observation records, strict JSON handling, per-provider failure isolation, bounded query/page counts and explicit per-invocation network confirmation.
-- Reuses existing Trends/Alerts collectors and SafeWebFetcher; no new dependency or external code copied.
-- No scheduled workflow, OAuth, cloud storage, deployment, live collection, provider promotion, ranking or cost. Exact-head CI pending.
+- PR #181 adds read-only orchestration for Google Trends RSS, registered Alerts RSS/Atom, GDELT DOC JSON and Wikimedia Pageviews REST.
+- Restores Biblr's original seven-market Trends RSS default, including India and Japan; adds `ja` to the intelligence-query locale registry only.
+- Uses the existing canonical `intelligence_registry.Observation` contract, append-only run/observation ledger and existing SourceRegistry/CanonicalTopicRegistry readiness.
+- Removes GitHub repository search as irrelevant to Biblr editorial demand. No new dependency or cross-repository code copied.
+- Adds India BigQuery Sandbox Top/Rising and region-inventory SQL; no live query/export performed.
+- SIRO-001 was audited as an ICS documentation-only architecture reference, not a running search engine. ICS remains paused; PIA frozen/read-only; AVP governance-only.
+- Initial PR #181 head CI run #2365 failed in the `testes` job; corrected head is pending exact-head rerun. No scheduler, OAuth, cloud storage, deployment, live source collection, provider promotion, ranking or cost.
 
 ## Unreleased — BigQuery Sandbox read-only evaluation pack (2026-12-19)
 

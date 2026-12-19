@@ -2,97 +2,124 @@
 
 **Delivery:** BIBLR-MVP2-MOTION-001 · **WIP:** 1 · **Budget:** R$ 0 incremental  
 **Baseline:** main `250d846719ce7e2a4428448b7326a64a920273cc` (PR #180 merged; post-merge CI #2362 SUCCESS).  
-**State:** implementation candidate in PR; no scheduled job, external deployment, billing, credential or provider promotion activated.
+**State:** implementation candidate in PR #181; exact-head CI must pass before merge. No live source homologation, provider promotion, scheduler or deployment.
 
-## 1. O que estamos fazendo
+## 1. Objective
 
-The previous M2-01 work supplied source contracts and offline payload validators. Individual collectors already existed for Google Trends RSS and registered Alerts feeds, while GDELT and Wikimedia had offline importers. They were not coordinated by a single provider-neutral collection entrypoint.
+Coordinate the source collectors that already exist in Biblr without creating a second research catalog, source registry, observation contract or editorial ranking engine.
 
-This slice adds one bounded orchestrator, `vbp.source_ingestion`, and the CLI command `vbp sources`. Its purpose is to reduce repeated manual handling: a single invocation can collect from multiple read-only APIs/feeds, isolate failures, persist normalized observations and append a run ledger.
+This is a **source federation**, not a web-search scraper. Each provider keeps its own semantics, limits, failure boundary and provenance.
 
-It does **not** make sources homologated, does not create a demand ranking and does not change the editorial approval gate.
+## 2. First-wave providers
 
-## 2. Como vamos chegar lá
-
-### Architecture
-
-- Reuse existing `trend_intelligence.collect` for Google's public Trending Now RSS.
-- Reuse `alert_intelligence.collect_feed` for feeds already registered in the local workspace. Feed URLs remain in the existing private local database and are not copied into the new run ledger.
-- Call the official GDELT DOC 2.0 JSON endpoint in `TimelineVolRaw` mode with explicit closed UTC windows.
-- Call the official Wikimedia Analytics Pageviews REST endpoint for an explicitly selected article and edition.
-- Call GitHub REST Search for public repositories. This is a developer-ecosystem signal, not audience demand or proof of commercial interest.
-- Reuse `SafeWebFetcher` for JSON endpoints, retaining DNS/IP validation, HTTPS checks, redirect controls, timeout and byte bounds. Its accepted response types now include JSON and GitHub's vendor JSON type.
-- Store source-specific observations in append-only `source_ingestion_observations`; store each provider execution in append-only `source_ingestion_runs`. Existing Trends and Alerts tables remain the canonical stores for their detailed provider payloads.
-
-### First-wave adapters
-
-| Source ID | Access | Persisted signal | Important limitation |
+| Source ID | Access | Persisted signal | Market semantics |
 |---|---|---|---|
-| `trends.rss` | Public RSS, fixed official endpoint | Trend item presence by returned market | Traffic labels such as `10K+` are not exact counts; they are not converted to numeric demand |
-| `alerts.rss` | Existing curated RSS/Atom feeds | Existing alert entries plus run summary | Feed registration remains explicit; no public Google Alerts account API is claimed |
-| `gdelt.events` | Public JSON API | Matching and monitored article counts | Media coverage is not search demand, public opinion or factual verification |
-| `wikimedia.pageviews` | Public REST API | Per-article pageviews | No audience-country field; `ZZ` sentinel excludes it from market scoring |
-| `github.repositories` | Public REST API | Repository star snapshots and metadata | Search rank/stars are developer-ecosystem signals; no code cloning or README scraping |
+| `trends.rss` | Public Google Trends Trending Now RSS | Presence of each returned trend item | Country-specific feed. Presence/traffic label is not absolute search volume. |
+| `alerts.rss` | Existing registered RSS/Atom feeds | Existing alert entries and run summary | Feed-specific; registration remains explicit. |
+| `gdelt.events` | Official GDELT DOC 2.0 TimelineVolRaw JSON | Matching and monitored article counts | Media coverage only; country is `ZZ`, not an audience market. |
+| `wikimedia.pageviews` | Official Wikimedia Analytics Pageviews REST | Per-article daily pageviews | Page attention only; API has no audience-country field, so country is `ZZ`. |
 
-All five remain `UNVERIFIED` / `not_approved` in the Source Registry. GDELT, Wikimedia and GitHub records with `ZZ` are not eligible for country-level scoring. Provider-native metrics remain separate; no raw-score summation or cross-provider normalization is introduced.
+GitHub repository search was removed after the transversal audit: repository stars/rank are developer-ecosystem activity, not a useful Biblr editorial-demand signal.
 
-### Bounded operation
+## 3. International coverage and India
 
-- Network access requires `--confirm-network` on every collection invocation.
-- Maximum 5 GDELT queries, 5 GitHub queries and 10 Wikimedia pages per run.
-- GDELT and Wikimedia windows are 8–90 completed UTC days; default is 14.
-- GitHub Search is serial, with up to 30 results per query; unauthenticated search is capped by GitHub at 10 requests/minute. The runner deliberately avoids parallel polling.
-- Invalid JSON, duplicate keys, non-finite numbers, unexpected media types, unexpected repository URLs and malformed provider fields fail closed.
-- One provider/query failure does not cancel the other selected sources. Results are `ok`, `partial`, `error` or `skipped`.
-- No external code is cloned. No private feed URL, token, raw response body or user credential is added to the public repository.
+Biblr's existing `trend_intelligence.DEFAULT_GEOS` is `BR, US, GB, CA, AU, IN, JP`. The source engine now reuses that exact default instead of defining a smaller independent list.
+
+- India (`IN`) is included in the default Trends RSS collection; locale `en`.
+- Japan (`JP`) is included; locale `ja` was added to the intelligence-query registry only. This does not enable Japanese content localization.
+- Other explicitly supported query locales remain `pt-BR`, `en`, `es`, `zh-CN` and `ru`.
+- The default RSS list can be overridden with repeated `--geo` arguments; the existing 32-market bound remains.
+
+**India is not yet full country-targeted web search.** The Biblr DuckDuckGo HTML adapter accepts a query only and does not set a market. India coverage in V1 means Google Trends RSS `IN`, plus a prepared BigQuery Sandbox Top/Rising sample. It does not mean India-specific web results or marketplace access.
+
+### BigQuery international Trends candidate
+
+Google's public international dataset documents Top 25 and Top 25 Rising terms for approximately 50 countries, with daily granularity and a rolling five-year history. Data is anonymized, indexed, normalized and aggregated. Scores are not absolute search counts and must not be compared as equal volumes across countries.
+
+Added read-only SQL:
+- `docs/sql/google-trends-in-country-top-terms.sql`
+- `docs/sql/google-trends-in-country-rising-terms.sql`
+- `docs/sql/google-trends-in-region-inventory.sql`
+- `docs/sql/google-trends-in-region-top-terms.sql`
+- `docs/sql/google-trends-in-region-rising-terms.sql`
+
+These are Sandbox query templates only. No query, account, project, export, credential or billing configuration was accessed in this delivery. Confirm the live schema, actual country/region rows, partition date, bytes processed and CSV hash before building an importer.
+
+### Regional web search gate
+
+- Biblr's existing DuckDuckGo adapter has no country targeting. Its documented region URL parameter is intended for individual settings; app/extension use carries branding/advertising requirements. Do not treat the HTML endpoint as a supported regional API.
+- Brave Search API supports country and search-language parameters, but its current setup requires an API key and credit card to activate. The current R$0/no-card boundary blocks activation. ICS's existing adapter also does not set those parameters.
+- Meesho, Flipkart/Shopsy, ShareChat and Moj remain SIRO candidate sources, not verified official API connectors. No scraping, authenticated-dashboard extraction, undocumented endpoints or account-session reuse.
+
+## 4. Existing Biblr contracts reused
+
+- `trend_intelligence.collect` — existing country RSS collector and canonical seven-market default.
+- `alert_intelligence.collect_feed` — existing registered feed store and collector.
+- `gdelt_observations.convert` and `wikimedia_observations.convert` — existing offline converters.
+- `SafeWebFetcher` — existing hardened HTTPS/DNS/redirect/timeout/byte-bounded fetcher, extended to accept JSON.
+- `intelligence_registry.Observation` — canonical observation fields and validation.
+- `intelligence_registry.SourceRegistry` and `registry_reporting` — canonical source/topic readiness and human-review boundary.
+- Existing local SQLite `State` — one database, no new database or dependency.
+
+The ingestion table stores the existing Observation fields (source, query, country, locale, metric, unit, date window, capture timestamp, payload hash, value, coverage, series and granularity). Source-specific metadata is stored separately as detail JSON. Runs and observations are append-only and deduplicated by canonical identity plus payload hash.
+
+The `sources readiness` command evaluates stored observations against the existing SourceRegistry/CanonicalTopicRegistry. It does not homologate sources, authorize ranking or publish content.
+
+## 5. Bounded operation
+
+- Network collection requires `--confirm-network` on every invocation.
+- Maximum 32 Trends markets per run.
+- Maximum 5 GDELT queries, 10 Wikimedia pages and 20 registered Alerts feeds per run.
+- GDELT/Wikimedia windows: 8–90 completed UTC days; default 14.
+- One provider/query failure does not cancel the other selected sources.
+- Strict JSON duplicate-key/non-finite-number rejection, response content-type checks and the existing safe fetcher limits remain active.
+- Optional unconfigured sources return `skipped`; they do not fail the entire run.
+- Calls are sequential and bounded; no automatic retry storm, parallel fan-out, proxy rotation or undocumented endpoint fallback. Per-source daily quota reservations and resumable scheduling remain a later gated slice.
 
 ### CLI
 
 From `video-biblico-pipeline`:
 
 ```cmd
-python scripts/vbp.py sources collect --source trends.rss --source alerts.rss --source gdelt.events --gdelt-query "Dead Sea Scrolls" --source wikimedia.pageviews --wiki-page pt.wikipedia:Rute --source github.repositories --github-query "Dead Sea Scrolls" --confirm-network
+python scripts/vbp.py sources collect --source trends.rss --geo IN --confirm-network
+python scripts/vbp.py sources collect --source trends.rss --source alerts.rss --source gdelt.events --gdelt-query "Dead Sea Scrolls" --source wikimedia.pageviews --wiki-page pt.wikipedia:Rute --confirm-network
 python scripts/vbp.py sources status
+python scripts/vbp.py sources readiness --registry config/intelligence-registry.example.json --as-of 2026-12-19
 ```
 
-Optional sources without configured queries/pages, or Alerts with no registered feeds, return `skipped`; they do not fail the entire run. The command writes to the existing local `estado.sqlite3` workspace.
+The examples show command syntax; this PR does not execute live collection. The readiness command returns a metadata-only report and a non-zero review status while source grants, terms, evidence coverage or topic resolution remain unverified.
 
-## 3. What is intentionally not automated yet
+## 6. What is intentionally not implemented
 
-1. **Google Trends API alpha:** official access is limited to accepted alpha testers. Do not build production dependency until access is granted.
-2. **BigQuery Trends:** the public international dataset remains a candidate. Sandbox supports read-only query evaluation without a billing account/card, but it does not support scheduled queries or continuous queries. A programmatic `jobs.query` client also needs account-controlled OAuth. No user session or credentials are available to this runtime.
-3. **Google Alerts account setup:** the current adapter consumes registered RSS/Atom feeds. It does not create alert rules in the user's Google account. Gmail API integration would require a separate least-privilege OAuth decision.
-4. **China:** Baidu Index does not publish an open API. No undocumented endpoint or prohibited scraping is used.
-5. **Russia:** Yandex Wordstat has an official API but requires OAuth and granted access. The adapter stays gated until the account authorization and quotas are known.
-6. **Scheduling and durable remote storage:** this PR implements the collector and local run ledger, not a recurring cloud job. GitHub Actions runners are ephemeral; a schedule without a deliberate durable, private-safe persistence design would lose the working database or expose private feed data. No cron, deployment, external service or recurring collection is activated here.
+1. No full country-aware web search provider. Current Biblr DDG adapter is query-only; Brave is gated by card/zero-cost constraints.
+2. No automated BigQuery client. The Sandbox SQL pack is the zero-card path; scheduled/programmatic execution requires a separately reviewed OAuth and durable-storage design.
+3. No India marketplace/social connectors. SIRO candidate names do not prove API access, terms, quota or zero-cost eligibility.
+4. No adaptive scheduler. It requires versioned source grants, verified quota/reset windows, hard reservation, 429 handling and resumable checkpoints.
+5. No global topic ranking changes. Existing Global Topic remains the editorial triage consumer; GDELT/Wikimedia do not silently become demand metrics.
+6. No new dependency, cloud service, paid provider, OAuth credential, deployment, recurring job or spend.
 
-The next engineering slice is to design scheduled execution plus durable storage with the user's zero-cost and privacy boundaries. It must not publish private feed URLs or credentials. Only after that design is tested should a recurring schedule be enabled.
+## 7. Transversal audit and decisions
 
-## 4. Validation and acceptance
+See [Transversal Source Intelligence Audit — 2026-12-19](SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).
 
-- Unit tests use synthetic fixtures and injected fetchers; CI does not call external APIs.
-- Test source isolation, request construction, provenance, append-only storage, JSON strictness, URL allowlists, duplicate suppression, missing-source behavior and explicit network confirmation.
-- CI validates the exact PR head and post-merge SHA. A green CI run is not external source homologation.
-- Live API collection, source terms review, coverage validation and source scoring remain separate acceptance gates.
+- SIRO-001 is a documentation-only architecture reference, not a running engine. Reuse source grants, quota governance, benchmarking and evidence semantics; do not copy ICS code or commercial scoring.
+- ICS remains paused; no ICS files changed.
+- PIA remains frozen and read-only; reuse provenance/epistemic-state patterns only.
+- AVP remains the portfolio governance authority. Its machine-readable active-delivery YAML says Biblr WIP=1 active and ICS paused; the human-readable board is stale and is recorded for separate AVP reconciliation. No AVP files changed.
+- All sources remain UNVERIFIED/not_approved pending real capture, terms, coverage, freshness, reliability and owner review.
+- No cross-repository code or private data was transferred.
 
-## 5. Transversal audit — this cycle
+## 8. Acceptance and next steps
 
-| Project | Evidence reviewed | Decision |
-|---|---|---|
-| Biblr | Current main, Source Registry, Trends/Alerts collectors, GDELT/Wikimedia converters, SafeWebFetcher, CLI, existing tests and M2-01 checkpoint | Reuse existing modules; add only the missing orchestration boundary and run ledger |
-| ICS | `marketplace_trends.py` SHA `4076a1044e555706259d3317003d157f273d2497`; `market_feed_ingest.py` SHA `16c67a80b5440ed29ba011397fda9ef344aef3a1`; `providers.py` SHA `5733e27b998cc9f616ba1f33beec283d8d43cee1` | Reuse the design principle of explicit authorization, bounded provider ports and fail-closed parsing only. ICS remains paused; no code/data transferred |
-| PIA | `MANDATE.md` SHA `e5f528cb7f3fe4c8e1a9669b2f9ba940895a48ef`; `CROSS-PORTFOLIO-INTELLIGENCE.md` SHA `40e296281daf5db8860527013d4c054c2e2bf3a1` | PIA is frozen and remains auditor/recommender; sanitized knowledge reuse only. No PIA change |
-| AVP | PIA mandate and portfolio execution-control contract SHA `c3173cc538cef0f1da1b25ff7a6d97c61432c92`; owner-scoped repository search | Preserve WIP=1 and AVP decision boundary. No separate AVP repository surfaced in the owner-scoped repository search; no AVP write |
-| External references | Google Trends API alpha, BigQuery Sandbox and jobs.query docs, GDELT DOC API, Wikimedia Analytics API/access policy, GitHub REST Search and rate-limit docs | Official documented interfaces only. No third-party dependency added |
+- [x] Restore all seven existing Trends RSS markets, including India.
+- [x] Remove the unrelated GitHub repository-search connector.
+- [x] Align persistent observations with the canonical Observation contract.
+- [x] Add metadata readiness through the existing registry.
+- [x] Add India BigQuery Sandbox Top/Rising and region-inventory SQL.
+- [ ] Pass exact-head CI and merge PR #181.
+- [ ] Build the market-aware canonical query planner using curated aliases, explicit country and query language; unresolved aliases must abstain.
+- [ ] Validate actual India BigQuery export and schema before importer implementation.
+- [ ] Select a country-targeted web-search provider only after verified no-card/R$0 access, terms and quotas.
+- [ ] Add per-source grants, quota reservations, rate-limit handling and resumable scheduling before recurring collection.
 
-No new Python package or license dependency. Existing Python standard library, SQLite and hardened Biblr fetcher are reused. No other repository was modified.
-
-## 6. Next steps
-
-1. Merge and reconcile this collector foundation after exact-head CI.
-2. Add a canonical query planner that derives per-language GDELT/GitHub searches and Wikimedia article targets only from curated topic aliases.
-3. Design private-safe scheduled execution and durable storage; evaluate existing free infrastructure without activating it.
-4. Add BigQuery REST query support only after OAuth/Sandbox constraints are proven.
-5. Request Yandex API access only if it remains useful; keep Baidu behind a documented manual/alternative-source boundary.
-6. Homologate each source independently with real payload, terms, coverage, freshness and reliability evidence.
-7. Only then enable Global Topic Intelligence ranking; preserve human editorial review and the separate Learning Loop.
+No ranking or editorial decision is authorized by source ingestion alone.

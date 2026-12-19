@@ -12,7 +12,7 @@ import sqlite3
 import sys
 import tempfile
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from . import registry_reporting
 
@@ -742,6 +742,11 @@ def cmd_sources(cfg, args) -> int:
         if args.action == "status":
             _print(source_ingestion.status(state, limit=args.limit))
             return 0
+        if args.action == "readiness":
+            _print(source_ingestion.readiness(
+                state, args.registry, as_of=date.fromisoformat(args.as_of), limit=args.limit,
+            ))
+            return 4
         if args.action == "collect":
             if not args.confirm_network:
                 raise ValueError("source collection requires --confirm-network")
@@ -758,9 +763,6 @@ def cmd_sources(cfg, args) -> int:
                 gdelt_queries=args.gdelt_query,
                 gdelt_locale=args.gdelt_locale,
                 wiki_pages=pages,
-                github_queries=args.github_query,
-                github_locale=args.github_locale,
-                github_limit=args.github_limit,
                 window_days=args.window_days,
                 network_authorized=True,
             )
@@ -1382,21 +1384,22 @@ def main(argv: list[str] | None = None) -> int:
     trep.add_argument("--output", type=Path)
     trends_sub.add_parser("status", help="mostra volume de coletas e histórico importado")
 
-    sources = sub.add_parser("sources", help="Source Ingestion: coleta mult fonte com APIs e feeds")
+    sources = sub.add_parser("sources", help="coleta multifuente governada e consulta a prontidão das observações")
     sources_sub = sources.add_subparsers(dest="action", required=True)
     sc = sources_sub.add_parser("collect", help="executa coletores somente leitura; exige confirmação de rede")
     sc.add_argument("--source", action="append", choices=source_ingestion.SOURCE_IDS, required=True)
-    sc.add_argument("--geo", action="append", help="mercado Google Trends ISO; pode repetir")
+    sc.add_argument("--geo", action="append", help="mercado Google Trends ISO; por padrão inclui BR, US, GB, CA, AU, IN e JP")
     sc.add_argument("--gdelt-query", action="append", help="consulta GDELT; máximo 5")
     sc.add_argument("--gdelt-locale", default="en", choices=sorted(source_ingestion.LOCALES))
     sc.add_argument("--wiki-page", action="append", help="página Wikimedia no formato project:article; máximo 10")
-    sc.add_argument("--github-query", action="append", help="consulta GitHub REST Search; máximo 5")
-    sc.add_argument("--github-locale", default="en", choices=sorted(source_ingestion.LOCALES))
-    sc.add_argument("--github-limit", type=int, default=20)
     sc.add_argument("--window-days", type=int, default=14, help="janela fechada UTC de 8 a 90 dias")
     sc.add_argument("--confirm-network", action="store_true", help="confirma esta execução de consultas públicas somente leitura")
     ss = sources_sub.add_parser("status", help="mostra histórico de coletas e observações")
     ss.add_argument("--limit", type=int, default=30)
+    sr = sources_sub.add_parser("readiness", help="avalia observações pelo SourceRegistry/CanonicalTopicRegistry existentes; nunca autoriza ranking")
+    sr.add_argument("--registry", type=Path, required=True, help="manifesto de fontes e tópicos JSON")
+    sr.add_argument("--as-of", required=True, help="data de avaliação YYYY-MM-DD")
+    sr.add_argument("--limit", type=int, default=500)
 
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)

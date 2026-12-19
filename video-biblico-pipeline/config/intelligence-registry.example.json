@@ -7,10 +7,18 @@
       "classification": "UNVERIFIED",
       "policy": "not_approved",
       "countries": [
-        "BR"
+        "BR",
+        "US",
+        "GB",
+        "CA",
+        "AU",
+        "IN",
+        "JP"
       ],
       "locales": [
-        "pt-BR"
+        "pt-BR",
+        "en",
+        "ja"
       ],
       "reliability": "UNKNOWN"
     },
@@ -50,12 +58,17 @@
         "US",
         "GB",
         "ES",
-        "MX"
+        "MX",
+        "CA",
+        "AU",
+        "IN",
+        "JP"
       ],
       "locales": [
         "pt-BR",
         "en",
-        "es"
+        "es",
+        "ja"
       ],
       "endpoint_reference": "https://support.google.com/trends/answer/12764470",
       "reliability": "UNKNOWN"
@@ -119,21 +132,6 @@
       "reliability": "UNKNOWN",
       "terms_reference": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html",
       "license_reference": "https://creativecommons.org/publicdomain/zero/1.0/"
-    },
-    {
-      "source_id": "github.repositories",
-      "provider_id": "github_api",
-      "classification": "UNVERIFIED",
-      "policy": "not_approved",
-      "countries": [
-        "ZZ"
-      ],
-      "locales": [
-        "en"
-      ],
-      "endpoint_reference": "https://docs.github.com/en/rest/search/search",
-      "terms_reference": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
-      "reliability": "UNKNOWN"
     },
     {
       "source_id": "baidu.index",
