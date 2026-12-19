@@ -1,3 +1,8 @@
+## Unreleased — P0 Intelligence Registry (2026-12-19)
+
+- Contratos offline para fontes, aliases canônicos em cinco idiomas e observações com proveniência; ausência de dados e ambiguidades explícitas. Nenhuma coleta, dependência adicional ou promoção automática.
+- Sete testes unitários PASS; CI integral pendente.
+
 ## Atualização — Charon CLI e baseline CI (2026-12-17)
 
 - Corrigida a ordem dos argumentos da decisão Charon no CLI; testes de regressão cobrem aprovação e revogação.
