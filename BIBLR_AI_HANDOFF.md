@@ -13,7 +13,7 @@
 > externa validada. Quando houver dúvida, inspecione o código e os
 > testes atuais.
 
-**Última atualização deste registro:** 02/12/2026\
+**Última atualização deste registro:** 18/12/2026\
 **Repositório:** https://github.com/Mayerikson/Biblr\
 **Versão atual:** 0.3.0 (baseline técnico auditado; MVP ainda em desenvolvimento)\
 **Iniciativas aprovadas:** Biblr Affiliate Commerce e Biblr Audience
@@ -23,7 +23,11 @@ Intelligence (direções de produto aprovadas; não implementadas)\
 
 ------------------------------------------------------------------------
 
-> **Decisão posterior do owner — 18/12/2026:** [plano canônico MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md) e PR #165 substituem as direções históricas em conflito. Biblr é um estúdio audiovisual multi-editorial, com inteligência de audiência, movimento/atuação, crítica externa e ciclo de aprendizado. O MVP 1 ilustrado está congelado; não concluir DSS001. O quadro central requer reconciliação na PR AVP #39 antes de executar M2-01. Não tratar a integração ICS ou métricas como implementadas.
+> **Decisão posterior do owner — 18/12/2026:** [plano canônico MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md) e PR #165 substituem as direções históricas em conflito. PR #165 foi merged em 18/12/2026 BRT, merge commit 5f4f40248046c843a30945358aee581972ed82c2; merge push CI #2243 SUCCESS. Biblr é um estúdio audiovisual multi-editorial, com inteligência de audiência, movimento/atuação, crítica externa e ciclo de aprendizado. O MVP 1 ilustrado está congelado; não concluir DSS001. O quadro central requer reconciliação na PR AVP #39 antes de executar M2-01. Não tratar a integração ICS ou métricas como implementadas.
+
+> **Checkpoint operacional — 18/12/2026:** o SQLite fornecido pelo owner foi inspecionado em modo somente leitura; snapshot sanitizado versionado em [CURRENT.md](video-biblico-pipeline/docs/checkpoints/CURRENT.md) e [JSON](video-biblico-pipeline/docs/checkpoints/DSS001-operational-checkpoint-2026-12-18.json). O banco original NÃO foi enviado ao repositório público. Próxima dependência: AVP PR #39; depois M2-01. Não refazer auditorias já concluídas.
+
+> **Modelo de execução vigente:** [GitHub-first operating model](video-biblico-pipeline/docs/REMOTE-FIRST-OPERATING-MODE.md). O owner autorizou execução autônoma de trabalho de engenharia sem custo dentro do roadmap: branches, commits, PRs, CI, correções e checkpoints. Merge pode ocorrer quando critérios e CI estiverem verdes e não houver decisão humana pendente. Gastos, ativações externas, publicação, credenciais, mudanças destrutivas, direitos e decisões editoriais reservadas continuam exigindo autorização específica.
 
 ## 1. Instruções para a próxima IA
 
