@@ -315,4 +315,4 @@ Auditoria de escopo específico para esta fundação, em 2026-12-19. Não é aud
 - Google Trends API alpha: https://developers.google.com/search/apis/trends
 - Google Trends public BigQuery dataset: https://support.google.com/trends/answer/12764470
 
-**Estado desta PR:** fundação documental proposta. Nenhuma integração de fonte real foi ativada; nenhum vídeo foi produzido; nenhuma publicação foi feita.
+**Estado desta PR:** especificação + primeiro núcleo determinístico puro implementado, sem integração de fontes reais/CLI. Nenhuma coleta externa, chamada paga, publicação ou produção de vídeo foi ativada. Pesos v0.1 e limiar de cobertura são provisórios e devem ser calibrados com evidência.
