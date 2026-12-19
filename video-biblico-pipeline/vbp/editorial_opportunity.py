@@ -62,7 +62,7 @@ def assess_topic(
     *,
     owner_selected: bool = False,
     evidence_confidence: str = "UNKNOWN",
-    source_coverage: float = 0,
+    source_coverage: float | None = None,
     isolated_signals: Sequence[Mapping[str, Any]] = (),
     minimum_weight_coverage: float = 0.60,
 ) -> dict[str, Any]:
@@ -78,9 +78,10 @@ def assess_topic(
         raise EditorialOpportunityError("dimensions deve ser um objeto")
     if not isinstance(owner_selected, bool):
         raise EditorialOpportunityError("owner_selected deve ser boolean")
-    if evidence_confidence not in CONFIDENCE_LEVELS:
+    if not isinstance(evidence_confidence, str) or evidence_confidence not in CONFIDENCE_LEVELS:
         raise EditorialOpportunityError("evidence_confidence inválida")
-    source_coverage = _score(source_coverage, "source_coverage")
+    if source_coverage is not None:
+        source_coverage = _score(source_coverage, "source_coverage")
     if isinstance(minimum_weight_coverage, bool):
         raise EditorialOpportunityError("minimum_weight_coverage inválido")
     minimum_weight_coverage = _score(
@@ -114,7 +115,7 @@ def assess_topic(
         ):
             raise EditorialOpportunityError(f"{name}.source_ids deve conter referências")
         policy = record.get("source_policy")
-        if policy not in SOURCE_POLICIES:
+        if not isinstance(policy, str) or policy not in SOURCE_POLICIES:
             raise EditorialOpportunityError(f"{name}.source_policy inválida")
         if policy == "isolated":
             raise EditorialOpportunityError(
