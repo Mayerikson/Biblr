@@ -10,6 +10,8 @@
 
 > **Checkpoint vigente de produto (19/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). PR #165, PR #166, PR #167, AVP PR #39 e AVP PR #40 estão merged; o WIP=1 canônico é BIBLR-MVP2-MOTION-001. ICS permanece pausado; PIA congelado. O MVP 1 ilustrado está congelado; não concluir DSS001.
 
+> **Auditoria de inteligência global (19/12/2026):** [GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md](docs/GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md) concluiu que CSV e RSS são complementares. A proposta adiciona dataset público BigQuery para descoberta ampla, fontes locais e uma identidade canônica de tópicos por mercado/idioma. Nenhum runtime ou provedor foi ativado.
+
 > **Checkpoint de dados:** o SQLite foi verificado em modo somente leitura e exportado sem caminhos locais, cache ou segredos: [checkpoint atual](docs/checkpoints/CURRENT.md) e [snapshot JSON](docs/checkpoints/DSS001-operational-checkpoint-2026-12-18.json). O banco não contém tabelas/snapshots de Trends nem feeds/entradas de Alerts; M2-01B está BLOCKED por ausência de sinais. O MP4 não foi anexado nem inspecionado.
 
 > **Execução:** seguir o [modelo GitHub-first](docs/REMOTE-FIRST-OPERATING-MODE.md). O owner autorizou branches, commits, PRs, CI, correções e checkpoints sem custo dentro do roadmap. Merge apenas com critérios atendidos, CI verde e sem decisão humana pendente. Custos, ativações externas, publicação, segredos, direitos e mudanças destrutivas continuam sob autorização específica.
