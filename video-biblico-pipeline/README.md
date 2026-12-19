@@ -51,6 +51,8 @@ python -m pytest -q        # execute a suíte atual; registre a contagem obtida 
 | Arquivo | Conteúdo |
 |---|---|
 | [docs/PILOTO-RENDER-RUTE.md](docs/PILOTO-RENDER-RUTE.md) | piloto comparativo de renderização com Rute 1 (ainda não executado) |
+| [docs/MVP1-CLOSURE-MVP2-PLAN.md](docs/MVP1-CLOSURE-MVP2-PLAN.md) | plano canônico do MVP 2, etapas, gates e estimativas |
+| [docs/BIBLR-MOTION-PRODUCTION-CATALOG.md](docs/BIBLR-MOTION-PRODUCTION-CATALOG.md) | catálogo de templates, workflows, engines e capacidades audiovisuais recuperadas |
 | [HANDOFF.md](HANDOFF.md) | contexto da conversa, estado real, próximos passos, prompt de continuidade |
 | [AGENTS.md](AGENTS.md) | regras para qualquer IA que trabalhar no repositório |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | ADRs: decisões, alternativas, justificativas, riscos |
