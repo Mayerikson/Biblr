@@ -729,3 +729,14 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Actual Wikimedia public API HTTP 200 on 2026-12-19 08:15 BRT; original CC0 aggregate response and capture context retained. 7/7 daily observations, zero missing days; offline adapter PASS. Registry readiness BLOCKED: 7 blocked, 0 eligible, ZZ non-market, Rute alias unresolved, unknown coverage. No ranking, no score or source promotion. M2-01B partial technical evidence, production homologation BLOCKED; M2-01C NOT_RUN.
 - 43/43 focused tests PASS (including real-byte regression); compileall PASS; full local suite NOT_RUN (partial checkout); PR CI pending; independent review false. Transversal audit AVP/ICS/PIA/Biblr complete for this slice. No new cost, provider activation, database modification, content production or publication.
 - Next action: capture actual country-scoped Trends CSV/RSS with original provenance and coverage, run converter/readiness; source review still required. ICS paused, PIA frozen; MVP1/DSS001 preserved. Detailed record: [validation and audit](docs/WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md).
+
+
+## 15. 2026-12-19 — BigQuery Sandbox read-only evaluation prepared
+
+- Baseline: main `b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12`; PR #177 merged and push CI #2345 SUCCESS.
+- Added the read-only BigQuery Sandbox runbook and SQL query pack under `docs/BIGQUERY-SANDBOX-READONLY-RUNBOOK.md` and `docs/sql/google-trends-br-*.sql`. Queries are partition-filtered, country-scoped to BR, SELECT-only and bounded; country-level rows are attempted first, with a region inventory and explicit region-code query fallback.
+- Official Google documentation confirms the public international Top 25/Top 25 Rising dataset and a Sandbox path without billing account or credit card. The documented Sandbox limit is 1 TiB/month query processing; this runbook recommends a stricter 1 GB per-query guard and no storage/table writes.
+- No live BigQuery session, query, data export, billing activation, credentials or cloud resource was accessed. Live schema, bytes processed and returned data are NOT_RUN.
+- Fresh cross-audit: ICS Mercado Livre Trends code SHA `4076a1044e555706259d3317003d157f273d2497` remains provider-specific/auth-gated; PIA Opportunity Learning spec SHA `d09aad50e5fc128c3cb2f22fdd12604f003c3605` requires sanitized learning and no auto-promotion; AVP active-delivery SHA `ca0bd7b297af8ec60ae62503f6c5b59cf3e7758f` retains WIP=1 Biblr active / ICS paused / PIA frozen. No other repo written.
+- M2-01B remains PARTIAL/BLOCKED; M2-01C NOT_RUN. No source promotion or ranking. No new dependencies, code, API client, recurring job, provider activation or cost.
+- Next action: owner runs the SQL in Sandbox, exports the actual CSV privately, and provides the file plus exact capture metadata. Build the dedicated importer only after inspecting the live CSV schema.

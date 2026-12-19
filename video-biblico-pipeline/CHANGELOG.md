@@ -1,3 +1,8 @@
+## Unreleased — BigQuery Sandbox read-only evaluation pack (2026-12-19)
+
+- Added Brazil-scoped, partition-filtered SELECT queries for region inventory, country-level Top/Rising terms and one-region Top/Rising terms, plus a no-card Sandbox runbook and provenance checklist.
+- No live query/export or billing activation; no code, runtime, dependency, credential, database or cloud resource change. M2-01B remains blocked on real owner-run data; M2-01C NOT_RUN.
+
 ## Unreleased — real Wikimedia evidence replay (2026-12-19)
 
 - Actual public CC0 response with capture metadata, exact SHA-256 and offline regression. Seven days processed; governed readiness denies all seven. No source promotion, score, provider activation or ranking.

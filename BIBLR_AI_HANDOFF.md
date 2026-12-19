@@ -1312,3 +1312,11 @@ não adaptar os fatos para combinar com o plano.
 - Actual Wikimedia public API HTTP 200 on 2026-12-19 08:15 BRT; original CC0 aggregate response and capture context retained. 7/7 daily observations, zero missing days; offline adapter PASS. Registry readiness BLOCKED: 7 blocked, 0 eligible, ZZ non-market, Rute alias unresolved, unknown coverage. No ranking, no score or source promotion. M2-01B partial technical evidence, production homologation BLOCKED; M2-01C NOT_RUN.
 - 43/43 focused tests PASS (including real-byte regression); compileall PASS; full local suite NOT_RUN (partial checkout); PR CI pending; independent review false. Transversal audit AVP/ICS/PIA/Biblr complete for this slice. No new cost, provider activation, database modification, content production or publication.
 - Next action: capture actual country-scoped Trends CSV/RSS with original provenance and coverage, run converter/readiness; source review still required. ICS paused, PIA frozen; MVP1/DSS001 preserved. Detailed record: [validation and audit](video-biblico-pipeline/docs/WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md).
+
+
+## 2026-12-19 — M2-01B BigQuery Sandbox query preparation
+
+- Baseline main `b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12`; PR #177 merged, CI #2345 SUCCESS.
+- Prepared a read-only BigQuery Sandbox runbook and five SQL files for Brazil region inventory and country/region Top/Rising samples. Queries use one `refresh_date` partition, explicit fields, BR filter and row limits. No billing, card, credentials, account/project activation or live query was performed.
+- Fresh transversal audit confirmed ICS remains paused/provider-specific, PIA remains frozen/sanitized, AVP WIP=1 remains Biblr active. No cross-repository code or private data transferred.
+- M2-01B PARTIAL/BLOCKED pending actual owner-run export; M2-01C NOT_RUN. Next action: run Sandbox queries, export raw CSV privately, record SQL/payload SHA-256 and capture context; implement a dedicated adapter after live schema inspection.

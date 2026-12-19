@@ -227,3 +227,11 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 ## ADR — preserve actual public source evidence (2026-12-19)
 
 - Decision: retain exact public Wikimedia aggregate CC0 response bytes plus capture metadata and deterministic offline replay; do not promote source, geography, canonical identity or ranking from one sample. Reuse existing contracts, no new dependency. Private Alerts exports remain excluded from public Git. See [validation](WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md). Rollback by revert.
+
+
+## ADR — BigQuery Sandbox read-only evaluation (2026-12-19)
+
+- Decision: evaluate the public international Google Trends dataset only through the documented BigQuery Sandbox, using partition-filtered, country-scoped SELECT queries and local CSV export. Do not enable billing, store tables, add an API client or schedule collection.
+- Rationale: the dataset offers a complementary multi-market discovery signal; the Sandbox is documented to work without a billing account/card. Preserve provider-native score/rank and geography; do not merge raw indices across countries/providers.
+- Evidence: official dataset guide and Sandbox docs linked in [runbook](BIGQUERY-SANDBOX-READONLY-RUNBOOK.md). Live access, schema, coverage and export remain NOT_RUN; source stays UNVERIFIED/not_approved. No editorial ranking until real data, terms, coverage and canonical identity are reviewed.
+- Rollback: remove the SQL/runbook files. No runtime or data migration.

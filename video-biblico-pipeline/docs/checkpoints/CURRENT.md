@@ -1,7 +1,7 @@
 # Biblr — operational checkpoint
 
-**Status:** M2-01B — first actual Wikimedia sample validated; production source homologation and market ranking remain BLOCKED.
-**As of:** 2026-12-19 (real sample capture 08:15 BRT; previous runtime evidence retained).
+**Status:** M2-01B — first actual Wikimedia sample validated; BigQuery Sandbox query pack prepared; Trends export, source homologation and market ranking remain BLOCKED.
+**As of:** 2026-12-19 (main HEAD b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12; CI #2345 SUCCESS; Wikimedia capture 08:15 BRT).
 **Source:** owner-uploaded estado.sqlite3.
 **Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).
 **Operating contract:** [GitHub-first operating model](../REMOTE-FIRST-OPERATING-MODE.md).
@@ -141,3 +141,12 @@ The raw SQLite file was **not** committed because the repository is public and t
 - Actual Wikimedia public API HTTP 200 on 2026-12-19 08:15 BRT; original CC0 aggregate response and capture context retained. 7/7 daily observations, zero missing days; offline adapter PASS. Registry readiness BLOCKED: 7 blocked, 0 eligible, ZZ non-market, Rute alias unresolved, unknown coverage. No ranking, no score or source promotion. M2-01B partial technical evidence, production homologation BLOCKED; M2-01C NOT_RUN.
 - 43/43 focused tests PASS (including real-byte regression); compileall PASS; full local suite NOT_RUN (partial checkout); PR CI pending; independent review false. Transversal audit AVP/ICS/PIA/Biblr complete for this slice. No new cost, provider activation, database modification, content production or publication.
 - Next action: capture actual country-scoped Trends CSV/RSS with original provenance and coverage, run converter/readiness; source review still required. ICS paused, PIA frozen; MVP1/DSS001 preserved. Detailed record: [validation and audit](../WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md).
+
+## 15. M2-01B — BigQuery Sandbox read-only query pack (2026-12-19)
+
+- Baseline: main `b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12`; PR #177 merged, push CI #2345 SUCCESS. No code/runtime changes in this slice.
+- Added `docs/BIGQUERY-SANDBOX-READONLY-RUNBOOK.md` and five partition-filtered SQL files for Brazil region inventory, national Top/Rising rows and single-region Top/Rising rows.
+- BigQuery Sandbox documented no-card/no-billing-account access; query pack uses SELECT only, one refresh_date partition, BR country filter, explicit fields and 25-row cap (inventory 100). 1 GB query guard recommended. No account/project/query executed in this session.
+- Fresh read-only audit: ICS Mercado Livre Trends adapter remains isolated/auth-gated; PIA Learning Pattern remains sanitized/no auto-promotion; AVP WIP=1 remains Biblr active, ICS paused, PIA frozen. No other repository modified.
+- M2-01B remains PARTIAL/BLOCKED pending owner-run actual export, exact query/payload hashes, live schema/coverage and terms review. M2-01C NOT_RUN. No source promotion, ranking, cost, provider activation, credentials or database writes.
+- Next action: run the bounded Sandbox query, export CSV privately and provide the CSV plus actual capture metadata. Then implement a dedicated BigQuery adapter against the real export; do not route this schema through the existing Trends UI CSV converter.
