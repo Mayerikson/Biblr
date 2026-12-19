@@ -1,7 +1,7 @@
 # Biblr Motion — catálogo de materiais e referências de produção
 
-**Data da consolidação:** 18/12/2026  
-**Status:** inventário documental; não significa instalação, integração, homologação ou autorização de uso comercial.  
+**Data da consolidação:** 18/12/2026
+**Status:** inventário documental; não significa instalação, integração, homologação ou autorização de uso comercial.
 **Objetivo:** recuperar e classificar o conhecimento audiovisual já reunido pelo owner antes de implementar novas ferramentas.
 
 ## 1. Regra de leitura
