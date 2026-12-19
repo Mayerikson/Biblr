@@ -69,8 +69,9 @@ Antes de responder ou editar:
 -   Python 3.11 ou superior; FFmpeg e FFprobe precisam estar no `PATH`.
 -   Não sobrescreva `main` diretamente. Trabalhe em branch e use Pull
     Request.
--   Não faça commit, push, merge, publicação ou chamada paga sem
-    autorização explícita do usuário para aquela ação.
+-   O owner autorizou branches, commits, push, PRs, CI, correções e checkpoints sem custo dentro do roadmap aprovado. Não desenvolva diretamente em main.
+-   Faça merge de PR in-scope somente com critérios de aceite satisfeitos, CI obrigatório verde, sem bloqueio/revisão pendente e sem efeito externo.
+-   Gastos, chamadas pagas, ativação/deploy externo, publicação, credenciais, permissões, migrações destrutivas, direitos e decisões editoriais reservadas continuam exigindo autorização específica.
 -   Não invente resultados de teste, chaves, custos, licenças, métricas,
     compatibilidade ou integrações.
 -   Não instale motores de renderização ou plugins externos sem revisão
