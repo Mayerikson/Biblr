@@ -39,6 +39,132 @@
         "pt-BR"
       ],
       "reliability": "UNKNOWN"
+    },
+    {
+      "source_id": "trends.bigquery",
+      "provider_id": "google_trends",
+      "classification": "UNVERIFIED",
+      "policy": "not_approved",
+      "countries": [
+        "BR",
+        "US",
+        "GB",
+        "ES",
+        "MX"
+      ],
+      "locales": [
+        "pt-BR",
+        "en",
+        "es"
+      ],
+      "endpoint_reference": "https://support.google.com/trends/answer/12764470",
+      "reliability": "UNKNOWN"
+    },
+    {
+      "source_id": "trends.api",
+      "provider_id": "google_trends",
+      "classification": "UNVERIFIED",
+      "policy": "not_approved",
+      "countries": [
+        "BR",
+        "US",
+        "GB",
+        "ES",
+        "MX"
+      ],
+      "locales": [
+        "pt-BR",
+        "en",
+        "es"
+      ],
+      "endpoint_reference": "https://developers.google.com/search/apis/trends",
+      "reliability": "UNKNOWN"
+    },
+    {
+      "source_id": "gdelt.events",
+      "provider_id": "gdelt",
+      "classification": "UNVERIFIED",
+      "policy": "not_approved",
+      "countries": [
+        "ZZ"
+      ],
+      "locales": [
+        "pt-BR",
+        "en",
+        "es",
+        "zh-CN",
+        "ru"
+      ],
+      "endpoint_reference": "https://www.gdeltproject.org/",
+      "reliability": "UNKNOWN"
+    },
+    {
+      "source_id": "wikimedia.pageviews",
+      "provider_id": "wikimedia",
+      "classification": "UNVERIFIED",
+      "policy": "not_approved",
+      "countries": [
+        "ZZ"
+      ],
+      "locales": [
+        "pt-BR",
+        "en",
+        "es",
+        "zh-CN",
+        "ru"
+      ],
+      "endpoint_reference": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html",
+      "reliability": "UNKNOWN",
+      "terms_reference": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html",
+      "license_reference": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "source_id": "baidu.index",
+      "provider_id": "baidu",
+      "classification": "UNVERIFIED",
+      "policy": "not_approved",
+      "countries": [
+        "CN"
+      ],
+      "locales": [
+        "zh-CN"
+      ],
+      "endpoint_reference": "https://index.baidu.com/Helper/?tpl=help",
+      "reliability": "UNKNOWN"
+    },
+    {
+      "source_id": "yandex.wordstat",
+      "provider_id": "yandex",
+      "classification": "UNVERIFIED",
+      "policy": "not_approved",
+      "countries": [
+        "RU"
+      ],
+      "locales": [
+        "ru"
+      ],
+      "endpoint_reference": "https://yandex.com/support2/wordstat/en/content/api-wordstat",
+      "reliability": "UNKNOWN"
+    },
+    {
+      "source_id": "youtube.data",
+      "provider_id": "youtube_api",
+      "classification": "UNVERIFIED",
+      "policy": "isolated",
+      "countries": [
+        "BR",
+        "US",
+        "GB",
+        "ES",
+        "MX"
+      ],
+      "locales": [
+        "pt-BR",
+        "en",
+        "es"
+      ],
+      "endpoint_reference": "https://developers.google.com/youtube/data",
+      "reliability": "UNKNOWN"
     }
   ],
   "topics": [

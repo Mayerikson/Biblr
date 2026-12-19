@@ -1,3 +1,8 @@
+## Unreleased — multi-source catalog and Wikimedia bridge (2026-12-19)
+
+- Ten unverified candidate source rows; YouTube isolated. Offline per-article Wikimedia Pageviews daily adapter, request-window and provenance validation, missing-day counts and ZZ non-market sentinel blocked for scoring eligibility.
+- 35 focused tests PASS and compile/catalog load PASS. Full CI pending; source access not homologated.
+
 ## Unreleased — offline Alerts observation bridge (2026-12-19)
 
 - Shared bounded RSS/Atom parser, full XML DTD rejection and no silent truncation; local converter emits capture-day title membership with payload/series provenance and unknown coverage. No feed URL, entry key, article URL or summary fields emitted. Shared observation encoder.
