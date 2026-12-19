@@ -8,6 +8,8 @@ Pipeline local-first que transforma título + tema + referências bíblicas em v
 roteiro validado → storyboard com enquadramentos cinematográficos → **aprovação humana** → imagens → narração →
 render com movimento de câmera, legendas e thumbnail → publicação privada/agendada no YouTube.
 
+> **Estado do produto (18/12/2026):** MVP 1 congelado como prova de conceito ilustrada. O [encerramento e plano do MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md) registra evidências, motores editoriais já integrados e a prioridade de produção cinematográfica. A demonstração abaixo é do pipeline existente, não um sistema de animação já homologado. Não reexecutar DSS001 nem ativar provedores externos para esta entrega.
+
 > Novo por aqui (pessoa ou IA)? Comece por **[HANDOFF.md](HANDOFF.md)**.
 
 ## Por que existe

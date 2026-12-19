@@ -1,5 +1,7 @@
 # Biblr — Roadmap de Evolução da Inteligência
 
+> **Registro de 18/12/2026:** ver [MVP 1 encerrado / MVP 2](MVP1-CLOSURE-MVP2-PLAN.md) para a prioridade e estado GitHub dos motores. A sequência histórica abaixo não autoriza nova execução DSS001.
+
 **Status:** proposta de planejamento para revisão do owner  
 **Base:** `main` em `1b550a387dc31b06d61f2a413cce26fc611983ca`  
 **Escopo desta entrega:** documentação; nenhuma funcionalidade de runtime é declarada como implementada.

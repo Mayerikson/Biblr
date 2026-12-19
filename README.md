@@ -4,17 +4,17 @@
 
 O Biblr é um projeto local-first que transforma uma pauta em uma produção audiovisual revisável: pesquisa e evidências, roteiro, storyboard, preparação de mídia, narração, renderização, controle de qualidade e preparação para publicação.
 
-A prioridade atual é **homologar e publicar o primeiro episódio bíblico completo**. A arquitetura deve servir a essa entrega; novas frentes de produto permanecem congeladas quando não forem necessárias para desbloquear a produção do episódio.
+**Decisão do owner (18/12/2026):** o MVP 1 foi encerrado como prova de conceito ilustrada, preservando o checkpoint DSS001. O foco proposto para a entrega principal é o **MVP 2 cinematográfico**, com personagens, diálogo, movimento e continuidade, sujeito à reconciliação do WIP central.
 
 ## Estado do projeto
 
 - **Repositório canônico da aplicação:** [`video-biblico-pipeline/`](video-biblico-pipeline/).
-- **Objetivo imediato:** um episódio de 8–15 minutos em PT-BR, 16:9, com voz e assets reais licenciados, legendas, thumbnail e pacote editorial.
-- **Derivados do MVP:** 3–5 vídeos verticais com narrativa própria.
-- **Publicação inicial:** manual ou privada, sempre após revisão e aprovação humana.
-- **Não declarar como concluído:** TTS real, episódio integral, Shorts finais ou publicação externa sem evidência de execução.
+- **MVP 1:** 27 cenas editoriais aprovadas; prova ilustrada assistida pelo owner, com voz e imagens reais reportadas; episódio integral e publicação não concluídos.
+- **MVP 2:** prova de movimento de 10–20 segundos, depois curta original de 60–120 segundos com dois personagens e continuidade. Ainda não implementado.
+- **Publicação:** não autorizada nesta etapa; revisão humana e direitos continuam obrigatórios.
+- **Evidências e limites:** [encerramento MVP 1 e plano MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md).
 
-Consulte o [plano de implementação do MVP](video-biblico-pipeline/docs/MVP-IMPLEMENTATION-PLAN.md) para os gates e ciclos de homologação.
+O [plano C0–C7](video-biblico-pipeline/docs/MVP-IMPLEMENTATION-PLAN.md) permanece histórico; o [plano MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md) define a nova sequência proposta.
 
 ## Começar
 
@@ -59,9 +59,9 @@ A estrutura detalhada está em [docs/REPOSITORY-STRUCTURE.md](docs/REPOSITORY-ST
 - Use `.env` local para segredos; nunca os versione.
 - Não confunda documentação, protótipos, demonstrações ou testes simulados com integrações reais homologadas.
 
-## Escopo congelado até o primeiro episódio
+## Escopo congelado do MVP 1
 
-Novos agentes, analytics avançado, comércio de afiliados, automação cross-platform, novos renderers e vertentes editoriais adicionais não entram no MVP, salvo se uma dependência concreta bloquear a produção do episódio-piloto.
+Não concluir as 27 cenas do DSS001, reabrir auditorias ou gerar mídia adicional. No MVP 2, avaliar somente ferramentas necessárias ao piloto de movimento; outras vertentes, distribuição e analytics avançado ficam fora do caminho crítico.
 
 ## Licença
 
@@ -69,8 +69,8 @@ A licença do projeto ainda precisa ser definida pelo responsável.
 
 ## Execução no portfólio 2027
 
-O Biblr mantém uma faixa de entrega protegida de 7 horas semanais no plano de portfólio. Consulte [Portfolio Execution Commitments 2027](video-biblico-pipeline/docs/PORTFOLIO-EXECUTION-COMMITMENTS-2027.md) e o contrato comum [Portfolio Execution Control](https://github.com/Mayerikson/Portfolio-Intelligence-Agent/blob/main/docs/PORTFOLIO-EXECUTION-CONTROL.md). A prioridade do MVP continua sendo homologar o primeiro episódio seguindo C0–C7; novas ideias não interrompem o ciclo ativo sem decisão explícita e registro do trade-off.
+O Biblr mantém uma faixa de entrega protegida de 7 horas semanais no plano de portfólio. Consulte [Portfolio Execution Commitments 2027](video-biblico-pipeline/docs/PORTFOLIO-EXECUTION-COMMITMENTS-2027.md) e o contrato comum [Portfolio Execution Control](https://github.com/Mayerikson/Portfolio-Intelligence-Agent/blob/main/docs/PORTFOLIO-EXECUTION-CONTROL.md). A decisão de 18/12 substitui a prioridade C0–C7; a mudança de entrega principal depende da reconciliação do quadro central (WIP = 1).
 
 ## Pesquisa pós-MVP
 
-- [Estratégia de provedores de imagem](video-biblico-pipeline/docs/IMAGE-PROVIDER-STRATEGY.md): avaliação de Prodia e alternativas, custos, cotas, cache, proveniência e gates. Documento de oportunidade; não altera a prioridade C0–C7 nem autoriza integração.
+- [Estratégia de provedores de imagem](video-biblico-pipeline/docs/IMAGE-PROVIDER-STRATEGY.md): avaliação de Prodia e alternativas, custos, cotas, cache, proveniência e gates. Documento de oportunidade; não autoriza integração.
