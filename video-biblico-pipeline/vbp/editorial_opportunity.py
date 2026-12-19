@@ -1,0 +1,207 @@
+"""Deterministic editorial opportunity assessment contracts.
+
+This module scores evidence-backed editorial opportunities, not channels or
+probabilities of virality. Source adapters must normalize each dimension
+within a documented comparable series before passing it here.
+"""
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+
+WEIGHTS_VERSION = "editorial-opportunity-weights-v0.1"
+DIMENSION_WEIGHTS = {
+    "demand": 20,
+    "momentum": 15,
+    "attention": 15,
+    "audience_fit": 15,
+    "editorial_gap": 10,
+    "competition": 10,
+    "timing": 5,
+    "production_feasibility": 5,
+    "factual_feasibility": 5,
+}
+REQUIRED_DIMENSIONS = frozenset({"demand", "audience_fit"})
+SOURCE_POLICIES = frozenset({
+    "cross_source_composable",
+    "manual_qualitative",
+    "isolated",
+    "not_approved",
+})
+CONFIDENCE_LEVELS = frozenset({"A", "B", "C", "D", "UNKNOWN"})
+EXPERIMENT_REQUIRED = frozenset({
+    "experiment_id", "topic_id", "hypothesis", "target_audience", "market",
+    "locale", "format", "independent_variable", "control", "variant",
+    "primary_metric", "minimum_effect", "duration_days", "minimum_sample",
+    "stop_rule", "decision_rule",
+})
+
+
+class EditorialOpportunityError(ValueError):
+    """Invalid editorial opportunity or experiment record."""
+
+
+def _non_empty_text(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise EditorialOpportunityError(f"{field} deve ser texto não vazio")
+    return value.strip()
+
+
+def _score(value: Any, field: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise EditorialOpportunityError(f"{field} deve ser número entre 0 e 100")
+    if not 0 <= value <= 100:
+        raise EditorialOpportunityError(f"{field} deve ser número entre 0 e 100")
+    return float(value)
+
+
+def assess_topic(
+    topic: str,
+    dimensions: Mapping[str, Mapping[str, Any]],
+    *,
+    owner_selected: bool = False,
+    evidence_confidence: str = "UNKNOWN",
+    source_coverage: float = 0,
+    isolated_signals: Sequence[Mapping[str, Any]] = (),
+    minimum_weight_coverage: float = 0.60,
+) -> dict[str, Any]:
+    """Return an explainable opportunity index or INSUFFICIENT_DATA.
+
+    Dimensions contain already-normalized scores. Adapters preserve source,
+    market and period comparability. Isolated platform metrics are returned
+    separately and never enter the composite. No recommendation or success
+    probability is calculated here.
+    """
+    topic = _non_empty_text(topic, "topic")
+    if not isinstance(dimensions, Mapping):
+        raise EditorialOpportunityError("dimensions deve ser um objeto")
+    if not isinstance(owner_selected, bool):
+        raise EditorialOpportunityError("owner_selected deve ser boolean")
+    if evidence_confidence not in CONFIDENCE_LEVELS:
+        raise EditorialOpportunityError("evidence_confidence inválida")
+    source_coverage = _score(source_coverage, "source_coverage")
+    if isinstance(minimum_weight_coverage, bool):
+        raise EditorialOpportunityError("minimum_weight_coverage inválido")
+    minimum_weight_coverage = _score(
+        minimum_weight_coverage * 100, "minimum_weight_coverage"
+    ) / 100
+    if not isinstance(isolated_signals, Sequence) or isinstance(isolated_signals, (str, bytes)):
+        raise EditorialOpportunityError("isolated_signals deve ser uma lista")
+    if any(not isinstance(item, Mapping) for item in isolated_signals):
+        raise EditorialOpportunityError("cada isolated_signal deve ser um objeto")
+
+    unknown = set(dimensions) - set(DIMENSION_WEIGHTS)
+    if unknown:
+        raise EditorialOpportunityError(
+            f"dimensões desconhecidas: {', '.join(sorted(unknown))}"
+        )
+
+    normalized: dict[str, dict[str, Any]] = {}
+    for name, record in dimensions.items():
+        if not isinstance(record, Mapping):
+            raise EditorialOpportunityError(f"{name} deve ser um objeto")
+        value = _score(record.get("score"), f"{name}.score")
+        count = record.get("evidence_count")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+            raise EditorialOpportunityError(f"{name}.evidence_count deve ser inteiro positivo")
+        source_ids = record.get("source_ids")
+        if (
+            not isinstance(source_ids, Sequence)
+            or isinstance(source_ids, (str, bytes))
+            or not source_ids
+            or any(not isinstance(item, str) or not item.strip() for item in source_ids)
+        ):
+            raise EditorialOpportunityError(f"{name}.source_ids deve conter referências")
+        policy = record.get("source_policy")
+        if policy not in SOURCE_POLICIES:
+            raise EditorialOpportunityError(f"{name}.source_policy inválida")
+        if policy == "isolated":
+            raise EditorialOpportunityError(
+                f"{name} usa fonte isolada e não pode compor o score"
+            )
+        if policy == "not_approved":
+            raise EditorialOpportunityError(
+                f"{name} usa fonte não aprovada e não pode compor o score"
+            )
+        if policy == "manual_qualitative" and record.get("qualitative_reviewed") is not True:
+            raise EditorialOpportunityError(
+                f"{name} exige qualitative_reviewed=true para sinal qualitativo"
+            )
+        normalized[name] = {
+            "score": value,
+            "weight": DIMENSION_WEIGHTS[name],
+            "evidence_count": count,
+            "source_ids": sorted(set(source_ids)),
+            "source_policy": policy,
+            "notes": str(record.get("notes", "")).strip(),
+        }
+
+    present_weight = sum(item["weight"] for item in normalized.values())
+    total_weight = sum(DIMENSION_WEIGHTS.values())
+    weight_coverage = round(present_weight / total_weight, 4)
+    missing = sorted(set(DIMENSION_WEIGHTS) - set(normalized))
+    required_missing = sorted(REQUIRED_DIMENSIONS - set(normalized))
+
+    result: dict[str, Any] = {
+        "assessment_version": 1,
+        "weights_version": WEIGHTS_VERSION,
+        "topic": topic,
+        "owner_selected": owner_selected,
+        "status": "INSUFFICIENT_DATA",
+        "opportunity_score": None,
+        "score_type": "opportunity_index_not_success_probability",
+        "weight_coverage": weight_coverage,
+        "source_coverage": source_coverage,
+        "evidence_confidence": evidence_confidence,
+        "dimensions": normalized,
+        "missing_dimensions": missing,
+        "required_dimensions_missing": required_missing,
+        "isolated_signals": [dict(item) for item in isolated_signals],
+        "human_review_required": True,
+        "automated_approval": False,
+        "recommendation": None,
+    }
+
+    if not required_missing and weight_coverage >= minimum_weight_coverage and normalized:
+        weighted = sum(
+            item["score"] * item["weight"] for item in normalized.values()
+        ) / present_weight
+        result["status"] = "ASSESSABLE"
+        result["opportunity_score"] = round(weighted, 2)
+
+    return result
+
+
+def validate_experiment(record: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate a pre-registered, falsifiable editorial experiment."""
+    if not isinstance(record, Mapping):
+        raise EditorialOpportunityError("experiment deve ser um objeto")
+    missing = EXPERIMENT_REQUIRED - record.keys()
+    if missing:
+        raise EditorialOpportunityError(
+            f"campos ausentes: {', '.join(sorted(missing))}"
+        )
+
+    normalized = dict(record)
+    for field in (
+        "experiment_id", "topic_id", "hypothesis", "target_audience", "market",
+        "locale", "format", "independent_variable", "primary_metric",
+        "minimum_effect", "stop_rule", "decision_rule",
+    ):
+        normalized[field] = _non_empty_text(record[field], field)
+
+    for field in ("control", "variant"):
+        normalized[field] = _non_empty_text(record[field], field)
+    if normalized["control"] == normalized["variant"]:
+        raise EditorialOpportunityError("control e variant devem ser diferentes")
+
+    for field in ("duration_days", "minimum_sample"):
+        value = record[field]
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise EditorialOpportunityError(f"{field} deve ser inteiro positivo")
+
+    normalized["schema_version"] = "biblr.editorial_experiment.v1"
+    normalized["status"] = "PRE_REGISTERED"
+    normalized["result"] = None
+    return normalized
