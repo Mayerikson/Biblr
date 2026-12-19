@@ -19,7 +19,9 @@
 **Iniciativas aprovadas:** Biblr Affiliate Commerce e Biblr Audience
 Intelligence (direções de produto aprovadas; não implementadas)\
 **PRs relevantes:** #2 (consolidação 0.3.0), #4 (arquitetura agêntica), #6 (evolução estratégica).
-**Baseline técnico mais recente:** `video-biblico-pipeline/docs/BASELINE-TECHNICO.md`. Snapshot exportado após o `git pull` informado pelo owner; o terminal indicava `4581201`, mas o ZIP não contém metadados Git.
+**Baseline técnico mais recente:** `video-biblico-pipeline/docs/BASELINE-TECHNICO.md`.
+
+> **Auditoria internacional — 19/12/2026:** [GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md](video-biblico-pipeline/docs/GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md) registra a arquitetura multimercado recomendada. Não escolher CSV ou RSS: combinar BigQuery Trends público, RSS atual, CSV histórico, Alerts/RSS e adaptadores locais (Baidu/Yandex/Naver/YouTube), com métricas separadas e sem somar índices incompatíveis. Nenhuma coleta externa foi ativada. Snapshot exportado após o `git pull` informado pelo owner; o terminal indicava `4581201`, mas o ZIP não contém metadados Git.
 
 ------------------------------------------------------------------------
 
