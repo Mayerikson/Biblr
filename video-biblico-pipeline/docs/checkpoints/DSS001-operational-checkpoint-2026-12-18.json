@@ -1,0 +1,251 @@
+{
+  "schema_version": "biblr.operational-checkpoint.v1",
+  "generated_at": "2026-12-19T03:04:20.808159+00:00",
+  "source_database": {
+    "filename": "estado.sqlite3",
+    "size_bytes": 770048,
+    "sha256": "3b3e8a5fdd5272eae9ed56ce54787a9a41c6f568774881feeb595b7b9b12715b",
+    "integrity_check": "ok",
+    "foreign_key_violations": 0
+  },
+  "privacy": {
+    "mode": "allowlist_export",
+    "excluded": [
+      "local filesystem paths",
+      "LLM cache prompts and responses",
+      "raw event payloads",
+      "source URLs and excerpts",
+      "credentials and environment variables"
+    ],
+    "excluded_llm_cache_entries": 25
+  },
+  "episodes": [
+    {
+      "id": "DSS001",
+      "titulo": "Os Manuscritos do Mar Morto: A Descoberta que Mudou a História",
+      "status": "APROVADO",
+      "updated_at": "2026-12-18T02:09:22-03:00"
+    }
+  ],
+  "approvals": [
+    {
+      "episode_id": "DSS001",
+      "decision": "APROVADO",
+      "approver": "Mayerikson",
+      "content_hash": "ac8428415818a46dff77b206e1c249bcc3110d7cbecda3fff4d2775c3c2f06d0",
+      "ts": "2026-12-10T10:01:03-03:00"
+    },
+    {
+      "episode_id": "DSS001",
+      "decision": "APROVADO",
+      "approver": "Mayerikson",
+      "content_hash": "99a3395f2ed5e81a16a569194b1e5fadb75702e37b66d062aefa78b18aa98037",
+      "ts": "2026-12-18T02:09:22-03:00"
+    }
+  ],
+  "artifacts": [
+    {
+      "episode_id": "DSS001",
+      "stage": "ROTEIRO",
+      "input_hash": "4e8c7dcae5f8b871dd1d0d7f804cc2294eca141601d784399d127af81f9f3701",
+      "created_at": "2026-12-07T21:37:51-03:00"
+    },
+    {
+      "episode_id": "DSS001",
+      "stage": "STORYBOARD",
+      "input_hash": "709f28408e047c4d37a483fdee462b793525c4a9172a42b458c372f753c79303",
+      "created_at": "2026-12-10T13:29:33-03:00"
+    }
+  ],
+  "research": {
+    "sources": 8,
+    "source_verification_status": {
+      "REVIEW_REQUIRED": 5,
+      "UNVERIFIED": 3
+    },
+    "evidences": 22,
+    "claims": 1,
+    "claim_assessments": 1,
+    "assessment_review_status": {
+      "PENDING_HUMAN": 1
+    },
+    "assessment_support_status": {
+      "DIRECT": 1
+    },
+    "source_reviews": 0,
+    "source_review_decisions": {},
+    "claim_reviews": 0,
+    "claim_review_decisions": {},
+    "citations": 1,
+    "profile_scopes": 8
+  },
+  "media": {
+    "image_events": [
+      {
+        "event_id": 181,
+        "created_at": "2026-12-18T18:49:51-03:00",
+        "run_id": "20261218-184924-c05256",
+        "provider": "cloudflare",
+        "generated": 3,
+        "reused": 0,
+        "scene_ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "event_id": 191,
+        "created_at": "2026-12-18T21:28:54-03:00",
+        "run_id": "20261218-212849-40852e",
+        "provider": "cloudflare",
+        "generated": 1,
+        "reused": 0,
+        "scene_ids": [
+          4
+        ]
+      },
+      {
+        "event_id": 201,
+        "created_at": "2026-12-18T21:28:55-03:00",
+        "run_id": "20261218-212854-a4917f",
+        "provider": "cloudflare",
+        "generated": 0,
+        "reused": 4,
+        "scene_ids": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "narration_events": [
+      {
+        "event_id": 141,
+        "created_at": "2026-12-18T18:09:06-03:00",
+        "run_id": "20261218-180853-ca1fbe",
+        "provider": "gemini",
+        "profile": "m-documentario-charon",
+        "generated": 1,
+        "reused": 0,
+        "calls": 1,
+        "estimated_cost_usd": 0.0,
+        "cost_confirmed": false,
+        "audio_preset": "charon-documentary-v1"
+      },
+      {
+        "event_id": 151,
+        "created_at": "2026-12-18T18:09:55-03:00",
+        "run_id": "20261218-180944-52960c",
+        "provider": "gemini",
+        "profile": "m-documentario-charon",
+        "generated": 1,
+        "reused": 0,
+        "calls": 1,
+        "estimated_cost_usd": 0.0,
+        "cost_confirmed": false,
+        "audio_preset": "charon-documentary-v1"
+      },
+      {
+        "event_id": 161,
+        "created_at": "2026-12-18T18:14:55-03:00",
+        "run_id": "20261218-181443-17d1d4",
+        "provider": "gemini",
+        "profile": "m-documentario-charon",
+        "generated": 1,
+        "reused": 0,
+        "calls": 1,
+        "estimated_cost_usd": 0.0,
+        "cost_confirmed": false,
+        "audio_preset": "charon-documentary-v1"
+      },
+      {
+        "event_id": 171,
+        "created_at": "2026-12-18T18:15:05-03:00",
+        "run_id": "20261218-181456-98fb7c",
+        "provider": "gemini",
+        "profile": "m-documentario-charon",
+        "generated": 1,
+        "reused": 0,
+        "calls": 1,
+        "estimated_cost_usd": 0.0,
+        "cost_confirmed": false,
+        "audio_preset": "charon-documentary-v1"
+      },
+      {
+        "event_id": 204,
+        "created_at": "2026-12-18T21:28:55-03:00",
+        "run_id": "20261218-212854-a4917f",
+        "provider": "gemini",
+        "profile": "m-documentario-charon",
+        "generated": 0,
+        "reused": 4,
+        "calls": 0,
+        "estimated_cost_usd": 0,
+        "cost_confirmed": false,
+        "audio_preset": "charon-documentary-v1"
+      }
+    ],
+    "tts_run_count": 9,
+    "tts_run_status": {
+      "FAIL": 2,
+      "PASS": 7
+    },
+    "tts_job_status": {
+      "COMMITTED": 4,
+      "RELEASED": 3,
+      "STARTED": 2
+    },
+    "committed_tts_scenes": [
+      "cena_001",
+      "cena_002",
+      "cena_003",
+      "cena_004"
+    ],
+    "tts_receipts": 0,
+    "reviewed_tts_retries": 2,
+    "sample_render": {
+      "event_id": 208,
+      "created_at": "2026-12-18T21:29:24-03:00",
+      "run_id": "20261218-212854-a4917f",
+      "scene_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "approved_content_sha256": "99a3395f2ed5e81a16a569194b1e5fadb75702e37b66d062aefa78b18aa98037",
+      "probe_valid": true,
+      "container_valid": true,
+      "size_bytes": 10391905,
+      "duration_seconds": 86.594,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080
+      },
+      "audio": {
+        "codec": "aac"
+      },
+      "subtitle_streams": 1
+    }
+  },
+  "events": {
+    "total": 209,
+    "latest": {
+      "id": 209,
+      "created_at": "2026-12-18T21:29:24-03:00",
+      "event": "stage_end",
+      "stage": "RENDER",
+      "status": "PASS"
+    },
+    "status_counts": {
+      "UNKNOWN": 143,
+      "BLOCKED": 8,
+      "FAIL": 3,
+      "PASS": 31,
+      "SKIPPED": 24
+    }
+  }
+}

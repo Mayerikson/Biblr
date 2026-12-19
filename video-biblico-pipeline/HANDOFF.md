@@ -3,12 +3,16 @@
 > Documento de continuidade para qualquer pessoa ou IA (Claude, ChatGPT, Gemini, Codex, Cursor…) que assumir o projeto.
 > **Leia este arquivo inteiro antes de propor qualquer mudança.** Depois leia `AGENTS.md` e `docs/DECISIONS.md`.
 
-**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-16 · **Idioma:** português do Brasil
+**Versão declarada do pacote:** `0.3.0` (sem novo release nesta atualização) · **Data do handoff:** 2026-12-18 · **Idioma:** português do Brasil
 **Estado SDD:** PRD, TechSpec e plano em **rascunho — pendentes de aprovação do owner** (ver seção 9).
 
 ---
 
-> **Checkpoint vigente de produto (18/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). As instruções de continuidade anteriores são históricas quando conflitarem com essa decisão. A WIP central requer reconciliação; não iniciar frentes paralelas. A decisão aceita de Audience Intelligence no mesmo plano acrescenta seleção de pauta por demanda/calendário, crítica externa e ciclo de métricas; Rute/Noemi permanece somente referência técnica.
+> **Checkpoint vigente de produto (18/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). PR #165 foi merged em 18/12/2026 BRT (merge commit 5f4f40248046c843a30945358aee581972ed82c2; CI #2243 SUCCESS). O MVP 1 ilustrado está congelado; não concluir DSS001. A WIP central ainda depende da reconciliação da AVP PR #39; não iniciar M2-01 antes dessa etapa.
+
+> **Checkpoint de dados:** o SQLite enviado pelo owner foi verificado em modo somente leitura e exportado sem caminhos locais, payloads de cache ou segredos: [checkpoint atual](docs/checkpoints/CURRENT.md) e [snapshot JSON](docs/checkpoints/DSS001-operational-checkpoint-2026-12-18.json). O MP4 não foi anexado nem inspecionado nesta sessão.
+
+> **Execução:** seguir o [modelo GitHub-first](docs/REMOTE-FIRST-OPERATING-MODE.md). O owner autorizou branches, commits, PRs, CI, correções e checkpoints sem custo dentro do roadmap. Merge apenas com critérios atendidos, CI verde e sem decisão humana pendente. Custos, ativações externas, publicação, segredos, direitos e mudanças destrutivas continuam sob autorização específica.
 
 ## 1. Resumo em 30 segundos
 

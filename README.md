@@ -2,7 +2,7 @@
 
 **Estúdio automatizado de produção audiovisual, orientado por inteligência de audiência, rastreabilidade e revisão humana.**
 
-O Biblr é um projeto local-first que transforma uma pauta em uma produção audiovisual revisável: pesquisa e evidências, roteiro, storyboard, preparação de mídia, narração, renderização, controle de qualidade e preparação para publicação.
+O Biblr mantém execução local-first para mídia e hardware, com GitHub como fonte de verdade para código, documentação, CI e checkpoints. Transforma uma pauta em uma produção audiovisual revisável: pesquisa e evidências, roteiro, storyboard, preparação de mídia, narração, renderização, controle de qualidade e preparação para publicação.
 
 **Decisão do owner (18/12/2026):** o MVP 1 foi encerrado como prova de conceito ilustrada, preservando o checkpoint DSS001. O foco proposto para a entrega principal é o **MVP 2 cinematográfico**, com personagens, diálogo, movimento e continuidade, sujeito à reconciliação do WIP central.
 
@@ -15,6 +15,10 @@ O Biblr é um projeto local-first que transforma uma pauta em uma produção aud
 - **Evidências e limites:** [encerramento MVP 1 e plano MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md).
 
 O [plano C0–C7](video-biblico-pipeline/docs/MVP-IMPLEMENTATION-PLAN.md) permanece histórico; o [plano MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md) define a nova sequência proposta.
+
+## Continuidade e execução remota
+
+O fluxo de desenvolvimento é GitHub-first: [modelo operacional](video-biblico-pipeline/docs/REMOTE-FIRST-OPERATING-MODE.md), [checkpoint atual](video-biblico-pipeline/docs/checkpoints/CURRENT.md) e [snapshot operacional DSS001](video-biblico-pipeline/docs/checkpoints/DSS001-operational-checkpoint-2026-12-18.json). Bancos SQLite brutos, segredos e mídias sem direitos verificados não são publicados no repositório público.
 
 ## Começar
 

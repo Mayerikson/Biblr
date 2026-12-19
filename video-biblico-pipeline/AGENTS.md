@@ -55,3 +55,15 @@ Antes de propor mudança material, verifique sua conformidade com essa diretriz:
 - não criar serviços paralelos para Observer, Budget, estado, aprovação, registry ou backup sem ADR aprovada que demonstre a necessidade.
 
 A diretriz não autoriza antecipar infraestrutura complexa nem suspender as prioridades do MVP. Reutilização, incrementalismo, DRY_RUN, aprovação humana, segurança e fidelidade editorial continuam obrigatórios.
+
+
+## GitHub-first e continuidade entre sessões
+
+O GitHub é a fonte de verdade para código, testes, documentação, decisões, PRs, CI e checkpoints operacionais sanitizados. O runtime continua local-first quando precisar de mídia ou hardware.
+
+- Leia docs/checkpoints/CURRENT.md antes de iniciar trabalho e confirme o estado atual no GitHub.
+- Depois de cada marco, atualize HANDOFF.md e o checkpoint no mesmo PR.
+- Para SQLite, use scripts/export_operational_checkpoint.py; nunca versione o banco bruto, cache LLM, caminhos locais, .env ou credenciais neste repositório público.
+- O owner autorizou branches, commits, push, PRs, CI e correções sem custo dentro do roadmap. Merge apenas após aceite, CI verde e ausência de decisão/bloqueio pendente.
+- Se faltar token, acesso ou asset local, registre BLOCKED com o último SHA/CI e uma única ação de retomada. Não reinicie o trabalho nem peça o contexto inteiro novamente.
+- Gastos, deploy/ativação externa, publicação, alterações de permissões, migrações destrutivas e gates de direitos/editorial exigem autorização específica.
