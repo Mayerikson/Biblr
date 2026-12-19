@@ -43,7 +43,7 @@ The exporter:
 - opens the source database with SQLite mode=ro;
 - runs integrity_check and foreign_key_check;
 - records source file size and SHA-256;
-- exports only allowlisted operational facts;
+- exports only allowlisted operational facts, including public current Trends titles and aggregate Alerts readiness;\n- never exports private Alerts feed URLs, labels or entry titles;
 - excludes local filesystem paths, raw event payloads, LLM cache prompts/responses, source excerpts/URLs, credentials and environment variables;
 - never modifies or replaces the source database.
 
