@@ -1,6 +1,6 @@
 # Arquitetura
 
-> A arquitetura abaixo documenta o núcleo ilustrado do MVP 1. A [arquitetura-alvo do MVP 2](MVP1-CLOSURE-MVP2-PLAN.md#4-pesquisa-recuperada-e-arquitetura-alvo) acrescenta atuação, motion e continuidade sem substituir o núcleo Python nem o FFmpeg. É planejamento, não implementação.
+> A arquitetura abaixo documenta o núcleo ilustrado do MVP 1. A [arquitetura-alvo do MVP 2](MVP1-CLOSURE-MVP2-PLAN.md#4-pesquisa-recuperada-e-arquitetura-alvo) acrescenta atuação, motion e continuidade sem substituir o núcleo Python nem o FFmpeg. O loop alvo começa com demanda/calendário e termina com feedback externo, publicação aprovada e aprendizado por métricas; reutiliza Research/Trends/Alerts/Topics, SQLite, Observer, Budget e gates existentes. A integração de produção com ICS é futura, sem duplicação de runtime. É planejamento, não implementação.
 
 ```mermaid
 flowchart LR

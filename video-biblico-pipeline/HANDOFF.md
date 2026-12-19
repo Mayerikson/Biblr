@@ -8,7 +8,7 @@
 
 ---
 
-> **Checkpoint vigente de produto (18/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). As instruções de continuidade anteriores são históricas quando conflitarem com essa decisão. A WIP central requer reconciliação; não iniciar frentes paralelas.
+> **Checkpoint vigente de produto (18/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). As instruções de continuidade anteriores são históricas quando conflitarem com essa decisão. A WIP central requer reconciliação; não iniciar frentes paralelas. A decisão aceita de Audience Intelligence no mesmo plano acrescenta seleção de pauta por demanda/calendário, crítica externa e ciclo de métricas; Rute/Noemi permanece somente referência técnica.
 
 ## 1. Resumo em 30 segundos
 
@@ -651,3 +651,10 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Avaliação do proprietário: voz e amostra ilustrada aprovadas como aprendizado, continuidade e atuação insuficientes; 27 cenas completas não produzidas. Ver documento de fechamento.
 - NOT_RUN: novos testes locais, geração, render, publicação, revisão independente. Nenhuma alteração de runtime ou custo novo.
 - Próxima ação única: reconciliar WIP central e executar M2-01, sem reabrir DSS001. A escolha preliminar Rute/Noemi é hipótese técnica, não resultado de pesquisa de demanda.
+
+## 18/12/2026 — refinamento comercial do MVP 2 (PR #165)
+
+- Owner concordou com estúdio audiovisual multi-editorial, inteligência de audiência, calendário retroativo de produção, validação externa e aprendizado medido; futura integração com ICS sem duplicação. Classificação IN-SCOPE documental da repriorização autorizada; main central ICS-AFFILIATE-001 ACTIVE, proposta BIBLR-MVP2-MOTION-001 na [AVP #39](https://github.com/Mayerikson/ai-venture-powerhouse/pull/39) ainda draft. Não ativar segundo WIP.
+- Atualizados plano canônico, README raiz/app, arquitetura, roadmaps e este handoff no mesmo commit; não alterado runtime/testes. Tema público não selecionado; pesos iniciais hipóteses, janela de janeiro exemplo, métricas/feedback ainda NOT_RUN. Nenhuma inferência, publicação, compra de tráfego ou chamada paga; revisão independente NOT_RUN.
+- Evidência anterior preservada: CI #2229 falhou em duas fixtures sintéticas com validade expirada (954 Python aprovados; Charon Windows e Worker PASS). Não reabrir MVP 1 para corrigir nesta entrega. CI novo não presumido aprovado; verificar HEAD na PR.
+- Próxima ação única: reconciliar prioridade central via PR AVP #39 antes de executar M2-01 com fontes autorizadas e R$ 0. Nenhum merge autorizado por esta alteração.

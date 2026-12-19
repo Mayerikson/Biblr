@@ -1,6 +1,6 @@
 # Biblr
 
-**Estúdio de produção audiovisual educativa, com IA, rastreabilidade e revisão humana.**
+**Estúdio automatizado de produção audiovisual, orientado por inteligência de audiência, rastreabilidade e revisão humana.**
 
 O Biblr é um projeto local-first que transforma uma pauta em uma produção audiovisual revisável: pesquisa e evidências, roteiro, storyboard, preparação de mídia, narração, renderização, controle de qualidade e preparação para publicação.
 
@@ -10,7 +10,7 @@ O Biblr é um projeto local-first que transforma uma pauta em uma produção aud
 
 - **Repositório canônico da aplicação:** [`video-biblico-pipeline/`](video-biblico-pipeline/).
 - **MVP 1:** 27 cenas editoriais aprovadas; prova ilustrada assistida pelo owner, com voz e imagens reais reportadas; episódio integral e publicação não concluídos.
-- **MVP 2:** prova de movimento de 10–20 segundos, depois curta original de 60–120 segundos com dois personagens e continuidade. Ainda não implementado.
+- **MVP 2:** prova de movimento de 10–20 segundos, depois curta original de 60–120 segundos com dois personagens e continuidade. O tema comercial depende de evidências de audiência; crítica externa, publicação autorizada e aprendizado integram o aceite. Ainda não implementado.
 - **Publicação:** não autorizada nesta etapa; revisão humana e direitos continuam obrigatórios.
 - **Evidências e limites:** [encerramento MVP 1 e plano MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md).
 
@@ -61,7 +61,7 @@ A estrutura detalhada está em [docs/REPOSITORY-STRUCTURE.md](docs/REPOSITORY-ST
 
 ## Escopo congelado do MVP 1
 
-Não concluir as 27 cenas do DSS001, reabrir auditorias ou gerar mídia adicional. No MVP 2, avaliar somente ferramentas necessárias ao piloto de movimento; outras vertentes, distribuição e analytics avançado ficam fora do caminho crítico.
+Não concluir as 27 cenas do DSS001, reabrir auditorias ou gerar mídia adicional. No MVP 2, reutilizar motores editoriais para selecionar a oportunidade, validar motion e fechar um ciclo mínimo de feedback externo e audiência real após autorização. O nicho bíblico é uma linha editorial inicial, não uma limitação; futura integração com ICS não duplica o motor audiovisual. Analytics avançado e integração ICS ficam fora do caminho crítico.
 
 ## Licença
 
