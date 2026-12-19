@@ -765,3 +765,12 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - No ICS, PIA or AVP repository was modified. AVP's machine-readable active-delivery YAML records Biblr WIP=1 active / ICS paused; its human-readable board remains stale from 12/15 and is recorded for a separate AVP documentation reconciliation.
 - Initial PR #181 head `36ddf1dea3644f9aeda8736f3da9be69cd54c731` CI run #2365 failed at `git diff --check` due trailing whitespace in the new engine document; no test assertion failure was reported. Revised head `cabd0c8e898c444a0d2f4e13fa15df89a52f2f29` run #2366 also found trailing whitespace in the audit document. Both Markdown files have been cleaned; exact-head CI must be rerun before merge.
 - Full findings and source references: [SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md](docs/SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).
+
+
+## 2026-12-19 — Source Ingestion Engine checkpoint
+
+Current operational checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](SOURCE-INGESTION-CHECKPOINT-2026-12-19.md).
+
+PR #181 remains open and unmerged on `feat/source-ingestion-engine-v1`, head `07fc6af212c9065f78db0759ed3c7e02eb008acf`. Exact-head CI: `charon-windows` PASS, `authority-worker` PASS, `testes` FAIL (1 failed, 1033 passed, 26 subtests passed). The sole failure is `test_trends_market_limit`: curated-locale validation currently runs before the maximum-market-count guard. Next action is to move the count guard before locale validation, retain both checks, and rerun exact-head CI. Do not merge until all required checks pass.
+
+The transversal audit is complete. SIRO-001 in ICS is a documentation-only architecture reference; reusable patterns were recorded without copying ICS code. Biblr's four-provider ingestion path, canonical Observation integration, source isolation, deduplication, bounds, India Trends coverage and BigQuery Sandbox SQL pack are documented. India BigQuery queries were not executed; no live sources were homologated. India-specific GDELT publisher-country filtering remains an uncommitted experiment and is outside current PR acceptance. No scheduler, OAuth, credentials, deployment, new dependency, billing or cost was introduced. ICS remains paused; PIA frozen/read-only; AVP governance-only.

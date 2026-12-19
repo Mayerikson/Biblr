@@ -1345,3 +1345,12 @@ não adaptar os fatos para combinar com o plano.
 - PIA remains frozen/read-only. AVP machine-readable active-delivery says Biblr active WIP=1 / ICS paused; human-readable ACTIVE-DELIVERY.md is stale from 12/15 and requires separate AVP reconciliation. No other repository changed.
 - PR #181 CI runs #2365/#2366 stopped at `git diff --check` because new Markdown docs contained trailing whitespace; no test assertion failure was reported. The docs have been cleaned; exact-head CI must be rerun before merge.
 - Detailed audit: [Source Ingestion Transversal Audit](video-biblico-pipeline/docs/SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).
+
+
+## 2026-12-19 — Source Ingestion Engine checkpoint
+
+Current operational checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](SOURCE-INGESTION-CHECKPOINT-2026-12-19.md).
+
+PR #181 remains open and unmerged on `feat/source-ingestion-engine-v1`, head `07fc6af212c9065f78db0759ed3c7e02eb008acf`. Exact-head CI: `charon-windows` PASS, `authority-worker` PASS, `testes` FAIL (1 failed, 1033 passed, 26 subtests passed). The sole failure is `test_trends_market_limit`: curated-locale validation currently runs before the maximum-market-count guard. Next action is to move the count guard before locale validation, retain both checks, and rerun exact-head CI. Do not merge until all required checks pass.
+
+The transversal audit is complete. SIRO-001 in ICS is a documentation-only architecture reference; reusable patterns were recorded without copying ICS code. Biblr's four-provider ingestion path, canonical Observation integration, source isolation, deduplication, bounds, India Trends coverage and BigQuery Sandbox SQL pack are documented. India BigQuery queries were not executed; no live sources were homologated. India-specific GDELT publisher-country filtering remains an uncommitted experiment and is outside current PR acceptance. No scheduler, OAuth, credentials, deployment, new dependency, billing or cost was introduced. ICS remains paused; PIA frozen/read-only; AVP governance-only.

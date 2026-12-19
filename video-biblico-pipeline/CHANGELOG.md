@@ -409,3 +409,9 @@ Novidades:
 - Added fail-closed Python HTTPS adapter, exact approval/evidence byte pinning, local-only credential generation and read-only operation status CLI.
 - Added synthetic Node/pytest coverage, Windows-native adapter tests and Wrangler dry-run/SQLite smoke validation in CI.
 - Cloudflare deployment, secrets provisioning, Google OAuth and TTS remain NOT_RUN. Both TTS gates stay disabled; no paid synthesis or automatic retry is enabled.
+
+## Unreleased — Source Ingestion Engine checkpoint (2026-12-19)
+
+- PR #181 remains open; exact-head CI is not green. Two jobs pass; test job has one failure in market-limit validation order (1,033 passed, 26 subtests passed).
+- Next: validate requested-market count before curated locale mapping, preserve both guards, rerun exact-head CI; do not merge before all required checks pass.
+- Checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](docs/SOURCE-INGESTION-CHECKPOINT-2026-12-19.md).
