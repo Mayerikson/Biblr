@@ -23,6 +23,7 @@ DIMENSION_WEIGHTS = {
     "factual_feasibility": 5,
 }
 REQUIRED_DIMENSIONS = frozenset({"demand", "audience_fit"})
+ISOLATED_PROVIDER_IDS = frozenset({"youtube_api", "youtube_analytics_api"})
 SOURCE_POLICIES = frozenset({
     "cross_source_composable",
     "manual_qualitative",
@@ -114,6 +115,18 @@ def assess_topic(
             or any(not isinstance(item, str) or not item.strip() for item in source_ids)
         ):
             raise EditorialOpportunityError(f"{name}.source_ids deve conter referências")
+        provider_ids = record.get("provider_ids")
+        if (
+            not isinstance(provider_ids, Sequence)
+            or isinstance(provider_ids, (str, bytes))
+            or not provider_ids
+            or any(not isinstance(item, str) or not item.strip() for item in provider_ids)
+        ):
+            raise EditorialOpportunityError(f"{name}.provider_ids deve conter provedores")
+        if any(item.lower() in ISOLATED_PROVIDER_IDS for item in provider_ids):
+            raise EditorialOpportunityError(
+                f"{name} contém métricas YouTube isoladas e não pode compor o score"
+            )
         policy = record.get("source_policy")
         if not isinstance(policy, str) or policy not in SOURCE_POLICIES:
             raise EditorialOpportunityError(f"{name}.source_policy inválida")
@@ -134,6 +147,7 @@ def assess_topic(
             "weight": DIMENSION_WEIGHTS[name],
             "evidence_count": count,
             "source_ids": sorted(set(source_ids)),
+            "provider_ids": sorted(set(provider_ids)),
             "source_policy": policy,
             "notes": str(record.get("notes", "")).strip(),
         }
