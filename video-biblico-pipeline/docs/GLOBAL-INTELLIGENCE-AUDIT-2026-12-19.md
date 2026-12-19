@@ -1,7 +1,7 @@
 # Biblr — auditoria de inteligência editorial global
-**Data:** 2026-12-19  
-**Tipo:** auditoria documental e estática; sem alteração de runtime  
-**Escopo:** Google Trends, Google Alerts/RSS, fontes locais de busca, histórico, mercados e localização multilíngue  
+**Data:** 2026-12-19
+**Tipo:** auditoria documental e estática; sem alteração de runtime
+**Escopo:** Google Trends, Google Alerts/RSS, fontes locais de busca, histórico, mercados e localização multilíngue
 **Orçamento incremental:** R$ 0; nenhum serviço pago, coleta externa ou credencial foi ativado nesta auditoria.
 
 ## 1. Parecer executivo
