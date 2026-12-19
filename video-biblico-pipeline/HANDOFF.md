@@ -8,7 +8,7 @@
 
 ---
 
-> **Checkpoint vigente de produto (19/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). PR #165, PR #166 e AVP PR #39 estão merged; o WIP=1 canônico é BIBLR-MVP2-MOTION-001. ICS permanece pausado; PIA congelado. O MVP 1 ilustrado está congelado; não concluir DSS001.
+> **Checkpoint vigente de produto (19/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). PR #165, PR #166, PR #167, AVP PR #39 e AVP PR #40 estão merged; o WIP=1 canônico é BIBLR-MVP2-MOTION-001. ICS permanece pausado; PIA congelado. O MVP 1 ilustrado está congelado; não concluir DSS001.
 
 > **Checkpoint de dados:** o SQLite foi verificado em modo somente leitura e exportado sem caminhos locais, cache ou segredos: [checkpoint atual](docs/checkpoints/CURRENT.md) e [snapshot JSON](docs/checkpoints/DSS001-operational-checkpoint-2026-12-18.json). O banco não contém tabelas/snapshots de Trends nem feeds/entradas de Alerts; M2-01B está BLOCKED por ausência de sinais. O MP4 não foi anexado nem inspecionado.
 
@@ -654,7 +654,7 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - PASS (inspeção GitHub): PRs #93, #94, #95, #97, #98 e #66 merged; #56, #147 e #164 draft; issue #160 aberta; CI #2226 de #164 SUCCESS. CLI e referências Antares/Piloto Rute lidos em main.
 - Avaliação do proprietário: voz e amostra ilustrada aprovadas como aprendizado, continuidade e atuação insuficientes; 27 cenas completas não produzidas. Ver documento de fechamento.
 - NOT_RUN: novos testes locais, geração, render, publicação, revisão independente. Nenhuma alteração de runtime ou custo novo.
-- Próxima ação histórica, agora superada: reconciliar WIP central. AVP PR #39 foi merged; M2-01A está concluída, M2-01B está BLOCKED por ausência de dados de Trends/Alerts e M2-01C está NOT_RUN. Consulte docs/checkpoints/CURRENT.md.
+- Próxima ação histórica, agora superada: reconciliar WIP central. AVP PR #39 foi merged; M2-01A está concluída, M2-01B está BLOCKED por ausência de dados de Trends/Alerts e M2-01C está NOT_RUN. AVP PR #40 sincronizou o board central e o próximo passo. Consulte docs/checkpoints/CURRENT.md.
 
 ## 18/12/2026 — refinamento comercial do MVP 2 (PR #165)
 

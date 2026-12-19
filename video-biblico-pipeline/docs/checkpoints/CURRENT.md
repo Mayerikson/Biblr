@@ -1,7 +1,7 @@
 # Biblr — operational checkpoint
 
 **Status:** CHECKPOINTED — GitHub-first workflow and WIP transition merged; M2-01 BLOCKED on missing editorial signal data. No local files modified.
-**As of:** 2026-12-19 00:10 BRT.
+**As of:** 2026-12-19 00:17 BRT.
 **Source:** owner-uploaded estado.sqlite3.
 **Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).
 **Operating contract:** [GitHub-first operating model](../REMOTE-FIRST-OPERATING-MODE.md).
@@ -9,11 +9,14 @@
 ## 1. GitHub state
 
 - Repository: Mayerikson/Biblr (public; all committed content is public).
-- Default branch: main.
+- Default branch: main; Biblr HEAD 34879404cd7671dcabba48c7621cdeae0e02e16b.
+- AVP main HEAD: d817e62344a2db8c9975d9f701e13b2a7f28ab94.
 - Biblr PR #165 — MVP 1 closure / MVP 2 scope: **MERGED** 2026-12-19 02:56:23Z; merge commit 5f4f40248046c843a30945358aee581972ed82c2; merge CI #2243 SUCCESS.
 - Biblr PR #166 — GitHub-first workflow / safe SQLite exporter: **MERGED** 2026-12-19 03:07:54Z; merge commit 504543fd39bc74e0b92d77ba83f88ed4c363e17a; CI #2262 SUCCESS (959 tests).
 - AVP PR #39 — WIP=1 portfolio reconciliation: **MERGED** 2026-12-19 03:08:44Z; merge commit 775fe99aeaba5e0ec2b5213bc9172b3d8efa639a; PR CI #38 SUCCESS (portfolio validator + 6/6 tests).
-- Canonical portfolio WIP: BIBLR-MVP2-MOTION-001 ACTIVE; ICS PAUSED; PIA FROZEN.
+- Biblr PR #167 — M2-01 data readiness checkpoint: **MERGED**; commit 34879404cd7671dcabba48c7621cdeae0e02e16b; PR CI #2276 SUCCESS (960 tests).
+- AVP PR #40 — post-merge M2-01 readiness board: **MERGED**; commit d817e62344a2db8c9975d9f701e13b2a7f28ab94; CI #40 SUCCESS (6/6 tests).
+- Canonical portfolio WIP: BIBLR-MVP2-MOTION-001 ACTIVE; ICS PAUSED; PIA FROZEN. AVP board now records M2-01 as BLOCKED on data access.
 - Biblr PR #164 remains OPEN / DRAFT, stacked on PR #147; it is not part of the main baseline.
 
 ## 2. SQLite integrity and provenance
