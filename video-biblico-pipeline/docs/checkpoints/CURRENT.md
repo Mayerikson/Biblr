@@ -1,7 +1,7 @@
 # Biblr — operational checkpoint
 
 **Status:** M2-01B — first actual Wikimedia sample validated; BigQuery Sandbox query pack prepared; Trends export, source homologation and market ranking remain BLOCKED.
-**As of:** 2026-12-19 (main HEAD b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12; CI #2345 SUCCESS; Wikimedia capture 08:15 BRT).
+- PR #178 MERGED at `fae707da4f96f08eccfb9c10ca7d80b3c710bd2d`; branch `docs/bigquery-trends-sandbox-readonly-001`, tested head `d9eafcb8ba5b8ebf0fb34c6efe33be0ce32eebbf`; PR CI #2352 SUCCESS (1,018 tests + 26 subtests; Authority Worker and Charon Windows PASS); post-merge CI #2353 SUCCESS.
 **Source:** owner-uploaded estado.sqlite3.
 **Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).
 **Operating contract:** [GitHub-first operating model](../REMOTE-FIRST-OPERATING-MODE.md).
