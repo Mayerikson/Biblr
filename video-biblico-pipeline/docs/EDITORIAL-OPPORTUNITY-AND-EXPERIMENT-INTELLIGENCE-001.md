@@ -1,10 +1,10 @@
 # Editorial Opportunity & Experiment Intelligence 001
 
-**Status:** especificação de fundação proposta para o MVP 2; documentação, sem runtime novo nesta PR.  
-**Data:** 2026-12-19.  
-**Owner:** Founder.  
-**WIP:** parte da entrega canônica `BIBLR-MVP2-MOTION-001`; não abre uma segunda entrega.  
-**Orçamento incremental:** R$ 0.  
+**Status:** especificação de fundação e primeiro contrato puro implementado para o MVP 2; sem integração ao runtime de produção nesta PR.
+**Data:** 2026-12-19.
+**Owner:** Founder.
+**WIP:** parte da entrega canônica `BIBLR-MVP2-MOTION-001`; não abre uma segunda entrega.
+**Orçamento incremental:** R$ 0.
 **Referências:** [auditoria global](GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md), [encerramento MVP 1 / plano MVP 2](MVP1-CLOSURE-MVP2-PLAN.md), [Market Benchmark Intelligence — PR #149](https://github.com/Mayerikson/Biblr/pull/149).
 
 ## 1. Decisão de produto
