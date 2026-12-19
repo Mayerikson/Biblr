@@ -91,7 +91,7 @@ def test_isolated_source_cannot_be_used_in_composite_score():
             {
                 "demand": _dimension(80),
                 "audience_fit": _dimension(70),
-                "attention": _dimension(95, policy="isolated", provider="youtube_api"),
+                "attention": _dimension(95, policy="isolated"),
                 "editorial_gap": _dimension(70),
             },
         )
