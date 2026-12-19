@@ -13,7 +13,7 @@
 > externa validada. Quando houver dúvida, inspecione o código e os
 > testes atuais.
 
-**Última atualização deste registro:** 18/12/2026\
+**Última atualização deste registro:** 19/12/2026\
 **Repositório:** https://github.com/Mayerikson/Biblr\
 **Versão atual:** 0.3.0 (baseline técnico auditado; MVP ainda em desenvolvimento)\
 **Iniciativas aprovadas:** Biblr Affiliate Commerce e Biblr Audience
@@ -41,7 +41,7 @@ Antes de responder ou editar:
     `video-biblico-pipeline/HANDOFF.md` e
     `video-biblico-pipeline/AGENTS.md`.
 3.  Confira o estado real do GitHub, da branch, do Pull Request e do CI.
-    O estado abaixo é um retrato de 02/12/2026 e pode ter mudado.
+    O estado histórico abaixo pode estar desatualizado; o estado vigente está em video-biblico-pipeline/docs/checkpoints/CURRENT.md e deve ser confirmado no GitHub.
 4.  Inspecione o código atual antes de sugerir ou implementar uma
     funcionalidade. Preserve o que já existe.
 5.  Leia as seções **Biblr Affiliate Commerce** e **Biblr Audience
