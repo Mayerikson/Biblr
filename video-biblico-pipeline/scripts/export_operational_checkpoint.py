@@ -208,6 +208,45 @@ def build_snapshot(database: str | Path) -> dict[str, Any]:
                 "status": latest.get("status"),
             }
 
+        trend_tables = {
+            "trend_snapshots", "trend_items", "trend_current",
+            "trend_history", "trend_history_verified",
+        }
+        alert_tables = {
+            "alert_feeds", "alert_runs", "alert_entries", "alert_imports",
+        }
+        current_trends = []
+        current_trend_count = 0
+        if {"trend_snapshots", "trend_items", "trend_current"}.issubset(tables):
+            current_trend_count = int(connection.execute(
+                "SELECT COUNT(*) FROM trend_current c "
+                "JOIN trend_items i ON i.snapshot_id=c.snapshot_id AND i.geo=c.geo"
+            ).fetchone()[0])
+            current_trends = [
+                dict(row) for row in connection.execute(
+                    """
+                    SELECT i.geo, i.title, i.traffic_label, i.published_at,
+                           s.fetched_at, s.payload_sha256
+                    FROM trend_current c
+                    JOIN trend_snapshots s ON s.snapshot_id=c.snapshot_id
+                    JOIN trend_items i ON i.snapshot_id=s.snapshot_id AND i.geo=s.geo
+                    ORDER BY i.geo, i.title
+                    LIMIT 500
+                    """
+                ).fetchall()
+            ]
+
+        latest_alert_run = None
+        if "alert_runs" in tables:
+            row = connection.execute(
+                """
+                SELECT run_id, fetched_at, status, entries_seen, entries_new, error_code
+                FROM alert_runs ORDER BY fetched_at DESC, run_id DESC LIMIT 1
+                """
+            ).fetchone()
+            if row:
+                latest_alert_run = dict(row)
+
         return {
             "schema_version": SCHEMA_VERSION,
             "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -232,6 +271,38 @@ def build_snapshot(database: str | Path) -> dict[str, Any]:
             "episodes": episodes,
             "approvals": approvals,
             "artifacts": artifacts,
+            "editorial_intelligence": {
+                "trend_schema_present": trend_tables.issubset(tables),
+                "trend_snapshots": _count(connection, tables, "trend_snapshots"),
+                "trend_items": _count(connection, tables, "trend_items"),
+                "trend_current_markets": _count(connection, tables, "trend_current"),
+                "trend_history_observations": _count(connection, tables, "trend_history"),
+                "trend_history_verified": _count(
+                    connection, tables, "trend_history_verified"
+                ),
+                "trend_latest_snapshot_at": (
+                    connection.execute(
+                        "SELECT MAX(fetched_at) FROM trend_snapshots"
+                    ).fetchone()[0]
+                    if "trend_snapshots" in tables else None
+                ),
+                "current_trend_count": current_trend_count,
+                "current_trends_truncated": current_trend_count > len(current_trends),
+                "current_trends": current_trends,
+                "alert_schema_present": alert_tables.issubset(tables),
+                "alert_feeds": _count(connection, tables, "alert_feeds"),
+                "alert_runs": _count(connection, tables, "alert_runs"),
+                "alert_entries": _count(connection, tables, "alert_entries"),
+                "alert_imports": _count(connection, tables, "alert_imports"),
+                "alert_run_status": _group_counts(
+                    connection, tables, "alert_runs", "status"
+                ),
+                "latest_alert_run": latest_alert_run,
+                "privacy_note": (
+                    "Alert feed URLs, labels and entry titles are intentionally excluded "
+                    "because feed URLs may contain private account identifiers."
+                ),
+            },
             "research": {
                 "sources": _count(connection, tables, "research_sources"),
                 "source_verification_status": _group_counts(
