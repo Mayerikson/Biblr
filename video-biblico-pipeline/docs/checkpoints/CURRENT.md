@@ -9,7 +9,7 @@
 ## 1. GitHub state
 
 - Repository: Mayerikson/Biblr (public; all committed content is public).
-- Default branch: main; Biblr HEAD 5794000f5ffc195b5f2a5c06229e9ac4a764c992.
+- Default branch: main; observed baseline before this PR 2ba32c24d9f56388fccb7667717cb9aaee725000.
 - AVP main HEAD: d817e62344a2db8c9975d9f701e13b2a7f28ab94.
 - Biblr PR #165 — MVP 1 closure / MVP 2 scope: **MERGED** 2026-12-19 02:56:23Z; merge commit 5f4f40248046c843a30945358aee581972ed82c2; merge CI #2243 SUCCESS.
 - Biblr PR #166 — GitHub-first workflow / safe SQLite exporter: **MERGED** 2026-12-19 03:07:54Z; merge commit 504543fd39bc74e0b92d77ba83f88ed4c363e17a; CI #2262 SUCCESS (959 tests).
@@ -93,6 +93,13 @@ The raw SQLite file was **not** committed because the repository is public and t
 
 ## 8. P0 registry foundation — 2026-12-19
 
-- [Contract implementation and transversal audit](../INTELLIGENCE-REGISTRY-P0.md): offline source/topic/observation types; 7 isolated tests and compileall PASS; full CI pending. No raw operational data changed.
+- [Contract implementation and transversal audit](../INTELLIGENCE-REGISTRY-P0.md): offline source/topic/observation types; 7 isolated tests and compileall PASS; PR #171 merged; post-merge CI #2321 SUCCESS. No raw operational data changed.
 - M2-01B remains BLOCKED for real source evidence. No second delivery, cost, provider activation or editorial approval.
 - Next action: connect reviewed versioned manifests to the existing M2-01 offline report, fail closed for unreviewed or unresolved signals.
+
+
+## 9. Registry manifest preflight — 2026-12-19
+
+- PR #171 post-merge CI [#2321](https://github.com/Mayerikson/Biblr/actions/runs/50440656826) SUCCESS at baseline SHA `2ba32c24d9f56388fccb7667717cb9aaee725000`.
+- This slice: [manifest contract and transversal evidence](../INTELLIGENCE-REGISTRY-MANIFEST-V1.md), [mandatory cycle](../DEVELOPMENT-CYCLE.md). 14 registry tests PASS; full CLI/CI pending at commit preparation. No real source observations, no score and no provider activation.
+- Next action: bind RSS/CSV import provenance to observation contract. Data homologation, shortlist and motion proof remain blocked/not run. WIP unchanged; no added cost.

@@ -198,3 +198,8 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 - Decisão: contratos imutáveis em Python padrão, sem criar novo serviço ou banco; matching exato curado por locale, colisões explícitas, séries comparáveis identificadas e fontes sem revisão inelegíveis. Ver [P0](INTELLIGENCE-REGISTRY-P0.md).
 - Alternativas rejeitadas nesta etapa: tradução/fuzzy matching automático (risco de confundir entidades), dependência SaaS (custo/termos), duplicar Research/Trend Store (acoplamento).
 - Rollback: reverter PR isolada; nenhuma migração ou efeito externo. Revisar antes do ranking operacional. Owner autorizou a sequência de desenvolvimento; CI e homologação ainda pendentes.
+
+
+## ADR — M2-01 registry manifest preflight (2026-12-19)
+
+- Contexto: relatórios legados não comprovam vínculo de identidade, fonte e observação. Decisão: manifestos locais versionados e validados com biblioteca padrão; relatório opt-in separa metadados de triagem antiga e nunca libera score. Sem nova base, serviço, dependência ou provedor. Rejeitada promoção direta de score legado; integração real depende de proveniência/adaptadores. Rollback por revert sem migração. Ver [implementação e auditoria](INTELLIGENCE-REGISTRY-MANIFEST-V1.md).

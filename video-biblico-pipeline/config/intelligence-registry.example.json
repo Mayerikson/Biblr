@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source_id": "trends.rss",
+      "provider_id": "google_trends",
+      "classification": "UNVERIFIED",
+      "policy": "not_approved",
+      "countries": [
+        "BR"
+      ],
+      "locales": [
+        "pt-BR"
+      ],
+      "reliability": "UNKNOWN"
+    },
+    {
+      "source_id": "trends.csv",
+      "provider_id": "google_trends",
+      "classification": "UNVERIFIED",
+      "policy": "not_approved",
+      "countries": [
+        "BR"
+      ],
+      "locales": [
+        "pt-BR"
+      ],
+      "reliability": "UNKNOWN"
+    },
+    {
+      "source_id": "alerts.rss",
+      "provider_id": "curated_rss",
+      "classification": "UNVERIFIED",
+      "policy": "not_approved",
+      "countries": [
+        "BR"
+      ],
+      "locales": [
+        "pt-BR"
+      ],
+      "reliability": "UNKNOWN"
+    }
+  ],
+  "topics": [
+    {
+      "topic_id": "ruth-naomi",
+      "definition": "Narrative of Ruth and Naomi in the Book of Ruth",
+      "provenance": "Example technical candidate in MVP2 plan; aliases not an audience observation or editorial approval",
+      "aliases": [
+        {
+          "locale": "pt-BR",
+          "label": "Rute e Noemi"
+        },
+        {
+          "locale": "en",
+          "label": "Ruth and Naomi"
+        }
+      ]
+    }
+  ]
+}

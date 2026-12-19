@@ -1,3 +1,8 @@
+## Unreleased — registry manifest preflight (2026-12-19)
+
+- Carregamento local de manifestos versionados, limites, rejeição de chaves duplicadas, hash de entrada e preflight de observações; opção `topics report --registry-manifest` separa triagem legada não governada, não autoriza ranking.
+- Protocolo transversal obrigatório documentado; 14 testes focados PASS, CI integral pendente.
+
 ## Unreleased — P0 Intelligence Registry (2026-12-19)
 
 - Contratos offline para fontes, aliases canônicos em cinco idiomas e observações com proveniência; ausência de dados e ambiguidades explícitas. Nenhuma coleta, dependência adicional ou promoção automática.

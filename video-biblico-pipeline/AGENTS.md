@@ -67,3 +67,8 @@ O GitHub é a fonte de verdade para código, testes, documentação, decisões, 
 - O owner autorizou branches, commits, push, PRs, CI e correções sem custo dentro do roadmap. Merge apenas após aceite, CI verde e ausência de decisão/bloqueio pendente.
 - Se faltar token, acesso ou asset local, registre BLOCKED com o último SHA/CI e uma única ação de retomada. Não reinicie o trabalho nem peça o contexto inteiro novamente.
 - Gastos, deploy/ativação externa, publicação, alterações de permissões, migrações destrutivas e gates de direitos/editorial exigem autorização específica.
+
+
+## Ciclo e auditoria transversal obrigatórios
+
+Seguir `docs/DEVELOPMENT-CYCLE.md` a cada ciclo e PR: objetivo/problema, desenvolvimento e aceite, auditoria de Biblr/ICS/PIA/AVP e pesquisa externa relevante, próximo passo e checkpoint persistente. Registrar também decisões de não adoção e evidência indisponível.
