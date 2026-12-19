@@ -197,16 +197,6 @@ def build_snapshot(database: str | Path) -> dict[str, Any]:
                 )
             })
 
-        tts_runs = _fetch_dicts(
-            connection, tables, "tts_runs",
-            (
-                "id", "episode_id", "provider", "observer_run_id", "created_at",
-                "finished_at", "status", "reason", "estimated_microusd",
-                "ceiling_microusd", "planned_calls",
-            ),
-            order_by="created_at",
-        )
-
         latest_event = None
         if events:
             latest = events[-1]
@@ -278,7 +268,7 @@ def build_snapshot(database: str | Path) -> dict[str, Any]:
             "media": {
                 "image_events": image_events,
                 "narration_events": narration_events,
-                "tts_runs": tts_runs,
+                "tts_run_count": _count(connection, tables, "tts_runs"),
                 "tts_run_status": _group_counts(
                     connection, tables, "tts_runs", "status"
                 ),
