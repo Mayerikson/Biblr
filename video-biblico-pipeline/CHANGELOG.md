@@ -1,6 +1,7 @@
 ## Unreleased — BigQuery Sandbox read-only evaluation pack (2026-12-19)
 
 - PR #178 MERGED at `fae707da4f96f08eccfb9c10ca7d80b3c710bd2d`; branch `docs/bigquery-trends-sandbox-readonly-001`, tested head `d9eafcb8ba5b8ebf0fb34c6efe33be0ce32eebbf`; PR CI #2352 SUCCESS (1,018 tests + 26 subtests; Authority Worker and Charon Windows PASS); post-merge CI #2353 SUCCESS.
+- Checkpoint reconciliation PR #179 MERGED at `760db4eca7b005128063e77063d8966ea1193a82`; PR CI #2357 SUCCESS (1,018 tests + 26 subtests; all three jobs PASS); post-merge CI #2358 SUCCESS.
 - Added Brazil-scoped, partition-filtered SELECT queries for region inventory, country-level Top/Rising terms and one-region Top/Rising terms, plus a no-card Sandbox runbook and provenance checklist.
 - No live query/export or billing activation; no code, runtime, dependency, credential, database or cloud resource change. M2-01B remains blocked on real owner-run data; M2-01C NOT_RUN.
 
