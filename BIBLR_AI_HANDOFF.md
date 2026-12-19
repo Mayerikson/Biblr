@@ -1289,3 +1289,11 @@ não adaptar os fatos para combinar com o plano.
 - Local curated RSS/Atom converter and shared hardened XML parser; raw payload digest, feed-scoped series, title membership (not article count/demand), no URLs/keys/summaries in local observation output. DTD rejected at any offset/UTF encoding; over-limit feed rejected rather than silently truncated. Shared manifest encoder. No migration, network in converter, account access or cost.
 - Focused 28/28 tests PASS, compileall PASS; full CI pending preparation. Independent review false. Public Trends RSS file inaccessible via web retrieval; real dataset absent, no data fabricated. Details: video-biblico-pipeline/docs/ALERT-OBSERVATION-BRIDGE.md.
 - Next action: obtain real owner-held Trends CSV or raw public RSS capture with original metadata; optional Alerts RSS/Atom file kept private. Run the existing offline adapters and governed readiness. M2-01B BLOCKED; M2-01C NOT_RUN. No other delivery.
+
+
+## 19/12/2026 — M2-01 multi-source candidate catalog and Wikimedia bridge
+
+- PR #174 merged at ffd4c937be7cde407eff09c670043e5d47127616; [post-merge CI #2333](https://github.com/Mayerikson/Biblr/actions/runs/50442304298) SUCCESS. Active BIBLR-MVP2-MOTION-001, IN-SCOPE. Owner reconfirmed multi-source intent (not Google-only).
+- Example registry expanded to 10 UNVERIFIED source rows, YouTube isolated, non-market ZZ cannot be scoring eligible. Offline Wikimedia daily per-article user pageviews adapter binds raw JSON hash, edition, date window and counts; missing days distinct from zero, no geographic assumption. Locale is edition-language alias selector, not market. Naver parked pending Korean locale support. Research Store remains separate factual evidence.
+- 35 focused synthetic tests PASS, compileall and catalog load PASS; full CI pending at preparation; independent review false. Public Wikimedia API raw payload attempt via web retrieval not accessible, no source payload captured, no external activation or cost. See video-biblico-pipeline/docs/MULTI-SOURCE-CATALOG-WIKIMEDIA.md.
+- Next action: obtain a raw official Wikimedia Pageviews response or Trends CSV with actual request/capture context; run offline readiness. M2-01B BLOCKED on evidence, no invented ranking. ICS paused, PIA frozen.

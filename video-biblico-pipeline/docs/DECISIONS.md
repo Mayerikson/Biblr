@@ -213,3 +213,8 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 ## ADR — Offline Alerts observation bridge (2026-12-19)
 
 - Reuse existing RSS/Atom parsing in a dependency-free module and block DTD via parser callback; refuse >500 entries instead of truncating. No account access, URL dereferencing, SQLite change, new provider or dependency. Snapshot title presence with feed/payload-scoped series is not demand, article count or factual evidence. Keep raw local data private; no credentials or base URL required. Rollback by revert. See [bridge](ALERT-OBSERVATION-BRIDGE.md).
+
+
+## ADR — Multi-source catalog and global non-market observations (2026-12-19)
+
+- Decision: retain a single registry and independent source adapters. Wikimedia per-article pageviews identify project/edition, not viewer country; use reserved Biblr non-market sentinel ZZ and refuse metadata scoring eligibility for ZZ. Never map wiki language to geography or count views as search demand. Future non-market qualitative review requires explicit contract. All new source rows UNVERIFIED; YouTube isolated, Naver parked pending Korean locale. No live integration or approval. Rollback by revert. See [catalog and bridge](MULTI-SOURCE-CATALOG-WIKIMEDIA.md).

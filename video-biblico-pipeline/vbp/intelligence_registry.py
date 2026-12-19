@@ -97,7 +97,8 @@ class Source:
             and self.review_reference is not None
             and self.reviewed_until is not None
             and as_of <= self.reviewed_until
-            and country in self.countries and locale in self.locales
+            # ZZ is a non-market sentinel, never an actual audience country.
+            and country != "ZZ" and country in self.countries and locale in self.locales
         )
 
 
