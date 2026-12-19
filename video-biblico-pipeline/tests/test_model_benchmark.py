@@ -1,24 +1,28 @@
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
 from scripts import benchmark_models as benchmark
 
 
-NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+# Keep synthetic quote timestamps valid for the entire test run. The stale-price
+# tests override the expiry explicitly so they continue to exercise rejection.
+NOW = datetime.now(timezone.utc)
 
 
 def _price_manifest(tmp_path, *, amount=0.0, zero_basis="verified no-charge quota",
-                    valid_until="2026-12-18T00:00:00Z"):
+                    valid_until=None):
+    verified_at = (NOW - timedelta(minutes=1)).isoformat().replace("+00:00", "Z")
+    expiry = valid_until or (NOW + timedelta(days=1)).isoformat().replace("+00:00", "Z")
     quotes = {}
     for key, (provider, model, _env, _endpoint) in benchmark.MODELS.items():
         quotes[key] = {
             "provider": provider, "model": model, "currency": "BRL",
             "estimated_cost_brl_per_call": amount,
             "source": "https://provider.example/pricing",
-            "verified_at": "2026-12-16T00:00:00Z",
-            "valid_until": valid_until, "zero_cost_basis": zero_basis,
+            "verified_at": verified_at,
+            "valid_until": expiry, "zero_cost_basis": zero_basis,
             "review": {
                 "documentation_source": "https://provider.example/docs",
                 "api_source": "https://provider.example/api",
@@ -27,8 +31,8 @@ def _price_manifest(tmp_path, *, amount=0.0, zero_basis="verified no-charge quot
                 "commercial_terms_source": "https://provider.example/terms",
                 "data_handling": "Somente fixtures sintéticas; retenção revisada.",
                 "commercial_use": True,
-                "verified_at": "2026-12-16T00:00:00Z",
-                "valid_until": "2026-12-18T00:00:00Z",
+                "verified_at": verified_at,
+                "valid_until": expiry,
             },
         }
     path = tmp_path / "prices.json"
