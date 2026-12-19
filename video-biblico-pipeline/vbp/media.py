@@ -20,6 +20,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import wave
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from datetime import datetime, timezone
 from pathlib import Path
@@ -661,6 +662,52 @@ def _make_elevenlabs_narration(board: dict, folder: Path, cfg, texts: dict,
     return _make_paid_tts_narration(board, folder, cfg, texts, files, allow_paid, "elevenlabs")
 
 
+def _piper_model_identity(voice: str) -> tuple[Path, str, str, int]:
+    """Validate local Piper model assets and return content-addressed identity."""
+    model_path = Path(str(voice)).expanduser()
+    model_config = Path(str(model_path) + ".json")
+    try:
+        if (model_path.suffix.lower() != ".onnx" or not model_path.is_file()
+                or model_path.stat().st_size == 0 or not model_config.is_file()
+                or model_config.stat().st_size == 0):
+            raise StageResult(
+                "BLOCKED",
+                "Piper exige um modelo .onnx não vazio e seu arquivo .onnx.json correspondente; "
+                "nenhum áudio foi gerado."
+            )
+        config_data = json.loads(model_config.read_text(encoding="utf-8"))
+    except StageResult:
+        raise
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        raise StageResult(
+            "BLOCKED",
+            "A configuração JSON do modelo Piper está ausente, ilegível ou inválida; "
+            "nenhum áudio foi gerado."
+        ) from None
+    if not isinstance(config_data, dict):
+        raise StageResult(
+            "BLOCKED",
+            "A configuração JSON do modelo Piper deve conter um objeto; nenhum áudio foi gerado."
+        )
+    audio_config = config_data.get("audio")
+    sample_rate = audio_config.get("sample_rate") if isinstance(audio_config, dict) else None
+    if (isinstance(sample_rate, bool) or not isinstance(sample_rate, int)
+            or not 8000 <= sample_rate <= 192000):
+        raise StageResult(
+            "BLOCKED",
+            "A configuração Piper precisa declarar audio.sample_rate válido; nenhum áudio foi gerado."
+        )
+    try:
+        model_hash = sha256_file(model_path)
+        config_hash = sha256_file(model_config)
+    except OSError:
+        raise StageResult(
+            "BLOCKED",
+            "Não foi possível calcular a identidade dos arquivos do modelo Piper; nenhum áudio foi gerado."
+        ) from None
+    return model_path, model_hash, config_hash, sample_rate
+
+
 def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
                    *, observer_run_id: str | None = None, budget: Budget | None = None) -> dict:
     folder = ep_dir / "audio"
@@ -686,9 +733,22 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
 
     voice = {"piper": cfg.get_path("narracao.piper_modelo", ""),
              "edge": cfg.get_path("narracao.edge_voz", "pt-BR-AntonioNeural")}.get(provider, "")
+    piper_identity = _piper_model_identity(voice) if provider == "piper" else None
     for sc in board["cenas"]:
         stem, text = scene_name(sc["id"]), texts[sc["id"]]
-        key = sha256_text(provider, str(voice), text, str(wpm) if provider == "silencio" else "")
+        key_parts = [provider, str(voice), text, str(wpm) if provider == "silencio" else ""]
+        if piper_identity:
+            key_parts.extend(piper_identity[1:3])
+            try:
+                current_identity = (
+                    sha256_file(piper_identity[0]),
+                    sha256_file(Path(str(piper_identity[0]) + ".json")),
+                )
+            except OSError:
+                raise RuntimeError("Modelo Piper ou metadados desapareceram durante a execução") from None
+            if current_identity != piper_identity[1:3]:
+                raise RuntimeError("Modelo Piper ou metadados foram alterados durante a execução")
+        key = sha256_text(*key_parts)
         found = _find(folder, stem, AUD_EXT)
         if found and files.reusable(stem, found, key):
             reused += 1
@@ -700,11 +760,37 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
                  "-t", f"{dur:.2f}", str(target)])
         elif provider == "piper":
-            proc = subprocess.run(["piper", "--model", voice, "--output_file", str(target)],
-                                  input=text, text=True, encoding="utf-8", capture_output=True)
+            model_path = piper_identity[0]
+            try:
+                proc = subprocess.run(
+                    ["piper", "--model", str(model_path), "--output_file", str(target)],
+                    input=text, text=True, encoding="utf-8", capture_output=True, timeout=300,
+                )
+            except subprocess.TimeoutExpired:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("Piper excedeu o limite local de 300 segundos") from None
+            except OSError:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("não foi possível iniciar o executável Piper") from None
             if proc.returncode != 0:
                 target.unlink(missing_ok=True)
-                raise RuntimeError(f"piper falhou: {proc.stderr[-300:]}")
+                raise RuntimeError(f"Piper encerrou com código {proc.returncode}")
+            try:
+                current_identity = (
+                    sha256_file(model_path),
+                    sha256_file(Path(str(model_path) + ".json")),
+                )
+            except OSError:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("Modelo Piper ou metadados desapareceram durante a síntese") from None
+            if current_identity != piper_identity[1:3]:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("Modelo Piper ou metadados foram alterados durante a síntese")
+            try:
+                _validate_piper_wav(target, expected_rate=piper_identity[3])
+            except RuntimeError:
+                target.unlink(missing_ok=True)
+                raise
         elif provider == "edge":
             try:
                 run(["edge-tts", "--voice", str(voice), f"--text={text}", "--write-media", str(target)])
@@ -714,12 +800,49 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
         else:
             missing.append(f"{stem}.wav")
             continue
+        if piper_identity:
+            try:
+                final_identity = (
+                    sha256_file(piper_identity[0]),
+                    sha256_file(Path(str(piper_identity[0]) + ".json")),
+                )
+            except OSError:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("Modelo Piper ou metadados desapareceram antes do registro do áudio") from None
+            if final_identity != piper_identity[1:3]:
+                target.unlink(missing_ok=True)
+                raise RuntimeError("Modelo Piper ou metadados foram alterados antes do registro do áudio")
         files.record(stem, target, key, generated=True)
         made += 1
     if missing:
         raise StageResult("BLOCKED", f"provedor 'externo': grave/gere a narração a partir de audio/textos.json e salve "
                                      f"{len(missing)} arquivo(s) em {folder} (ex.: {missing[0]})")
     return {"provedor": provider, "geradas": made, "reaproveitadas": reused}
+
+
+def _validate_piper_wav(path: Path, expected_rate: int | None = None) -> None:
+    """Reject missing, truncated or structurally invalid local Piper output."""
+    try:
+        if not path.is_file() or path.stat().st_size <= 44:
+            raise RuntimeError("Piper não produziu um WAV válido")
+        with wave.open(str(path), "rb") as audio:
+            channels = audio.getnchannels()
+            width = audio.getsampwidth()
+            rate = audio.getframerate()
+            frames = audio.getnframes()
+            if channels not in (1, 2) or width not in (1, 2, 3, 4):
+                raise RuntimeError("Piper produziu WAV com formato PCM não suportado")
+            if not 8000 <= rate <= 192000 or frames <= 0:
+                raise RuntimeError("Piper produziu WAV vazio ou com taxa inválida")
+            if expected_rate is not None and rate != expected_rate:
+                raise RuntimeError(
+                    "Piper produziu WAV com taxa diferente de audio.sample_rate do modelo"
+                )
+            raw = audio.readframes(frames)
+            if len(raw) != frames * channels * width:
+                raise RuntimeError("Piper produziu WAV truncado")
+    except (EOFError, OSError, wave.Error) as exc:
+        raise RuntimeError("Piper produziu WAV corrompido ou ilegível") from exc
 
 
 # ------------------------------------------------------------------ legendas
