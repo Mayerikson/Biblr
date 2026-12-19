@@ -16,7 +16,7 @@ import sys
 
 from . import trend_intelligence as trends
 from .intelligence_registry import LOCALES, Observation, normalize_alias
-from .registry_reporting import MAX_BYTES, MAX_ROWS
+from .registry_reporting import MAX_BYTES, MAX_ROWS, encode_observation_bundle as encode
 
 
 def _timestamp(value):
@@ -92,10 +92,6 @@ def convert(payload: bytes, *, kind: str, geo: str, locale: str, collected_at: d
         raise ValueError("observation bundle exceeds byte limit")
     return body, {"payload_sha256": digest, "observations": len(rows),
                   "source_homologated": False, "ranking_authorized": False, **audit}
-
-
-def encode(body):
-    return (json.dumps(body, ensure_ascii=True, allow_nan=False, separators=(",", ":")) + "\n").encode("utf-8")
 
 
 def main(argv=None):

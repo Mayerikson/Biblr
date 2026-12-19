@@ -1,3 +1,8 @@
+## Unreleased — offline Alerts observation bridge (2026-12-19)
+
+- Shared bounded RSS/Atom parser, full XML DTD rejection and no silent truncation; local converter emits capture-day title membership with payload/series provenance and unknown coverage. No feed URL, entry key, article URL or summary fields emitted. Shared observation encoder.
+- 28 focused tests PASS; compileall PASS; full CI pending preparation. Real sources unhomologated.
+
 ## Unreleased — offline Trends provenance bridge (2026-12-19)
 
 - Shared CSV parser and local RSS/CSV converter to version 1 observations, with payload hash and export-scoped series. Missing/censored values and unknown coverage remain non-promotable. No new provider or state mutation.

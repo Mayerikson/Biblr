@@ -1,18 +1,14 @@
 """Curated RSS/Atom alert intake; signals remain unverified until reviewed."""
 from __future__ import annotations
-import hashlib, json, re, sqlite3, uuid, xml.etree.ElementTree as ET
+import hashlib, json, sqlite3, uuid
 from datetime import datetime, timezone
-from html.parser import HTMLParser
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import urlsplit
 from .editorial_profiles import load_profile
 from .research_discovery import SafeWebFetcher, ResearchDiscoveryError
 from .research_store import ResearchStore
 from .research_cli import ingest_url
 
-MAX_BYTES=1_000_000
-MAX_ENTRIES=500
-ATOM="{http://www.w3.org/2005/Atom}"
-XML_TYPES={"application/rss+xml","application/atom+xml","application/xml","text/xml"}
+from .alert_feed_parser import AlertIntelligenceError, MAX_BYTES, MAX_ENTRIES, ATOM, XML_TYPES, parse_feed
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS alert_feeds(
  feed_id TEXT PRIMARY KEY, feed_url TEXT NOT NULL, label TEXT NOT NULL,
@@ -45,47 +41,8 @@ BEGIN SELECT RAISE(ABORT,'alert imports are append-only'); END;
 CREATE TRIGGER IF NOT EXISTS alert_imports_immutable_delete BEFORE DELETE ON alert_imports
 BEGIN SELECT RAISE(ABORT,'alert imports are append-only'); END;
 """
-class AlertIntelligenceError(ValueError): pass
-class _Text(HTMLParser):
- def __init__(self): super().__init__(convert_charrefs=True); self.parts=[]
- def handle_data(self,data): self.parts.append(data)
- def clean(self,value,limit):
-  if not value:return ""
-  self.feed(value); self.close()
-  return " ".join(" ".join(self.parts).split())[:limit]
 def _now():
  return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z")
-def _txt(value,limit):
- p=_Text()
- try:return p.clean(value or "",limit)
- except Exception:return " ".join((value or "").split())[:limit]
-def _url(value,base):
- target=urljoin(base,(value or "").strip()); p=urlsplit(target)
- if p.scheme not in {"http","https"} or not p.hostname or p.username or p.password or len(target)>2048:
-  raise AlertIntelligenceError("URL de artigo inválida")
- return urlunsplit((p.scheme.lower(),p.netloc.lower(),p.path,p.query,""))
-def parse_feed(payload,base_url,content_type):
- if not isinstance(payload,bytes) or not payload or len(payload)>MAX_BYTES: raise AlertIntelligenceError("feed vazio ou acima de 1 MB")
- if content_type not in XML_TYPES: raise AlertIntelligenceError("tipo de conteúdo não é RSS/Atom/XML")
- if b"<!DOCTYPE" in payload[:4096].upper() or b"<!ENTITY" in payload[:4096].upper(): raise AlertIntelligenceError("DTD/entities bloqueados")
- try:root=ET.fromstring(payload)
- except ET.ParseError as exc:raise AlertIntelligenceError("XML inválido") from exc
- rows=[]
- if root.tag==ATOM+"feed":
-  for e in root.findall(ATOM+"entry")[:MAX_ENTRIES]:
-   links=[x for x in e.findall(ATOM+"link") if x.attrib.get("rel","alternate") in {"","alternate"} and x.attrib.get("href")]
-   title=_txt(e.findtext(ATOM+"title"),500)
-   if title and links:
-    rows.append({"title":title,"url":_url(links[0].attrib["href"],base_url),"key":_txt(e.findtext(ATOM+"id"),1000) or links[0].attrib["href"],"published":_txt(e.findtext(ATOM+"published") or e.findtext(ATOM+"updated"),100),"summary":_txt(e.findtext(ATOM+"summary") or e.findtext(ATOM+"content"),2000)})
- elif root.tag.lower()=="rss":
-  ch=root.find("channel")
-  if ch is None:raise AlertIntelligenceError("RSS sem channel")
-  for e in ch.findall("item")[:MAX_ENTRIES]:
-   title=_txt(e.findtext("title"),500); link=e.findtext("link") or ""
-   if title and link:
-    rows.append({"title":title,"url":_url(link,base_url),"key":_txt(e.findtext("guid"),1000) or link,"published":_txt(e.findtext("pubDate"),100),"summary":_txt(e.findtext("description"),2000)})
- else:raise AlertIntelligenceError("formato esperado: RSS 2.0 ou Atom")
- return rows
 def initialize(state):
  with state.conn() as c:c.executescript(SCHEMA)
 def register_feed(state,url,label,*,editorial_profile_id="biblr-biblical"):

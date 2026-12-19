@@ -208,3 +208,8 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 ## ADR — Offline Trends provenance bridge (2026-12-19)
 
 - Decision: reuse parsers offline, keep raw export identity per digest, treat RSS membership only and censored values as null in governed path; no guessing coverage or normalization. Legacy import stays backwards compatible. No provider/network, schema migration or dependency. Rejected direct legacy aggregate promotion and automatic cross-export comparison; rollback via revert. See [bridge](TREND-OBSERVATION-BRIDGE.md).
+
+
+## ADR — Offline Alerts observation bridge (2026-12-19)
+
+- Reuse existing RSS/Atom parsing in a dependency-free module and block DTD via parser callback; refuse >500 entries instead of truncating. No account access, URL dereferencing, SQLite change, new provider or dependency. Snapshot title presence with feed/payload-scoped series is not demand, article count or factual evidence. Keep raw local data private; no credentials or base URL required. Rollback by revert. See [bridge](ALERT-OBSERVATION-BRIDGE.md).

@@ -698,3 +698,11 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Shared CSV parser extracted, RSS/CSV local converter binds original payload hash, market, locale, capture timestamp, window and distinct series. Unknown coverage and censored indices cannot authorize ranking; no SQLite write, activation, cost or publication.
 - PASS 21 focused tests, compileall and synthetic CLI smoke; full CI pending at preparation. Independent: false. Real source data NOT_RUN. See docs/TREND-OBSERVATION-BRIDGE.md and docs/checkpoints/CURRENT.md.
 - Next action: obtain actual owner export/capture metadata and run local conversion/readiness; M2-01B remains blocked, no fabricated ranking. ICS paused, PIA frozen.
+
+
+## 19/12/2026 — M2-01 offline Alerts observation bridge
+
+- PR #173 merged at f50bd22cf17c8b40c657447e715f0b0194b2c957; post-merge CI #2329 SUCCESS ([run 50441821105](https://github.com/Mayerikson/Biblr/actions/runs/50441821105)). BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE.
+- Local curated RSS/Atom converter and shared hardened XML parser; raw payload digest, feed-scoped series, title membership (not article count/demand), no URLs/keys/summaries in local observation output. DTD rejected at any offset/UTF encoding; over-limit feed rejected rather than silently truncated. Shared manifest encoder. No migration, network in converter, account access or cost.
+- Focused 28/28 tests PASS, compileall PASS; full CI pending preparation. Independent review false. Public Trends RSS file inaccessible via web retrieval; real dataset absent, no data fabricated. Details: docs/ALERT-OBSERVATION-BRIDGE.md.
+- Next action: obtain real owner-held Trends CSV or raw public RSS capture with original metadata; optional Alerts RSS/Atom file kept private. Run the existing offline adapters and governed readiness. M2-01B BLOCKED; M2-01C NOT_RUN. No other delivery.
