@@ -10,7 +10,7 @@ O Biblr mantém execução local-first para mídia e hardware, com GitHub como f
 
 - **Repositório canônico da aplicação:** [`video-biblico-pipeline/`](video-biblico-pipeline/).
 - **MVP 1:** 27 cenas editoriais aprovadas; prova ilustrada assistida pelo owner, com voz e imagens reais reportadas; episódio integral e publicação não concluídos.
-- **MVP 2:** prova de movimento de 10–20 segundos, depois curta original de 60–120 segundos com dois personagens e continuidade. O tema comercial depende de evidências de audiência; crítica externa, publicação autorizada e aprendizado integram o aceite. A fundação de seleção e avaliação de temas está especificada em [Editorial Opportunity & Experiment Intelligence 001](video-biblico-pipeline/docs/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md); ainda não implementada.
+- **MVP 2:** prova de movimento de 10–20 segundos, depois curta original de 60–120 segundos com dois personagens e continuidade. O tema comercial depende de evidências de audiência; crítica externa, publicação autorizada e aprendizado integram o aceite. A fundação de seleção e avaliação de temas está especificada em [Editorial Opportunity & Experiment Intelligence 001](video-biblico-pipeline/docs/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md), com primeiro contrato puro e testes offline em desenvolvimento; ainda não integrada ao fluxo de produção.
 - **Publicação:** não autorizada nesta etapa; revisão humana e direitos continuam obrigatórios.
 - **Evidências e limites:** [encerramento MVP 1 e plano MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md).
 
