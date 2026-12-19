@@ -145,3 +145,52 @@ Núcleo Python, SQLite, research, evidências, aprovação selada, Budget, Obser
 | M2-06 | Após aceite técnico/editorial/de direitos: preparar pacote de publicação e solicitar autorização específica do owner; publicação real e coleta de métricas são critérios de validação de mercado, não autorização implícita. Registrar exposição e limitações; concluir pelo menos um ciclo de aprendizado com recomendação para a próxima pauta. Ampliação de duração/canais e analytics avançado só depois. |
 
 Modo padrão DRY_RUN; nenhum gasto, troca de provedor, bypass de licença, autorização automática, geração externa ou publicação nesta PR. Não repetir auditorias do MVP 1. QA automatizado da entrega documental não equivale a teste do MVP 2. **Próxima ação única:** reconciliar o WIP central na [PR AVP #39](https://github.com/Mayerikson/ai-venture-powerhouse/pull/39), ainda draft, antes da execução M2-01. O aceite do MVP 2 exige demonstrar oportunidade editorial, produção, crítica externa, publicação autorizada e aprendizado com audiência; não exige um número arbitrário de views nem promete viralização.
+
+
+## 6. Catálogo de produção audiovisual recuperado
+
+O inventário consolidado está em [BIBLR-MOTION-PRODUCTION-CATALOG.md](BIBLR-MOTION-PRODUCTION-CATALOG.md). Ele separa código integrado, especificações pendentes, ferramentas avaliadas e templates/workflows externos recuperados. A listagem não autoriza instalação, importação de workflows, troca de provedor ou uso comercial. O material Sandeco/Antares é referência metodológica; não foi tratado como código-fonte auditado.
+
+A base a reaproveitar inclui Research, Trends, Alerts, Global Topic Intelligence, perfis editoriais, Storyboard/Visual Bible, Voice Lab, FFmpeg, Engine Registry, State, Observer, Budget, Compliance e procedência. O Audio Post-Production Engine está especificado, mas não implementado. HyperFrames foi avaliado, mas não instalado. Blender, Rhubarb e Mira/D3.js são candidatos, não decisões.
+
+## 7. Estimativa de prazo e cenários
+
+**Base de planejamento:** 7 horas semanais protegidas, owner + IA, orçamento incremental R$ 0 e reaproveitamento do núcleo existente. As probabilidades são julgamentos técnicos preliminares, não estatísticas calibradas.
+
+| Entrega | Favorável | Base | Adverso |
+|---|---:|---:|---:|
+| Prova de movimento 10–20 s | 2–3 semanas | 3–6 semanas | 6–10 semanas |
+| Curta 60–120 s | 6–8 semanas acumuladas | 10–16 semanas acumuladas | 16–24 semanas |
+| Curta com crítica externa, correções e ciclo de métricas após publicação autorizada | 8–10 semanas | 12–20 semanas | 20–28+ semanas |
+| Plataforma ampliada (long-form, derivados, múltiplas editorias, áudio avançado, distribuição e analytics) | 4–6 meses | 6–9 meses | 9–12+ meses ou redução de escopo |
+
+| Marco | Probabilidade preliminar |
+|---|---:|
+| Prova técnica de 10–20 s | 75–85% |
+| Curta de 60–120 s com qualidade aprovada | 55–70% |
+| Ciclo com crítica externa, publicação autorizada e métricas úteis | 40–55% |
+| Visão ampliada sem custo incremental, a 7 h/semana | 25–40% |
+
+O cenário favorável depende de ferramenta local que atenda ao teste sem exigir APIs pagas. O cenário adverso decorre principalmente de consistência de personagens, atuação, lip sync PT-BR, limites de GPU/tempo, direitos e disponibilidade de dados. A GPU local de 6 GB deve ser tratada como restrição de benchmark, não como garantia de execução de modelos de vídeo. Reduzir escopo ou testar alternativa isolada é preferível a introduzir custo ou trocar provedor silenciosamente.
+
+## 8. Shortlist temática inicial — hipóteses
+
+Nenhum tema foi selecionado por demanda comprovada. Estes títulos são candidatos de investigação, não um ranking de tendências:
+
+1. **Rute e Noemi: a promessa que mudou o destino de duas mulheres** — piloto técnico de dois personagens e continuidade; revisão teológica obrigatória e nenhuma fala inventada.
+2. **Como as pirâmides do Egito foram construídas? O que a arqueologia realmente sabe** — evergreen, forte componente visual e necessidade de distinguir evidência arqueológica de hipótese.
+3. **A origem do Carnaval: como uma festa atravessou séculos até chegar ao Brasil** — candidato sazonal/cultural para 2027, sujeito a pesquisa e prazo realista.
+
+Alternativa sazonal local: **São Sebastião: por que se tornou padroeiro do Rio?**. M2-01 deverá comparar esses candidatos com evidências, janela, concorrência, adequação editorial, fontes, viabilidade e alternativa evergreen. A seleção permanece humana.
+
+## 9. Início de execução — M2-01
+
+- **M2-01A — inventário estático:** concluído nesta atualização por leitura do código, CLI e documentos do branch. Não houve execução local nem alteração de runtime.
+- **M2-01B — relatórios locais:** pendente. Executar `research profiles`, `trends status`, `trends report`, `alerts list` e `topics report` no workspace do owner. Os comandos de relatório/listagem não exigem coleta de rede nem LLM; preservar códigos de saída e cobertura.
+- **M2-01C — shortlist baseada em evidência:** pendente dos relatórios locais. Não converter candidatos hipotéticos em ranking factual.
+
+A PR de governança do portfólio [AVP #39](https://github.com/Mayerikson/ai-venture-powerhouse/pull/39) permanece aberta em Draft e é o registro central da transição de WIP=1. Esta PR Biblr não declara a governança central mesclada. Até a reconciliação, o trabalho realizado limita-se à preparação documental e à inspeção estática, sem abrir uma segunda frente de implementação.
+
+## 10. Próxima sequência após M2-01
+
+M2-02 compara HyperFrames, Blender, Rhubarb e FFmpeg sem instalar nada; M2-03 prova 10–20 segundos com dois personagens e três ou mais planos; M2-04 produz curta original de 60–120 segundos; M2-05 exige inspeção integral, crítica externa e correções; M2-06 prepara pacote, solicita autorização específica para publicar e registra métricas disponíveis. O catálogo contém os limites e os critérios de promoção de cada ferramenta.
