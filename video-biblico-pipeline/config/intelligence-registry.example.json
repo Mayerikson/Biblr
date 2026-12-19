@@ -13,11 +13,18 @@
         "CA",
         "AU",
         "IN",
-        "JP"
+        "JP",
+        "ES",
+        "MX",
+        "CN",
+        "RU"
       ],
       "locales": [
         "pt-BR",
         "en",
+        "es",
+        "zh-CN",
+        "ru",
         "ja"
       ],
       "reliability": "UNKNOWN"
@@ -57,17 +64,21 @@
         "BR",
         "US",
         "GB",
-        "ES",
-        "MX",
         "CA",
         "AU",
         "IN",
-        "JP"
+        "JP",
+        "ES",
+        "MX",
+        "CN",
+        "RU"
       ],
       "locales": [
         "pt-BR",
         "en",
         "es",
+        "zh-CN",
+        "ru",
         "ja"
       ],
       "endpoint_reference": "https://support.google.com/trends/answer/12764470",

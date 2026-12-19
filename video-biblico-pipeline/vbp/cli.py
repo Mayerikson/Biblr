@@ -1388,7 +1388,7 @@ def main(argv: list[str] | None = None) -> int:
     sources_sub = sources.add_subparsers(dest="action", required=True)
     sc = sources_sub.add_parser("collect", help="executa coletores somente leitura; exige confirmação de rede")
     sc.add_argument("--source", action="append", choices=source_ingestion.SOURCE_IDS, required=True)
-    sc.add_argument("--geo", action="append", help="mercado Google Trends ISO; por padrão inclui BR, US, GB, CA, AU, IN e JP")
+    sc.add_argument("--geo", action="append", help="mercado Google Trends com locale curado; padrão BR, US, GB, CA, AU, IN e JP; opções adicionais ES, MX, CN e RU")
     sc.add_argument("--gdelt-query", action="append", help="consulta GDELT; máximo 5")
     sc.add_argument("--gdelt-locale", default="en", choices=sorted(source_ingestion.LOCALES))
     sc.add_argument("--wiki-page", action="append", help="página Wikimedia no formato project:article; máximo 10")

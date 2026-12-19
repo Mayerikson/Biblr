@@ -27,7 +27,7 @@ Biblr's existing `trend_intelligence.DEFAULT_GEOS` is `BR, US, GB, CA, AU, IN, J
 
 - India (`IN`) is included in the default Trends RSS collection; locale `en`.
 - Japan (`JP`) is included; locale `ja` was added to the intelligence-query registry only. This does not enable Japanese content localization.
-- Other explicitly supported query locales remain `pt-BR`, `en`, `es`, `zh-CN` and `ru`.
+- Additional curated Trends markets: `ES`, `MX`, `CN` and `RU`; their query locales are `es`, `zh-CN` and `ru`. The full curated market set is `BR, US, GB, CA, AU, IN, JP, ES, MX, CN, RU`. Other ISO markets fail closed until a locale mapping and registry entry are reviewed.
 - The default RSS list can be overridden with repeated `--geo` arguments; the existing 32-market bound remains.
 
 **India is not yet full country-targeted web search.** The Biblr DuckDuckGo HTML adapter accepts a query only and does not set a market. India coverage in V1 means Google Trends RSS `IN`, plus a prepared BigQuery Sandbox Top/Rising sample. It does not mean India-specific web results or marketplace access.
@@ -47,8 +47,8 @@ These are Sandbox query templates only. No query, account, project, export, cred
 
 ### Regional web search gate
 
-- Biblr's existing DuckDuckGo adapter has no country targeting. Its documented region URL parameter is intended for individual settings; app/extension use carries branding/advertising requirements. Do not treat the HTML endpoint as a supported regional API.
-- Brave Search API supports country and search-language parameters, but its current setup requires an API key and credit card to activate. The current R$0/no-card boundary blocks activation. ICS's existing adapter also does not set those parameters.
+- Biblr's existing DuckDuckGo adapter has no country targeting. DuckDuckGo documents `kl=in-en` for India, but says URL parameters are intended for individual use; apps/extensions must preserve branding and advertising. Do not treat the HTML endpoint as a supported regional API. Official guidance: https://duckduckgo.com/duckduckgo-help-pages/settings/params.
+- Brave Search API supports country and search-language parameters, but its current quickstart requires an API key and credit card to activate; the $5 monthly credits still require payment details. The current R$0/no-card boundary blocks activation. See https://api-dashboard.search.brave.com/documentation/services/web-search and https://api-dashboard.search.brave.com/documentation/quickstart. ICS's existing adapter also does not set those parameters.
 - Meesho, Flipkart/Shopsy, ShareChat and Moj remain SIRO candidate sources, not verified official API connectors. No scraping, authenticated-dashboard extraction, undocumented endpoints or account-session reuse.
 
 ## 4. Existing Biblr contracts reused
@@ -68,7 +68,7 @@ The `sources readiness` command evaluates stored observations against the existi
 ## 5. Bounded operation
 
 - Network collection requires `--confirm-network` on every invocation.
-- Maximum 32 Trends markets per run.
+- Maximum 32 Trends markets per run; only the 11 curated country/locale mappings listed above are accepted in V1.
 - Maximum 5 GDELT queries, 10 Wikimedia pages and 20 registered Alerts feeds per run.
 - GDELT/Wikimedia windows: 8–90 completed UTC days; default 14.
 - One provider/query failure does not cancel the other selected sources.

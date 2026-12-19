@@ -39,6 +39,7 @@ TREND_LOCALES = {
     "CN": "zh-CN",
     "RU": "ru",
 }
+SUPPORTED_TREND_GEOS = frozenset(TREND_LOCALES)
 MAX_QUERIES = 5
 MAX_WIKI_PAGES = 10
 MAX_ALERT_FEEDS = 20
@@ -528,6 +529,9 @@ def collect(
     if wiki_pages is not None and not isinstance(wiki_pages, (list, tuple)):
         raise SourceIngestionError("Wikimedia pages must be a list")
     geos = list(dict.fromkeys(geo.strip().upper() for geo in requested_geos))
+    unsupported_geos = sorted(set(geos) - SUPPORTED_TREND_GEOS)
+    if unsupported_geos:
+        raise SourceIngestionError("selected Trends market has no curated locale mapping")
     gdelt_queries = list(gdelt_queries or [])
     wiki_pages = list(wiki_pages or [])
     if len(geos) > MAX_TREND_MARKETS:

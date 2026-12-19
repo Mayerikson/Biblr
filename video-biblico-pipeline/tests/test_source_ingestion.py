@@ -282,3 +282,14 @@ def test_invalid_geo_container_fails_closed_before_network(tmp_path):
             network_authorized=True, fetcher=fetcher, now=NOW,
         )
     assert fetcher.calls == []
+
+
+def test_trends_market_without_curated_locale_fails_closed(tmp_path):
+    state = State(tmp_path / "state.sqlite3")
+    fetcher = FakeFetcher([])
+    with pytest.raises(SourceIngestionError, match="curated locale mapping"):
+        collect(
+            state, sources=["trends.rss"], geos=["AD"],
+            network_authorized=True, fetcher=fetcher, now=NOW,
+        )
+    assert fetcher.calls == []
