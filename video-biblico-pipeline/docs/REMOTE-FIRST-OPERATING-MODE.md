@@ -1,6 +1,6 @@
 # Biblr — GitHub-first operating model
 
-**Owner authorization:** 18/12/2026.  
+**Owner authorization:** 18/12/2026.
 **Purpose:** continue work across conversations without asking the owner to repeat context or manually run steps that can be completed through GitHub and CI.
 
 ## 1. Source of truth
