@@ -89,3 +89,10 @@ The raw SQLite file was **not** committed because the repository is public and t
 - Existing SQLite snapshot has no Trends/Alerts data. Prior project notes were found, but raw historical CSV exports were not located in the accessible uploaded files; this does not prove they are absent from the owner's PC.
 - No runtime code, network collection, account, token, paid provider or external service was activated by this audit.
 - Next: recover owner-held historical exports; evaluate public BigQuery dataset in Sandbox (no credit card); then validate RSS per market and curate alerts. No need to choose one ingestion method.
+
+
+## 8. P0 registry foundation — 2026-12-19
+
+- [Contract implementation and transversal audit](../INTELLIGENCE-REGISTRY-P0.md): offline source/topic/observation types; 7 isolated tests and compileall PASS; full CI pending. No raw operational data changed.
+- M2-01B remains BLOCKED for real source evidence. No second delivery, cost, provider activation or editorial approval.
+- Next action: connect reviewed versioned manifests to the existing M2-01 offline report, fail closed for unreviewed or unresolved signals.

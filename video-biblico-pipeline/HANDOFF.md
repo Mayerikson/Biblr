@@ -56,6 +56,11 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 
 ## 4. Estado do desenvolvimento (honesto)
 
+### P0 — Source / Canonical Topic Registry (19/12/2026)
+
+Contratos offline imutáveis e envelope de observação implementados em `vbp/intelligence_registry.py`; [registro de decisão, auditoria transversal e testes](docs/INTELLIGENCE-REGISTRY-P0.md). Sete testes unitários e compileall PASS; suite completa local NOT_RUN (checkout TLS / pytest indisponível), CI pendente. Sem persistência, coleta, ranking real, custo, aprovação ou ativação. Fonte não homologada continua inelegível para composição; MVP 1 congelado. Próxima ação única: conectar manifestos versionados ao relatório offline M2-01, bloqueando sinais não revisados ou ambíguos.
+
+
 ### Continuidade técnica — Research Intelligence e captura DSS001 (2026-12-16)
 
 - PR #93 — `Research Intelligence: profile-scoped web research and grounded scripts` — foi incorporada à `main` em 2026-12-17; merge commit `e9354b874c949cd1a176ed825ddbab703b2b8b09`. O texto histórico abaixo descreve a implementação e a validação da branch antes do merge.

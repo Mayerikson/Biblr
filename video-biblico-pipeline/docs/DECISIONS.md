@@ -190,3 +190,11 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 - **Decisão:** usar Cloudflare Worker + SQLite-backed Durable Object como autoridade externa de aprovação e despacho, com adapter Python exclusivamente HTTPS e fail-closed.
 - **Controles:** aprovação/evidência exatas por hash, autenticação de revisor separada, ticket de uso único, estados duráveis STARTED/UNCERTAIN/COMPLETED e consulta de status sem reenvio.
 - **Limites:** TTS permanece desabilitado por padrão. Deploy, secrets, OAuth Google, faturamento, áudio real, direitos de voz e anchor anti-rollback em trust domain separado não estão homologados.
+
+
+## ADR — P0 intelligence registry contracts (2026-12-19)
+
+- Contexto: necessidade de identidade multilíngue e governança de fontes antes de ranking global.
+- Decisão: contratos imutáveis em Python padrão, sem criar novo serviço ou banco; matching exato curado por locale, colisões explícitas, séries comparáveis identificadas e fontes sem revisão inelegíveis. Ver [P0](INTELLIGENCE-REGISTRY-P0.md).
+- Alternativas rejeitadas nesta etapa: tradução/fuzzy matching automático (risco de confundir entidades), dependência SaaS (custo/termos), duplicar Research/Trend Store (acoplamento).
+- Rollback: reverter PR isolada; nenhuma migração ou efeito externo. Revisar antes do ranking operacional. Owner autorizou a sequência de desenvolvimento; CI e homologação ainda pendentes.
