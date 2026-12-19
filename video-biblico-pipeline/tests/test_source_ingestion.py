@@ -84,6 +84,10 @@ def test_builders_bound_queries_dates_and_url_encoding():
     assert params["format"] == ["json"]
     assert params["startdatetime"] == ["20261211000000"]
     assert params["enddatetime"] == ["20261218235959"]
+    india_query = parse_qs(urlsplit(build_gdelt_url(
+        '"Dead Sea Scrolls"', start, end, source_country="IN"
+    )).query)["query"][0]
+    assert "sourcecountry:india" in india_query
 
     wiki = build_wikimedia_url("pt.wikipedia", "Rute e Noemi", start, end)
     assert "Rute_e_Noemi" in wiki
@@ -100,6 +104,7 @@ def test_collects_gdelt_and_wikimedia_using_canonical_observation_contract(tmp_p
         state,
         sources=["gdelt.events", "wikimedia.pageviews"],
         gdelt_queries=['"Dead Sea Scrolls"'],
+        gdelt_source_country="IN",
         wiki_pages=[{"project": "pt.wikipedia", "article": "Rute"}],
         network_authorized=True,
         fetcher=fetcher,
@@ -128,6 +133,8 @@ def test_collects_gdelt_and_wikimedia_using_canonical_observation_contract(tmp_p
     assert by_source["wikimedia.pageviews"][0]["locale"] == "pt-BR"
     assert by_source["gdelt.events"][0]["window_start"] == "2026-12-18"
     assert "query_sha256" in by_source["gdelt.events"][0]["details_json"]
+    assert '"media_source_country_filter":"IN"' in by_source["gdelt.events"][0]["details_json"]
+    assert by_source["gdelt.events"][0]["country"] == "ZZ"
 
 
 def test_gdelt_rejects_duplicate_json_keys_and_unexpected_content_type(tmp_path):
@@ -291,5 +298,17 @@ def test_trends_market_without_curated_locale_fails_closed(tmp_path):
         collect(
             state, sources=["trends.rss"], geos=["AD"],
             network_authorized=True, fetcher=fetcher, now=NOW,
+        )
+    assert fetcher.calls == []
+
+
+def test_invalid_gdelt_source_country_fails_before_network(tmp_path):
+    state = State(tmp_path / "state.sqlite3")
+    fetcher = FakeFetcher([])
+    with pytest.raises(SourceIngestionError, match="media-source country"):
+        collect(
+            state, sources=["gdelt.events"], gdelt_queries=["Qumran"],
+            gdelt_source_country="ZZ", network_authorized=True,
+            fetcher=fetcher, now=NOW,
         )
     assert fetcher.calls == []

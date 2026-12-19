@@ -762,6 +762,7 @@ def cmd_sources(cfg, args) -> int:
                 geos=args.geo,
                 gdelt_queries=args.gdelt_query,
                 gdelt_locale=args.gdelt_locale,
+                gdelt_source_country=args.gdelt_source_country,
                 wiki_pages=pages,
                 window_days=args.window_days,
                 network_authorized=True,
@@ -1391,6 +1392,7 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--geo", action="append", help="mercado Google Trends com locale curado; padrão BR, US, GB, CA, AU, IN e JP; opções adicionais ES, MX, CN e RU")
     sc.add_argument("--gdelt-query", action="append", help="consulta GDELT; máximo 5")
     sc.add_argument("--gdelt-locale", default="en", choices=sorted(source_ingestion.LOCALES))
+    sc.add_argument("--gdelt-source-country", choices=sorted(source_ingestion.GDELT_SOURCE_COUNTRIES), help="filtra país de origem do veículo de imprensa; não é país da audiência")
     sc.add_argument("--wiki-page", action="append", help="página Wikimedia no formato project:article; máximo 10")
     sc.add_argument("--window-days", type=int, default=14, help="janela fechada UTC de 8 a 90 dias")
     sc.add_argument("--confirm-network", action="store_true", help="confirma esta execução de consultas públicas somente leitura")

@@ -40,6 +40,11 @@ TREND_LOCALES = {
     "RU": "ru",
 }
 SUPPORTED_TREND_GEOS = frozenset(TREND_LOCALES)
+GDELT_SOURCE_COUNTRIES = {
+    "BR": "brazil", "US": "unitedstates", "GB": "unitedkingdom",
+    "CA": "canada", "AU": "australia", "IN": "india", "JP": "japan",
+    "ES": "spain", "MX": "mexico", "CN": "china", "RU": "russia",
+}
 MAX_QUERIES = 5
 MAX_WIKI_PAGES = 10
 MAX_ALERT_FEEDS = 20
@@ -164,13 +169,20 @@ def _date_window(days: int, now: datetime) -> tuple[date, date]:
     return end - timedelta(days=days - 1), end
 
 
-def build_gdelt_url(query: str, start: date, end: date) -> str:
+def build_gdelt_url(query: str, start: date, end: date, *, source_country: str | None = None) -> str:
     if not isinstance(query, str) or not query.strip() or len(query.strip()) > 500:
         raise SourceIngestionError("invalid GDELT query")
+    if source_country is not None and source_country not in GDELT_SOURCE_COUNTRIES:
+        raise SourceIngestionError("unsupported GDELT media-source country filter")
+    effective_query = query.strip()
+    if source_country is not None:
+        effective_query = f"{effective_query} sourcecountry:{GDELT_SOURCE_COUNTRIES[source_country]}"
+    if len(effective_query) > 500:
+        raise SourceIngestionError("GDELT query including filters exceeds limit")
     if type(start) is not date or type(end) is not date or not 8 <= (end - start).days + 1 <= MAX_WINDOW_DAYS:
         raise SourceIngestionError("invalid GDELT date window")
     params = {
-        "query": query.strip(),
+        "query": effective_query,
         "mode": "timelinevolraw",
         "format": "json",
         "startdatetime": start.strftime("%Y%m%d") + "000000",
@@ -417,7 +429,10 @@ def _collect_alerts(state: State, fetcher) -> dict:
     }
 
 
-def _collect_gdelt(state: State, queries: list[str], locale: str, days: int, now: datetime, fetcher) -> dict:
+def _collect_gdelt(
+    state: State, queries: list[str], locale: str, days: int, now: datetime,
+    fetcher, source_country: str | None = None,
+) -> dict:
     if not queries:
         return {
             "status": "skipped", "records_seen": 0, "records_new": 0,
@@ -428,10 +443,10 @@ def _collect_gdelt(state: State, queries: list[str], locale: str, days: int, now
     seen = new = 0
     payload_hashes, query_hashes, errors = [], [], 0
     for query in queries[:MAX_QUERIES]:
-        query_hash = _sha(query.strip())
+        query_hash = _sha(f"{query.strip()}|source_country={source_country or 'ALL'}")
         query_hashes.append(query_hash)
         try:
-            url = build_gdelt_url(query, start, end)
+            url = build_gdelt_url(query, start, end, source_country=source_country)
             response = fetcher.fetch(url)
             payload = _require_json_response(response, allowed_types=("application/json", "text/plain"))
             body, audit = gdelt_observations.convert(
@@ -439,7 +454,12 @@ def _collect_gdelt(state: State, queries: list[str], locale: str, days: int, now
             )
             rows = _bundle_rows(
                 body, source_id="gdelt.events", query_hash=query_hash,
-                detail={"query_sha256": query_hash, "source_metric_family": "media_coverage"},
+                detail={
+                    "query_sha256": query_hash,
+                    "source_metric_family": "media_coverage",
+                    "media_source_country_filter": source_country,
+                    "media_country_filter_semantics": "publisher_country_not_audience_country",
+                },
             )
             seen += len(rows)
             new += _record_observations(state, rows) if rows else 0
@@ -452,7 +472,8 @@ def _collect_gdelt(state: State, queries: list[str], locale: str, days: int, now
         "payload_sha256": _sha("|".join(sorted(payload_hashes))) if payload_hashes else None,
         "request_context_sha256": _sha("|".join(sorted(query_hashes))),
         "metadata": {"queries_requested": len(queries[:MAX_QUERIES]), "queries_succeeded": len(payload_hashes),
-                     "queries_failed": errors, "window_start": start.isoformat(), "window_end": end.isoformat()},
+                     "queries_failed": errors, "window_start": start.isoformat(), "window_end": end.isoformat(),
+                     "media_source_country_filter": source_country},
         "error_code": "provider_query_failed" if errors else None,
     }
 
@@ -504,6 +525,7 @@ def _collect_wikimedia(state: State, pages: list[dict], days: int, now: datetime
 def collect(
     state: State, *, sources: list[str], geos: list[str] | None = None,
     gdelt_queries: list[str] | None = None, gdelt_locale: str = "en",
+    gdelt_source_country: str | None = None,
     wiki_pages: list[dict] | None = None, window_days: int = 14,
     network_authorized: bool = False, fetcher=None, trend_fetcher=None,
     now: datetime | None = None,
@@ -520,6 +542,8 @@ def collect(
         raise SourceIngestionError("unsupported source ID")
     if gdelt_locale not in LOCALES:
         raise SourceIngestionError("unsupported GDELT locale")
+    if gdelt_source_country is not None and gdelt_source_country not in GDELT_SOURCE_COUNTRIES:
+        raise SourceIngestionError("unsupported GDELT media-source country filter")
     requested_geos = geos or DEFAULT_TREND_GEOS
     if (not isinstance(requested_geos, (list, tuple)) or not requested_geos
             or any(not isinstance(geo, str) or not geo.strip() for geo in requested_geos)):
@@ -557,7 +581,10 @@ def collect(
             elif source_id == "alerts.rss":
                 result = _collect_alerts(state, fetcher)
             elif source_id == "gdelt.events":
-                result = _collect_gdelt(state, gdelt_queries, gdelt_locale, window_days, now, fetcher)
+                result = _collect_gdelt(
+                    state, gdelt_queries, gdelt_locale, window_days, now, fetcher,
+                    source_country=gdelt_source_country,
+                )
             elif source_id == "wikimedia.pageviews":
                 result = _collect_wikimedia(state, wiki_pages, window_days, now, fetcher)
             else:
