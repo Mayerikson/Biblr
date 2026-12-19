@@ -1,6 +1,6 @@
 # Biblr — operational checkpoint
 
-**Status:** CHECKPOINTED — GitHub-first workflow and WIP transition merged; M2-01 BLOCKED on missing editorial signal data. No local files modified.
+**Status:** GLOBAL INTELLIGENCE AUDIT COMPLETE — architecture recommendation documented; runtime collection remains BLOCKED pending historical exports and account/feed access. No local files modified.
 **As of:** 2026-12-19 00:17 BRT.
 **Source:** owner-uploaded estado.sqlite3.
 **Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).
@@ -9,12 +9,12 @@
 ## 1. GitHub state
 
 - Repository: Mayerikson/Biblr (public; all committed content is public).
-- Default branch: main; Biblr HEAD 34879404cd7671dcabba48c7621cdeae0e02e16b.
+- Default branch: main; Biblr HEAD 5794000f5ffc195b5f2a5c06229e9ac4a764c992.
 - AVP main HEAD: d817e62344a2db8c9975d9f701e13b2a7f28ab94.
 - Biblr PR #165 — MVP 1 closure / MVP 2 scope: **MERGED** 2026-12-19 02:56:23Z; merge commit 5f4f40248046c843a30945358aee581972ed82c2; merge CI #2243 SUCCESS.
 - Biblr PR #166 — GitHub-first workflow / safe SQLite exporter: **MERGED** 2026-12-19 03:07:54Z; merge commit 504543fd39bc74e0b92d77ba83f88ed4c363e17a; CI #2262 SUCCESS (959 tests).
 - AVP PR #39 — WIP=1 portfolio reconciliation: **MERGED** 2026-12-19 03:08:44Z; merge commit 775fe99aeaba5e0ec2b5213bc9172b3d8efa639a; PR CI #38 SUCCESS (portfolio validator + 6/6 tests).
-- Biblr PR #167 — M2-01 data readiness checkpoint: **MERGED**; commit 34879404cd7671dcabba48c7621cdeae0e02e16b; PR CI #2276 SUCCESS (960 tests).
+- Biblr PR #167 — M2-01 data readiness checkpoint: **MERGED**; commit 34879404cd7671dcabba48c7621cdeae0e02e16b; PR CI #2276 SUCCESS (960 tests).\n- Biblr PR #168 — final durable checkpoint: **MERGED**; commit 5794000f5ffc195b5f2a5c06229e9ac4a764c992; CI #2282 SUCCESS (960 tests, Charon Windows PASS, Authority Worker PASS).
 - AVP PR #40 — post-merge M2-01 readiness board: **MERGED**; commit d817e62344a2db8c9975d9f701e13b2a7f28ab94; CI #40 SUCCESS (6/6 tests).
 - Canonical portfolio WIP: BIBLR-MVP2-MOTION-001 ACTIVE; ICS PAUSED; PIA FROZEN. AVP board now records M2-01 as BLOCKED on data access.
 - Biblr PR #164 remains OPEN / DRAFT, stacked on PR #147; it is not part of the main baseline.
@@ -77,3 +77,15 @@ The raw SQLite file was **not** committed because the repository is public and t
 - No provider change, live activation, deployment, publication or commercial use without the required separate approval and verified rights.
 - Keep human editorial/theological review and asset-rights gates intact.
 - After every milestone, record repository, branch, PR, HEAD SHA, CI run, evidence, cost/rights state, next action and any exact owner dependency.
+
+
+## 7. Global intelligence audit — 2026-12-19
+
+- Full static/documentation audit: [GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md](../GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md).
+- Owner's intent confirmed: global multi-market discovery, five target languages (pt-BR, EN, ES, zh-CN, RU), multiple search/news/video signals, and one shared factual Research Core.
+- Recommendation: do not choose CSV *or* RSS. Use Google Trends public BigQuery dataset for broad discovery (~50 international markets, daily, rolling 5 years); RSS for current trends where available; official CSV exports for custom historical series; Google Alerts/curated RSS for new mentions; local engines as gated adapters.
+- Current code: Trends, Alerts, Global Topic and localization modules/CLI exist, but live RSS/CSV homologation is pending; Alerts are operator-curated RSS/Atom, not automated Google Alerts account integration; localization currently plans/validates packages but does not translate or generate localized media.
+- Important: Trends 0–100 indices are relative to market/time and are not absolute volumes; never sum raw indices across countries or providers.
+- Existing SQLite snapshot has no Trends/Alerts data. Prior project notes were found, but raw historical CSV exports were not located in the accessible uploaded files; this does not prove they are absent from the owner's PC.
+- No runtime code, network collection, account, token, paid provider or external service was activated by this audit.
+- Next: recover owner-held historical exports; evaluate public BigQuery dataset in Sandbox (no credit card); then validate RSS per market and curate alerts. No need to choose one ingestion method.
