@@ -24,6 +24,10 @@ from .research_store import ResearchStore
 
 
 DEFAULT_MAX_BYTES = 5 * 1024 * 1024
+DEFAULT_FETCH_TIMEOUT = 15.0
+FETCH_USER_AGENT = "BiblrResearch/1.0 (+https://github.com/Mayerikson/Biblr)"
+FETCH_ACCEPT = ("application/json,text/html,application/xhtml+xml,text/plain,application/pdf,"
+                "application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.8")
 MAX_QUERIES = 12
 MAX_RESULTS_PER_QUERY = 10
 MAX_SOURCES = 30
@@ -233,7 +237,7 @@ class SafeWebFetcher:
     def __init__(
         self,
         *,
-        timeout: float = 15.0,
+        timeout: float = DEFAULT_FETCH_TIMEOUT,
         max_bytes: int = DEFAULT_MAX_BYTES,
         max_redirects: int = 3,
         resolver: Callable[[str, int], list[str]] = _resolve_addresses,
@@ -257,8 +261,8 @@ class SafeWebFetcher:
         request = Request(
             url,
             headers={
-                "User-Agent": "BiblrResearch/1.0 (+https://github.com/Mayerikson/Biblr)",
-                "Accept": "application/json,text/html,application/xhtml+xml,text/plain,application/pdf,application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.8",
+                "User-Agent": FETCH_USER_AGENT,
+                "Accept": FETCH_ACCEPT,
             },
         )
         try:

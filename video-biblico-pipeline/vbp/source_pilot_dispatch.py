@@ -96,3 +96,38 @@ def dispatch_one(
             outcome = "invalid"
     quota.record_outcome(attempt, outcome, now=clock())
     return {**row, "outcome": outcome}
+
+
+def dispatch_reviewed_one(
+    state: State, as_of: date, request_id: str, *,
+    review_bytes: bytes, trusted_review_sha256: str,
+    fetcher: SafeWebFetcher, clock: Callable[[], datetime],
+    separately_authorized: bool = False,
+) -> dict:
+    """Bind a simulated dispatch to the externally reviewed exact public plan.
+
+    The composition is not exposed as a live command. A trusted operator must
+    establish the review digest and separate authorization outside this code;
+    neither a digest nor this function establishes reviewer identity.
+    """
+    from .research_discovery import DEFAULT_FETCH_TIMEOUT
+    from .source_pilot_preflight import check_review
+
+    if separately_authorized is not True:
+        raise QuotaDenied("separate authorization required")
+    if (type(fetcher) is not SafeWebFetcher or fetcher.max_redirects != 0
+            or fetcher.max_bytes != MAX_FIXTURE_BYTES
+            or type(fetcher.timeout) not in (int, float)
+            or fetcher.timeout != DEFAULT_FETCH_TIMEOUT):
+        raise QuotaDenied("fetcher does not match reviewed outbound profile")
+    grants = check_review(review_bytes, expected_sha256=trusted_review_sha256,
+                          as_of=as_of, now=clock())
+    plan = build_plan(as_of, second_source=CROSSREF)
+    request = next((req for req in plan.requests if req.id == request_id), None)
+    if request is None:
+        raise QuotaDenied("request not in reviewed pilot")
+    grant = next(g for g in grants if g.source_id == request.source_id)
+    # dispatch_one reserves with a fresh clock, rechecking the grant expiration.
+    result = dispatch_one(state, as_of, request_id, grant, fetcher=fetcher,
+                          clock=clock, second_source=CROSSREF)
+    return {**result, "review_sha256": trusted_review_sha256}

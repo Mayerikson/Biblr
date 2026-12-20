@@ -1407,6 +1407,11 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD; exclui o próprio dia")
     sp.add_argument("--replay-dir", type=Path, help="diretório local de fixtures nomeadas pelo plano")
 
+    spp = sources_sub.add_parser("pilot-preflight", help="prepara revisão do piloto Wikimedia/Crossref, offline")
+    spp.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    spp.add_argument("--review", type=Path, help="revisão local, previamente aprovada fora desta CLI")
+    spp.add_argument("--review-sha256", help="hash obtido separadamente da revisão confiável")
+
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)
     bk_sub.add_parser("create", help="cria backup consistente do banco SQLite")
@@ -1459,6 +1464,24 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if result["status"] == "PASS" else 3
         except (OSError, ValueError) as exc:
             print(f"sources pilot-plan: {str(exc)[:160]}", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "pilot-preflight":
+        from . import source_pilot_preflight
+
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            if (args.review is None) != (args.review_sha256 is None):
+                raise ValueError("--review and --review-sha256 must be supplied together")
+            result = (source_pilot_preflight.prepare(as_of) if args.review is None
+                      else source_pilot_preflight.validate_file(
+                          args.review, expected_sha256=args.review_sha256,
+                          as_of=as_of, now=datetime.now(timezone.utc)))
+            _print(result)
+            return 0
+        except (OSError, ValueError) as exc:
+            print("sources pilot-preflight: invalid date or review evidence", file=sys.stderr)
             return 2
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
