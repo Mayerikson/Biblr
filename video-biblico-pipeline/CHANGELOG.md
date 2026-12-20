@@ -426,3 +426,9 @@ Novidades:
 
 - Documenta [o recorte Brasil, pt-BR, duas pautas e controles do piloto](docs/M2-01B-FREE-SOURCE-BENCHMARK.md).
 - Avalia Wikimedia Pageviews e GDELT DOC sem coleta nova; cota operacional DOC ainda não verificada. Nenhuma mudança de runtime ou integração em nuvem.
+
+## Unreleased — Plano e replay offline de busca (2026-12-20)
+
+- Adiciona sources pilot-plan: dois temas, duas fontes e janela fixa de 14 dias UTC, com hashes reproduzíveis.
+- Replay opcional limitado a quatro leituras locais e duas por fonte, sem duplicatas nem rede; separa falhas, lacunas e observações válidas.
+- Suite Python local: 1.045 aprovados e 26 subtestes aprovados. Nenhuma fonte promovida.

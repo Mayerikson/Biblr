@@ -1403,6 +1403,10 @@ def main(argv: list[str] | None = None) -> int:
     sr.add_argument("--as-of", required=True, help="data de avaliação YYYY-MM-DD")
     sr.add_argument("--limit", type=int, default=500)
 
+    sp = sources_sub.add_parser("pilot-plan", help="plano Brasil e replay de fixtures, sem rede ou SQLite")
+    sp.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD; exclui o próprio dia")
+    sp.add_argument("--replay-dir", type=Path, help="diretório local de fixtures nomeadas pelo plano")
+
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)
     bk_sub.add_parser("create", help="cria backup consistente do banco SQLite")
@@ -1440,6 +1444,22 @@ def main(argv: list[str] | None = None) -> int:
         except (ValueError, OSError) as exc:
             _print({"status": "FAIL", "reason": str(exc)})
             return 1
+    if args.cmd == "sources" and args.action == "pilot-plan":
+        from . import source_pilot
+
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            if args.replay_dir is None:
+                _print(source_pilot.build_plan(as_of).report())
+                return 0
+            result = source_pilot.replay(as_of, args.replay_dir)
+            _print(result)
+            return 0 if result["status"] == "PASS" else 3
+        except (OSError, ValueError) as exc:
+            print(f"sources pilot-plan: {str(exc)[:160]}", file=sys.stderr)
+            return 2
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,

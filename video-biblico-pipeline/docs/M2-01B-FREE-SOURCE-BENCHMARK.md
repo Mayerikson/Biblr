@@ -55,3 +55,37 @@ A comparação é de adequação ao recorte e evidência existente, não um rank
 - **Não medido:** disponibilidade e latência atuais, cobertura real no recorte, gasto real em execução, sequer procura de mercado. Fonte em produção e integração nuvem NOT_RUN. M2-01B permanece parcial, M2-01C NOT_RUN.
 - **Rollback:** reverter a documentação; nenhum runtime, banco, provedor ou quota foi alterado.
 - **Próxima ação única (Biblr):** validar a cota operacional da segunda API gratuita e registrá-la como bloqueada se não for comprovável, antes de qualquer rodada na nuvem.
+
+## Implementação 2026-12-20 — dry-run reproduzível
+
+O comando abaixo não carrega configuração, não abre SQLite e não possui caminho de
+rede. A data indica o dia UTC de referência; a janela exclui esse dia.
+
+```sh
+python scripts/vbp.py sources pilot-plan --as-of 2026-12-20
+python scripts/vbp.py sources pilot-plan --as-of 2026-12-20 --replay-dir /path/to/local-fixtures
+```
+
+O plano contém quatro pedidos canônicos e seus hashes, uma janela fixa de 14 dias
+e a distinção entre mercado editorial, país do veículo, idioma da consulta e
+edição da Wikipedia. O replay optativo lê apenas os quatro nomes do plano:
+`wiki-rute-noemi.json`, `gdelt-rute-noemi.json`, `wiki-piramides-gize.json`,
+`gdelt-piramides-gize.json`. Cada arquivo é limitado a 256 KiB, e a tentativa
+é reservada antes da leitura: no máximo 4 totais, 2 por fonte, nenhum duplicado.
+Arquivo ausente, inválido ou acima do limite interrompe apenas aquela fonte,
+sem nova tentativa. Janela incompleta é reportada, sem preenchimento artificial.
+
+O replay reaproveita os conversores de Wikimedia e GDELT e registra hashes,
+bytes, observações e lacunas, sem salvar conteúdo bruto. Saída 0 para plano ou
+replay completo; 3 para replay parcial; 2 para data/argumentos inválidos. Os
+readbacks de fixtures são **sintéticos**, não comprovam disponibilidade, cota
+nem demanda. Os tetos de replay **não** equivalem a uma reserva durável de
+cota do provedor; o coletor de produção não foi modificado ou ativado.
+
+O recorte técnico foi conferido com fixtures completas pelo entry point real:
+4 tentativas offline, 0 chamadas a provedores, PASS. Nenhum agendador, fonte
+nova, deploy, cota real ou gasto. Independent: false. Para rollback, reverter
+o comando, módulo, testes e atualização documental; não há migração.
+
+**Próxima ação (Biblr):** validar e registrar cota e termos da segunda API
+gratuita antes de habilitar qualquer rodada de rede do piloto.
