@@ -1,5 +1,7 @@
 # HANDOFF — Video Bíblico Pipeline
 
+> **Pausa em 20/12/2026:** [checkpoint de encerramento e retomada](docs/checkpoints/MVP2-RETOMADA-2026-12-20.md). Piloto offline aprovado; MVP 2 incompleto. Só retomar após retorno do owner.
+
 > Documento de continuidade para qualquer pessoa ou IA (Claude, ChatGPT, Gemini, Codex, Cursor…) que assumir o projeto.
 > **Leia este arquivo inteiro antes de propor qualquer mudança.** Depois leia `AGENTS.md` e `docs/DECISIONS.md`.
 

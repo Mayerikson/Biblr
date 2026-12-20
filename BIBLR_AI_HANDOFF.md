@@ -1,5 +1,7 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
+> **Pausa em 20/12/2026:** [checkpoint de encerramento e retomada](video-biblico-pipeline/docs/checkpoints/MVP2-RETOMADA-2026-12-20.md). Piloto offline aprovado; MVP 2 incompleto. Só retomar após retorno do owner.
+
 > **Leia este arquivo antes de propor mudanças ou pedir contexto ao
 > usuário.**
 >

@@ -1,5 +1,7 @@
 # Biblr — operational checkpoint
 
+> **Pausa em 20/12/2026:** [checkpoint de encerramento e retomada](MVP2-RETOMADA-2026-12-20.md). Piloto offline aprovado; MVP 2 incompleto. Só retomar após retorno do owner.
+
 **Latest pilot code (2026-12-20):** [deterministic plan and offline replay](../M2-01B-FREE-SOURCE-BENCHMARK.md), 0 live requests; second API quota still unverified. **Prior pilot update (2026-12-20):** [free-source benchmark](../M2-01B-FREE-SOURCE-BENCHMARK.md); second API quota unverified, no live pilot. **Previous branch update (2026-12-20):** PR #181 validation-order fix passed the full local suite; exact-head CI is pending. The M2-01B real-data blocker is unchanged. See the final entry below.
 
 **Status:** M2-01B — PR #181 is under transversal architecture correction. India coverage and canonical Observation integration are restored in the revised branch. CI runs #2365/#2366 stopped at the Markdown whitespace check; no test assertion failure was reported. No live collection, source homologation or market ranking.
