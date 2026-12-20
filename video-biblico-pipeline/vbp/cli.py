@@ -1437,6 +1437,10 @@ def main(argv: list[str] | None = None) -> int:
     cloud.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
     cloud.add_argument("--country", action="append", help="até dois países; padrão BR, US")
 
+    rehearse = sources_sub.add_parser("country-cloud-rehearse", help="ensaio sintético offline de recuperação")
+    rehearse.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    rehearse.add_argument("--country", action="append", help="até dois países; padrão BR, US")
+
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)
     bk_sub.add_parser("create", help="cria backup consistente do banco SQLite")
@@ -1587,6 +1591,19 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         except (ValueError, OverflowError, TypeError):
             print("sources country-cloud-plan: invalid geographic proposal", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "country-cloud-rehearse":
+        from . import country_cloud_rehearsal, backup
+        import sqlite3
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            countries = args.country or country_cloud_rehearsal.geo.DEFAULT_COUNTRIES
+            _print(country_cloud_rehearsal.rehearse(as_of, countries))
+            return 0
+        except (ValueError, OSError, OverflowError, TypeError, sqlite3.Error, backup.BackupError):
+            print("sources country-cloud-rehearse: offline recovery rehearsal failed", file=sys.stderr)
             return 2
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
