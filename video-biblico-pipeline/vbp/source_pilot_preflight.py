@@ -19,6 +19,7 @@ from .source_pilot_quota import SHA, SourceGrant
 
 MAX_REVIEW_BYTES = 16 * 1024
 MAX_REVIEW_AGE = timedelta(days=7)
+MAX_OPERATOR_SPACING_SECONDS = 60
 SOURCES = {
     WIKI: {
         "host": "wikimedia.org",
@@ -100,6 +101,11 @@ def prepare(as_of: date) -> dict:
         "max_retries": 0, "max_total_attempts": len(requests),
         "concurrency": 1, "credentials": "none",
         "environment_proxy_review_required": True,
+        "operator_round_limit": 1,
+        "operator_stop_on_any_failed_attempt": True,
+        "operator_max_spacing_seconds": MAX_OPERATOR_SPACING_SECONDS,
+        "operator_proxy_policy": "reject_configured_proxy_no_bypass",
+        "operator_capture_policy": "local_wiki_payload_crossref_normalized_only",
         "stop_entire_pilot_on": ["billing", "unsettled_attempt"],
         "stop_source_on": ["forbidden", "rate_limited", "invalid", "unknown"],
         "sources": [{"source_id": source, **policy, "policy_urls": list(policy["policy_urls"])}

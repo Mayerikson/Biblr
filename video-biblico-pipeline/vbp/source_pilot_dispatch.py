@@ -1,7 +1,7 @@
-"""Internal quota-to-fetch integration, exercised with simulated HTTP only.
+"""Internal quota-to-fetch integration, exercised with simulated HTTP.
 
-Not wired to CLI, scheduling or live collection. SourceGrant evidence must be
-verified separately before any operational use. Never retry or follow redirects.
+SourceGrant evidence must be verified separately before operational use.
+Never retry or follow redirects.
 """
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ def dispatch_one(
     state: State, as_of: date, request_id: str, grant: SourceGrant | None,
     *, fetcher: SafeWebFetcher, clock: Callable[[], datetime],
     second_source: str = GDELT,
+    capture_sink: Callable[[str, bytes, object, dict], None] | None = None,
 ) -> dict:
     """Reserve the exact canonical request, dispatch once and settle the ledger.
 
@@ -74,24 +75,36 @@ def dispatch_one(
                 raise ValueError("unexpected response")
             captured = clock()
             if request.source_id == WIKI:
-                _, audit = wikimedia_observations.convert(
+                converted, audit = wikimedia_observations.convert(
                     fetched.data, project=request.edition, article=request.term,
                     start=plan.start, end=plan.end, collected_at=captured,
                 )
             elif request.source_id == GDELT:
-                _, audit = gdelt_observations.convert(
+                converted, audit = gdelt_observations.convert(
                     fetched.data, request_url=request.url, locale=request.locale,
                     collected_at=captured,
                 )
             else:
-                _, audit = crossref_bibliography.convert(fetched.data)
+                converted, audit = crossref_bibliography.convert(fetched.data)
             row.update(payload_sha256=audit["payload_sha256"], bytes=len(fetched.data))
             if request.source_id == CROSSREF:
                 row.update(bibliographic_records=audit["bibliographic_records"],
                            signal_kind=audit["signal_kind"])
             else:
                 row.update(observations=audit["observations"], missing_days=audit["missing_days"])
-            outcome = "ok"
+            if capture_sink is not None:
+                try:
+                    capture_sink(request.id, fetched.data, converted, {
+                        **row, "captured_at": captured.isoformat(),
+                        "audit": audit,
+                    })
+                except Exception:
+                    # A failed local evidence write is not an accepted attempt.
+                    outcome = "unknown"
+                else:
+                    outcome = "ok"
+            else:
+                outcome = "ok"
         except (ValueError, TypeError, KeyError):
             outcome = "invalid"
     quota.record_outcome(attempt, outcome, now=clock())
@@ -103,10 +116,11 @@ def dispatch_reviewed_one(
     review_bytes: bytes, trusted_review_sha256: str,
     fetcher: SafeWebFetcher, clock: Callable[[], datetime],
     separately_authorized: bool = False,
+    capture_sink: Callable[[str, bytes, object, dict], None] | None = None,
 ) -> dict:
     """Bind a simulated dispatch to the externally reviewed exact public plan.
 
-    The composition is not exposed as a live command. A trusted operator must
+    A trusted operator must
     establish the review digest and separate authorization outside this code;
     neither a digest nor this function establishes reviewer identity.
     """
@@ -129,5 +143,5 @@ def dispatch_reviewed_one(
     grant = next(g for g in grants if g.source_id == request.source_id)
     # dispatch_one reserves with a fresh clock, rechecking the grant expiration.
     result = dispatch_one(state, as_of, request_id, grant, fetcher=fetcher,
-                          clock=clock, second_source=CROSSREF)
+                          clock=clock, second_source=CROSSREF, capture_sink=capture_sink)
     return {**result, "review_sha256": trusted_review_sha256}

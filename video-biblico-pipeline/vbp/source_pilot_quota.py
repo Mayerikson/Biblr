@@ -49,6 +49,24 @@ def _utc(value: datetime) -> datetime:
 
 def _schema(conn) -> None:
     conn.execute("""
+        CREATE TABLE IF NOT EXISTS source_pilot_round (
+            singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
+            plan_sha256 TEXT NOT NULL,
+            review_sha256 TEXT NOT NULL,
+            started_at TEXT NOT NULL
+        )
+    """)
+    conn.execute("""
+        CREATE TRIGGER IF NOT EXISTS source_pilot_round_no_update
+        BEFORE UPDATE ON source_pilot_round
+        BEGIN SELECT RAISE(ABORT, 'source pilot round is immutable'); END
+    """)
+    conn.execute("""
+        CREATE TRIGGER IF NOT EXISTS source_pilot_round_no_delete
+        BEFORE DELETE ON source_pilot_round
+        BEGIN SELECT RAISE(ABORT, 'source pilot round is immutable'); END
+    """)
+    conn.execute("""
         CREATE TABLE IF NOT EXISTS source_pilot_attempts (
             id INTEGER PRIMARY KEY,
             plan_sha256 TEXT NOT NULL,
@@ -67,6 +85,14 @@ def _schema(conn) -> None:
             finished_at TEXT NOT NULL
         )
     """)
+    # Guard accidental updates/deletes as well as application-level no-retry.
+    for table in ("source_pilot_attempts", "source_pilot_outcomes"):
+        for operation in ("UPDATE", "DELETE"):
+            conn.execute(f"""
+                CREATE TRIGGER IF NOT EXISTS {table}_no_{operation.lower()}
+                BEFORE {operation} ON {table}
+                BEGIN SELECT RAISE(ABORT, 'source pilot ledger is immutable'); END
+            """)
 
 
 class PilotQuota:
@@ -91,6 +117,24 @@ class PilotQuota:
         self._state = state
         self._requests = {source: tuple(sorted(items)) for source, items in requests.items()}
         self._plan_sha = _digest(self._requests)
+
+    def begin_reviewed_round(self, review_sha256: str, *, now: datetime) -> None:
+        """Consume the single operator round before any request or artifact IO.
+
+        No reset, resume or automatic round renewal. The State must be the same
+        shared operational State for the prior pilot and this round.
+        """
+        ts = _utc(now)
+        if not _is_sha(review_sha256):
+            raise QuotaDenied("missing externally pinned review")
+        with self._state.conn() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            _schema(conn)
+            if (conn.execute("SELECT 1 FROM source_pilot_round").fetchone()
+                    or conn.execute("SELECT 1 FROM source_pilot_attempts LIMIT 1").fetchone()):
+                raise QuotaDenied("one-shot round already started or pilot previously attempted")
+            conn.execute("INSERT INTO source_pilot_round VALUES (1, ?, ?, ?)",
+                         (self._plan_sha, review_sha256, ts.isoformat()))
 
     def reserve(self, source_id: str, request_sha256: str, grant: SourceGrant | None,
                 *, now: datetime) -> int:
@@ -117,6 +161,15 @@ class PilotQuota:
                 SELECT a.*, o.result, o.finished_at FROM source_pilot_attempts a
                 LEFT JOIN source_pilot_outcomes o ON o.attempt_id = a.id ORDER BY a.id
             """).fetchall()
+            round_row = conn.execute("SELECT * FROM source_pilot_round").fetchone()
+            if round_row is not None:
+                if (round_row["plan_sha256"] != self._plan_sha
+                        or round_row["review_sha256"] != grant.evidence_sha256):
+                    raise QuotaDenied("round is pinned to another plan or review")
+                if ts < datetime.fromisoformat(round_row["started_at"]):
+                    raise QuotaDenied("clock precedes round start")
+                if any(row["result"] is not None and row["result"] != "ok" for row in rows):
+                    raise QuotaDenied("reviewed round stopped after unsuccessful attempt")
             if rows and rows[0]["plan_sha256"] != self._plan_sha:
                 raise QuotaDenied("another plan is already pinned to the one-shot pilot")
             if any(row["result"] == "billing" for row in rows):

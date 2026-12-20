@@ -1412,6 +1412,12 @@ def main(argv: list[str] | None = None) -> int:
     spp.add_argument("--review", type=Path, help="revisão local, previamente aprovada fora desta CLI")
     spp.add_argument("--review-sha256", help="hash obtido separadamente da revisão confiável")
 
+    spr = sources_sub.add_parser("pilot-run", help="rodada única Wikimedia/Crossref com revisão e confirmação")
+    spr.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD do plano revisado")
+    spr.add_argument("--review", type=Path, required=True, help="revisão local previamente aprovada")
+    spr.add_argument("--review-sha256", required=True, help="hash obtido do revisor confiável")
+    spr.add_argument("--confirm-network", action="store_true", help="confirma uma rodada pública sem credenciais")
+
     country = sources_sub.add_parser("country-discovery", help="planeja/reproduz descoberta Wikimedia por país, offline")
     country.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
     country.add_argument("--country", action="append", help="até dois países; padrão BR, US")
@@ -1489,6 +1495,27 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         except (OSError, ValueError) as exc:
             print("sources pilot-preflight: invalid date or review evidence", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "pilot-run":
+        from . import source_pilot_run
+
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            review_bytes = source_pilot_run.read_review(args.review)
+            source_pilot_run.validate_operator_review(
+                review_bytes, trusted_review_sha256=args.review_sha256, as_of=as_of,
+                now=datetime.now(timezone.utc), confirm_network=args.confirm_network)
+            source_pilot_run.require_credential_free_egress()
+            cfg = load_config(args.config)
+            result = source_pilot_run.run_operator_round(
+                _state(cfg), as_of=as_of, review_bytes=review_bytes,
+                trusted_review_sha256=args.review_sha256, confirm_network=args.confirm_network)
+            _print(result)
+            return 0 if result["status"] == "PASS" else 3
+        except (OSError, ValueError, sqlite3.Error, OverflowError):
+            print("sources pilot-run: blocked or incomplete; preserve local pilot ledger", file=sys.stderr)
             return 2
     if args.cmd == "sources" and args.action == "country-discovery":
         from . import wikimedia_country_discovery as country_discovery
