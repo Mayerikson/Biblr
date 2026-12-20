@@ -1433,6 +1433,10 @@ def main(argv: list[str] | None = None) -> int:
     country.add_argument("--registry", type=Path, help="manifesto de aliases curados (opcional no replay)")
     country.add_argument("--candidate-matrix", action="store_true", help="compara páginas e países do replay, sem ranking editorial")
 
+    cloud = sources_sub.add_parser("country-cloud-plan", help="pré-planejamento offline de piloto geográfico em nuvem privada")
+    cloud.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    cloud.add_argument("--country", action="append", help="até dois países; padrão BR, US")
+
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)
     bk_sub.add_parser("create", help="cria backup consistente do banco SQLite")
@@ -1571,6 +1575,18 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if result["status"] == "PASS" else 3
         except (OSError, ValueError, OverflowError, TypeError):
             print("sources country-discovery: invalid plan or local replay request", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "country-cloud-plan":
+        from . import country_cloud_preflight
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            countries = args.country or country_cloud_preflight.geo.DEFAULT_COUNTRIES
+            _print(country_cloud_preflight.prepare(as_of, countries))
+            return 0
+        except (ValueError, OverflowError, TypeError):
+            print("sources country-cloud-plan: invalid geographic proposal", file=sys.stderr)
             return 2
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
