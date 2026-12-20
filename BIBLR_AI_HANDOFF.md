@@ -1379,3 +1379,8 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - Verificado: suite Python 1.045 testes e 26 subtestes PASS; smoke pelo scripts/vbp.py com quatro fixtures, quatro tentativas offline e 0 chamadas de rede. git diff --check e compileall PASS. Independent: false. CI do novo commit pendente na preparação.
 - Reuso da auditoria Biblr/ICS/PIA/AVP da #182: casos fixos, reserva antecipada, escopo limitado e trilha com dados sanitizados. Não há alteração transversal, custo, deploy, credencial, produção ou publicação. M2-01B segue parcial, M2-01C NOT_RUN.
 - Próxima ação (Biblr): validar e registrar cota e termos da segunda API gratuita antes de habilitar uma rodada de rede.
+
+## 2026-12-20 — M2-01B: trava persistente de cota, sem coleta
+
+- [Checkpoint, evidência e retomada](video-biblico-pipeline/docs/checkpoints/MVP2-RETOMADA-2026-12-20.md). Biblr MVP 2 ACTIVE; cota de uma rodada reservada no State antes do futuro transporte. Quatro tentativas totais, sem reset nem retry; tentativa pendente bloqueia novo despacho.
+- Testes offline: 1.066 testes e 26 subtestes aprovados. Nenhuma API chamada; a integração HTTP permanece pendente. Próxima ação: acoplar a trava e verificar com transporte simulado.

@@ -45,3 +45,15 @@
 **Decisão de engenharia:** manter dois sinais distintos. O teste técnico pode preparar Wikimedia + Crossref como atenção a páginas e bibliografia, sem promover GDELT, trocar o piloto de imprensa em silêncio ou inferir demanda. Decisão sobre cobertura jornalística permanece aberta. Para Crossref, usar limite interno inferior ao publicado, resultados mínimos e registro só de campos bibliográficos; confirmação de custo e ambiente em R$ 0 continua obrigatória.
 
 **Próxima ação única:** preparar a reserva durável e a parada segura antes do transporte, com testes offline, de modo que a futura rodada tenha no máximo quatro chamadas no total, sem repetição automática. A coleta real continua desligada.
+
+## Desenvolvimento — trava persistente antes do transporte
+
+Base 9de19efc551f032cdcffa952d989f2648cffbb8e; CI #2385 PASS. Entrega BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, custo incremental R$ 0. Reaproveitada a reserva antecipada do Biblr MVP 1, a separação de fonte/cota do SIRO e o State existente; nenhuma mudança em ICS, PIA ou AVP.
+
+- O módulo vbp/source_pilot_quota.py fixa uma rodada de duas fontes e quatro requisições no máximo no mesmo State SQLite. Aceita só pedidos do plano, mediante evidência válida, autorização explícita e custo zero. Reserva e confirma a tentativa em transação antes de entregar um identificador ao chamador. O schema da trava só é criado quando ela é chamada; nenhuma migração no piloto offline existente.
+- Impede repetição e corrida entre workers com conexões independentes no mesmo banco. Tentativa não encerrada sobrevive ao reinício e bloqueia nova execução até reconciliação explícita. Sem reembolso automático, sem reset do plano, sem aumentar teto sob uma nova autorização mais permissiva. Proteções de autorização e de disponibilidade real continuam externas ao módulo.
+- Outcomes são registros separados: recusa, limite, contrato inválido ou resultado incerto interrompem a fonte; sinal de cobrança para toda a rodada. Uma falha não vira observação zero. Só são persistidos hashes e metadados técnicos; nenhum payload ou segredo.
+- Verificado offline: concorrência, reinício, cadência, duplicação, interrupção por fonte e por cobrança, cota menor, ausência/expiração da autorização e alteração do plano. Suite completa e resultados da etapa estão no handoff e no changelog. Independent: false.
+- A trava ainda não está conectada ao HTTP. O GDELT continua bloqueado, Crossref segue candidato bibliográfico, não notícia nem demanda. Não houve coleta, deploy, migração no banco de produção, ranking ou gasto. Rollback: reverter o código e a documentação; o caminho de produção não foi alterado.
+
+**Próxima ação única:** conectar a trava ao transporte com simulação local, provar que o cliente não escapa do teto por redirecionamento/repetição e só depois revisar as condições do teste na nuvem.

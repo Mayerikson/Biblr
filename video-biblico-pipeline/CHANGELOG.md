@@ -432,3 +432,8 @@ Novidades:
 - Adiciona sources pilot-plan: dois temas, duas fontes e janela fixa de 14 dias UTC, com hashes reproduzíveis.
 - Replay opcional limitado a quatro leituras locais e duas por fonte, sem duplicatas nem rede; separa falhas, lacunas e observações válidas.
 - Suite Python local: 1.045 aprovados e 26 subtestes aprovados. Nenhuma fonte promovida.
+
+## Unreleased — Trava durável do piloto de fontes
+
+- Adiciona reserva transacional e bloqueio por autorização, duplicação, cadência, teto ou tentativa anterior sem resolução.
+- A trava não foi conectada ao transporte real. 1.066 testes e 26 subtestes aprovados. Nenhum gasto ou chamada externa.
