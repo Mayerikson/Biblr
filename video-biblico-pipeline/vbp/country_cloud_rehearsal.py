@@ -15,40 +15,15 @@ import tempfile
 
 from . import backup, wikimedia_country_discovery as geo
 from .source_pilot import CROSSREF, WIKI
-from .source_pilot_diagnostics import _ledger, _read
-from .source_pilot_quota import PilotQuota, QuotaDenied, SHA, SourceGrant
+from .source_pilot_diagnostics import (_check_fingerprint, _read, ledger_fingerprint,
+                                       verify_ledger_fingerprint)
+from .source_pilot_quota import PilotQuota, QuotaDenied, SourceGrant
 from .state import State
 
 
 def _digest(value: object) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
                                      allow_nan=False).encode("ascii")).hexdigest()
-
-
-def ledger_fingerprint(db_path: Path) -> dict:
-    """Fingerprint the one-shot ledger, not the entire database or its validity."""
-    rounds, attempts = _ledger(db_path)
-    if len(rounds) != 1 or rounds[0]["singleton"] != 1:
-        raise ValueError("expected an existing consumed round")
-    return {
-        "sha256": _digest({"schema_version": 1, "kind": "pilot-ledger",
-                           "rounds": rounds, "attempts": attempts}),
-        "rounds": len(rounds),
-        "attempts": len(attempts),
-        "unsettled": sum(row["result"] is None for row in attempts),
-    }
-
-
-def _check_fingerprint(expected: str, actual: str) -> None:
-    if not isinstance(expected, str) or not SHA.fullmatch(expected) or expected != actual:
-        raise ValueError("missing or mismatched independent recovery fingerprint")
-
-
-def verify_ledger_fingerprint(db_path: Path, expected: str) -> dict:
-    """Compare against a trusted latest fingerprint kept outside this backup."""
-    report = ledger_fingerprint(db_path)
-    _check_fingerprint(expected, report["sha256"])
-    return report
 
 
 def fixture_fingerprint(as_of: date, countries, directory: Path) -> str:

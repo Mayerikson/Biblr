@@ -98,6 +98,37 @@ def _ledger(db_path: Path) -> tuple[list[dict], list[dict]]:
         return rounds, attempts
 
 
+def _ledger_fingerprint_rows(rounds: list[dict], attempts: list[dict]) -> dict:
+    """Digest an already captured consistent read transaction."""
+    if len(rounds) != 1 or rounds[0]["singleton"] != 1:
+        raise ValueError("expected an existing consumed round")
+    return {
+        "sha256": hashlib.sha256(json.dumps(
+            {"schema_version": 1, "kind": "pilot-ledger", "rounds": rounds, "attempts": attempts},
+            sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")).hexdigest(),
+        "rounds": len(rounds),
+        "attempts": len(attempts),
+        "unsettled": sum(row["result"] is None for row in attempts),
+    }
+
+
+def ledger_fingerprint(db_path: Path) -> dict:
+    """Fingerprint the one-shot ledger, not the entire database or its validity."""
+    return _ledger_fingerprint_rows(*_ledger(db_path))
+
+
+def _check_fingerprint(expected: str, actual: str) -> None:
+    if not isinstance(expected, str) or not SHA.fullmatch(expected) or expected != actual:
+        raise ValueError("missing or mismatched independent recovery fingerprint")
+
+
+def verify_ledger_fingerprint(db_path: Path, expected: str) -> dict:
+    """Compare against a trusted latest fingerprint kept outside this backup."""
+    report = ledger_fingerprint(db_path)
+    _check_fingerprint(expected, report["sha256"])
+    return report
+
+
 def inspect_ledger(db_path: Path) -> dict:
     directory = db_path.parent / ARTIFACT_DIRECTORY
     artifacts_present = directory.exists() or directory.is_symlink()
