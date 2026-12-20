@@ -18,6 +18,38 @@ O segundo modo é obrigatório. O motor não pode pressupor que todas as boas pa
 
 **O objetivo não é prometer viralização.** É reduzir decisões cegas, identificar oportunidades, explicitar incerteza, testar hipóteses e aprender com resultados observados.
 
+### 1.1 Aprovação do owner — 20/12/2026
+
+O owner aprovou expressamente o conselheiro editorial de duas vias e a
+experimentação, como parte da entrega ativa, **sem interromper a coleta M2-01B**.
+A prioridade imediata continua a integração e homologação de fontes gratuitas;
+não há segundo motor, nova frente, escolha definitiva de tema ou autorização
+implícita de produção/publicação.
+
+Critérios de aceite do MVP 2, na sequência M2-01C e ciclo mínimo de M2-06:
+
+- Descobrir e recomendar oportunidades com razões, fatos, lacunas, confiança,
+  cobertura, custo/viabilidade e evidências; comparar em bases equivalentes.
+- Receber livremente um tema proposto pelo owner, inclusive fora do ranking,
+  usando o mesmo avaliador e registrando condições que alterariam o parecer.
+- Permitir comparação explícita com as recomendações automáticas. O owner pode
+  aceitar, revisar, pedir mais pesquisa ou contrariar a recomendação. O parecer
+  é consultivo; override não elimina gates de direitos, segurança, custo ou
+  aprovação editorial/publicação, nem transforma hipótese em fato.
+- Registrar antes da produção a avaliação versionada, a decisão/justificativa
+  humana, a hipótese falsificável, a métrica e a janela. Registrar depois os
+  resultados permitidos ou falta de dados; comparar previsão, decisão e resultado
+  com limitações, incluindo casos em que a opção humana supera a recomendação.
+- Preservar INSUFFICIENT_DATA e a distinção entre demanda, atenção, cobertura,
+  viabilidade e confiança. Não inventar ranking, desempenho ou probabilidade.
+
+O ciclo mínimo de decisão/hipótese/resultado pertence ao MVP 2. A calibração
+automática de pesos, otimização avançada, estimativas probabilísticas e gestão
+avançada de A/B ficam no roadmap futuro (P2), condicionadas a histórico
+comparável, qualidade de evidência, termos das plataformas e aprovação aplicável.
+Não implementar essas capacidades nesta etapa de coleta. Reutilizar os contratos
+da seção 3, sem nova base ou serviço.
+
 ## 2. Separação de conceitos que não podem ser confundidos
 
 | Conceito | Pergunta | Saída |

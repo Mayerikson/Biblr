@@ -804,3 +804,22 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 
 - [Checkpoint, evidência e retomada](docs/checkpoints/MVP2-RETOMADA-2026-12-20.md). Biblr MVP 2 ACTIVE; cota de uma rodada reservada no State antes do futuro transporte. Quatro tentativas totais, sem reset nem retry; tentativa pendente bloqueia novo despacho.
 - Testes offline: 1.066 testes e 26 subtestes aprovados. Nenhuma API chamada; a integração HTTP permanece pendente. Próxima ação: acoplar a trava e verificar com transporte simulado.
+
+## 2026-12-20 — M2-01B: integração simulada e decisão editorial aprovada
+
+- Base PR #184, `40e47aeb96e9b5de8e436b77f82fabab68bc1ed5`, CI #2387 SUCCESS.
+  Conectar reserva durável ao cliente em simulação: plano canônico, zero
+  redirects, uma tentativa, validação de resposta e resultado de cota. Testes
+  focalizados 56 PASS; suíte completa 1.075 testes + 26 subtestes PASS (pytest 9.2; um aviso de depreciação não bloqueante); compileall e diff PASS.
+  Independent: false; CI novo head pendente. Sem coleta real, custo, deploy,
+  credencial, homologação ou ranking.
+- Owner aprovou descoberta automática + parecer/comparação de pauta própria,
+  override humano registrado e experimento mínimo no MVP 2. Critérios no
+  [roadmap editorial](docs/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md);
+  aprendizado avançado futuro. Nenhuma implementação editorial iniciada.
+- [Registro da retomada](docs/checkpoints/MVP2-RETOMADA-2026-12-20.md).
+  Biblr ACTIVE WIP=1; ICS pausado, PIA congelado; AVP read-only e
+  next_action central defasada, sem mudança de foco.
+- Próxima ação única: confirmar termos, disponibilidade, quota/cadência e custo
+  zero de duas fontes aptas antes de avaliar coleta real. M2-01B parcial,
+  M2-01C NOT_RUN; nenhum tema definitivo.

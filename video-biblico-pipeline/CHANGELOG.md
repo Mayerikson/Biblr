@@ -437,3 +437,11 @@ Novidades:
 
 - Adiciona reserva transacional e bloqueio por autorização, duplicação, cadência, teto ou tentativa anterior sem resolução.
 - A trava não foi conectada ao transporte real. 1.066 testes e 26 subtestes aprovados. Nenhum gasto ou chamada externa.
+
+## Unreleased — Integração simulada do piloto e aceite editorial
+
+- Integração interna da reserva de cota ao cliente HTTP sem redirects ou retries,
+  testada com handler HTTPS simulado e conversores existentes. Sem coleta real.
+- Requisito aprovado: conselheiro editorial de duas vias, comparação, decisão
+  e aprendizado mínimo; automação avançada futura. Coleta continua prioritária.
+- Testes focalizados 56 PASS; suíte completa 1.075 testes + 26 subtestes PASS (pytest 9.2; um aviso de depreciação não bloqueante); CI pendente.

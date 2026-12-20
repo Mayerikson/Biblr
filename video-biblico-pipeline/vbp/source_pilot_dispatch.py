@@ -1,0 +1,84 @@
+"""Internal quota-to-fetch integration, exercised with simulated HTTP only.
+
+Not wired to CLI, scheduling or live collection. SourceGrant evidence must be
+verified separately before any operational use. Never retry or follow redirects.
+"""
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Callable
+from urllib.error import HTTPError
+
+from . import gdelt_observations, wikimedia_observations
+from .research_discovery import ResearchDiscoveryError, SafeWebFetcher
+from .source_pilot import GDELT, MAX_FIXTURE_BYTES, WIKI, build_plan
+from .source_pilot_quota import PilotQuota, QuotaDenied, SourceGrant
+from .state import State
+
+
+def dispatch_one(
+    state: State, as_of: date, request_id: str, grant: SourceGrant | None,
+    *, fetcher: SafeWebFetcher, clock: Callable[[], datetime],
+) -> dict:
+    """Reserve the exact canonical request, dispatch once and settle the ledger.
+
+    The caller supplies an explicitly configured single-request fetcher and a
+    UTC-aware clock. No default transport, retries, fallback, live enablement,
+    or observation promotion. Unknown settlement failures propagate: a pending
+    attempt remains blocked on restart.
+    """
+    if (type(fetcher) is not SafeWebFetcher or fetcher.max_redirects != 0
+            or not 1 <= fetcher.max_bytes <= MAX_FIXTURE_BYTES):
+        raise QuotaDenied("pilot requires a bounded fetcher without redirects")
+    plan = build_plan(as_of)
+    request = next((r for r in plan.requests if r.id == request_id), None)
+    if request is None:
+        raise QuotaDenied("request not in canonical pilot")
+    quota = PilotQuota(state, {
+        source: tuple(r.request_sha256 for r in plan.requests if r.source_id == source)
+        for source in (WIKI, GDELT)
+    })
+    attempt = quota.reserve(request.source_id, request.request_sha256, grant, now=clock())
+    row = {
+        "attempt_id": attempt, "request_sha256": request.request_sha256,
+        "source_id": request.source_id, "source_homologated": False,
+        "ranking_authorized": False,
+    }
+    outcome = "unknown"
+    try:
+        fetched = fetcher.fetch(request.url)
+    except ResearchDiscoveryError as exc:
+        cause = exc.__cause__
+        if isinstance(cause, HTTPError):
+            outcome = {402: "billing", 403: "forbidden", 429: "rate_limited"}.get(
+                cause.code, "unknown"
+            )
+    except Exception:
+        # An exception is not a zero observation and is never a retry signal.
+        pass
+    else:
+        try:
+            if (fetched.url != request.url or fetched.content_type != "application/json"
+                    or not isinstance(fetched.data, bytes)
+                    or not 0 < len(fetched.data) <= MAX_FIXTURE_BYTES):
+                raise ValueError("unexpected response")
+            captured = clock()
+            if request.source_id == WIKI:
+                _, audit = wikimedia_observations.convert(
+                    fetched.data, project=request.edition, article=request.term,
+                    start=plan.start, end=plan.end, collected_at=captured,
+                )
+            else:
+                _, audit = gdelt_observations.convert(
+                    fetched.data, request_url=request.url, locale=request.locale,
+                    collected_at=captured,
+                )
+            row.update(
+                payload_sha256=audit["payload_sha256"], bytes=len(fetched.data),
+                observations=audit["observations"], missing_days=audit["missing_days"],
+            )
+            outcome = "ok"
+        except (ValueError, TypeError, KeyError):
+            outcome = "invalid"
+    quota.record_outcome(attempt, outcome, now=clock())
+    return {**row, "outcome": outcome}

@@ -240,12 +240,17 @@ class SafeWebFetcher:
     ):
         if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or not 1 <= max_bytes <= DEFAULT_MAX_BYTES:
             raise ResearchDiscoveryError("max_bytes deve estar entre 1 byte e 5 MiB")
-        if not 1 <= max_redirects <= 5:
-            raise ResearchDiscoveryError("max_redirects deve estar entre 1 e 5")
+        if type(max_redirects) is not int or not 0 <= max_redirects <= 5:
+            raise ResearchDiscoveryError("max_redirects deve estar entre 0 e 5")
+        self._max_redirects = max_redirects
         self.timeout = timeout
         self.max_bytes = max_bytes
         self.resolver = resolver
         self.opener = build_opener(_SafeRedirectHandler(resolver, max_redirects))
+
+    @property
+    def max_redirects(self) -> int:
+        return self._max_redirects
 
     def fetch(self, url: str) -> FetchResult:
         _validate_public_url(url, self.resolver)
