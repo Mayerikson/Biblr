@@ -31,3 +31,17 @@
 5. **Produzir e validar o curta de 60–120 s:** revisão técnica, editorial e de direitos, crítica externa e correções. Publicação e métricas só com autorização específica.
 
 **Próxima ação única, somente após retomada:** Etapa 1, verificar e registrar a cota da segunda API. Não há nada que o owner precise fazer agora. Não iniciar coleta, alteração de código, merge, deploy ou novo acompanhamento nesta pausa.
+
+## Retomada em 20/12/2026 — verificação documental da segunda API
+
+**Sessão retomada por autorização do owner.** O piloto offline continua sendo a base; não houve coleta, ativação de conta, deploy, mudança de modelo ou gasto.
+
+| Candidata | Evidência confirmada | Decisão |
+|---|---|---|
+| GDELT DOC | [API oficial](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) e [termos de uso dos dados](https://gdeltproject.org/about.html) conferidos. Não localizamos limite operacional aplicável nas fontes primárias consultadas. Gratuidade dos dados não define cota do endpoint. | Manter bloqueada para coleta; não enviar pedidos para provocar 429. |
+| Media Cloud | [FAQ oficial](https://www.mediacloud.org/documentation/faqs) publica 4.000 requisições/semana por padrão e 2/min em alguns endpoints. O [cliente oficial](https://github.com/mediacloud/api-client) exige chave. Sem comprovação de chave, acesso ou cota efetiva da conta do Biblr. | Alternativa mais próxima para notícias; não cadastrar conta nem pedir chave por chat. |
+| Crossref REST | [API pública sem cadastro](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) e [limite publicado para listagens públicas](https://www.crossref.org/blog/announcing-changes-to-rest-api-rate-limits/): 1 requisição/s e uma simultânea. | Candidata para **metadados bibliográficos**, não substitui notícias, procura no Brasil nem acesso ao texto integral. Não coletar abstracts por padrão. Apenas validação documental, sem chamada de dados ou homologação. |
+
+**Decisão de engenharia:** manter dois sinais distintos. O teste técnico pode preparar Wikimedia + Crossref como atenção a páginas e bibliografia, sem promover GDELT, trocar o piloto de imprensa em silêncio ou inferir demanda. Decisão sobre cobertura jornalística permanece aberta. Para Crossref, usar limite interno inferior ao publicado, resultados mínimos e registro só de campos bibliográficos; confirmação de custo e ambiente em R$ 0 continua obrigatória.
+
+**Próxima ação única:** preparar a reserva durável e a parada segura antes do transporte, com testes offline, de modo que a futura rodada tenha no máximo quatro chamadas no total, sem repetição automática. A coleta real continua desligada.
