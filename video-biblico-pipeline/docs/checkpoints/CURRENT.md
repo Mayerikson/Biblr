@@ -1,5 +1,7 @@
 # Biblr — operational checkpoint
 
+**Latest branch update (2026-12-20):** PR #181 validation-order fix passed the full local suite; exact-head CI is pending. The M2-01B real-data blocker is unchanged. See the final entry below.
+
 **Status:** M2-01B — PR #181 is under transversal architecture correction. India coverage and canonical Observation integration are restored in the revised branch. CI runs #2365/#2366 stopped at the Markdown whitespace check; no test assertion failure was reported. No live collection, source homologation or market ranking.
 **As of:** 2026-12-19 (main baseline `250d846719ce7e2a4428448b7326a64a920273cc`; PR #180 merged; post-merge CI #2362 SUCCESS; PR #181 initial head CI run #2365 failed in the `testes` job; corrected head pending rerun).
 **Source:** owner-uploaded estado.sqlite3.
@@ -187,3 +189,11 @@ Current operational checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](SOUR
 PR #181 remains open and unmerged on `feat/source-ingestion-engine-v1`, head `07fc6af212c9065f78db0759ed3c7e02eb008acf`. Exact-head CI: `charon-windows` PASS, `authority-worker` PASS, `testes` FAIL (1 failed, 1033 passed, 26 subtests passed). The sole failure is `test_trends_market_limit`: curated-locale validation currently runs before the maximum-market-count guard. Next action is to move the count guard before locale validation, retain both checks, and rerun exact-head CI. Do not merge until all required checks pass.
 
 The transversal audit is complete. SIRO-001 in ICS is a documentation-only architecture reference; reusable patterns were recorded without copying ICS code. Biblr's four-provider ingestion path, canonical Observation integration, source isolation, deduplication, bounds, India Trends coverage and BigQuery Sandbox SQL pack are documented. India BigQuery queries were not executed; no live sources were homologated. India-specific GDELT publisher-country filtering remains an uncommitted experiment and is outside current PR acceptance. No scheduler, OAuth, credentials, deployment, new dependency, billing or cost was introduced. ICS remains paused; PIA frozen/read-only; AVP governance-only.
+
+## 2026-12-20 — PR #181: Trends market validation order
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE. PR #181 branch `feat/source-ingestion-engine-v1` resumed at `959126f0ff48251a5105e2d7a6dcdc3123b6ad54`; CI #2375 stopped at the PR-wide whitespace check in `testes`; `authority-worker` and `charon-windows` passed.
+- `vbp/source_ingestion.py` checks the deduplicated market count before the curated locale mapping. Both validations still reject invalid requests before network use. No test was weakened. Removed trailing spaces in the prior checkpoint that blocked the PR-wide whitespace check.
+- Reproduced the market-limit error on the original head. After the fix, `python -m pytest -o addopts='' -q tests/test_source_ingestion.py`: 15 passed. `python -m pytest -o addopts='' -q`: 1,034 passed, 26 subtests passed. `git diff --check`: PASS. Independent review: false.
+- AVP canonical focus unchanged; the existing ICS/PIA transversal audit remains applicable to this validation-only fix. No cross-repository changes, new dependency, live source collection, billing or publication. BigQuery export and source approval still pending; M2-01C NOT_RUN.
+- Next action: verify required GitHub Actions jobs on the exact new PR head before any merge.

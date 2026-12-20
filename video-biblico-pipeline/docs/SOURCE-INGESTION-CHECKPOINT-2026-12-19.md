@@ -1,12 +1,12 @@
 # BIBLR Source Ingestion Engine — Operational Checkpoint
 
-**Checkpoint:** 2026-12-19  
-**Repository:** `Mayerikson/Biblr`  
-**PR:** [#181](https://github.com/Mayerikson/Biblr/pull/181) — open, not merged  
-**Branch:** `feat/source-ingestion-engine-v1`  
-**Current branch head:** `07fc6af212c9065f78db0759ed3c7e02eb008acf`  
-**Base:** `main` at the reviewed baseline `250d846719ce7e2a4428448b7326a64a920273cc`  
-**Last known successful baseline CI:** PR #180 post-merge CI #2362 SUCCESS.  
+**Checkpoint:** 2026-12-19
+**Repository:** `Mayerikson/Biblr`
+**PR:** [#181](https://github.com/Mayerikson/Biblr/pull/181) — open, not merged
+**Branch:** `feat/source-ingestion-engine-v1`
+**Current branch head:** `07fc6af212c9065f78db0759ed3c7e02eb008acf`
+**Base:** `main` at the reviewed baseline `250d846719ce7e2a4428448b7326a64a920273cc`
+**Last known successful baseline CI:** PR #180 post-merge CI #2362 SUCCESS.
 **Current delivery status:** implementation substantially present; exact-head CI is failing one test; do not merge yet.
 
 ## 1. Purpose and architecture
@@ -92,3 +92,11 @@ A prior head `3a154eb42ea1d128b1237b9d739316b6f1164ea1` passed the full suite (1
 ## 8. Resume instructions
 
 Resume from PR #181 and branch `feat/source-ingestion-engine-v1`, current head `07fc6af212c9065f78db0759ed3c7e02eb008acf`. First inspect the branch head and PR checks again, then fix only the validation-order regression, run exact-head CI, and continue from the ordered remaining-work list above. Do not repeat the transversal audit or rebuild the collectors.
+
+## 2026-12-20 — PR #181: Trends market validation order
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE. PR #181 branch `feat/source-ingestion-engine-v1` resumed at `959126f0ff48251a5105e2d7a6dcdc3123b6ad54`; CI #2375 stopped at the PR-wide whitespace check in `testes`; `authority-worker` and `charon-windows` passed.
+- `vbp/source_ingestion.py` checks the deduplicated market count before the curated locale mapping. Both validations still reject invalid requests before network use. No test was weakened. Removed trailing spaces in the prior checkpoint that blocked the PR-wide whitespace check.
+- Reproduced the market-limit error on the original head. After the fix, `python -m pytest -o addopts='' -q tests/test_source_ingestion.py`: 15 passed. `python -m pytest -o addopts='' -q`: 1,034 passed, 26 subtests passed. `git diff --check`: PASS. Independent review: false.
+- AVP canonical focus unchanged; the existing ICS/PIA transversal audit remains applicable to this validation-only fix. No cross-repository changes, new dependency, live source collection, billing or publication. BigQuery export and source approval still pending; M2-01C NOT_RUN.
+- Next action: verify required GitHub Actions jobs on the exact new PR head before any merge.

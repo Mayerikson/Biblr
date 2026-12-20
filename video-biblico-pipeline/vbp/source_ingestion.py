@@ -553,13 +553,13 @@ def collect(
     if wiki_pages is not None and not isinstance(wiki_pages, (list, tuple)):
         raise SourceIngestionError("Wikimedia pages must be a list")
     geos = list(dict.fromkeys(geo.strip().upper() for geo in requested_geos))
+    if len(geos) > MAX_TREND_MARKETS:
+        raise SourceIngestionError("trend market limit exceeded")
     unsupported_geos = sorted(set(geos) - SUPPORTED_TREND_GEOS)
     if unsupported_geos:
         raise SourceIngestionError("selected Trends market has no curated locale mapping")
     gdelt_queries = list(gdelt_queries or [])
     wiki_pages = list(wiki_pages or [])
-    if len(geos) > MAX_TREND_MARKETS:
-        raise SourceIngestionError("trend market limit exceeded")
     if len(gdelt_queries) > MAX_QUERIES or len(wiki_pages) > MAX_WIKI_PAGES:
         raise SourceIngestionError("configured source query/page limit exceeded")
     if any(not isinstance(q, str) or not q.strip() for q in gdelt_queries):

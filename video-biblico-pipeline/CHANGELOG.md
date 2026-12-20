@@ -415,3 +415,9 @@ Novidades:
 - PR #181 remains open; exact-head CI is not green. Two jobs pass; test job has one failure in market-limit validation order (1,033 passed, 26 subtests passed).
 - Next: validate requested-market count before curated locale mapping, preserve both guards, rerun exact-head CI; do not merge before all required checks pass.
 - Checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](docs/SOURCE-INGESTION-CHECKPOINT-2026-12-19.md).
+
+## Unreleased — Trends market-limit validation (2026-12-20)
+
+- Fixed PR #181 validation order: enforce the existing requested-market cap before checking curated locale support; both checks still run before network use.
+- Removed trailing spaces in the previous checkpoint that blocked the PR-wide diff check.
+- Local suite: 1,034 passed, 26 subtests passed. Exact-head CI pending. No live data collected or sources approved.
