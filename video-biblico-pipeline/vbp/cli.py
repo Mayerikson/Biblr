@@ -1418,6 +1418,13 @@ def main(argv: list[str] | None = None) -> int:
     spr.add_argument("--review-sha256", required=True, help="hash obtido do revisor confiável")
     spr.add_argument("--confirm-network", action="store_true", help="confirma uma rodada pública sem credenciais")
 
+    spd = sources_sub.add_parser("pilot-doctor", help="diagnóstico local da rodada, sem rede ou criação de State")
+    spd.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD do plano")
+    spd.add_argument("--review", type=Path, help="revisão local previamente aprovada")
+    spd.add_argument("--review-sha256", help="hash obtido do revisor confiável")
+    spy = sources_sub.add_parser("pilot-receipt", help="verifica evidências e ledger efetivamente gravados, offline")
+    spy.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD do plano executado")
+
     country = sources_sub.add_parser("country-discovery", help="planeja/reproduz descoberta Wikimedia por país, offline")
     country.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
     country.add_argument("--country", action="append", help="até dois países; padrão BR, US")
@@ -1495,6 +1502,27 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         except (OSError, ValueError) as exc:
             print("sources pilot-preflight: invalid date or review evidence", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action in ("pilot-doctor", "pilot-receipt"):
+        from . import source_pilot_diagnostics
+
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            cfg = load_config(args.config)
+            db_path = cfg.workspace / "estado.sqlite3"
+            if args.action == "pilot-doctor":
+                result = source_pilot_diagnostics.diagnose(
+                    as_of, db_path=db_path, now=datetime.now(timezone.utc),
+                    review_path=args.review, review_sha256=args.review_sha256)
+                _print(result)
+                return 0 if result["status"] == "LOCAL_CHECKS_PASS" else 3
+            result = source_pilot_diagnostics.verify_receipt(as_of, db_path=db_path)
+            _print(result)
+            return 0 if result["status"] == "RECEIPT_PASS" else 3
+        except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, OverflowError):
+            print("sources pilot-diagnostic: invalid or unreadable local evidence; no network request", file=sys.stderr)
             return 2
     if args.cmd == "sources" and args.action == "pilot-run":
         from . import source_pilot_run

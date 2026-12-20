@@ -6,6 +6,7 @@ Never retry or follow redirects.
 from __future__ import annotations
 
 from datetime import date, datetime
+import re
 from typing import Callable
 from urllib.error import HTTPError
 
@@ -20,7 +21,7 @@ def dispatch_one(
     state: State, as_of: date, request_id: str, grant: SourceGrant | None,
     *, fetcher: SafeWebFetcher, clock: Callable[[], datetime],
     second_source: str = GDELT,
-    capture_sink: Callable[[str, bytes, object, dict], None] | None = None,
+    capture_sink: Callable[[str, bytes, object, dict], str] | None = None,
 ) -> dict:
     """Reserve the exact canonical request, dispatch once and settle the ledger.
 
@@ -94,10 +95,13 @@ def dispatch_one(
                 row.update(observations=audit["observations"], missing_days=audit["missing_days"])
             if capture_sink is not None:
                 try:
-                    capture_sink(request.id, fetched.data, converted, {
+                    capture_sha = capture_sink(request.id, fetched.data, converted, {
                         **row, "captured_at": captured.isoformat(),
                         "audit": audit,
                     })
+                    if not isinstance(capture_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", capture_sha):
+                        raise ValueError("capture sink did not return evidence digest")
+                    row["capture_sha256"] = capture_sha
                 except Exception:
                     # A failed local evidence write is not an accepted attempt.
                     outcome = "unknown"
@@ -116,7 +120,7 @@ def dispatch_reviewed_one(
     review_bytes: bytes, trusted_review_sha256: str,
     fetcher: SafeWebFetcher, clock: Callable[[], datetime],
     separately_authorized: bool = False,
-    capture_sink: Callable[[str, bytes, object, dict], None] | None = None,
+    capture_sink: Callable[[str, bytes, object, dict], str] | None = None,
 ) -> dict:
     """Bind a simulated dispatch to the externally reviewed exact public plan.
 

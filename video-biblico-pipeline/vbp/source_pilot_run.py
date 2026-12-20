@@ -50,7 +50,7 @@ def _write_new(path: Path, content: bytes) -> None:
         os.fsync(stream.fileno())
 
 
-def _capture(directory: Path, request_id: str, payload: bytes, converted: object, audit: dict) -> None:
+def _capture(directory: Path, request_id: str, payload: bytes, converted: object, audit: dict) -> str:
     # Canonical IDs only; do not construct filenames from remote titles.
     if hashlib.sha256(payload).hexdigest() != audit["payload_sha256"]:
         raise ValueError("payload does not match validated capture")
@@ -64,6 +64,7 @@ def _capture(directory: Path, request_id: str, payload: bytes, converted: object
     if audit["source_id"] == WIKI:
         _write_new(directory / f"{request_id}.payload.json", payload)
     _write_new(directory / f"{request_id}.evidence.json", normalized)
+    return hashlib.sha256(normalized).hexdigest()
 
 
 def validate_operator_review(review_bytes: bytes, *, trusted_review_sha256: str,
