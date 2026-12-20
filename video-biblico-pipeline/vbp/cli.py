@@ -1412,6 +1412,13 @@ def main(argv: list[str] | None = None) -> int:
     spp.add_argument("--review", type=Path, help="revisão local, previamente aprovada fora desta CLI")
     spp.add_argument("--review-sha256", help="hash obtido separadamente da revisão confiável")
 
+    country = sources_sub.add_parser("country-discovery", help="planeja/reproduz descoberta Wikimedia por país, offline")
+    country.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    country.add_argument("--country", action="append", help="até dois países; padrão BR, US")
+    country.add_argument("--replay-dir", type=Path, help="diretório local de fixtures")
+    country.add_argument("--captured-at", help="timestamp declarado da captura com fuso")
+    country.add_argument("--registry", type=Path, help="manifesto de aliases curados (opcional no replay)")
+
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)
     bk_sub.add_parser("create", help="cria backup consistente do banco SQLite")
@@ -1482,6 +1489,31 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         except (OSError, ValueError) as exc:
             print("sources pilot-preflight: invalid date or review evidence", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "country-discovery":
+        from . import wikimedia_country_discovery as country_discovery
+
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            countries = args.country or country_discovery.DEFAULT_COUNTRIES
+            if args.replay_dir is None:
+                if args.captured_at is not None or args.registry is not None:
+                    raise ValueError("capture and registry require replay")
+                _print(country_discovery.plan(as_of, countries))
+                return 0
+            if args.captured_at is None:
+                raise ValueError("replay requires claimed capture timestamp")
+            manifest = registry_reporting.load_registry_manifest(args.registry) if args.registry else None
+            result = country_discovery.replay(as_of, countries, args.replay_dir,
+                captured_at=datetime.fromisoformat(args.captured_at),
+                registry=manifest.topics if manifest else None,
+                registry_sha256=manifest.sha256 if manifest else None)
+            _print(result)
+            return 0 if result["status"] == "PASS" else 3
+        except (OSError, ValueError, OverflowError, TypeError):
+            print("sources country-discovery: invalid plan or local replay request", file=sys.stderr)
             return 2
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
