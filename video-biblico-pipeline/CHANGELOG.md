@@ -421,3 +421,8 @@ Novidades:
 - Fixed PR #181 validation order: enforce the existing requested-market cap before checking curated locale support; both checks still run before network use.
 - Removed trailing spaces in the previous checkpoint that blocked the PR-wide diff check.
 - Local suite: 1,034 passed, 26 subtests passed. Exact-head CI pending. No live data collected or sources approved.
+
+## Unreleased — Benchmark gratuito de fontes (2026-12-20)
+
+- Documenta [o recorte Brasil, pt-BR, duas pautas e controles do piloto](docs/M2-01B-FREE-SOURCE-BENCHMARK.md).
+- Avalia Wikimedia Pageviews e GDELT DOC sem coleta nova; cota operacional DOC ainda não verificada. Nenhuma mudança de runtime ou integração em nuvem.
