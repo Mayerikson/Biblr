@@ -1431,6 +1431,7 @@ def main(argv: list[str] | None = None) -> int:
     country.add_argument("--replay-dir", type=Path, help="diretório local de fixtures")
     country.add_argument("--captured-at", help="timestamp declarado da captura com fuso")
     country.add_argument("--registry", type=Path, help="manifesto de aliases curados (opcional no replay)")
+    country.add_argument("--candidate-matrix", action="store_true", help="compara páginas e países do replay, sem ranking editorial")
 
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)
@@ -1554,8 +1555,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("--as-of must use YYYY-MM-DD")
             countries = args.country or country_discovery.DEFAULT_COUNTRIES
             if args.replay_dir is None:
-                if args.captured_at is not None or args.registry is not None:
-                    raise ValueError("capture and registry require replay")
+                if args.captured_at is not None or args.registry is not None or args.candidate_matrix:
+                    raise ValueError("capture, registry and candidate matrix require replay")
                 _print(country_discovery.plan(as_of, countries))
                 return 0
             if args.captured_at is None:
@@ -1564,7 +1565,8 @@ def main(argv: list[str] | None = None) -> int:
             result = country_discovery.replay(as_of, countries, args.replay_dir,
                 captured_at=datetime.fromisoformat(args.captured_at),
                 registry=manifest.topics if manifest else None,
-                registry_sha256=manifest.sha256 if manifest else None)
+                registry_sha256=manifest.sha256 if manifest else None,
+                include_candidate_matrix=args.candidate_matrix)
             _print(result)
             return 0 if result["status"] == "PASS" else 3
         except (OSError, ValueError, OverflowError, TypeError):

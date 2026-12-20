@@ -227,16 +227,80 @@ def match_topics(snapshot: CountrySnapshot, registry: CanonicalTopicRegistry) ->
             "method": "curated_exact_locale_alias_v1", "ranking_authorized": False}
 
 
+def candidate_matrix(packet: dict, snapshots: dict[str, CountrySnapshot], *,
+                     registry: CanonicalTopicRegistry | None = None,
+                     registry_sha256: str | None = None) -> dict:
+    """Compare exact page identities in the same-day lists, not editorial scores.
+
+    Only validated snapshots from this local replay enter this read model.
+    Unresolved pages are retained for later editorial screening. Never merge
+    different language editions, count missing pages as zero, or sum views.
+    """
+    day = date.fromisoformat(packet["day"])
+    countries, index, metadata = [], {}, []
+    for request in packet["requests"]:
+        country = request["country"]
+        countries.append(country)
+        snap = snapshots.get(country)
+        if snap is None:
+            metadata.append({"country": country, "status": "FIXTURE_UNAVAILABLE_OR_INVALID",
+                             "payload_sha256": None, "request_sha256": request["request_sha256"],
+                             "returned_articles": None})
+            index[country] = {}
+            continue
+        if (snap.country != country or snap.day != day
+                or snap.request_sha256 != request["request_sha256"]):
+            raise ValueError("candidate matrix snapshot does not match plan")
+        index[country] = {(row.project, row.title): row for row in snap.articles}
+        metadata.append({"country": country, "status": "AVAILABLE" if snap.articles else "NO_LIST_DATA_UNKNOWN",
+                         "payload_sha256": snap.payload_sha256, "request_sha256": snap.request_sha256,
+                         "returned_articles": len(snap.articles)})
+    pages = sorted({key for rows in index.values() for key in rows})
+    candidates, counts = [], {k: 0 for k in ("MATCHED", "AMBIGUOUS", "UNRESOLVED",
+                                             "UNSUPPORTED_EDITION", "REGISTRY_NOT_PROVIDED")}
+    for project, title in pages:
+        locale = EDITION_LOCALES.get(project)
+        if locale is None:
+            identity = {"status": "UNSUPPORTED_EDITION", "topic_id": None}
+        elif registry is None:
+            identity = {"status": "REGISTRY_NOT_PROVIDED", "topic_id": None}
+        else:
+            identity = registry.resolve(title, locale)
+        counts[identity["status"]] += 1
+        key = (project, title)
+        evidence = []
+        for country in countries:
+            row = index[country].get(key)
+            if row is None:
+                evidence.append({"country": country,
+                                 "status": "NOT_LISTED_UNKNOWN" if index[country] else "COUNTRY_LIST_UNAVAILABLE_UNKNOWN",
+                                 "provider_rank": None, "views_ceil": None})
+            else:
+                evidence.append({"country": country, "status": "LISTED",
+                                 "provider_rank": row.provider_rank, "views_ceil": row.views_ceil})
+        candidates.append({"page_id": _sha(json.dumps(key, ensure_ascii=True, separators=(",", ":")).encode("ascii")),
+                           "project": project, "title": title, "edition_alias_locale": locale,
+                           "identity": identity, "editorial_state": "REVIEW_REQUIRED",
+                           "country_evidence": evidence})
+    return {"schema_version": 1, "day": day.isoformat(), "source_id": SOURCE_ID,
+            "plan_sha256": packet["plan_sha256"], "registry_sha256": registry_sha256,
+            "country_lists": metadata, "candidate_count": len(candidates), "identity_counts": counts,
+            "candidates": candidates, "ordering": "project_then_title_not_ranked",
+            "metric": "approximate_views_ceil", "coverage": "censored_top_list",
+            "editorial_score_computed": False, "source_homologated": False,
+            "ranking_authorized": False, "live_requests": 0}
+
+
 def replay(as_of: date, countries, directory: Path, *, captured_at: datetime,
            registry: CanonicalTopicRegistry | None = None,
-           registry_sha256: str | None = None) -> dict:
+           registry_sha256: str | None = None, include_candidate_matrix: bool = False) -> dict:
     """Bounded local replay. Every requested country is reported independently."""
     packet = plan(as_of, countries)
     stamp = _stamp(captured_at)
     day = date.fromisoformat(packet["day"])
     if day >= stamp.date():
         raise ValueError("requested day must be completed before capture")
-    results = []
+    results, snapshots = [], {}
     for request in packet["requests"]:
         path = directory / request["fixture"]
         try:
@@ -249,6 +313,7 @@ def replay(as_of: date, countries, directory: Path, *, captured_at: datetime,
             if registry is not None:
                 result["topic_matching"] = match_topics(snap, registry)
                 result["registry_sha256"] = registry_sha256
+            snapshots[request["country"]] = snap
         except (OSError, ValueError):
             result = {
                 "country": request["country"], "day": packet["day"],
@@ -257,7 +322,11 @@ def replay(as_of: date, countries, directory: Path, *, captured_at: datetime,
                 "rank": None, "views_ceil": None,
             }
         results.append(result)
-    return {
+    report = {
         **packet, "mode": "offline_country_replay", "results": results,
         "status": "PASS" if all(row["status"] == "AVAILABLE" for row in results) else "PARTIAL",
     }
+    if include_candidate_matrix:
+        report["candidate_matrix"] = candidate_matrix(packet, snapshots, registry=registry,
+                                                      registry_sha256=registry_sha256)
+    return report

@@ -164,6 +164,64 @@ def test_replay_isolated_country_failure_no_zero_or_retry(tmp_path):
     assert failure["views_ceil"] is None and report["live_requests"] == 0
 
 
+def test_candidate_matrix_keeps_page_identity_and_separate_markets(tmp_path):
+    packet = geo.plan(AS_OF)
+    (tmp_path / packet["requests"][0]["fixture"]).write_bytes(raw(doc()))
+    us_rows = [{**ARTICLES[0], "project": "pt.wikipedia.org", "rank": 1, "views_ceil": 7000},
+               {"article": "Entirely_New_Page", "project": "en.wikipedia", "rank": 2, "views_ceil": 5000}]
+    (tmp_path / packet["requests"][1]["fixture"]).write_bytes(raw(doc("US", us_rows)))
+    result = geo.replay(AS_OF, ("BR", "US"), tmp_path, captured_at=STAMP,
+                        registry=registry(), registry_sha256="c" * 64, include_candidate_matrix=True)
+    matrix = result["candidate_matrix"]
+    assert matrix["candidate_count"] == 6 and matrix["registry_sha256"] == "c" * 64
+    assert matrix["identity_counts"] == {"MATCHED": 2, "AMBIGUOUS": 1, "UNRESOLVED": 2,
+                                         "UNSUPPORTED_EDITION": 1, "REGISTRY_NOT_PROVIDED": 0}
+    rows = {(r["project"], r["title"]): r for r in matrix["candidates"]}
+    assert list(rows) == sorted(rows)
+    ruth = rows[("pt.wikipedia", "Livro de Rute")]
+    assert ruth["country_evidence"] == [
+        {"country": "BR", "status": "LISTED", "provider_rank": 2, "views_ceil": 4000},
+        {"country": "US", "status": "LISTED", "provider_rank": 1, "views_ceil": 7000}]
+    assert ruth["identity"]["topic_id"] == "ruth"
+    assert rows[("es.wikipedia", "Livro de Rute")]["page_id"] != ruth["page_id"]
+    new_page = rows[("en.wikipedia", "Entirely New Page")]
+    assert new_page["identity"]["status"] == "UNRESOLVED" and new_page["editorial_state"] == "REVIEW_REQUIRED"
+    assert new_page["country_evidence"][0]["status"] == "NOT_LISTED_UNKNOWN"
+    assert new_page["country_evidence"][0]["views_ceil"] is None
+    assert len({row["page_id"] for row in rows.values()}) == 6
+    assert all(not matrix[key] for key in ("editorial_score_computed", "ranking_authorized", "source_homologated", "live_requests"))
+    assert all(row["editorial_state"] == "REVIEW_REQUIRED" for row in rows.values())
+
+
+@pytest.mark.parametrize("other", [None, {"items": []}, doc("US", [])])
+def test_matrix_distinguishes_unavailable_list_from_absent_page(tmp_path, other):
+    packet = geo.plan(AS_OF)
+    (tmp_path / packet["requests"][0]["fixture"]).write_bytes(raw(doc()))
+    if other is not None:
+        (tmp_path / packet["requests"][1]["fixture"]).write_bytes(raw(other))
+    result = geo.replay(AS_OF, ("BR", "US"), tmp_path, captured_at=STAMP, include_candidate_matrix=True)
+    matrix = result["candidate_matrix"]
+    assert result["status"] == "PARTIAL" and matrix["candidate_count"] == 5
+    assert matrix["country_lists"][1]["status"] == (
+        "FIXTURE_UNAVAILABLE_OR_INVALID" if other is None else "NO_LIST_DATA_UNKNOWN")
+    assert matrix["identity_counts"]["REGISTRY_NOT_PROVIDED"] == 4
+    for row in matrix["candidates"]:
+        assert row["country_evidence"][1] == {"country": "US", "status": "COUNTRY_LIST_UNAVAILABLE_UNKNOWN",
+                                               "provider_rank": None, "views_ceil": None}
+
+
+def test_matrix_preserves_two_full_lists_without_truncation(tmp_path):
+    packet = geo.plan(AS_OF)
+    for req in packet["requests"]:
+        rows = [{"article": f"Synthetic_{req['country']}_{i}", "project": "en.wikipedia",
+                 "rank": i, "views_ceil": 3000} for i in range(1, 1001)]
+        (tmp_path / req["fixture"]).write_bytes(raw(doc(req["country"], rows)))
+    matrix = geo.replay(AS_OF, ("BR", "US"), tmp_path, captured_at=STAMP,
+                        include_candidate_matrix=True)["candidate_matrix"]
+    assert matrix["candidate_count"] == 2000 and len(matrix["candidates"]) == 2000
+    assert len({row["page_id"] for row in matrix["candidates"]}) == 2000
+
+
 def test_cli_plan_and_replay_before_runtime_config(tmp_path, monkeypatch, capsys):
     def forbidden(*args, **kwargs):
         pytest.fail("offline geographic discovery touched runtime config/state")
@@ -176,9 +234,14 @@ def test_cli_plan_and_replay_before_runtime_config(tmp_path, monkeypatch, capsys
         (tmp_path / req["fixture"]).write_bytes(raw(doc(req["country"])))
     assert cli.main(args + ["--replay-dir", str(tmp_path)]) == 2
     capsys.readouterr()
+    assert cli.main(args + ["--candidate-matrix"]) == 2
+    capsys.readouterr()
     assert cli.main(args + ["--replay-dir", str(tmp_path), "--captured-at", STAMP.isoformat()]) == 0
     result = json.loads(capsys.readouterr().out)
     assert result["status"] == "PASS" and result["live_requests"] == 0
     assert [r["country"] for r in result["results"]] == ["BR", "US"]
+    assert "candidate_matrix" not in result
+    assert cli.main(args + ["--replay-dir", str(tmp_path), "--captured-at", STAMP.isoformat(), "--candidate-matrix"]) == 0
+    assert json.loads(capsys.readouterr().out)["candidate_matrix"]["candidate_count"] == 5
     with pytest.raises(SystemExit, match="2"):
         cli.main(args + ["--confirm-network"])
