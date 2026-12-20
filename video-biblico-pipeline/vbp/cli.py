@@ -1594,7 +1594,6 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     if args.cmd == "sources" and args.action == "country-cloud-rehearse":
         from . import country_cloud_rehearsal, backup
-        import sqlite3
         try:
             as_of = date.fromisoformat(args.as_of)
             if as_of.isoformat() != args.as_of:

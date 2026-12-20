@@ -1,7 +1,8 @@
 import contextlib
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 import io
 import json
+import multiprocessing
 from pathlib import Path
 import tempfile
 import unittest
@@ -9,9 +10,33 @@ from unittest.mock import patch
 
 from vbp import cli, country_cloud_rehearsal as rehearsal, wikimedia_country_discovery as geo
 from vbp.state import State
+from vbp.source_pilot_quota import PilotQuota, QuotaDenied, SourceGrant
+from vbp.source_pilot import WIKI, CROSSREF
 
 
 AS_OF = date(2026, 12, 20)
+
+
+# Synthetic identifiers only: these cannot bind to the operational HTTP plan.
+_RACE_PLAN = {WIKI: ("1" * 64,), CROSSREF: ("2" * 64,)}
+_RACE_REVIEW = "3" * 64
+_RACE_NOW = datetime(2026, 12, 20, tzinfo=timezone.utc)
+
+
+def _race_worker(path, source, barrier, results):
+    """Spawn-compatible worker using its own connection, no transport."""
+    try:
+        quota = PilotQuota(State(Path(path)), _RACE_PLAN)
+        grant = SourceGrant(source, _RACE_REVIEW, _RACE_NOW,
+                            _RACE_NOW + timedelta(hours=1), 1, 15, 0, True)
+        barrier.wait(timeout=15)
+        number = quota.reserve(source, _RACE_PLAN[source][0], grant, now=_RACE_NOW)
+        # Exit without settlement, simulating loss immediately after reservation.
+        results.put(("RESERVED", number))
+    except QuotaDenied as exc:
+        results.put(("DENIED", str(exc)))
+    except Exception as exc:
+        results.put(("ERROR", type(exc).__name__))
 
 
 class CountryCloudRehearsalTests(unittest.TestCase):
@@ -39,6 +64,66 @@ class CountryCloudRehearsalTests(unittest.TestCase):
                     self.assertIs(report[field], False)
                 self.assertIs(report["external_trusted_fingerprint_required"], True)
                 self.assertNotIn("synthetic.sqlite3", json.dumps(report))
+
+    def test_independent_processes_share_one_reservation_and_preserve_it_on_exit(self):
+        ctx = multiprocessing.get_context("spawn")
+        for sources in ((WIKI, WIKI), (WIKI, CROSSREF)):
+            with self.subTest(sources=sources), tempfile.TemporaryDirectory() as temp:
+                path = Path(temp) / "synthetic-process-race.sqlite3"
+                quota = PilotQuota(State(path), _RACE_PLAN)
+                quota.begin_reviewed_round(_RACE_REVIEW, now=_RACE_NOW)
+                results = ctx.Queue()
+                barrier = ctx.Barrier(2)
+                workers = [ctx.Process(target=_race_worker, args=(str(path), source, barrier, results))
+                           for source in sources]
+                started = []
+                try:
+                    for worker in workers:
+                        worker.start()
+                        started.append(worker)
+                    observed = [results.get(timeout=25) for _ in workers]
+                    for worker in workers:
+                        worker.join(timeout=10)
+                        self.assertEqual(worker.exitcode, 0)
+                    self.assertCountEqual(observed, [
+                        ("RESERVED", 1),
+                        ("DENIED", "unsettled attempt; no automatic restart"),
+                    ])
+                finally:
+                    for worker in started:
+                        if worker.is_alive():
+                            worker.terminate()
+                        worker.join(timeout=5)
+                        worker.close()
+                    results.close()
+                    results.join_thread()
+                # Independent fresh reader sees exactly one committed pending reservation.
+                fingerprint = rehearsal.ledger_fingerprint(path)
+                self.assertEqual((fingerprint["rounds"], fingerprint["attempts"],
+                                  fingerprint["unsettled"]), (1, 1, 1))
+                restored = PilotQuota(State(path), _RACE_PLAN)
+                later = _RACE_NOW + timedelta(seconds=30)
+                for source, keys in _RACE_PLAN.items():
+                    grant = SourceGrant(source, _RACE_REVIEW, _RACE_NOW,
+                                        _RACE_NOW + timedelta(hours=1), 1, 15, 0, True)
+                    with self.assertRaisesRegex(QuotaDenied, "unsettled"):
+                        restored.reserve(source, keys[0], grant, now=later)
+                with self.assertRaisesRegex(QuotaDenied, "already started"):
+                    restored.begin_reviewed_round(_RACE_REVIEW, now=later)
+                rehearsal.verify_ledger_fingerprint(path, fingerprint["sha256"])
+
+    def test_earlier_pilot_cli_failure_paths_are_safe(self):
+        # Protect the existing CLI exception handlers from imports scoped in main().
+        with tempfile.TemporaryDirectory() as temp, \
+                patch.object(cli, "load_config", side_effect=AssertionError("no config")), \
+                patch.object(cli, "_state", side_effect=AssertionError("no State")), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            for action in ("pilot-doctor", "pilot-receipt"):
+                self.assertEqual(cli.main(["sources", action, "--as-of", "invalid"]), 2)
+            self.assertEqual(cli.main(["sources", "pilot-run", "--as-of", AS_OF.isoformat(),
+                                       "--review", str(Path(temp) / "missing-review.json"),
+                                       "--review-sha256", "0" * 64]), 2)
+        self.assertIn("blocked", err.getvalue())
 
     def test_absent_or_unused_ledger_cannot_be_trusted(self):
         with tempfile.TemporaryDirectory() as temp:
