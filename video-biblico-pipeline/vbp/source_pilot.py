@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
-from . import gdelt_observations, source_ingestion, wikimedia_observations
+from . import crossref_bibliography, gdelt_observations, source_ingestion, wikimedia_observations
 
 PILOT_ID = "br-editorial-sources-v1"
 EDITION = "pt.wikipedia"
@@ -17,6 +17,12 @@ MAX_PER_SOURCE = 2
 MAX_FIXTURE_BYTES = 256 * 1024
 WIKI = "wikimedia.pageviews"
 GDELT = "gdelt.events"
+CROSSREF = crossref_bibliography.SOURCE_ID
+BIBLIOGRAPHIC_PILOT_ID = "br-bibliographic-pilot-v1"
+BIBLIOGRAPHIC_TERMS = {
+    "rute-noemi": "Book of Ruth Naomi",
+    "piramides-gize": "Pyramids of Giza",
+}
 TOPICS = (
     ("rute-noemi", "Livro de Rute", '"Book of Ruth" "Naomi"'),
     ("piramides-gize", "Necrópole de Gizé", '"pyramids of Giza"'),
@@ -49,10 +55,11 @@ class Plan:
     start: date
     end: date
     requests: tuple[Request, ...]
+    pilot_id: str = PILOT_ID
 
     def report(self) -> dict:
         result = {
-            "pilot_id": PILOT_ID,
+            "pilot_id": self.pilot_id,
             "mode": "plan_only",
             "as_of_utc": self.as_of.isoformat(),
             "window_start": self.start.isoformat(),
@@ -72,27 +79,42 @@ class Plan:
                 "live_status": "NOT_AUTHORIZED_BY_PILOT",
             } for request in self.requests],
         }
+        if self.pilot_id == BIBLIOGRAPHIC_PILOT_ID:
+            result["window_applies_to"] = [WIKI]
+            result["second_source_signal"] = "bibliographic_candidates_not_demand"
         result["plan_sha256"] = _digest(json.dumps(
             result, ensure_ascii=True, sort_keys=True, separators=(",", ":"),
         ).encode("ascii"))
         return result
 
 
-def build_plan(as_of: date) -> Plan:
+def build_plan(as_of: date, *, second_source: str = GDELT) -> Plan:
     if type(as_of) is not date or as_of.toordinal() <= WINDOW_DAYS:
         raise ValueError("a valid UTC date with at least 14 prior days is required")
+    if second_source not in (GDELT, CROSSREF):
+        raise ValueError("unsupported explicit pilot source")
     start = as_of - timedelta(days=WINDOW_DAYS)
     end = as_of - timedelta(days=1)
     requests = []
     # Interleave providers without adding sources, pages, guesses or variants.
     for topic, article, query in TOPICS:
-        requests.extend((
+        requests.append(
             Request(f"wiki-{topic}", WIKI, topic, article, "pt", EDITION, None,
                     source_ingestion.build_wikimedia_url(EDITION, article, start, end)),
-            Request(f"gdelt-{topic}", GDELT, topic, query, "en", None, "BR",
-                    source_ingestion.build_gdelt_url(query, start, end, source_country="BR")),
-        ))
-    return Plan(as_of, start, end, tuple(requests))
+        )
+        if second_source == GDELT:
+            requests.append(
+                Request(f"gdelt-{topic}", GDELT, topic, query, "en", None, "BR",
+                        source_ingestion.build_gdelt_url(query, start, end, source_country="BR")),
+            )
+        else:
+            term = BIBLIOGRAPHIC_TERMS[topic]
+            requests.append(
+                Request(f"crossref-{topic}", CROSSREF, topic, term, "en", None, None,
+                        crossref_bibliography.build_url(term)),
+            )
+    pilot_id = BIBLIOGRAPHIC_PILOT_ID if second_source == CROSSREF else PILOT_ID
+    return Plan(as_of, start, end, tuple(requests), pilot_id)
 
 
 class ReplayBudget:

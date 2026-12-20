@@ -9,9 +9,9 @@ from datetime import date, datetime
 from typing import Callable
 from urllib.error import HTTPError
 
-from . import gdelt_observations, wikimedia_observations
+from . import crossref_bibliography, gdelt_observations, wikimedia_observations
 from .research_discovery import ResearchDiscoveryError, SafeWebFetcher
-from .source_pilot import GDELT, MAX_FIXTURE_BYTES, WIKI, build_plan
+from .source_pilot import CROSSREF, GDELT, MAX_FIXTURE_BYTES, WIKI, build_plan
 from .source_pilot_quota import PilotQuota, QuotaDenied, SourceGrant
 from .state import State
 
@@ -19,6 +19,7 @@ from .state import State
 def dispatch_one(
     state: State, as_of: date, request_id: str, grant: SourceGrant | None,
     *, fetcher: SafeWebFetcher, clock: Callable[[], datetime],
+    second_source: str = GDELT,
 ) -> dict:
     """Reserve the exact canonical request, dispatch once and settle the ledger.
 
@@ -30,13 +31,22 @@ def dispatch_one(
     if (type(fetcher) is not SafeWebFetcher or fetcher.max_redirects != 0
             or not 1 <= fetcher.max_bytes <= MAX_FIXTURE_BYTES):
         raise QuotaDenied("pilot requires a bounded fetcher without redirects")
-    plan = build_plan(as_of)
+    plan = build_plan(as_of, second_source=second_source)
     request = next((r for r in plan.requests if r.id == request_id), None)
     if request is None:
         raise QuotaDenied("request not in canonical pilot")
+    # Additional conservative local floor for the explicit bibliographic plan:
+    # Wikimedia 15s (below even the unidentified 10/min limit), Crossref 2s
+    # (below the stricter documented public list limit). These do not grant access.
+    if second_source == CROSSREF:
+        floor = 15 if request.source_id == WIKI else 2
+        if (not isinstance(grant, SourceGrant)
+                or type(grant.min_spacing_seconds) is not int
+                or grant.min_spacing_seconds < floor):
+            raise QuotaDenied("bibliographic pilot source spacing is below the local floor")
     quota = PilotQuota(state, {
         source: tuple(r.request_sha256 for r in plan.requests if r.source_id == source)
-        for source in (WIKI, GDELT)
+        for source in (WIKI, second_source)
     })
     attempt = quota.reserve(request.source_id, request.request_sha256, grant, now=clock())
     row = {
@@ -68,15 +78,19 @@ def dispatch_one(
                     fetched.data, project=request.edition, article=request.term,
                     start=plan.start, end=plan.end, collected_at=captured,
                 )
-            else:
+            elif request.source_id == GDELT:
                 _, audit = gdelt_observations.convert(
                     fetched.data, request_url=request.url, locale=request.locale,
                     collected_at=captured,
                 )
-            row.update(
-                payload_sha256=audit["payload_sha256"], bytes=len(fetched.data),
-                observations=audit["observations"], missing_days=audit["missing_days"],
-            )
+            else:
+                _, audit = crossref_bibliography.convert(fetched.data)
+            row.update(payload_sha256=audit["payload_sha256"], bytes=len(fetched.data))
+            if request.source_id == CROSSREF:
+                row.update(bibliographic_records=audit["bibliographic_records"],
+                           signal_kind=audit["signal_kind"])
+            else:
+                row.update(observations=audit["observations"], missing_days=audit["missing_days"])
             outcome = "ok"
         except (ValueError, TypeError, KeyError):
             outcome = "invalid"
