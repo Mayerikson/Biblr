@@ -6,7 +6,7 @@ local check is neither egress permission nor proof that a transport was live.
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -15,7 +15,7 @@ import sqlite3
 from . import crossref_bibliography, wikimedia_observations
 from .registry_reporting import _pairs, _reject_constant
 from .source_pilot import CROSSREF, MAX_FIXTURE_BYTES, WIKI, build_plan
-from .source_pilot_preflight import prepare
+from .source_pilot_preflight import MAX_OPERATOR_SPACING_SECONDS, SOURCES, prepare
 from .source_pilot_quota import SHA, QuotaDenied, _digest
 from .source_pilot_run import (
     ARTIFACT_DIRECTORY, read_review, require_credential_free_egress,
@@ -28,6 +28,16 @@ MAX_EVIDENCE_BYTES = 512 * 1024
 
 def _hash(value: object) -> bool:
     return isinstance(value, str) and SHA.fullmatch(value) is not None
+
+
+def _ledger_timestamp(value: object) -> datetime:
+    """Require the same explicit UTC representation used by the writer."""
+    if not isinstance(value, str):
+        raise ValueError("missing ledger timestamp")
+    stamp = datetime.fromisoformat(value)
+    if stamp.utcoffset() != timedelta(0):
+        raise ValueError("ledger timestamp must be UTC-aware")
+    return stamp
 
 
 def _read(path: Path, limit: int) -> bytes:
@@ -154,7 +164,8 @@ def diagnose(as_of: date, *, db_path: Path, now: datetime,
     }
 
 
-def _check_evidence(directory: Path, request, result: dict, plan) -> dict:
+def _check_evidence(directory: Path, request, result: dict, plan, *,
+                    reserved: datetime, finished: datetime) -> dict:
     encoded = _read(directory / f"{request.id}.evidence.json", MAX_EVIDENCE_BYTES)
     if not _hash(result.get("capture_sha256")) or hashlib.sha256(encoded).hexdigest() != result["capture_sha256"]:
         raise ValueError("normalized evidence digest mismatch or absent")
@@ -180,9 +191,9 @@ def _check_evidence(directory: Path, request, result: dict, plan) -> dict:
             or meta.get("source_homologated") is not False
             or meta.get("ranking_authorized") is not False):
         raise ValueError("invalid evidence provenance")
-    captured = datetime.fromisoformat(meta["captured_at"])
-    if captured.utcoffset() is None:
-        raise ValueError("missing capture timezone")
+    captured = _ledger_timestamp(meta.get("captured_at"))
+    if not reserved <= captured <= finished:
+        raise ValueError("capture time outside reservation and outcome")
     if request.source_id == WIKI:
         payload = _read(directory / f"{request.id}.payload.json", MAX_FIXTURE_BYTES)
         if len(payload) != meta["bytes"] or hashlib.sha256(payload).hexdigest() != meta["payload_sha256"]:
@@ -236,6 +247,7 @@ def verify_receipt(as_of: date, *, db_path: Path) -> dict:
                          for source in (WIKI, CROSSREF)})
     if marker["plan_sha256"] != quota_plan or not _hash(marker["review_sha256"]):
         raise ValueError("round marker does not match canonical plan")
+    started = _ledger_timestamp(marker["started_at"])
     report = _json(directory / "round-report.json", MAX_REPORT_BYTES)
     if (not isinstance(report, dict) or type(report.get("schema_version")) is not int
             or report["schema_version"] != 1
@@ -245,6 +257,7 @@ def verify_receipt(as_of: date, *, db_path: Path) -> dict:
             or report.get("status") not in {"PASS", "PARTIAL_OR_BLOCKED"}
             or report.get("source_homologated") is not False
             or report.get("ranking_authorized") is not False
+            or "actual_audience_market" not in report or report["actual_audience_market"] is not None
             or type(report.get("cost_ceiling_brl")) is not int or report["cost_ceiling_brl"] != 0
             or type(report.get("reserved_attempts_returned")) is not int
             or report["reserved_attempts_returned"] != len(attempts)
@@ -259,6 +272,9 @@ def verify_receipt(as_of: date, *, db_path: Path) -> dict:
     checked, stopped = [], False
     used = {WIKI: 0, CROSSREF: 0}
     prior_limits = {}
+    prior_spacings = {}
+    prior_source_finish = {}
+    last_finished, last_attempt_id = started, 0
     for request, result in zip(plan.requests, report["results"]):
         if (not isinstance(result, dict) or result.get("id") != request.id
                 or result.get("source_id") != request.source_id
@@ -270,6 +286,8 @@ def verify_receipt(as_of: date, *, db_path: Path) -> dict:
             if status not in {"SKIPPED_REVIEW_LIMIT", "SKIPPED_ROUND_STOPPED",
                               "BLOCKED_CLOCK_OR_SPACING", "BLOCKED_REVIEW_OR_QUOTA"}:
                 raise ValueError("unreserved attempt reported as dispatched")
+            if stopped != (status == "SKIPPED_ROUND_STOPPED"):
+                raise ValueError("receipt stop sequence mismatch")
             if status == "SKIPPED_REVIEW_LIMIT":
                 if request.source_id not in prior_limits or used[request.source_id] < prior_limits[request.source_id]:
                     raise ValueError("unjustified review-limit skip")
@@ -282,20 +300,42 @@ def verify_receipt(as_of: date, *, db_path: Path) -> dict:
                 or row["result"] not in {"ok", "unknown", "invalid", "billing", "forbidden", "rate_limited"}
                 or row["finished_at"] is None or result.get("outcome") != row["result"]
                 or result.get("status") != row["result"].upper()
+                or result.get("source_homologated") is not False
+                or result.get("ranking_authorized") is not False
+                or type(row["id"]) is not int or row["id"] <= last_attempt_id
                 or type(result.get("attempt_id")) is not int or result["attempt_id"] != row["id"]):
             raise ValueError("attempt ledger and result mismatch")
-        if type(row["source_attempt_limit"]) is not int or not 1 <= row["source_attempt_limit"] <= 2:
+        source = request.source_id
+        limit, spacing = row["source_attempt_limit"], row["min_spacing_seconds"]
+        if type(limit) is not int or not 1 <= limit <= 2:
             raise ValueError("invalid recorded source limit")
-        used[request.source_id] += 1
-        prior_limits[request.source_id] = row["source_attempt_limit"]
-        if used[request.source_id] > prior_limits[request.source_id]:
+        if (type(spacing) is not int
+                or not SOURCES[source]["spacing_seconds"] <= spacing <= MAX_OPERATOR_SPACING_SECONDS
+                or (source in prior_spacings and spacing != prior_spacings[source])
+                or (source in prior_limits and limit != prior_limits[source])):
+            raise ValueError("inconsistent recorded source grant bounds")
+        reserved = _ledger_timestamp(row["reserved_at"])
+        finished = _ledger_timestamp(row["finished_at"])
+        if not last_finished <= reserved <= finished:
+            raise ValueError("reservation/outcome chronology or overlap violation")
+        if (source in prior_source_finish
+                and reserved - prior_source_finish[source] < timedelta(seconds=spacing)):
+            raise ValueError("recorded source spacing not elapsed")
+        last_finished, last_attempt_id = finished, row["id"]
+        prior_source_finish[source], prior_spacings[source] = finished, spacing
+        used[source] += 1
+        prior_limits[source] = limit
+        if used[source] > limit:
             raise ValueError("receipt exceeds source limit")
         if row["result"] == "ok":
-            checked.append(_check_evidence(directory, request, result, plan))
+            checked.append(_check_evidence(directory, request, result, plan,
+                                           reserved=reserved, finished=finished))
         else:
             stopped = True
+    if sum(prior_limits.values()) > report["max_allowed_attempts"]:
+        raise ValueError("recorded source bounds exceed round limit")
     if (mapped or (report["status"] == "PASS" and (stopped or not all(used.values())
-                     or len(attempts) != report["max_allowed_attempts"]))
+                     or used != prior_limits or len(attempts) != report["max_allowed_attempts"]))
             or (report["status"] == "PARTIAL_OR_BLOCKED" and not stopped)):
         raise ValueError("inconsistent receipt completion")
     return {
@@ -303,6 +343,7 @@ def verify_receipt(as_of: date, *, db_path: Path) -> dict:
         "status": "RECEIPT_PASS" if not stopped else "RECEIPT_PARTIAL",
         "round_status": report["status"], "reserved_attempts": len(attempts),
         "verified_successful_captures": len(checked), "captures": checked,
+        "ledger_chronology_verified": True,
         "network_requests": 0, "live_transport_attested": False,
         "source_homologated": False, "ranking_authorized": False,
         "actual_audience_market": None,

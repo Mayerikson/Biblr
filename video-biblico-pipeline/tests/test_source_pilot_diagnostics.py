@@ -1,3 +1,4 @@
+import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -96,6 +97,7 @@ def test_verify_complete_receipt_against_ledger_and_capture(tmp_path, monkeypatc
     assert result["verified_successful_captures"] == len(calls) == (2 if one_each else 4)
     assert verified_wiki(result) and all(not row["raw_payload_reverified"]
         for row in result["captures"] if row["source_id"] == CROSSREF)
+    assert result["ledger_chronology_verified"] is True
     assert not result["live_transport_attested"] and not result["ranking_authorized"]
     assert result["network_requests"] == 0
     doctor = diagnostics.diagnose(AS_OF, db_path=state.db_path, now=NOW)
@@ -112,6 +114,7 @@ def test_partial_round_receipt_preserves_failure_and_does_not_retry(tmp_path, mo
     result = diagnostics.verify_receipt(AS_OF, db_path=state.db_path)
     assert result["status"] == "RECEIPT_PARTIAL"
     assert result["verified_successful_captures"] == 1 and result["reserved_attempts"] == 2
+    assert result["ledger_chronology_verified"] is True
     assert len(calls) == 2 and result["network_requests"] == 0
 
 
@@ -148,6 +151,73 @@ def test_receipt_tampering_or_missing_evidence_fails_closed(tmp_path, monkeypatc
     with pytest.raises((ValueError, OSError)):
         diagnostics.verify_receipt(AS_OF, db_path=state.db_path)
     assert len(calls) == 4
+
+
+@pytest.mark.parametrize("table,field,row_id,value,error", [
+    ("source_pilot_round", "started_at", 1, (NOW + timedelta(seconds=1)).isoformat(), "chronology"),
+    ("source_pilot_round", "started_at", 1, NOW.replace(tzinfo=None).isoformat(), "UTC-aware"),
+    ("source_pilot_attempts", "reserved_at", 3, (NOW + timedelta(seconds=14)).isoformat(), "spacing"),
+    ("source_pilot_attempts", "reserved_at", 4, (NOW + timedelta(seconds=13)).isoformat(), "chronology"),
+    ("source_pilot_attempts", "min_spacing_seconds", 1, 14, "grant bounds"),
+    ("source_pilot_attempts", "min_spacing_seconds", 2, 61, "grant bounds"),
+    ("source_pilot_attempts", "min_spacing_seconds", 3, 16, "grant bounds"),
+    ("source_pilot_attempts", "source_attempt_limit", 1, 1, "grant bounds"),
+    ("source_pilot_outcomes", "finished_at", 1, (NOW - timedelta(seconds=1)).isoformat(), "chronology"),
+])
+def test_receipt_rejects_invalid_recorded_chronology_or_bounds(tmp_path, monkeypatch,
+                                                              table, field, row_id, value, error):
+    state, _, _, _, calls = simulated_round(tmp_path, monkeypatch)
+    # Deliberately corrupt an isolated test fixture, never a real State.
+    trigger = {"source_pilot_round": "source_pilot_round_no_update",
+               "source_pilot_attempts": "source_pilot_attempts_no_update",
+               "source_pilot_outcomes": "source_pilot_outcomes_no_update"}[table]
+    pk = {"source_pilot_round": "singleton", "source_pilot_attempts": "id",
+          "source_pilot_outcomes": "attempt_id"}[table]
+    with state.conn() as conn:
+        conn.execute(f"DROP TRIGGER {trigger}")
+        conn.execute(f"UPDATE {table} SET {field}=? WHERE {pk}=?", (value, row_id))
+    with pytest.raises(ValueError, match=error):
+        diagnostics.verify_receipt(AS_OF, db_path=state.db_path)
+    assert len(calls) == 4
+
+
+@pytest.mark.parametrize("capture_time", [
+    (NOW - timedelta(seconds=1)).isoformat(),
+    (NOW + timedelta(seconds=1)).isoformat(),
+    NOW.replace(tzinfo=None).isoformat(),
+])
+def test_receipt_rejects_capture_outside_attempt_even_with_matching_digest(tmp_path, monkeypatch, capture_time):
+    state, plan, report, directory, calls = simulated_round(tmp_path, monkeypatch)
+    request = plan.requests[1]  # Crossref capture with no retained raw envelope
+    evidence_path = directory / f"{request.id}.evidence.json"
+    evidence = json.loads(evidence_path.read_text())
+    evidence["metadata"]["captured_at"] = capture_time
+    content = json.dumps(evidence).encode()
+    evidence_path.write_bytes(content)
+    report["results"][1]["capture_sha256"] = hashlib.sha256(content).hexdigest()
+    (directory / "round-report.json").write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="capture time|UTC-aware"):
+        diagnostics.verify_receipt(AS_OF, db_path=state.db_path)
+    assert len(calls) == 4
+
+
+@pytest.mark.parametrize("field,value", [("actual_audience_market", "BR"), ("ranking_authorized", True)])
+def test_receipt_cannot_assert_market_or_ranking(tmp_path, monkeypatch, field, value):
+    state, _, report, directory, calls = simulated_round(tmp_path, monkeypatch)
+    report[field] = value
+    (directory / "round-report.json").write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="round report"):
+        diagnostics.verify_receipt(AS_OF, db_path=state.db_path)
+    assert len(calls) == 4
+
+
+def test_receipt_requires_consistent_stop_sequence(tmp_path, monkeypatch):
+    state, _, report, directory, calls = simulated_round(tmp_path, monkeypatch, failure=True)
+    report["results"][2]["status"] = "BLOCKED_REVIEW_OR_QUOTA"
+    (directory / "round-report.json").write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="stop sequence"):
+        diagnostics.verify_receipt(AS_OF, db_path=state.db_path)
+    assert len(calls) == 2
 
 
 def test_cli_doctor_is_read_only_and_never_calls_state(tmp_path, monkeypatch, capsys):
