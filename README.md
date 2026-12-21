@@ -6,6 +6,8 @@ O Biblr mantém execução local-first para mídia e hardware, com GitHub como f
 
 **Decisão do owner (18/12/2026):** o MVP 1 foi encerrado como prova de conceito ilustrada, preservando o checkpoint DSS001. O foco proposto para a entrega principal é o **MVP 2 cinematográfico**, com personagens, diálogo, movimento e continuidade, sujeito à reconciliação do WIP central.
 
+> **Referência documental complementar (20/12/2026):** [Checkpoint de conhecimentos cinematográficos para a próxima auditoria do MVP2](video-biblico-pipeline/docs/checkpoints/MVP2-CINEMATIC-KNOWLEDGE-2026-12-20.md). Captura sanitizada, sem alteração do estado operacional, WIP, escopo ou autorização de ferramentas. Ler também CURRENT e HANDOFF antes de agir. Se a PR estiver aberta, consultar a branch/PR; não presumir merge.
+
 ## Estado do projeto
 
 - **Repositório canônico da aplicação:** [`video-biblico-pipeline/`](video-biblico-pipeline/).
