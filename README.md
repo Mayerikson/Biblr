@@ -8,6 +8,8 @@ O Biblr mantém execução local-first para mídia e hardware, com GitHub como f
 
 > **Referência documental complementar (20/12/2026):** [Checkpoint de conhecimentos cinematográficos para a próxima auditoria do MVP2](video-biblico-pipeline/docs/checkpoints/MVP2-CINEMATIC-KNOWLEDGE-2026-12-20.md). Captura sanitizada, sem alteração do estado operacional, WIP, escopo ou autorização de ferramentas. Ler também CURRENT e HANDOFF antes de agir. Se a PR estiver aberta, consultar a branch/PR; não presumir merge.
 
+> **Referência complementar (21/12/2026):** [Checkpoint de inteligência editorial competitiva e motion para a próxima auditoria MVP2](video-biblico-pipeline/docs/checkpoints/MVP2-EDITORIAL-INTELLIGENCE-2026-12-21.md) — síntese de 32 ideias e 18 referências no [AVP PR #42](https://github.com/Mayerikson/ai-venture-powerhouse/pull/42), recorte do Biblr e instrução de reconciliar a PR #196 sem duplicação. CAPTURE-ONLY; não altera CURRENT, handoffs, escopo, tema, WIP ou permissões. Verificar o estado real da PR e da main antes de usar.
+
 ## Estado do projeto
 
 - **Repositório canônico da aplicação:** [`video-biblico-pipeline/`](video-biblico-pipeline/).
