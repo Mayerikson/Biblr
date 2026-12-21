@@ -1,0 +1,174 @@
+"""Two-way offline editorial triage from locally replayed geographic signals.
+
+A censored Wikimedia top list is attention, not search demand, momentum,
+competition or audience fit. Preserve evidence per exact project/page/country.
+The existing evaluator is intentionally called with no normalized dimensions
+until review and comparable measurement exist. No live transport or ranking.
+"""
+from __future__ import annotations
+
+from datetime import date, datetime
+from pathlib import Path
+
+from . import editorial_opportunity, wikimedia_country_discovery as geo
+from .intelligence_registry import LOCALES, normalize_alias
+from .registry_reporting import RegistryManifest
+
+DEFAULT_LIMIT = 20
+MAX_LIMIT = 50
+MAX_TOPIC_LENGTH = 200
+MAX_CANDIDATES = geo.MAX_COUNTRIES * geo.MAX_ROWS
+RESEARCH_REQUIREMENTS = {
+    "demand": "Comparable approved demand signals by market and time window.",
+    "momentum": "Additional comparable dates; one day cannot establish growth.",
+    "attention": "Review source suitability and censored attention coverage; do not equate it to demand.",
+    "audience_fit": "Define the target audience and editorial angle; confirm fit.",
+    "editorial_gap": "Review comparable content and underserved questions.",
+    "competition": "Measure comparable content supply without inferring viewership.",
+    "timing": "Review relevant dates, events or recurrence.",
+    "production_feasibility": "Assess format, effort, tools, budget and applicable rights.",
+    "factual_feasibility": "Find and verify relevant primary or bibliographic sources.",
+}
+
+
+def _topic_text(topic: str) -> str:
+    if (not isinstance(topic, str) or not topic.strip() or len(topic) > MAX_TOPIC_LENGTH
+            or not topic.isprintable()):
+        raise ValueError("invalid proposed topic")
+    return topic.strip()
+
+
+def _card(label: str, pages: list[dict], *, identity: dict, key: str,
+          owner_selected: bool, scope: str) -> dict:
+    # Preserve raw signals. No source coverage percentage is inferred from
+    # list presence, no edition/page views are summed, and no metrics promoted.
+    assessment = editorial_opportunity.assess_topic(
+        label, {}, owner_selected=owner_selected, evidence_confidence="UNKNOWN")
+    return {
+        "candidate_id": key, "candidate_kind": scope, "label": label,
+        "identity": identity, "page_count": len(pages),
+        "pages": pages,
+        "assessment": assessment,
+        "advice": "RESEARCH_MORE",
+        "verdict_basis": "INSUFFICIENT_COMPARABLE_EVIDENCE",
+        "owner_may_propose_or_override": True,
+        "conditions_to_reconsider": [
+            {"dimension": dimension, "required_evidence": RESEARCH_REQUIREMENTS[dimension]}
+            for dimension in assessment["missing_dimensions"]
+        ],
+    }
+
+
+def _discover(matrix: dict) -> tuple[list[dict], dict[str, list[dict]]]:
+    grouped: dict[str, list[dict]] = {}
+    unresolved: list[dict] = []
+    for page in matrix["candidates"]:
+        identity = page["identity"]
+        if identity["status"] == "MATCHED":
+            grouped.setdefault(identity["topic_id"], []).append(page)
+        else:
+            # Keep every unresolved page discoverable without making it a topic.
+            unresolved.append(page)
+    cards = []
+    for topic_id, pages in sorted(grouped.items()):
+        cards.append(_card(pages[0]["title"], pages, identity=pages[0]["identity"],
+                           key="topic:" + topic_id, owner_selected=False, scope="CANONICAL_TOPIC"))
+    for page in unresolved:
+        cards.append(_card(page["title"], [page], identity=page["identity"],
+                           key="page:" + page["page_id"], owner_selected=False,
+                           scope="PAGE_REVIEW_CANDIDATE"))
+    return cards, grouped
+
+
+def _owner_card(topic: str, locale: str, manifest: RegistryManifest | None,
+                matrix: dict, grouped: dict[str, list[dict]]) -> dict:
+    identity = (manifest.topics.resolve(topic, locale) if manifest else
+                {"status": "REGISTRY_NOT_PROVIDED", "topic_id": None})
+    matched = identity["status"] == "MATCHED"
+    pages = grouped.get(identity["topic_id"], []) if matched else []
+    card = _card(topic, pages, identity=identity,
+                 key="topic:" + identity["topic_id"] if matched else "owner:unresolved",
+                 owner_selected=True, scope="OWNER_PROPOSAL")
+    # Exact title matches may guide identity review, but never silently bind
+    # uncurated or ambiguous pages to an owner's free-text topic.
+    possible = [page for page in matrix["candidates"]
+                if page["edition_alias_locale"] == locale
+                and normalize_alias(page["title"]) == normalize_alias(topic)
+                and (not matched or page["identity"].get("topic_id") != identity["topic_id"])]
+    card.update({
+        "proposal_locale": locale,
+        "identity_review_candidates": possible,
+        "evidence_status": ("CANONICAL_PAGES_LISTED" if pages else
+                            "NO_CANONICAL_PAGE_EVIDENCE_UNKNOWN" if matched else
+                            "TOPIC_IDENTITY_REVIEW_REQUIRED"),
+        "matches_discovered_candidate_id": card["candidate_id"] if pages else None,
+    })
+    return card
+
+
+def replay_briefs(as_of: date, countries, directory: Path, *, captured_at: datetime,
+                  manifest: RegistryManifest | None = None, topic: str | None = None,
+                  locale: str | None = None, limit: int = DEFAULT_LIMIT,
+                  offset: int = 0) -> dict:
+    """Create review candidates and optionally assess a freely proposed topic.
+
+    Receives raw local fixtures through the existing validated replay, not an
+    externally supplied matrix/report with potentially forged identities.
+    """
+    if type(limit) is not int or not 1 <= limit <= MAX_LIMIT:
+        raise ValueError("invalid discovery limit")
+    if type(offset) is not int or not 0 <= offset <= MAX_CANDIDATES:
+        raise ValueError("invalid discovery offset")
+    if topic is None and locale is not None:
+        raise ValueError("proposal locale requires a topic")
+    if topic is not None:
+        topic = _topic_text(topic)
+        locale = "pt-BR" if locale is None else locale
+        if not isinstance(locale, str) or locale not in LOCALES:
+            raise ValueError("unsupported proposal locale")
+    if manifest is not None and not isinstance(manifest, RegistryManifest):
+        raise ValueError("invalid registry manifest")
+    replay = geo.replay(as_of, countries, directory, captured_at=captured_at,
+                        registry=manifest.topics if manifest else None,
+                        registry_sha256=manifest.sha256 if manifest else None,
+                        include_candidate_matrix=True)
+    matrix = replay["candidate_matrix"]
+    discovered, grouped = _discover(matrix)
+    owner = _owner_card(topic, locale, manifest, matrix, grouped) if topic is not None else None
+    page = discovered[offset:offset + limit]
+    more = offset + len(page) < len(discovered)
+    return {
+        "schema_version": 1, "mode": "offline_country_opportunity_briefs",
+        "status": "INSUFFICIENT_DATA", "replay_status": replay["status"],
+        "as_of_utc": replay["as_of_utc"], "day": matrix["day"],
+        "source_id": matrix["source_id"], "plan_sha256": matrix["plan_sha256"],
+        "registry_sha256": matrix["registry_sha256"],
+        "metric": matrix["metric"], "coverage": matrix["coverage"],
+        "country_lists": matrix["country_lists"],
+        "discovery": {
+            "page_candidates_observed": matrix["candidate_count"],
+            "canonical_topics_with_listed_pages": len(grouped),
+            "unresolved_page_candidates": matrix["candidate_count"] - sum(map(len, grouped.values())),
+            "total_cards": len(discovered), "offset": offset, "limit": limit,
+            "returned_cards": len(page), "next_offset": offset + len(page) if more else None,
+            "ordering": "canonical_topic_id_then_exact_page_identity_not_ranked",
+            "cards": page,
+            "recommendation": None,
+        },
+        "owner_proposal": owner,
+        "comparison": {
+            "status": "INSUFFICIENT_DATA" if owner is not None else "OWNER_TOPIC_NOT_PROPOSED",
+            "recommended_topic": None, "owner_topic_rejected": False,
+            "missing_data_is_not_negative_evidence": True,
+            "basis": "same_day_censored_attention_only_not_normalized",
+        },
+        "recommendation_authorized": False, "source_homologated": False,
+        "ranking_authorized": False, "network_requests": 0, "live_authorized": False,
+        "limitations": [
+            "One captured day cannot establish momentum, demand or competitive saturation.",
+            "A page not listed or not resolved has unknown interest, not zero interest.",
+            "Pageviews identify attention to Wikimedia pages, not Biblr's actual audience.",
+            "Canonical topic grouping preserves edition-specific evidence without adding metrics.",
+            "Local capture and registry claims are not source homologation or permission to rank.",
+        ],
+    }

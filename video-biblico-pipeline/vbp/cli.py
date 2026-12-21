@@ -1433,6 +1433,17 @@ def main(argv: list[str] | None = None) -> int:
     country.add_argument("--registry", type=Path, help="manifesto de aliases curados (opcional no replay)")
     country.add_argument("--candidate-matrix", action="store_true", help="compara páginas e países do replay, sem ranking editorial")
 
+    opp = sources_sub.add_parser("country-opportunities", help="parecer editorial offline para descoberta e tema livre")
+    opp.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    opp.add_argument("--country", action="append", help="até dois países; padrão BR, US")
+    opp.add_argument("--replay-dir", type=Path, required=True, help="diretório local de fixtures")
+    opp.add_argument("--captured-at", required=True, help="timestamp declarado da captura com fuso")
+    opp.add_argument("--registry", type=Path, help="manifesto de aliases curados")
+    opp.add_argument("--topic", help="tema livre proposto pelo owner")
+    opp.add_argument("--locale", help="idioma do tema proposto; padrão pt-BR")
+    opp.add_argument("--limit", type=int, default=20, help="até 50 cartões de pesquisa")
+    opp.add_argument("--offset", type=int, default=0, help="posição inicial dos candidatos não ranqueados")
+
     cloud = sources_sub.add_parser("country-cloud-plan", help="pré-planejamento offline de piloto geográfico em nuvem privada")
     cloud.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
     cloud.add_argument("--country", action="append", help="até dois países; padrão BR, US")
@@ -1579,6 +1590,23 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if result["status"] == "PASS" else 3
         except (OSError, ValueError, OverflowError, TypeError):
             print("sources country-discovery: invalid plan or local replay request", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "country-opportunities":
+        from . import country_opportunities
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            manifest = registry_reporting.load_registry_manifest(args.registry) if args.registry else None
+            report = country_opportunities.replay_briefs(
+                as_of, args.country or country_opportunities.geo.DEFAULT_COUNTRIES,
+                args.replay_dir, captured_at=datetime.fromisoformat(args.captured_at),
+                manifest=manifest, topic=args.topic, locale=args.locale,
+                limit=args.limit, offset=args.offset)
+            _print(report)
+            return 0 if report["replay_status"] == "PASS" else 3
+        except (OSError, ValueError, OverflowError, TypeError):
+            print("sources country-opportunities: invalid local brief request", file=sys.stderr)
             return 2
     if args.cmd == "sources" and args.action == "country-cloud-plan":
         from . import country_cloud_preflight
