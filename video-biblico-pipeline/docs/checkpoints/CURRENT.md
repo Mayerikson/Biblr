@@ -591,3 +591,31 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   prepare a bounded synthetic scheduler and atomic reservation
   rehearsal; actual deployment/scheduling and live sources require
   separate authorization. No live collection started.
+
+
+## 2026-12-21 — M2-01 offline atomic scheduling rehearsal
+
+- ACTIVE BIBLR-MVP2-MOTION-001, IN-SCOPE, WIP=1, incremental R$0.
+  PR #196 baseline ccd742d5802b696bf7d69373b21445738d9fbb6d;
+  CI #2452/#2453 SUCCESS (1,310 tests + 151 subtests). Draft, no merge.
+- Added isolated synthetic-only scheduled handler, deterministic pre-write
+  manifest, SQL schema, local SQLite adapter and tests. Exactly one
+  fixed reservation per intact rehearsal database; BR/US batch and
+  completion receipt; no retry on uncertain or incomplete mutation.
+  No HTTP handler, deployed configuration, routes, source calls,
+  operational data or authority changes.
+- Local `node --test rss-rehearsal-worker/tests/schedule.test.mjs`:
+  8 PASS. `python -m unittest discover -s tests -p test_rss_scheduler_rehearsal.py -v`:
+  2 PASS; cross-language portable replay, two fictional cards, no network
+  and demand UNKNOWN. Full local pytest NOT_RUN (dependency absent).
+  New-head CI pending. Independent false. No runtime claim.
+- Transversal: reuse existing capture verifier/pipeline; no Charon,
+  AVP/ICS/PIA changes. Official Cloudflare binding/transaction/schedule
+  documentation reviewed; earlier #197/#198 and AVP #41/#42 remain scope
+  reference. Potential provider retries, CPU, actual D1 and trigger
+  permissions not measured. Rollback: revert code; no actual schema
+  migration or cloud activation during this cycle.
+- M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; no ranking/theme/audience chosen.
+  **Next single action:** qualify one private, free, isolated synthetic
+  scheduled execution after specific owner authorization and verification
+  that no public routes, paid resources or source calls will be enabled.

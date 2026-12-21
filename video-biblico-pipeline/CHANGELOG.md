@@ -1,3 +1,13 @@
+## Unreleased — M2-01 isolated scheduler rehearsal (2026-12-21)
+
+- One-shot scheduled handler, fixed atomic reservation, two synthetic
+  captures and an outcome committed in a single batch; no source transport,
+  deploy configuration, public endpoint, Charon or operational State.
+- Eight Node SQLite contract tests and two Python integration tests PASS;
+  canonical data-only capture replay reused; local full pytest NOT_RUN.
+- Actual scheduled execution, account/CPU/route isolation, D1 batch
+  behavior and billing verification NOT_RUN. Exact-head CI pending.
+
 ## Unreleased — M2-01 data-only hexadecimal capture readback (2026-12-21)
 
 - Optional `--hex-rows` for `rss-capture-review`: bounded JSON SQL-result

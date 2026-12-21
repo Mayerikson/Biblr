@@ -650,3 +650,48 @@ rehearsal without any source calls, then ask specifically before
 deploying or enabling a scheduled invocation. Do not use a public
 HTTP fetch route or production credentials. Preserve the existing
 source gates and no-cost limits.
+
+### One-shot synthetic scheduler rehearsal (offline)
+
+The isolated candidate lives in `rss-rehearsal-worker/`, not in the
+Charon authority or production ingestion. It has a scheduled handler
+only and **no deploy configuration, routes, cron, secrets, source
+transport, or account identifiers**. It is not enabled. A local plan
+creates deterministic fictional BR/US payloads and the existing export
+manifest; its fingerprint is computed before mutation. The declared
+timestamp is the synthetic scheduled slot, not a live acquisition time.
+
+A fixed run identity is reserved by one unique INSERT; only an acknowledged
+single-row insertion may proceed. Unknown acknowledgement fails closed.
+The two captures and completion receipt are written in one transactional
+batch; partial failure rolls back the batch but preserves the reservation.
+No application retry, reset or automatic retry of collection; a provider
+may deliver duplicate events, which cannot consume a second reservation in
+the same intact database. A missing receipt after reservation is unresolved,
+not a successful or retryable run. Database administrators and restore/reset
+can invalidate this local guarantee; no production exactly-once claim.
+
+Compatibility references (reviewed 2026-12-21): [scheduled handler and UTC
+scheduledTime](https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/),
+[D1 transactional batch](https://developers.cloudflare.com/d1/worker-api/d1-database/),
+[D1 result metadata](https://developers.cloudflare.com/d1/worker-api/return-object/),
+and [D1 binding types](https://developers.cloudflare.com/d1/worker-api/).
+Local Node SQLite approximates the documented binding contract; it is
+not provider execution. Preserve the existing Python capture-review and
+market-report contracts; no redundant source ledger or Charon changes.
+No new dependencies, license imports or production migration. Earlier
+AVP/ICS/PIA and Biblr documentary audit remains applicable; no new
+cross-project behavior adopted.
+
+Acceptance for this isolated step: 8 Node tests including eight
+concurrent invocations, wrong/expired/disabled slot, failure after
+reservation, SQL rollback and ambiguous acknowledgements; 2 Python
+integration tests including pinned readback/replay. Node SQLite is
+optional for local Python-only environments (explicit skips where
+unavailable). Runtime deployment, cron delivery, actual D1 behavior,
+CPU/quota metering, isolation and account authorization remain NOT_RUN.
+Only a separate bounded owner approval can enable an isolated synthetic
+deployment with no public route, no external acquisition, no new paid
+services, and trigger disabled after the single allowed slot. If the
+provider cannot guarantee this configuration before activation, stop.
+No production Source, demand assessment or ranking is authorized.

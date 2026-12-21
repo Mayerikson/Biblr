@@ -1,5 +1,15 @@
 # HANDOFF — Video Bíblico Pipeline
 
+> **M2-01 — reserva sintética de agendamento, 21/12/2026:** PR #196
+> baseline ccd742d, CI #2452/#2453 SUCCESS (1.310 testes + 151 subtests).
+> Protótipo isolado sem rota HTTP, coleta, credencial ou configuração de
+> deploy; uma reserva fixa, duas capturas fictícias em batch e recibo.
+> Testes locais de concorrência, interrupção, rollback, confirmação
+> ambígua e replay Python PASS. Próxima ação: qualificar, mediante
+> autorização específica, uma execução sintética agendada em runtime
+> privado e gratuito. M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; WIP=1; R$0.
+
+
 > **M2-01 — recuperação data-only de RSS, 21/12/2026:** PR #196
 > baseline 901725d, CI #2450/#2451 SUCCESS. Opção `--hex-rows`
 > reaproveita o manifesto pinado e o replay isolado para verificar
