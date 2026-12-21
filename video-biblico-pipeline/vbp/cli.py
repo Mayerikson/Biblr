@@ -1440,7 +1440,7 @@ def main(argv: list[str] | None = None) -> int:
     mt.add_argument("--limit", type=int, default=20, help="até 50 cartões")
     mt.add_argument("--lookback-days", type=int, default=14,
                     help="janela descritiva UTC de 1 a 30 dias (padrão 14)")
-    mt.add_argument("--observations", type=Path, help="bundle local de observações v1 (metadata only)")
+    mt.add_argument("--observations", type=Path, action="append", help="bundle local v1; repetir até 4 vezes (metadata only)")
     mt.add_argument("--pilot-as-of", help="dia UTC do plano original do piloto; opt-in, sem novas consultas")
     mt.add_argument("--pilot-db", type=Path, help="SQLite existente do piloto, opcional (padrão: State configurado)")
 
@@ -1462,7 +1462,7 @@ def main(argv: list[str] | None = None) -> int:
     opp.add_argument("--locale", help="idioma do tema proposto; padrão pt-BR")
     opp.add_argument("--limit", type=int, default=20, help="até 50 cartões de pesquisa")
     opp.add_argument("--offset", type=int, default=0, help="posição inicial dos candidatos não ranqueados")
-    opp.add_argument("--observations", type=Path, help="bundle local de observações v1 (metadata only)")
+    opp.add_argument("--observations", type=Path, action="append", help="bundle local v1; repetir até 4 vezes (metadata only)")
     opp.add_argument("--pilot-db", type=Path, help="SQLite existente da rodada de piloto, somente leitura")
     opp.add_argument("--pilot-as-of", help="data UTC do plano original do piloto YYYY-MM-DD")
 

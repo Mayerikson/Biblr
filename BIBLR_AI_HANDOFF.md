@@ -1524,3 +1524,26 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - Next: validate a permitted comparable historical export through the
   existing converter and offline cards; pending source review, use no
   rank or demand conclusion. Private runtime evidence stays private.
+
+## 2026-12-21 — M2-01 independent historical exports
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Baseline #196
+  8ae44e29632301bb1d86d37275ce437714863d10, push #2438 and PR #2439
+  SUCCESS (1,275 tests + 92 subtests on push), draft.
+- Reused the existing observation loader and opportunity evidence index:
+  repeat `--observations` up to four times, each existing bounded bundle;
+  500 total rows, independent digest and series provenance. Fail closed
+  on duplicate bundle or repeated export identity across bundles;
+  deterministic order, no splicing, old single-file argument preserved.
+  Both market and country opportunity commands use the same implementation.
+- Official historical-source review: Trends API alpha access/cost unverified;
+  the official export interface supports local CSV, not automatic transport;
+  BigQuery public top/rising datasets are censored discovery, not arbitrary
+  complete query series. Existing contracts reused; no new provider, account,
+  data request, dependency, paid activation, or runtime evidence disclosure.
+- 30 market, 14 country, 7 trend-observations unittest cases PASS;
+  compileall/diff check PASS; local full pytest unavailable, new hosted
+  CI pending; independent false. Prior transversal audit retained; WIP=1.
+- Next: obtain permitted historical per-market input (official export for
+  technical validation or verified official API access), preserve source
+  context and validate separate bundles offline. No ranking or chosen theme.

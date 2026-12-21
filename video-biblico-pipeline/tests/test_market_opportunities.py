@@ -498,6 +498,78 @@ class MarketOpportunityTests(unittest.TestCase):
         self.assertEqual(m["median_change_index_points"], 5)
         self.assertEqual(m["consistent_demand"], "UNKNOWN")
 
+    def write_bundle(self, name, rows):
+        path = self.root / name
+        path.write_text(json.dumps({"schema_version": 1, "observations": rows}), encoding="utf-8")
+        return path
+
+    def test_separate_country_exports_remain_independent_and_order_invariant(self):
+        self.seed()
+        days = [(AS_OF - timedelta(days=28-i)).isoformat() for i in range(28)]
+        br = self.write_bundle("br.json", self.csv_series("Day", days, [10]*28))
+        us = self.write_bundle("us.json", self.csv_series("Day", days, [20]*14 + [60]*14, geo="US"))
+        before = self.path.read_bytes()
+        with patch("socket.create_connection", side_effect=AssertionError("offline only")):
+            report = self.review(manifest=MANIFEST, topic="Tema sintético", observations_path=[br, us])
+            reversed_report = self.review(manifest=MANIFEST, topic="Tema sintético", observations_path=[us, br])
+        self.assertEqual(report, reversed_report)
+        self.assertEqual(before, self.path.read_bytes())
+        summary = report["research_evidence_summary"]
+        digests = sorted(hashlib.sha256(p.read_bytes()).hexdigest() for p in (br, us))
+        self.assertEqual(summary["observation_bundle_sha256s"], digests)
+        self.assertIsNone(summary["observation_bundle_sha256"])
+        self.assertEqual(summary["observation_rows"], 56)
+        by_country = {s["country"]:s for s in report["owner_proposal"]["research_evidence"]["temporal_series"]}
+        self.assertEqual(set(by_country), {"BR", "US"})
+        for country, path in (("BR", br), ("US", us)):
+            series = by_country[country]
+            self.assertEqual(series["observation_bundle_sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+            self.assertEqual(series["period_count"], 28)
+            self.assertEqual(series["relative_interest_profile"]["consistent_demand"], "UNKNOWN")
+        self.assertEqual(by_country["BR"]["relative_interest_profile"]["median_change_index_points"], 0)
+        self.assertEqual(by_country["US"]["relative_interest_profile"]["median_change_index_points"], 40)
+        self.assertFalse(report["ranking_authorized"])
+
+    def test_multiple_bundle_cli_and_single_bundle_compatibility(self):
+        self.seed()
+        br = self.write_bundle("br.json", [self.observation("2026-12-19")])
+        us = self.write_bundle("us.json", [self.observation("2026-12-19", country="US",
+                                                       locale="en", query="Synthetic topic")])
+        base = ["sources", "market-opportunities", "--as-of", AS_OF.isoformat(),
+                "--registry", "synthetic.json", "--topic", "Tema sintético", "--observations", str(br)]
+        with patch.object(cli, "load_config", return_value=SimpleNamespace(workspace=self.root)), \
+                patch.object(cli.registry_reporting, "load_registry_manifest", return_value=MANIFEST), \
+                patch("socket.create_connection", side_effect=AssertionError("no network")):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(cli.main(base), 0)
+            one = json.loads(out.getvalue())["research_evidence_summary"]
+            self.assertEqual(one["observation_bundle_sha256"], hashlib.sha256(br.read_bytes()).hexdigest())
+            self.assertEqual(one["observation_bundle_sha256s"], [one["observation_bundle_sha256"]])
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(cli.main(base + ["--observations", str(us)]), 0)
+            result = json.loads(out.getvalue())
+            self.assertEqual(result["research_evidence_summary"]["observation_rows"], 2)
+            self.assertEqual(len(result["owner_proposal"]["research_evidence"]["temporal_series"]), 2)
+
+    def test_multiple_bundles_reject_duplicate_exports_and_bounds(self):
+        self.seed()
+        row = self.observation("2026-12-19")
+        first = self.write_bundle("first.json", [row])
+        duplicate = self.write_bundle("changed.json", [{**row, "series_id": "changed", "value": 70}])
+        malformed = self.root / "malformed.json"
+        malformed.write_text("not JSON")
+        for paths in ([first, first], [first, duplicate], [first, malformed], [],
+                      [first]*5):
+            with self.subTest(paths=len(paths)):
+                with self.assertRaises(ValueError):
+                    self.review(manifest=MANIFEST, observations_path=paths)
+        large = self.write_bundle("large.json", [
+            self.observation("2026-12-19", query=f"Synthetic {i}") for i in range(500)])
+        with self.assertRaisesRegex(ValueError, "combined observation rows"):
+            self.review(manifest=MANIFEST, observations_path=[first, large])
+        with self.assertRaises(ValueError):
+            self.review(observations_path=[first])
+
     def test_historical_evidence_available_without_rss_for_curated_owner(self):
         State(self.path)
         bundle = self.bundle([self.observation("2026-12-17"), self.observation("2026-12-18")])

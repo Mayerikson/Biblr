@@ -519,3 +519,11 @@ Novidades:
   ou métrica não aplicável. Não confunde índices com buscas absolutas,
   tendência de RSS com demanda ou repetição com consistência comprovada.
 - Três regressões sintéticas usando conversor CSV e cartões existentes.
+
+## Unreleased — Múltiplos bundles históricos em um parecer
+
+- `--observations` aceita até quatro arquivos v1 locais, 500 linhas totais,
+  com proveniência distinta por bundle e série. Entrada única compatível.
+- Rejeita duplicação de bundle/identidade de exportação; não mistura escalas,
+  nem preenche lacunas. Reusa índice comum de evidências.
+- Quatro regressões sintéticas adicionais; nenhum novo provedor ou consulta.

@@ -16,6 +16,9 @@ from .wikimedia_observations import PROJECT_LOCALES
 
 # Only metrics whose semantics already have an implemented adapter. Do not
 # infer a new provider's units from a caller-supplied metric string.
+MAX_OBSERVATION_BUNDLES = 4
+ObservationPaths = Path | list[Path] | tuple[Path, ...] | None
+
 SERIES_METRICS = {
     ("trends.csv", "relative_search_interest", "index_0_100"): "RELATIVE_SEARCH_INTEREST",
     ("wikimedia.pageviews", "pageviews_user_all_access", "views"): "EDITION_ATTENTION",
@@ -144,7 +147,7 @@ def _series(rows, *, verification: str, as_of: date) -> dict:
 
 
 def _add_series(index, rows, readiness, *, verification, as_of, countries,
-                expected_topic=None) -> int:
+                expected_topic=None, bundle_sha256=None) -> int:
     grouped = defaultdict(list)
     unattached = 0
     scoped_countries = {*countries, "ZZ"}
@@ -160,8 +163,9 @@ def _add_series(index, rows, readiness, *, verification, as_of, countries,
                row.collected_at.astimezone(timezone.utc).isoformat())
         grouped[key].append((row, ready))
     for key, group in sorted(grouped.items()):
-        index[key[0]]["temporal_series"].append(_series(
-            group, verification=verification, as_of=as_of))
+        series = _series(group, verification=verification, as_of=as_of)
+        series["observation_bundle_sha256"] = bundle_sha256
+        index[key[0]]["temporal_series"].append(series)
     return unattached
 
 
@@ -179,7 +183,35 @@ def _pilot_observations(converted):
         for row in converted["observations"])
 
 
-def build_index(*, manifest, as_of: date, countries, observations_path: Path | None = None,
+def _load_bundles(paths: ObservationPaths):
+    """Load separate bounded bundles without splicing or counting an export twice."""
+    if paths is None:
+        return []
+    paths = paths if isinstance(paths, (list, tuple)) else [paths]
+    if not 1 <= len(paths) <= MAX_OBSERVATION_BUNDLES:
+        raise ValueError("select one to four observation bundles")
+    loaded = {}
+    prior_exports = set()
+    total = 0
+    for path in paths:
+        rows, digest = registry_reporting.load_observations(path)
+        if digest in loaded:
+            raise ValueError("duplicate observation bundle")
+        # A repeated original payload/query/market is not independent evidence
+        # even if someone changed the series ID, capture timestamp or JSON.
+        exports = {(r.source_id, r.country, r.locale, r.query, r.metric, r.unit,
+                    r.granularity, r.payload_sha256) for r in rows}
+        if prior_exports.intersection(exports):
+            raise ValueError("repeated export identity across observation bundles")
+        prior_exports.update(exports)
+        total += len(rows)
+        if total > registry_reporting.MAX_ROWS:
+            raise ValueError("combined observation rows exceed limit")
+        loaded[digest] = rows
+    return sorted(loaded.items())
+
+
+def build_index(*, manifest, as_of: date, countries, observations_path: ObservationPaths = None,
                 pilot_db: Path | None = None, pilot_as_of: date | None = None):
     """Return bounded evidence linked solely by unambiguous curated identity."""
     if (pilot_db is None) != (pilot_as_of is None):
@@ -189,19 +221,23 @@ def build_index(*, manifest, as_of: date, countries, observations_path: Path | N
     if pilot_as_of is not None and (type(pilot_as_of) is not date or pilot_as_of > as_of):
         raise ValueError("pilot date must not follow report date")
     index = defaultdict(_new_entry)
-    summary = {"observation_bundle_sha256": None, "observation_rows": 0,
+    summary = {"observation_bundle_sha256": None, "observation_bundle_sha256s": [],
+               "observation_rows": 0,
                "unattached_observation_rows": 0, "pilot_receipt_status": "NOT_PROVIDED",
                "pilot_captures": 0, "unattached_pilot_captures": 0,
                "unattached_pilot_observation_rows": 0,
                "source_homologated": False, "ranking_authorized": False}
-    if observations_path is not None:
-        rows, digest = registry_reporting.load_observations(observations_path)
+    bundles = _load_bundles(observations_path)
+    summary["observation_bundle_sha256s"] = [digest for digest, _ in bundles]
+    if len(bundles) == 1:
+        summary["observation_bundle_sha256"] = bundles[0][0]
+    for digest, rows in bundles:
         readiness = registry_reporting.build_registry_readiness(
             manifest, rows, observations_sha256=digest, as_of=as_of)
-        summary.update(observation_bundle_sha256=digest, observation_rows=len(rows))
-        summary["unattached_observation_rows"] = _add_series(
+        summary["observation_rows"] += len(rows)
+        summary["unattached_observation_rows"] += _add_series(
             index, rows, readiness, verification="LOCAL_MANIFEST_METADATA_ONLY",
-            as_of=as_of, countries=countries)
+            as_of=as_of, countries=countries, bundle_sha256=digest)
     if pilot_db is not None:
         receipt = source_pilot_diagnostics.verify_receipt(
             pilot_as_of, db_path=pilot_db, include_evidence=True)

@@ -324,3 +324,46 @@ remain separate; consistent demand UNKNOWN, ranking unauthorized.
 No raw-data acquisition, State migration or new provider. The same
 descriptive contract serves discovery and the owner-proposed theme.
 Actual evidence remains operator-controlled; tests use invented CSVs.
+
+### Historical-source evaluation and independent exports (2026-12-21)
+
+The [official Trends API alpha](https://developers.google.com/search/apis/trends)
+documents programmatic, geographically scoped historical interest and a
+different scaling contract from the website's 0–100 index. Access,
+credentials, terms, quota and zero-cost operation are not established for
+Biblr; do not assume eligibility or implement a live client against an
+unverified contract. No application or provider activation was attempted.
+
+The [supported Trends CSV export](https://support.google.com/trends/answer/4365538)
+fits the existing `trend_observations.convert` adapter for a technical
+historical-data validation, but manual export is not automated collection.
+Keep the original bytes and export context (exact test query, country,
+locale, date interval, category/search property, timestamp) privately.
+The [public BigQuery dataset](https://support.google.com/trends/answer/12764470)
+provides top and rising lists for covered countries/regions; it cannot
+guarantee a complete series for an arbitrary chosen term. The
+[Sandbox](https://docs.cloud.google.com/bigquery/docs/sandbox) is a potential
+no-billing-account evaluation route under its limits, not validated access.
+Do not substitute rank/presence or regional data for a national historical
+relative-interest series.
+
+Convert each permitted CSV with the existing bridge, retaining per-market
+export identity and the original source context. The two offline
+opportunity commands now accept repeated `--observations` flags. Example
+(paths, topic registry, and date are illustrative, no data retrieval):
+
+```text
+python scripts/vbp.py sources market-opportunities --as-of 2026-12-21 --country BR --country US --registry private-registry.json --observations br-bundle.json --observations us-bundle.json
+```
+
+At most four bundles, 256 KiB each through the existing loader, at most
+500 observations total. Duplicate bundle digests and repeated original
+export identity (exact source/query/country/locale/metric/unit/granularity/
+payload digest) across bundles fail closed, even if series ID or capture
+timestamp is changed. A series cannot be spliced across files. Each
+individual bundle is evaluated separately; canonical-topic linkage is
+required; independent scales are never pooled. Deterministic bundle order
+by digest. The summary's `observation_bundle_sha256s` lists originals;
+legacy singular field is unchanged for one bundle, null for multiple.
+Each bundled series identifies its own bundle hash. No source approval,
+ranking, actual market or demand claim. Keep all real inputs/reports private.

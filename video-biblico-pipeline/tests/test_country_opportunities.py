@@ -162,6 +162,19 @@ class CountryOpportunityTests(unittest.TestCase):
         path.write_text(json.dumps({"schema_version": 1, "observations": rows}), encoding="utf-8")
         return path
 
+    def test_separate_observation_bundles_use_shared_evidence_projection(self):
+        br = self.bundle([self.observation("2026-12-19", value=30)])
+        private_br = self.root / "br.json"
+        br.rename(private_br)
+        us = self.bundle([self.observation("2026-12-19", country="US", value=55,
+                                           digest="c" * 64)])
+        report = self.replay(topic="Astronomia sintética", observations_path=[private_br, us])
+        evidence = report["owner_proposal"]["research_evidence"]
+        self.assertEqual(evidence, report["discovery"]["cards"][0]["research_evidence"])
+        self.assertEqual({s["country"] for s in evidence["temporal_series"]}, {"BR", "US"})
+        self.assertEqual(report["research_evidence_summary"]["observation_rows"], 2)
+        self.assertFalse(report["ranking_authorized"])
+
     def test_series_shared_by_owner_and_discovery_but_not_scored(self):
         path = self.bundle([self.observation("2026-12-17", value=30),
                             self.observation("2026-12-18", value=40),

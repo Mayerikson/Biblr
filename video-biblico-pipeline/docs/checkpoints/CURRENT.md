@@ -407,3 +407,23 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   unchanged, ICS paused, PIA frozen. M2-01C NOT_RUN. Next: validate an
   authorized comparable historical source input with existing offline CSV
   converter and report; keep actual evidence private, no ranking.
+
+## 2026-12-21 — M2-01 multiple independent historical input bundles
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. PR #196 baseline
+  8ae44e29632301bb1d86d37275ce437714863d10; exact-head push #2438 and PR
+  #2439 SUCCESS (1,275 tests + 92 subtests); DRAFT, not main.
+- Reuse existing loader and index for up to four repeated observation
+  bundles with 500 total rows, per-bundle digests, per-series provenance,
+  duplicate-export rejection, no cross-file stitching. Both market and
+  country opportunity commands share it. Compatibility for one input.
+- Official documentation: Trends alpha access/cost not confirmed, CSV
+  is a local validation fallback not automated transport, BigQuery top/
+  rising is censored discovery. No new account, call or provider.
+- 30 market + 14 country + 7 trend-observations unittest PASS; four
+  additional synthetic regressions; compileall and diff check PASS.
+  Full local pytest NOT_RUN (unavailable), hosted CI pending. Independent:
+  false. No private runtime evidence, theme or rank. Rollback by revert.
+- Transversal prior #197/#198 and AVP #41/#42 audit reused; WIP unchanged.
+  Next: validate permitted historical input by market, preserve export
+  context, run existing offline report; M2-01C remains NOT_RUN.

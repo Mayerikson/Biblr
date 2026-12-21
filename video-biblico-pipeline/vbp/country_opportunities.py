@@ -112,7 +112,7 @@ def _owner_card(topic: str, locale: str, manifest: RegistryManifest | None,
 def replay_briefs(as_of: date, countries, directory: Path, *, captured_at: datetime,
                   manifest: RegistryManifest | None = None, topic: str | None = None,
                   locale: str | None = None, limit: int = DEFAULT_LIMIT,
-                  offset: int = 0, observations_path: Path | None = None,
+                  offset: int = 0, observations_path: opportunity_evidence.ObservationPaths = None,
                   pilot_db: Path | None = None, pilot_as_of: date | None = None) -> dict:
     """Create review candidates and optionally assess a freely proposed topic.
 

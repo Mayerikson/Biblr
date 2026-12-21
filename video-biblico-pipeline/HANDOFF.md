@@ -944,3 +944,22 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - Próxima ação: validar uma série histórica comparável autorizada no
   conversor existente e nos cartões offline; não concluir demanda
   consistente ou escolher tema sem evidência apropriada.
+
+## 2026-12-21 — M2-01 múltiplas exportações históricas independentes
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Baseline #196
+  8ae44e29632301bb1d86d37275ce437714863d10, CI #2438/#2439 PASS.
+- `--observations` repetível em market/country opportunities; quatro
+  bundles no máximo, 500 linhas totais, hash e proveniência por bundle
+  e série. Rejeitar arquivo duplicado ou identidade de exportação repetida,
+  sem colar séries entre bundles; ordenação determinística e compatibilidade
+  com arquivo único. Nenhum coletor/registro paralelo.
+- Benchmark documental oficial: API Trends alpha depende de acesso,
+  condições/custo não comprovados; exportação CSV é fallback de validação,
+  não automação; BigQuery top/rising não fornece série completa arbitrária.
+  30 market + 14 country + 7 trend-observations unittest PASS; compileall
+  e diff check PASS; pytest local NOT_RUN, CI pendente, independent false.
+- Auditoria #197/#198 e AVP #41/#42 preservada, ICS/PIA sem ativação.
+  Nenhum dado privado, nova consulta, conta, dependência, custo, ranking ou
+  tema escolhido. Próxima ação: validar entrada histórica por país
+  permitida em bundles independentes no relatório offline.

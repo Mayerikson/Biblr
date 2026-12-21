@@ -198,7 +198,7 @@ def _temporal(key: tuple | None, coverage, listings) -> list[dict]:
 def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest | None = None,
            topic: str | None = None, locale: str | None = None, limit: int = 20,
            lookback_days: int = DEFAULT_LOOKBACK_DAYS,
-           observations_path: Path | None = None, pilot_db: Path | None = None,
+           observations_path: opportunity_evidence.ObservationPaths = None, pilot_db: Path | None = None,
            pilot_as_of: date | None = None) -> dict:
     if type(as_of) is not date or type(limit) is not int or not 1 <= limit <= 50:
         raise ValueError("invalid report date or limit")
