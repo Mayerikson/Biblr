@@ -5,7 +5,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { preflight, reconcile } from "../tools/reconcile.mjs";
 
 if (process.argv.length !== 3) throw new Error("Usage: miniflare-smoke.mjs TEMP_WRANGLER_PREFIX");
@@ -29,10 +28,10 @@ function setup(enabled, persistence) {
     host: "127.0.0.1",
     port: 0,
     cf: false,
-    modules: true,
-    modulesRoot: fileURLToPath(root),
-    modulesRules: [{ type: "ESModule", include: ["**/*.mjs"] }],
-    scriptPath: fileURLToPath(new URL("src/index.mjs", root)),
+    // Declare the two exact source modules; v5 rejects v4 discovery rules.
+    modules: ["index.mjs", "plan.mjs"].map(path => ({
+      type: "ESModule", path, contents: readFileSync(new URL("src/" + path, root), "utf8"),
+    })),
     compatibilityDate: config.compatibility_date,
     bindings: { REHEARSAL_ENABLED: enabled ? "true" : "false", SYNTHETIC_SLOT_UTC: slot },
     d1Databases: { SYNTHETIC_DB: config.d1_databases[0].database_id },

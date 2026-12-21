@@ -684,3 +684,9 @@ required). No scheduled test executed. Adopt the official Wrangler v5
 compatibility adapter `convertV4MiniflareOptions()` at the test boundary;
 explicitly disable remote cf metadata loading. No changes to production
 handler, schema, isolation or package pin. Corrected exact-head CI pending.
+
+CI #2461 (head 99f99b2) reached the official converter but rejected
+legacy `modulesRules` discovery. Pass both original source modules
+explicitly by name and contents instead of discovery, as supported
+by the SDK module-definition API. No source transformation, no
+network changes; exact-head smoke still pending.
