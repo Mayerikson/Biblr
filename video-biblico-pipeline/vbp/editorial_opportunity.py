@@ -227,10 +227,11 @@ def assess_topic_with_coverage(
     dimensions: Mapping[str, Mapping[str, Any]],
     *,
     coverage_sample: Mapping[str, Any],
+    editorial_hypothesis: Mapping[str, Any] | None = None,
     **assessment_options: Any,
 ) -> dict[str, Any]:
     """Attach descriptive evidence without converting sample absence to scores."""
-    from .editorial_coverage import review_coverage
+    from .editorial_coverage import review_coverage, review_editorial_hypothesis
 
     topic = _non_empty_text(topic, "topic")
     if not isinstance(coverage_sample, Mapping) or "topic" in coverage_sample:
@@ -238,4 +239,10 @@ def assess_topic_with_coverage(
     coverage = review_coverage(topic=topic, **coverage_sample)
     result = assess_topic(topic, dimensions, **assessment_options)
     result["editorial_coverage"] = coverage
+    if editorial_hypothesis is not None:
+        if not isinstance(editorial_hypothesis, Mapping) or set(editorial_hypothesis) != {"angle", "narrative_structure"}:
+            raise EditorialOpportunityError("Invalid editorial hypothesis")
+        result["editorial_hypothesis"] = review_editorial_hypothesis(
+            sample=dict(coverage_sample, topic=topic), **editorial_hypothesis
+        )
     return result
