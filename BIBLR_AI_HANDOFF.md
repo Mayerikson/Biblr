@@ -1566,3 +1566,26 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   AVP policy/YAML/board reread, WIP unchanged, ICS paused, PIA frozen.
   Next: validate authentic permitted historical CSV and exact export
   context locally with the existing converter and opportunity cards.
+
+## 2026-12-21 — M2-01 separate published monthly estimate experiment
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Baseline #196
+  990d205de1cd5312c947b3ad22876e4d5c493245; CI #2442/#2443 SUCCESS.
+- Public documentary source benchmark documented in COUNTRY-OPPORTUNITY-BRIEFS.
+  Cleanor Labs Search Index is a third-party static fixed-vocabulary estimate
+  candidate, not authenticated Google Ads transport, and English-targeting
+  metadata applies in both markets. Publisher licence/provenance claims
+  not independently cleared. Official Trends static archive is not arbitrary
+  topic history. No approved source registration.
+- Optional experimental converter and distinct published_estimate_profile
+  reuse the existing exact-series observation and two-way briefing contract.
+  Verify local digest, declared source/scope, country metadata and exactly
+  12 monthly integer estimates; compare 6+6 within the same market/snapshot,
+  unknown coverage blocks metadata eligibility; no scoring.
+- 6 new synthetic unittest PASS; 30 market + 14 country + 14 Trends PASS,
+  compileall/diff PASS; full local pytest NOT_RUN, hosted new-head pending,
+  independent false. No paid or live provider activation, recurring service,
+  runtime evidence transfer, new dependency or schema. Revert rollback.
+- #197/#198 and AVP #41/#42 audit retained; canonical WIP unchanged.
+  Next: review rights/provenance and sustainable historical-source scope
+  before any promotion; arbitrary-topic historical access and M2-01C pending.

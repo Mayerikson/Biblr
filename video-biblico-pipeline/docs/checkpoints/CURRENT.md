@@ -454,3 +454,29 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - Next: validate a permitted authentic historical export with its exact
   capture settings using strict converter and existing private cards;
   M2-01C NOT_RUN. No inferred demand, source promotion or theme selection.
+
+## 2026-12-21 — M2-01 experimental published historical estimates
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Baseline PR
+  #196 remote 990d205de1cd5312c947b3ad22876e4d5c493245; exact-head
+  CI #2442/#2443 SUCCESS (1,286 tests + 125 subtests on push); draft.
+- Documentary benchmark: official Google Trends Datastore curated files
+  are not live arbitrary-query history. Published Cleanor Search Index
+  monthly estimates are a fixed-vocabulary candidate, declared English
+  locale, license/provenance claims only. Google Ads docs distinguish
+  approximate volumes and possible close variants. See source links and
+  constraints in COUNTRY-OPPORTUNITY-BRIEFS.md.
+- Added optional offline experimental adapter, no registry promotion or
+  acquisition client. Reuse bounded JSON, version 1 observations, exact
+  series grouping, existing opportunity cards. Separate 6+6-month
+  descriptive estimated-search profile; unknown coverage, no demand,
+  rank or eligibility. Config remains unchanged.
+- 6 new synthetic converter/card/readiness unittest PASS, 30 market,
+  14 country and 14 Trends converter PASS; compileall/diff PASS. Full
+  local pytest NOT_RUN (unavailable), hosted new-head CI pending;
+  independent false. No new dependency, cost, live provider activation,
+  private data publication or DB migration. Revert rollback.
+- Prior #197/#198 and AVP #41/#42 transversal audit retained; canonical
+  AVP unchanged, ICS paused and PIA frozen. Next: **review the candidate's
+  source rights/provenance and scope for sustained automated history**;
+  the official arbitrary-query historical gate and M2-01C remain pending.

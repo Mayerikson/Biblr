@@ -1,3 +1,13 @@
+## Unreleased — M2-01 experimental published monthly estimates (2026-12-21)
+
+- Opt-in offline adapter for a fixed-vocabulary published estimate snapshot,
+  with exact raw digest, country and language metadata, 12 completed months.
+- Reused exact-series opportunity cards; separate 6+6 estimate profile,
+  source unverified, unknown coverage and no demand/ranking or production
+  source activation. No raw data or acquisition client included.
+- 64 focused unittest PASS (6 additional synthetic cases), compileall/diff
+  PASS; local full pytest unavailable, hosted CI pending.
+
 ## Unreleased — M2-01 strict local historical CSV context (2026-12-21)
 
 - Optional `--export-context` for the existing daily single-query CSV converter;

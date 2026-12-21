@@ -983,3 +983,26 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   relidos; WIP inalterado, ICS pausado, PIA congelado. Próxima ação:
   validar exportação histórica autêntica permitida com declaração original,
   converter offline e revisar cartões privados; M2-01C NOT_RUN.
+
+## 2026-12-21 — M2-01 estimativas mensais publicadas, experimento isolado
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; WIP=1; R$0. Baseline PR #196
+  990d205de1cd5312c947b3ad22876e4d5c493245, CI #2442/#2443 SUCCESS.
+- Benchmark documental: acervo Google Trends curado não equivale a série
+  arbitrária; Cleanor Labs Search Index publica estimativas mensais de
+  vocabulário fixo, com configuração de idioma inglês, licença declarada
+  e proveniência não atestada. Ver referências e limites em
+  COUNTRY-OPPORTUNITY-BRIEFS.md. Fonte candidata não homologada.
+- Adaptador experimental puramente offline, reutiliza JSON/bundle v1,
+  registry e briefing. Exige hash, país BR/US e geo-ID, consulta exata,
+  12 meses completos, configurações conhecidas e cobertura desconhecida.
+  Perfil separado 6+6 meses para estimativas, sem confundir índice
+  relativo, bibliografia, demanda real ou mercado de audiência.
+- 6 novos testes sintéticos PASS; 30 market, 14 country e 14 Trends PASS;
+  compileall/diff PASS. Full pytest local NOT_RUN; CI novo head pendente;
+  independent false. Nenhuma ativação de provedor, custo, dependência,
+  publicação de evidência operacional ou migração. Rollback por revert.
+- Auditoria #197/#198 e AVP #41/#42 reutilizada; controle AVP relido,
+  WIP inalterado. Próxima ação: avaliar direitos/proveniência e escopo
+  de fonte histórica sustentada para consultas arbitrárias antes de
+  homologar ou recomendar; M2-01C NOT_RUN.

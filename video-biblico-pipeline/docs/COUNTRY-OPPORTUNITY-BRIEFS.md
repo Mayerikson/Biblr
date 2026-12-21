@@ -374,3 +374,60 @@ before passing its bundle to either opportunity command. Keep the original
 CSV, context and audit private and compare the audit's bundle digest to the
 series' `observation_bundle_sha256`. The existing cards still describe
 local metadata only; a matching declaration is not independently attested.
+
+### Experimental published monthly search estimates (not Trends)
+
+A distinct offline experiment tests the existing observation/card contract
+with a fixed-vocabulary published search-volume snapshot. This is *not*
+an acquisition client or a new approved production provider.
+
+- [Google Trends Datastore](https://googletrends.github.io/data/) publishes
+  curated historical datasets; the [archive](https://github.com/googletrends/data)
+  is not arbitrary-query automated collection. Cross-sectional country
+  rankings and annual aggregates cannot substitute for complete daily
+  national series.
+- [Cleanor Labs, Cleanor Search Index](https://github.com/cleanor-app/search-index/blob/main/docs/google-search-volume-dataset.md)
+  documents static monthly snapshots covering BR/US, constrained to its
+  own tracked items. It declares CC BY 4.0 data and Google Ads Keyword
+  Planner provenance; these are publisher claims, not independently
+  verified upstream rights or direct Google transport. Google's
+  [historical-metrics documentation](https://developers.google.com/google-ads/api/docs/keyword-planning/generate-historical-metrics)
+  describes approximate monthly searches and possible close variants.
+  [Language criterion 1000](https://developers.google.com/google-ads/api/data/codes-formats#languages)
+  is English, including when the market is BR. Do not relabel it pt-BR.
+- The candidate is **UNVERIFIED / not_approved**. No production source
+  registration, entitlement, paid Google Ads account or recurring collector.
+  Fixed vocabulary cannot evaluate arbitrary editorial topics. Upstream
+  rights, authenticity, network options, variant grouping, estimation,
+  coverage, freshness and eventual fitness remain unresolved.
+
+`python -m vbp.published_search_observations` is a bounded local-only
+adapter for the documented `formats` snapshot shape. It checks the caller's
+expected exact raw SHA-256; publisher/source/category/English setting,
+one exact named item, BR/US country names and geo-target IDs, one complete
+12-month window immediately before the declared snapshot month, integer
+nonnegative estimates, and publisher generation timestamp with offset.
+No missing/duplicate months, guessing or interpolation. Preserve original
+bytes, acquisition metadata and publisher reference privately. The
+publisher generation timestamp is recorded as the declared observation
+timestamp; it is not a verified acquisition time.
+
+Example **synthetic arguments**, replace with the actual file and digest:
+
+```text
+python -m vbp.published_search_observations private-snapshot.json --expected-sha256 EXACT_RAW_SHA256 --query "Example format" > private-estimate-bundle.json 2> private-estimate-audit.json
+```
+
+A successful local check emits version 1 observations
+`cleanor.search_index / published_monthly_search_estimate / estimated_searches`,
+coverage unknown, locale en, each market separate. Pass the private file
+to the existing `--observations` option with a curated test alias and an
+unapproved local source manifest. The same cards now display a separate
+six-plus-six-month **published_estimate_profile**: min/median/max,
+positive-period counts, median difference in estimated searches, end age.
+No calculation treats estimates as measured volume, equates them to the
+0–100 index, combines countries or resolves actual audience. Unknown
+coverage blocks metadata eligibility even if a manifest declares favorable
+source metadata. No ranking, consistent-demand inference, or source
+homologation. The strict Google Trends CSV test and automated historical
+discovery remain different pending evidence gates.

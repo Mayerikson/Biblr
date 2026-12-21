@@ -13,6 +13,7 @@ from statistics import median
 
 from . import registry_reporting, source_pilot, source_pilot_diagnostics
 from .wikimedia_observations import PROJECT_LOCALES
+from .published_search_observations import SOURCE_ID as PUBLISHED_SOURCE, METRIC as PUBLISHED_METRIC, UNIT as PUBLISHED_UNIT
 
 # Only metrics whose semantics already have an implemented adapter. Do not
 # infer a new provider's units from a caller-supplied metric string.
@@ -22,6 +23,7 @@ ObservationPaths = Path | list[Path] | tuple[Path, ...] | None
 SERIES_METRICS = {
     ("trends.csv", "relative_search_interest", "index_0_100"): "RELATIVE_SEARCH_INTEREST",
     ("wikimedia.pageviews", "pageviews_user_all_access", "views"): "EDITION_ATTENTION",
+    (PUBLISHED_SOURCE, PUBLISHED_METRIC, PUBLISHED_UNIT): "PUBLISHED_MONTHLY_SEARCH_ESTIMATE",
 }
 
 
@@ -43,6 +45,10 @@ def _value_valid(row, kind) -> bool:
         return row.country != "ZZ" and row.value is not None and 0 <= row.value <= 100
     if kind == "EDITION_ATTENTION":
         return row.country == "ZZ" and type(row.value) is int and row.value >= 0
+    if kind == "PUBLISHED_MONTHLY_SEARCH_ESTIMATE":
+        return (row.country in {"BR", "US"} and row.locale == "en" and row.granularity == "month"
+                and row.coverage == "unknown"
+                and type(row.value) is int and 0 <= row.value <= 2**63 - 1)
     return False
 
 
@@ -100,6 +106,36 @@ def _interest_profile(ordered, *, kind: str, structural: bool, as_of: date) -> d
     return profile
 
 
+
+def _published_estimate_profile(ordered, *, kind: str, structural: bool, as_of: date) -> dict:
+    """Descriptive, separately labeled third-party estimates, not measured demand."""
+    if kind != "PUBLISHED_MONTHLY_SEARCH_ESTIMATE":
+        return {"status": "NOT_APPLICABLE", "consistent_demand": "UNKNOWN"}
+    span = INTEREST_COMPARISON_PERIODS["month"]
+    profile = {"status": "NOT_COMPARABLE" if not structural else "INSUFFICIENT_PERIODS",
+               "comparison_scope": "WITHIN_ONE_PUBLISHED_SNAPSHOT_ONLY",
+               "periods_per_window": span, "minimum_periods": 2 * span,
+               "latest_window_end_age_days": (as_of - ordered[-1][0].window_end).days if structural else None,
+               "previous_window": None, "latest_window": None,
+               "median_change_estimated_searches": None, "consistent_demand": "UNKNOWN",
+               "source_homologated": False, "source_rights_verified": False,
+               "ranking_authorized": False}
+    if not structural or len(ordered) != 2 * span:
+        return profile
+    def describe(group):
+        points = [row.value for row, _ in group]
+        return {"start": group[0][0].window_start.isoformat(),
+                "end": group[-1][0].window_end.isoformat(), "period_count": len(points),
+                "median_estimated_searches": median(points),
+                "min_estimated_searches": min(points), "max_estimated_searches": max(points),
+                "positive_estimate_periods": sum(value > 0 for value in points)}
+    old, latest = describe(ordered[:span]), describe(ordered[span:])
+    profile.update(status="DESCRIPTIVE_ESTIMATE_COMPARISON_AVAILABLE",
+                   previous_window=old, latest_window=latest,
+                   median_change_estimated_searches=latest["median_estimated_searches"] - old["median_estimated_searches"])
+    return profile
+
+
 def _series(rows, *, verification: str, as_of: date) -> dict:
     """Only compare exact source/query/market/locale/unit/export/granularity."""
     first = rows[0][0]
@@ -110,6 +146,8 @@ def _series(rows, *, verification: str, as_of: date) -> dict:
         problems.add("INSUFFICIENT_WINDOWS")
     if kind == "UNCLASSIFIED":
         problems.add("UNSUPPORTED_METRIC_SEMANTICS")
+    if kind == "PUBLISHED_MONTHLY_SEARCH_ESTIMATE" and len(ordered) != 12:
+        problems.add("INCOMPLETE_PUBLISHED_SNAPSHOT")
     previous = None
     for observation, readiness in ordered:
         if not _value_valid(observation, kind):
@@ -135,6 +173,8 @@ def _series(rows, *, verification: str, as_of: date) -> dict:
         "comparability": "STRUCTURALLY_COMPARABLE" if structural else "NOT_COMPARABLE",
         "comparability_blockers": sorted(problems),
         "relative_interest_profile": _interest_profile(
+            ordered, kind=kind, structural=structural, as_of=as_of),
+        "published_estimate_profile": _published_estimate_profile(
             ordered, kind=kind, structural=structural, as_of=as_of),
         "metadata_eligible_count": sum(r["status"] == "METADATA_ELIGIBLE" for _, r in ordered),
         "readiness_reasons": sorted({reason for _, r in ordered for reason in r["reasons"]}),
