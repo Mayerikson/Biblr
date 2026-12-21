@@ -1,3 +1,16 @@
+## Unreleased — M2-01 historical trend discovery (2026-12-21)
+
+- Optional `--include-historical` for the read-only market report. Include
+  validated history-only identities after latest persisted candidates, using
+  the shared card/evidence pipeline and one combined limit, no ranking.
+- Historical-only signals retain separate latest-in-window representatives
+  per market; missing/invalid days remain unknown, no automatic topic link
+  for unresolved terms. No collector, migration or source activation.
+- 70 focused unittest PASS; compileall/diff PASS; local full pytest
+  unavailable, hosted new-head CI pending.
+- Provider benchmark updated: Cloudflare Workers/D1 candidate only;
+  Python/SQLite remains the canonical implementation.
+
 ## Unreleased — M2-01 free-owner historical query review (2026-12-21)
 
 - An unresolved or ambiguous owner proposal can inspect literal historical

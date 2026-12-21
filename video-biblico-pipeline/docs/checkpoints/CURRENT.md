@@ -507,3 +507,32 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - Next: verify official Trends alpha access and zero-cost applicable
   conditions before an actual adapter/live validation. No enrollment,
   approval, terms acceptance or access assumed by this checkpoint.
+
+
+## 2026-12-21 — M2-01 historical trend candidate discovery
+
+- BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE, WIP=1, R$0. PR #196 baseline
+  f9fde1fd570dc81d43e665d4579256e8f5ce6440; exact-head push #2446 / PR
+  #2447 SUCCESS (1,295 tests + 144 subtests), draft.
+- Optional `--include-historical` extends the existing read-only report,
+  not a second collector or ranking engine. One combined candidate limit;
+  latest persisted candidates first; history-only candidates retain one
+  validated representative per market and evidence separated from latest
+  listings. Curated identity and unresolved exact market scopes retained.
+- Synthetic tests cover disappearance from latest feed, curated owner
+  linking, unresolved market separation, limit/order, invalid/superseded/
+  out-of-window/future snapshots, read-only State and zero network requests.
+  PASS: 35 market, 15 country, 6 published-estimate and 14 Trends
+  converter unittest cases (70 total); compileall/diff check PASS.
+  Full local pytest NOT_RUN (unavailable); new-head hosted CI pending.
+  Independent: false. No deployment, live collection, production data
+  publication, dependency or DB migration. Rollback: revert.
+- Official-documentary runtime comparison recorded in
+  COUNTRY-OPPORTUNITY-BRIEFS.md; Cloudflare candidate only, no service
+  selected or activated. Google Trends alpha optional; access and cost
+  unverified. Prior #197/#198 and AVP #41/#42 audit reused; canonical
+  AVP board/YAML/focus unchanged, ICS paused, PIA frozen.
+- Next: qualify a permitted free scheduled runtime and private durable
+  storage/export before actual bounded acquisitions. Preserve existing
+  Python/SQLite, source contracts, M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN,
+  demand UNKNOWN, no ranking or commercial theme chosen.

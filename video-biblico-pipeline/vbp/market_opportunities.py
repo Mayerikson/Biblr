@@ -137,7 +137,7 @@ def _identity(signal: dict, manifest) -> tuple[tuple, dict]:
 
 def _history_index(history, manifest):
     """Index day and payload per exact market/curated identity only once."""
-    coverage, listings = {}, {}
+    coverage, listings, representatives = {}, {}, {}
     for country, days in history.items():
         valid = [day for day in days if day["status"] == "SNAPSHOT_AVAILABLE"]
         missing = [day["day"] for day in days if day["status"] == "NO_SNAPSHOT_UNKNOWN"]
@@ -151,10 +151,16 @@ def _history_index(history, manifest):
         }
         for day in valid:
             for signal in day["items"]:
-                key, _ = _identity(signal, manifest)
+                key, resolved = _identity(signal, manifest)
                 # Multiple curated aliases on one date count only once.
                 listings.setdefault((country, key), {})[day["day"]] = signal["payload_sha256"]
-    return coverage, listings
+                # Retain one representative per market and identity. On an
+                # equal timestamp, keep the first term in validated query order.
+                pair = (country, key)
+                previous = representatives.get(pair)
+                if previous is None or signal["collected_at"] > previous[0]["collected_at"]:
+                    representatives[pair] = (signal, resolved)
+    return coverage, listings, representatives
 
 
 def _temporal(key: tuple | None, coverage, listings) -> list[dict]:
@@ -199,11 +205,13 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
            topic: str | None = None, locale: str | None = None, limit: int = 20,
            lookback_days: int = DEFAULT_LOOKBACK_DAYS,
            observations_path: opportunity_evidence.ObservationPaths = None, pilot_db: Path | None = None,
-           pilot_as_of: date | None = None) -> dict:
+           pilot_as_of: date | None = None, include_historical: bool = False) -> dict:
     if type(as_of) is not date or type(limit) is not int or not 1 <= limit <= 50:
         raise ValueError("invalid report date or limit")
     if type(lookback_days) is not int or not 1 <= lookback_days <= MAX_LOOKBACK_DAYS:
         raise ValueError("lookback days must be 1 to 30")
+    if type(include_historical) is not bool:
+        raise ValueError("invalid historical discovery flag")
     start = as_of - timedelta(days=lookback_days - 1)
     if (not isinstance(countries, (tuple, list)) or not 1 <= len(countries) <= MAX_MARKETS
             or any(not isinstance(c, str) or c not in source_ingestion.SUPPORTED_TREND_GEOS for c in countries)
@@ -227,26 +235,41 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
         observations_path=observations_path, pilot_db=pilot_db, pilot_as_of=pilot_as_of,
         owner_query=(topic, locale) if topic is not None else None)
     markets, history = _load(db_path, countries, start, as_of)
-    coverage, listings = _history_index(history, manifest)
+    coverage, listings, representatives = _history_index(history, manifest)
     groups = {}
     for market in markets:
         for signal in market["items"]:
             key, resolved = _identity(signal, manifest)
             group = groups.setdefault(key, {"identity": resolved, "signals": []})
             group["signals"].append(signal)
+    historical = {}
+    if include_historical:
+        for (_, key), (signal, resolved) in representatives.items():
+            if key not in groups:
+                group = historical.setdefault(key, {"identity": resolved, "signals": []})
+                group["signals"].append(signal)
     cards = []
-    for key, group in sorted(groups.items(), key=lambda item: (item[0][0] != "topic", item[0]))[:limit]:
+    # Latest persisted candidates first; canonical identity then exact term
+    # within each partition. This is deterministic presentation, not rank.
+    ordered = sorted(groups.items(), key=lambda item: (item[0][0] != "topic", item[0]))
+    ordered += sorted(historical.items(), key=lambda item: (item[0][0] != "topic", item[0]))
+    for key, group in ordered[:limit]:
+        historical_only = key in historical
         first = group["signals"][0]
         card = briefs._card(first["term"], [], identity=group["identity"],
-                            key=":".join(key), owner_selected=False, scope="TREND_REVIEW_CANDIDATE")
-        card["trend_evidence"] = group["signals"]
+                            key=":".join(key), owner_selected=False,
+                            scope=("HISTORICAL_TREND_REVIEW_CANDIDATE" if historical_only
+                                   else "TREND_REVIEW_CANDIDATE"))
+        card["trend_evidence"] = [] if historical_only else group["signals"]
+        if include_historical:
+            card["historical_listing_evidence"] = group["signals"] if historical_only else []
         card["temporal_presence"] = _temporal(key, coverage, listings)
         card["research_evidence"] = opportunity_evidence.for_identity(evidence_index, card["identity"])
         card["market_presence"] = [
             {"country": market["country"],
-             "status": ("LISTED" if any(s["country"] == market["country"] for s in group["signals"])
+             "status": ("LISTED" if any(s["country"] == market["country"] for s in card["trend_evidence"])
                         else "SNAPSHOT_UNAVAILABLE_UNKNOWN" if market["status"] != "SNAPSHOT_AVAILABLE"
-                        else "IDENTITY_NOT_RESOLVED_UNKNOWN" if key[0] == "term"
+                        else "IDENTITY_NOT_RESOLVED_UNKNOWN" if key[0] == "term" and key[1] != market["country"]
                         else "NOT_LISTED_UNKNOWN")}
             for market in markets
         ]
@@ -256,7 +279,11 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
         owner = briefs._owner_card(topic, locale, manifest, {"candidates": []}, {})
         same = groups.get(("topic", owner["identity"]["topic_id"])) if owner["identity"]["status"] == "MATCHED" else None
         owner["trend_evidence"] = same["signals"] if same else []
-        owner["matches_discovered_candidate_id"] = owner["candidate_id"] if same else None
+        historical_match = (historical.get(("topic", owner["identity"]["topic_id"]))
+                            if owner["identity"]["status"] == "MATCHED" else None)
+        owner["matches_discovered_candidate_id"] = owner["candidate_id"] if same or historical_match else None
+        if include_historical:
+            owner["historical_listing_evidence"] = historical_match["signals"] if historical_match else []
         owner["research_evidence"] = opportunity_evidence.for_identity(evidence_index, owner["identity"])
         owner["historical_exact_query_review_series"] = owner_series_review
         owner["identity_review_candidates"] = [
@@ -303,8 +330,12 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
                             "market_coverage": list(coverage.values()),
                             "consistent_demand": "UNKNOWN"},
         "research_evidence_summary": evidence_summary,
-        "discovery": {"total_cards": len(groups), "returned_cards": len(cards),
-                      "ordering": "canonical_identity_then_exact_market_term_not_ranked",
+        "discovery": {"total_cards": len(groups) + len(historical), "returned_cards": len(cards),
+                      "ordering": ("latest_persisted_first_then_historical_only_not_ranked"
+                                   if include_historical else "canonical_identity_then_exact_market_term_not_ranked"),
+                      **({"latest_persisted_candidate_count": len(groups),
+                          "historical_only_candidate_count": len(historical)}
+                         if include_historical else {}),
                       "cards": cards, "recommendation": None},
         "owner_proposal": owner, "comparison": {"recommended_topic": None, "owner_topic_rejected": False},
         "market_demand": "UNKNOWN", "source_homologated": False,

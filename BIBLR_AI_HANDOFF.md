@@ -1,5 +1,15 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
+> **M2-01 — descoberta histórica opcional, 21/12/2026:** PR #196 baseline
+> f9fde1f, CI #2446/#2447 SUCCESS. Novo `--include-historical` no mesmo
+> motor: inclui candidatos ausentes dos snapshots mais recentes, somente
+> a partir dos dias válidos da janela UTC; cartões separados, sem ranking.
+> Próxima ação: qualificar runtime gratuito para captura periódica privada
+> e depois validar cobertura real. Cloudflare Workers/D1 candidato, não
+> adotado; Google Trends alpha opcional, acesso e condições não confirmados.
+> M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN; WIP=1, R$0.
+
+
 > **M2-01 — evidência unificada, 21/12/2026:** PR #196 baseline 53ba344,
 > CI #2432/#2433 SUCCESS. `market-opportunities` reaproveita
 > `opportunity_evidence` nos modos descoberta e tema livre com

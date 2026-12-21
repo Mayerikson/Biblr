@@ -1440,6 +1440,8 @@ def main(argv: list[str] | None = None) -> int:
     mt.add_argument("--limit", type=int, default=20, help="até 50 cartões")
     mt.add_argument("--lookback-days", type=int, default=14,
                     help="janela descritiva UTC de 1 a 30 dias (padrão 14)")
+    mt.add_argument("--include-historical", action="store_true",
+                    help="inclui candidatos de snapshots válidos anteriores, sem ranking")
     mt.add_argument("--observations", type=Path, action="append", help="bundle local v1; repetir até 4 vezes (metadata only)")
     mt.add_argument("--pilot-as-of", help="dia UTC do plano original do piloto; opt-in, sem novas consultas")
     mt.add_argument("--pilot-db", type=Path, help="SQLite existente do piloto, opcional (padrão: State configurado)")
@@ -1597,7 +1599,8 @@ def main(argv: list[str] | None = None) -> int:
             report = market_opportunities.review(
                 as_of, args.country or ["BR", "US"], db_path=cfg.workspace / "estado.sqlite3",
                 manifest=manifest, topic=args.topic, locale=args.locale, limit=args.limit,
-                lookback_days=args.lookback_days, observations_path=args.observations,
+                lookback_days=args.lookback_days, include_historical=args.include_historical,
+                observations_path=args.observations,
                 pilot_db=args.pilot_db, pilot_as_of=pilot_as_of)
             _print(report)
             return 0 if all(m["status"] == "SNAPSHOT_AVAILABLE" for m in report["markets"]) else 3

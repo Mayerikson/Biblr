@@ -313,6 +313,86 @@ class MarketOpportunityTests(unittest.TestCase):
         self.assertEqual(suggestions[0]["match_kind"], "EXACT_TEXT_ONLY_NOT_TOPIC_IDENTITY")
         self.assertIsNone(unknown["owner_proposal"]["assessment"]["opportunity_score"])
 
+    def test_historical_discovery_keeps_curated_candidates_distinct_from_latest(self):
+        self.collect_at(NOW - timedelta(days=2), {"BR": ["Tema sintético", "A"]})
+        self.collect_at(NOW - timedelta(days=1), {"BR": ["Tema sintético", "B"],
+                                                  "US": ["Synthetic topic"]})
+        self.collect_at(NOW, {"BR": ["Outro termo"], "US": ["Other term"]})
+        before = self.path.read_bytes()
+        default = self.review(manifest=MANIFEST, topic="Tema sintético", lookback_days=3)
+        self.assertEqual(default["discovery"]["total_cards"], 2)
+        self.assertIsNone(default["owner_proposal"]["matches_discovered_candidate_id"])
+        with patch("socket.create_connection", side_effect=AssertionError("offline only")):
+            report = self.review(manifest=MANIFEST, topic="Tema sintético",
+                                 lookback_days=3, include_historical=True)
+        self.assertEqual(before, self.path.read_bytes())
+        discovery = report["discovery"]
+        self.assertEqual(discovery["latest_persisted_candidate_count"], 2)
+        self.assertEqual(discovery["historical_only_candidate_count"], 3)
+        self.assertEqual(discovery["total_cards"], 5)
+        self.assertTrue(all(c["candidate_kind"] == "TREND_REVIEW_CANDIDATE"
+                            for c in discovery["cards"][:2]))
+        card = discovery["cards"][2]
+        self.assertEqual(card["candidate_id"], "topic:synthetic-topic")
+        self.assertEqual(card["candidate_kind"], "HISTORICAL_TREND_REVIEW_CANDIDATE")
+        self.assertEqual(card["trend_evidence"], [])
+        self.assertEqual([s["country"] for s in card["historical_listing_evidence"]], ["BR", "US"])
+        self.assertTrue(all(s["collected_at"] == (NOW - timedelta(days=1)).isoformat()
+                            for s in card["historical_listing_evidence"]))
+        self.assertEqual([r["status"] for r in card["market_presence"]], ["NOT_LISTED_UNKNOWN"] * 2)
+        self.assertEqual(card["temporal_presence"][0]["status"],
+                         "MULTIPLE_LISTING_DAYS_DISTINCT_PAYLOADS")
+        owner = report["owner_proposal"]
+        self.assertEqual(owner["matches_discovered_candidate_id"], card["candidate_id"])
+        self.assertEqual(owner["trend_evidence"], [])
+        self.assertEqual(owner["historical_listing_evidence"], card["historical_listing_evidence"])
+        self.assertEqual(owner["trend_evidence_status"], "HISTORICAL_LISTING_LINKED_FOR_REVIEW")
+        self.assertIsNone(card["assessment"]["opportunity_score"])
+        self.assertEqual(report["network_requests"], 0)
+        self.assertFalse(report["ranking_authorized"])
+        limited = self.review(manifest=MANIFEST, lookback_days=3,
+                              include_historical=True, limit=2)["discovery"]
+        self.assertEqual(limited["total_cards"], 5)
+        self.assertEqual(limited["cards"], discovery["cards"][:2])
+
+    def test_historical_unresolved_terms_remain_country_scoped(self):
+        self.collect_at(NOW - timedelta(days=1), {"BR": ["Shared"], "US": ["Shared"]})
+        self.collect_at(NOW, {"BR": ["Current"], "US": ["Current"]})
+        report = self.review(topic="Shared", locale="pt-BR", lookback_days=2,
+                             include_historical=True)
+        older = [c for c in report["discovery"]["cards"]
+                 if c["candidate_kind"] == "HISTORICAL_TREND_REVIEW_CANDIDATE"]
+        self.assertEqual(len(older), 2)
+        self.assertNotEqual(older[0]["candidate_id"], older[1]["candidate_id"])
+        self.assertEqual([r["status"] for r in older[0]["market_presence"]],
+                         ["NOT_LISTED_UNKNOWN", "IDENTITY_NOT_RESOLVED_UNKNOWN"])
+        self.assertEqual([r["status"] for r in older[1]["market_presence"]],
+                         ["IDENTITY_NOT_RESOLVED_UNKNOWN", "NOT_LISTED_UNKNOWN"])
+        self.assertIsNone(report["owner_proposal"]["matches_discovered_candidate_id"])
+        self.assertEqual(report["owner_proposal"]["historical_listing_evidence"], [])
+
+    def test_historical_discovery_excludes_invalid_superseded_outside_and_future_days(self):
+        self.collect_at(NOW - timedelta(days=5), {"BR": ["Outside"]})
+        self.collect_at(NOW - timedelta(days=2, hours=1), {"BR": ["Superseded"]})
+        self.collect_at(NOW - timedelta(days=2), {"BR": ["Invalid"]})
+        self.collect_at(NOW - timedelta(days=1), {"BR": ["Valid"]})
+        self.collect_at(NOW, {"BR": ["Latest"]})
+        self.collect_at(NOW + timedelta(days=1), {"BR": ["Future"]})
+        with sqlite3.connect(self.path) as conn:
+            conn.execute("""INSERT INTO source_ingestion_observations
+                         SELECT 'invalid-history',source_id,'Invalid second row',country,locale,
+                         metric,unit,window_start,window_end,collected_at,?,value,coverage,
+                         series_id,granularity,details_json
+                         FROM source_ingestion_observations WHERE query='Invalid'""", ("f" * 64,))
+        report = self.review(lookback_days=3, include_historical=True)
+        self.assertEqual([c["label"] for c in report["discovery"]["cards"]], ["Latest", "Valid"])
+        self.assertEqual(report["temporal_window"]["market_coverage"][0]["invalid_snapshot_dates"],
+                         ["2026-12-18"])
+        self.assertEqual(report["discovery"]["cards"][1]["market_presence"][1]["status"],
+                         "SNAPSHOT_UNAVAILABLE_UNKNOWN")
+        with self.assertRaises(ValueError):
+            self.review(include_historical="true")
+
     def test_invalid_latest_daily_snapshot_does_not_fall_back(self):
         self.collect_at(NOW - timedelta(days=1, hours=1), {"BR": ["Tema sintético"]})
         self.collect_at(NOW - timedelta(days=1), {"BR": ["Tema sintético", "B"]})
@@ -360,10 +440,11 @@ class MarketOpportunityTests(unittest.TestCase):
                 patch("socket.create_connection", side_effect=AssertionError("no network")), \
                 contextlib.redirect_stdout(io.StringIO()) as out:
             rc = cli.main(["sources", "market-opportunities", "--as-of", AS_OF.isoformat(),
-                           "--lookback-days", "3"])
+                           "--lookback-days", "3", "--include-historical"])
         self.assertEqual(rc, 3)
         report = json.loads(out.getvalue())
         self.assertEqual(report["temporal_window"]["days"], 3)
+        self.assertEqual(report["discovery"]["historical_only_candidate_count"], 0)
         self.assertEqual(report["temporal_window"]["market_coverage"][0]["missing_snapshot_dates"],
                          ["2026-12-18", "2026-12-19", "2026-12-20"])
         self.assertFalse(report["ranking_authorized"])

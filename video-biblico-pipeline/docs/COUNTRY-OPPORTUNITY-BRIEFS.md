@@ -475,3 +475,54 @@ Keep real inputs/reports private.
   zero-cost terms/quotas for the Biblr use case before any live adapter or
   request; otherwise retain the existing source limitations. No theme
   choice, actual audience definition, provider activation or recurring job.
+
+
+### Optional review of historical RSS candidates
+
+`sources market-opportunities --as-of YYYY-MM-DD --country BR --country US
+--lookback-days 14 --include-historical` is read-only and offline. The existing
+default is unchanged. With opt-in, the report includes candidates present
+in validated daily snapshots in the selected window but absent from all
+latest persisted market snapshots. Use curated identity if available;
+otherwise retain the exact locale and country. No fallback to a superseded
+or invalid same-day snapshot, future capture or out-of-window history.
+
+The latest persisted candidates come first (not necessarily fresh), followed
+by history-only candidates in deterministic identity order. One combined
+`--limit` applies; discovery reports both counts before truncation.
+`HISTORICAL_TREND_REVIEW_CANDIDATE` has empty `trend_evidence` and discrete
+`historical_listing_evidence`: one most recent validated representative per
+market, not a complete capture log. `temporal_presence` retains daily
+counts, dates, payload distinctions and gaps. Curated owner proposal can
+match a historical candidate without becoming currently listed; exact
+unresolved term matches never become canonical topic links. RSS presence,
+whether once or repeatedly, is not sufficient proof of consistent demand.
+
+### Free runtime qualification (documentary, 2026-12-21)
+
+The API and the compute/storage runtime are separate decisions. Official
+Trends alpha remains an optional candidate for arbitrary-query time series;
+its access and applicable cost/terms have not been verified. Do not block
+local analysis work or provision paid cloud services in anticipation.
+
+- [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
+  and [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/):
+  candidate for a small scheduled capture boundary, with free-plan quotas
+  (10 ms CPU, 100k requests/day, 5 GB total D1 storage, 100k D1 rows
+  written/day). Python Workers use [Pyodide](https://developers.cloudflare.com/workers/languages/python/stdlib/);
+  not a drop-in host for the existing Python/SQLite pipeline. Do not
+  duplicate ingestion logic or migrate State to D1.
+- [Render cron jobs](https://render.com/docs/cronjobs): paid scheduling and
+  no persistent disk for cron; not selected under R$0.
+- [Pipedream status](https://status.pipedream.com/history): Workflows
+  deprecated; not a durable option for this delivery.
+
+Before any remote experiment: confirm permitted provider/source transport,
+  no billing or automatic upgrades, private durable storage and export,
+  fit within free scheduling/CPU limits, bounded calls and no retries,
+  and operator authorization for the exact deployment and live acquisition.
+  Reuse the existing ingestion and projection contracts; evaluate only a
+  minimal isolated capture boundary if compatible. No service was created,
+  deployed or connected in this cycle; no throughput or cost was measured.
+  The runtime and historical-demand gate remain open. No recommendation or
+  commercial-market decision before adequate comparable evidence.
