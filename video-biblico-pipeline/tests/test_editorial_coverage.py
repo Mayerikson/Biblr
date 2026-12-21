@@ -1,0 +1,36 @@
+import unittest
+
+from vbp.editorial_coverage import review_coverage
+
+
+class EditorialCoverageTests(unittest.TestCase):
+    def review(self, records):
+        return review_coverage(topic="example", market="BR", locale="pt-BR",
+                               start="2026-01-01", end="2026-01-31",
+                               angles=["history", "science"], records=records)
+
+    def row(self, **changes):
+        return dict(dict(topic="example", market="BR", locale="pt-BR",
+                         published="2026-01-15", work_id="a", source_id="s",
+                         angle="history", reviewed=True), **changes)
+
+    def test_empty(self):
+        self.assertEqual(self.review([])["status"], "INSUFFICIENT_DATA")
+
+    def test_duplicate_and_unobserved(self):
+        result = self.review([self.row(), self.row()])
+        self.assertEqual(result["sample_size"], 1)
+        self.assertEqual(result["unobserved_angles"], ["science"])
+        self.assertIsNone(result["editorial_gap_score"])
+        self.assertEqual(result["market_saturation"], "UNKNOWN")
+        self.assertFalse(result["ranking_authorized"])
+
+    def test_invalid_scope(self):
+        for changes in ({"market": "US"}, {"reviewed": False},
+                        {"published": "2025-01-01"}, {"angle": "other"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.review([self.row(**changes)])
+
+    def test_conflicting_duplicate(self):
+        with self.assertRaises(ValueError):
+            self.review([self.row(), self.row(angle="science")])
