@@ -1,5 +1,8 @@
 # Biblr
 
+> **Referência documental complementar (21/12/2026 — áudio e direção criativa):** [Checkpoint de áudio, criação audiovisual e inteligência de produção](video-biblico-pipeline/docs/checkpoints/MVP2-AUDIO-CREATIVE-KNOWLEDGE-2026-12-21.md). CAPTURE-ONLY; consolidação #196 e #197/#198 verificadas MERGED na main `2e8ea35`; preserva CURRENT, escopo, WIP=1, R$0 e bloqueio operacional M2-01B. Próxima auditoria: reconciliar referências com código integrado, sem nova arquitetura. Consultar o checkpoint também na branch documental enquanto a PR não for integrada.
+
+
 **Estúdio automatizado de produção audiovisual, orientado por inteligência de audiência, rastreabilidade e revisão humana.**
 
 O Biblr mantém execução local-first para mídia e hardware, com GitHub como fonte de verdade para código, documentação, CI e checkpoints. Transforma uma pauta em uma produção audiovisual revisável: pesquisa e evidências, roteiro, storyboard, preparação de mídia, narração, renderização, controle de qualidade e preparação para publicação.
