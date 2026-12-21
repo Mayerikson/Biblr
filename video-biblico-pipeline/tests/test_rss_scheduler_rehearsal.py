@@ -31,7 +31,8 @@ class SyntheticScheduleTests(unittest.TestCase):
 
     def test_node_scheduler_suite(self):
         result = subprocess.run(
-            [self.node, "--test", str(WORKER / "tests/schedule.test.mjs")],
+            [self.node, "--test", str(WORKER / "tests/schedule.test.mjs"),
+             str(WORKER / "tests/reconcile.test.mjs")],
             cwd=ROOT, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -42,7 +43,9 @@ class SyntheticScheduleTests(unittest.TestCase):
         script = """
 import { plan } from './rss-rehearsal-worker/src/plan.mjs';
 import { rehearse } from './rss-rehearsal-worker/src/index.mjs';
-import { localDb, readback } from './rss-rehearsal-worker/tests/local-db.mjs';
+import { localDb } from './rss-rehearsal-worker/tests/local-db.mjs';
+import { reconcile } from './rss-rehearsal-worker/tools/reconcile.mjs';
+import { readFileSync } from 'node:fs';
 globalThis.fetch = () => { throw new Error('no outbound transport'); };
 const slot = '2026-12-21T12:00:00.000Z';
 const expected = await plan(slot);
@@ -50,8 +53,11 @@ const {sql, db} = localDb();
 const status = await rehearse({scheduledTime: Date.parse(slot)}, {
   REHEARSAL_ENABLED: 'true', SYNTHETIC_SLOT_UTC: slot, SYNTHETIC_DB: db,
 }, Date.parse(slot));
+const query = readFileSync('./rss-rehearsal-worker/readback.sql', 'utf8');
+const receipt = JSON.parse(sql.prepare(query).get().receipt_json);
+const checked = await reconcile(slot, expected.manifestSha256, receipt);
 console.log(JSON.stringify({status, manifest: expected.manifest,
-  sha256: expected.manifestSha256, rows: readback(sql)}));
+  sha256: expected.manifestSha256, checked: checked.status, rows: checked.hex_rows}));
 """
         result = subprocess.run(
             [self.node, "--input-type=module", "-e", script],
@@ -59,6 +65,7 @@ console.log(JSON.stringify({status, manifest: expected.manifest,
         )
         export = json.loads(result.stdout)
         self.assertEqual(export["status"], "SYNTHETIC_COMPLETE")
+        self.assertEqual(export["checked"], "SYNTHETIC_RECEIPT_PASS")
         with tempfile.TemporaryDirectory() as tmp:
             manifest = Path(tmp) / "manifest.json"
             manifest.write_bytes(export["manifest"].encode("utf-8"))

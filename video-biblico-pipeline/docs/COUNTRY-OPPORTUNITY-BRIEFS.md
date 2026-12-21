@@ -695,3 +695,44 @@ deployment with no public route, no external acquisition, no new paid
 services, and trigger disabled after the single allowed slot. If the
 provider cannot guarantee this configuration before activation, stop.
 No production Source, demand assessment or ranking is authorized.
+
+### Private deployment qualification and single-query ledger readback
+
+Baseline PR #196 2ada2aa with CI #2454/#2455 PASS (1,312 tests and 151
+subtests). In the signed-in provider dashboard, the Hello World creation
+flow displayed a default public workers.dev endpoint and HTTP handler;
+the optional Access setup was not active. The form was closed without
+deploying or modifying the account. No claim that every possible provider
+deployment method is public. No new plugin capable of Workers/D1
+deployment was located. Do not deploy a public placeholder and attempt
+to remove access afterward; no Git integration/permission expansion,
+Charon token reuse or new credential was performed.
+
+Official references checked 2026-12-21: [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/),
+[workers.dev routing](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/),
+[version URLs](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/),
+and [Cron propagation](https://developers.cloudflare.com/workers/configuration/cron-triggers/).
+Disable both workers.dev and preview URLs explicitly; leave routes and
+cron empty until separately approved. Trigger changes may take up to
+15 minutes to propagate; schedule future slot sufficiently ahead and
+reconcile readback rather than retry if delivery is missed. Local
+disabled config is not deployed and its dummy binding is not operational.
+The initial dashboard method cannot guarantee no public exposure.
+
+The offline preflight strictly checks a disabled sample configuration,
+sets no real account IDs/credentials, and creates the deterministic
+pre-write synthetic manifest. One read-only SQL statement exports
+the entire isolated reservation/capture/outcome snapshot as a JSON cell.
+The offline reconciliation verifies exact run, slot, two fictional
+payloads, cardinality and pinned manifest fingerprint. It distinguishes
+empty from unresolved and valid synthetic completion, rejects tamper
+or partial/inconsistent batches, and never authorizes retry. It reuses
+the existing canonical capture review via data-only hex rows (Python
+integration tested); no new source, market score or production state.
+Local SQLite remains a test approximation, not actual D1 evidence.
+
+Next: qualify an allowed private deployment mechanism for the isolated
+synthetic schedule with no public endpoint, cost increase, additional
+permissions or sources. If a one-time operator CLI authentication is
+needed, confirm scope before initiating it. No ongoing personal-PC
+collection or commitment to any vendor.

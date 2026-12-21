@@ -619,3 +619,34 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   **Next single action:** qualify one private, free, isolated synthetic
   scheduled execution after specific owner authorization and verification
   that no public routes, paid resources or source calls will be enabled.
+
+
+## 2026-12-21 — M2-01 private deployment qualification/readback
+
+- ACTIVE BIBLR-MVP2-MOTION-001, IN-SCOPE, WIP=1, R$0; PR #196 draft.
+  Exact baseline 2ada2aad114d3858ce985097384f1a46896ed00b; CI push
+  #2454 (50856168993) and PR #2455 (50856178374) SUCCESS;
+  1,312 tests + 151 subtests, no skips reported. No merge.
+- Signed-in provider dashboard inspected read-only: standard Hello
+  World flow showed public workers.dev URL and HTTP handler. It was
+  closed without deploy or permission change. Existing D1 manual test
+  and Charon untouched. No source, token, billing or live trigger.
+- Disabled example configuration (no routes, preview, trigger, real
+  binding), offline preflight pins expected manifest, single SQL
+  data-only ledger readback and exact reconciliation. Empty/uncertain/
+  inconsistent receipt cannot authorize automatic retry; successful
+  synthetic receipt is not remote runtime/source attestation. Reuse
+  canonical Python RSS review. No deployable real config.
+- Local Node 14 PASS (including 11 unsafe config variants, receipt
+  mismatch/partial/duplicate/foreign evidence), 2 Python integration
+  PASS, 12 prior capture-review PASS; full local pytest NOT_RUN
+  (module absent); new-head CI pending. Independent false.
+- Portfolio canonical AVP YAML/board/focus refreshed, no transition;
+  ICS paused, PIA frozen. Official routing/preview/cron docs reviewed.
+  Earlier #197/#198 and AVP #41/#42 scope unchanged. No service
+  adoption, no claim of provider CPU/cron/transport validation.
+- M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN, market demand UNKNOWN.
+  **Next single action:** qualify a private deployment channel for
+  one authorized temporary synthetic invocation. Do not create a
+  public placeholder or use Charon credentials. If credentials or
+  permissions are needed, owner must specifically authorize scope.

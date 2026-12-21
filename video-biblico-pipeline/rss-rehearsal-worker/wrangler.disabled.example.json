@@ -1,0 +1,19 @@
+{
+  "name": "biblr-rss-synthetic-scheduler",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "triggers": { "crons": [] },
+  "vars": {
+    "REHEARSAL_ENABLED": "false",
+    "SYNTHETIC_SLOT_UTC": ""
+  },
+  "d1_databases": [{
+    "binding": "SYNTHETIC_DB",
+    "database_name": "biblr-rss-rehearsal",
+    "database_id": "00000000-0000-0000-0000-000000000000",
+    "remote": false
+  }]
+}

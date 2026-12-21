@@ -1,5 +1,14 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
+> **M2-01 — qualificação pré-deploy e recibo sintético, 21/12/2026:** PR #196
+> baseline 2ada2aa, CI #2454/#2455 SUCCESS (1.312 testes + 151 subtests).
+> Painel Hello World oferece URL pública inicial; criação abandonada sem
+> alteração. Modelo de configuração desativado (rotas, preview, cron, binding
+> fictício), manifesto e reconciliação data-only do ledger prontos.
+> Próxima ação: confirmar um canal de implantação privada e gratuita
+> autorizado para o ensaio real. M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; R$0.
+
+
 > **M2-01 — reserva sintética de agendamento, 21/12/2026:** PR #196
 > baseline ccd742d, CI #2452/#2453 SUCCESS (1.310 testes + 151 subtests).
 > Protótipo isolado sem rota HTTP, coleta, credencial ou configuração de

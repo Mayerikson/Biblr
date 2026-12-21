@@ -1,3 +1,13 @@
+## Unreleased — M2-01 scheduler qualification/readback (2026-12-21)
+
+- Non-deployable disabled example, explicit no public/preview route or cron,
+  dummy isolated D1 binding; offline preflight pins synthetic manifest.
+- Single data-only ledger readback: reservation, captures and outcome
+  reconciled against exact pre-write pin; incomplete/empty or invalid
+  evidence never authorizes retry. Existing Python capture replay reused.
+- Local 14 Node tests + 2 Python integration + 12 capture-review tests PASS.
+  New-head CI pending. Real deployment NOT_RUN; no cloud mutation.
+
 ## Unreleased — M2-01 isolated scheduler rehearsal (2026-12-21)
 
 - One-shot scheduled handler, fixed atomic reservation, two synthetic
