@@ -85,3 +85,30 @@ def review_coverage(*, topic, market, locale, start, end, angles, records):
         "competition_score": None,
         "ranking_authorized": False,
     }
+
+
+def review_editorial_hypothesis(*, sample, angle, narrative_structure):
+    """Evaluate a proposed angle/structure pair only against reviewed works."""
+    report = review_coverage(**sample)
+    if angle not in report["angle_counts"]:
+        raise ValueError("Unknown proposed angle")
+    if narrative_structure not in NARRATIVE_STRUCTURES:
+        raise ValueError("Unknown proposed narrative structure")
+    relevant = [row for row in report["reviewed_works"] if row["angle"] == angle]
+    classified = [row for row in relevant if "narrative_structure" in row]
+    matches = [row["work_id"] for row in classified
+               if row["narrative_structure"] == narrative_structure]
+    return {
+        "topic": report["topic"], "market": report["market"],
+        "locale": report["locale"], "start": report["start"], "end": report["end"],
+        "angle": angle, "narrative_structure": narrative_structure,
+        "sample_size": report["sample_size"],
+        "angle_sample_size": len(relevant),
+        "unclassified_count": len(relevant) - len(classified),
+        "matching_work_ids": matches,
+        "status": ("OBSERVED" if matches else
+                   "NOT_OBSERVED_IN_REVIEWED_ANGLE" if classified and len(classified) == len(relevant)
+                   else "INSUFFICIENT_DATA"),
+        "market_gap_confirmed": False,
+        "recommendation": None,
+    }
