@@ -736,3 +736,14 @@ network changes; exact-head smoke still pending.
 - M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; market demand UNKNOWN.
   **Next single action:** qualify one authorized private, free deployment
   channel for synthetic scheduler validation without a public placeholder.
+
+
+### Window runtime fixture correction
+
+CI #2464 (10b27e9) passed the prior one-shot workerd smoke, then
+failed during window schema initialization: a semicolon within a
+standalone SQL comment was incorrectly treated as a statement boundary
+by the smoke harness. Strip complete comment lines before splitting
+the three repository-controlled simple statements; assert statement
+counts. No candidate capture, schema, scope or deployment change.
+Corrected exact-head hosted smoke pending.

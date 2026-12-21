@@ -14,8 +14,14 @@ assert.equal(typeof convertV4MiniflareOptions, "function");
 
 const root = new URL("../", import.meta.url);
 const config = JSON.parse(readFileSync(new URL("wrangler.disabled.example.json", root), "utf8"));
-const schema = readFileSync(new URL("schema.sql", root), "utf8")
-  .split(";").map(statement => statement.trim()).filter(Boolean);
+// Only repository-controlled simple SQL files (no trigger bodies/string
+// literals containing semicolons). Remove standalone comments before split.
+function readStatements(file) {
+  return readFileSync(new URL(file, root), "utf8")
+    .replace(/^\s*--[^\n]*$/gm, "")
+    .split(";").map(statement => statement.trim()).filter(Boolean);
+}
+const schema = readStatements("schema.sql");
 const exportSql = readFileSync(new URL("readback.sql", root), "utf8");
 
 const slotMillis = Math.floor(Date.now() / 60000) * 60000;
@@ -156,8 +162,8 @@ const windowMf = new Miniflare(convertV4MiniflareOptions({
 }));
 try {
   const db = await windowMf.getD1Database("WINDOW_DB");
-  const statements = readFileSync(new URL("window-schema.sql", root), "utf8")
-    .split(";").map(s => s.trim()).filter(Boolean);
+  const statements = readStatements("window-schema.sql");
+  assert.equal(statements.length, 3);
   const created = await db.batch(statements.map(s => db.prepare(s)));
   assert.ok(created.every(result => result.success));
   const worker = await windowMf.getWorker();
@@ -165,8 +171,8 @@ try {
     const dispatch = () => worker.scheduled({scheduledTime: new Date(scheduledSlot), cron: "0 12 * * *"});
     for (const result of await Promise.all([dispatch(), dispatch()])) assert.equal(result.outcome, "ok");
   }
-  const queries = readFileSync(new URL("window-readback.sql", root), "utf8")
-    .split(";").map(s => s.trim()).filter(Boolean);
+  const queries = readStatements("window-readback.sql");
+  assert.equal(queries.length, 3);
   const [plans, reservations, outcomes] = await Promise.all(queries.map(async query =>
     (await db.prepare(query).all()).results));
   const checked = await reviewWindow(windowStart, window.sha256, { plans, reservations, outcomes });
