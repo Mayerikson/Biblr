@@ -18,7 +18,13 @@ def review_coverage(*, topic, market, locale, start, end, angles, records):
         return value.strip()
 
     topic, market, locale = map(label, (topic, market, locale))
-    first, last = date.fromisoformat(start), date.fromisoformat(end)
+    def sample_date(value):
+        try:
+            return date.fromisoformat(value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Invalid sample date") from exc
+
+    first, last = sample_date(start), sample_date(end)
     if first > last:
         raise ValueError("Invalid sample window")
     if not isinstance(angles, Sequence) or isinstance(angles, (str, bytes)):
@@ -36,12 +42,12 @@ def review_coverage(*, topic, market, locale, start, end, angles, records):
             raise ValueError("Invalid record")
         if (row.get("topic"), row.get("market"), row.get("locale")) != (topic, market, locale):
             raise ValueError("Incompatible sample scope")
-        published = date.fromisoformat(row["published"])
+        published = sample_date(row.get("published"))
         if not first <= published <= last:
             raise ValueError("Outside sample window")
-        work = label(row["work_id"])
-        source = label(row["source_id"])
-        angle = label(row["angle"])
+        work = label(row.get("work_id"))
+        source = label(row.get("source_id"))
+        angle = label(row.get("angle"))
         if angle not in vocabulary or row.get("reviewed") is not True:
             raise ValueError("Unreviewed or unknown angle")
         structure = row.get("narrative_structure")
