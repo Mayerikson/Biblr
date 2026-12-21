@@ -103,3 +103,17 @@ class EditorialCoverageTests(unittest.TestCase):
                 self.assertEqual(result["status"], expected)
                 self.assertFalse(result["market_gap_confirmed"])
                 self.assertIsNone(result["recommendation"])
+
+    def test_hypothesis_integration_preserves_assessment(self):
+        from vbp.editorial_opportunity import assess_topic_with_coverage
+        options = dict(coverage_sample=dict(
+            market="BR", locale="pt-BR", start="2026-01-01", end="2026-01-31",
+            angles=["history"], records=[self.row(narrative_structure="chronology")]))
+        baseline = assess_topic_with_coverage("example", {}, **options)
+        result = assess_topic_with_coverage(
+            "example", {}, editorial_hypothesis=dict(
+                angle="history", narrative_structure="investigation"), **options)
+        hypothesis = result.pop("editorial_hypothesis")
+        self.assertEqual(result, baseline)
+        self.assertEqual(hypothesis["status"], "NOT_OBSERVED_IN_REVIEWED_ANGLE")
+        self.assertFalse(hypothesis["market_gap_confirmed"])
