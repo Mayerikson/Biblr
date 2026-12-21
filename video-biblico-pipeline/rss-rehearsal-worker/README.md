@@ -88,3 +88,40 @@ and reconciles the one-shot readback using the pre-write pin. Storage
 is discarded at the end. The official local emulator and the prior
 Node SQLite unit tests are complementary, not evidence of actual
 cloud deployment, cron delivery, billing or source rights.
+
+
+## Fourteen-day bounded window candidate
+
+The prior one-shot smoke passed official local CI (#2462/#2463);
+this extension is not a deployed collector. `window-schema.sql`
+is an alternative isolated schema, not a migration of a real database.
+`src/window.mjs` exports `windowPlan(start)` and `collectWindow`.
+No default scheduled handler or actual network transport exists.
+All present callers inject synthetic responses. Do not deploy or
+bind this candidate to the manual rehearsal DB or operational State.
+
+- Exact plan pin, explicit enable flag, 14 UTC noon slots with 15 min
+  grace, one reserved attempt per BR/US country/day, max 28.
+- Exact request fingerprints, no redirects/credentials, max 256 KiB
+  per raw capture, 20-second abort signal (transport must honor it).
+- One sealed plan per intact DB; known failures persist as bounded
+  reason, unknown mutations abort, unresolved reservation consumes
+  attempt; no automatic retry or reset. Raw is not parsed evidence.
+- `window-readback.sql` returns three separate arrays; pass them as
+  `{plans, reservations, outcomes}` to `reviewWindow(start, pin, ledger)`.
+  Use the pre-window plan pin retained separately. The returned manifest
+  and hex rows are compatible with existing Python capture review;
+  the manifest hash is derived after readback, not evidence of authenticated
+  source transport. No raw captures means no manifest.
+- Tests replay 28 synthetic responses into the existing isolated
+  canonical Python pipeline. No real demand or ranking inference.
+
+```sh
+node --test rss-rehearsal-worker/tests/*.test.mjs
+python -m unittest discover -s tests -p test_rss_scheduler_rehearsal.py -v
+```
+
+The test-only local workerd harness additionally delivers all fourteen
+scheduled slots twice using a separate dummy D1 binding and fixtures.
+CI smoke at the new head pending. Actual private runtime, trigger,
+export, quota, permissions and source transport NOT_RUN.

@@ -1,5 +1,16 @@
 # HANDOFF — Video Bíblico Pipeline
 
+> **M2-01 — janela de captura periódica limitada, 21/12/2026:** PR #196
+> baseline 4f52a34, CI #2462/#2463 SUCCESS (1.312 testes + 151 subtests),
+> emulador local workerd/D1 homologado apenas para o ensaio sintético
+> anterior. Novo protocolo offline BR/US: 14 dias UTC, até 28 reservas,
+> captura bruta limitada, lacunas explícitas, replay canônico sem rede.
+> 24 testes Node, 3 integrações Python e 12 testes de revisão PASS.
+> Novo smoke workerd de janela pendente no CI. Sem transporte real,
+> deploy, fonte homologada ou ranking; M2-01B PARTIAL/BLOCKED, R$0, WIP=1.
+> Próxima ação: qualificar canal privado gratuito para ensaio sintético.
+
+
 > **M2-01 — emulador oficial do runtime, 21/12/2026:** PR #196
 > baseline 6e981fa, CI #2456/#2457 SUCCESS (1.312 testes + 151 subtests).
 > Job CI separado, sem deploy ou credenciais, testa o mesmo handler no

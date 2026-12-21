@@ -1,3 +1,17 @@
+## Unreleased — M2-01 bounded periodic capture protocol (2026-12-21)
+
+- Previous official local runtime job PASS after Miniflare v5 adapter and
+  explicit module definitions (CI #2462/#2463, 1,312 tests + 151 subtests).
+- Isolated plan/ledger for fourteen fixed UTC days, BR/US, 28 total
+  possible attempts, no retry, exact request and plan pin, 256 KiB per
+  payload. Explicit missing/unresolved/failed/raw states. No live
+  transport/default handler, actual DB, deploy configuration or grant.
+- Offline raw export verifier reuses canonical Python RSS replay;
+  after-readback fingerprint is not a pre-write payload or transport
+  attestation. Test-only workerd window harness, no actual scheduler.
+- Local 24 Node, 3 Python integration and 12 capture-review tests PASS.
+  New-head CI pending; full local pytest NOT_RUN. Demand UNKNOWN.
+
 ## Unreleased — M2-01 official local Worker runtime smoke (2026-12-21)
 
 - Add discrete CI job for Miniflare/workerd using repository-pinned

@@ -10,9 +10,18 @@ export function validSlot(slot) {
   return Number.isFinite(millis) && new Date(millis).toISOString() === slot;
 }
 
-async function digest(bytes) {
+export async function digest(bytes) {
   const hash = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function requestUrl(country) {
+  if (!countries.includes(country)) throw new Error("Unsupported RSS market");
+  return "https://trends.google.com/trending/rss?geo=" + country;
+}
+
+export async function requestDigest(country) {
+  return digest(encoder.encode(requestUrl(country)));
 }
 
 export async function plan(slot) {
@@ -23,7 +32,7 @@ export async function plan(slot) {
     const entry = {
       country,
       collected_at_utc: slot.replace(".000Z", "+00:00"),
-      request_sha256: await digest(encoder.encode("https://trends.google.com/trending/rss?geo=" + country)),
+      request_sha256: await requestDigest(country),
       payload_sha256: await digest(payload),
       bytes: payload.byteLength,
     };

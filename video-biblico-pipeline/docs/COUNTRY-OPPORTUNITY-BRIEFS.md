@@ -763,3 +763,41 @@ test suite remains intact; local emulator execution NOT_RUN until CI
 can install the pinned dependency. No inference of provider-hosted
 cron delivery, D1 quota, transport or billing even if emulator passes.
 No portfolio transition or reopening of #197/#198 and AVP #41/#42.
+
+
+### Bounded periodic raw capture protocol (offline only)
+
+Exact previous PR #196 4f52a34, CI #2462/#2463 PASS; prior one-shot
+synthetic workerd/D1 compatibility smoke passed, not hosted cron or cloud
+D1. Extend the already isolated rehearsal with a separate window schema
+and plan pin, reusing the exact RSS URL fingerprint and canonical Python
+capture review. No new source or duplicated editorial assessment.
+
+A candidate plan starts on an explicit UTC date and has fourteen daily
+noon slots, with fifteen-minute arrival grace, BR/US only. At most one
+durable reservation per country/day (28 total); a changed plan cannot
+open another window on the same intact database. Known failed transport
+outcomes are recorded as bounded enumerated reasons; unconfirmed
+database writes abort without retry. Payloads must be 200 XML-type
+responses, no redirect, max 256 KiB, streaming cutoff, no credentials.
+20-second abort signal requires a cooperating future transport. Raw
+bytes and receipt timestamp are retained, not predeclared observations.
+7 MiB is a theoretical raw storage cap, not a measured provider use.
+
+Separate SQL result arrays avoid packing all hex bytes into one row.
+Official [D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
+and [Fetch API](https://developers.cloudflare.com/workers/runtime-apis/fetch/)
+were reviewed. Private practical readback sizes, actual runtime quota,
+billing, delivery and source permission still require qualification.
+Readback validates original plan and hashes, reports missing, failed,
+unresolved and raw states, and builds the existing export manifest.
+The payload manifest hash is generated **after** readback; integrity
+of supplied bytes does not attest transport. The canonical parser
+still determines valid persisted snapshot dates. A full 28-fixture
+replay is only synthetic coverage, not evidence of lasting demand.
+
+No Worker default handler, live fetch transport, production binding,
+automatic retry or deploy configuration is supplied for the window.
+Tests inject local fixtures; the enhanced CI workerd smoke remains
+pending at the new head. The next action remains an authorized
+private synthetic runtime qualification, not activation of this plan.

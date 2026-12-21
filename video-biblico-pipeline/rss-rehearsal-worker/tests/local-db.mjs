@@ -2,12 +2,12 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 
-export function localDb() {
+export function localDb(schema = new URL("../schema.sql", import.meta.url)) {
   const sql = new DatabaseSync(":memory:", { enableForeignKeyConstraints: true });
-  sql.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
+  sql.exec(readFileSync(schema, "utf8"));
   const db = {
     prepare(statement) {
-      return { bind(...params) {
+      return { async first() { return sql.prepare(statement).get(); }, bind(...params) {
         return { async run() {
           const result = sql.prepare(statement).run(...params.map(p =>
             p instanceof ArrayBuffer ? new Uint8Array(p) : p));

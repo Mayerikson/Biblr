@@ -121,3 +121,61 @@ await withLocalRuntime(true, async ({ db, dispatch, snapshot }) => {
 });
 console.log("PASS: workerd D1 batch rollback, no retry after committed reservation");
 console.log("LOCAL_WORKER_RUNTIME_PASS (synthetic only; no cloud deployment or source calls)");
+
+// A separate ephemeral D1 database for the 14-day candidate protocol.
+// Time and reader are synthetic test inputs; this does not acquire market data.
+const { windowPlan } = await import("../src/window.mjs");
+const { reviewWindow } = await import("../tools/window-review.mjs");
+const windowStart = "2026-12-21";
+const window = await windowPlan(windowStart);
+const windowModules = [
+  { type: "ESModule", path: "test-entry.mjs", contents: `
+    import { collectWindow } from "./window.mjs";
+    export default {
+      async scheduled(controller, env) {
+        await collectWindow(controller, env, {
+          clock: () => controller.scheduledTime + 2000,
+          transport: async (url) => new Response(
+            "<rss><channel><item><title>Runtime fixture " + url.slice(-2)
+              + "</title></item></channel></rss>",
+            { headers: { "content-type": "application/rss+xml" } }),
+        });
+      }
+    };
+  ` },
+  ...["window.mjs", "plan.mjs"].map(path => ({
+    type: "ESModule", path, contents: readFileSync(new URL("src/" + path, root), "utf8"),
+  })),
+];
+const windowMf = new Miniflare(convertV4MiniflareOptions({
+  host: "127.0.0.1", port: 0, cf: false, modules: windowModules,
+  compatibilityDate: config.compatibility_date,
+  bindings: { WINDOW_ENABLED: "true", WINDOW_START_UTC: windowStart,
+    WINDOW_PLAN_SHA256: window.sha256 },
+  d1Databases: { WINDOW_DB: config.d1_databases[0].database_id },
+}));
+try {
+  const db = await windowMf.getD1Database("WINDOW_DB");
+  const statements = readFileSync(new URL("window-schema.sql", root), "utf8")
+    .split(";").map(s => s.trim()).filter(Boolean);
+  const created = await db.batch(statements.map(s => db.prepare(s)));
+  assert.ok(created.every(result => result.success));
+  const worker = await windowMf.getWorker();
+  for (const scheduledSlot of window.manifest.scheduled_slots_utc) {
+    const dispatch = () => worker.scheduled({scheduledTime: new Date(scheduledSlot), cron: "0 12 * * *"});
+    for (const result of await Promise.all([dispatch(), dispatch()])) assert.equal(result.outcome, "ok");
+  }
+  const queries = readFileSync(new URL("window-readback.sql", root), "utf8")
+    .split(";").map(s => s.trim()).filter(Boolean);
+  const [plans, reservations, outcomes] = await Promise.all(queries.map(async query =>
+    (await db.prepare(query).all()).results));
+  const checked = await reviewWindow(windowStart, window.sha256, { plans, reservations, outcomes });
+  assert.equal(checked.raw_captures, 28);
+  assert.equal(checked.reserved_attempts, 28);
+  assert.equal(checked.all_market_days_raw, true);
+  assert.equal(checked.ranking_authorized, false);
+  assert.equal(checked.market_demand, "UNKNOWN");
+} finally {
+  await windowMf.dispose();
+}
+console.log("LOCAL_WINDOW_RUNTIME_PASS (28 fictional capture rows, 14 UTC days, no source transport)");

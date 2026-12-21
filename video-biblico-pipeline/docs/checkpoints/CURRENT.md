@@ -690,3 +690,49 @@ legacy `modulesRules` discovery. Pass both original source modules
 explicitly by name and contents instead of discovery, as supported
 by the SDK module-definition API. No source transformation, no
 network changes; exact-head smoke still pending.
+
+
+## 2026-12-21 — M2-01 bounded periodic capture protocol (offline)
+
+- ACTIVE BIBLR-MVP2-MOTION-001, IN-SCOPE, WIP=1, R$0; PR #196 draft.
+  Exact prior remote baseline 4f52a34bb6bdcec488b4663b7f85de588388adf6.
+  CI #2462 (50859380975) and #2463 (50859391204) SUCCESS, 1,312 tests
+  + 151 subtests. Local workerd job 156976887662 PASS, including
+  disabled/duplicate/concurrency, persisted reservation and rollback;
+  official Miniflare v5 adapter and explicit source modules resolved
+  prior #2459/#2461 errors. No actual cloud runtime verified.
+- New isolated window protocol with pin before start, fourteen UTC
+  noon slots, 15-minute grace, one attempt per country/day, up to
+  28 reservations and 7 MiB raw storage theoretical maximum.
+  BR/US only as technical markets. Exact URL fingerprint, 256 KiB
+  response cap, XML response type, redirects disallowed, abort signal
+  20 seconds (caller must honor signal). No default transport, default
+  Worker handler or live deploy configuration. Known per-country
+  transport rejection recorded; unknown database mutation stops.
+  Single sealed plan per intact DB; no reset, retry or migration.
+- Read-only three-array ledger review distinguishes unobserved,
+  unresolved, failed and captured raw. Raw capture timestamp is returned
+  time, not nominal schedule. Export manifest hash derived after readback,
+  not pre-write payload attestation. Existing canonical reader verifies
+  bytes and reconstructs temporary State; no duplicate signal logic.
+  Local 24 Node tests (10 window), 3 Python integrations and 12
+  capture-review tests PASS; 28 fixture captures/14 days in replay,
+  not real data. Compileall/diff PASS; full local pytest NOT_RUN
+  (dependency absent), new-head hosted CI and new window workerd smoke
+  pending. Independent false.
+- Real source evidence unchanged: owner-reported 21/12 BR/US RSS
+  10 items each, one persisted snapshot day per market, 13 days missing
+  in the then-current 14-day window. Prior limited bibliographic pilot
+  passed. No new data-source calls, actual source grant, run, route,
+  schedule, credentials, D1 mutation or operational State write.
+  No source homologation, audience/theme selection or ranking.
+- Transversal: official D1 row/BLOB limits and Fetch redirect contract
+  checked; existing portability and workerd harness reused. Canonical
+  AVP YAML/board/focus separately rechecked, unchanged; ICS paused,
+  PIA frozen. No scope shift from #197/#198 and AVP #41/#42.
+  No provider CPU, quota, real trigger, permissions or practical
+  multi-row private readback measured. Rollback: revert candidate
+  code; no service/schema deployment to reverse.
+- M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; market demand UNKNOWN.
+  **Next single action:** qualify one authorized private, free deployment
+  channel for synthetic scheduler validation without a public placeholder.
