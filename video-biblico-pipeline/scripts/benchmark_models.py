@@ -258,6 +258,46 @@ def evaluate(case: dict, raw: str) -> dict:
     return {"valid_json": True, "schema_ok": not checks, "checks": checks, "output": data}
 
 
+
+def summarize_task_candidates(results):
+    """Describe structurally successful benchmark candidates, never promote them."""
+    tasks = {}
+    for case in CASES:
+        candidates = []
+        for key, (provider, model, _, _) in MODELS.items():
+            rows = [row for row in results
+                    if row.get("case_id") == case["id"] and row.get("model_key") == key]
+            if len(rows) != 1:
+                continue
+            row = rows[0]
+            quote = row.get("price_quote")
+            if not isinstance(quote, dict):
+                continue
+            review = quote.get("provider_review")
+            if not isinstance(review, dict):
+                continue
+            if (row.get("status") != "COMPLETED"
+                    or row.get("provider") != provider or row.get("model") != model
+                    or row.get("dataset_version") != DATASET_VERSION
+                    or row.get("prompt_sha256") != _sha256(case["prompt"])
+                    or row.get("generation_parameters") != GENERATION_PARAMETERS
+                    or row.get("max_output_tokens") != MAX_OUTPUT_TOKENS_EST
+                    or isinstance(row.get("estimated_cost_brl"), bool)
+                    or row.get("estimated_cost_brl") != 0
+                    or review.get("commercial_use") is not True
+                    or not evaluate(case, row.get("raw_output"))["schema_ok"]):
+                continue
+            candidates.append({"model_key": key, "provider": provider, "model": model,
+                               "latency_ms": row.get("latency_ms"),
+                               "semantic_review": "PENDING"})
+        tasks[case["id"]] = {
+            "status": "CANDIDATES_FOR_REVIEW" if candidates else "INSUFFICIENT_DATA",
+            "candidates": candidates,
+            "selected_model": None,
+        }
+    return tasks
+
+
 def call_model(name: str, prompt: str, key: str, timeout: int):
     provider, model, _, endpoint = MODELS[name]
     if provider == "gemini":
@@ -472,6 +512,7 @@ def main(argv=None):
             for case in CASES
         ],
         "budget": budget.report(), "results": results,
+        "task_candidates": summarize_task_candidates(results),
         "promotion": {"status": "NOT_APPROVED", "requires_owner_approval": True},
     }
     target.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

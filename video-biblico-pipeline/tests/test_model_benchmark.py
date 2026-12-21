@@ -247,3 +247,29 @@ def test_noncommercial_model_is_recorded_as_not_commercially_eligible(tmp_path):
     path.write_text(json.dumps(data))
     quote = benchmark.load_price_quotes(path, ["gemini"], now=NOW)["gemini"]
     assert quote["provider_review"]["commercial_use"] is False
+
+
+def test_task_candidates_are_consultative_and_fail_closed():
+    case = benchmark.CASES[0]
+    provider, model, _, _ = benchmark.MODELS["gemini"]
+    row = dict(model_key="gemini", provider=provider, model=model,
+               case_id=case["id"], status="COMPLETED",
+               dataset_version=benchmark.DATASET_VERSION,
+               prompt_sha256=benchmark._sha256(case["prompt"]),
+               generation_parameters=benchmark.GENERATION_PARAMETERS,
+               max_output_tokens=benchmark.MAX_OUTPUT_TOKENS_EST,
+               estimated_cost_brl=0, latency_ms=10,
+               price_quote={"provider_review": {"commercial_use": True}},
+               raw_output=json.dumps(dict(summary="Resumo", claims=[
+                   dict(text="Claim", evidence_ids=["E1"])], evidence_ids=["E1"],
+                   unsupported_claims=[], uncertainties=[])))
+    result = benchmark.summarize_task_candidates([row])
+    assert result[case["id"]]["status"] == "CANDIDATES_FOR_REVIEW"
+    assert result[case["id"]]["selected_model"] is None
+    assert result["documentary-narration"]["status"] == "INSUFFICIENT_DATA"
+    for rows in ([], [row, row], [dict(row, status="DRY_RUN")],
+                 [dict(row, estimated_cost_brl=1)], [dict(row, raw_output="invalid")],
+                 [dict(row, price_quote={})], [dict(row, price_quote="invalid")],
+                 [dict(row, estimated_cost_brl=False)],
+                 [dict(row, price_quote={"provider_review": "invalid"})]):
+        assert benchmark.summarize_task_candidates(rows)[case["id"]]["status"] == "INSUFFICIENT_DATA"
