@@ -243,6 +243,98 @@ class CountryOpportunityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.replay(observations_path=path)
 
+    def pilot_receipt(self, partial=False):
+        plan = source_pilot.build_plan(AS_OF, second_source=source_pilot.CROSSREF)
+        captures = []
+        for req in plan.requests[:1] if partial else plan.requests:
+            captures.append({
+                "id": req.id, "source_id": req.source_id,
+                "raw_payload_reverified": req.source_id == source_pilot.WIKI,
+                **({"observations": 14, "missing_days": 0}
+                   if req.source_id == source_pilot.WIKI else {"bibliographic_records": 3}),
+                "unrequested_private_data": "DO_NOT_PROJECT_SYNTHETIC_PRIVATE",
+            })
+        return {"status": "RECEIPT_PARTIAL" if partial else "RECEIPT_PASS",
+                "verified_successful_captures": len(captures),
+                "reserved_attempts": 2 if partial else 4,
+                "ledger_chronology_verified": True, "captures": captures}
+
+    def test_pilot_review_without_geography_or_registry(self):
+        receipt = self.pilot_receipt()
+        with patch.object(opp.source_pilot_diagnostics, "verify_receipt", return_value=receipt) as verify, \
+                patch.object(opp.geo, "replay", side_effect=AssertionError("no geographic fixture")), \
+                patch("socket.create_connection", side_effect=AssertionError("no network")):
+            report = opp.pilot_briefs(AS_OF, db_path=self.root / "synthetic.sqlite", topic="Tema livre")
+        verify.assert_called_once_with(AS_OF, db_path=self.root / "synthetic.sqlite")
+        self.assertEqual(report["verified_successful_captures"], 4)
+        self.assertEqual(report["geographic_discovery"], "NOT_RUN")
+        self.assertEqual(len(report["pilot_subjects"]), 2)
+        self.assertEqual(report["market_demand"], "UNKNOWN")
+        self.assertIsNone(report["actual_audience_market"])
+        for card in report["pilot_subjects"]:
+            self.assertEqual(card["candidate_kind"], "PILOT_REVIEW_SUBJECT")
+            self.assertTrue(card["identity_review_required"])
+            wiki, crossref = card["pilot_evidence"]
+            self.assertEqual(wiki["temporal_status"], "COMPLETE_VERIFIED_DAILY_WINDOW")
+            self.assertEqual(wiki["observations"], 14)
+            self.assertTrue(wiki["raw_payload_reverified"])
+            self.assertEqual(crossref["bibliographic_records"], 3)
+            self.assertFalse(crossref["raw_payload_reverified"])
+            self.assertEqual(crossref["relevance"], "REVIEW_REQUIRED")
+            self.assertIsNone(card["assessment"]["opportunity_score"])
+        self.assertNotIn("DO_NOT_PROJECT_SYNTHETIC_PRIVATE", json.dumps(report))
+        self.assertNotIn(str(self.root), json.dumps(report))
+        self.assertEqual(report["owner_proposal"]["linked_pilot_subject_ids"], [])
+        self.assertFalse(report["comparison"]["owner_topic_rejected"])
+        self.assertFalse(report["recommendation_authorized"])
+        self.assertFalse(report["ranking_authorized"])
+        self.assertEqual(report["network_requests"], 0)
+
+    def test_pilot_review_partial_receipt_never_invents_zero(self):
+        with patch.object(opp.source_pilot_diagnostics, "verify_receipt", return_value=self.pilot_receipt(partial=True)):
+            report = opp.pilot_briefs(AS_OF, db_path=self.root / "synthetic.sqlite")
+        self.assertEqual(report["receipt_status"], "RECEIPT_PARTIAL")
+        wiki, crossref = report["pilot_subjects"][1]["pilot_evidence"]
+        self.assertIsNone(wiki["observations"])
+        self.assertIsNone(wiki["missing_days"])
+        self.assertIsNone(crossref["bibliographic_records"])
+        self.assertIsNone(crossref["raw_payload_reverified"])
+        self.assertEqual(wiki["status"], "NO_VERIFIED_CAPTURE_UNKNOWN")
+        self.assertEqual(crossref["relevance"], "UNKNOWN")
+
+    def test_pilot_review_owner_link_requires_exact_curated_alias(self):
+        wiki = source_pilot.build_plan(AS_OF, second_source=source_pilot.CROSSREF).requests[0]
+        mt = RegistryManifest(SourceRegistry([]), CanonicalTopicRegistry([
+            CanonicalTopic("synthetic-linked", "Test identity", (
+                Alias("pt-BR", wiki.term), Alias("pt-BR", "Tema vinculado")), "synthetic"),
+        ]), "a" * 64)
+        with patch.object(opp.source_pilot_diagnostics, "verify_receipt", return_value=self.pilot_receipt()):
+            linked = opp.pilot_briefs(AS_OF, db_path=self.root / "synthetic.sqlite",
+                                      manifest=mt, topic="Tema vinculado")
+            unlinked = opp.pilot_briefs(AS_OF, db_path=self.root / "synthetic.sqlite", topic=wiki.term)
+        self.assertEqual(linked["owner_proposal"]["linked_pilot_subject_ids"], ["pilot:" + wiki.topic_id])
+        self.assertEqual(linked["owner_proposal"]["pilot_evidence_status"], "LINKED_FOR_REVIEW")
+        self.assertEqual(unlinked["owner_proposal"]["linked_pilot_subject_ids"], [])
+        self.assertIsNone(linked["owner_proposal"]["assessment"]["opportunity_score"])
+
+    def test_pilot_review_cli_no_state_creation_no_network(self):
+        from types import SimpleNamespace
+        args = ["sources", "pilot-opportunities", "--as-of", AS_OF.isoformat(), "--topic", "Tema livre"]
+        with patch.object(cli, "load_config", return_value=SimpleNamespace(workspace=self.root)), \
+                patch.object(cli, "_state", side_effect=AssertionError("no State")), \
+                patch("socket.create_connection", side_effect=AssertionError("no network")), \
+                patch.object(opp.source_pilot_diagnostics, "verify_receipt", return_value=self.pilot_receipt()) as verify, \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(cli.main(args), 0)
+        verify.assert_called_once_with(AS_OF, db_path=self.root / "estado.sqlite3")
+        self.assertEqual(json.loads(out.getvalue())["mode"], "offline_pilot_opportunity_review")
+        self.assertFalse((self.root / "estado.sqlite3").exists())
+        with patch.object(cli, "load_config", return_value=SimpleNamespace(workspace=self.root)), \
+                patch.object(opp.source_pilot_diagnostics, "verify_receipt", side_effect=ValueError("invalid")), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(cli.main(args), 2)
+            self.assertNotIn(str(self.root), err.getvalue())
+
     def test_validation_and_cli_never_load_config_or_network(self):
         for changes in ({"limit": 0}, {"limit": 51}, {"offset": -1}, {"offset": True},
                         {"topic": ""}, {"topic": "x" * 201}, {"topic": "line\nnext"},

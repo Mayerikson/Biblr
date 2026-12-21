@@ -844,3 +844,25 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   for this reuse-only offline change. M2-01B partial, M2-01C NOT_RUN.
 - Next: verify exact-head CI and validate the projection against existing
   private evidence; no new live collection or theme selection.
+
+## 2026-12-21 — M2-01 receipt-only editorial review
+
+- Active BIBLR-MVP2-MOTION-001, IN-SCOPE, WIP=1; PR #196 baseline
+  9f300e89829e41f80f5e66f35a5a737447ae2310, exact-head push #2419
+  and PR #2420 SUCCESS. No merge assumed.
+- Added optional offline operator review through the existing read-only
+  receipt verifier and two-way editorial evaluator. No country fixtures
+  required. Per-plan subject summaries mark absent captures unknown,
+  edition window completeness and candidate bibliography separately.
+  Free proposals only link through curated unambiguous identity.
+- Output minimizes operational data: no raw counts of views, DOI, captured
+  titles, paths or capture hashes. No score, source promotion, actual market
+  attribution or recommendation. Existing live round is not reopened.
+- 13 opportunity, 12 cloud and 5 anchor unittest cases PASS; standalone
+  simulated receipt-to-card and receipt-only review PASS; compileall, CLI
+  help and diff check PASS. Full local pytest NOT_RUN (unavailable); new
+  hosted CI pending; independent false. No runtime data or new API calls.
+- Transversal: reuse Biblr #197 / AVP #41 audit; no changes to WIP, roadmap,
+  ICS/PIA or providers. No external research required for offline reuse.
+- Next: owner-run read-only pilot-opportunities on the existing private
+  State to confirm real receipt review before demand-source validation.

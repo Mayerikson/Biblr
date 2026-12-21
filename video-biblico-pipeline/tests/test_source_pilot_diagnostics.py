@@ -269,3 +269,13 @@ def test_verified_pilot_projection_feeds_two_way_brief_without_new_dispatch(tmp_
     assert not report["ranking_authorized"]
     assert report["network_requests"] == 0
     assert calls == original_calls
+    review = country_opportunities.pilot_briefs(
+        AS_OF, db_path=state.db_path, manifest=manifest, topic="Synthetic owner alias")
+    assert review["receipt_status"] == "RECEIPT_PASS"
+    assert review["geographic_discovery"] == "NOT_RUN"
+    assert review["verified_successful_captures"] == 4
+    assert review["owner_proposal"]["linked_pilot_subject_ids"] == ["pilot:" + wiki.topic_id]
+    assert review["pilot_subjects"][0]["pilot_evidence"][0]["observations"] == 14
+    assert review["pilot_subjects"][0]["pilot_evidence"][1]["bibliographic_records"] > 0
+    assert not review["ranking_authorized"]
+    assert calls == original_calls

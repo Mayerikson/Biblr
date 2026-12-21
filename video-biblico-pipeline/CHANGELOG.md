@@ -1,3 +1,11 @@
+## Unreleased — M2-01 receipt-only editorial review (2026-12-21)
+
+- Added an offline summary for the existing one-shot receipt without geographic
+  fixtures; uses the same editorial opportunity evaluator and distinguishes
+  test subjects, curated links, missing signals and market uncertainty.
+- No new collection, score, source homologation, dependency or publication.
+  13 focused opportunity tests PASS; hosted full suite pending.
+
 ## Unreleased — M2-01 evidence projection (2026-12-21)
 
 - Optional verified pilot receipt and local observation bundle in the existing

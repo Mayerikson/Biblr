@@ -11,7 +11,9 @@ from __future__ import annotations
 from datetime import date, datetime
 from pathlib import Path
 
-from . import editorial_opportunity, opportunity_evidence, wikimedia_country_discovery as geo
+from . import (editorial_opportunity, opportunity_evidence, source_pilot,
+               source_pilot_diagnostics, wikimedia_country_discovery as geo)
+from .wikimedia_observations import PROJECT_LOCALES
 from .intelligence_registry import LOCALES, normalize_alias
 from .registry_reporting import RegistryManifest
 
@@ -180,5 +182,104 @@ def replay_briefs(as_of: date, countries, directory: Path, *, captured_at: datet
             "Local capture and registry claims are not source homologation or permission to rank.",
             "Bibliographic candidates require factual relevance review; they are not demand.",
             "Structural temporal comparability does not authorize a score or establish market demand.",
+        ],
+    }
+
+
+
+def pilot_briefs(as_of: date, *, db_path: Path, manifest: RegistryManifest | None = None,
+                 topic: str | None = None, locale: str | None = None) -> dict:
+    """Privacy-minimized review of an existing receipt, without geographic fixtures.
+
+    The original plan defines the research subjects, not editorial selections.
+    Receipt counts and completeness are safe local diagnostic summaries;
+    titles/DOIs, pageview values, paths and hashes are not emitted. Only an
+    unambiguous curated alias links a free proposal to a pilot subject.
+    """
+    if topic is None and locale is not None:
+        raise ValueError("proposal locale requires a topic")
+    if topic is not None:
+        topic = _topic_text(topic)
+        locale = "pt-BR" if locale is None else locale
+        if locale not in LOCALES:
+            raise ValueError("unsupported proposal locale")
+    if manifest is not None and not isinstance(manifest, RegistryManifest):
+        raise ValueError("invalid registry manifest")
+    receipt = source_pilot_diagnostics.verify_receipt(as_of, db_path=db_path)
+    plan = source_pilot.build_plan(as_of, second_source=source_pilot.CROSSREF)
+    checked = {capture["id"]: capture for capture in receipt["captures"]}
+    subjects = []
+    for wiki in (r for r in plan.requests if r.source_id == source_pilot.WIKI):
+        identity = (manifest.topics.resolve(wiki.term, PROJECT_LOCALES[wiki.edition])
+                    if manifest else {"status": "REGISTRY_NOT_PROVIDED", "topic_id": None})
+        # Plan identity is independent of the curated topic registry.
+        # The pilot remains reviewable even before somebody curates aliases.
+        card = _card(wiki.term, [], identity=identity, key="pilot:" + wiki.topic_id,
+                     owner_selected=False, scope="PILOT_REVIEW_SUBJECT")
+        signals = []
+        for request in (r for r in plan.requests if r.topic_id == wiki.topic_id):
+            capture = checked.get(request.id)
+            signal = {
+                "source_id": request.source_id,
+                "signal_kind": ("EDITION_ATTENTION" if request.source_id == source_pilot.WIKI
+                                else "BIBLIOGRAPHIC_CANDIDATES"),
+                "status": "VERIFIED_CAPTURE" if capture else "NO_VERIFIED_CAPTURE_UNKNOWN",
+                "raw_payload_reverified": capture["raw_payload_reverified"] if capture else None,
+                "actual_audience_market": None, "ranking_authorized": False,
+            }
+            if request.source_id == source_pilot.WIKI:
+                expected = (plan.end - plan.start).days + 1
+                observations = capture["observations"] if capture else None
+                missing = capture["missing_days"] if capture else None
+                signal.update(
+                    edition=request.edition, window_start=plan.start.isoformat(),
+                    window_end=plan.end.isoformat(), expected_days=expected,
+                    observations=observations, missing_days=missing,
+                    temporal_status=("COMPLETE_VERIFIED_DAILY_WINDOW" if
+                                     capture and observations == expected and missing == 0
+                                     else "INCOMPLETE_OR_UNKNOWN_WINDOW"))
+            else:
+                records = capture["bibliographic_records"] if capture else None
+                signal.update(bibliographic_records=records,
+                              relevance="REVIEW_REQUIRED" if records else "UNKNOWN")
+            signals.append(signal)
+        card["pilot_evidence"] = signals
+        card["identity_review_required"] = identity["status"] != "MATCHED"
+        subjects.append(card)
+    owner = None
+    if topic is not None:
+        owner = _owner_card(topic, locale, manifest, {"candidates": []}, {})
+        owner["linked_pilot_subject_ids"] = [
+            card["candidate_id"] for card in subjects
+            if owner["identity"]["status"] == "MATCHED"
+            and card["identity"]["status"] == "MATCHED"
+            and card["identity"]["topic_id"] == owner["identity"]["topic_id"]
+        ]
+        owner["pilot_evidence_status"] = ("LINKED_FOR_REVIEW" if owner["linked_pilot_subject_ids"]
+                                          else "UNKNOWN_NO_CURATED_LINK")
+    return {
+        "schema_version": 1, "mode": "offline_pilot_opportunity_review",
+        "pilot_plan_date_utc": as_of.isoformat(),
+        "status": "INSUFFICIENT_DATA",
+        "receipt_status": receipt["status"],
+        "verified_successful_captures": receipt["verified_successful_captures"],
+        "reserved_attempts": receipt["reserved_attempts"],
+        "ledger_chronology_verified": receipt["ledger_chronology_verified"],
+        "geographic_discovery": "NOT_RUN",
+        "actual_audience_market": None, "market_demand": "UNKNOWN",
+        "pilot_subjects": subjects, "owner_proposal": owner,
+        "comparison": {"status": "INSUFFICIENT_DATA" if owner else "OWNER_TOPIC_NOT_PROPOSED",
+                       "recommended_topic": None, "owner_topic_rejected": False},
+        "required_next_evidence": ["CURATED_TOPIC_IDENTITY", "REVIEWED_FACTUAL_RELEVANCE",
+                                   "COMPARABLE_MARKET_DEMAND", "COMPETITION", "TARGET_AUDIENCE"],
+        "source_homologated": False, "ranking_authorized": False,
+        "recommendation_authorized": False, "live_authorized": False,
+        "network_requests": 0,
+        "limitations": [
+            "Pilot subjects are test requests, not selected or demanded topics.",
+            "A verified edition window has no geographic or audience attribution.",
+            "Crossref normalized metadata was checked; raw payload is not retained.",
+            "Unlinked or unavailable evidence is unknown, not negative evidence.",
+            "Receipt verification is local, not independent live transport attestation.",
         ],
     }

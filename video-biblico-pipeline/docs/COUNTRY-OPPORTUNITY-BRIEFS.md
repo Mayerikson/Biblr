@@ -95,3 +95,34 @@ CLI exit code still describes the geographic replay, not editorial readiness.
 No provider change or collection is included. Next integration: assess
 source eligibility using real comparable market evidence and reviewed
 factual relevance before constructing normalized dimensions.
+
+## Operator review of the already consumed pilot
+
+When the existing private pilot State is available but country fixtures are
+not, run from the pipeline root:
+
+```text
+python scripts/vbp.py sources pilot-opportunities --as-of 2026-12-20
+```
+
+Use the original pilot plan date, not today's date. The command resolves the
+configured existing workspace in the same way as `pilot-receipt`, opens the
+ledger and verified capture artifacts read-only, and does not create State,
+dispatch, retry, or require a geographic fixture. Exit 0 means receipt PASS,
+3 means verified partial receipt, and 2 means missing or invalid evidence.
+None means an editorial ranking is ready.
+
+The two pilot subjects are explicitly review subjects, not suggested themes.
+The summary distinguishes complete edition-specific daily windows, missing
+captures and bibliographic candidate counts; no demographic market is
+inferred. It does not emit captured titles, DOI, raw view values, local paths
+or capture hashes. To evaluate a free proposal, add `--topic "Tema de minha escolha"`;
+optional `--registry <curated-manifest.json>` and `--locale pt-BR` enable exact
+curated identity links. An unlinked proposal remains unknown, not rejected.
+Keep private registry contents and self-chosen unpublished topics private
+when sharing even a summarized report.
+
+Read the report alongside the existing full local country briefs when
+appropriate. Source suitability, factual relevance, actual market demand,
+competitive evidence and target audience are still pending. The previous
+one-shot ledger remains consumed; never rerun it to obtain a summary.

@@ -1425,6 +1425,12 @@ def main(argv: list[str] | None = None) -> int:
     spy = sources_sub.add_parser("pilot-receipt", help="verifica evidências e ledger efetivamente gravados, offline")
     spy.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD do plano executado")
 
+    sprv = sources_sub.add_parser("pilot-opportunities", help="diagnóstico editorial do recibo existente, offline")
+    sprv.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD do plano executado")
+    sprv.add_argument("--registry", type=Path, help="manifesto de aliases curados, opcional")
+    sprv.add_argument("--topic", help="tema livre para avaliação, opcional")
+    sprv.add_argument("--locale", help="idioma do tema proposto; padrão pt-BR")
+
     country = sources_sub.add_parser("country-discovery", help="planeja/reproduz descoberta Wikimedia por país, offline")
     country.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
     country.add_argument("--country", action="append", help="até dois países; padrão BR, US")
@@ -1546,6 +1552,23 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if result["status"] == "RECEIPT_PASS" else 3
         except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, OverflowError):
             print("sources pilot-diagnostic: invalid or unreadable local evidence; no network request", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "pilot-opportunities":
+        from . import country_opportunities
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            manifest = registry_reporting.load_registry_manifest(args.registry) if args.registry else None
+            cfg = load_config(args.config)
+            report = country_opportunities.pilot_briefs(
+                as_of, db_path=cfg.workspace / "estado.sqlite3", manifest=manifest,
+                topic=args.topic, locale=args.locale)
+            _print(report)
+            return 0 if report["receipt_status"] == "RECEIPT_PASS" else 3
+        except (OSError, ValueError, OverflowError, TypeError, sqlite3.Error, KeyError):
+            print("sources pilot-opportunities: invalid or unreadable local receipt; no network request",
+                  file=sys.stderr)
             return 2
     if args.cmd == "sources" and args.action == "pilot-run":
         from . import source_pilot_run
