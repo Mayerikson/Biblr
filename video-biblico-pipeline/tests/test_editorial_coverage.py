@@ -34,3 +34,12 @@ class EditorialCoverageTests(unittest.TestCase):
     def test_conflicting_duplicate(self):
         with self.assertRaises(ValueError):
             self.review([self.row(), self.row(angle="science")])
+
+    def test_provenance_is_deterministic(self):
+        rows = [self.row(work_id="b", source_id="s2", angle="science"), self.row()]
+        result = self.review(rows)
+        self.assertEqual(result, self.review(list(reversed(rows))))
+        self.assertEqual(result["reviewed_works"], [
+            {"work_id": "a", "published": "2026-01-15", "angle": "history", "source_id": "s"},
+            {"work_id": "b", "published": "2026-01-15", "angle": "science", "source_id": "s2"},
+        ])
