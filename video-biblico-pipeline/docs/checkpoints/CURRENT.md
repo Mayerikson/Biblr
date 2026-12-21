@@ -262,3 +262,32 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   ICS/PIA or providers. No external research required for offline reuse.
 - Next: owner-run read-only pilot-opportunities on the existing private
   State to confirm real receipt review before demand-source validation.
+
+## 2026-12-21 — M2-01 persisted market-trend review
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1; PR #196 prior head
+  e45f0fd2babc43aa6dae466986af8b8f326ad2c4; exact-head CI #2422/#2423
+  SUCCESS. Operator-provided summary reports receipt review PASS without
+  new provider requests; primary captures were not independently inspected.
+- Added bounded read-only `sources market-opportunities` from existing
+  `trends.rss` observations; shared canonical topics and editorial cards.
+  Exact latest UTC snapshot per country, payload identity consistency,
+  missing/ambiguous evidence unknown, no absolute volume, score, cross-market
+  aggregation or recommendation. No schema creation, new dependency or
+  collection. No raw runtime data is part of this commit.
+- Tests: `python -m unittest discover -s tests -p test_market_opportunities.py -q`
+  (6 PASS), `test_country_opportunities.py` (13 PASS). CLI help, compileall and
+  diff check PASS. Full pytest NOT_RUN (pytest unavailable locally; direct
+  source-ingestion/editorial test imports unavailable for the same reason).
+  Hosted CI for this change pending; independent: false.
+- Transversal: AVP canonical board scope unchanged (still blocked on actual
+  Trends/Alerts data); ICS paused, PIA frozen; prior #197 / AVP #41 cinematic
+  audit retained. Official Google Trends Trending Now documentation supports
+  RSS for country/region trend discovery, not absolute demand
+  (https://support.google.com/trends/answer/3076011). Official Trends API
+  alpha access and BigQuery Sandbox schema/account validation are deferred;
+  no live API, sandbox query, paid resources, or manual CSV required for
+  this offline feature. No new adapter for an unverified provider.
+- M2-01B remains PARTIAL; M2-01C NOT_RUN. Next: confirm exact-head CI; later
+  a separately authorized, zero-cost, bounded RSS validation in permitted
+  runtime. No theme selection or audiovisual gate advance.

@@ -1,5 +1,14 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
+> **M2-01 — 21/12/2026 (PR #196, em desenvolvimento):** novo relatório
+> offline `sources market-opportunities` reaproveita observações RSS
+> persistidas e o avaliador editorial nos modos descoberta e tema livre.
+> A validação sintética está OK; demanda absoluta, recomendação, homologação
+> e execução real do RSS permanecem pendentes. Consulte o checkpoint atual.
+> Próxima ação: confirmar CI desta entrega antes do piloto RSS delimitado,
+> que depende de autorização específica e runtime permitido.
+
+
 > **Pausa em 20/12/2026:** [checkpoint de encerramento e retomada](video-biblico-pipeline/docs/checkpoints/MVP2-RETOMADA-2026-12-20.md). Piloto offline aprovado; MVP 2 incompleto. Só retomar após retorno do owner.
 
 > **Leia este arquivo antes de propor mudanças ou pedir contexto ao

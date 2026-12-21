@@ -1,3 +1,12 @@
+## Unreleased — M2-01 persisted market trends (2026-12-21)
+
+- Added read-only market opportunity cards from existing Trends RSS
+  observations, using the same canonical topic aliases and editorial evaluator.
+- Up to two markets; deterministic identity ordering, latest exact snapshot
+  per market, bounded rows, no inferred absolute demand or score.
+- Six new and 13 existing focused unittest cases PASS. Full pytest not
+  available locally; hosted CI pending. No live provider request.
+
 ## Unreleased — M2-01 receipt-only editorial review (2026-12-21)
 
 - Added an offline summary for the existing one-shot receipt without geographic

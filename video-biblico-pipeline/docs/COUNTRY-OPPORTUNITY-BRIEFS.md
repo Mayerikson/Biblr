@@ -126,3 +126,39 @@ Read the report alongside the existing full local country briefs when
 appropriate. Source suitability, factual relevance, actual market demand,
 competitive evidence and target audience are still pending. The previous
 one-shot ledger remains consumed; never rerun it to obtain a summary.
+
+## Review persisted market trends (offline)
+
+`sources market-opportunities` opens an existing Biblr State in SQLite
+read-only mode. It reuses the source ingestion ledger's `trends.rss`
+observations and the same editorial assessment, rather than running another
+collector or importing CSV.
+
+```text
+python scripts/vbp.py sources market-opportunities --as-of 2026-12-20
+python scripts/vbp.py sources market-opportunities --as-of 2026-12-20 --country BR --country US --topic "Tema de minha escolha"
+```
+
+Select up to two supported markets, default BR/US (technical review defaults,
+not a commercial audience decision). Optional `--registry` supplies curated
+topic identities; `--locale` specifies the proposal locale. Up to 50 cards,
+default 20, in identity order, never relevance order. The report uses the
+latest stored exact UTC snapshot at or before the requested calendar date;
+it rejects ambiguous hashes and invalid observation contracts, and never
+mixes snapshots. At most 500 observations per country are accepted.
+Snapshots can have different ages; the report shows age and coverage.
+
+Feed membership indicates a term was listed in a limited trending-query
+feed, not absolute search volume. Missing terms, unidentified translations,
+missing snapshots and invalid snapshots are unknown, not zero demand.
+Uncurated text matches are suggestions for identity review only.
+Provenance is persisted metadata, not raw capture verification. Even when
+both snapshots exist, recommendation and normalized score remain unavailable.
+Exit 0 means all requested snapshots are available, 3 incomplete snapshots,
+2 invalid arguments/State. No API request, SQLite creation, or collection
+is issued. Keep local reports containing unpublished topics or raw trend
+terms private; do not commit them to the public repo.
+
+Next evidence gate: separately authorized bounded RSS validation on an allowed
+runtime. Google Trends API alpha and BigQuery Sandbox remain candidates for
+future longitudinal/geographic evidence when access and schema are verified.

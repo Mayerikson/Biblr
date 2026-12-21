@@ -1431,6 +1431,14 @@ def main(argv: list[str] | None = None) -> int:
     sprv.add_argument("--topic", help="tema livre para avaliação, opcional")
     sprv.add_argument("--locale", help="idioma do tema proposto; padrão pt-BR")
 
+    mt = sources_sub.add_parser("market-opportunities", help="descoberta offline em tendências guardadas")
+    mt.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    mt.add_argument("--country", action="append", help="até dois mercados; padrão BR, US")
+    mt.add_argument("--registry", type=Path, help="manifesto de aliases curados")
+    mt.add_argument("--topic", help="tema livre proposto pelo owner")
+    mt.add_argument("--locale", help="idioma do tema proposto; padrão pt-BR")
+    mt.add_argument("--limit", type=int, default=20, help="até 50 cartões")
+
     country = sources_sub.add_parser("country-discovery", help="planeja/reproduz descoberta Wikimedia por país, offline")
     country.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
     country.add_argument("--country", action="append", help="até dois países; padrão BR, US")
@@ -1568,6 +1576,23 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if report["receipt_status"] == "RECEIPT_PASS" else 3
         except (OSError, ValueError, OverflowError, TypeError, sqlite3.Error, KeyError):
             print("sources pilot-opportunities: invalid or unreadable local receipt; no network request",
+                  file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "market-opportunities":
+        from . import market_opportunities
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            manifest = registry_reporting.load_registry_manifest(args.registry) if args.registry else None
+            cfg = load_config(args.config)
+            report = market_opportunities.review(
+                as_of, args.country or ["BR", "US"], db_path=cfg.workspace / "estado.sqlite3",
+                manifest=manifest, topic=args.topic, locale=args.locale, limit=args.limit)
+            _print(report)
+            return 0 if all(m["status"] == "SNAPSHOT_AVAILABLE" for m in report["markets"]) else 3
+        except (OSError, ValueError, OverflowError, TypeError, sqlite3.Error, KeyError):
+            print("sources market-opportunities: invalid or unreadable existing State; no network request",
                   file=sys.stderr)
             return 2
     if args.cmd == "sources" and args.action == "pilot-run":
