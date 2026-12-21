@@ -1,3 +1,16 @@
+## Unreleased — M2-01 portable capture replay review (2026-12-21)
+
+- `sources rss-capture-review` verifies a pinned local manifest and bounded
+  raw RSS bytes; rebuilds an isolated temporary State in capture order with
+  the existing canonical projection and market report. No network grant,
+  operational State write, provider adoption or source promotion.
+- BR/US technical scope, up to 14 UTC days, one capture per market/day,
+  256 KiB per raw payload. Missing days remain unknown. Raw digest checks
+  are not live transport attestation.
+- 8 new synthetic tests, 90 focused unittest cases total PASS, including
+  full 28-capture/7 MiB replay; compileall/diff PASS. Full local pytest
+  unavailable; exact-head hosted CI pending.
+
 ## Unreleased — M2-01 historical trend discovery (2026-12-21)
 
 - Optional `--include-historical` for the read-only market report. Include

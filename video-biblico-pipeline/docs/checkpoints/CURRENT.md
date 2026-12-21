@@ -536,3 +536,31 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   storage/export before actual bounded acquisitions. Preserve existing
   Python/SQLite, source contracts, M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN,
   demand UNKNOWN, no ranking or commercial theme chosen.
+
+
+## 2026-12-21 — M2-01 portable RSS capture qualification
+
+- ACTIVE BIBLR-MVP2-MOTION-001, IN-SCOPE, WIP=1, R$0. PR #196 baseline
+  c4f2079903ff7ee24418944105e73543b5760d84; push #2448 / PR #2449
+  SUCCESS (1,298 tests + 144 subtests), draft and not merged.
+- `rss-capture-review` validates an explicitly pinned private manifest,
+  exact URL hashes, capture time/country, bounded raw file hashes and
+  sizes; reconstructs an isolated SQLite using the existing projection
+  and market opportunity report without network or operational State.
+  Synthetic 14-day/28-capture/7 MiB maximum replay PASS; missing days,
+  tamper, invalid inputs and repeated payload semantics covered.
+- 8 RSS review + 35 market + 7 cloud rehearsal + 5 cloud plan + 15
+  country + 14 Trends + 6 published-estimate unittest cases PASS (90).
+  Full local pytest NOT_RUN (unavailable); compileall/diff check PASS.
+  New-head hosted CI pending; independent false. Rollback: revert.
+- Cloudflare candidate only; official RSS export, free quotas, CPU,
+  D1 database/export/retention constraints documented. No matching
+  Workers/D1 connector found. No new dependency, provider deployment,
+  network collection or change to canonical State or Charon authority.
+  PythonAnywhere new free accounts lack scheduled tasks. Existing
+  Biblr/ICS/PIA/AVP audit reused; central YAML, board/focus policy
+  refreshed, delivery unchanged; ICS paused, PIA frozen.
+- M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; demand UNKNOWN, ranking false.
+  **Next single action:** verify Cloudflare account/free-plan conditions
+  and permissions for a separately authorized isolated synthetic
+  capture/export/restore experiment (not an RSS collection).

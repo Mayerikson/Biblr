@@ -1,5 +1,15 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
+> **M2-01 — qualificação de portabilidade RSS, 21/12/2026:** PR #196
+> baseline c4f2079, CI #2448/#2449 SUCCESS. Novo `rss-capture-review`
+> verifica manifesto e bytes e reconstrói State temporário via ingestão
+> existente; demonstra 28 capturas sintéticas/14 dias/7 MiB, sem rede.
+> Cloudflare permanece candidata, não adotada. Próxima ação: verificar
+> conta/plano/permissões e exportação privada em um ensaio sintético
+> especificamente autorizado; não iniciar coleta externa. M2-01B
+> PARTIAL/BLOCKED; M2-01C NOT_RUN; WIP=1, R$0.
+
+
 > **M2-01 — descoberta histórica opcional, 21/12/2026:** PR #196 baseline
 > f9fde1f, CI #2446/#2447 SUCCESS. Novo `--include-historical` no mesmo
 > motor: inclui candidatos ausentes dos snapshots mais recentes, somente

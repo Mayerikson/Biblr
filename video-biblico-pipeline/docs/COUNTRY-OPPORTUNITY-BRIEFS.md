@@ -526,3 +526,79 @@ Before any remote experiment: confirm permitted provider/source transport,
   deployed or connected in this cycle; no throughput or cost was measured.
   The runtime and historical-demand gate remain open. No recommendation or
   commercial-market decision before adequate comparable evidence.
+
+
+### Portable RSS export replay and runtime qualification
+
+Google's [Trending Now help](https://support.google.com/trends/answer/3076011)
+documents RSS as an export option. That supports the source choice, not
+permission for every third-party runtime, a quota guarantee or a measure
+of consistent demand.
+
+The proposed first remote qualification is isolated and synthetic, not a
+live source round. Cloudflare's [D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
+list 500 MB per free database, 5 GB total free storage, a 2 MB row/BLOB
+limit and seven days of Time Travel. [D1 export](https://developers.cloudflare.com/d1/best-practices/import-export-data/)
+is documented, and [Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
+support scheduled handlers. Worker Free has a tight CPU allowance;
+runtime resource usage, actual account plan, permissions and zero-charge
+conditions are still NOT_VERIFIED. Time Travel alone is not durable
+independent export. Keep the existing Charon authority worker (ADR-027)
+and its trust domain, credentials and state strictly separate.
+No new provider or storage engine has been adopted. PythonAnywhere
+[scheduled tasks](https://help.pythonanywhere.com/pages/ScheduledTasks/)
+are not available to new free accounts; do not use an allowlist bypass.
+GitHub Actions remains CI only, not live collection on a public repo.
+
+**Proposed bound for an eventual separately authorized RSS experiment:**
+BR/US technical markets, one capture per market per UTC day for at most
+14 days, at most 28 requests, no repeats or redirects, stop on source
+or persistence failure pending review. 256 KiB per raw capture (no
+truncation), at most 7 MiB raw total plus manifest/ledger/index overhead.
+The capacity calculation is an upper bound, not a measured cloud
+consumption or proof of demand. Account headroom, hard R$0 limit, private
+access, atomic reservation before any network request, recovery without
+duplicate attempts, and source/provider permissions remain gates.
+
+Before designing a deployment, verify the account and free plan without
+adding payment, changing permissions or provisioning; approve a bounded
+synthetic-only deployment separately if needed. Require private export
+using authenticated provider tooling, no public endpoint, no source
+requests, no scheduled live job, no shared Charon credentials. Verify
+byte-level restoration with an independently retained latest manifest
+fingerprint, CPU/size/timeout measurements, disabled execution after
+the experiment, and no incurred charges. Do not execute untrusted SQL
+exports in the canonical State.
+
+**Implemented offline gate:** a provider-neutral capture manifest
+and replay checker. In a private directory, supply `manifest.json` and
+one exact raw `YYYY-MM-DD-BR.rss` or `YYYY-MM-DD-US.rss` file per declared
+capture. Manifest fields (no free-form paths or endpoints):
+
+- `schema_version`: 1; `kind`: `trends.rss.capture-export`.
+- `window_start_utc`, `window_end_utc`: inclusive ISO dates, 1–14 days.
+- `captures`: list with `country`, `collected_at_utc` (canonical UTC
+  timestamp with seconds and +00:00), `request_sha256` (exact existing
+  RSS URL including its country query), `payload_sha256` and `bytes`.
+  No duplicate market/day, no future/out-of-window rows, max 256 KiB
+  per file. Pin the exact manifest SHA-256 separately, not by trusting
+  the same export. An empty list is not a verified capture export.
+
+```text
+python scripts/vbp.py sources rss-capture-review --as-of YYYY-MM-DD --manifest private/manifest.json --manifest-sha256 EXACT_TRUSTED_SHA256
+```
+
+The new checker validates all declared raw bytes and request hashes, then
+replays captures chronologically using the existing ingestion projection
+and market report (including history-only cards), in temporary SQLite.
+No operational State is loaded or updated; no source or network grant
+is issued. Report includes declared capture integrity, daily gaps and
+expected vs present market-days, but does not attest the transport,
+cloud persistence or source rights. Full-window replay may pass while
+market demand remains UNKNOWN. Input, output and fingerprints are
+private, never GitHub artifacts/logs. No dependencies or schema migration.
+
+Rehearsal: 28 synthetic max-sized captures (7 MiB raw), replayed into
+the canonical projection, plus negative tests for tampered manifest/
+bytes/request, duplicate/invalid/oversized data and missing days.
+This establishes portability of the bounded export format only.
