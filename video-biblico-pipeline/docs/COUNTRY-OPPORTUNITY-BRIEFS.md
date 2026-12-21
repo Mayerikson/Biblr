@@ -162,3 +162,52 @@ terms private; do not commit them to the public repo.
 Next evidence gate: separately authorized bounded RSS validation on an allowed
 runtime. Google Trends API alpha and BigQuery Sandbox remain candidates for
 future longitudinal/geographic evidence when access and schema are verified.
+
+### Temporal review of persisted feed listings
+
+The same command now includes a bounded descriptive UTC date window
+(default 14 calendar days up to and including `--as-of`). Override it with
+`--lookback-days 1..30`:
+
+```text
+python scripts/vbp.py sources market-opportunities --as-of 2026-12-20 --country BR --country US --lookback-days 14 --topic "Tema de minha escolha"
+```
+
+The report still discovers cards from the latest persisted snapshot per
+market; it adds `temporal_window` with valid, missing and invalid dates
+and `temporal_presence` for each returned card and owner proposal.
+Only the latest persisted observation timestamp in each requested UTC
+date is considered, with the same source/locale/metric/unit/hash
+validation and 500-row bound. A missing or invalid selected snapshot
+is UNKNOWN; do not use an earlier snapshot as fallback, interpolate days,
+or imply full-day feed coverage. Same-day identical payloads may be
+deduplicated by ingestion: latest persisted snapshot is not necessarily
+latest actual transport attempt.
+
+Classification is descriptive, **not a demand score**:
+
+| Status | Meaning |
+|---|---|
+| SINGLE_LISTING_DAY | Listed on exactly one selected snapshot date; does not prove an isolated peak. |
+| MULTIPLE_LISTING_DAYS_SAME_PAYLOAD | Listed across dates with the same feed payload digest; not independent evidence. |
+| MULTIPLE_LISTING_DAYS_DISTINCT_PAYLOADS | Listed across dates with multiple distinct feed digests; digest changes may be unrelated to the term. |
+| NO_LISTING_OBSERVED_UNKNOWN | Not seen in available selected snapshots, not zero interest. |
+| NO_VALID_SNAPSHOT_UNKNOWN / IDENTITY_NOT_RESOLVED_UNKNOWN | Insufficient coverage or identity, no inference. |
+
+Dates, payload counts, and days without valid snapshots stay separate
+by country. Multiple aliases of one curated identity in one daily
+snapshot count once; uncurated terms stay exact market/locale-term
+identities, never inferred across languages. A curated owner proposal
+can link to historical listings even when it is not on the latest feed.
+Exact-text matches for an unresolved owner proposal are separate
+identity-review hints, not evidence of topic identity. Discovery remains
+deterministic, unranked, and bounded; historical-only topics are not
+automatically promoted to the current queue.
+
+Consistent demand remains UNKNOWN even with repeated listings. Use an
+authorized, comparable historical-interest series through existing
+`trend_observations` / `opportunity_evidence` contracts, with coverage,
+market identity and source review, before inferring demand. RSS alone is
+censored trend presence, not search volume, audience fit, statistical
+independence, or a reliable time-series of interest magnitude. No network,
+data mutation, provider activation, new dependency or source promotion.

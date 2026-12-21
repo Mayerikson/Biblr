@@ -6,7 +6,7 @@ censored search-trend evidence, not absolute demand or an editorial rank.
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import re
 import sqlite3
@@ -17,29 +17,27 @@ from .registry_reporting import RegistryManifest
 
 MAX_MARKETS = 2
 MAX_ROWS = 500
+DEFAULT_LOOKBACK_DAYS = 14
+MAX_LOOKBACK_DAYS = 30
 
 
-def _latest(conn, country: str, as_of: date) -> dict:
-    """Select an exact latest timestamp, without mixing snapshots or dates."""
-    base = ("source_id='trends.rss' AND country=? "
-            "AND substr(collected_at,1,10)<=?")
-    stamp = conn.execute(
-        "SELECT max(collected_at) FROM source_ingestion_observations WHERE " + base,
-        (country, as_of.isoformat())).fetchone()[0]
+def _snapshot(conn, country: str, stamp: str | None, as_of: date) -> dict:
+    """Validate one exact persisted snapshot without mixing time or payload."""
     if stamp is None:
         return {"country": country, "status": "NO_SNAPSHOT_UNKNOWN", "items": []}
     rows = conn.execute(
         "SELECT query,locale,metric,unit,window_start,window_end,collected_at,"
         "payload_sha256,value,coverage,series_id,granularity "
-        "FROM source_ingestion_observations WHERE " + base +
-        " AND collected_at=? ORDER BY query LIMIT ?",
-        (country, as_of.isoformat(), stamp, MAX_ROWS + 1)).fetchall()
+        "FROM source_ingestion_observations WHERE source_id='trends.rss' "
+        "AND country=? AND collected_at=? ORDER BY query LIMIT ?",
+        (country, stamp, MAX_ROWS + 1)).fetchall()
     if len(rows) > MAX_ROWS or not rows:
         return {"country": country, "status": "BOUND_EXCEEDED_OR_INVALID_UNKNOWN", "items": []}
     try:
         moment = datetime.fromisoformat(stamp)
-        if moment.utcoffset() is None or moment.utcoffset().total_seconds() != 0:
-            raise ValueError("not UTC")
+        if (moment.utcoffset() is None or moment.utcoffset().total_seconds() != 0
+                or moment.isoformat(timespec="seconds") != stamp):
+            raise ValueError("not canonical UTC timestamp")
         day = moment.astimezone(timezone.utc).date()
         if day > as_of:
             raise ValueError("future snapshot")
@@ -76,7 +74,39 @@ def _latest(conn, country: str, as_of: date) -> dict:
             "coverage": "feed_items_only"}
 
 
-def _load(db_path: Path, countries, as_of):
+def _latest(conn, country: str, as_of: date) -> dict:
+    stamp = conn.execute(
+        "SELECT max(collected_at) FROM source_ingestion_observations "
+        "WHERE source_id='trends.rss' AND country=? AND substr(collected_at,1,10)<=?",
+        (country, as_of.isoformat())).fetchone()[0]
+    return _snapshot(conn, country, stamp, as_of)
+
+
+def _daily(conn, country: str, start: date, as_of: date, latest: dict) -> list[dict]:
+    """One most recent *persisted* observation snapshot per UTC date.
+
+    Do not fill gaps, fall back after ambiguity, or treat repeated collection
+    of unchanged payloads as additional independent evidence.
+    """
+    days = [(start + timedelta(days=i)).isoformat()
+            for i in range((as_of - start).days + 1)]
+    placeholders = ",".join("?" for _ in days)
+    stamps = conn.execute(
+        "SELECT substr(collected_at,1,10) AS day, max(collected_at) AS stamp "
+        "FROM source_ingestion_observations WHERE source_id='trends.rss' AND country=? "
+        f"AND substr(collected_at,1,10) IN ({placeholders}) GROUP BY day ORDER BY day",
+        (country, *days)).fetchall()
+    by_day = {row["day"]: row["stamp"] for row in stamps}
+    result = []
+    for day in days:
+        stamp = by_day.get(day)
+        snapshot = (latest if stamp is not None and latest.get("collected_at") == stamp
+                    else _snapshot(conn, country, stamp, as_of))
+        result.append({"day": day, "status": snapshot["status"], "items": snapshot["items"]})
+    return result
+
+
+def _load(db_path: Path, countries, start: date, as_of: date):
     if db_path.is_symlink() or not db_path.is_file():
         raise ValueError("existing State unavailable")
     with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=2)) as conn:
@@ -87,14 +117,92 @@ def _load(db_path: Path, countries, as_of):
         if not {"episodes", "events"} <= names:
             raise ValueError("not a recognized Biblr State")
         if "source_ingestion_observations" not in names:
-            return [{"country": c, "status": "NO_SNAPSHOT_UNKNOWN", "items": []} for c in countries]
-        return [_latest(conn, c, as_of) for c in countries]
+            markets = [{"country": c, "status": "NO_SNAPSHOT_UNKNOWN", "items": []} for c in countries]
+            history = {c: [{"day": (start + timedelta(days=i)).isoformat(),
+                            "status": "NO_SNAPSHOT_UNKNOWN", "items": []}
+                           for i in range((as_of - start).days + 1)] for c in countries}
+            return markets, history
+        markets = [_latest(conn, c, as_of) for c in countries]
+        history = {m["country"]: _daily(conn, m["country"], start, as_of, m) for m in markets}
+        return markets, history
+
+
+def _identity(signal: dict, manifest) -> tuple[tuple, dict]:
+    resolved = (manifest.topics.resolve(signal["term"], signal["locale"])
+                if manifest else {"status": "REGISTRY_NOT_PROVIDED", "topic_id": None})
+    key = ("topic", resolved["topic_id"]) if resolved["status"] == "MATCHED" else (
+        "term", signal["country"], signal["locale"], normalize_alias(signal["term"]))
+    return key, resolved
+
+
+def _history_index(history, manifest):
+    """Index day and payload per exact market/curated identity only once."""
+    coverage, listings = {}, {}
+    for country, days in history.items():
+        valid = [day for day in days if day["status"] == "SNAPSHOT_AVAILABLE"]
+        missing = [day["day"] for day in days if day["status"] == "NO_SNAPSHOT_UNKNOWN"]
+        invalid = [day["day"] for day in days
+                   if day["status"] not in {"SNAPSHOT_AVAILABLE", "NO_SNAPSHOT_UNKNOWN"}]
+        coverage[country] = {
+            "country": country, "valid_persisted_snapshot_days": len(valid),
+            "missing_snapshot_dates": missing, "invalid_snapshot_dates": invalid,
+            "valid_snapshot_dates": [day["day"] for day in valid],
+            "coverage": "feed_items_only",
+        }
+        for day in valid:
+            for signal in day["items"]:
+                key, _ = _identity(signal, manifest)
+                # Multiple curated aliases on one date count only once.
+                listings.setdefault((country, key), {})[day["day"]] = signal["payload_sha256"]
+    return coverage, listings
+
+
+def _temporal(key: tuple | None, coverage, listings) -> list[dict]:
+    results = []
+    for country, counts in coverage.items():
+        valid = counts["valid_persisted_snapshot_days"]
+        resolved = key is not None and (key[0] == "topic" or key[1] == country)
+        observed = listings.get((country, key), {}) if resolved else {}
+        dates = sorted(observed)
+        payloads = len(set(observed.values()))
+        if not resolved:
+            status = "IDENTITY_NOT_RESOLVED_UNKNOWN"
+        elif not valid:
+            status = "NO_VALID_SNAPSHOT_UNKNOWN"
+        elif not dates:
+            status = "NO_LISTING_OBSERVED_UNKNOWN"
+        elif len(dates) == 1:
+            status = "SINGLE_LISTING_DAY"
+        elif payloads == 1:
+            status = "MULTIPLE_LISTING_DAYS_SAME_PAYLOAD"
+        else:
+            status = "MULTIPLE_LISTING_DAYS_DISTINCT_PAYLOADS"
+        results.append({
+            "country": country, "identity_scope": (
+                "CURATED_TOPIC" if resolved and key[0] == "topic" else
+                "EXACT_MARKET_TERM_ONLY" if resolved else "UNRESOLVED"),
+            "status": status,
+            "valid_persisted_snapshot_days": valid,
+            "listed_dates": dates if resolved else None,
+            "listing_day_count": len(dates) if resolved else None,
+            "distinct_listing_payloads": payloads if resolved else None,
+            "not_listed_snapshot_days_unknown": valid - len(dates) if resolved else None,
+            "days_without_valid_snapshot_unknown": (
+                len(counts["missing_snapshot_dates"]) + len(counts["invalid_snapshot_dates"])),
+            "demand_volume": None, "consistent_demand": "UNKNOWN",
+            "ranking_authorized": False,
+        })
+    return results
 
 
 def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest | None = None,
-           topic: str | None = None, locale: str | None = None, limit: int = 20) -> dict:
+           topic: str | None = None, locale: str | None = None, limit: int = 20,
+           lookback_days: int = DEFAULT_LOOKBACK_DAYS) -> dict:
     if type(as_of) is not date or type(limit) is not int or not 1 <= limit <= 50:
         raise ValueError("invalid report date or limit")
+    if type(lookback_days) is not int or not 1 <= lookback_days <= MAX_LOOKBACK_DAYS:
+        raise ValueError("lookback days must be 1 to 30")
+    start = as_of - timedelta(days=lookback_days - 1)
     if (not isinstance(countries, (tuple, list)) or not 1 <= len(countries) <= MAX_MARKETS
             or any(not isinstance(c, str) or c not in source_ingestion.SUPPORTED_TREND_GEOS for c in countries)
             or len(set(countries)) != len(countries)):
@@ -108,22 +216,21 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
         locale = "pt-BR" if locale is None else locale
         if not isinstance(locale, str) or locale not in LOCALES:
             raise ValueError("unsupported proposal locale")
-    markets = _load(db_path, countries, as_of)
+    markets, history = _load(db_path, countries, start, as_of)
+    coverage, listings = _history_index(history, manifest)
     groups = {}
     for market in markets:
         for signal in market["items"]:
-            resolved = (manifest.topics.resolve(signal["term"], signal["locale"])
-                        if manifest else {"status": "REGISTRY_NOT_PROVIDED", "topic_id": None})
-            key = ("topic", resolved["topic_id"]) if resolved["status"] == "MATCHED" else (
-                "term", signal["country"], signal["locale"], normalize_alias(signal["term"]))
+            key, resolved = _identity(signal, manifest)
             group = groups.setdefault(key, {"identity": resolved, "signals": []})
             group["signals"].append(signal)
     cards = []
-    for key, group in sorted(groups.items(), key=lambda item: (item[0][0] != "topic", item[0])):
+    for key, group in sorted(groups.items(), key=lambda item: (item[0][0] != "topic", item[0]))[:limit]:
         first = group["signals"][0]
         card = briefs._card(first["term"], [], identity=group["identity"],
                             key=":".join(key), owner_selected=False, scope="TREND_REVIEW_CANDIDATE")
         card["trend_evidence"] = group["signals"]
+        card["temporal_presence"] = _temporal(key, coverage, listings)
         card["market_presence"] = [
             {"country": market["country"],
              "status": ("LISTED" if any(s["country"] == market["country"] for s in group["signals"])
@@ -142,15 +249,40 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
             {**s, "status": "EXACT_TEXT_ONLY_REVIEW_REQUIRED"}
             for key, group in groups.items() if key[0] == "term"
             for s in group["signals"] if s["locale"] == locale and normalize_alias(s["term"]) == normalize_alias(topic)]
-        owner["trend_evidence_status"] = "LINKED_FOR_REVIEW" if same else "UNKNOWN_NO_CURATED_LINK"
+        owner_key = (("topic", owner["identity"]["topic_id"])
+                     if owner["identity"]["status"] == "MATCHED" else None)
+        owner["temporal_presence"] = _temporal(owner_key, coverage, listings)
+        owner["historical_exact_text_review_candidates"] = []
+        if owner_key is None:
+            # Text equality may help someone curate a new topic; do not
+            # attach ambiguous or unregistered terms to the owner's topic.
+            for country in countries:
+                exact_key = ("term", country, locale, normalize_alias(topic))
+                if (country, exact_key) in listings:
+                    signal = next(row for row in _temporal(exact_key, coverage, listings)
+                                  if row["country"] == country)
+                    owner["historical_exact_text_review_candidates"].append({
+                        **signal, "match_kind": "EXACT_TEXT_ONLY_NOT_TOPIC_IDENTITY",
+                        "identity_review_required": True})
+        owner["trend_evidence_status"] = (
+            "LINKED_FOR_REVIEW" if same else
+            "HISTORICAL_LISTING_LINKED_FOR_REVIEW" if any(
+                row["listing_day_count"] for row in owner["temporal_presence"]) else
+            "UNKNOWN_NO_CURATED_LINK")
     return {
         "schema_version": 1, "mode": "offline_market_trend_opportunities",
         "as_of": as_of.isoformat(), "status": "INSUFFICIENT_DATA",
         "markets": [{**{k: v for k, v in m.items() if k != "items"}, "items_seen": len(m["items"])}
                     for m in markets],
-        "discovery": {"total_cards": len(cards), "returned_cards": min(len(cards), limit),
+        "temporal_window": {"start_utc": start.isoformat(), "end_utc": as_of.isoformat(),
+                            "days": lookback_days,
+                            "snapshot_selection": "latest_persisted_per_utc_day",
+                            "window_semantics": "snapshot_selection_not_complete_day_coverage",
+                            "market_coverage": list(coverage.values()),
+                            "consistent_demand": "UNKNOWN"},
+        "discovery": {"total_cards": len(groups), "returned_cards": len(cards),
                       "ordering": "canonical_identity_then_exact_market_term_not_ranked",
-                      "cards": cards[:limit], "recommendation": None},
+                      "cards": cards, "recommendation": None},
         "owner_proposal": owner, "comparison": {"recommended_topic": None, "owner_topic_rejected": False},
         "market_demand": "UNKNOWN", "source_homologated": False,
         "ranking_authorized": False, "recommendation_authorized": False,
@@ -160,5 +292,10 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
             "Snapshots may differ in time; no cross-market aggregation or ranking.",
             "Persisted observations are metadata-only, not reverified raw captures.",
             "A missing term or snapshot means unknown, not zero interest.",
+            "One saved snapshot per date is not full-day feed coverage.",
+            "Daily feed membership is descriptive; repeated payloads and distinct payloads "
+            "do not prove independent observations, momentum or consistent demand.",
+            "Latest persisted observation may differ from the latest transport attempt; "
+            "same-day identical payloads can be deduplicated by ingestion.",
         ],
     }

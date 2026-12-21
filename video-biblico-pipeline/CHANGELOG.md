@@ -1,3 +1,12 @@
+## Unreleased — M2-01 bounded temporal listing evidence (2026-12-21)
+
+- Extended existing read-only market opportunity reports with a bounded
+  1–30-day window, per-country date coverage, same-vs-distinct feed
+  payload listing days, and curated historical owner-proposal review.
+- No missing-day interpolation, cross-market identity guess, normalized
+  score, consistent-demand conclusion, new collector or live request.
+- 14 market and 13 country unittest cases PASS; hosted exact-head CI pending.
+
 ## Unreleased — M2-01 incremental audit and bounded RSS rehearsal (2026-12-21)
 
 - Reconciled documentary references Biblr #197/#198 and AVP #41/#42

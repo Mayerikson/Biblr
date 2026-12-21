@@ -1438,6 +1438,8 @@ def main(argv: list[str] | None = None) -> int:
     mt.add_argument("--topic", help="tema livre proposto pelo owner")
     mt.add_argument("--locale", help="idioma do tema proposto; padrão pt-BR")
     mt.add_argument("--limit", type=int, default=20, help="até 50 cartões")
+    mt.add_argument("--lookback-days", type=int, default=14,
+                    help="janela descritiva UTC de 1 a 30 dias (padrão 14)")
 
     country = sources_sub.add_parser("country-discovery", help="planeja/reproduz descoberta Wikimedia por país, offline")
     country.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
@@ -1588,7 +1590,8 @@ def main(argv: list[str] | None = None) -> int:
             cfg = load_config(args.config)
             report = market_opportunities.review(
                 as_of, args.country or ["BR", "US"], db_path=cfg.workspace / "estado.sqlite3",
-                manifest=manifest, topic=args.topic, locale=args.locale, limit=args.limit)
+                manifest=manifest, topic=args.topic, locale=args.locale, limit=args.limit,
+                lookback_days=args.lookback_days)
             _print(report)
             return 0 if all(m["status"] == "SNAPSHOT_AVAILABLE" for m in report["markets"]) else 3
         except (OSError, ValueError, OverflowError, TypeError, sqlite3.Error, KeyError):

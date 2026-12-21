@@ -1,5 +1,14 @@
 # HANDOFF — Video Bíblico Pipeline
 
+> **M2-01 — revisão temporal, 21/12/2026:** PR #196 baseline 8f1788f,
+> CI #2430/#2431 SUCCESS. `sources market-opportunities --lookback-days 14`
+> distingue dias de presença do termo, payloads repetidos/distintos,
+> lacunas e aliases; usa State somente leitura, sem demanda/ranking.
+> 14+13 testes focados PASS. Piloto RSS BR/US real segue autorizado,
+> bloqueado pela indisponibilidade de runtime com egress permitido.
+> Próxima ação: executar uma rodada delimitada BR/US nesse runtime.
+
+
 > **Auditoria incremental M2-01 — 21/12/2026:** #197/#198 e AVP #41/#42
 > merged; PR #196 baseline 74c2de0, CI #2428/#2429 SUCCESS, ainda draft.
 > Complementos e não adoções registrados no plano MVP2 §11. Reuso do

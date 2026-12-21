@@ -310,3 +310,32 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   secret, runtime State or private report included. M2-01B PARTIAL/BLOCKED,
   M2-01C NOT_RUN. Next: execute one bounded BR/US RSS round in an authorized
   runtime with permitted egress and private persistent storage.
+
+## 2026-12-21 — M2-01 temporal presence review (offline)
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0 incremental.
+  Baseline #196 8f1788ff5d8c76e59453a462cc98c5e7579756b1, exact-head
+  push #2430 and PR #2431 SUCCESS (1,255 tests + 87 subtests on push).
+  PR remains DRAFT, not main.
+- Reuse `market_opportunities.py` and persisted canonical RSS observations:
+  one latest persisted snapshot per UTC date, bounded 1–30 days, default 14,
+  max 500 rows/snapshot and two markets. Record valid/missing/invalid dates,
+  exact listing days, same/distinct payload counts, no gap imputation.
+  Same-day identical payload deduplication and censored feed selection mean
+  this is not full-day coverage or independent evidence. Historical
+  curated owner-topic listing and exact-text review hints kept separate.
+  No score, normalized demand, actual audience, or ranking.
+- Transversal: incremental #197/#198 and AVP #41/#42 audit reused;
+  canonical AVP WIP=1 remains unchanged; ICS paused, PIA frozen. Existing
+  `trend_intelligence` historical CSV logic and `opportunity_evidence`
+  exact-series analysis preserved; no parallel collector, external
+  research, new provider/dependency, data or production changes.
+- `python -m unittest discover -s tests -p test_market_opportunities.py -q`
+  14 PASS (6 additional temporal cases); country opportunities 13 PASS.
+  Compileall, CLI help, diff check PASS; full local pytest NOT_RUN
+  (pytest unavailable). Hosted CI for this head pending. Independent: false.
+  No live requests; no real RSS data inspected.
+- M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN: owner authorization BR/US
+  recorded; allowed execution environment still unavailable. Next:
+  execute one bounded BR/US public RSS round in permitted runtime with
+  private persistent State and verify collection/read-only report.

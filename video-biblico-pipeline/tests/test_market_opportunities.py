@@ -1,6 +1,6 @@
 """Synthetic offline integration of persisted search trend evidence."""
 import contextlib
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import io
 import json
 from pathlib import Path
@@ -163,6 +163,129 @@ class MarketOpportunityTests(unittest.TestCase):
         report = self.review()
         self.assertEqual([m["status"] for m in report["markets"]],
                          ["NO_SNAPSHOT_UNKNOWN", "SNAPSHOT_AVAILABLE"])
+        self.assertFalse(report["ranking_authorized"])
+
+    def collect_at(self, when, feeds):
+        state = State(self.path)
+        with patch("socket.create_connection", side_effect=AssertionError("no network")):
+            result = source_ingestion.collect(
+                state, sources=["trends.rss"], geos=list(feeds), network_authorized=True,
+                now=when, trend_fetcher=lambda country: rss(*feeds[country]))
+        self.assertEqual(result["status"], "ok")
+
+    def test_multiple_days_same_payload_is_not_independent_demand(self):
+        self.collect_at(NOW - timedelta(days=2), {"BR": ["Tema sintético"]})
+        self.collect_at(NOW, {"BR": ["Tema sintético"], "US": ["Synthetic topic"]})
+        before = self.path.read_bytes()
+        with patch("socket.create_connection", side_effect=AssertionError("offline only")):
+            report = self.review(manifest=MANIFEST, topic="Tema sintético", lookback_days=3)
+        self.assertEqual(before, self.path.read_bytes())
+        self.assertEqual(report["temporal_window"]["start_utc"], "2026-12-18")
+        br, us = report["owner_proposal"]["temporal_presence"]
+        self.assertEqual(br["status"], "MULTIPLE_LISTING_DAYS_SAME_PAYLOAD")
+        self.assertEqual(br["listed_dates"], ["2026-12-18", "2026-12-20"])
+        self.assertEqual(br["distinct_listing_payloads"], 1)
+        self.assertEqual(br["days_without_valid_snapshot_unknown"], 1)
+        self.assertEqual(us["status"], "SINGLE_LISTING_DAY")
+        self.assertEqual(us["days_without_valid_snapshot_unknown"], 2)
+        self.assertEqual(br["consistent_demand"], "UNKNOWN")
+        self.assertIsNone(br["demand_volume"])
+        self.assertEqual(report["discovery"]["cards"][0]["temporal_presence"],
+                         report["owner_proposal"]["temporal_presence"])
+        self.assertFalse(report["ranking_authorized"])
+
+    def test_latest_persisted_per_day_and_distinct_payloads_without_gap_imputation(self):
+        self.collect_at(NOW - timedelta(days=4), {"BR": ["Tema sintético"]})
+        self.collect_at(NOW - timedelta(days=3), {"BR": ["Tema sintético", "A"]})
+        self.collect_at(NOW - timedelta(days=2, hours=1), {"BR": ["Tema sintético"]})
+        self.collect_at(NOW - timedelta(days=2), {"BR": ["Unrelated"]})
+        self.collect_at(NOW, {"BR": ["Tema sintético", "B"]})
+        self.collect_at(NOW + timedelta(days=1), {"BR": ["Tema sintético", "Future"]})
+        report = self.review(manifest=MANIFEST, topic="Tema sintético", lookback_days=4)
+        br = report["owner_proposal"]["temporal_presence"][0]
+        self.assertEqual(br["status"], "MULTIPLE_LISTING_DAYS_DISTINCT_PAYLOADS")
+        self.assertEqual(br["listed_dates"], ["2026-12-17", "2026-12-20"])
+        self.assertEqual(br["listing_day_count"], 2)
+        self.assertEqual(br["distinct_listing_payloads"], 2)
+        self.assertEqual(br["not_listed_snapshot_days_unknown"], 1)
+        self.assertEqual(br["days_without_valid_snapshot_unknown"], 1)
+        self.assertEqual(report["market_demand"], "UNKNOWN")
+        self.assertNotIn("Future", json.dumps(report))
+
+    def test_historical_curated_proposal_not_in_latest_and_unknown_unresolved(self):
+        self.collect_at(NOW - timedelta(days=1), {"BR": ["Tema sintético"], "US": ["Synthetic topic"]})
+        self.collect_at(NOW, {"BR": ["Outro termo"], "US": ["Other term"]})
+        result = self.review(manifest=MANIFEST, topic="Tema sintético", lookback_days=2)
+        owner = result["owner_proposal"]
+        self.assertEqual(owner["trend_evidence"], [])
+        self.assertEqual(owner["trend_evidence_status"], "HISTORICAL_LISTING_LINKED_FOR_REVIEW")
+        self.assertEqual([r["listing_day_count"] for r in owner["temporal_presence"]], [1, 1])
+        self.assertIsNone(owner["assessment"]["opportunity_score"])
+        unknown = self.review(topic="Tema sintético", lookback_days=2)
+        self.assertEqual([r["status"] for r in unknown["owner_proposal"]["temporal_presence"]],
+                         ["IDENTITY_NOT_RESOLVED_UNKNOWN"] * 2)
+        self.assertFalse(unknown["comparison"]["owner_topic_rejected"])
+        suggestions = unknown["owner_proposal"]["historical_exact_text_review_candidates"]
+        self.assertEqual(len(suggestions), 1)
+        self.assertEqual(suggestions[0]["country"], "BR")
+        self.assertEqual(suggestions[0]["listed_dates"], ["2026-12-19"])
+        self.assertTrue(suggestions[0]["identity_review_required"])
+        self.assertEqual(suggestions[0]["match_kind"], "EXACT_TEXT_ONLY_NOT_TOPIC_IDENTITY")
+        self.assertIsNone(unknown["owner_proposal"]["assessment"]["opportunity_score"])
+
+    def test_invalid_latest_daily_snapshot_does_not_fall_back(self):
+        self.collect_at(NOW - timedelta(days=1, hours=1), {"BR": ["Tema sintético"]})
+        self.collect_at(NOW - timedelta(days=1), {"BR": ["Tema sintético", "B"]})
+        self.collect_at(NOW, {"BR": ["Tema sintético"]})
+        with sqlite3.connect(self.path) as conn:
+            conn.execute("""INSERT INTO source_ingestion_observations
+                         SELECT 'invalid-day',source_id,'Invalid day',country,locale,metric,unit,
+                         window_start,window_end,collected_at,?,value,coverage,series_id,granularity,details_json
+                         FROM source_ingestion_observations WHERE country='BR' AND collected_at=?
+                         LIMIT 1""", ("f" * 64, (NOW - timedelta(days=1)).isoformat()))
+        result = self.review(manifest=MANIFEST, topic="Tema sintético", lookback_days=2)
+        br = result["owner_proposal"]["temporal_presence"][0]
+        self.assertEqual(br["listed_dates"], ["2026-12-20"])
+        self.assertEqual(br["days_without_valid_snapshot_unknown"], 1)
+        self.assertEqual(result["temporal_window"]["market_coverage"][0]["invalid_snapshot_dates"],
+                         ["2026-12-19"])
+        self.assertEqual(br["status"], "SINGLE_LISTING_DAY")
+
+    def test_curated_aliases_count_one_day_and_unresolved_market_stays_separate(self):
+        manifest = RegistryManifest(SourceRegistry([]), CanonicalTopicRegistry([
+            CanonicalTopic("synthetic-topic", "Synthetic", (
+                Alias("pt-BR", "Tema sintético"), Alias("pt-BR", "Outra grafia"),
+                Alias("en", "Synthetic topic")), "synthetic"),
+        ]), "a" * 64)
+        self.collect_at(NOW, {"BR": ["Tema sintético", "Outra grafia", "Exato"],
+                              "US": ["Synthetic topic", "Exato"]})
+        result = self.review(manifest=manifest, lookback_days=1)
+        self.assertEqual(result["discovery"]["total_cards"], 3)
+        self.assertEqual(result["discovery"]["cards"][0]["temporal_presence"][0]["listing_day_count"], 1)
+        exact = next(c for c in result["discovery"]["cards"] if c["candidate_id"].startswith("term:BR:"))
+        self.assertEqual(exact["temporal_presence"][0]["identity_scope"], "EXACT_MARKET_TERM_ONLY")
+        self.assertIsNone(exact["temporal_presence"][1]["listing_day_count"])
+        self.assertEqual(exact["temporal_presence"][1]["status"], "IDENTITY_NOT_RESOLVED_UNKNOWN")
+        limited = self.review(manifest=manifest, limit=1, lookback_days=1)
+        self.assertEqual(limited["discovery"]["total_cards"], 3)
+        self.assertEqual(limited["discovery"]["returned_cards"], 1)
+
+    def test_lookback_bounds_and_cli(self):
+        State(self.path)
+        for value in (0, 31, True, 1.5, None):
+            with self.assertRaises(ValueError):
+                self.review(lookback_days=value)
+        with patch.object(cli, "load_config", return_value=SimpleNamespace(workspace=self.root)), \
+                patch.object(cli, "_state", side_effect=AssertionError("no State")), \
+                patch("socket.create_connection", side_effect=AssertionError("no network")), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = cli.main(["sources", "market-opportunities", "--as-of", AS_OF.isoformat(),
+                           "--lookback-days", "3"])
+        self.assertEqual(rc, 3)
+        report = json.loads(out.getvalue())
+        self.assertEqual(report["temporal_window"]["days"], 3)
+        self.assertEqual(report["temporal_window"]["market_coverage"][0]["missing_snapshot_dates"],
+                         ["2026-12-18", "2026-12-19", "2026-12-20"])
         self.assertFalse(report["ranking_authorized"])
 
     def test_cli_no_state_creation_no_network(self):
