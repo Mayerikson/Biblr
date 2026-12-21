@@ -675,3 +675,12 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN; market demand UNKNOWN.
   **Next single action:** verify exact-head local-runtime job, then
   qualify private deployment channel. No real source acquisition.
+
+### Miniflare compatibility correction
+
+CI #2459 (head 68df97c) reached the isolated node process and rejected
+legacy top-level Worker options (`ERR_VALIDATION`, workers array
+required). No scheduled test executed. Adopt the official Wrangler v5
+compatibility adapter `convertV4MiniflareOptions()` at the test boundary;
+explicitly disable remote cf metadata loading. No changes to production
+handler, schema, isolation or package pin. Corrected exact-head CI pending.

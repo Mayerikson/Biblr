@@ -10,7 +10,8 @@ import { preflight, reconcile } from "../tools/reconcile.mjs";
 
 if (process.argv.length !== 3) throw new Error("Usage: miniflare-smoke.mjs TEMP_WRANGLER_PREFIX");
 const localRequire = createRequire(resolve(process.argv[2], "node_modules/wrangler/package.json"));
-const { Miniflare } = localRequire("miniflare");
+const { Miniflare, convertV4MiniflareOptions } = localRequire("miniflare");
+assert.equal(typeof convertV4MiniflareOptions, "function");
 
 const root = new URL("../", import.meta.url);
 const config = JSON.parse(readFileSync(new URL("wrangler.disabled.example.json", root), "utf8"));
@@ -23,9 +24,11 @@ const slot = new Date(slotMillis).toISOString();
 const expected = await preflight(slot, config);
 
 function setup(enabled, persistence) {
-  return new Miniflare({
+  // Wrangler itself uses this official adapter for Miniflare v5.
+  return new Miniflare(convertV4MiniflareOptions({
     host: "127.0.0.1",
     port: 0,
+    cf: false,
     modules: true,
     modulesRoot: fileURLToPath(root),
     modulesRules: [{ type: "ESModule", include: ["**/*.mjs"] }],
@@ -36,7 +39,7 @@ function setup(enabled, persistence) {
     // Unset for ephemeral databases; the current Miniflare API accepts
     // an explicit disposable resource path for restart testing.
     ...(persistence ? { resourcePersistencePath: persistence } : {}),
-  });
+  }));
 }
 
 async function withLocalRuntime(enabled, fn, { persistence, initialize = true } = {}) {
