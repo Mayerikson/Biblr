@@ -57,3 +57,21 @@ class EditorialCoverageTests(unittest.TestCase):
         self.assertEqual(result["dimensions"], {})
         self.assertEqual(result["editorial_coverage"]["sample_size"], 1)
         self.assertTrue(result["owner_selected"])
+
+    def test_narrative_classification_separate_from_angle(self):
+        result = self.review([
+            self.row(narrative_structure="investigation"),
+            self.row(work_id="b"),
+        ])
+        self.assertEqual(result["angle_counts"]["history"], 2)
+        self.assertEqual(result["narrative_structure_counts"]["investigation"], 1)
+        self.assertEqual(result["narrative_classified_count"], 1)
+        self.assertEqual(result["narrative_unclassified_count"], 1)
+        self.assertEqual(result["reviewed_works"][0]["narrative_structure"], "investigation")
+        self.assertIsNone(result["editorial_gap_score"])
+
+    def test_invalid_or_conflicting_narrative(self):
+        with self.assertRaises(ValueError):
+            self.review([self.row(narrative_structure="unknown")])
+        with self.assertRaises(ValueError):
+            self.review([self.row(), self.row(narrative_structure="chronology")])
