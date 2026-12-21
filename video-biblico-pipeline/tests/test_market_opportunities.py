@@ -10,7 +10,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from vbp import cli, market_opportunities, source_ingestion
+from vbp import cli, market_opportunities, source_ingestion, trend_intelligence
 from vbp.intelligence_registry import Alias, CanonicalTopic, CanonicalTopicRegistry, SourceRegistry
 from vbp.registry_reporting import RegistryManifest
 from vbp.state import State
@@ -110,6 +110,60 @@ class MarketOpportunityTests(unittest.TestCase):
         self.assertEqual(result["markets"][0]["status"], "INVALID_OR_AMBIGUOUS_SNAPSHOT_UNKNOWN")
         self.assertEqual(result["markets"][1]["status"], "SNAPSHOT_AVAILABLE")
         self.assertEqual(result["discovery"]["total_cards"], 1)
+
+
+    def test_bounded_br_us_http_transport_contract(self):
+        state = State(self.path)
+        requested = []
+        def simulated_open(request, *, timeout):
+            requested.append((request.full_url, request.get_method(), timeout))
+            if request.full_url.endswith("geo=BR"):
+                return io.BytesIO(rss("Tema sintético"))
+            if request.full_url.endswith("geo=US"):
+                return io.BytesIO(rss("Synthetic topic"))
+            raise AssertionError("unexpected market")
+        with patch("socket.create_connection", side_effect=AssertionError("no network")), \
+                patch.object(trend_intelligence.urllib.request, "build_opener",
+                             return_value=SimpleNamespace(open=simulated_open)) as opener:
+            result = source_ingestion.collect(
+                state, sources=["trends.rss"], geos=["BR", "US"],
+                network_authorized=True, now=NOW)
+        self.assertEqual(requested, [
+            ("https://trends.google.com/trending/rss?geo=BR", "GET", 20),
+            ("https://trends.google.com/trending/rss?geo=US", "GET", 20)])
+        self.assertEqual(opener.call_count, 2)
+        self.assertTrue(all(isinstance(call.args[0], trend_intelligence._NoRedirect)
+                            for call in opener.call_args_list))
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["sources"][0]["metadata"]["markets_succeeded"], 2)
+        report = self.review(manifest=MANIFEST)
+        self.assertEqual([m["items_seen"] for m in report["markets"]], [1, 1])
+        self.assertEqual(report["market_demand"], "UNKNOWN")
+        self.assertFalse(report["ranking_authorized"])
+
+    def test_bounded_transport_partial_failure_never_retries(self):
+        state = State(self.path)
+        requested = []
+        def simulated_open(request, *, timeout):
+            requested.append(request.full_url)
+            if request.full_url.endswith("geo=BR"):
+                raise OSError("synthetic transport failure")
+            return io.BytesIO(rss("Synthetic topic"))
+        with patch("socket.create_connection", side_effect=AssertionError("no network")), \
+                patch.object(trend_intelligence.urllib.request, "build_opener",
+                             return_value=SimpleNamespace(open=simulated_open)):
+            result = source_ingestion.collect(
+                state, sources=["trends.rss"], geos=["BR", "US"],
+                network_authorized=True, now=NOW)
+        self.assertEqual(requested, [
+            "https://trends.google.com/trending/rss?geo=BR",
+            "https://trends.google.com/trending/rss?geo=US"])
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(result["sources"][0]["metadata"]["markets_failed"], 1)
+        report = self.review()
+        self.assertEqual([m["status"] for m in report["markets"]],
+                         ["NO_SNAPSHOT_UNKNOWN", "SNAPSHOT_AVAILABLE"])
+        self.assertFalse(report["ranking_authorized"])
 
     def test_cli_no_state_creation_no_network(self):
         State(self.path)

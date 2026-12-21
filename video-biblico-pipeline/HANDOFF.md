@@ -1,5 +1,14 @@
 # HANDOFF — Video Bíblico Pipeline
 
+> **Auditoria incremental M2-01 — 21/12/2026:** #197/#198 e AVP #41/#42
+> merged; PR #196 baseline 74c2de0, CI #2428/#2429 SUCCESS, ainda draft.
+> Complementos e não adoções registrados no plano MVP2 §11. Reuso do
+> motor, benchmark, storyboard, visual bible, voz/FFmpeg; motion depois
+> do gate M2-01. Testes de transporte RSS BR/US simulados PASS, execução
+> real pendente de runtime autorizado. Próxima ação: piloto delimitado BR/US;
+> não definir tema, não ativar provedor ou alterar WIP.
+
+
 > **M2-01 — 21/12/2026 (PR #196, em desenvolvimento):** novo relatório
 > offline `sources market-opportunities` reaproveita observações RSS
 > persistidas e o avaliador editorial nos modos descoberta e tema livre.

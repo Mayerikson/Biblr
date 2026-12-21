@@ -194,3 +194,95 @@ A PR de governança do portfólio [AVP #39](https://github.com/Mayerikson/ai-ven
 ## 10. Próxima sequência após M2-01
 
 M2-02 compara HyperFrames, Blender, Rhubarb e FFmpeg sem instalar nada; M2-03 prova 10–20 segundos com dois personagens e três ou mais planos; M2-04 produz curta original de 60–120 segundos; M2-05 exige inspeção integral, crítica externa e correções; M2-06 prepara pacote, solicita autorização específica para publicar e registra métricas disponíveis. O catálogo contém os limites e os critérios de promoção de cada ferramenta.
+
+## 11. Complemento incremental de auditoria editorial e cinematográfica — 21/12/2026
+
+**Entrega única:** BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1,
+R$0 incremental. A sequência M2-01 a M2-06 não muda. Referências de
+conhecimento, não novos gates ou adoções automáticas:
+[Biblr #197](https://github.com/Mayerikson/Biblr/pull/197),
+[Biblr #198](https://github.com/Mayerikson/Biblr/pull/198),
+[AVP #41](https://github.com/Mayerikson/ai-venture-powerhouse/pull/41) e
+[AVP #42](https://github.com/Mayerikson/ai-venture-powerhouse/pull/42)
+estão merged; os documentos foram consultados nos heads
+`a7591d8f`, `5a39fd43`, `b36202ac` e `4e87712b`.
+[Biblr #196](https://github.com/Mayerikson/Biblr/pull/196) permanece
+OPEN/DRAFT, base `feat/m2-ledger-integrity-anchor`, head auditado
+`74c2de087b0c75feb8c3276068ed1c40fac7196d`, CI #2428/#2429 SUCCESS
+(1.253 testes e 87 subtestes), não integrado à main. Auditoria estática
+do código desse head, não homologação externa. Biblr #197/#198 CI
+#2417/#2426 SUCCESS; runs pull_request AVP #41/#42 não retornados pelo
+conector nesta consulta. Sem reauditar DSS001.
+
+| Referência | Estado e evidência de reuso | Disposição e critério de aceite |
+|---|---|---|
+| D04/D05, D20, D11 — decisão e inteligência competitiva | `vbp/editorial_opportunity.py` possui dimensões demanda, momentum, atenção, fit, lacuna, concorrência, viabilidade, confiança/cobertura; `validate_experiment`; `country_opportunities.py`, `opportunity_evidence.py`, `market_opportunities.py` oferecem dois modos e evidência parcial com score nulo. | JÁ EXISTE base; COMPLEMENTO M2-01: somente após fonte/termos e amostra comparáveis, evidência relativa de concorrentes (views/mediana), numerador, denominador positivo, N, janela, formato, idade, mercado, plataforma, ads desconhecidos e viés. Limiar 5x não é regra. Não misturar YouTube API/Analytics isolados com score nem criar crawler/score novo. Sem dados, INCONCLUSIVO. |
+| D21/B14/B16 — estrutura narrativa | `research_store.py`, `research_script.py`, `editorial_evaluation.py`, `storyboard.py` e `continuity_audit.py` já sustentam fontes, claims, roteiro, planos e continuidade. Não foi encontrado analisador homologado de vídeo concorrente. | COMPLEMENTO M2-01 qualitativo com material autorizado, separar observação/hipótese e registrar gancho, objetivo, conflito, ritmo, resolução e lacuna no briefing existente; no M2-03/04 avaliar roteiro/resultado original com esses critérios. Não copiar roteiro, mídia, voz ou personagem. A/B público/temporadas só após gate de publicação. |
+| D03/D07/D08/D09, A09 — modelos por tarefa e qualidade | ADR-019, `scripts/benchmark_models.py`, `vbp/budget.py`, `research_benchmark.py`, testes e gates já existem. Não há evidência de promoção de modelo novo ou benchmark audiovisual desses candidatos. | REUSAR avaliação versionada por tarefa, custo por resultado aceito, qualidade, latência, erros/retries, privacidade/direitos e rollback. Benchmark isolado em fase necessária, R$0 confirmado; sem troca automática, novo RAG, oito agentes ou treino próprio. |
+| B02–B06/B10/B13/M03/M07/M09/M10 — direção, continuidade e motion | `visual_bible.py`, `continuity_audit.py`, `storyboard.py`, `renderers/registry.py`, `renderers/ffmpeg.py`; catálogo e Quality Standard. Reuso de hero/referências de identidade e cenário; presença de contrato não comprova acting. | COMPLEMENTO M2-02: avaliar Blender/HyperFrames/Antares/Mira/Rhubarb contra FFmpeg; blocagem/câmera, início/fim e continuidade. M2-03 prova 10–20 s, dois personagens, >=3 planos, atuação e câmera separadas, gesto/diálogo e render reproduzível. Não instalar uma stack adicional agora. |
+| B07/B11/M15/M16/M17 — áudio e sync | `voices.py`, renderer FFmpeg, testes de voz/identidade e contratos storyboard; pipeline ilustrado preservado. Lipsync perceptível, mix e continuidade de ação ainda não homologados no MVP2. | COMPLEMENTO M2-02/03: comparar Rhubarb, alinhamento existente e, se lacuna medida, WhisperX/Librosa (hardware, licença modelo/dependências, tempo, qualidade). Openverse só candidato para ativos com direitos verificados. Gate M2-05 mantém revisão humana, boca/legenda/narração e áudio inteligível. |
+| D27–29/M01–M02/M04–M06/M08/M11–M14/M18/B08–B09/B12 | MoneyPrinterTurbo, Fetra, Unreal MCP, ferramentas motion/efeitos foram referências documentais, não executadas. | ADIAR: benchmark pontual somente se baseline falhar e custo/segurança/licença comprovados. MoneyPrinterTurbo duplica montagem/roteiro/legenda; Fetra serviço não homologado; Unreal/MCP, React/Rust/3D web adicionam stack. Manim, FX, depth/upscale não são requisitos da prova de atuação. Não substituir pipeline. |
+| D16–D19/D22–D26/D30–31/B15/B17 | Nichos comerciais, marketing, redublagem, gameplay, anime, SCP e infraestrutura são hipóteses, não dados nem demandas aprovadas. | POST-MVP / NÃO ADOTAR: formas autorais podem ser avaliadas no futuro sem nicho eleito; rejeitar cópia/redublagem sem direitos, clonagem, scraping não autorizado, assinatura, GPU/LLM próprio, duplicação de agente/engine/CRM, reabertura DSS001. Preservar gates. |
+
+As referências restantes D01–D02/D06/D10/D12–D15/D32 e A01–A14 são
+disciplina de evidências, testes, segurança, governança, simplicidade e
+portabilidade (reuso do protocolo e ADRs; inferência causal/intervenções
+somente após amostra e justificativa). C01–C11 permanecem no domínio
+apropriado do portfólio, sem promover ICS ou PIA. Foco editorial não é
+intenção de compra. AVP mantém maestro e WIP; ICS `content_engine.py`
+é construtor de briefing comercial de claims verificadas, não copiar
+para Biblr; PIA mandato fiscal read-only, congelado, sem simular revisão
+independente. Nenhuma alteração no YAML/board, nas ventures ou nos gates.
+Sem escolha de tema, público comercial, custo, direito ou previsão de
+resultado. Novos benchmarks, licenças de dependências e hardware NOT_RUN.
+
+### 11.1. Próximo gate M2-01B — validação real delimitada BR/US
+
+A fonte pública Trending Now documenta exportação RSS e é apropriada
+para descoberta de tendências recentes:
+[ajuda oficial](https://support.google.com/trends/answer/3076011).
+Índices de interesse históricos são relativos à janela/geografia, não
+contagem absoluta de pesquisas
+([FAQ](https://support.google.com/trends/answer/4365533)).
+A [API oficial alpha](https://developers.google.com/search/apis/trends)
+requer elegibilidade/acesso confirmado; BigQuery Sandbox permanece
+candidato condicionado a conta, esquema e cobertura. Nenhuma ativação.
+
+- Piloto de transporte: uma rodada, dois GETs públicos no endpoint RSS
+  já implementado, BR e US apenas, nenhum retry, credencial, scheduler,
+  publicação, custo ou novo serviço. Falha parcial de mercado não implica
+  ausência de interesse. O segundo país independente pode ser tentado,
+  sem repetir o país que falhou. Usar runtime autorizado com egress
+  permitido e State privado/persistente; o ambiente atual não dispõe
+  desse acesso; nenhuma solicitação live foi iniciada.
+- Reusar `sources collect --source trends.rss --geo BR --geo US --confirm-network`
+  e relatório `sources market-opportunities --as-of YYYY-MM-DD --country BR --country US`.
+  O dia deve corresponder à captura UTC. Não repetir piloto bibliográfico
+  nem transformar o comando offline em coletor.
+- Aceite técnico: ambos os países com resposta válida e observações
+  persistidas separadamente, data/locale/hash e cobertura consistentes,
+  relatório read-only sem rede, nenhuma fonte extra, resultado parcial
+  declarado quando necessário. Metadados persistidos não equivalem a
+  revalidação do payload bruto ou homologação. Dados, termos inéditos e
+  State ficam privados; somente agregados sanitizados podem ser relatados.
+- Aceite editorial posterior: comparar janelas fechadas e séries
+  equivalentes por tópico/mercado, recorrência e sazonalidade contra
+  tendências pontuais. Uma lista ou múltiplas presenças no RSS não provam
+  demanda absoluta; ausência, feed incompleto, sem correspondência
+  canônica ou cobertura desconhecida permanecem UNKNOWN. Reusar
+  `trend_intelligence.py`, `trend_observations.py` e
+  `opportunity_evidence.py` para série histórica comparável; não somar
+  escalas de fontes, usar tradução automática como identidade, ou validar
+  shortlist por pico. Frequência e novas rodadas somente após revisão
+  autorizada do piloto; rankings dependem de demanda e audiência/fit
+  válidos e gate editorial existente.
+- Testes de transporte com opener simulado, sem sockets: exatamente
+  dois GETs BR/US com timeout/redirect bloqueado, persistência e leitura,
+  falha parcial e nenhuma repetição. 8 testes de market opportunities e
+  13 de country opportunities PASS; full local pytest indisponível,
+  hosted CI pendente para novo head. Validação live NOT_RUN,
+  independent: false; M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN.
+
+**Única próxima ação:** executar o piloto BR/US delimitado no runtime
+autorizado quando disponível e conferir sua evidência privada.
+Não iniciar M2-02 enquanto M2-01 não estiver aceito.

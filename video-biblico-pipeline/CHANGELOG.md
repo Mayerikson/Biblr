@@ -1,3 +1,12 @@
+## Unreleased — M2-01 incremental audit and bounded RSS rehearsal (2026-12-21)
+
+- Reconciled documentary references Biblr #197/#198 and AVP #41/#42
+  within the existing MVP2 roadmap and gates.
+- Two additional simulated transport tests verify BR/US-only GETs, no
+  retries and partial failure handling with the existing collector.
+  8 market and 13 country unittest cases PASS; no real capture, no
+  dependency or production change. Hosted CI pending.
+
 ## Unreleased — M2-01 persisted market trends (2026-12-21)
 
 - Added read-only market opportunity cards from existing Trends RSS

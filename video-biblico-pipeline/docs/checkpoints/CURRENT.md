@@ -291,3 +291,22 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - M2-01B remains PARTIAL; M2-01C NOT_RUN. Next: confirm exact-head CI; later
   a separately authorized, zero-cost, bounded RSS validation in permitted
   runtime. No theme selection or audiovisual gate advance.
+
+## 2026-12-21 — Incremental transversal audit and BR/US pilot preparation
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0 incremental.
+  Biblr #197/#198 and AVP #41/#42 merged. #196 audited baseline
+  74c2de087b0c75feb8c3276068ed1c40fac7196d, exact-head push #2428 and PR
+  #2429 SUCCESS (1,253 tests + 87 subtests on push); DRAFT, not main.
+- [MVP2 roadmap §11](../MVP1-CLOSURE-MVP2-PLAN.md#11-complemento-incremental-de-auditoria-editorial-e-cinematográfica--21122026)
+  reconciles competitive intelligence, narrative analysis, task benchmarks,
+  motion and sync; no new stage/engine/provider or commercial theme.
+  ICS paused, PIA frozen, AVP WIP unchanged. Owner approves BR/US validation;
+  actual allowed runtime still unavailable. No real RSS request issued.
+- 8 focused market + 13 existing country unittest cases PASS including
+  exact BR/US HTTP contract with simulated opener and partial failure
+  without retries. Full local pytest NOT_RUN (not installed); hosted CI
+  for this delta pending; no independent review. No actual trend data,
+  secret, runtime State or private report included. M2-01B PARTIAL/BLOCKED,
+  M2-01C NOT_RUN. Next: execute one bounded BR/US RSS round in an authorized
+  runtime with permitted egress and private persistent storage.
