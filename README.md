@@ -1,5 +1,7 @@
 # Biblr
 
+> **Referência documental complementar (21/12/2026 — inteligência visual e thumbnails):** [Checkpoint de inteligência visual](video-biblico-pipeline/docs/checkpoints/MVP2-VISUAL-THUMBNAIL-KNOWLEDGE-2026-12-21.md). CAPTURE-ONLY; #196–199 integradas no baseline `df24bac`; próxima auditoria deve reconciliar visual design system, gerador de thumbnail e inteligência editorial com a main e CURRENT. Não abrir novo motor, importar ativos, escolher nicho ou promover novo trabalho. WIP=1, R$0, M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN.
+
 > **Referência documental complementar (21/12/2026 — áudio e direção criativa):** [Checkpoint de áudio, criação audiovisual e inteligência de produção](video-biblico-pipeline/docs/checkpoints/MVP2-AUDIO-CREATIVE-KNOWLEDGE-2026-12-21.md). CAPTURE-ONLY; consolidação #196 e #197/#198 verificadas MERGED na main `2e8ea35`; preserva CURRENT, escopo, WIP=1, R$0 e bloqueio operacional M2-01B. Próxima auditoria: reconciliar referências com código integrado, sem nova arquitetura. Consultar o checkpoint também na branch documental enquanto a PR não for integrada.
 
 
