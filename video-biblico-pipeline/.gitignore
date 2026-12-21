@@ -45,3 +45,5 @@ authority-worker/.dev.vars*
 authority-worker/.authority-secrets.json
 authority-worker/dist/
 .wrangler/
+# Private live RSS deployment settings; keep actual account/database IDs local.
+rss-rehearsal-worker/wrangler.live.local.json

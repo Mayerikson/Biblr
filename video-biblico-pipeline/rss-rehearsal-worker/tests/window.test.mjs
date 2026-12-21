@@ -176,3 +176,91 @@ test("redirected response rejected, errors remain bounded reasons only", async (
   assert.deepEqual(r.market_days.filter(x=>x.status==="FAILED").map(x=>x.reason),
     ["UNEXPECTED_RESPONSE","TRANSPORT_ERROR"]);
 });
+
+test("live phases: first BR/US only, then continuity of the existing window", async () => {
+  const {env, sql, p, calls, transport} = await setup();
+  const live = (at, phase) => collectWindow({scheduledTime:at}, env, {
+    phase, transport, clock:()=>at+2000,
+  });
+  assert.equal(await live(slot, "window"), "BLOCKED_PHASE");
+  assert.equal(await live(slot+86400000, "pilot"), "BLOCKED_PHASE");
+  assert.equal(await live(slot+86400000, "window"), "BLOCKED_PRIOR_COVERAGE");
+  await Promise.all(Array.from({length:4},()=>live(slot,"pilot")));
+  assert.equal(calls.length,2);
+  assert.match(calls[0],/BR$/);
+  assert.match(calls[1],/US$/);
+  assert.equal(await live(slot,"pilot"),"BLOCKED_DUPLICATE");
+  assert.equal(await live(slot+2*86400000,"window"),"BLOCKED_PRIOR_COVERAGE");
+  assert.equal(await live(slot+86400000,"window"),"WINDOW_SLOT_PROCESSED");
+  assert.equal(calls.length,4);
+  assert.equal((await reviewWindow(start,p.sha256,ledger(sql))).raw_captures,4);
+});
+
+test("live BR failure stops US and any later attempt; unresolved reservation also stops", async () => {
+  const {env, sql, p, calls, transport} = await setup();
+  const live = (at, phase, reader = transport) => collectWindow({scheduledTime:at}, env, {
+    phase, transport:reader, clock:()=>at+1000,
+  });
+  let attempts = 0;
+  const failed = await live(slot,"pilot",async () => {
+    attempts++;
+    return new Response("",{status:503});
+  });
+  assert.equal(failed,"WINDOW_STOPPED_FAILURE");
+  assert.equal(attempts,1);
+  assert.equal(await live(slot,"pilot"),"BLOCKED_PRIOR_OUTCOME");
+  assert.equal(await live(slot+86400000,"window"),"BLOCKED_PRIOR_OUTCOME");
+  assert.equal(calls.length,0);
+  const r=await reviewWindow(start,p.sha256,ledger(sql));
+  assert.equal(r.counts.FAILED,1);
+
+  const other=await setup();
+  other.sql.prepare("INSERT INTO rss_window_plan VALUES(1,?,?,?)").run(p.sha256,start,p.manifest.window_end_utc);
+  other.sql.prepare("INSERT INTO rss_window_reservations VALUES(?,?,?,?,?)").run(start,"BR",
+    new Date(slot).toISOString(),p.manifest.request_fingerprints[0].request_sha256,p.sha256);
+  assert.equal(await collectWindow({scheduledTime:slot},other.env,{
+    phase:"pilot",transport:other.transport,clock:()=>slot+1000,
+  }),"BLOCKED_PRIOR_OUTCOME");
+  assert.equal(other.calls.length,0);
+});
+
+test("scheduled-only entrypoint and disabled deploy example have no HTTP routes", async () => {
+  const { default: worker } = await import("../src/live.mjs");
+  const { readFileSync } = await import("node:fs");
+  const cfg=JSON.parse(readFileSync(new URL("../wrangler.live.example.json",import.meta.url),"utf8"));
+  assert.deepEqual(Object.keys(worker),["scheduled"]);
+  assert.equal(cfg.main,"src/live.mjs");
+  assert.equal(cfg.workers_dev,false);
+  assert.equal(cfg.preview_urls,false);
+  assert.deepEqual(cfg.routes,[]);
+  assert.deepEqual(cfg.triggers.crons,[]);
+  assert.equal(cfg.vars.WINDOW_ENABLED,"false");
+  assert.equal(cfg.d1_databases[0].remote,false);
+  let noRetry=0;
+  await worker.scheduled({noRetry:()=>noRetry++},{WINDOW_PHASE:"invalid"});
+  assert.equal(noRetry,1);
+});
+
+test("actual scheduled entrypoint uses the bounded transport, with no external requests in test", async () => {
+  const {default: worker}=await import("../src/live.mjs");
+  const {env, sql, p, calls, transport}=await setup();
+  const originalFetch=globalThis.fetch;
+  const originalNow=Date.now;
+  const originalInfo=console.info;
+  try {
+    globalThis.fetch=transport;
+    Date.now=()=>slot+2000;
+    console.info=()=>{};
+    await worker.scheduled({scheduledTime:slot},{...env,WINDOW_PHASE:"pilot",WINDOW_ENABLED:"false"});
+    assert.equal(calls.length,0);
+    await worker.scheduled({scheduledTime:slot},{...env,WINDOW_PHASE:"pilot"});
+    assert.equal(calls.length,2);
+    await worker.scheduled({scheduledTime:slot+86400000},{...env,WINDOW_PHASE:"pilot"});
+    assert.equal(calls.length,2);
+    assert.equal((await reviewWindow(start,p.sha256,ledger(sql))).raw_captures,2);
+  } finally {
+    globalThis.fetch=originalFetch;
+    Date.now=originalNow;
+    console.info=originalInfo;
+  }
+});

@@ -8,7 +8,7 @@ export function localDb(schema = new URL("../schema.sql", import.meta.url)) {
   const db = {
     prepare(statement) {
       return { async first() { return sql.prepare(statement).get(); }, bind(...params) {
-        return { async run() {
+        return { async first() { return sql.prepare(statement).get(...params); }, async run() {
           const result = sql.prepare(statement).run(...params.map(p =>
             p instanceof ArrayBuffer ? new Uint8Array(p) : p));
           return { success: true, meta: { changes: Number(result.changes) } };
