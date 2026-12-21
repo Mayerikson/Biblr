@@ -1,5 +1,18 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
+> **M2-01 — consolidação autorizada, 21/12/2026:** congelar extensões
+> arquiteturais. BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE, WIP=1, R$0.
+> PR #196 reúne os 47 commits das PRs #181–#196; todos os 15 HEADs
+> anteriores são ancestrais verificados. Main 2e17135 contém #197/#198
+> (três arquivos documentais sem sobreposição). Preservar código e histórico,
+> integrar em uma única PR, exigir CI do HEAD consolidado e não apagar branches.
+> Head anterior 15ddf2e: CI #2466/#2467 SUCCESS (1.313 testes + 151 subtests,
+> workerd sintético 28/28). Nenhum novo motor, coletor, banco ou simulação.
+> M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; demanda UNKNOWN. Próxima ação:
+> concluir a integração e checar CI; depois qualificar o canal privado R$0
+> existente para a validação operacional, sem novas extensões.
+
+
 > **M2-01 — janela de captura periódica limitada, 21/12/2026:** PR #196
 > baseline 4f52a34, CI #2462/#2463 SUCCESS (1.312 testes + 151 subtests),
 > emulador local workerd/D1 homologado apenas para o ensaio sintético

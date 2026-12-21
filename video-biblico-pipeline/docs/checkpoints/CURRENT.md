@@ -1,5 +1,14 @@
 # Biblr — operational checkpoint
 
+> **Atualização prioritária — 21/12/2026:** consolidação aprovada pelo
+> Founder após [auditoria de trajetória](https://github.com/Mayerikson/Biblr/pull/196#issuecomment-7921561854).
+> M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN; WIP=1, R$0.
+> Extensões arquiteturais suspensas. PR #196 concentra #181–#196;
+> preservar #197/#198 integradas na main. Ver última seção para evidência
+> do CI anterior e critérios de integração. Os estados históricos abaixo
+> não representam o HEAD atual nem uma validação periódica real.
+
+
 > **Pausa em 20/12/2026:** [checkpoint de encerramento e retomada](MVP2-RETOMADA-2026-12-20.md). Piloto offline aprovado; MVP 2 incompleto. Só retomar após retorno do owner.
 
 **Latest pilot code (2026-12-20):** [deterministic plan and offline replay](../M2-01B-FREE-SOURCE-BENCHMARK.md), 0 live requests; second API quota still unverified. **Prior pilot update (2026-12-20):** [free-source benchmark](../M2-01B-FREE-SOURCE-BENCHMARK.md); second API quota unverified, no live pilot. **Previous branch update (2026-12-20):** PR #181 validation-order fix passed the full local suite; exact-head CI is pending. The M2-01B real-data blocker is unchanged. See the final entry below.
@@ -747,3 +756,41 @@ by the smoke harness. Strip complete comment lines before splitting
 the three repository-controlled simple statements; assert statement
 counts. No candidate capture, schema, scope or deployment change.
 Corrected exact-head hosted smoke pending.
+
+
+## 2026-12-21 — Founder-approved integration consolidation
+
+- BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE, WIP=1, R$0. Founder approved
+  suspending architecture extensions and consolidating existing work before
+  operational validation. No restart of MVP1, new architecture, feature,
+  simulator, source, database, provider, security mechanism or scoring
+  change. #197/#198 and AVP #41/#42 remain documentary references.
+- GitHub verified original main base 250d846719ce7e2a4428448b7326a64a920273cc;
+  current main 2e17135158c3a9073add58c8691b1105953268c5 is six commits ahead
+  (three documentary paths only, #197/#198). Exact PR #196 prior head
+  15ddf2ed3d78903394b3f4b832a57277aa2725bf is 47 commits ahead of the
+  common base (83 paths). All 15 heads of #181–#195 are verified ancestors
+  (compare behind_by=0 for each); no path overlap with current main delta.
+  Preserve both lineages, integrate via #196 targeting main, no squash,
+  branch deletion or separate replay of superseded intermediate PRs.
+- Previous exact head CI #2466 (50862371082) and #2467 (50862381409)
+  SUCCESS: 1,313 tests + 151 subtests; official local workerd job
+  156987313274 reports both LOCAL_WORKER_RUNTIME_PASS and
+  LOCAL_WINDOW_RUNTIME_PASS (28 fictional rows in 14 days). No actual
+  cloud transport/trigger/collection inferred. Existing manual source
+  evidence remains bounded; market demand UNKNOWN. No ranking, audience
+  or commercial theme chosen. Independent false.
+- Consolidation changes only documentation and incorporates the three
+  existing main documentary blobs, preserving previously tested code
+  and CI. Charon deployment workflow is identical to main, manual
+  dispatch only; no activation. Full local pytest not available;
+  exact consolidated-head GitHub CI required before merge. Retain all
+  intermediate branch refs; consider PRs superseded only after verifying
+  their ancestry in main. Rollback via ordinary revert, not history rewrite.
+- AVP YAML/board/focus checked unchanged; ICS paused, PIA frozen.
+  M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN, no transition. Central status
+  still describes the earlier missing-data state; preserve distinction
+  between operator pilot and production acceptance.
+- **Next single action:** complete the main-targeting integration with
+  exact-head CI and verify the merged result. Subsequent work only toward
+  operational validation of the existing free/private capture path.

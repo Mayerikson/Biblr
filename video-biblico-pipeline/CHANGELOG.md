@@ -1,3 +1,13 @@
+## Unreleased — M2-01 integration consolidation (2026-12-21)
+
+- Owner explicitly approved a freeze on architectural extensions, consolidating
+  the existing PR #181–#196 stack without rewriting history or changing code.
+- Previous exact head 15ddf2e: CI #2466/#2467 SUCCESS (1,313 tests and 151
+  subtests, local synthetic workerd window PASS). Preserve main's documentary
+  #197/#198 changes and verify consolidated main-targeting CI before merge.
+- No source activation, scheduled runtime, new provider, actual database,
+  model, scoring logic, cost or publication; source/demand gates unchanged.
+
 ## Unreleased — M2-01 bounded periodic capture protocol (2026-12-21)
 
 - Previous official local runtime job PASS after Miniflare v5 adapter and
