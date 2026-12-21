@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from statistics import median
 
 from . import registry_reporting, source_pilot, source_pilot_diagnostics
 from .wikimedia_observations import PROJECT_LOCALES
@@ -40,6 +41,60 @@ def _value_valid(row, kind) -> bool:
     if kind == "EDITION_ATTENTION":
         return row.country == "ZZ" and type(row.value) is int and row.value >= 0
     return False
+
+
+# Descriptive review windows, not calibrated demand/seasonality thresholds.
+# Compare the latest two equal-length groups of completed periods in one
+# export. Never combine normalized indices from distinct captures.
+INTEREST_COMPARISON_PERIODS = {"day": 14, "week": 4, "month": 6}
+
+
+def _interest_slice(rows) -> dict:
+    values = [row.value for row, _ in rows]
+    typical = median(values)
+    peak = max(values)
+    return {
+        "start": rows[0][0].window_start.isoformat(),
+        "end": rows[-1][0].window_end.isoformat(),
+        "period_count": len(values),
+        "median_index": typical,
+        "min_index": min(values),
+        "max_index": peak,
+        "periods_at_max_index": values.count(peak),
+        "peak_minus_median_index_points": round(peak - typical, 6),
+        "zero_index_periods": values.count(0),
+        "positive_index_periods": sum(value > 0 for value in values),
+    }
+
+
+def _interest_profile(ordered, *, kind: str, structural: bool, as_of: date) -> dict:
+    """Describe a single relative-index export; never infer market demand."""
+    if kind != "RELATIVE_SEARCH_INTEREST":
+        return {"status": "NOT_APPLICABLE", "consistent_demand": "UNKNOWN"}
+    span = INTEREST_COMPARISON_PERIODS.get(ordered[0][0].granularity)
+    profile = {
+        "status": "NOT_COMPARABLE" if not structural else "INSUFFICIENT_PERIODS",
+        "comparison_scope": "WITHIN_ONE_EXPORT_ONLY",
+        "periods_per_window": span,
+        "minimum_periods": 2 * span if span is not None else None,
+        "latest_window_end_age_days": (as_of - ordered[-1][0].window_end).days if structural else None,
+        "previous_window": None,
+        "latest_window": None,
+        "median_change_index_points": None,
+        "consistent_demand": "UNKNOWN",
+        "ranking_authorized": False,
+    }
+    if not structural or span is None or len(ordered) < 2 * span:
+        return profile
+    previous = _interest_slice(ordered[-2 * span:-span])
+    latest = _interest_slice(ordered[-span:])
+    profile.update(
+        status="DESCRIPTIVE_COMPARISON_AVAILABLE",
+        previous_window=previous,
+        latest_window=latest,
+        median_change_index_points=round(latest["median_index"] - previous["median_index"], 6),
+    )
+    return profile
 
 
 def _series(rows, *, verification: str, as_of: date) -> dict:
@@ -76,6 +131,8 @@ def _series(rows, *, verification: str, as_of: date) -> dict:
         "data_review_required": True,
         "comparability": "STRUCTURALLY_COMPARABLE" if structural else "NOT_COMPARABLE",
         "comparability_blockers": sorted(problems),
+        "relative_interest_profile": _interest_profile(
+            ordered, kind=kind, structural=structural, as_of=as_of),
         "metadata_eligible_count": sum(r["status"] == "METADATA_ELIGIBLE" for _, r in ordered),
         "readiness_reasons": sorted({reason for _, r in ordered for reason in r["reasons"]}),
         "points": [{"start": row.window_start.isoformat(), "end": row.window_end.isoformat(),

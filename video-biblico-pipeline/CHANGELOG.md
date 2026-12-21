@@ -508,3 +508,14 @@ Novidades:
   resultado e no ledger de ingestão. Não atesta transporte nem demanda.
 - Quatro regressões sintéticas adicionais. Sem dependência, consulta externa,
   nova tabela ou mudança de permissões.
+
+## Unreleased — Descrição comparável de interesse histórico
+
+- Acrescenta perfil descritivo ao contrato de evidência existente:
+  histórico relativo de uma única exportação, duas janelas iguais em
+  períodos (14 dias, 4 semanas ou 6 meses cada), medianas, picos,
+  frequência de índice zero/positivo e idade da janela.
+- Sem comparação quando há lacunas, valores censurados, série curta
+  ou métrica não aplicável. Não confunde índices com buscas absolutas,
+  tendência de RSS com demanda ou repetição com consistência comprovada.
+- Três regressões sintéticas usando conversor CSV e cartões existentes.

@@ -387,3 +387,23 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   M2-01C NOT_RUN. Next: execute the already-authorized, single BR/US
   round in permitted runtime with private persistent State; review
   sanitized per-market result without retrying failures.
+
+## 2026-12-21 — M2-01 comparable historical index description
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. #196 baseline
+  8e9d9ec625bcf6a61cb5383e9aa050e9b8b32f31; push #2436 and PR #2437
+  SUCCESS (1,272 tests + 92 subtests on push); DRAFT, not main.
+- Reused `opportunity_evidence.py`: relative-interest profiles compare
+  two equal-count consecutive slices of a single structurally valid
+  export (14+14 daily, 4+4 weekly, 6+6 monthly). Report medians, peaks,
+  index zero/positive counts and end age; no inferred demand or score.
+  Reject incomplete/missing/censored comparisons; no nonmarket metric
+  promotion. Existing two-way briefing unchanged apart from new metadata.
+- 27 market + 13 country unittest PASS; three added synthetic converter/
+  card tests. Full local pytest NOT_RUN (unavailable), hosted new-head
+  CI pending, independent false. No live collection, new dependency,
+  schema, public runtime evidence or theme selection. Rollback by revert.
+- Transversal: #197/#198 and AVP #41/#42 audit reused; canonical WIP
+  unchanged, ICS paused, PIA frozen. M2-01C NOT_RUN. Next: validate an
+  authorized comparable historical source input with existing offline CSV
+  converter and report; keep actual evidence private, no ranking.

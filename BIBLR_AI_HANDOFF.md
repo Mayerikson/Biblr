@@ -1502,3 +1502,25 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN. Next: execute the single already
   owner-authorized BR/US RSS collection in an allowed runtime with private
   persistent State and interpret its sanitized per-market result.
+
+## 2026-12-21 — M2-01 historical relative-interest description
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Baseline PR #196
+  8e9d9ec625bcf6a61cb5383e9aa050e9b8b32f31, exact-head push #2436 and PR
+  #2437 SUCCESS, 1,272 tests + 92 subtests on push; draft, not main.
+- Existing `opportunity_evidence` series projection now describes two
+  consecutive equal-period slices of a structurally comparable exact
+  relative-index export. Daily 14+14, weekly 4+4, monthly 6+6 periods.
+  Per-slice min/median/max, counts at max, zero/positive index periods,
+  peak-minus-median and median change in index points; end age explicit.
+  These design lengths are descriptive, not calibrated demand thresholds.
+  Short, gapped, censored, unsupported or nonmarket inputs do not yield
+  a comparison. No pooling across captures, countries, queries or units.
+- 27 market and 13 country unittest cases PASS, including three synthetic
+  CSV-converter-to-card regressions; full local pytest unavailable,
+  hosted CI pending; independent false. No network, source approval,
+  new dependency, theme or actual runtime evidence in this delta.
+  Prior #197/#198 and AVP #41/#42 audit retained, ICS paused, PIA frozen.
+- Next: validate a permitted comparable historical export through the
+  existing converter and offline cards; pending source review, use no
+  rank or demand conclusion. Private runtime evidence stays private.

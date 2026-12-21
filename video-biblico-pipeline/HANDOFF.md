@@ -923,3 +923,24 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN. Próxima ação única: executar a
   rodada BR/US já autorizada em runtime permitido com State privado
   persistente e verificar o resumo emitido pela coleta.
+
+## 2026-12-21 — M2-01 descrição histórica de interesse relativo
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; WIP=1, R$0. Baseline #196
+  8e9d9ec625bcf6a61cb5383e9aa050e9b8b32f31, CI #2436/#2437 PASS.
+- Reuso de `opportunity_evidence._series` e `trend_observations.convert`.
+  Duas janelas consecutivas de períodos completos de uma única série
+  comparável: 14+14 dias, 4+4 semanas, 6+6 meses. Mínimo, mediana,
+  máximo, contagem no máximo, índices zero/positivo, diferença pico-mediana
+  e mudança de mediana; idade do fim da série explícita. Limiar de
+  comprimento descritivo, não regra calibrada de demanda ou sazonalidade.
+  Lacunas/censura/série curta não geram comparação. Atenção de edição
+  não é interesse de busca. Mesmo cartão para descoberta ou tema livre.
+- 27 testes market + 13 country PASS via unittest, 3 regressões adicionais
+  usando CSV sintético convertido. Full local pytest NOT_RUN (ausente),
+  hosted CI pendente, independent false. Sem nova coleta, provedor,
+  dependência, migração, ranking, tema comercial ou dado operacional
+  privado incluído. Auditoria #197/#198 e AVP #41/#42 preservada.
+- Próxima ação: validar uma série histórica comparável autorizada no
+  conversor existente e nos cartões offline; não concluir demanda
+  consistente ou escolher tema sem evidência apropriada.

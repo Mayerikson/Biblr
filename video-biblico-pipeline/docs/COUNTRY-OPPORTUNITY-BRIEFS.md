@@ -292,3 +292,35 @@ An older valid snapshot may still be visible in the offline brief after
 a failed run; the collection result, not the historical brief, is the
 evidence of this round. Neither success nor repeated listings proves
 consistent demand. No automatic ranking or recommendation.
+
+### Descriptive historical relative-interest profile
+
+Every temporal series now includes `relative_interest_profile`. Only
+a structurally comparable `trends.csv` relative-search-interest series
+may produce a comparison. One exact provider/query/country/locale/unit/
+export/capture/granularity at a time; no mixing normalized scales. Take
+the latest two consecutive groups of complete periods within that export:
+14+14 days, 4+4 weeks, or 6+6 months. These lengths are engineering
+defaults for description, not validated thresholds of demand,
+seasonality, momentum or commercial viability. A longer series is
+retained in the points even though only its last two slices are compared.
+
+Each window reports its boundaries, number of periods, median/min/max
+relative index, count of periods at the maximum, peak minus median in
+index points, and count of zero/positive index periods. The difference
+of the two medians is measured in index points, not percent growth or
+absolute search volume. A single high maximum with unchanged median
+and a higher median across the latest slice are distinct descriptive
+patterns. A zero Google Trends index is not evidence of zero searches.
+The end-age in days prevents calling older data current. The program
+does not assign a demand, spike, evergreen, seasonality or editorial
+class based on these diagnostics.
+
+A structurally invalid series (including a gap, overlap, missing or
+censored value) yields NOT_COMPARABLE, shorter valid series
+INSUFFICIENT_PERIODS, and non-relative-interest metrics NOT_APPLICABLE.
+All omit numeric slice comparisons. Source/readiness/coverage gates
+remain separate; consistent demand UNKNOWN, ranking unauthorized.
+No raw-data acquisition, State migration or new provider. The same
+descriptive contract serves discovery and the owner-proposed theme.
+Actual evidence remains operator-controlled; tests use invented CSVs.

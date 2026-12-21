@@ -11,7 +11,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from vbp import cli, market_opportunities, source_ingestion, trend_intelligence, opportunity_evidence, source_pilot
+from vbp import cli, market_opportunities, source_ingestion, trend_intelligence, trend_observations, opportunity_evidence, source_pilot
 from vbp.intelligence_registry import Alias, CanonicalTopic, CanonicalTopicRegistry, SourceRegistry
 from vbp.registry_reporting import RegistryManifest
 from vbp.state import State
@@ -415,6 +415,88 @@ class MarketOpportunityTests(unittest.TestCase):
         self.assertIsNone(owner["assessment"]["opportunity_score"])
         self.assertFalse(result["ranking_authorized"])
         self.assertEqual(owner["assessment"]["dimensions"], {})
+
+    def csv_series(self, header, periods, values, *, geo="BR"):
+        query, locale = ("Tema sintético", "pt-BR") if geo == "BR" else ("Synthetic topic", "en")
+        payload = (header + "," + query + "\n" + "\n".join(
+            f"{period},{value}" for period, value in zip(periods, values, strict=True))).encode("utf-8")
+        bundle, audit = trend_observations.convert(payload, kind="csv", geo=geo,
+                                                   locale=locale, collected_at=NOW)
+        self.assertFalse(audit["ranking_authorized"])
+        return bundle["observations"]
+
+    def test_relative_interest_distinguishes_isolated_peak_from_shift_in_median(self):
+        self.seed()
+        dates = [(AS_OF - timedelta(days=28-i)).isoformat() for i in range(28)]
+        spike = self.csv_series("Day", dates, [10]*27 + [100])
+        shift = self.csv_series("Day", dates, [10]*14 + [60]*14)
+        path = self.bundle(spike + shift)
+        before = self.path.read_bytes()
+        with patch("socket.create_connection", side_effect=AssertionError("offline only")):
+            report = self.review(manifest=MANIFEST, topic="Tema sintético", observations_path=path)
+        owner = report["owner_proposal"]
+        self.assertEqual(before, self.path.read_bytes())
+        self.assertEqual(owner["research_evidence"], report["discovery"]["cards"][0]["research_evidence"])
+        series = owner["research_evidence"]["temporal_series"]
+        self.assertEqual(len(series), 2)
+        by_peak = {s["relative_interest_profile"]["latest_window"]["max_index"]:
+                   s["relative_interest_profile"] for s in series}
+        isolated, shifted = by_peak[100], by_peak[60]
+        self.assertEqual(isolated["latest_window"]["median_index"], 10)
+        self.assertEqual(isolated["latest_window"]["periods_at_max_index"], 1)
+        self.assertEqual(isolated["latest_window"]["peak_minus_median_index_points"], 90)
+        self.assertEqual(isolated["median_change_index_points"], 0)
+        self.assertEqual(shifted["latest_window"]["median_index"], 60)
+        self.assertEqual(shifted["latest_window"]["periods_at_max_index"], 14)
+        self.assertEqual(shifted["median_change_index_points"], 50)
+        for profile in by_peak.values():
+            self.assertEqual(profile["status"], "DESCRIPTIVE_COMPARISON_AVAILABLE")
+            self.assertEqual(profile["minimum_periods"], 28)
+            self.assertEqual(profile["latest_window_end_age_days"], 1)
+            self.assertEqual(profile["consistent_demand"], "UNKNOWN")
+            self.assertFalse(profile["ranking_authorized"])
+        self.assertEqual(report["market_demand"], "UNKNOWN")
+        self.assertIsNone(owner["assessment"]["opportunity_score"])
+        self.assertFalse(report["recommendation_authorized"])
+
+    def test_relative_interest_profile_short_gapped_censored_and_edition_attention(self):
+        State(self.path)
+        dates = [(AS_OF - timedelta(days=28-i)).isoformat() for i in range(28)]
+        short = self.csv_series("Day", dates[:-1], [20]*27)
+        gapped = self.csv_series("Day", dates, [20]*13 + [""] + [20]*14)
+        censored = self.csv_series("Day", dates, [20]*13 + ["<1"] + [20]*14)
+        wiki = self.observation("2026-12-19", country="ZZ", source="wikimedia.pageviews",
+                                metric="pageviews_user_all_access", unit="views", value=100)
+        path = self.bundle(short + gapped + censored + [wiki])
+        report = self.review(manifest=MANIFEST, topic="Tema sintético", observations_path=path)
+        series = report["owner_proposal"]["research_evidence"]["temporal_series"]
+        profiles = [s["relative_interest_profile"] for s in series]
+        self.assertCountEqual([p["status"] for p in profiles],
+                              ["INSUFFICIENT_PERIODS", "NOT_COMPARABLE", "NOT_COMPARABLE", "NOT_APPLICABLE"])
+        for profile in profiles:
+            self.assertIsNone(profile.get("latest_window"))
+            self.assertEqual(profile["consistent_demand"], "UNKNOWN")
+
+    def test_relative_interest_period_windows_and_zero_index_are_descriptive(self):
+        State(self.path)
+        weeks = [(date(2026, 10, 19) + timedelta(weeks=i)).isoformat() for i in range(8)]
+        months = ["2025-12"] + [f"2026-{i:02d}" for i in range(1, 12)]
+        weekly = self.csv_series("Week", weeks, [0, 0, 0, 0, 0, 0, 0, 100], geo="US")
+        monthly = self.csv_series("Month", months, [5]*6 + [10]*6)
+        report = self.review(manifest=MANIFEST, topic="Tema sintético", observations_path=self.bundle(weekly + monthly))
+        profiles = {s["granularity"]: s["relative_interest_profile"] for s in
+                    report["owner_proposal"]["research_evidence"]["temporal_series"]}
+        w, m = profiles["week"], profiles["month"]
+        self.assertEqual(w["minimum_periods"], 8)
+        self.assertEqual(w["previous_window"]["zero_index_periods"], 4)
+        self.assertEqual(w["latest_window"]["positive_index_periods"], 1)
+        self.assertEqual(w["median_change_index_points"], 0)
+        self.assertEqual(w["latest_window"]["end"], "2026-12-13")
+        self.assertEqual(m["minimum_periods"], 12)
+        self.assertEqual(m["latest_window"]["end"], "2026-11-30")
+        self.assertEqual(m["latest_window_end_age_days"], 20)
+        self.assertEqual(m["median_change_index_points"], 5)
+        self.assertEqual(m["consistent_demand"], "UNKNOWN")
 
     def test_historical_evidence_available_without_rss_for_curated_owner(self):
         State(self.path)
