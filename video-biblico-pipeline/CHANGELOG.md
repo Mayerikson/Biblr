@@ -1,3 +1,14 @@
+## Unreleased — M2-01 data-only hexadecimal capture readback (2026-12-21)
+
+- Optional `--hex-rows` for `rss-capture-review`: bounded JSON SQL-result
+  rows, exact metadata and bytes matched against the previously pinned
+  manifest; no SQL execution, cloud client, credentials or State changes.
+- Manual isolated synthetic storage/readback/replay checked against a
+  prior fingerprint. No source transport, scheduler or provider homology.
+- 12 RSS review tests (4 new), 94 focused unittest total PASS, including
+  maximum-sized replay in both formats; compileall/diff PASS. Hosted CI
+  pending; full local pytest unavailable.
+
 ## Unreleased — M2-01 portable capture replay review (2026-12-21)
 
 - `sources rss-capture-review` verifies a pinned local manifest and bounded

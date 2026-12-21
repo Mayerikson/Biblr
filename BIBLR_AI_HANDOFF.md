@@ -1,5 +1,15 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
+> **M2-01 — recuperação data-only de RSS, 21/12/2026:** PR #196
+> baseline 901725d, CI #2450/#2451 SUCCESS. Opção `--hex-rows`
+> reaproveita o manifesto pinado e o replay isolado para verificar
+> resultados JSON de leitura SQL, sem executar SQL externo.
+> Ensaio manual sintético de gravação/leitura/replay PASS; não
+> equivale a homologação de runtime, scheduler ou fonte. Próxima ação:
+> preparar ensaio sintético de agendamento isolado, mantendo coleta
+> externa desativada. M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; R$0.
+
+
 > **M2-01 — qualificação de portabilidade RSS, 21/12/2026:** PR #196
 > baseline c4f2079, CI #2448/#2449 SUCCESS. Novo `rss-capture-review`
 > verifica manifesto e bytes e reconstrói State temporário via ingestão

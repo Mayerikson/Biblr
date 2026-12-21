@@ -564,3 +564,30 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   **Next single action:** verify Cloudflare account/free-plan conditions
   and permissions for a separately authorized isolated synthetic
   capture/export/restore experiment (not an RSS collection).
+
+
+## 2026-12-21 — M2-01 data-only readback qualification
+
+- ACTIVE BIBLR-MVP2-MOTION-001, IN-SCOPE, WIP=1, R$0. PR #196 baseline
+  901725d027f0cb32399838d184e70b3a5db50351; CI #2450/#2451 SUCCESS
+  (1,306 tests + 144 subtests); draft, no merge.
+- `--hex-rows` optional bounded input to existing RSS capture review.
+  Exact pinned manifest, row and payload verification, isolated replay;
+  SQL input rejected, no provider-specific transport, operational State
+  or source grant. Existing file path unchanged. Authorized manual
+  synthetic storage/readback/replay PASS; private runtime receipt
+  retained separately, no operational identifiers in GitHub.
+- 12 RSS review + 35 market + 7 cloud rehearsal + 5 cloud plan + 15
+  country + 14 Trends + 6 published-estimate unittest cases PASS (94),
+  compileall/diff PASS; local full pytest NOT_RUN (module absent).
+  New-head CI pending; independent false. Rollback: revert code; no
+  production data migration. Synthetic resource kept isolated.
+- Secure Repo Audit article reviewed as methodological reinforcement:
+  evidential assertions scoped, negative tests, untested surfaces
+  recorded; no external audit tool adoption or certification. Prior
+  Biblr #197/#198 and AVP #41/#42 audit reused, AVP YAML/board/focus
+  refreshed; ICS paused, PIA frozen. No portfolio transition.
+- M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN; demand UNKNOWN. Next:
+  prepare a bounded synthetic scheduler and atomic reservation
+  rehearsal; actual deployment/scheduling and live sources require
+  separate authorization. No live collection started.

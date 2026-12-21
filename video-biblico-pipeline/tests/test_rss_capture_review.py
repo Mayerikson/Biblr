@@ -92,6 +92,11 @@ class CaptureReviewTests(unittest.TestCase):
         self.assertTrue(result["all_market_days_present"])
         self.assertFalse(result["remote_runtime_verified"])
         self.assertEqual(result["opportunities"]["market_demand"], "UNKNOWN")
+        rows = self.hex_rows()
+        recovered = self.review_hex(rows)
+        self.assertEqual(recovered["verified_captures"], 28)
+        self.assertEqual(recovered["raw_payload_bytes"], 7 * 1024 * 1024)
+        self.assertEqual(recovered["opportunities"], result["opportunities"])
 
     def test_same_payload_on_distinct_days_remains_visible(self):
         self.capture(END - timedelta(days=2), "BR", "Recurring")
@@ -148,6 +153,79 @@ class CaptureReviewTests(unittest.TestCase):
         self.capture(END, "BR", "Example", "example")
         with self.assertRaises(ValueError):
             self.run_review()
+
+    def hex_rows(self):
+        rows = []
+        for capture in self.doc["captures"]:
+            name = capture["collected_at_utc"][:10] + "-" + capture["country"] + ".rss"
+            rows.append({**capture, "payload_hex": (self.root / name).read_bytes().hex().upper()})
+        return rows
+
+    def review_hex(self, rows, *, expected=None):
+        path = self.root / "readback.json"
+        path.write_text(json.dumps(rows), encoding="utf-8")
+        fingerprint = self.write() if expected is None else expected
+        with patch("socket.create_connection", side_effect=AssertionError("no network")), \
+                patch("vbp.trend_intelligence.fetch_rss", side_effect=AssertionError("no transport")):
+            return review.review(self.manifest, fingerprint, END, hex_rows=path)
+
+    def test_hex_result_matches_pinned_manifest_without_raw_files(self):
+        self.capture(END, "US", "Synthetic US")
+        self.capture(END, "BR", "Synthetic BR")
+        original = self.run_review()
+        rows = self.hex_rows()
+        fingerprint = self.write()
+        for path in self.root.glob("*.rss"):
+            path.unlink()
+        recovered = self.review_hex(list(reversed(rows)), expected=fingerprint)
+        self.assertEqual(recovered["replay_input_format"], "HEX_ROWS_JSON")
+        self.assertEqual(recovered["opportunities"], original["opportunities"])
+        self.assertTrue(recovered["raw_payload_integrity_verified"])
+        self.assertFalse(recovered["remote_runtime_verified"])
+        self.assertFalse(recovered["capture_transport_attested"])
+        self.assertEqual(recovered["network_requests"], 0)
+
+    def test_hex_result_rejects_tampered_bytes_and_metadata(self):
+        self.capture(END, "BR", "Example")
+        rows = self.hex_rows()
+        changed = [dict(rows[0], payload_hex="00" + rows[0]["payload_hex"][2:])]
+        with self.assertRaises(ValueError):
+            self.review_hex(changed)
+        changed = [dict(rows[0], payload_sha256="f" * 64)]
+        with self.assertRaises(ValueError):
+            self.review_hex(changed)
+        changed = [dict(rows[0], collected_at_utc="2026-12-21T13:00:00+00:00")]
+        with self.assertRaises(ValueError):
+            self.review_hex(changed)
+        changed = [dict(rows[0], payload_hex=rows[0]["payload_hex"].lower())]
+        with self.assertRaises(ValueError):
+            self.review_hex(changed)
+
+    def test_hex_result_rejects_missing_duplicate_extra_and_nondata(self):
+        self.capture(END, "BR", "BR")
+        self.capture(END, "US", "US")
+        rows = self.hex_rows()
+        for invalid in ([], [rows[0]], [rows[0], rows[0]], rows + [rows[0]], {"rows": rows},
+                        [dict(rows[0], bytes=True), rows[1]], [dict(rows[0], sql="SELECT 1"), rows[1]]):
+            with self.subTest(invalid=type(invalid).__name__):
+                with self.assertRaises(ValueError):
+                    self.review_hex(invalid)
+
+    def test_hex_cli_rejects_sql_file_and_accepts_exact_json(self):
+        self.capture(END, "BR", "Example")
+        rows = self.hex_rows()
+        path = self.root / "readback.json"
+        path.write_text(json.dumps(rows), encoding="utf-8")
+        args = ["sources", "rss-capture-review", "--as-of", END.isoformat(), "--manifest",
+                str(self.manifest), "--manifest-sha256", self.write(), "--hex-rows", str(path)]
+        with patch.object(cli, "load_config", side_effect=AssertionError("no config")), \
+                patch("vbp.trend_intelligence.fetch_rss", side_effect=AssertionError("no network")), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(cli.main(args), 0)
+        self.assertEqual(json.loads(out.getvalue())["replay_input_format"], "HEX_ROWS_JSON")
+        path.write_text("SELECT * FROM synthetic_rss_capture;", encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.main(args), 2)
 
     def test_cli_never_loads_operational_state(self):
         self.capture(END, "US", "Example")

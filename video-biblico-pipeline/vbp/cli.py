@@ -1480,6 +1480,7 @@ def main(argv: list[str] | None = None) -> int:
     rss_review.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
     rss_review.add_argument("--manifest", required=True, type=Path)
     rss_review.add_argument("--manifest-sha256", required=True)
+    rss_review.add_argument("--hex-rows", type=Path, help="resultado JSON de consulta, não SQL executável")
 
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)
@@ -1711,7 +1712,8 @@ def main(argv: list[str] | None = None) -> int:
             as_of = date.fromisoformat(args.as_of)
             if as_of.isoformat() != args.as_of:
                 raise ValueError("require YYYY-MM-DD")
-            _print(rss_capture_review.review(args.manifest, args.manifest_sha256, as_of))
+            _print(rss_capture_review.review(args.manifest, args.manifest_sha256, as_of,
+                                             hex_rows=args.hex_rows))
             return 0
         except (OSError, ValueError, OverflowError, TypeError, sqlite3.Error, KeyError):
             print("sources rss-capture-review: invalid local capture export; no network request", file=sys.stderr)

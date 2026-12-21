@@ -602,3 +602,51 @@ Rehearsal: 28 synthetic max-sized captures (7 MiB raw), replayed into
 the canonical projection, plus negative tests for tampered manifest/
 bytes/request, duplicate/invalid/oversized data and missing days.
 This establishes portability of the bounded export format only.
+
+
+### Data-only result readback and incremental security review
+
+The isolated capture verifier now accepts optional `--hex-rows`: a local,
+bounded JSON array of result rows with exactly the manifest capture
+fields plus uppercase `payload_hex`. The expected pre-write manifest
+digest remains independently supplied. Each row is matched to the
+exact market/timestamp and declared metadata; reject malformed,
+duplicate, missing, extra and mismatched rows; decode bounded bytes and
+reuse the original hash, size, parser, canonical projection and coverage
+checks. Never execute a SQL export as part of replay. File-based input
+remains compatible; no automatic provider client or operational writes.
+
+```text
+python scripts/vbp.py sources rss-capture-review --as-of YYYY-MM-DD --manifest private/manifest.json --manifest-sha256 EXACT_PREWRITE_SHA256 --hex-rows private/readback.json
+```
+
+Up to 28 rows and 7 MiB raw, at most ~14 MiB hex plus bounded metadata.
+The data-only envelope is portable even when the provider exports
+through an SQL console. An expressly authorized manual synthetic
+storage/readback/replay exercise matched its pre-write fingerprint.
+This is limited to a synthetic round-trip: not automated export or
+longitudinal recovery, scheduler verification, transport attestation,
+source rights, permission for further acquisition, or production
+storage adoption. Keep runtime identifiers and receipts private; no
+source data, actual cloud identifiers or credentials in GitHub.
+
+Incremental security reference: [Secure Repo Audit — architecture of
+AI-assisted security investigation](https://pt.linkedin.com/pulse/secure-repo-audit-uma-arquitetura-de-investiga%C3%A7%C3%A3o-seguran%C3%A7a-castro-t86cf).
+Reuse the methodological distinction between suspected weakness,
+demonstrated failure, blocked check and untested surface. For this
+boundary, the pre-write manifest is the expected evidence; exact
+readback and isolated replay demonstrate integrity for the tested
+records only. Negative tests demonstrate rejection of payload and
+metadata tampering, missing/duplicate/extra results and SQL input.
+Account privileges, durable reservations, scheduler concurrency,
+actual CPU limits, loss/restore and live source egress remain untested.
+No claim of independent audit, imported third-party skill, certification,
+or full application security; full transversal audit is outside the
+active WIP. Do not duplicate existing Charon controls or change trust
+boundaries.
+
+Next: prepare an isolated synthetic scheduler/atomic reservation
+rehearsal without any source calls, then ask specifically before
+deploying or enabling a scheduled invocation. Do not use a public
+HTTP fetch route or production credentials. Preserve the existing
+source gates and no-cost limits.
