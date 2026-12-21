@@ -52,6 +52,11 @@ def review_coverage(*, topic, market, locale, start, end, angles, records):
         "start": first.isoformat(), "end": last.isoformat(),
         "sample_size": len(seen),
         "source_ids": sorted({entry[2] for entry in seen.values()}),
+        "reviewed_works": [
+            {"work_id": work, "published": entry[0].isoformat(),
+             "angle": entry[1], "source_id": entry[2]}
+            for work, entry in sorted(seen.items())
+        ],
         "angle_counts": {angle: counts[angle] for angle in vocabulary},
         "unobserved_angles": [angle for angle in vocabulary if not counts[angle]],
         "status": "DESCRIPTIVE_SAMPLE" if seen else "INSUFFICIENT_DATA",
