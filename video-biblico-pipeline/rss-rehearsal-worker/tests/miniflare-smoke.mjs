@@ -1,0 +1,121 @@
+// Official local Cloudflare runtime integration; no deployed Worker/account.
+// Run with a pinned Wrangler installation in a disposable directory and
+// isolated loopback-only network namespace. The worker source is unchanged.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { preflight, reconcile } from "../tools/reconcile.mjs";
+
+if (process.argv.length !== 3) throw new Error("Usage: miniflare-smoke.mjs TEMP_WRANGLER_PREFIX");
+const localRequire = createRequire(resolve(process.argv[2], "node_modules/wrangler/package.json"));
+const { Miniflare } = localRequire("miniflare");
+
+const root = new URL("../", import.meta.url);
+const config = JSON.parse(readFileSync(new URL("wrangler.disabled.example.json", root), "utf8"));
+const schema = readFileSync(new URL("schema.sql", root), "utf8")
+  .split(";").map(statement => statement.trim()).filter(Boolean);
+const exportSql = readFileSync(new URL("readback.sql", root), "utf8");
+
+const slotMillis = Math.floor(Date.now() / 60000) * 60000;
+const slot = new Date(slotMillis).toISOString();
+const expected = await preflight(slot, config);
+
+function setup(enabled, persistence) {
+  return new Miniflare({
+    host: "127.0.0.1",
+    port: 0,
+    modules: true,
+    modulesRoot: fileURLToPath(root),
+    modulesRules: [{ type: "ESModule", include: ["**/*.mjs"] }],
+    scriptPath: fileURLToPath(new URL("src/index.mjs", root)),
+    compatibilityDate: config.compatibility_date,
+    bindings: { REHEARSAL_ENABLED: enabled ? "true" : "false", SYNTHETIC_SLOT_UTC: slot },
+    d1Databases: { SYNTHETIC_DB: config.d1_databases[0].database_id },
+    // Unset for ephemeral databases; the current Miniflare API accepts
+    // an explicit disposable resource path for restart testing.
+    ...(persistence ? { resourcePersistencePath: persistence } : {}),
+  });
+}
+
+async function withLocalRuntime(enabled, fn, { persistence, initialize = true } = {}) {
+  const mf = setup(enabled, persistence);
+  try {
+    const db = await mf.getD1Database("SYNTHETIC_DB");
+    if (initialize) {
+      const results = await db.batch(schema.map(sql => db.prepare(sql)));
+      assert.equal(results.length, 3);
+      assert.ok(results.every(result => result.success));
+    }
+    const worker = await mf.getWorker();
+    const dispatch = (at = slotMillis) => worker.scheduled({
+      scheduledTime: new Date(at), cron: "0 12 * * *",
+    });
+    const snapshot = async () => {
+      const row = await db.prepare(exportSql).first();
+      return reconcile(slot, expected.manifest_sha256, JSON.parse(row.receipt_json));
+    };
+    await fn({ db, dispatch, snapshot });
+  } finally {
+    await mf.dispose();
+  }
+}
+
+async function ok(dispatch, at) {
+  const result = await dispatch(at);
+  assert.equal(result.outcome, "ok");
+}
+
+await withLocalRuntime(false, async ({ dispatch, snapshot }) => {
+  await ok(dispatch);
+  assert.equal((await snapshot()).status, "NO_RESERVATION_OBSERVED");
+});
+console.log("PASS: workerd disabled synthetic slot, no reservation");
+
+const persistence = resolve(process.argv[2], "synthetic-d1-restart");
+let completedReceipt;
+await withLocalRuntime(true, async ({ dispatch, snapshot }) => {
+  await ok(dispatch, slotMillis - 60_000);
+  assert.equal((await snapshot()).status, "NO_RESERVATION_OBSERVED");
+  await Promise.all(Array.from({ length: 4 }, () => ok(dispatch)));
+  const receipt = await snapshot();
+  assert.equal(receipt.status, "SYNTHETIC_RECEIPT_PASS");
+  assert.equal(receipt.reservation_count, 1);
+  assert.equal(receipt.capture_count, 2);
+  assert.equal(receipt.outcome_count, 1);
+  assert.equal(receipt.hex_rows.length, 2);
+  await ok(dispatch);
+  assert.deepEqual(await snapshot(), receipt);
+  completedReceipt = receipt;
+}, { persistence });
+console.log("PASS: workerd scheduled delivery, concurrent reservation, D1 batch, pinned readback");
+
+await withLocalRuntime(true, async ({ dispatch, snapshot }) => {
+  assert.deepEqual(await snapshot(), completedReceipt);
+  await ok(dispatch);
+  assert.deepEqual(await snapshot(), completedReceipt);
+}, { persistence, initialize: false });
+console.log("PASS: workerd persisted reservation survives runtime restart");
+
+await withLocalRuntime(true, async ({ db, dispatch, snapshot }) => {
+  // Test-only constraint, not part of the Worker schema or production state.
+  await db.prepare("CREATE TRIGGER reject_us BEFORE INSERT ON synthetic_schedule_captures WHEN NEW.country = 'US' BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END").run();
+  let failed = false;
+  try {
+    const result = await dispatch();
+    failed = result.outcome !== "ok";
+  } catch {
+    failed = true;
+  }
+  assert.equal(failed, true);
+  const receipt = await snapshot();
+  assert.equal(receipt.status, "RESERVATION_UNRESOLVED");
+  assert.equal(receipt.reservation_count, 1);
+  assert.equal(receipt.capture_count, 0);
+  assert.equal(receipt.outcome_count, 0);
+  await ok(dispatch);
+  assert.deepEqual(await snapshot(), receipt);
+});
+console.log("PASS: workerd D1 batch rollback, no retry after committed reservation");
+console.log("LOCAL_WORKER_RUNTIME_PASS (synthetic only; no cloud deployment or source calls)");

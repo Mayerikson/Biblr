@@ -1,3 +1,13 @@
+## Unreleased — M2-01 official local Worker runtime smoke (2026-12-21)
+
+- Add discrete CI job for Miniflare/workerd using repository-pinned
+  Wrangler package; loopback-only test namespace, no real binding,
+  secrets, deploy configuration or cloud requests.
+- Test disabled/wrong scheduled slot, concurrent invocations,
+  D1 batch rollback, persistent reservation after restart, and exact
+  readback via existing reconciliation. Hosted smoke pending.
+- Local syntax, 14 Node unit and 2 Python integration tests PASS.
+
 ## Unreleased — M2-01 scheduler qualification/readback (2026-12-21)
 
 - Non-deployable disabled example, explicit no public/preview route or cron,

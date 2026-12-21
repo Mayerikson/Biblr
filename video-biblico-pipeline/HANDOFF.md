@@ -1,5 +1,14 @@
 # HANDOFF — Video Bíblico Pipeline
 
+> **M2-01 — emulador oficial do runtime, 21/12/2026:** PR #196
+> baseline 6e981fa, CI #2456/#2457 SUCCESS (1.312 testes + 151 subtests).
+> Job CI separado, sem deploy ou credenciais, testa o mesmo handler no
+> workerd/Miniflare e D1 local com isolamento de rede, duplicidade,
+> reinicialização, rollback e recibo pinado. Execução hospedada pendente.
+> Próxima ação: confirmar resultado exato do job, depois qualificar
+> canal privado de implantação. M2-01B PARTIAL/BLOCKED; R$0; WIP=1.
+
+
 > **M2-01 — qualificação pré-deploy e recibo sintético, 21/12/2026:** PR #196
 > baseline 2ada2aa, CI #2454/#2455 SUCCESS (1.312 testes + 151 subtests).
 > Painel Hello World oferece URL pública inicial; criação abandonada sem

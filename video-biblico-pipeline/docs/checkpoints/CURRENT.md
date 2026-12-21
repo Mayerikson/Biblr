@@ -650,3 +650,28 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   one authorized temporary synthetic invocation. Do not create a
   public placeholder or use Charon credentials. If credentials or
   permissions are needed, owner must specifically authorize scope.
+
+
+## 2026-12-21 — M2-01 local workerd/D1 compatibility job
+
+- ACTIVE BIBLR-MVP2-MOTION-001, IN-SCOPE, WIP=1, R$0. Exact baseline
+  6e981fa4bbd8bfd7058b026869823dc12d62c4e6; CI #2456/#2457 SUCCESS,
+  1,312 tests + 151 subtests. PR #196 draft, not merged.
+- Added independent CI job `rss-local-runtime` and synthetic smoke
+  harness against Miniflare/workerd from already pinned Wrangler
+  4.175.0. No deployments, schedules, cloud credentials or account
+  bindings; separate local D1 and disposable persistence path;
+  loopback-only network namespace after official npm install.
+  Tests scheduled events, disabled/invalid slot, concurrency, repeat
+  after restart, batch rollback and pre-write pinned readback.
+- Local Node syntax, 14 unit tests and 2 Python integrations PASS.
+  Full local pytest NOT_RUN (dependency absent). Official emulator
+  NOT_RUN locally (dependency not installed); exact-head hosted
+  smoke pending. Independent false. Rollback: revert isolated CI job
+  and smoke, no cloud changes or migration.
+- Reuse existing schema and readback; official Miniflare docs/SDK API
+  checked. AVP YAML/board/focus unchanged; ICS paused, PIA frozen.
+  No extra production dependency or product scope expansion.
+- M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN; market demand UNKNOWN.
+  **Next single action:** verify exact-head local-runtime job, then
+  qualify private deployment channel. No real source acquisition.

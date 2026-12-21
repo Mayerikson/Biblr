@@ -736,3 +736,30 @@ synthetic schedule with no public endpoint, cost increase, additional
 permissions or sources. If a one-time operator CLI authentication is
 needed, confirm scope before initiating it. No ongoing personal-PC
 collection or commitment to any vendor.
+
+### Provider-runtime compatibility smoke (local CI only)
+
+Baseline exact PR #196 6e981fa: push #2456 and PR #2457 SUCCESS,
+1,312 tests and 151 subtests. The prior Node SQLite adapter provided
+SQL and failure-injection tests but did not exercise the provider's
+local runtime binding. Add an independent CI job (only contents: read,
+no persisted Git checkout credentials), using the same pinned official
+Wrangler 4.175.0 dependency already present in this repository.
+No workflow schedule, deployment or cloud secret. Package installation
+precedes a loopback-only Linux network namespace; the test process
+runs unprivileged with a cleared environment and synthetic dummy
+D1 binding. No Google/other data sources, no operational State, no
+Charon change. Test resource directory removed after completion.
+
+Official references checked 2026-12-21: [Miniflare overview](https://developers.cloudflare.com/workers/testing/miniflare/),
+[scheduled delivery API](https://developers.cloudflare.com/workers/testing/miniflare/core/scheduled/),
+[D1 test binding](https://developers.cloudflare.com/workers/testing/miniflare/storage/d1/),
+and [SDK API reference](https://github.com/cloudflare/workers-sdk/blob/main/packages/miniflare/README.md).
+Test exact Worker source, synthetic schema and reconciler without new
+production dependencies. Covers disabled/wrong slot, concurrent
+delivery, permanent reservation after restart with persisted local
+data, transaction failure rollback and pinned readback. The existing
+test suite remains intact; local emulator execution NOT_RUN until CI
+can install the pinned dependency. No inference of provider-hosted
+cron delivery, D1 quota, transport or billing even if emulator passes.
+No portfolio transition or reopening of #197/#198 and AVP #41/#42.

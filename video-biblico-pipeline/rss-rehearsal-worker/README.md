@@ -69,3 +69,22 @@ node rss-rehearsal-worker/tools/reconcile.mjs reconcile 2026-12-21T12:00:00.000Z
 
 No output may be interpreted as real trend evidence or source authorization.
 No automatic reset/migration/retry/deploy is included.
+
+## Official local runtime integration
+
+The CI `rss-local-runtime` job installs the repository's existing
+pinned Wrangler package in disposable storage and uses its Miniflare
+dependency. The actual scheduled handler and D1-compatible schema run
+inside local workerd with a dummy D1 binding and loopback-only network
+namespace, never `wrangler deploy` or `--remote`. No live data, secret,
+production or Charon binding. The package install is outside that
+network namespace, as it requires the official npm registry.
+
+The smoke harness delivers scheduled events, tests disabled/wrong
+slot, concurrent reservation and duplicate delivery, confirms the
+single reservation survives local runtime disposal/restart in a
+temporary persistence path, injects a D1 batch constraint failure,
+and reconciles the one-shot readback using the pre-write pin. Storage
+is discarded at the end. The official local emulator and the prior
+Node SQLite unit tests are complementary, not evidence of actual
+cloud deployment, cron delivery, billing or source rights.
