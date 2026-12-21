@@ -269,5 +269,7 @@ def test_task_candidates_are_consultative_and_fail_closed():
     assert result["documentary-narration"]["status"] == "INSUFFICIENT_DATA"
     for rows in ([], [row, row], [dict(row, status="DRY_RUN")],
                  [dict(row, estimated_cost_brl=1)], [dict(row, raw_output="invalid")],
-                 [dict(row, price_quote={})]):
+                 [dict(row, price_quote={})], [dict(row, price_quote="invalid")],
+                 [dict(row, estimated_cost_brl=False)],
+                 [dict(row, price_quote={"provider_review": "invalid"})]):
         assert benchmark.summarize_task_candidates(rows)[case["id"]]["status"] == "INSUFFICIENT_DATA"
