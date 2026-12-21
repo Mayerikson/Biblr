@@ -339,3 +339,29 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   recorded; allowed execution environment still unavailable. Next:
   execute one bounded BR/US public RSS round in permitted runtime with
   private persistent State and verify collection/read-only report.
+
+## 2026-12-21 — M2-01 unified research evidence in market briefs
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0 incremental.
+  #196 baseline 53ba34401d8b68e4ba5aedad972478a753584459, exact-head
+  push #2432 and PR #2433 SUCCESS (1,261 tests + 87 subtests on PR);
+  draft, not main. Canonical portfolio unchanged; ICS paused, PIA frozen.
+- Reused `opportunity_evidence.build_index/for_identity` in
+  `market_opportunities.py`: opt-in bounded local observations and
+  existing receipt with original pilot date, default configured State or
+  explicit private DB. Curated-only identity, no new collection or fixture
+  requirement; source, unit, market, window/payload preserved, no score.
+  Same research evidence for discovery and owner proposal, including
+  curated owner without RSS. Invalid requested input fails closed; partial
+  receipt and unattached rows explicit. No promotion of technical topics
+  or disclosure of private runtime evidence.
+- 20 market and 13 country unittest cases PASS (six extra market tests);
+  compileall and diff check PASS. Added end-to-end synthetic fixture
+  receipt re-verification + RSS integration test for hosted CI; local
+  pytest unavailable, not yet run locally. Independent: false.
+- Transversal: #197/#198 and AVP #41/#42 audit retained; reused existing
+  Biblr contracts in place instead of another collector, index or evaluator.
+  No new provider, dependency, workflow, research or data collection.
+  M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN. Owner BR/US authorization
+  retained. Next: run one authorized BR/US RSS round on a permitted runtime
+  with private State and verify the resulting evidence; no theme selection.

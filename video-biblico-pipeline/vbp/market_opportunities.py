@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import sqlite3
 
-from . import country_opportunities as briefs, source_ingestion
+from . import country_opportunities as briefs, opportunity_evidence, source_ingestion
 from .intelligence_registry import normalize_alias, LOCALES
 from .registry_reporting import RegistryManifest
 
@@ -197,7 +197,9 @@ def _temporal(key: tuple | None, coverage, listings) -> list[dict]:
 
 def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest | None = None,
            topic: str | None = None, locale: str | None = None, limit: int = 20,
-           lookback_days: int = DEFAULT_LOOKBACK_DAYS) -> dict:
+           lookback_days: int = DEFAULT_LOOKBACK_DAYS,
+           observations_path: Path | None = None, pilot_db: Path | None = None,
+           pilot_as_of: date | None = None) -> dict:
     if type(as_of) is not date or type(limit) is not int or not 1 <= limit <= 50:
         raise ValueError("invalid report date or limit")
     if type(lookback_days) is not int or not 1 <= lookback_days <= MAX_LOOKBACK_DAYS:
@@ -216,6 +218,13 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
         locale = "pt-BR" if locale is None else locale
         if not isinstance(locale, str) or locale not in LOCALES:
             raise ValueError("unsupported proposal locale")
+    # The receipt stored in this State is opt-in; never reopen the pilot or
+    # guess its date. A separate private existing State can be supplied.
+    if pilot_as_of is not None and pilot_db is None:
+        pilot_db = db_path
+    evidence_index, evidence_summary = opportunity_evidence.build_index(
+        manifest=manifest, as_of=as_of, countries=countries,
+        observations_path=observations_path, pilot_db=pilot_db, pilot_as_of=pilot_as_of)
     markets, history = _load(db_path, countries, start, as_of)
     coverage, listings = _history_index(history, manifest)
     groups = {}
@@ -231,6 +240,7 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
                             key=":".join(key), owner_selected=False, scope="TREND_REVIEW_CANDIDATE")
         card["trend_evidence"] = group["signals"]
         card["temporal_presence"] = _temporal(key, coverage, listings)
+        card["research_evidence"] = opportunity_evidence.for_identity(evidence_index, card["identity"])
         card["market_presence"] = [
             {"country": market["country"],
              "status": ("LISTED" if any(s["country"] == market["country"] for s in group["signals"])
@@ -245,6 +255,8 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
         owner = briefs._owner_card(topic, locale, manifest, {"candidates": []}, {})
         same = groups.get(("topic", owner["identity"]["topic_id"])) if owner["identity"]["status"] == "MATCHED" else None
         owner["trend_evidence"] = same["signals"] if same else []
+        owner["matches_discovered_candidate_id"] = owner["candidate_id"] if same else None
+        owner["research_evidence"] = opportunity_evidence.for_identity(evidence_index, owner["identity"])
         owner["identity_review_candidates"] = [
             {**s, "status": "EXACT_TEXT_ONLY_REVIEW_REQUIRED"}
             for key, group in groups.items() if key[0] == "term"
@@ -269,6 +281,14 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
             "HISTORICAL_LISTING_LINKED_FOR_REVIEW" if any(
                 row["listing_day_count"] for row in owner["temporal_presence"]) else
             "UNKNOWN_NO_CURATED_LINK")
+        # The shared card helper also serves the Wikimedia page workflow.
+        # Do not report a page-specific evidence status for the RSS mode.
+        owner["evidence_status"] = (
+            "CANONICAL_TREND_ITEMS_LISTED" if same else
+            "HISTORICAL_CANONICAL_TREND_LISTING" if
+            owner["trend_evidence_status"] == "HISTORICAL_LISTING_LINKED_FOR_REVIEW" else
+            "NO_CANONICAL_TREND_EVIDENCE_UNKNOWN" if owner_key is not None else
+            "TOPIC_IDENTITY_REVIEW_REQUIRED")
     return {
         "schema_version": 1, "mode": "offline_market_trend_opportunities",
         "as_of": as_of.isoformat(), "status": "INSUFFICIENT_DATA",
@@ -280,6 +300,7 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
                             "window_semantics": "snapshot_selection_not_complete_day_coverage",
                             "market_coverage": list(coverage.values()),
                             "consistent_demand": "UNKNOWN"},
+        "research_evidence_summary": evidence_summary,
         "discovery": {"total_cards": len(groups), "returned_cards": len(cards),
                       "ordering": "canonical_identity_then_exact_market_term_not_ranked",
                       "cards": cards, "recommendation": None},
@@ -297,5 +318,9 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
             "do not prove independent observations, momentum or consistent demand.",
             "Latest persisted observation may differ from the latest transport attempt; "
             "same-day identical payloads can be deduplicated by ingestion.",
+            "Optional research evidence is linked only by curated identity; bibliography "
+            "and edition attention are not market demand.",
+            "Relative-interest series remain independent by exact source, term, market, "
+            "locale, window and payload; structural comparability is not source approval.",
         ],
     }

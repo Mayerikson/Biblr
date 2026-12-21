@@ -10,7 +10,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from vbp import cli, market_opportunities, source_ingestion, trend_intelligence
+from vbp import cli, market_opportunities, source_ingestion, trend_intelligence, opportunity_evidence, source_pilot
 from vbp.intelligence_registry import Alias, CanonicalTopic, CanonicalTopicRegistry, SourceRegistry
 from vbp.registry_reporting import RegistryManifest
 from vbp.state import State
@@ -287,6 +287,156 @@ class MarketOpportunityTests(unittest.TestCase):
         self.assertEqual(report["temporal_window"]["market_coverage"][0]["missing_snapshot_dates"],
                          ["2026-12-18", "2026-12-19", "2026-12-20"])
         self.assertFalse(report["ranking_authorized"])
+
+    def observation(self, day, *, query="Tema sintético", country="BR", locale="pt-BR",
+                    digest="b" * 64, value=42, source="trends.csv",
+                    metric="relative_search_interest", unit="index_0_100"):
+        return {"source_id": source, "query": query, "country": country, "locale": locale,
+                "metric": metric, "unit": unit, "window_start": day, "window_end": day,
+                "collected_at": NOW.isoformat(), "payload_sha256": digest, "value": value,
+                "coverage": "unknown", "series_id": "synthetic-export", "granularity": "day"}
+
+    def bundle(self, rows):
+        path = self.root / "observations.json"
+        path.write_text(json.dumps({"schema_version": 1, "observations": rows}), encoding="utf-8")
+        return path
+
+    def test_same_research_evidence_for_discovery_and_proposal_without_merging_metrics(self):
+        self.seed()
+        path = self.bundle([
+            self.observation("2026-12-17", value=30),
+            self.observation("2026-12-18", value=40),
+            self.observation("2026-12-19", country="US", query="Synthetic topic", locale="en", value=55),
+            self.observation("2026-12-19", digest="c" * 64),
+            self.observation("2026-12-19", country="ZZ", source="wikimedia.pageviews",
+                             metric="pageviews_user_all_access", unit="views", value=100),
+            self.observation("2026-12-19", country="GB"),
+            self.observation("2026-12-19", query="Unmapped synthetic"),
+        ])
+        before = self.path.read_bytes()
+        with patch("socket.create_connection", side_effect=AssertionError("offline only")):
+            result = self.review(manifest=MANIFEST, topic="Tema sintético", observations_path=path)
+        self.assertEqual(self.path.read_bytes(), before)
+        owner = result["owner_proposal"]
+        first = result["discovery"]["cards"][0]
+        self.assertEqual(owner["research_evidence"], first["research_evidence"])
+        self.assertEqual(owner["matches_discovered_candidate_id"], first["candidate_id"])
+        self.assertEqual(owner["evidence_status"], "CANONICAL_TREND_ITEMS_LISTED")
+        series = owner["research_evidence"]["temporal_series"]
+        self.assertEqual(len(series), 4)
+        self.assertEqual({r["country"] for r in series}, {"BR", "US", "ZZ"})
+        comparable = [r for r in series if r["comparability"] == "STRUCTURALLY_COMPARABLE"]
+        self.assertEqual(len(comparable), 1)
+        self.assertEqual([p["value"] for p in comparable[0]["points"]], [30, 40])
+        self.assertEqual(0, comparable[0]["metadata_eligible_count"])
+        self.assertEqual(owner["research_evidence"]["demand"], "REVIEW_REQUIRED")
+        self.assertEqual(result["market_demand"], "UNKNOWN")
+        self.assertEqual(result["research_evidence_summary"]["unattached_observation_rows"], 2)
+        self.assertIsNone(owner["assessment"]["opportunity_score"])
+        self.assertFalse(result["ranking_authorized"])
+        self.assertEqual(owner["assessment"]["dimensions"], {})
+
+    def test_historical_evidence_available_without_rss_for_curated_owner(self):
+        State(self.path)
+        bundle = self.bundle([self.observation("2026-12-17"), self.observation("2026-12-18")])
+        result = self.review(manifest=MANIFEST, topic="Tema sintético", observations_path=bundle)
+        self.assertEqual(result["discovery"]["total_cards"], 0)
+        owner = result["owner_proposal"]
+        self.assertEqual(owner["evidence_status"], "NO_CANONICAL_TREND_EVIDENCE_UNKNOWN")
+        self.assertEqual(owner["research_evidence"]["temporal_series"][0]["period_count"], 2)
+        self.assertEqual(owner["temporal_presence"][0]["status"], "NO_VALID_SNAPSHOT_UNKNOWN")
+        self.assertEqual(result["market_demand"], "UNKNOWN")
+        self.assertFalse(result["comparison"]["owner_topic_rejected"])
+        self.assertIsNone(owner["assessment"]["opportunity_score"])
+
+    def test_receipt_explicit_opt_in_default_state_and_bibliography_is_not_demand(self):
+        self.seed()
+        plan = source_pilot.build_plan(AS_OF, second_source=source_pilot.CROSSREF)
+        request = plan.requests[1]
+        manifest = RegistryManifest(SourceRegistry([]), CanonicalTopicRegistry([
+            CanonicalTopic("synthetic-topic", "Synthetic", (
+                Alias("pt-BR", plan.requests[0].term), Alias("pt-BR", "Tema sintético"),
+                Alias("en", "Synthetic topic")), "synthetic"),
+        ]), "a" * 64)
+        receipt = {"status": "RECEIPT_PARTIAL", "verified_successful_captures": 1,
+                   "captures": [{"id": request.id, "source_id": request.source_id,
+                                 "evidence": {"capture_sha256": "a" * 64,
+                                              "request_sha256": request.request_sha256,
+                                              "payload_sha256": "b" * 64,
+                                              "captured_at": NOW.isoformat(),
+                                              "converted": [{"doi": "10.9999/synthetic",
+                                                             "title": "Synthetic", "type": "journal-article"}]}}]}
+        with patch.object(opportunity_evidence.source_pilot_diagnostics, "verify_receipt",
+                          return_value=receipt) as verify, \
+                patch("socket.create_connection", side_effect=AssertionError("offline only")):
+            no_pilot = self.review(manifest=manifest, topic="Tema sintético")
+            verify.assert_not_called()
+            self.assertEqual(no_pilot["research_evidence_summary"]["pilot_receipt_status"], "NOT_PROVIDED")
+            report = self.review(manifest=manifest, topic="Tema sintético", pilot_as_of=AS_OF)
+            verify.assert_called_once_with(AS_OF, db_path=self.path, include_evidence=True)
+            owner = report["owner_proposal"]
+            self.assertEqual(owner["research_evidence"], report["discovery"]["cards"][0]["research_evidence"])
+            self.assertEqual(owner["research_evidence"]["bibliographic_candidate_count"], 1)
+            self.assertEqual(owner["research_evidence"]["factual_feasibility"], "RELEVANCE_REVIEW_REQUIRED")
+            self.assertEqual(owner["research_evidence"]["demand"], "UNKNOWN")
+            self.assertEqual(report["research_evidence_summary"]["pilot_receipt_status"], "RECEIPT_PARTIAL")
+            self.assertFalse(report["ranking_authorized"])
+            unknown = self.review(manifest=MANIFEST, topic="Tema sintético", pilot_as_of=AS_OF,
+                                  pilot_db=self.root / "alternate.sqlite")
+            self.assertEqual(verify.call_args.kwargs["db_path"], self.root / "alternate.sqlite")
+            self.assertEqual(unknown["research_evidence_summary"]["unattached_pilot_captures"], 1)
+            self.assertEqual(unknown["owner_proposal"]["research_evidence"]["bibliography"], [])
+
+    def test_evidence_inputs_fail_closed_without_registry_or_valid_receipt(self):
+        State(self.path)
+        before = self.path.read_bytes()
+        bundle = self.bundle([self.observation("2026-12-17")])
+        for changes in (
+            {"observations_path": bundle},
+            {"pilot_as_of": AS_OF},
+            {"manifest": MANIFEST, "pilot_db": self.path},
+            {"manifest": MANIFEST, "pilot_as_of": AS_OF + timedelta(days=1)},
+            {"manifest": MANIFEST, "pilot_as_of": AS_OF},
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.review(**changes)
+        self.assertEqual(self.path.read_bytes(), before)
+        with patch.object(opportunity_evidence.source_pilot_diagnostics, "verify_receipt",
+                          side_effect=ValueError("tampered receipt")):
+            with self.assertRaises(ValueError):
+                self.review(manifest=MANIFEST, pilot_as_of=AS_OF)
+        duplicate = self.bundle([self.observation("2026-12-17")] * 2)
+        with self.assertRaises(ValueError):
+            self.review(manifest=MANIFEST, observations_path=duplicate)
+
+    def test_exact_text_not_linked_to_unresolved_proposal(self):
+        self.seed()
+        bundle = self.bundle([self.observation("2026-12-17", query="Outro termo")])
+        result = self.review(manifest=MANIFEST, topic="Outro termo", observations_path=bundle)
+        self.assertEqual(result["owner_proposal"]["research_evidence"]["temporal_series"], [])
+        self.assertEqual(result["research_evidence_summary"]["unattached_observation_rows"], 1)
+        self.assertEqual(result["owner_proposal"]["evidence_status"], "TOPIC_IDENTITY_REVIEW_REQUIRED")
+        self.assertFalse(result["comparison"]["owner_topic_rejected"])
+
+    def test_cli_optional_evidence_arguments_and_bad_date(self):
+        State(self.path)
+        bundle = self.bundle([self.observation("2026-12-19")])
+        base = ["sources", "market-opportunities", "--as-of", AS_OF.isoformat(),
+                "--registry", "synthetic.json", "--topic", "Tema sintético",
+                "--observations", str(bundle)]
+        with patch.object(cli, "load_config", return_value=SimpleNamespace(workspace=self.root)), \
+                patch.object(cli.registry_reporting, "load_registry_manifest", return_value=MANIFEST), \
+                patch.object(cli, "_state", side_effect=AssertionError("no State")), \
+                patch("socket.create_connection", side_effect=AssertionError("no network")), \
+                contextlib.redirect_stdout(io.StringIO()) as out, \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(cli.main(base), 3)
+            result = json.loads(out.getvalue())
+            self.assertEqual(result["research_evidence_summary"]["observation_rows"], 1)
+            self.assertEqual(result["owner_proposal"]["research_evidence"]["temporal_series"][0]["period_count"], 1)
+            self.assertEqual(cli.main(base + ["--pilot-as-of", "20261220"]), 2)
+            self.assertEqual(cli.main(base + ["--pilot-db", str(self.path)]), 2)
+            self.assertNotIn(str(self.root), err.getvalue())
 
     def test_cli_no_state_creation_no_network(self):
         State(self.path)

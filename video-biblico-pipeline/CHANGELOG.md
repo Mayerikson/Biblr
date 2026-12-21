@@ -1,3 +1,13 @@
+## Unreleased — M2-01 unified research evidence in market cards (2026-12-21)
+
+- Reused the existing evidence index and receipt verifier in
+  `sources market-opportunities`, with explicit local observation bundle
+  and consumed pilot date/optional State opt-in. Discovery and proposal
+  use the same curated identity and research evidence without ranking.
+- 20 market + 13 country unittest cases PASS; added end-to-end synthetic
+  receipt/RSS integration test for hosted CI. No real collection,
+  dependency or new editorial/source approval.
+
 ## Unreleased — M2-01 bounded temporal listing evidence (2026-12-21)
 
 - Extended existing read-only market opportunity reports with a bounded

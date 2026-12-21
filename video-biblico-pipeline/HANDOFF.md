@@ -1,5 +1,15 @@
 # HANDOFF — Video Bíblico Pipeline
 
+> **M2-01 — evidência unificada, 21/12/2026:** PR #196 baseline 53ba344,
+> CI #2432/#2433 SUCCESS. `market-opportunities` reaproveita
+> `opportunity_evidence` nos modos descoberta e tema livre com
+> `--observations` e/ou `--pilot-as-of` opcionais e registry curado.
+> RSS, histórico relativo, atenção e bibliografia separados; sem score
+> ou consulta nova. 20+13 testes locais PASS; integração de recibo
+> sintético extra aguarda CI. Próxima ação: execução real delimitada BR/US
+> em runtime autorizado com State privado.
+
+
 > **M2-01 — revisão temporal, 21/12/2026:** PR #196 baseline 8f1788f,
 > CI #2430/#2431 SUCCESS. `sources market-opportunities --lookback-days 14`
 > distingue dias de presença do termo, payloads repetidos/distintos,

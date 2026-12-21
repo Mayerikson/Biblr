@@ -279,3 +279,55 @@ def test_verified_pilot_projection_feeds_two_way_brief_without_new_dispatch(tmp_
     assert review["pilot_subjects"][0]["pilot_evidence"][1]["bibliographic_records"] > 0
     assert not review["ranking_authorized"]
     assert calls == original_calls
+
+
+def test_verified_receipt_and_synthetic_rss_share_market_cards_without_new_dispatch(tmp_path, monkeypatch):
+    from vbp import market_opportunities, source_ingestion
+    from vbp.intelligence_registry import Alias, CanonicalTopic, CanonicalTopicRegistry, SourceRegistry
+    from vbp.registry_reporting import RegistryManifest
+
+    state, plan, _, _, calls = simulated_round(tmp_path, monkeypatch)
+    original_calls = list(calls)
+    manifest = RegistryManifest(SourceRegistry([]), CanonicalTopicRegistry([
+        CanonicalTopic("synthetic-review", "Test identity", (
+            Alias("pt-BR", plan.requests[0].term), Alias("pt-BR", "Synthetic owner alias"),
+        ), "synthetic test"),
+    ]), "a" * 64)
+    requested = []
+
+    def synthetic_rss(country):
+        requested.append(country)
+        assert country == "BR"
+        return b"<rss><channel><item><title>Synthetic owner alias</title></item></channel></rss>"
+
+    result = source_ingestion.collect(state, sources=["trends.rss"], geos=["BR"],
+                                      network_authorized=True, trend_fetcher=synthetic_rss, now=NOW)
+    assert result["status"] == "ok"
+    assert requested == ["BR"]
+    before = state.db_path.read_bytes()
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("report must not use the network or collect")
+
+    monkeypatch.setattr("socket.create_connection", unexpected)
+    monkeypatch.setattr(source_ingestion, "collect", unexpected)
+    report = market_opportunities.review(
+        AS_OF, ["BR"], db_path=state.db_path, manifest=manifest,
+        topic="Synthetic owner alias", pilot_as_of=AS_OF)
+    owner = report["owner_proposal"]
+    evidence = owner["research_evidence"]
+    assert evidence == report["discovery"]["cards"][0]["research_evidence"]
+    assert owner["trend_evidence"] == report["discovery"]["cards"][0]["trend_evidence"]
+    assert owner["temporal_presence"][0]["listing_day_count"] == 1
+    assert evidence["bibliographic_candidate_count"] > 0
+    assert evidence["bibliography"][0]["verification"] == "NORMALIZED_RECEIPT_VERIFIED_RAW_NOT_RETAINED"
+    assert evidence["temporal_series"][0]["country"] == "ZZ"
+    assert evidence["temporal_series"][0]["verification"] == "RAW_RECEIPT_REVERIFIED"
+    assert evidence["temporal_series"][0]["period_count"] == 14
+    assert report["research_evidence_summary"]["pilot_receipt_status"] == "RECEIPT_PASS"
+    assert report["research_evidence_summary"]["pilot_captures"] == 4
+    assert report["market_demand"] == evidence["demand"] == "UNKNOWN"
+    assert report["network_requests"] == 0 and not report["ranking_authorized"]
+    assert owner["assessment"]["opportunity_score"] is None
+    assert calls == original_calls and requested == ["BR"]
+    assert state.db_path.read_bytes() == before

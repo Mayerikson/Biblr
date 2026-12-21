@@ -1440,6 +1440,9 @@ def main(argv: list[str] | None = None) -> int:
     mt.add_argument("--limit", type=int, default=20, help="até 50 cartões")
     mt.add_argument("--lookback-days", type=int, default=14,
                     help="janela descritiva UTC de 1 a 30 dias (padrão 14)")
+    mt.add_argument("--observations", type=Path, help="bundle local de observações v1 (metadata only)")
+    mt.add_argument("--pilot-as-of", help="dia UTC do plano original do piloto; opt-in, sem novas consultas")
+    mt.add_argument("--pilot-db", type=Path, help="SQLite existente do piloto, opcional (padrão: State configurado)")
 
     country = sources_sub.add_parser("country-discovery", help="planeja/reproduz descoberta Wikimedia por país, offline")
     country.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
@@ -1588,10 +1591,14 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("--as-of must use YYYY-MM-DD")
             manifest = registry_reporting.load_registry_manifest(args.registry) if args.registry else None
             cfg = load_config(args.config)
+            pilot_as_of = date.fromisoformat(args.pilot_as_of) if args.pilot_as_of is not None else None
+            if pilot_as_of is not None and pilot_as_of.isoformat() != args.pilot_as_of:
+                raise ValueError("--pilot-as-of must use YYYY-MM-DD")
             report = market_opportunities.review(
                 as_of, args.country or ["BR", "US"], db_path=cfg.workspace / "estado.sqlite3",
                 manifest=manifest, topic=args.topic, locale=args.locale, limit=args.limit,
-                lookback_days=args.lookback_days)
+                lookback_days=args.lookback_days, observations_path=args.observations,
+                pilot_db=args.pilot_db, pilot_as_of=pilot_as_of)
             _print(report)
             return 0 if all(m["status"] == "SNAPSHOT_AVAILABLE" for m in report["markets"]) else 3
         except (OSError, ValueError, OverflowError, TypeError, sqlite3.Error, KeyError):

@@ -211,3 +211,52 @@ market identity and source review, before inferring demand. RSS alone is
 censored trend presence, not search volume, audience fit, statistical
 independence, or a reliable time-series of interest magnitude. No network,
 data mutation, provider activation, new dependency or source promotion.
+
+### Unified research evidence in market opportunity cards
+
+The same market command can now opt into the already-implemented local
+research-evidence projection, without requiring Wikimedia geographic
+fixtures or initiating another collection. It uses the existing
+`opportunity_evidence.build_index` and `for_identity` contract shared by
+country opportunity briefs.
+
+```text
+python scripts/vbp.py sources market-opportunities --as-of 2026-12-21 --country BR --country US --registry config/intelligence-registry.example.json --topic "Tema de minha escolha" --observations observations.json --pilot-as-of 2026-12-20
+```
+
+The paths and dates are examples; use an existing locally curated registry
+and supplied observation bundle, not invented or default production
+identity. Either evidence option can be omitted independently.
+`--observations` accepts the existing bounded local observation bundle.
+`--pilot-as-of` explicitly requests verification of an existing one-shot
+receipt at the configured State path; optional `--pilot-db` points to a
+different existing private State and requires the original pilot date.
+No automatic receipt lookup, retry, default date or live request occurs.
+An invalid, missing or mismatched requested receipt/bundle fails closed
+(exit 2), instead of silently fabricating evidence. Registry is required
+when either option is used; report date cannot precede the pilot date.
+The RSS State must still exist, even if there are no RSS snapshots.
+
+Each returned discovery card and optional owner proposal gets the same
+`research_evidence` schema: independently scoped historical relative
+interest, edition attention (ZZ rather than invented country audience),
+and normalized bibliographic candidates from the verified receipt.
+Only an unambiguous curated alias links evidence to a topic; sources,
+countries, locales, windows, export/capture payloads and units remain
+separate. Structural comparability and metadata eligibility are distinct;
+partial receipt status and unmatched rows are reported. Original Crossref
+raw capture is not claimed reverified. Existing source and editorial
+approval gates are unchanged. An unmatched topic gets empty evidence,
+not a negative judgment. A curated owner proposal can receive research
+evidence even when no RSS candidates are available.
+
+Discovery remains latest saved RSS, unranked; the evidence bundle does
+not promote historical or technical pilot subjects as suggestions.
+`matches_discovered_candidate_id` links a curated owner proposal to the
+current RSS candidate if present, even outside the returned card limit.
+One-shot receipt date is independent of the temporal RSS lookback window.
+Research evidence is a separate review input, not an automatic score,
+factual claim approval, audience attribution or consistent-demand proof.
+The report can contain local unpublished topic names, research titles,
+DOIs, capture metadata and temporal values: keep the full report and
+State private, share only approved sanitized summaries.
