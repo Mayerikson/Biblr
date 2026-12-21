@@ -85,3 +85,21 @@ class EditorialCoverageTests(unittest.TestCase):
                     self.review([row])
         with self.assertRaises(ValueError):
             self.review([self.row(published=None)])
+
+    def test_hypothesis_distinguishes_absence_from_missing_classification(self):
+        from vbp.editorial_coverage import review_editorial_hypothesis
+        for rows, expected in (
+            ([], "INSUFFICIENT_DATA"),
+            ([self.row()], "INSUFFICIENT_DATA"),
+            ([self.row(narrative_structure="chronology")], "NOT_OBSERVED_IN_REVIEWED_ANGLE"),
+            ([self.row(narrative_structure="investigation")], "OBSERVED"),
+        ):
+            with self.subTest(expected=expected):
+                sample = dict(topic="example", market="BR", locale="pt-BR",
+                              start="2026-01-01", end="2026-01-31",
+                              angles=["history"], records=rows)
+                result = review_editorial_hypothesis(sample=sample, angle="history",
+                                                     narrative_structure="investigation")
+                self.assertEqual(result["status"], expected)
+                self.assertFalse(result["market_gap_confirmed"])
+                self.assertIsNone(result["recommendation"])
