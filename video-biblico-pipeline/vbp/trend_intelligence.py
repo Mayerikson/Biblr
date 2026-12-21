@@ -324,16 +324,23 @@ def _csv_header(raw: str) -> tuple[str, int, list[str]]:
     raise TrendIntelligenceError("cabeçalho CSV inválido: use Month/Week/Day/Date ou equivalente em português")
 
 
-def _history_term(header: str, geo: str) -> str:
-    term = header.strip()
-    match = re.fullmatch(r"(.+):\s*\(([^()]+)\)", term)
+def _history_market_suffix(header: str):
+    """Return a recognized explicit market suffix, not a guessed geography."""
+    match = re.fullmatch(r"(.+):\s*\(([^()]+)\)", header.strip())
     if match:
         label = normalize_term(match[2])
         if label in MARKET_LABELS or label.upper() in ISO_GEOS:
-            market = MARKET_LABELS.get(label, label.upper())
-            if market != geo:
-                raise TrendIntelligenceError("mercado no cabeçalho diverge de --geo")
-            term = match[1].strip()
+            return match, MARKET_LABELS.get(label, label.upper())
+    return None, None
+
+
+def _history_term(header: str, geo: str) -> str:
+    term = header.strip()
+    match, market = _history_market_suffix(term)
+    if match:
+        if market != geo:
+            raise TrendIntelligenceError("mercado no cabeçalho diverge de --geo")
+        term = match[1].strip()
     if not term or len(term) > 500:
         raise TrendIntelligenceError("termo CSV vazio ou acima de 500 caracteres")
     return term
@@ -357,12 +364,17 @@ def parse_history_csv(payload: bytes, geo: str) -> dict:
     if len(terms) > 100 or len(set(keys)) != len(keys):
         raise TrendIntelligenceError("CSV com mais de 100 termos ou cabeçalhos repetidos")
     stream = io.StringIO(raw, newline="")
+    category_preamble = []
     for _ in range(offset):
-        stream.readline()
+        line = stream.readline().strip()
+        if re.match(r'^\s*"?(?:category|categoria)\s*:', line, re.I):
+            category_preamble.append(line)
     reader = csv.reader(stream, delimiter=delimiter, strict=True)
     records = {}
     missing = 0
     granularity = None
+    periods = set()
+    duplicate_period_rows = 0
     try:
         for row in reader:
             line = offset + reader.line_num
@@ -378,6 +390,9 @@ def parse_history_csv(payload: bytes, geo: str) -> dict:
                 granularity = len(period)
             if granularity != len(period):
                 raise TrendIntelligenceError(f"linha {line}: granularidade mista")
+            if period in periods:
+                duplicate_period_rows += 1
+            periods.add(period)
             for column, (term, key, original) in enumerate(zip(terms, keys, header[1:]), start=1):
                 value = row[column].strip()
                 if value.casefold() in {"", "-", "na", "n/a", "null"}:
@@ -405,7 +420,10 @@ def parse_history_csv(payload: bytes, geo: str) -> dict:
         raise TrendIntelligenceError("nenhuma observação válida no CSV")
 
     return {"terms": terms, "records": records, "missing": missing,
-            "header": normalize_term(header[0]), "sha256": digest}
+            "header": normalize_term(header[0]), "sha256": digest,
+            "header_markets": [_history_market_suffix(cell)[1] for cell in header[1:]],
+            "category_preamble": category_preamble, "periods": sorted(periods),
+            "duplicate_period_rows": duplicate_period_rows}
 
 
 def import_history_csv(state, path: Path, *, geo: str = "BR") -> dict:

@@ -367,3 +367,10 @@ by digest. The summary's `observation_bundle_sha256s` lists originals;
 legacy singular field is unchanged for one bundle, null for multiple.
 Each bundled series identifies its own bundle hash. No source approval,
 ranking, actual market or demand claim. Keep all real inputs/reports private.
+
+For a locally held daily single-search-term historical export, use the
+optional [strict export context check](TREND-OBSERVATION-BRIDGE.md#strict-daily-csv-export-context-optional-m2-01)
+before passing its bundle to either opportunity command. Keep the original
+CSV, context and audit private and compare the audit's bundle digest to the
+series' `observation_bundle_sha256`. The existing cards still describe
+local metadata only; a matching declaration is not independently attested.

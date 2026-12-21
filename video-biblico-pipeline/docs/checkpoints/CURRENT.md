@@ -427,3 +427,30 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - Transversal prior #197/#198 and AVP #41/#42 audit reused; WIP unchanged.
   Next: validate permitted historical input by market, preserve export
   context, run existing offline report; M2-01C remains NOT_RUN.
+
+## 2026-12-21 — M2-01 strict daily historical export context
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Baseline PR #196
+  remote 285b560562633ef6b25260b1ddfe5c5b68d9606d; exact-head push #2440 / PR
+  #2441 SUCCESS (1,279 tests + 97 subtests per earlier push checkpoint).
+  Draft, not main.
+- Reuse the existing CSV parser/converter, bounded JSON validation and
+  observation bundle contract. Optional strict local capture declaration
+  requires exact raw SHA, country suffix, single query, daily date coverage,
+  completed periods, no duplicate rows or missing cells, and a supported
+  declared category/property/query type/locale/timestamp. Censored remains
+  null. The audit binds context, raw bytes and canonical bundle hash; it
+  does not attest settings or transport. No new provider, DB or dependency.
+- 14 trend-observations, 30 market and 14 country unittest PASS; seven
+  additional synthetic tests, compileall/diff check PASS. Full local
+  pytest NOT_RUN (module not installed), hosted new-head CI pending;
+  independent false. Rollback by revert; legacy parser import semantics
+  and observation schema preserved. No external source request or actual
+  runtime evidence published.
+- Transversal: previous #197/#198 and AVP #41/#42 audit reused. AVP canonical
+  board/YAML/focus policy refreshed; same delivery, ICS paused, PIA frozen.
+  Central next action retains historical-data gate; no state transition.
+  No new external tooling research justified for local integrity reuse.
+- Next: validate a permitted authentic historical export with its exact
+  capture settings using strict converter and existing private cards;
+  M2-01C NOT_RUN. No inferred demand, source promotion or theme selection.

@@ -1,3 +1,14 @@
+## Unreleased — M2-01 strict local historical CSV context (2026-12-21)
+
+- Optional `--export-context` for the existing daily single-query CSV converter;
+  bind exact input bytes, explicit country, query, declared settings and full
+  completed date coverage. Reject gaps, duplicate rows and missing cells.
+- Audit includes context and canonical output-bundle hashes, preserves censored
+  values, and explicitly denies transport/settings attestation and ranking.
+  No new collector, data request, dependency, or schema; legacy use preserved.
+- 58 focused unittest cases PASS (seven additional tests), compileall/diff
+  check PASS; full local pytest unavailable, hosted new-head CI pending.
+
 ## Unreleased — M2-01 unified research evidence in market cards (2026-12-21)
 
 - Reused the existing evidence index and receipt verifier in

@@ -963,3 +963,23 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   Nenhum dado privado, nova consulta, conta, dependência, custo, ranking ou
   tema escolhido. Próxima ação: validar entrada histórica por país
   permitida em bundles independentes no relatório offline.
+
+## 2026-12-21 — M2-01 conferência de contexto de CSV histórico
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0; baseline PR #196
+  285b560562633ef6b25260b1ddfe5c5b68d9606d, CI #2440/#2441 SUCCESS.
+- `trend_observations --export-context` opcional reutiliza CSV parser,
+  validação JSON e schema v1. Confere hash, mercado explícito no cabeçalho,
+  consulta única, série diária completa, janela/horário, categorias e
+  configurações suportadas declaradas; rejeita lacunas/duplicatas/ausências.
+  Censura não vira zero. Auditoria associa hashes do contexto, CSV e
+  bundle, inclusive no Windows. Não comprova origem/configurações do site;
+  contexto e relatório ficam privados. Legacy CSV/RSS continuam aceitos.
+- 14 trend-observations + 30 market + 14 country unittest PASS (7 regressões
+  sintéticas novas), compileall/diff check PASS; pytest local NOT_RUN
+  (ausente), CI novo head pendente, independent false. Sem provedor,
+  dependência, custo, rede, alteração de banco ou score. Revert para rollback.
+- Auditoria #197/#198 e AVP #41/#42 reutilizada, YAML/board/policy AVP
+  relidos; WIP inalterado, ICS pausado, PIA congelado. Próxima ação:
+  validar exportação histórica autêntica permitida com declaração original,
+  converter offline e revisar cartões privados; M2-01C NOT_RUN.

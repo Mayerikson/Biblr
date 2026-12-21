@@ -1547,3 +1547,22 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - Next: obtain permitted historical per-market input (official export for
   technical validation or verified official API access), preserve source
   context and validate separate bundles offline. No ranking or chosen theme.
+
+## 2026-12-21 — M2-01 strict historical export context
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Baseline #196
+  285b560562633ef6b25260b1ddfe5c5b68d9606d, CI #2440/#2441 SUCCESS, draft.
+- Optional `trend_observations --export-context` checks a bounded operator
+  declaration against original daily single-query CSV bytes, explicit country
+  header and exactly completed declared dates, no duplicates/missing cells.
+  Reuses existing parser/JSON and bundle. Audit binds raw/context/bundle hashes
+  and preserves censoring; no source attestation or ranking. Legacy commands
+  unchanged except canonical bytes written to stdout on all platforms.
+- 14 converter + 30 market + 14 country unittest PASS, compileall/diff
+  PASS; full local pytest NOT_RUN (not installed), new hosted CI pending.
+  Independent false. No new external source call, private evidence disclosure,
+  provider, account, dependency, cost or DB migration. Revert rollback.
+- Transversal prior #197/#198 and AVP #41/#42 evidence reused; canonical
+  AVP policy/YAML/board reread, WIP unchanged, ICS paused, PIA frozen.
+  Next: validate authentic permitted historical CSV and exact export
+  context locally with the existing converter and opportunity cards.
