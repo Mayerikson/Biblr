@@ -1403,3 +1403,24 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - Próxima ação única: confirmar termos, disponibilidade, quota/cadência e custo
   zero de duas fontes aptas antes de avaliar coleta real. M2-01B parcial,
   M2-01C NOT_RUN; nenhum tema definitivo.
+
+## 2026-12-21 — M2-01 evidence projection into opportunity briefs
+
+- Active BIBLR-MVP2-MOTION-001, IN-SCOPE, WIP=1; baseline PR #196
+  head dc53de04482d0c2a83475b8e3f73f807f94ad579, CI #2412 SUCCESS.
+- Reuse the canonical receipt verifier, observation registry and editorial
+  assessment; optional local evidence projection preserves bibliography,
+  exact-series attention and search interest separately. Unmatched identity,
+  incompatible windows, missing values, metadata-only and raw-reverified
+  captures are distinguished; no normalized score or ranking.
+- 9 opportunity, 12 cloud and 5 anchor unittest cases PASS; compileall and
+  diff check PASS. Full pytest NOT_RUN locally (pytest unavailable); a
+  simulated receipt-to-card regression PASS under a standalone test
+  adapter (no actual pytest runner; hosted CI still pending). No independent review. No network, live source request, cost, new dependency,
+  rights promotion, deployment or stored runtime data in this change.
+- Transversal: prior Biblr #197 / AVP #41 assessment retained, with motion
+  criteria deferred to their approved gates. ICS paused; PIA frozen; AVP
+  canonical active delivery unchanged. No external tooling benchmark needed
+  for this reuse-only offline change. M2-01B partial, M2-01C NOT_RUN.
+- Next: verify exact-head CI and validate the projection against existing
+  private evidence; no new live collection or theme selection.

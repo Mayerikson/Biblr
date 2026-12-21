@@ -1,3 +1,11 @@
+## Unreleased — M2-01 evidence projection (2026-12-21)
+
+- Optional verified pilot receipt and local observation bundle in the existing
+  country opportunity brief; canonical identity, exact-series comparability,
+  explicit unknowns and bibliography separate from demand.
+- No score, source approval, live collection or new dependency. Nine focused
+  opportunity tests PASS; hosted full-suite CI pending.
+
 ## Unreleased — Source Ingestion Engine V1 and transversal audit (2026-12-19)
 
 - PR #181 adds read-only orchestration for Google Trends RSS, registered Alerts RSS/Atom, GDELT DOC JSON and Wikimedia Pageviews REST.

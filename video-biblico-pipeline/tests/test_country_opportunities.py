@@ -1,6 +1,6 @@
 """Synthetic, topic-neutral tests for the two editorial intake modes."""
 import contextlib
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 import io
 import json
 from pathlib import Path
@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from vbp import cli, country_opportunities as opp, wikimedia_country_discovery as geo
+from vbp import cli, country_opportunities as opp, wikimedia_country_discovery as geo, source_pilot, opportunity_evidence
 from vbp.intelligence_registry import Alias, CanonicalTopic, CanonicalTopicRegistry, SourceRegistry
 from vbp.registry_reporting import RegistryManifest
 
@@ -147,6 +147,101 @@ class CountryOpportunityTests(unittest.TestCase):
         self.assertEqual(report["discovery"]["total_cards"], 0)
         self.assertEqual(report["owner_proposal"]["page_count"], 0)
         self.assertFalse(report["comparison"]["owner_topic_rejected"])
+
+    def observation(self, day, *, query="Astronomia sintética", country="BR",
+                    digest="b" * 64, value=42, source="trends.csv",
+                    metric="relative_search_interest", unit="index_0_100"):
+        return {"source_id": source, "query": query, "country": country, "locale": "pt-BR",
+                "metric": metric, "unit": unit, "window_start": day, "window_end": day,
+                "collected_at": STAMP.isoformat(), "payload_sha256": digest,
+                "value": value, "coverage": "unknown", "series_id": "synthetic-export",
+                "granularity": "day"}
+
+    def bundle(self, rows):
+        path = self.root / "observations.json"
+        path.write_text(json.dumps({"schema_version": 1, "observations": rows}), encoding="utf-8")
+        return path
+
+    def test_series_shared_by_owner_and_discovery_but_not_scored(self):
+        path = self.bundle([self.observation("2026-12-17", value=30),
+                            self.observation("2026-12-18", value=40),
+                            self.observation("2026-12-19", country="US", value=55),
+                            self.observation("2026-12-19", digest="c" * 64),
+                            self.observation("2026-12-19", country="ZZ", source="wikimedia.pageviews",
+                                             metric="pageviews_user_all_access", unit="views"),
+                            self.observation("2026-12-19", query="Unmapped synthetic")])
+        report = self.replay(topic="Astronomia sintética", observations_path=path)
+        owner = report["owner_proposal"]
+        evidence = owner["research_evidence"]
+        self.assertEqual(evidence, report["discovery"]["cards"][0]["research_evidence"])
+        self.assertEqual(len(evidence["temporal_series"]), 4)
+        comparable = [s for s in evidence["temporal_series"]
+                      if s["comparability"] == "STRUCTURALLY_COMPARABLE"]
+        self.assertEqual(len(comparable), 1)
+        self.assertEqual([p["value"] for p in comparable[0]["points"]], [30, 40])
+        self.assertEqual(comparable[0]["metadata_eligible_count"], 0)
+        self.assertEqual(comparable[0]["verification"], "LOCAL_MANIFEST_METADATA_ONLY")
+        self.assertEqual(report["research_evidence_summary"]["unattached_observation_rows"], 1)
+        self.assertIsNone(owner["assessment"]["opportunity_score"])
+        self.assertEqual(owner["assessment"]["dimensions"], {})
+        self.assertFalse(report["ranking_authorized"])
+
+    def test_gaps_missing_bogus_and_future_values_never_comparable(self):
+        for rows, reason in (
+                ([self.observation("2026-12-15"), self.observation("2026-12-17")], "GAP_OR_OVERLAP"),
+                ([self.observation("2026-12-17"), self.observation("2026-12-18", value=None)], "MISSING_OR_INVALID_VALUE"),
+                ([self.observation("2026-12-17"), self.observation("2026-12-18", value=101)], "MISSING_OR_INVALID_VALUE"),
+                ([self.observation("2026-12-19"), self.observation("2026-12-20")], "INCOMPLETE_OR_FUTURE_WINDOW"),
+                ([self.observation("2026-12-17", source="crossref.works"), self.observation("2026-12-18", source="crossref.works")],
+                 "UNSUPPORTED_METRIC_SEMANTICS")):
+            with self.subTest(reason=reason):
+                card = self.replay(topic="Astronomia sintética", observations_path=self.bundle(rows))["owner_proposal"]
+                series = card["research_evidence"]["temporal_series"][0]
+                self.assertEqual(series["comparability"], "NOT_COMPARABLE")
+                self.assertIn(reason, series["comparability_blockers"])
+                self.assertIsNone(card["assessment"]["opportunity_score"])
+
+    def test_bibliography_only_via_verified_receipt_and_curated_alias(self):
+        plan = source_pilot.build_plan(AS_OF, second_source=source_pilot.CROSSREF)
+        request = plan.requests[1]
+        alias = plan.requests[0].term
+        manifest = RegistryManifest(SourceRegistry([]), CanonicalTopicRegistry([
+            CanonicalTopic("synthetic-linked", "Synthetic fixture identity",
+                           (Alias("pt-BR", alias), Alias("pt-BR", "Tema vinculado")), "synthetic"),
+        ]), "a" * 64)
+        captured = {"capture_sha256": "a" * 64, "request_sha256": request.request_sha256,
+                    "payload_sha256": "b" * 64, "captured_at": STAMP.isoformat(),
+                    "pilot_topic_id": request.topic_id,
+                    "converted": [{"doi": "10.9999/synthetic", "title": "Synthetic", "type": "journal-article"}]}
+        receipt = {"status": "RECEIPT_PASS", "verified_successful_captures": 1,
+                   "captures": [{"id": request.id, "source_id": request.source_id,
+                                 "raw_payload_reverified": False, "evidence": captured}]}
+        with patch.object(opportunity_evidence.source_pilot_diagnostics, "verify_receipt", return_value=receipt) as verify:
+            report = self.replay(topic="Tema vinculado", manifest=manifest,
+                                 pilot_db=self.root / "example.sqlite3", pilot_as_of=AS_OF)
+            verify.assert_called_once_with(AS_OF, db_path=self.root / "example.sqlite3", include_evidence=True)
+            card = report["owner_proposal"]
+            self.assertEqual(card["research_evidence"]["bibliographic_candidate_count"], 1)
+            self.assertEqual(card["research_evidence"]["factual_feasibility"], "RELEVANCE_REVIEW_REQUIRED")
+            self.assertEqual(card["research_evidence"]["demand"], "UNKNOWN")
+            self.assertIsNone(card["assessment"]["opportunity_score"])
+            self.assertEqual(card["assessment"]["dimensions"], {})
+            unknown = self.replay(topic="Tema livre", pilot_db=self.root / "example.sqlite3", pilot_as_of=AS_OF)
+            self.assertEqual(unknown["research_evidence_summary"]["unattached_pilot_captures"], 1)
+            self.assertEqual(unknown["owner_proposal"]["research_evidence"]["bibliography"], [])
+        with patch.object(opportunity_evidence.source_pilot_diagnostics, "verify_receipt", side_effect=ValueError("tamper")):
+            with self.assertRaises(ValueError):
+                self.replay(pilot_db=self.root / "example.sqlite3", pilot_as_of=AS_OF)
+
+    def test_invalid_evidence_inputs_fail_closed(self):
+        for changes in ({"pilot_db": self.root / "missing.sqlite"}, {"pilot_as_of": AS_OF},
+                        {"pilot_db": self.root / "missing.sqlite", "pilot_as_of": AS_OF + timedelta(days=1)},
+                        {"manifest": None, "observations_path": self.bundle([])}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.replay(**changes)
+        path = self.bundle([self.observation("2026-12-17")] * 2)
+        with self.assertRaises(ValueError):
+            self.replay(observations_path=path)
 
     def test_validation_and_cli_never_load_config_or_network(self):
         for changes in ({"limit": 0}, {"limit": 51}, {"offset": -1}, {"offset": True},

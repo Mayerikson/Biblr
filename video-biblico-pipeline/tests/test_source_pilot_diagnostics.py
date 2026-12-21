@@ -233,3 +233,39 @@ def test_cli_doctor_is_read_only_and_never_calls_state(tmp_path, monkeypatch, ca
     with pytest.raises(SystemExit):
         cli.main(["sources", "pilot-doctor", "--as-of", AS_OF.isoformat(), "--confirm-network"])
     assert not (tmp_path / "estado.sqlite3").exists()
+
+
+def test_verified_pilot_projection_feeds_two_way_brief_without_new_dispatch(tmp_path, monkeypatch):
+    from vbp import country_opportunities, source_pilot
+    from vbp.intelligence_registry import Alias, CanonicalTopic, CanonicalTopicRegistry, SourceRegistry
+    from vbp.registry_reporting import RegistryManifest
+    from test_country_opportunities import article, write_fixture
+
+    state, plan, _, _, calls = simulated_round(tmp_path, monkeypatch)
+    original_calls = list(calls)
+    summary = diagnostics.verify_receipt(AS_OF, db_path=state.db_path)
+    assert all("evidence" not in row for row in summary["captures"])
+    wiki = plan.requests[0]
+    manifest = RegistryManifest(SourceRegistry([]), CanonicalTopicRegistry([
+        CanonicalTopic("synthetic-review", "Test identity", (
+            Alias("pt-BR", wiki.term), Alias("pt-BR", "Synthetic owner alias"),
+        ), "synthetic test"),
+    ]), "a" * 64)
+    write_fixture(tmp_path, "BR", [article(wiki.term.replace(" ", "_"), "pt.wikipedia", 1, 2000)])
+    report = country_opportunities.replay_briefs(
+        AS_OF, ["BR"], tmp_path, captured_at=NOW, manifest=manifest,
+        topic="Synthetic owner alias", pilot_db=state.db_path, pilot_as_of=AS_OF)
+    evidence = report["owner_proposal"]["research_evidence"]
+    assert evidence == report["discovery"]["cards"][0]["research_evidence"]
+    assert evidence["bibliographic_candidate_count"] > 0
+    assert evidence["bibliography"][0]["verification"] == "NORMALIZED_RECEIPT_VERIFIED_RAW_NOT_RETAINED"
+    temporal = evidence["temporal_series"][0]
+    assert temporal["period_count"] == source_pilot.WINDOW_DAYS
+    assert temporal["comparability"] == "STRUCTURALLY_COMPARABLE"
+    assert temporal["verification"] == "RAW_RECEIPT_REVERIFIED"
+    assert temporal["country"] == "ZZ"
+    assert evidence["demand"] == "UNKNOWN"
+    assert report["owner_proposal"]["assessment"]["opportunity_score"] is None
+    assert not report["ranking_authorized"]
+    assert report["network_requests"] == 0
+    assert calls == original_calls

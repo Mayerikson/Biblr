@@ -1443,6 +1443,9 @@ def main(argv: list[str] | None = None) -> int:
     opp.add_argument("--locale", help="idioma do tema proposto; padrão pt-BR")
     opp.add_argument("--limit", type=int, default=20, help="até 50 cartões de pesquisa")
     opp.add_argument("--offset", type=int, default=0, help="posição inicial dos candidatos não ranqueados")
+    opp.add_argument("--observations", type=Path, help="bundle local de observações v1 (metadata only)")
+    opp.add_argument("--pilot-db", type=Path, help="SQLite existente da rodada de piloto, somente leitura")
+    opp.add_argument("--pilot-as-of", help="data UTC do plano original do piloto YYYY-MM-DD")
 
     cloud = sources_sub.add_parser("country-cloud-plan", help="pré-planejamento offline de piloto geográfico em nuvem privada")
     cloud.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
@@ -1598,14 +1601,18 @@ def main(argv: list[str] | None = None) -> int:
             if as_of.isoformat() != args.as_of:
                 raise ValueError("--as-of must use YYYY-MM-DD")
             manifest = registry_reporting.load_registry_manifest(args.registry) if args.registry else None
+            pilot_as_of = date.fromisoformat(args.pilot_as_of) if args.pilot_as_of else None
+            if pilot_as_of is not None and pilot_as_of.isoformat() != args.pilot_as_of:
+                raise ValueError("--pilot-as-of must use YYYY-MM-DD")
             report = country_opportunities.replay_briefs(
                 as_of, args.country or country_opportunities.geo.DEFAULT_COUNTRIES,
                 args.replay_dir, captured_at=datetime.fromisoformat(args.captured_at),
                 manifest=manifest, topic=args.topic, locale=args.locale,
-                limit=args.limit, offset=args.offset)
+                limit=args.limit, offset=args.offset, observations_path=args.observations,
+                pilot_db=args.pilot_db, pilot_as_of=pilot_as_of)
             _print(report)
             return 0 if report["replay_status"] == "PASS" else 3
-        except (OSError, ValueError, OverflowError, TypeError):
+        except (OSError, ValueError, OverflowError, TypeError, sqlite3.Error, KeyError):
             print("sources country-opportunities: invalid local brief request", file=sys.stderr)
             return 2
     if args.cmd == "sources" and args.action == "country-cloud-plan":

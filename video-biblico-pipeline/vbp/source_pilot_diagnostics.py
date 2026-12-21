@@ -196,7 +196,7 @@ def diagnose(as_of: date, *, db_path: Path, now: datetime,
 
 
 def _check_evidence(directory: Path, request, result: dict, plan, *,
-                    reserved: datetime, finished: datetime) -> dict:
+                    reserved: datetime, finished: datetime, include_evidence: bool = False) -> dict:
     encoded = _read(directory / f"{request.id}.evidence.json", MAX_EVIDENCE_BYTES)
     if not _hash(result.get("capture_sha256")) or hashlib.sha256(encoded).hexdigest() != result["capture_sha256"]:
         raise ValueError("normalized evidence digest mismatch or absent")
@@ -225,6 +225,13 @@ def _check_evidence(directory: Path, request, result: dict, plan, *,
     captured = _ledger_timestamp(meta.get("captured_at"))
     if not reserved <= captured <= finished:
         raise ValueError("capture time outside reservation and outcome")
+    # Optional in-process evidence projection for editorial review. It is built
+    # from the same validated bytes below, never by reopening the artifact.
+    projection = {"capture_sha256": result["capture_sha256"],
+                  "request_sha256": request.request_sha256,
+                  "payload_sha256": meta["payload_sha256"],
+                  "captured_at": captured.isoformat(),
+                  "pilot_topic_id": request.topic_id}
     if request.source_id == WIKI:
         payload = _read(directory / f"{request.id}.payload.json", MAX_FIXTURE_BYTES)
         if len(payload) != meta["bytes"] or hashlib.sha256(payload).hexdigest() != meta["payload_sha256"]:
@@ -236,8 +243,11 @@ def _check_evidence(directory: Path, request, result: dict, plan, *,
                 or result.get("observations") != audit["observations"]
                 or result.get("missing_days") != audit["missing_days"]):
             raise ValueError("Wikimedia converted evidence mismatch")
-        return {"id": request.id, "source_id": WIKI, "raw_payload_reverified": True,
-                "observations": audit["observations"], "missing_days": audit["missing_days"]}
+        checked = {"id": request.id, "source_id": WIKI, "raw_payload_reverified": True,
+                   "observations": audit["observations"], "missing_days": audit["missing_days"]}
+        if include_evidence:
+            checked["evidence"] = {**projection, "converted": converted}
+        return checked
 
     # Crossref raw envelope is deliberately not retained. Re-validate the
     # normalized allowlisted schema; the original payload digest is a claim.
@@ -259,11 +269,14 @@ def _check_evidence(directory: Path, request, result: dict, plan, *,
     raw_path = directory / f"{request.id}.payload.json"
     if raw_path.exists() or raw_path.is_symlink():
         raise ValueError("unexpected retained raw Crossref envelope")
-    return {"id": request.id, "source_id": CROSSREF, "raw_payload_reverified": False,
-            "bibliographic_records": audit["bibliographic_records"]}
+    checked = {"id": request.id, "source_id": CROSSREF, "raw_payload_reverified": False,
+               "bibliographic_records": audit["bibliographic_records"]}
+    if include_evidence:
+        checked["evidence"] = {**projection, "converted": converted}
+    return checked
 
 
-def verify_receipt(as_of: date, *, db_path: Path) -> dict:
+def verify_receipt(as_of: date, *, db_path: Path, include_evidence: bool = False) -> dict:
     """Check the local one-shot receipt and validated artifacts without retrying."""
     plan = build_plan(as_of, second_source=CROSSREF)
     directory = db_path.parent / ARTIFACT_DIRECTORY
@@ -360,7 +373,8 @@ def verify_receipt(as_of: date, *, db_path: Path) -> dict:
             raise ValueError("receipt exceeds source limit")
         if row["result"] == "ok":
             checked.append(_check_evidence(directory, request, result, plan,
-                                           reserved=reserved, finished=finished))
+                                           reserved=reserved, finished=finished,
+                                           include_evidence=include_evidence))
         else:
             stopped = True
     if sum(prior_limits.values()) > report["max_allowed_attempts"]:

@@ -59,3 +59,39 @@ coverage and risk remain distinct. The consultation must not convert a
 bibliographic record count into popularity, or treat third-party pageviews
 as the actual audience. Until these prerequisites are present, neither the
 discovery order nor the owner's proposal is a recommended video topic.
+
+## Evidence projection (local, optional)
+
+The same candidate card can now include a local observation bundle using
+`--observations <bundle.json>` and/or an existing one-shot pilot receipt
+using `--pilot-db <existing-state.sqlite3> --pilot-as-of YYYY-MM-DD`. Provide
+a curated `--registry` for either input. The pilot date is the original
+plan date, not the date of a later report. No transport, retry, network
+approval, database initialization or mutation is triggered.
+
+The pilot verifier validates the ledger and artifacts before projecting the
+same verified bytes into cards. The normal receipt CLI remains count-only.
+Wikimedia raw bytes are reverifiable; Crossref normalized candidates are
+checked against their receipt, but the original payload is not retained.
+Bibliographic relevance requires review; bibliographic counts never express
+demand. A pilot query attaches only via the exact, unambiguous curated
+Wikipedia article alias in the appropriate locale, not a guessed title or
+an assumed pilot topic ID. Unmatched evidence is counted, not scored.
+
+Temporal groups preserve exact source, query, country, locale, metric, unit,
+series identity, payload hash, capture time and granularity. Two or more
+adjacent complete windows with valid values and supported semantics are
+structurally comparable; gaps, overlaps, unknown metrics and missing or
+invalid values remain explicit. Independent exports, markets and editions
+are never summed. Wikimedia remains global-edition attention (ZZ), not
+market demand. Trends relative search interest is not absolute volume.
+Observation bundles are metadata-only, not independently verified capture
+receipts. A structurally comparable series is not source homologation.
+Readiness and score remain distinct; no dimensions are normalized yet.
+
+The report may include local topics and bibliographic metadata. Keep the
+runtime output and capture files private; do not commit them. The standard
+CLI exit code still describes the geographic replay, not editorial readiness.
+No provider change or collection is included. Next integration: assess
+source eligibility using real comparable market evidence and reviewed
+factual relevance before constructing normalized dimensions.

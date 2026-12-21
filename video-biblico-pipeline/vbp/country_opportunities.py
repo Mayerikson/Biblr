@@ -3,14 +3,15 @@
 A censored Wikimedia top list is attention, not search demand, momentum,
 competition or audience fit. Preserve evidence per exact project/page/country.
 The existing evaluator is intentionally called with no normalized dimensions
-until review and comparable measurement exist. No live transport or ranking.
+until review and comparable measurement exist. Optional evidence remains
+separate from the index. No live transport or ranking.
 """
 from __future__ import annotations
 
 from datetime import date, datetime
 from pathlib import Path
 
-from . import editorial_opportunity, wikimedia_country_discovery as geo
+from . import editorial_opportunity, opportunity_evidence, wikimedia_country_discovery as geo
 from .intelligence_registry import LOCALES, normalize_alias
 from .registry_reporting import RegistryManifest
 
@@ -109,7 +110,8 @@ def _owner_card(topic: str, locale: str, manifest: RegistryManifest | None,
 def replay_briefs(as_of: date, countries, directory: Path, *, captured_at: datetime,
                   manifest: RegistryManifest | None = None, topic: str | None = None,
                   locale: str | None = None, limit: int = DEFAULT_LIMIT,
-                  offset: int = 0) -> dict:
+                  offset: int = 0, observations_path: Path | None = None,
+                  pilot_db: Path | None = None, pilot_as_of: date | None = None) -> dict:
     """Create review candidates and optionally assess a freely proposed topic.
 
     Receives raw local fixtures through the existing validated replay, not an
@@ -133,10 +135,15 @@ def replay_briefs(as_of: date, countries, directory: Path, *, captured_at: datet
                         registry_sha256=manifest.sha256 if manifest else None,
                         include_candidate_matrix=True)
     matrix = replay["candidate_matrix"]
+    index, evidence_summary = opportunity_evidence.build_index(
+        manifest=manifest, as_of=as_of, countries=[row["country"] for row in matrix["country_lists"]],
+        observations_path=observations_path, pilot_db=pilot_db, pilot_as_of=pilot_as_of)
     discovered, grouped = _discover(matrix)
     owner = _owner_card(topic, locale, manifest, matrix, grouped) if topic is not None else None
     page = discovered[offset:offset + limit]
     more = offset + len(page) < len(discovered)
+    for card in page + ([owner] if owner is not None else []):
+        card["research_evidence"] = opportunity_evidence.for_identity(index, card["identity"])
     return {
         "schema_version": 1, "mode": "offline_country_opportunity_briefs",
         "status": "INSUFFICIENT_DATA", "replay_status": replay["status"],
@@ -145,6 +152,7 @@ def replay_briefs(as_of: date, countries, directory: Path, *, captured_at: datet
         "registry_sha256": matrix["registry_sha256"],
         "metric": matrix["metric"], "coverage": matrix["coverage"],
         "country_lists": matrix["country_lists"],
+        "research_evidence_summary": evidence_summary,
         "discovery": {
             "page_candidates_observed": matrix["candidate_count"],
             "canonical_topics_with_listed_pages": len(grouped),
@@ -160,7 +168,7 @@ def replay_briefs(as_of: date, countries, directory: Path, *, captured_at: datet
             "status": "INSUFFICIENT_DATA" if owner is not None else "OWNER_TOPIC_NOT_PROPOSED",
             "recommended_topic": None, "owner_topic_rejected": False,
             "missing_data_is_not_negative_evidence": True,
-            "basis": "same_day_censored_attention_only_not_normalized",
+            "basis": "unnormalized_attention_and_research_evidence",
         },
         "recommendation_authorized": False, "source_homologated": False,
         "ranking_authorized": False, "network_requests": 0, "live_authorized": False,
@@ -170,5 +178,7 @@ def replay_briefs(as_of: date, countries, directory: Path, *, captured_at: datet
             "Pageviews identify attention to Wikimedia pages, not Biblr's actual audience.",
             "Canonical topic grouping preserves edition-specific evidence without adding metrics.",
             "Local capture and registry claims are not source homologation or permission to rank.",
+            "Bibliographic candidates require factual relevance review; they are not demand.",
+            "Structural temporal comparability does not authorize a score or establish market demand.",
         ],
     }
