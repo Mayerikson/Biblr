@@ -331,22 +331,37 @@ def _collect_trends(state: State, geos: list[str], now: datetime, trend_fetcher=
         kwargs["fetcher"] = trend_fetcher
     result = trend_intelligence.collect(state, **kwargs)
     rows = []
+    successes = {entry["geo"]: entry for entry in result["countries"]}
+    markets = {}
     with state.conn() as conn:
-        current = conn.execute(
-            """SELECT s.snapshot_id,s.geo,c.observed_at,s.payload_sha256
-               FROM trend_current c JOIN trend_snapshots s ON s.snapshot_id=c.snapshot_id
-               WHERE c.observed_at=? AND s.geo IN ({})""".format(",".join("?" for _ in geos)),
-            (trend_timestamp, *geos),
-        ).fetchall() if geos else []
-        for snapshot in current:
-            locale = TREND_LOCALES.get(snapshot["geo"])
-            if locale is None:
+        for geo in geos:
+            capture = successes.get(geo)
+            markets[geo] = {
+                "country": geo, "collection_status": "OK" if capture else "FAILED",
+                "items_reported": capture["items"] if capture else 0,
+                "canonical_observations_matched": 0,
+                "projection_status": "CURRENT_CAPTURE_NOT_PROJECTED" if capture else "NOT_RUN",
+            }
+            if capture is None:
+                continue
+            # The pointer can still refer to a different run in the same
+            # second, or a newer capture. Only project this run's success.
+            snapshot = conn.execute(
+                """SELECT s.snapshot_id,s.geo,c.observed_at,s.payload_sha256,s.item_count
+                   FROM trend_current c JOIN trend_snapshots s ON s.snapshot_id=c.snapshot_id
+                   WHERE c.geo=? AND s.geo=? AND c.observed_at=? AND s.snapshot_id=?""",
+                (geo, geo, trend_timestamp, capture["snapshot_id"]),
+            ).fetchone()
+            locale = TREND_LOCALES.get(geo)
+            if snapshot is None or locale is None:
                 continue
             items = conn.execute(
                 """SELECT title,traffic_label,published_at,news_json,normalized_title
                    FROM trend_items WHERE snapshot_id=?""",
                 (snapshot["snapshot_id"],),
             ).fetchall()
+            if len(items) != snapshot["item_count"] or len(items) != capture["items"]:
+                continue
             observed_day = date.fromisoformat(snapshot["observed_at"][:10]).isoformat()
             for item in items:
                 news = json.loads(item["news_json"])
@@ -374,8 +389,36 @@ def _collect_trends(state: State, geos: list[str], now: datetime, trend_fetcher=
                     },
                 })
     inserted = _record_observations(state, rows) if rows else 0
+    # Read back the exact country/day/payload. Same-day deduplication keeps
+    # the earlier timestamp, so records_new=0 need not mean a failed write.
+    with state.conn() as conn:
+        for geo, market in markets.items():
+            expected = [row for row in rows if row["country"] == geo]
+            if not expected:
+                continue
+            first = expected[0]
+            titles = {row["query"] for row in expected}
+            stored = conn.execute(
+                """SELECT query FROM source_ingestion_observations
+                   WHERE source_id='trends.rss' AND country=? AND locale=?
+                     AND window_start=? AND window_end=? AND payload_sha256=?
+                     AND metric='trending_item_presence' AND unit='presence'
+                     AND coverage='feed_items_only' AND series_id=?
+                     AND granularity='snapshot' AND value=1 LIMIT ?""",
+                (geo, first["locale"], first["window_start"], first["window_end"],
+                 first["payload_sha256"], first["series_id"], len(titles) + 1),
+            ).fetchall()
+            matched = titles.intersection(row["query"] for row in stored)
+            market["canonical_observations_matched"] = len(matched)
+            if len(stored) == len(titles) == len(matched):
+                market["projection_status"] = "CANONICAL_PERSISTENCE_MATCH"
+            else:
+                market["projection_status"] = "CANONICAL_PERSISTENCE_MISMATCH"
+    projected = sum(m["projection_status"] == "CANONICAL_PERSISTENCE_MATCH"
+                    for m in markets.values())
+    status = "ok" if projected == len(geos) else "partial" if projected else "error"
     return {
-        "status": result["status"],
+        "status": status,
         "records_seen": len(rows),
         "records_new": inserted,
         "payload_sha256": _sha("|".join(sorted({r["payload_sha256"] for r in rows}))) if rows else None,
@@ -387,8 +430,14 @@ def _collect_trends(state: State, geos: list[str], now: datetime, trend_fetcher=
             "items_reported": result["items"],
             "markets_with_curated_locale": len({row["country"] for row in rows}),
             "unsupported_locale_items_excluded": True,
+            "markets_with_verified_projection": projected,
+            "market_results": list(markets.values()),
+            "verification": "LOCAL_CANONICAL_METADATA_ONLY",
+            "source_homologated": False,
+            "ranking_authorized": False,
         },
-        "error_code": "upstream_partial" if result["errors"] else None,
+        "error_code": ("upstream_partial" if result["errors"] else
+                       "canonical_projection_incomplete" if status != "ok" else None),
     }
 
 

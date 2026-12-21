@@ -498,3 +498,13 @@ Novidades:
 - Requisito aprovado: conselheiro editorial de duas vias, comparação, decisão
   e aprendizado mínimo; automação avançada futura. Coleta continua prioritária.
 - Testes focalizados 56 PASS; suíte completa 1.075 testes + 26 subtestes PASS (pytest 9.2; um aviso de depreciação não bloqueante); CI pendente.
+
+## Unreleased — Confirmação da rodada RSS por mercado (2026-12-21)
+
+- Vincula a projeção ao resultado exitoso e ao ID exato da captura da
+  chamada, evitando contar dados antigos em caso de falha ou colisão temporal.
+- Confirma a correspondência local dos registros canônicos do país/dia/payload,
+  distinguindo deduplicação de falha; resumo sanitizado por mercado no
+  resultado e no ledger de ingestão. Não atesta transporte nem demanda.
+- Quatro regressões sintéticas adicionais. Sem dependência, consulta externa,
+  nova tabela ou mudança de permissões.

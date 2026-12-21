@@ -260,3 +260,35 @@ factual claim approval, audience attribution or consistent-demand proof.
 The report can contain local unpublished topic names, research titles,
 DOIs, capture metadata and temporal values: keep the full report and
 State private, share only approved sanitized summaries.
+
+### Validate the specific collection before interpreting the cards
+
+The existing `sources collect` result now includes
+`metadata.market_results` for each requested RSS country, with
+`collection_status`, `items_reported`, `projection_status` and
+`canonical_observations_matched`. A successful collector result must
+match the exact capture ID and observation timestamp of the current
+pointer, not merely a timestamp shared by old data. The matching canonical
+country/day/payload rows are read back after the write. Same-day dedup
+can legitimately yield zero new rows. A missing/mismatched projection
+cannot produce an overall `ok` (exit 0); a subset is `partial` (exit 3),
+and no confirmed market is `error` (exit 1). An unexpected write error
+may provide only the generic source failure instead of per-market counts.
+
+For the approved technical BR/US run, the existing bounded command is:
+
+```text
+python scripts/vbp.py sources collect --source trends.rss --geo BR --geo US --confirm-network
+```
+
+Run only once in a permitted runtime with private persistent State;
+do not retry a failed country under this round's authorization. The
+sanitized collect result and its stored run metadata contain counts,
+country codes and hashes, not the feed terms. Both markets must report
+`CANONICAL_PERSISTENCE_MATCH` to pass this local persistence check.
+This is metadata readback, not raw-response replay, live transport
+attestation, or source homologation. Keep full opportunity briefs private.
+An older valid snapshot may still be visible in the offline brief after
+a failed run; the collection result, not the historical brief, is the
+evidence of this round. Neither success nor repeated listings proves
+consistent demand. No automatic ranking or recommendation.

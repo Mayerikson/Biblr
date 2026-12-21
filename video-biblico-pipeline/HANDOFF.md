@@ -903,3 +903,23 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   ICS/PIA or providers. No external research required for offline reuse.
 - Next: owner-run read-only pilot-opportunities on the existing private
   State to confirm real receipt review before demand-source validation.
+
+## 2026-12-21 — M2-01 confirmação da rodada RSS
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; WIP=1, R$0. Baseline #196
+  f2096d8cbc57d5778eed089c42718138229a9a89, CI push #2434 e PR #2435 PASS.
+- Reuso de `source_ingestion._collect_trends` e do ledger existente: a
+  projeção exige sucesso do país e ID exato da captura desta chamada, além
+  do timestamp. Confirmação por leitura dos registros canônicos no mesmo
+  país/dia/payload; duplicata no mesmo dia pode ter zero registros novos.
+  Resultado agregado inclui contagens e status separados por país, sem
+  termos, título, URL, conteúdo privado ou alegação de transporte atestado.
+  Não promove captura antiga a sucesso novo. O histórico permanece intacto.
+- 24 testes market e 13 country PASS via unittest; pytest completo local
+  NOT_RUN (não instalado), CI do novo head pendente. Independent: false.
+  Nenhuma coleta real, publicação, custo ou alteração da sequência.
+- Auditoria transversal #197/#198 e AVP #41/#42 permanece válida; ICS
+  pausado, PIA congelado. Rollback por revert deste delta, sem migração.
+  M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN. Próxima ação única: executar a
+  rodada BR/US já autorizada em runtime permitido com State privado
+  persistente e verificar o resumo emitido pela coleta.

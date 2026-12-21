@@ -365,3 +365,25 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN. Owner BR/US authorization
   retained. Next: run one authorized BR/US RSS round on a permitted runtime
   with private State and verify the resulting evidence; no theme selection.
+
+## 2026-12-21 — M2-01 exact-round market projection
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. PR #196
+  baseline f2096d8cbc57d5778eed089c42718138229a9a89; exact-head push
+  #2434 and PR #2435 SUCCESS. Draft, not main.
+- Fix: require successful market + exact snapshot ID + timestamp before
+  projecting RSS. Read back canonical metadata against the exact
+  country/day/payload; report per-market collection and projection
+  status/counts through the existing source ingestion ledger and CLI.
+  Old snapshots remain reviewable, not evidence of the current run.
+  Same-day unchanged payloads may insert zero new observations.
+- PASS: 24 market + 13 country unittest cases (4 additional synthetic
+  cases for same-second failure, pointer tie, dedup and failed projection).
+  Local full pytest NOT_RUN (unavailable); hosted CI pending.
+  Independent: false. No raw data, provider, dependency, schema change,
+  live request or ranking; rollback by revert.
+- Prior transversal #197/#198 and AVP #41/#42 audit reused. Canonical AVP
+  delivery remains active, ICS paused, PIA frozen. M2-01B PARTIAL/BLOCKED;
+  M2-01C NOT_RUN. Next: execute the already-authorized, single BR/US
+  round in permitted runtime with private persistent State; review
+  sanitized per-market result without retrying failures.

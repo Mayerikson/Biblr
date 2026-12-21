@@ -1483,3 +1483,22 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   ICS/PIA or providers. No external research required for offline reuse.
 - Next: owner-run read-only pilot-opportunities on the existing private
   State to confirm real receipt review before demand-source validation.
+
+## 2026-12-21 — M2-01 exact-round RSS collection confirmation
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; WIP=1, R$0. PR #196
+  baseline `f2096d8cbc57d5778eed089c42718138229a9a89`, push #2434
+  and PR #2435 SUCCESS; draft.
+- Corrected the existing RSS ingestion bridge: only the successful market
+  and exact snapshot ID returned by this run may satisfy the current
+  projection. A same-second failed market or mismatched pointer cannot
+  borrow an older snapshot. Read back canonical rows by country/day/payload;
+  same-day deduplication is not new data. Sanitized per-market counts and
+  collection/projection status are also stored in the existing run ledger.
+- 24 market and 13 country unittest cases PASS; four new synthetic cases.
+  Full local pytest NOT_RUN (unavailable); hosted CI pending. Independent:
+  false. No source homologation, rank, inferred demand or new network call.
+  Previous audit #197/#198 and AVP #41/#42 retained; no roadmap or WIP change.
+- M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN. Next: execute the single already
+  owner-authorized BR/US RSS collection in an allowed runtime with private
+  persistent State and interpret its sanitized per-market result.

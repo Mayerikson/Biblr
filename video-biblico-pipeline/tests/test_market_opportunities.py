@@ -2,6 +2,7 @@
 import contextlib
 from datetime import date, datetime, timedelta, timezone
 import io
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -164,6 +165,85 @@ class MarketOpportunityTests(unittest.TestCase):
         self.assertEqual([m["status"] for m in report["markets"]],
                          ["NO_SNAPSHOT_UNKNOWN", "SNAPSHOT_AVAILABLE"])
         self.assertFalse(report["ranking_authorized"])
+
+    def test_retry_same_second_cannot_count_previous_failed_market(self):
+        self.seed()
+        state = State(self.path)
+        def fake(country):
+            if country == "BR":
+                raise OSError("synthetic failure")
+            return rss("Synthetic topic")
+        with patch("socket.create_connection", side_effect=AssertionError("offline only")):
+            report = source_ingestion.collect(
+                state, sources=["trends.rss"], geos=["BR", "US"],
+                network_authorized=True, now=NOW, trend_fetcher=fake)
+        source = report["sources"][0]
+        self.assertEqual(report["status"], "partial")
+        self.assertEqual(source["records_seen"], 1)
+        self.assertEqual(source["records_new"], 0)
+        self.assertEqual(source["metadata"]["market_results"], [
+            {"country": "BR", "collection_status": "FAILED", "items_reported": 0,
+             "projection_status": "NOT_RUN", "canonical_observations_matched": 0},
+            {"country": "US", "collection_status": "OK", "items_reported": 1,
+             "projection_status": "CANONICAL_PERSISTENCE_MATCH", "canonical_observations_matched": 1},
+        ])
+        self.assertEqual(source["metadata"]["markets_with_verified_projection"], 1)
+        self.assertNotIn("Synthetic topic", json.dumps(report))
+        # Historical snapshots are deliberately still available for review.
+        self.assertEqual([m["items_seen"] for m in self.review()["markets"]], [2, 1])
+        history = source_ingestion.status(state)["runs"]
+        self.assertIn(source["metadata"], [r["metadata"] for r in history])
+
+    def test_same_second_different_payload_pointer_cannot_satisfy_new_capture(self):
+        # The existing pointer resolves a same-second tie by snapshot ID.
+        # Arrange for the first capture to win that tie deterministically.
+        def snapshot_key(term):
+            digest = hashlib.sha256(rss(term)).hexdigest()
+            return hashlib.sha256(f"BR|{digest}".encode()).hexdigest()[:24]
+        first, second = sorted(["Old synthetic", "New synthetic"], key=snapshot_key, reverse=True)
+        self.collect_at(NOW, {"BR": [first]})
+        with patch("socket.create_connection", side_effect=AssertionError("offline only")):
+            report = source_ingestion.collect(
+                State(self.path), sources=["trends.rss"], geos=["BR"],
+                network_authorized=True, now=NOW, trend_fetcher=lambda c: rss(second))
+        source = report["sources"][0]
+        self.assertEqual(report["status"], "error")
+        self.assertEqual(source["error_code"], "canonical_projection_incomplete")
+        self.assertEqual(source["records_seen"], 0)
+        self.assertEqual(source["metadata"]["markets_succeeded"], 1)
+        self.assertEqual(source["metadata"]["market_results"][0]["projection_status"],
+                         "CURRENT_CAPTURE_NOT_PROJECTED")
+
+    def test_same_day_unchanged_payload_has_verified_persistence_not_new_data(self):
+        self.seed()
+        with patch("socket.create_connection", side_effect=AssertionError("offline only")):
+            report = source_ingestion.collect(
+                State(self.path), sources=["trends.rss"], geos=["BR", "US"],
+                network_authorized=True, now=NOW + timedelta(minutes=1),
+                trend_fetcher=lambda c: rss("Tema sintético", "Outro termo") if c == "BR"
+                else rss("Synthetic topic"))
+        source = report["sources"][0]
+        self.assertEqual(report["status"], "ok")
+        self.assertEqual(source["records_seen"], 3)
+        self.assertEqual(source["records_new"], 0)
+        self.assertEqual(source["metadata"]["markets_with_verified_projection"], 2)
+        self.assertEqual([m["canonical_observations_matched"] for m in
+                          source["metadata"]["market_results"]], [2, 1])
+        self.assertFalse(source["metadata"]["source_homologated"])
+        self.assertFalse(source["metadata"]["ranking_authorized"])
+
+    def test_ok_transport_without_canonical_write_is_not_success(self):
+        with patch("socket.create_connection", side_effect=AssertionError("offline only")), \
+                patch.object(source_ingestion, "_record_observations", return_value=0):
+            report = source_ingestion.collect(
+                State(self.path), sources=["trends.rss"], geos=["BR", "US"],
+                network_authorized=True, now=NOW, trend_fetcher=lambda c: rss("Synthetic"))
+        source = report["sources"][0]
+        self.assertEqual(report["status"], "error")
+        self.assertEqual(source["metadata"]["markets_succeeded"], 2)
+        self.assertEqual(source["metadata"]["markets_with_verified_projection"], 0)
+        self.assertEqual([m["projection_status"] for m in source["metadata"]["market_results"]],
+                         ["CANONICAL_PERSISTENCE_MISMATCH"] * 2)
 
     def collect_at(self, when, feeds):
         state = State(self.path)
