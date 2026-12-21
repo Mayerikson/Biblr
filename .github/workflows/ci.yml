@@ -334,6 +334,42 @@ jobs:
       - name: Verificar whitespace
         run: git -C ../.. diff --check
 
+  rss-local-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: video-biblico-pipeline/rss-rehearsal-worker
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Testar agendamento e D1 em workerd local isolado
+        shell: bash
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          # Reuse the repository's already-pinned official Wrangler package.
+          # Package installation precedes network isolation; no cloud secrets.
+          npm install --no-save --no-package-lock --prefix "$scratch" wrangler@4.175.0
+          host_net="$(readlink /proc/self/ns/net)"
+          sudo -n /usr/bin/unshare --net -- /bin/bash -euo pipefail -c '
+            test "$(readlink /proc/self/ns/net)" != "$1"
+            ip link set lo up
+            test "$(wc -l < /proc/net/dev)" -eq 3
+            exec /usr/bin/setpriv --reuid "$2" --regid "$3" --clear-groups --no-new-privs \
+              /usr/bin/env -i PATH="$4" HOME="$5" LC_ALL=C.UTF-8 WRANGLER_SEND_METRICS=false \
+              node "$6" "$7"
+          ' bash "$host_net" "$(id -u)" "$(id -g)" "$PATH" "$HOME" "$PWD/tests/miniflare-smoke.mjs" "$scratch"
+
   charon-windows:
     runs-on: windows-2022
     timeout-minutes: 10

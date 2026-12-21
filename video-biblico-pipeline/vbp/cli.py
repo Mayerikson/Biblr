@@ -12,11 +12,11 @@ import sqlite3
 import sys
 import tempfile
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from . import registry_reporting
 
-from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence, global_topic_intelligence, localization, translation_memory
+from . import __version__, approval, compliance, voices, evidence, asset_registry, backup, research_cli, research_benchmark, trend_intelligence, alert_intelligence, global_topic_intelligence, localization, translation_memory, source_ingestion
 from .art_review import review_storyboard
 from .config import ROOT, load_config
 from .llm import FakeProvider
@@ -735,6 +735,46 @@ def _write_trend_report(output: Path, result: dict) -> None:
         staged.replace(output)
 
 
+def cmd_sources(cfg, args) -> int:
+    """Run governed read-only collectors; network access requires per-run confirmation."""
+    try:
+        state = _state(cfg)
+        if args.action == "status":
+            _print(source_ingestion.status(state, limit=args.limit))
+            return 0
+        if args.action == "readiness":
+            _print(source_ingestion.readiness(
+                state, args.registry, as_of=date.fromisoformat(args.as_of), limit=args.limit,
+            ))
+            return 4
+        if args.action == "collect":
+            if not args.confirm_network:
+                raise ValueError("source collection requires --confirm-network")
+            pages = []
+            for raw in args.wiki_page or []:
+                project, separator, article = raw.partition(":")
+                if not separator or not project.strip() or not article.strip():
+                    raise ValueError("--wiki-page must use project:article")
+                pages.append({"project": project.strip(), "article": article.strip()})
+            result = source_ingestion.collect(
+                state,
+                sources=args.source,
+                geos=args.geo,
+                gdelt_queries=args.gdelt_query,
+                gdelt_locale=args.gdelt_locale,
+                gdelt_source_country=args.gdelt_source_country,
+                wiki_pages=pages,
+                window_days=args.window_days,
+                network_authorized=True,
+            )
+            _print(result)
+            return {"ok": 0, "partial": 3, "error": 1, "skipped": 0}[result["status"]]
+    except (ValueError, OSError, sqlite3.Error) as exc:
+        print(f"sources: {type(exc).__name__}: {str(exc)[:200]}", file=sys.stderr)
+        return 2
+    return 2
+
+
 def cmd_alerts(cfg, args) -> int:
     """Monitor curated RSS/Atom feeds and import selected entries into Research."""
     try:
@@ -1345,6 +1385,103 @@ def main(argv: list[str] | None = None) -> int:
     trep.add_argument("--output", type=Path)
     trends_sub.add_parser("status", help="mostra volume de coletas e histórico importado")
 
+    sources = sub.add_parser("sources", help="coleta multifuente governada e consulta a prontidão das observações")
+    sources_sub = sources.add_subparsers(dest="action", required=True)
+    sc = sources_sub.add_parser("collect", help="executa coletores somente leitura; exige confirmação de rede")
+    sc.add_argument("--source", action="append", choices=source_ingestion.SOURCE_IDS, required=True)
+    sc.add_argument("--geo", action="append", help="mercado Google Trends com locale curado; padrão BR, US, GB, CA, AU, IN e JP; opções adicionais ES, MX, CN e RU")
+    sc.add_argument("--gdelt-query", action="append", help="consulta GDELT; máximo 5")
+    sc.add_argument("--gdelt-locale", default="en", choices=sorted(source_ingestion.LOCALES))
+    sc.add_argument("--gdelt-source-country", choices=sorted(source_ingestion.GDELT_SOURCE_COUNTRIES), help="filtra país de origem do veículo de imprensa; não é país da audiência")
+    sc.add_argument("--wiki-page", action="append", help="página Wikimedia no formato project:article; máximo 10")
+    sc.add_argument("--window-days", type=int, default=14, help="janela fechada UTC de 8 a 90 dias")
+    sc.add_argument("--confirm-network", action="store_true", help="confirma esta execução de consultas públicas somente leitura")
+    ss = sources_sub.add_parser("status", help="mostra histórico de coletas e observações")
+    ss.add_argument("--limit", type=int, default=30)
+    sr = sources_sub.add_parser("readiness", help="avalia observações pelo SourceRegistry/CanonicalTopicRegistry existentes; nunca autoriza ranking")
+    sr.add_argument("--registry", type=Path, required=True, help="manifesto de fontes e tópicos JSON")
+    sr.add_argument("--as-of", required=True, help="data de avaliação YYYY-MM-DD")
+    sr.add_argument("--limit", type=int, default=500)
+
+    sp = sources_sub.add_parser("pilot-plan", help="plano Brasil e replay de fixtures, sem rede ou SQLite")
+    sp.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD; exclui o próprio dia")
+    sp.add_argument("--replay-dir", type=Path, help="diretório local de fixtures nomeadas pelo plano")
+
+    spp = sources_sub.add_parser("pilot-preflight", help="prepara revisão do piloto Wikimedia/Crossref, offline")
+    spp.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    spp.add_argument("--review", type=Path, help="revisão local, previamente aprovada fora desta CLI")
+    spp.add_argument("--review-sha256", help="hash obtido separadamente da revisão confiável")
+
+    spr = sources_sub.add_parser("pilot-run", help="rodada única Wikimedia/Crossref com revisão e confirmação")
+    spr.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD do plano revisado")
+    spr.add_argument("--review", type=Path, required=True, help="revisão local previamente aprovada")
+    spr.add_argument("--review-sha256", required=True, help="hash obtido do revisor confiável")
+    spr.add_argument("--confirm-network", action="store_true", help="confirma uma rodada pública sem credenciais")
+
+    spd = sources_sub.add_parser("pilot-doctor", help="diagnóstico local da rodada, sem rede ou criação de State")
+    spd.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD do plano")
+    spd.add_argument("--review", type=Path, help="revisão local previamente aprovada")
+    spd.add_argument("--review-sha256", help="hash obtido do revisor confiável")
+    spy = sources_sub.add_parser("pilot-receipt", help="verifica evidências e ledger efetivamente gravados, offline")
+    spy.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD do plano executado")
+
+    sprv = sources_sub.add_parser("pilot-opportunities", help="diagnóstico editorial do recibo existente, offline")
+    sprv.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD do plano executado")
+    sprv.add_argument("--registry", type=Path, help="manifesto de aliases curados, opcional")
+    sprv.add_argument("--topic", help="tema livre para avaliação, opcional")
+    sprv.add_argument("--locale", help="idioma do tema proposto; padrão pt-BR")
+
+    mt = sources_sub.add_parser("market-opportunities", help="descoberta offline em tendências guardadas")
+    mt.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    mt.add_argument("--country", action="append", help="até dois mercados; padrão BR, US")
+    mt.add_argument("--registry", type=Path, help="manifesto de aliases curados")
+    mt.add_argument("--topic", help="tema livre proposto pelo owner")
+    mt.add_argument("--locale", help="idioma do tema proposto; padrão pt-BR")
+    mt.add_argument("--limit", type=int, default=20, help="até 50 cartões")
+    mt.add_argument("--lookback-days", type=int, default=14,
+                    help="janela descritiva UTC de 1 a 30 dias (padrão 14)")
+    mt.add_argument("--include-historical", action="store_true",
+                    help="inclui candidatos de snapshots válidos anteriores, sem ranking")
+    mt.add_argument("--observations", type=Path, action="append", help="bundle local v1; repetir até 4 vezes (metadata only)")
+    mt.add_argument("--pilot-as-of", help="dia UTC do plano original do piloto; opt-in, sem novas consultas")
+    mt.add_argument("--pilot-db", type=Path, help="SQLite existente do piloto, opcional (padrão: State configurado)")
+
+    country = sources_sub.add_parser("country-discovery", help="planeja/reproduz descoberta Wikimedia por país, offline")
+    country.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    country.add_argument("--country", action="append", help="até dois países; padrão BR, US")
+    country.add_argument("--replay-dir", type=Path, help="diretório local de fixtures")
+    country.add_argument("--captured-at", help="timestamp declarado da captura com fuso")
+    country.add_argument("--registry", type=Path, help="manifesto de aliases curados (opcional no replay)")
+    country.add_argument("--candidate-matrix", action="store_true", help="compara páginas e países do replay, sem ranking editorial")
+
+    opp = sources_sub.add_parser("country-opportunities", help="parecer editorial offline para descoberta e tema livre")
+    opp.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    opp.add_argument("--country", action="append", help="até dois países; padrão BR, US")
+    opp.add_argument("--replay-dir", type=Path, required=True, help="diretório local de fixtures")
+    opp.add_argument("--captured-at", required=True, help="timestamp declarado da captura com fuso")
+    opp.add_argument("--registry", type=Path, help="manifesto de aliases curados")
+    opp.add_argument("--topic", help="tema livre proposto pelo owner")
+    opp.add_argument("--locale", help="idioma do tema proposto; padrão pt-BR")
+    opp.add_argument("--limit", type=int, default=20, help="até 50 cartões de pesquisa")
+    opp.add_argument("--offset", type=int, default=0, help="posição inicial dos candidatos não ranqueados")
+    opp.add_argument("--observations", type=Path, action="append", help="bundle local v1; repetir até 4 vezes (metadata only)")
+    opp.add_argument("--pilot-db", type=Path, help="SQLite existente da rodada de piloto, somente leitura")
+    opp.add_argument("--pilot-as-of", help="data UTC do plano original do piloto YYYY-MM-DD")
+
+    cloud = sources_sub.add_parser("country-cloud-plan", help="pré-planejamento offline de piloto geográfico em nuvem privada")
+    cloud.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    cloud.add_argument("--country", action="append", help="até dois países; padrão BR, US")
+
+    rehearse = sources_sub.add_parser("country-cloud-rehearse", help="ensaio sintético offline de recuperação")
+    rehearse.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    rehearse.add_argument("--country", action="append", help="até dois países; padrão BR, US")
+
+    rss_review = sources_sub.add_parser("rss-capture-review", help="replay isolado de exportação RSS privada")
+    rss_review.add_argument("--as-of", required=True, help="data UTC YYYY-MM-DD")
+    rss_review.add_argument("--manifest", required=True, type=Path)
+    rss_review.add_argument("--manifest-sha256", required=True)
+    rss_review.add_argument("--hex-rows", type=Path, help="resultado JSON de consulta, não SQL executável")
+
     bk = sub.add_parser("backup", help="backup, verificação e restauração segura do SQLite")
     bk_sub = bk.add_subparsers(dest="action", required=True)
     bk_sub.add_parser("create", help="cria backup consistente do banco SQLite")
@@ -1382,12 +1519,211 @@ def main(argv: list[str] | None = None) -> int:
         except (ValueError, OSError) as exc:
             _print({"status": "FAIL", "reason": str(exc)})
             return 1
+    if args.cmd == "sources" and args.action == "pilot-plan":
+        from . import source_pilot
+
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            if args.replay_dir is None:
+                _print(source_pilot.build_plan(as_of).report())
+                return 0
+            result = source_pilot.replay(as_of, args.replay_dir)
+            _print(result)
+            return 0 if result["status"] == "PASS" else 3
+        except (OSError, ValueError) as exc:
+            print(f"sources pilot-plan: {str(exc)[:160]}", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "pilot-preflight":
+        from . import source_pilot_preflight
+
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            if (args.review is None) != (args.review_sha256 is None):
+                raise ValueError("--review and --review-sha256 must be supplied together")
+            result = (source_pilot_preflight.prepare(as_of) if args.review is None
+                      else source_pilot_preflight.validate_file(
+                          args.review, expected_sha256=args.review_sha256,
+                          as_of=as_of, now=datetime.now(timezone.utc)))
+            _print(result)
+            return 0
+        except (OSError, ValueError) as exc:
+            print("sources pilot-preflight: invalid date or review evidence", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action in ("pilot-doctor", "pilot-receipt"):
+        from . import source_pilot_diagnostics
+
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            cfg = load_config(args.config)
+            db_path = cfg.workspace / "estado.sqlite3"
+            if args.action == "pilot-doctor":
+                result = source_pilot_diagnostics.diagnose(
+                    as_of, db_path=db_path, now=datetime.now(timezone.utc),
+                    review_path=args.review, review_sha256=args.review_sha256)
+                _print(result)
+                return 0 if result["status"] == "LOCAL_CHECKS_PASS" else 3
+            result = source_pilot_diagnostics.verify_receipt(as_of, db_path=db_path)
+            _print(result)
+            return 0 if result["status"] == "RECEIPT_PASS" else 3
+        except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, OverflowError):
+            print("sources pilot-diagnostic: invalid or unreadable local evidence; no network request", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "pilot-opportunities":
+        from . import country_opportunities
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            manifest = registry_reporting.load_registry_manifest(args.registry) if args.registry else None
+            cfg = load_config(args.config)
+            report = country_opportunities.pilot_briefs(
+                as_of, db_path=cfg.workspace / "estado.sqlite3", manifest=manifest,
+                topic=args.topic, locale=args.locale)
+            _print(report)
+            return 0 if report["receipt_status"] == "RECEIPT_PASS" else 3
+        except (OSError, ValueError, OverflowError, TypeError, sqlite3.Error, KeyError):
+            print("sources pilot-opportunities: invalid or unreadable local receipt; no network request",
+                  file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "market-opportunities":
+        from . import market_opportunities
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            manifest = registry_reporting.load_registry_manifest(args.registry) if args.registry else None
+            cfg = load_config(args.config)
+            pilot_as_of = date.fromisoformat(args.pilot_as_of) if args.pilot_as_of is not None else None
+            if pilot_as_of is not None and pilot_as_of.isoformat() != args.pilot_as_of:
+                raise ValueError("--pilot-as-of must use YYYY-MM-DD")
+            report = market_opportunities.review(
+                as_of, args.country or ["BR", "US"], db_path=cfg.workspace / "estado.sqlite3",
+                manifest=manifest, topic=args.topic, locale=args.locale, limit=args.limit,
+                lookback_days=args.lookback_days, include_historical=args.include_historical,
+                observations_path=args.observations,
+                pilot_db=args.pilot_db, pilot_as_of=pilot_as_of)
+            _print(report)
+            return 0 if all(m["status"] == "SNAPSHOT_AVAILABLE" for m in report["markets"]) else 3
+        except (OSError, ValueError, OverflowError, TypeError, sqlite3.Error, KeyError):
+            print("sources market-opportunities: invalid or unreadable existing State; no network request",
+                  file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "pilot-run":
+        from . import source_pilot_run
+
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            review_bytes = source_pilot_run.read_review(args.review)
+            source_pilot_run.validate_operator_review(
+                review_bytes, trusted_review_sha256=args.review_sha256, as_of=as_of,
+                now=datetime.now(timezone.utc), confirm_network=args.confirm_network)
+            source_pilot_run.require_credential_free_egress()
+            cfg = load_config(args.config)
+            result = source_pilot_run.run_operator_round(
+                _state(cfg), as_of=as_of, review_bytes=review_bytes,
+                trusted_review_sha256=args.review_sha256, confirm_network=args.confirm_network)
+            _print(result)
+            return 0 if result["status"] == "PASS" else 3
+        except (OSError, ValueError, sqlite3.Error, OverflowError):
+            print("sources pilot-run: blocked or incomplete; preserve local pilot ledger", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "country-discovery":
+        from . import wikimedia_country_discovery as country_discovery
+
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            countries = args.country or country_discovery.DEFAULT_COUNTRIES
+            if args.replay_dir is None:
+                if args.captured_at is not None or args.registry is not None or args.candidate_matrix:
+                    raise ValueError("capture, registry and candidate matrix require replay")
+                _print(country_discovery.plan(as_of, countries))
+                return 0
+            if args.captured_at is None:
+                raise ValueError("replay requires claimed capture timestamp")
+            manifest = registry_reporting.load_registry_manifest(args.registry) if args.registry else None
+            result = country_discovery.replay(as_of, countries, args.replay_dir,
+                captured_at=datetime.fromisoformat(args.captured_at),
+                registry=manifest.topics if manifest else None,
+                registry_sha256=manifest.sha256 if manifest else None,
+                include_candidate_matrix=args.candidate_matrix)
+            _print(result)
+            return 0 if result["status"] == "PASS" else 3
+        except (OSError, ValueError, OverflowError, TypeError):
+            print("sources country-discovery: invalid plan or local replay request", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "country-opportunities":
+        from . import country_opportunities
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            manifest = registry_reporting.load_registry_manifest(args.registry) if args.registry else None
+            pilot_as_of = date.fromisoformat(args.pilot_as_of) if args.pilot_as_of else None
+            if pilot_as_of is not None and pilot_as_of.isoformat() != args.pilot_as_of:
+                raise ValueError("--pilot-as-of must use YYYY-MM-DD")
+            report = country_opportunities.replay_briefs(
+                as_of, args.country or country_opportunities.geo.DEFAULT_COUNTRIES,
+                args.replay_dir, captured_at=datetime.fromisoformat(args.captured_at),
+                manifest=manifest, topic=args.topic, locale=args.locale,
+                limit=args.limit, offset=args.offset, observations_path=args.observations,
+                pilot_db=args.pilot_db, pilot_as_of=pilot_as_of)
+            _print(report)
+            return 0 if report["replay_status"] == "PASS" else 3
+        except (OSError, ValueError, OverflowError, TypeError, sqlite3.Error, KeyError):
+            print("sources country-opportunities: invalid local brief request", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "country-cloud-plan":
+        from . import country_cloud_preflight
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            countries = args.country or country_cloud_preflight.geo.DEFAULT_COUNTRIES
+            _print(country_cloud_preflight.prepare(as_of, countries))
+            return 0
+        except (ValueError, OverflowError, TypeError):
+            print("sources country-cloud-plan: invalid geographic proposal", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "country-cloud-rehearse":
+        from . import country_cloud_rehearsal, backup
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("--as-of must use YYYY-MM-DD")
+            countries = args.country or country_cloud_rehearsal.geo.DEFAULT_COUNTRIES
+            _print(country_cloud_rehearsal.rehearse(as_of, countries))
+            return 0
+        except (ValueError, OSError, OverflowError, TypeError, sqlite3.Error, backup.BackupError):
+            print("sources country-cloud-rehearse: offline recovery rehearsal failed", file=sys.stderr)
+            return 2
+    if args.cmd == "sources" and args.action == "rss-capture-review":
+        from . import rss_capture_review
+        try:
+            as_of = date.fromisoformat(args.as_of)
+            if as_of.isoformat() != args.as_of:
+                raise ValueError("require YYYY-MM-DD")
+            _print(rss_capture_review.review(args.manifest, args.manifest_sha256, as_of,
+                                             hex_rows=args.hex_rows))
+            return 0
+        except (OSError, ValueError, OverflowError, TypeError, sqlite3.Error, KeyError):
+            print("sources rss-capture-review: invalid local capture export; no network request", file=sys.stderr)
+            return 2
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
                 "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
                 "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
-                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts, "topics": cmd_topics, "localization": cmd_localization}
+                "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts, "sources": cmd_sources, "topics": cmd_topics, "localization": cmd_localization}
     return handlers[args.cmd](cfg, args)
 
 

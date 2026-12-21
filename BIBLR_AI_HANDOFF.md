@@ -1,5 +1,126 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
+> **M2-01 — consolidação autorizada, 21/12/2026:** congelar extensões
+> arquiteturais. BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE, WIP=1, R$0.
+> PR #196 reúne os 47 commits das PRs #181–#196; todos os 15 HEADs
+> anteriores são ancestrais verificados. Main 2e17135 contém #197/#198
+> (três arquivos documentais sem sobreposição). Preservar código e histórico,
+> integrar em uma única PR, exigir CI do HEAD consolidado e não apagar branches.
+> Head anterior 15ddf2e: CI #2466/#2467 SUCCESS (1.313 testes + 151 subtests,
+> workerd sintético 28/28). Nenhum novo motor, coletor, banco ou simulação.
+> M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; demanda UNKNOWN. Próxima ação:
+> concluir a integração e checar CI; depois qualificar o canal privado R$0
+> existente para a validação operacional, sem novas extensões.
+
+
+> **M2-01 — janela de captura periódica limitada, 21/12/2026:** PR #196
+> baseline 4f52a34, CI #2462/#2463 SUCCESS (1.312 testes + 151 subtests),
+> emulador local workerd/D1 homologado apenas para o ensaio sintético
+> anterior. Novo protocolo offline BR/US: 14 dias UTC, até 28 reservas,
+> captura bruta limitada, lacunas explícitas, replay canônico sem rede.
+> 24 testes Node, 3 integrações Python e 12 testes de revisão PASS.
+> Novo smoke workerd de janela pendente no CI. Sem transporte real,
+> deploy, fonte homologada ou ranking; M2-01B PARTIAL/BLOCKED, R$0, WIP=1.
+> Próxima ação: qualificar canal privado gratuito para ensaio sintético.
+
+
+> **M2-01 — emulador oficial do runtime, 21/12/2026:** PR #196
+> baseline 6e981fa, CI #2456/#2457 SUCCESS (1.312 testes + 151 subtests).
+> Job CI separado, sem deploy ou credenciais, testa o mesmo handler no
+> workerd/Miniflare e D1 local com isolamento de rede, duplicidade,
+> reinicialização, rollback e recibo pinado. Execução hospedada pendente.
+> Próxima ação: confirmar resultado exato do job, depois qualificar
+> canal privado de implantação. M2-01B PARTIAL/BLOCKED; R$0; WIP=1.
+
+
+> **M2-01 — qualificação pré-deploy e recibo sintético, 21/12/2026:** PR #196
+> baseline 2ada2aa, CI #2454/#2455 SUCCESS (1.312 testes + 151 subtests).
+> Painel Hello World oferece URL pública inicial; criação abandonada sem
+> alteração. Modelo de configuração desativado (rotas, preview, cron, binding
+> fictício), manifesto e reconciliação data-only do ledger prontos.
+> Próxima ação: confirmar um canal de implantação privada e gratuita
+> autorizado para o ensaio real. M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; R$0.
+
+
+> **M2-01 — reserva sintética de agendamento, 21/12/2026:** PR #196
+> baseline ccd742d, CI #2452/#2453 SUCCESS (1.310 testes + 151 subtests).
+> Protótipo isolado sem rota HTTP, coleta, credencial ou configuração de
+> deploy; uma reserva fixa, duas capturas fictícias em batch e recibo.
+> Testes locais de concorrência, interrupção, rollback, confirmação
+> ambígua e replay Python PASS. Próxima ação: qualificar, mediante
+> autorização específica, uma execução sintética agendada em runtime
+> privado e gratuito. M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; WIP=1; R$0.
+
+
+> **M2-01 — recuperação data-only de RSS, 21/12/2026:** PR #196
+> baseline 901725d, CI #2450/#2451 SUCCESS. Opção `--hex-rows`
+> reaproveita o manifesto pinado e o replay isolado para verificar
+> resultados JSON de leitura SQL, sem executar SQL externo.
+> Ensaio manual sintético de gravação/leitura/replay PASS; não
+> equivale a homologação de runtime, scheduler ou fonte. Próxima ação:
+> preparar ensaio sintético de agendamento isolado, mantendo coleta
+> externa desativada. M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; R$0.
+
+
+> **M2-01 — qualificação de portabilidade RSS, 21/12/2026:** PR #196
+> baseline c4f2079, CI #2448/#2449 SUCCESS. Novo `rss-capture-review`
+> verifica manifesto e bytes e reconstrói State temporário via ingestão
+> existente; demonstra 28 capturas sintéticas/14 dias/7 MiB, sem rede.
+> Cloudflare permanece candidata, não adotada. Próxima ação: verificar
+> conta/plano/permissões e exportação privada em um ensaio sintético
+> especificamente autorizado; não iniciar coleta externa. M2-01B
+> PARTIAL/BLOCKED; M2-01C NOT_RUN; WIP=1, R$0.
+
+
+> **M2-01 — descoberta histórica opcional, 21/12/2026:** PR #196 baseline
+> f9fde1f, CI #2446/#2447 SUCCESS. Novo `--include-historical` no mesmo
+> motor: inclui candidatos ausentes dos snapshots mais recentes, somente
+> a partir dos dias válidos da janela UTC; cartões separados, sem ranking.
+> Próxima ação: qualificar runtime gratuito para captura periódica privada
+> e depois validar cobertura real. Cloudflare Workers/D1 candidato, não
+> adotado; Google Trends alpha opcional, acesso e condições não confirmados.
+> M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN; WIP=1, R$0.
+
+
+> **M2-01 — evidência unificada, 21/12/2026:** PR #196 baseline 53ba344,
+> CI #2432/#2433 SUCCESS. `market-opportunities` reaproveita
+> `opportunity_evidence` nos modos descoberta e tema livre com
+> `--observations` e/ou `--pilot-as-of` opcionais e registry curado.
+> RSS, histórico relativo, atenção e bibliografia separados; sem score
+> ou consulta nova. 20+13 testes locais PASS; integração de recibo
+> sintético extra aguarda CI. Próxima ação: execução real delimitada BR/US
+> em runtime autorizado com State privado.
+
+
+> **M2-01 — revisão temporal, 21/12/2026:** PR #196 baseline 8f1788f,
+> CI #2430/#2431 SUCCESS. `sources market-opportunities --lookback-days 14`
+> distingue dias de presença do termo, payloads repetidos/distintos,
+> lacunas e aliases; usa State somente leitura, sem demanda/ranking.
+> 14+13 testes focados PASS. Piloto RSS BR/US real segue autorizado,
+> bloqueado pela indisponibilidade de runtime com egress permitido.
+> Próxima ação: executar uma rodada delimitada BR/US nesse runtime.
+
+
+> **Auditoria incremental M2-01 — 21/12/2026:** #197/#198 e AVP #41/#42
+> merged; PR #196 baseline 74c2de0, CI #2428/#2429 SUCCESS, ainda draft.
+> Complementos e não adoções registrados no plano MVP2 §11. Reuso do
+> motor, benchmark, storyboard, visual bible, voz/FFmpeg; motion depois
+> do gate M2-01. Testes de transporte RSS BR/US simulados PASS, execução
+> real pendente de runtime autorizado. Próxima ação: piloto delimitado BR/US;
+> não definir tema, não ativar provedor ou alterar WIP.
+
+
+> **M2-01 — 21/12/2026 (PR #196, em desenvolvimento):** novo relatório
+> offline `sources market-opportunities` reaproveita observações RSS
+> persistidas e o avaliador editorial nos modos descoberta e tema livre.
+> A validação sintética está OK; demanda absoluta, recomendação, homologação
+> e execução real do RSS permanecem pendentes. Consulte o checkpoint atual.
+> Próxima ação: confirmar CI desta entrega antes do piloto RSS delimitado,
+> que depende de autorização específica e runtime permitido.
+
+
+> **Pausa em 20/12/2026:** [checkpoint de encerramento e retomada](video-biblico-pipeline/docs/checkpoints/MVP2-RETOMADA-2026-12-20.md). Piloto offline aprovado; MVP 2 incompleto. Só retomar após retorno do owner.
+
 > **Leia este arquivo antes de propor mudanças ou pedir contexto ao
 > usuário.**
 >
@@ -1318,8 +1439,253 @@ não adaptar os fatos para combinar com o plano.
 
 - PR #178 MERGED at `fae707da4f96f08eccfb9c10ca7d80b3c710bd2d`; branch `docs/bigquery-trends-sandbox-readonly-001`, tested head `d9eafcb8ba5b8ebf0fb34c6efe33be0ce32eebbf`; PR CI #2352 SUCCESS (1,018 tests + 26 subtests; Authority Worker and Charon Windows PASS); post-merge CI #2353 SUCCESS.
 - Checkpoint reconciliation PR #179 MERGED at `760db4eca7b005128063e77063d8966ea1193a82`; PR CI #2357 SUCCESS (1,018 tests + 26 subtests; all three jobs PASS); post-merge CI #2358 SUCCESS.
-- Checkpoint reconciliation PR #179 MERGED at `760db4eca7b005128063e77063d8966ea1193a82`; PR CI #2357 SUCCESS (1,018 tests + 26 subtests; all three jobs PASS); post-merge CI #2358 SUCCESS.
 - Baseline main `b7b291cefae02b7b7dbd86a329bb1ce1f1e40c12`; PR #177 merged, CI #2345 SUCCESS.
 - Prepared a read-only BigQuery Sandbox runbook and five SQL files for Brazil region inventory and country/region Top/Rising samples. Queries use one `refresh_date` partition, explicit fields, BR filter and row limits. No billing, card, credentials, account/project activation or live query was performed.
 - Fresh transversal audit confirmed ICS remains paused/provider-specific, PIA remains frozen/sanitized, AVP WIP=1 remains Biblr active. No cross-repository code or private data transferred.
 - M2-01B PARTIAL/BLOCKED pending actual owner-run export; M2-01C NOT_RUN. Next action: run Sandbox queries, export raw CSV privately, record SQL/payload SHA-256 and capture context; implement a dedicated adapter after live schema inspection.
+
+
+## 2026-12-19 — Source Ingestion Engine V1 (PR #181 in review)
+
+- Baseline main `250d846719ce7e2a4428448b7326a64a920273cc`; PR #180 merged; post-merge CI #2362 SUCCESS.
+- Added provider-neutral read-only collection for Google Trends RSS, registered Alerts RSS/Atom, GDELT DOC 2.0 JSON, Wikimedia Analytics Pageviews REST and GitHub REST repository search.
+- Reused the existing Trends and Alerts stores, hardened SafeWebFetcher, GDELT/Wikimedia converters and SQLite State. Added append-only source run/observation ledger and CLI `sources collect/status`.
+- Synthetic tests cover URL construction, strict payloads, source failure isolation, append-only provenance and per-run network confirmation. Exact-head CI pending; no live collection is claimed.
+- No scheduled workflow, durable remote storage, OAuth, deployment, source promotion, ranking or cost. Each source remains UNVERIFIED/not_approved pending real payload, terms, coverage and reliability review.
+- Fresh transversal audit: ICS paused and authorization-gated; PIA frozen/auditor-only; AVP decision boundary preserved. No cross-repository writes.
+- Next: merge after CI; implement canonical query planner; then design private-safe scheduled execution and durable storage before requesting any recurring activation.
+- Design: [Source Ingestion Engine V1](video-biblico-pipeline/docs/SOURCE-INGESTION-ENGINE-V1.md).
+
+
+## 2026-12-19 — Source Intelligence transversal audit and PR #181 correction
+
+- SIRO-001 in ICS PR #194 is a post-MVP documentation specification, not a deployed search engine. Its reusable patterns are versioned source grants, quota reservation, provider benchmarking, provenance and adaptive scheduling; no ICS runtime code or credentials copied.
+- Biblr already supports seven default Google Trends RSS markets `BR,US,GB,CA,AU,IN,JP`. The first PR #181 draft narrowed the list accidentally; the corrected branch reuses the canonical default and registers India/English and Japan/Japanese query locales.
+- The first draft's custom observation schema was replaced by the existing canonical `Observation` contract and SourceRegistry/CanonicalTopicRegistry readiness. GitHub repository search was removed as irrelevant to editorial demand.
+- India BigQuery Sandbox Top/Rising and region-inventory SQL added. No account, query or export executed. Full country-targeted web search remains blocked by no-card/R$0 constraints.
+- PIA remains frozen/read-only. AVP machine-readable active-delivery says Biblr active WIP=1 / ICS paused; human-readable ACTIVE-DELIVERY.md is stale from 12/15 and requires separate AVP reconciliation. No other repository changed.
+- PR #181 CI runs #2365/#2366 stopped at `git diff --check` because new Markdown docs contained trailing whitespace; no test assertion failure was reported. The docs have been cleaned; exact-head CI must be rerun before merge.
+- Detailed audit: [Source Ingestion Transversal Audit](video-biblico-pipeline/docs/SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).
+
+
+## 2026-12-19 — Source Ingestion Engine checkpoint
+
+Current operational checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](video-biblico-pipeline/docs/SOURCE-INGESTION-CHECKPOINT-2026-12-19.md).
+
+PR #181 remains open and unmerged on `feat/source-ingestion-engine-v1`, head `07fc6af212c9065f78db0759ed3c7e02eb008acf`. Exact-head CI: `charon-windows` PASS, `authority-worker` PASS, `testes` FAIL (1 failed, 1033 passed, 26 subtests passed). The sole failure is `test_trends_market_limit`: curated-locale validation currently runs before the maximum-market-count guard. Next action is to move the count guard before locale validation, retain both checks, and rerun exact-head CI. Do not merge until all required checks pass.
+
+The transversal audit is complete. SIRO-001 in ICS is a documentation-only architecture reference; reusable patterns were recorded without copying ICS code. Biblr's four-provider ingestion path, canonical Observation integration, source isolation, deduplication, bounds, India Trends coverage and BigQuery Sandbox SQL pack are documented. India BigQuery queries were not executed; no live sources were homologated. India-specific GDELT publisher-country filtering remains an uncommitted experiment and is outside current PR acceptance. No scheduler, OAuth, credentials, deployment, new dependency, billing or cost was introduced. ICS remains paused; PIA frozen/read-only; AVP governance-only.
+
+## 2026-12-20 — PR #181: Trends market validation order
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE. PR #181 branch `feat/source-ingestion-engine-v1` resumed at `959126f0ff48251a5105e2d7a6dcdc3123b6ad54`; CI #2375 stopped at the PR-wide whitespace check in `testes`; `authority-worker` and `charon-windows` passed.
+- `vbp/source_ingestion.py` checks the deduplicated market count before the curated locale mapping. Both validations still reject invalid requests before network use. No test was weakened. Removed trailing spaces in the prior checkpoint that blocked the PR-wide whitespace check.
+- Reproduced the market-limit error on the original head. After the fix, `python -m pytest -o addopts='' -q tests/test_source_ingestion.py`: 15 passed. `python -m pytest -o addopts='' -q`: 1,034 passed, 26 subtests passed. `git diff --check`: PASS. Independent review: false.
+- AVP canonical focus unchanged; the existing ICS/PIA transversal audit remains applicable to this validation-only fix. No cross-repository changes, new dependency, live source collection, billing or publication. BigQuery export and source approval still pending; M2-01C NOT_RUN.
+- Next action: verify required GitHub Actions jobs on the exact new PR head before any merge.
+
+## 2026-12-20 — M2-01B: benchmark gratuito e recorte Brasil
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; baseline PR #181, `ab8e2ee29065674c04d331e3b1eb325f0e3ef480`, CI #2377 PASS. Benchmark documental: [matriz, gates e recorte](video-biblico-pipeline/docs/M2-01B-FREE-SOURCE-BENCHMARK.md).
+- Wikimedia Pageviews e GDELT DOC selecionados para avaliação técnica de atenção e cobertura. Cota operacional DOC não verificada; bloqueio de chamadas mantido. Sem CSV como dependência, ranking ou implantação. A prova proposta limita a rodada a 4 chamadas, sem retry e com reserva prévia; esses limites ainda não estão implementados nesta PR.
+- Reuso: benchmark e orçamento do Biblr MVP 1, políticas SIRO/AVP e aprendizado sanitizado PIA. 60 testes offline e 26 subtestes PASS na base; nenhuma nova captura de dados, credencial, ativação ou gasto incremental.
+- Próxima ação (Biblr): validar e registrar a cota operacional da segunda API gratuita antes da rodada na nuvem.
+
+## 2026-12-20 — M2-01B: piloto Brasil executável offline
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE. Base da PR #182: 620c8fa9f9d78efbe905e91b3ff212eadac2c2b1, CI #2379 PASS. [Recorte, controles e uso da CLI](video-biblico-pipeline/docs/M2-01B-FREE-SOURCE-BENCHMARK.md).
+- Novo sources pilot-plan gera quatro pedidos determinísticos e hashes; replay em fixtures reutiliza os conversores, reserva antes de cada leitura e interrompe a fonte em erro. Não carrega configuração, não abre SQLite e não faz rede. É um teto de replay, não reserva durável no provedor.
+- Verificado: suite Python 1.045 testes e 26 subtestes PASS; smoke pelo scripts/vbp.py com quatro fixtures, quatro tentativas offline e 0 chamadas de rede. git diff --check e compileall PASS. Independent: false. CI do novo commit pendente na preparação.
+- Reuso da auditoria Biblr/ICS/PIA/AVP da #182: casos fixos, reserva antecipada, escopo limitado e trilha com dados sanitizados. Não há alteração transversal, custo, deploy, credencial, produção ou publicação. M2-01B segue parcial, M2-01C NOT_RUN.
+- Próxima ação (Biblr): validar e registrar cota e termos da segunda API gratuita antes de habilitar uma rodada de rede.
+
+## 2026-12-20 — M2-01B: trava persistente de cota, sem coleta
+
+- [Checkpoint, evidência e retomada](video-biblico-pipeline/docs/checkpoints/MVP2-RETOMADA-2026-12-20.md). Biblr MVP 2 ACTIVE; cota de uma rodada reservada no State antes do futuro transporte. Quatro tentativas totais, sem reset nem retry; tentativa pendente bloqueia novo despacho.
+- Testes offline: 1.066 testes e 26 subtestes aprovados. Nenhuma API chamada; a integração HTTP permanece pendente. Próxima ação: acoplar a trava e verificar com transporte simulado.
+
+## 2026-12-20 — M2-01B: integração simulada e decisão editorial aprovada
+
+- Base PR #184, `40e47aeb96e9b5de8e436b77f82fabab68bc1ed5`, CI #2387 SUCCESS.
+  Conectar reserva durável ao cliente em simulação: plano canônico, zero
+  redirects, uma tentativa, validação de resposta e resultado de cota. Testes
+  focalizados 56 PASS; suíte completa 1.075 testes + 26 subtestes PASS (pytest 9.2; um aviso de depreciação não bloqueante); compileall e diff PASS.
+  Independent: false; CI novo head pendente. Sem coleta real, custo, deploy,
+  credencial, homologação ou ranking.
+- Owner aprovou descoberta automática + parecer/comparação de pauta própria,
+  override humano registrado e experimento mínimo no MVP 2. Critérios no
+  [roadmap editorial](video-biblico-pipeline/docs/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md);
+  aprendizado avançado futuro. Nenhuma implementação editorial iniciada.
+- [Registro da retomada](video-biblico-pipeline/docs/checkpoints/MVP2-RETOMADA-2026-12-20.md).
+  Biblr ACTIVE WIP=1; ICS pausado, PIA congelado; AVP read-only e
+  next_action central defasada, sem mudança de foco.
+- Próxima ação única: confirmar termos, disponibilidade, quota/cadência e custo
+  zero de duas fontes aptas antes de avaliar coleta real. M2-01B parcial,
+  M2-01C NOT_RUN; nenhum tema definitivo.
+
+## 2026-12-21 — M2-01 evidence projection into opportunity briefs
+
+- Active BIBLR-MVP2-MOTION-001, IN-SCOPE, WIP=1; baseline PR #196
+  head dc53de04482d0c2a83475b8e3f73f807f94ad579, CI #2412 SUCCESS.
+- Reuse the canonical receipt verifier, observation registry and editorial
+  assessment; optional local evidence projection preserves bibliography,
+  exact-series attention and search interest separately. Unmatched identity,
+  incompatible windows, missing values, metadata-only and raw-reverified
+  captures are distinguished; no normalized score or ranking.
+- 9 opportunity, 12 cloud and 5 anchor unittest cases PASS; compileall and
+  diff check PASS. Full pytest NOT_RUN locally (pytest unavailable); a
+  simulated receipt-to-card regression PASS under a standalone test
+  adapter (no actual pytest runner; hosted CI still pending). No independent review. No network, live source request, cost, new dependency,
+  rights promotion, deployment or stored runtime data in this change.
+- Transversal: prior Biblr #197 / AVP #41 assessment retained, with motion
+  criteria deferred to their approved gates. ICS paused; PIA frozen; AVP
+  canonical active delivery unchanged. No external tooling benchmark needed
+  for this reuse-only offline change. M2-01B partial, M2-01C NOT_RUN.
+- Next: verify exact-head CI and validate the projection against existing
+  private evidence; no new live collection or theme selection.
+
+## 2026-12-21 — M2-01 receipt-only editorial review
+
+- Active BIBLR-MVP2-MOTION-001, IN-SCOPE, WIP=1; PR #196 baseline
+  9f300e89829e41f80f5e66f35a5a737447ae2310, exact-head push #2419
+  and PR #2420 SUCCESS. No merge assumed.
+- Added optional offline operator review through the existing read-only
+  receipt verifier and two-way editorial evaluator. No country fixtures
+  required. Per-plan subject summaries mark absent captures unknown,
+  edition window completeness and candidate bibliography separately.
+  Free proposals only link through curated unambiguous identity.
+- Output minimizes operational data: no raw counts of views, DOI, captured
+  titles, paths or capture hashes. No score, source promotion, actual market
+  attribution or recommendation. Existing live round is not reopened.
+- 13 opportunity, 12 cloud and 5 anchor unittest cases PASS; standalone
+  simulated receipt-to-card and receipt-only review PASS; compileall, CLI
+  help and diff check PASS. Full local pytest NOT_RUN (unavailable); new
+  hosted CI pending; independent false. No runtime data or new API calls.
+- Transversal: reuse Biblr #197 / AVP #41 audit; no changes to WIP, roadmap,
+  ICS/PIA or providers. No external research required for offline reuse.
+- Next: owner-run read-only pilot-opportunities on the existing private
+  State to confirm real receipt review before demand-source validation.
+
+## 2026-12-21 — M2-01 exact-round RSS collection confirmation
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; WIP=1, R$0. PR #196
+  baseline `f2096d8cbc57d5778eed089c42718138229a9a89`, push #2434
+  and PR #2435 SUCCESS; draft.
+- Corrected the existing RSS ingestion bridge: only the successful market
+  and exact snapshot ID returned by this run may satisfy the current
+  projection. A same-second failed market or mismatched pointer cannot
+  borrow an older snapshot. Read back canonical rows by country/day/payload;
+  same-day deduplication is not new data. Sanitized per-market counts and
+  collection/projection status are also stored in the existing run ledger.
+- 24 market and 13 country unittest cases PASS; four new synthetic cases.
+  Full local pytest NOT_RUN (unavailable); hosted CI pending. Independent:
+  false. No source homologation, rank, inferred demand or new network call.
+  Previous audit #197/#198 and AVP #41/#42 retained; no roadmap or WIP change.
+- M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN. Next: execute the single already
+  owner-authorized BR/US RSS collection in an allowed runtime with private
+  persistent State and interpret its sanitized per-market result.
+
+## 2026-12-21 — M2-01 historical relative-interest description
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Baseline PR #196
+  8e9d9ec625bcf6a61cb5383e9aa050e9b8b32f31, exact-head push #2436 and PR
+  #2437 SUCCESS, 1,272 tests + 92 subtests on push; draft, not main.
+- Existing `opportunity_evidence` series projection now describes two
+  consecutive equal-period slices of a structurally comparable exact
+  relative-index export. Daily 14+14, weekly 4+4, monthly 6+6 periods.
+  Per-slice min/median/max, counts at max, zero/positive index periods,
+  peak-minus-median and median change in index points; end age explicit.
+  These design lengths are descriptive, not calibrated demand thresholds.
+  Short, gapped, censored, unsupported or nonmarket inputs do not yield
+  a comparison. No pooling across captures, countries, queries or units.
+- 27 market and 13 country unittest cases PASS, including three synthetic
+  CSV-converter-to-card regressions; full local pytest unavailable,
+  hosted CI pending; independent false. No network, source approval,
+  new dependency, theme or actual runtime evidence in this delta.
+  Prior #197/#198 and AVP #41/#42 audit retained, ICS paused, PIA frozen.
+- Next: validate a permitted comparable historical export through the
+  existing converter and offline cards; pending source review, use no
+  rank or demand conclusion. Private runtime evidence stays private.
+
+## 2026-12-21 — M2-01 independent historical exports
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Baseline #196
+  8ae44e29632301bb1d86d37275ce437714863d10, push #2438 and PR #2439
+  SUCCESS (1,275 tests + 92 subtests on push), draft.
+- Reused the existing observation loader and opportunity evidence index:
+  repeat `--observations` up to four times, each existing bounded bundle;
+  500 total rows, independent digest and series provenance. Fail closed
+  on duplicate bundle or repeated export identity across bundles;
+  deterministic order, no splicing, old single-file argument preserved.
+  Both market and country opportunity commands use the same implementation.
+- Official historical-source review: Trends API alpha access/cost unverified;
+  the official export interface supports local CSV, not automatic transport;
+  BigQuery public top/rising datasets are censored discovery, not arbitrary
+  complete query series. Existing contracts reused; no new provider, account,
+  data request, dependency, paid activation, or runtime evidence disclosure.
+- 30 market, 14 country, 7 trend-observations unittest cases PASS;
+  compileall/diff check PASS; local full pytest unavailable, new hosted
+  CI pending; independent false. Prior transversal audit retained; WIP=1.
+- Next: obtain permitted historical per-market input (official export for
+  technical validation or verified official API access), preserve source
+  context and validate separate bundles offline. No ranking or chosen theme.
+
+## 2026-12-21 — M2-01 strict historical export context
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Baseline #196
+  285b560562633ef6b25260b1ddfe5c5b68d9606d, CI #2440/#2441 SUCCESS, draft.
+- Optional `trend_observations --export-context` checks a bounded operator
+  declaration against original daily single-query CSV bytes, explicit country
+  header and exactly completed declared dates, no duplicates/missing cells.
+  Reuses existing parser/JSON and bundle. Audit binds raw/context/bundle hashes
+  and preserves censoring; no source attestation or ranking. Legacy commands
+  unchanged except canonical bytes written to stdout on all platforms.
+- 14 converter + 30 market + 14 country unittest PASS, compileall/diff
+  PASS; full local pytest NOT_RUN (not installed), new hosted CI pending.
+  Independent false. No new external source call, private evidence disclosure,
+  provider, account, dependency, cost or DB migration. Revert rollback.
+- Transversal prior #197/#198 and AVP #41/#42 evidence reused; canonical
+  AVP policy/YAML/board reread, WIP unchanged, ICS paused, PIA frozen.
+  Next: validate authentic permitted historical CSV and exact export
+  context locally with the existing converter and opportunity cards.
+
+## 2026-12-21 — M2-01 separate published monthly estimate experiment
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Baseline #196
+  990d205de1cd5312c947b3ad22876e4d5c493245; CI #2442/#2443 SUCCESS.
+- Public documentary source benchmark documented in COUNTRY-OPPORTUNITY-BRIEFS.
+  Cleanor Labs Search Index is a third-party static fixed-vocabulary estimate
+  candidate, not authenticated Google Ads transport, and English-targeting
+  metadata applies in both markets. Publisher licence/provenance claims
+  not independently cleared. Official Trends static archive is not arbitrary
+  topic history. No approved source registration.
+- Optional experimental converter and distinct published_estimate_profile
+  reuse the existing exact-series observation and two-way briefing contract.
+  Verify local digest, declared source/scope, country metadata and exactly
+  12 monthly integer estimates; compare 6+6 within the same market/snapshot,
+  unknown coverage blocks metadata eligibility; no scoring.
+- 6 new synthetic unittest PASS; 30 market + 14 country + 14 Trends PASS,
+  compileall/diff PASS; full local pytest NOT_RUN, hosted new-head pending,
+  independent false. No paid or live provider activation, recurring service,
+  runtime evidence transfer, new dependency or schema. Revert rollback.
+- #197/#198 and AVP #41/#42 audit retained; canonical WIP unchanged.
+  Next: review rights/provenance and sustainable historical-source scope
+  before any promotion; arbitrary-topic historical access and M2-01C pending.
+
+## 2026-12-21 — M2-01 livre proposta e histórico literal
+
+- BIBLR-MVP2-MOTION-001 ACTIVE; IN-SCOPE; WIP=1; R$0.
+  PR #196 base `24e13cf41c619b6459a8d6cabd653ee27aceb902`;
+  push #2444 / PR #2445 SUCCESS.
+- Reuso de `opportunity_evidence` nos relatórios market/country:
+  histórico de consulta literal e locale exato aparece separado para
+  proposta sem identidade canônica. País, métrica e exportação preservados;
+  associação de identidade continua bloqueada. Não há recomendação ou score.
+- 67 unittest focados PASS (3 novos); compileall/diff PASS; pytest local
+  NOT_RUN, hosted CI pendente, independent false. Nenhum provedor, chamada
+  real de dados, custo ou publicação. Rollback por revert.
+- API Trends alfa é candidata aderente a consultas arbitrárias; acesso e
+  gratuidade não demonstrados. BigQuery discovery regional complementar;
+  nenhuma nova integração. WIP/roadmap/AVP preservados.
+- Próxima ação: verificar acesso, termos e custo/cota aplicáveis da API
+  oficial alfa. M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN.

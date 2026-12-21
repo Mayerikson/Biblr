@@ -1,3 +1,189 @@
+## Unreleased — M2-01 integration consolidation (2026-12-21)
+
+- Owner explicitly approved a freeze on architectural extensions, consolidating
+  the existing PR #181–#196 stack without rewriting history or changing code.
+- Previous exact head 15ddf2e: CI #2466/#2467 SUCCESS (1,313 tests and 151
+  subtests, local synthetic workerd window PASS). Preserve main's documentary
+  #197/#198 changes and verify consolidated main-targeting CI before merge.
+- No source activation, scheduled runtime, new provider, actual database,
+  model, scoring logic, cost or publication; source/demand gates unchanged.
+
+## Unreleased — M2-01 bounded periodic capture protocol (2026-12-21)
+
+- Previous official local runtime job PASS after Miniflare v5 adapter and
+  explicit module definitions (CI #2462/#2463, 1,312 tests + 151 subtests).
+- Isolated plan/ledger for fourteen fixed UTC days, BR/US, 28 total
+  possible attempts, no retry, exact request and plan pin, 256 KiB per
+  payload. Explicit missing/unresolved/failed/raw states. No live
+  transport/default handler, actual DB, deploy configuration or grant.
+- Offline raw export verifier reuses canonical Python RSS replay;
+  after-readback fingerprint is not a pre-write payload or transport
+  attestation. Test-only workerd window harness, no actual scheduler.
+- Local 24 Node, 3 Python integration and 12 capture-review tests PASS.
+  New-head CI pending; full local pytest NOT_RUN. Demand UNKNOWN.
+
+## Unreleased — M2-01 official local Worker runtime smoke (2026-12-21)
+
+- Add discrete CI job for Miniflare/workerd using repository-pinned
+  Wrangler package; loopback-only test namespace, no real binding,
+  secrets, deploy configuration or cloud requests.
+- Test disabled/wrong scheduled slot, concurrent invocations,
+  D1 batch rollback, persistent reservation after restart, and exact
+  readback via existing reconciliation. Hosted smoke pending.
+- Local syntax, 14 Node unit and 2 Python integration tests PASS.
+
+## Unreleased — M2-01 scheduler qualification/readback (2026-12-21)
+
+- Non-deployable disabled example, explicit no public/preview route or cron,
+  dummy isolated D1 binding; offline preflight pins synthetic manifest.
+- Single data-only ledger readback: reservation, captures and outcome
+  reconciled against exact pre-write pin; incomplete/empty or invalid
+  evidence never authorizes retry. Existing Python capture replay reused.
+- Local 14 Node tests + 2 Python integration + 12 capture-review tests PASS.
+  New-head CI pending. Real deployment NOT_RUN; no cloud mutation.
+
+## Unreleased — M2-01 isolated scheduler rehearsal (2026-12-21)
+
+- One-shot scheduled handler, fixed atomic reservation, two synthetic
+  captures and an outcome committed in a single batch; no source transport,
+  deploy configuration, public endpoint, Charon or operational State.
+- Eight Node SQLite contract tests and two Python integration tests PASS;
+  canonical data-only capture replay reused; local full pytest NOT_RUN.
+- Actual scheduled execution, account/CPU/route isolation, D1 batch
+  behavior and billing verification NOT_RUN. Exact-head CI pending.
+
+## Unreleased — M2-01 data-only hexadecimal capture readback (2026-12-21)
+
+- Optional `--hex-rows` for `rss-capture-review`: bounded JSON SQL-result
+  rows, exact metadata and bytes matched against the previously pinned
+  manifest; no SQL execution, cloud client, credentials or State changes.
+- Manual isolated synthetic storage/readback/replay checked against a
+  prior fingerprint. No source transport, scheduler or provider homology.
+- 12 RSS review tests (4 new), 94 focused unittest total PASS, including
+  maximum-sized replay in both formats; compileall/diff PASS. Hosted CI
+  pending; full local pytest unavailable.
+
+## Unreleased — M2-01 portable capture replay review (2026-12-21)
+
+- `sources rss-capture-review` verifies a pinned local manifest and bounded
+  raw RSS bytes; rebuilds an isolated temporary State in capture order with
+  the existing canonical projection and market report. No network grant,
+  operational State write, provider adoption or source promotion.
+- BR/US technical scope, up to 14 UTC days, one capture per market/day,
+  256 KiB per raw payload. Missing days remain unknown. Raw digest checks
+  are not live transport attestation.
+- 8 new synthetic tests, 90 focused unittest cases total PASS, including
+  full 28-capture/7 MiB replay; compileall/diff PASS. Full local pytest
+  unavailable; exact-head hosted CI pending.
+
+## Unreleased — M2-01 historical trend discovery (2026-12-21)
+
+- Optional `--include-historical` for the read-only market report. Include
+  validated history-only identities after latest persisted candidates, using
+  the shared card/evidence pipeline and one combined limit, no ranking.
+- Historical-only signals retain separate latest-in-window representatives
+  per market; missing/invalid days remain unknown, no automatic topic link
+  for unresolved terms. No collector, migration or source activation.
+- 70 focused unittest PASS; compileall/diff PASS; local full pytest
+  unavailable, hosted new-head CI pending.
+- Provider benchmark updated: Cloudflare Workers/D1 candidate only;
+  Python/SQLite remains the canonical implementation.
+
+## Unreleased — M2-01 free-owner historical query review (2026-12-21)
+
+- An unresolved or ambiguous owner proposal can inspect literal historical
+  search-query series separately from canonical evidence in both briefs.
+  Exact locale, market, source/metric and bundle identity; no future
+  captures, inferred topic identity, demand, ranking or promotion.
+- Clarified official historical-source decision and access gate; no
+  new provider, dependency, schema or live collection.
+- 67 focused unittest PASS (3 new synthetic cases), compileall/diff PASS;
+  full local pytest unavailable, hosted CI pending.
+
+## Unreleased — M2-01 experimental published monthly estimates (2026-12-21)
+
+- Opt-in offline adapter for a fixed-vocabulary published estimate snapshot,
+  with exact raw digest, country and language metadata, 12 completed months.
+- Reused exact-series opportunity cards; separate 6+6 estimate profile,
+  source unverified, unknown coverage and no demand/ranking or production
+  source activation. No raw data or acquisition client included.
+- 64 focused unittest PASS (6 additional synthetic cases), compileall/diff
+  PASS; local full pytest unavailable, hosted CI pending.
+
+## Unreleased — M2-01 strict local historical CSV context (2026-12-21)
+
+- Optional `--export-context` for the existing daily single-query CSV converter;
+  bind exact input bytes, explicit country, query, declared settings and full
+  completed date coverage. Reject gaps, duplicate rows and missing cells.
+- Audit includes context and canonical output-bundle hashes, preserves censored
+  values, and explicitly denies transport/settings attestation and ranking.
+  No new collector, data request, dependency, or schema; legacy use preserved.
+- 58 focused unittest cases PASS (seven additional tests), compileall/diff
+  check PASS; full local pytest unavailable, hosted new-head CI pending.
+
+## Unreleased — M2-01 unified research evidence in market cards (2026-12-21)
+
+- Reused the existing evidence index and receipt verifier in
+  `sources market-opportunities`, with explicit local observation bundle
+  and consumed pilot date/optional State opt-in. Discovery and proposal
+  use the same curated identity and research evidence without ranking.
+- 20 market + 13 country unittest cases PASS; added end-to-end synthetic
+  receipt/RSS integration test for hosted CI. No real collection,
+  dependency or new editorial/source approval.
+
+## Unreleased — M2-01 bounded temporal listing evidence (2026-12-21)
+
+- Extended existing read-only market opportunity reports with a bounded
+  1–30-day window, per-country date coverage, same-vs-distinct feed
+  payload listing days, and curated historical owner-proposal review.
+- No missing-day interpolation, cross-market identity guess, normalized
+  score, consistent-demand conclusion, new collector or live request.
+- 14 market and 13 country unittest cases PASS; hosted exact-head CI pending.
+
+## Unreleased — M2-01 incremental audit and bounded RSS rehearsal (2026-12-21)
+
+- Reconciled documentary references Biblr #197/#198 and AVP #41/#42
+  within the existing MVP2 roadmap and gates.
+- Two additional simulated transport tests verify BR/US-only GETs, no
+  retries and partial failure handling with the existing collector.
+  8 market and 13 country unittest cases PASS; no real capture, no
+  dependency or production change. Hosted CI pending.
+
+## Unreleased — M2-01 persisted market trends (2026-12-21)
+
+- Added read-only market opportunity cards from existing Trends RSS
+  observations, using the same canonical topic aliases and editorial evaluator.
+- Up to two markets; deterministic identity ordering, latest exact snapshot
+  per market, bounded rows, no inferred absolute demand or score.
+- Six new and 13 existing focused unittest cases PASS. Full pytest not
+  available locally; hosted CI pending. No live provider request.
+
+## Unreleased — M2-01 receipt-only editorial review (2026-12-21)
+
+- Added an offline summary for the existing one-shot receipt without geographic
+  fixtures; uses the same editorial opportunity evaluator and distinguishes
+  test subjects, curated links, missing signals and market uncertainty.
+- No new collection, score, source homologation, dependency or publication.
+  13 focused opportunity tests PASS; hosted full suite pending.
+
+## Unreleased — M2-01 evidence projection (2026-12-21)
+
+- Optional verified pilot receipt and local observation bundle in the existing
+  country opportunity brief; canonical identity, exact-series comparability,
+  explicit unknowns and bibliography separate from demand.
+- No score, source approval, live collection or new dependency. Nine focused
+  opportunity tests PASS; hosted full-suite CI pending.
+
+## Unreleased — Source Ingestion Engine V1 and transversal audit (2026-12-19)
+
+- PR #181 adds read-only orchestration for Google Trends RSS, registered Alerts RSS/Atom, GDELT DOC JSON and Wikimedia Pageviews REST.
+- Restores Biblr's original seven-market Trends RSS default, including India and Japan; adds `ja` to the intelligence-query locale registry only.
+- Uses the existing canonical `intelligence_registry.Observation` contract, append-only run/observation ledger and existing SourceRegistry/CanonicalTopicRegistry readiness.
+- Removes GitHub repository search as irrelevant to Biblr editorial demand. No new dependency or cross-repository code copied.
+- Adds India BigQuery Sandbox Top/Rising and region-inventory SQL; no live query/export performed.
+- SIRO-001 was audited as an ICS documentation-only architecture reference, not a running search engine. ICS remains paused; PIA frozen/read-only; AVP governance-only.
+- PR #181 CI runs #2365/#2366 stopped at `git diff --check` due trailing whitespace in new Markdown docs; no test assertion failure was reported. Docs cleaned; exact-head CI rerun pending. No scheduler, OAuth, cloud storage, deployment, live source collection, provider promotion, ranking or cost.
+
 ## Unreleased — BigQuery Sandbox read-only evaluation pack (2026-12-19)
 
 - PR #178 MERGED at `fae707da4f96f08eccfb9c10ca7d80b3c710bd2d`; branch `docs/bigquery-trends-sandbox-readonly-001`, tested head `d9eafcb8ba5b8ebf0fb34c6efe33be0ce32eebbf`; PR CI #2352 SUCCESS (1,018 tests + 26 subtests; Authority Worker and Charon Windows PASS); post-merge CI #2353 SUCCESS.
@@ -399,3 +585,68 @@ Novidades:
 - Added fail-closed Python HTTPS adapter, exact approval/evidence byte pinning, local-only credential generation and read-only operation status CLI.
 - Added synthetic Node/pytest coverage, Windows-native adapter tests and Wrangler dry-run/SQLite smoke validation in CI.
 - Cloudflare deployment, secrets provisioning, Google OAuth and TTS remain NOT_RUN. Both TTS gates stay disabled; no paid synthesis or automatic retry is enabled.
+
+## Unreleased — Source Ingestion Engine checkpoint (2026-12-19)
+
+- PR #181 remains open; exact-head CI is not green. Two jobs pass; test job has one failure in market-limit validation order (1,033 passed, 26 subtests passed).
+- Next: validate requested-market count before curated locale mapping, preserve both guards, rerun exact-head CI; do not merge before all required checks pass.
+- Checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](docs/SOURCE-INGESTION-CHECKPOINT-2026-12-19.md).
+
+## Unreleased — Trends market-limit validation (2026-12-20)
+
+- Fixed PR #181 validation order: enforce the existing requested-market cap before checking curated locale support; both checks still run before network use.
+- Removed trailing spaces in the previous checkpoint that blocked the PR-wide diff check.
+- Local suite: 1,034 passed, 26 subtests passed. Exact-head CI pending. No live data collected or sources approved.
+
+## Unreleased — Benchmark gratuito de fontes (2026-12-20)
+
+- Documenta [o recorte Brasil, pt-BR, duas pautas e controles do piloto](docs/M2-01B-FREE-SOURCE-BENCHMARK.md).
+- Avalia Wikimedia Pageviews e GDELT DOC sem coleta nova; cota operacional DOC ainda não verificada. Nenhuma mudança de runtime ou integração em nuvem.
+
+## Unreleased — Plano e replay offline de busca (2026-12-20)
+
+- Adiciona sources pilot-plan: dois temas, duas fontes e janela fixa de 14 dias UTC, com hashes reproduzíveis.
+- Replay opcional limitado a quatro leituras locais e duas por fonte, sem duplicatas nem rede; separa falhas, lacunas e observações válidas.
+- Suite Python local: 1.045 aprovados e 26 subtestes aprovados. Nenhuma fonte promovida.
+
+## Unreleased — Trava durável do piloto de fontes
+
+- Adiciona reserva transacional e bloqueio por autorização, duplicação, cadência, teto ou tentativa anterior sem resolução.
+- A trava não foi conectada ao transporte real. 1.066 testes e 26 subtestes aprovados. Nenhum gasto ou chamada externa.
+
+## Unreleased — Integração simulada do piloto e aceite editorial
+
+- Integração interna da reserva de cota ao cliente HTTP sem redirects ou retries,
+  testada com handler HTTPS simulado e conversores existentes. Sem coleta real.
+- Requisito aprovado: conselheiro editorial de duas vias, comparação, decisão
+  e aprendizado mínimo; automação avançada futura. Coleta continua prioritária.
+- Testes focalizados 56 PASS; suíte completa 1.075 testes + 26 subtestes PASS (pytest 9.2; um aviso de depreciação não bloqueante); CI pendente.
+
+## Unreleased — Confirmação da rodada RSS por mercado (2026-12-21)
+
+- Vincula a projeção ao resultado exitoso e ao ID exato da captura da
+  chamada, evitando contar dados antigos em caso de falha ou colisão temporal.
+- Confirma a correspondência local dos registros canônicos do país/dia/payload,
+  distinguindo deduplicação de falha; resumo sanitizado por mercado no
+  resultado e no ledger de ingestão. Não atesta transporte nem demanda.
+- Quatro regressões sintéticas adicionais. Sem dependência, consulta externa,
+  nova tabela ou mudança de permissões.
+
+## Unreleased — Descrição comparável de interesse histórico
+
+- Acrescenta perfil descritivo ao contrato de evidência existente:
+  histórico relativo de uma única exportação, duas janelas iguais em
+  períodos (14 dias, 4 semanas ou 6 meses cada), medianas, picos,
+  frequência de índice zero/positivo e idade da janela.
+- Sem comparação quando há lacunas, valores censurados, série curta
+  ou métrica não aplicável. Não confunde índices com buscas absolutas,
+  tendência de RSS com demanda ou repetição com consistência comprovada.
+- Três regressões sintéticas usando conversor CSV e cartões existentes.
+
+## Unreleased — Múltiplos bundles históricos em um parecer
+
+- `--observations` aceita até quatro arquivos v1 locais, 500 linhas totais,
+  com proveniência distinta por bundle e série. Entrada única compatível.
+- Rejeita duplicação de bundle/identidade de exportação; não mistura escalas,
+  nem preenche lacunas. Reusa índice comum de evidências.
+- Quatro regressões sintéticas adicionais; nenhum novo provedor ou consulta.

@@ -73,3 +73,67 @@ and governed readiness in the owner's local workspace. No payload received
 in this cycle; M2-01B BLOCKED and M2-01C NOT_RUN. If real data unavailable,
 preserve checkpoint rather than simulate demand; other projects remain
 paused/frozen and no external activation occurs.
+
+## Strict daily CSV export context (optional, M2-01)
+
+For the historical technical pilot, the existing converter can now check a
+local `--export-context` JSON against the original CSV before producing a
+bundle. This is deliberately limited to one search term, Web Search, all
+categories and a completed daily window. It is not a new collector.
+The old CSV/RSS commands and observation schema remain compatible.
+
+Illustrative context **only** (replace all example values with the actual
+capture settings and exact SHA-256 of the original file, not a reconstructed
+CSV). This is not an operational capture or a preselected editorial topic:
+
+```json
+{
+  "schema_version": 1,
+  "payload_sha256": "REPLACE_WITH_EXACT_CSV_SHA256",
+  "country": "BR",
+  "locale": "pt-BR",
+  "collected_at": "2026-12-19T04:00:00+00:00",
+  "query": "Exemplo",
+  "query_type": "search_term",
+  "search_property": "web_search",
+  "category": "all_categories",
+  "window_start": "2026-11-20",
+  "window_end": "2026-12-18"
+}
+```
+
+Use the recorded capture time with its original offset, not the report time.
+The existing locale code for English is `en`. The strict path requires the
+matching explicit country suffix and term in the CSV column header; it does
+not guess a missing country. The dates must cover exactly the declared
+inclusive window, with one row per day (1–500 rows), ending before the
+capture day both in the original offset and UTC. Blank cells, duplicate
+period rows, gaps, extra dates, invalid indices and ambiguous granularity
+fail closed. A reported `<1` remains censored/null, not a measured zero;
+the subsequent existing comparative profile may therefore be inconclusive.
+If the recognized category preamble is present it must match all categories
+(English/Portuguese); otherwise it is explicitly NOT_PRESENT. Unsupported
+settings/granularity may be reviewed in the legacy non-strict converter,
+but are not a strict pilot pass.
+
+Example local invocation (illustrative values above, no network):
+
+```text
+python -m vbp.trend_observations csv private.csv --geo BR --locale pt-BR --collected-at 2026-12-19T04:00:00+00:00 --export-context private-context.json > private-bundle.json 2> private-audit.json
+```
+
+The bounded (8 KiB) context is checked for exact version/fields, JSON
+duplicates, supported setting values, byte digest and declared scope.
+Success emits canonical ASCII JSON bundle bytes (including on Windows)
+and an audit with `LOCAL_CONTEXT_MATCH`, context/CSV/bundle digests,
+category preamble status and explicit false attestation flags. Incompatible
+input exits 2 with no partial stdout. Legacy CSV conversion states
+`NOT_PROVIDED`; RSS states `NOT_APPLICABLE`. The original context file,
+raw CSV and converter audit must remain together privately; the version 1
+bundle does NOT embed the context or prove that it was checked. Verify the
+audit's bundle digest when associating it with an opportunity report.
+The audit is not signed. The settings, locale, query type, time zone of
+provider day boundaries, acquisition time and origin cannot be independently
+established from CSV bytes; retain the actual export interface context.
+No source homologation, collection permission, automated demand inference,
+ranking, or absolute search volumes follow from matching local metadata.
