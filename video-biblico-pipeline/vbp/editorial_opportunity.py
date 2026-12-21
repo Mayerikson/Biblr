@@ -220,3 +220,22 @@ def validate_experiment(record: Mapping[str, Any]) -> dict[str, Any]:
     normalized["status"] = "PRE_REGISTERED"
     normalized["result"] = None
     return normalized
+
+
+def assess_topic_with_coverage(
+    topic: str,
+    dimensions: Mapping[str, Mapping[str, Any]],
+    *,
+    coverage_sample: Mapping[str, Any],
+    **assessment_options: Any,
+) -> dict[str, Any]:
+    """Attach descriptive evidence without converting sample absence to scores."""
+    from .editorial_coverage import review_coverage
+
+    topic = _non_empty_text(topic, "topic")
+    if not isinstance(coverage_sample, Mapping) or "topic" in coverage_sample:
+        raise EditorialOpportunityError("coverage_sample must use assessment topic")
+    coverage = review_coverage(topic=topic, **coverage_sample)
+    result = assess_topic(topic, dimensions, **assessment_options)
+    result["editorial_coverage"] = coverage
+    return result
