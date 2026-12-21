@@ -270,14 +270,19 @@ def summarize_task_candidates(results):
             if len(rows) != 1:
                 continue
             row = rows[0]
-            quote = row.get("price_quote") or {}
-            review = quote.get("provider_review") or {}
+            quote = row.get("price_quote")
+            if not isinstance(quote, dict):
+                continue
+            review = quote.get("provider_review")
+            if not isinstance(review, dict):
+                continue
             if (row.get("status") != "COMPLETED"
                     or row.get("provider") != provider or row.get("model") != model
                     or row.get("dataset_version") != DATASET_VERSION
                     or row.get("prompt_sha256") != _sha256(case["prompt"])
                     or row.get("generation_parameters") != GENERATION_PARAMETERS
                     or row.get("max_output_tokens") != MAX_OUTPUT_TOKENS_EST
+                    or isinstance(row.get("estimated_cost_brl"), bool)
                     or row.get("estimated_cost_brl") != 0
                     or review.get("commercial_use") is not True
                     or not evaluate(case, row.get("raw_output"))["schema_ok"]):
