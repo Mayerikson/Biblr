@@ -480,3 +480,30 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   AVP unchanged, ICS paused and PIA frozen. Next: **review the candidate's
   source rights/provenance and scope for sustained automated history**;
   the official arbitrary-query historical gate and M2-01C remain pending.
+
+## 2026-12-21 — M2-01 free-topic historical query review
+
+- BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE, WIP=1, R$0. #196 baseline
+  24e13cf41c619b6459a8d6cabd653ee27aceb902; exact-head push #2444
+  / PR #2445 SUCCESS (1,292 tests + 144 subtests on push), DRAFT.
+- Both existing opportunity entrypoints expose separately reviewable
+  literal owner-query historical series for a new/ambiguous topic.
+  Selected national market, exact text and locale, recognized metric only;
+  future captures excluded; exact bundle/series checks reused. Unattached
+  rows remain unattached; zero metadata eligibility for unresolved topics,
+  no canonical merge, relation/recommendation or scoring.
+- PASS: 32 market, 15 country, 6 published-estimate and 14 Trends converter
+  unittest cases (three new synthetic cases); compileall and diff check
+  PASS. Full local pytest NOT_RUN (module missing); new-head CI pending.
+  Independent: false. No network data collection, dependency, migration,
+  runtime evidence publication, provider activation or theme choice.
+- Source benchmark refreshed via official docs: alpha best fit for
+  arbitrary queries, eligibility/cost/terms not established; BigQuery
+  Sandbox only complementary discovery and US DMA scope; fixed publisher
+  vocabulary not adopted. No redundant acquisition adapter.
+- Prior #197/#198 and AVP #41/#42 audit reused; canonical YAML, board and
+  focus policy refreshed; ICS paused, PIA frozen. No portfolio transition.
+  Rollback by revert. M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN.
+- Next: verify official Trends alpha access and zero-cost applicable
+  conditions before an actual adapter/live validation. No enrollment,
+  approval, terms acceptance or access assumed by this checkpoint.

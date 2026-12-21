@@ -187,8 +187,10 @@ def _series(rows, *, verification: str, as_of: date) -> dict:
 
 
 def _add_series(index, rows, readiness, *, verification, as_of, countries,
-                expected_topic=None, bundle_sha256=None) -> int:
+                expected_topic=None, bundle_sha256=None, owner_query=None,
+                owner_review=None) -> int:
     grouped = defaultdict(list)
+    review_groups = defaultdict(list)
     unattached = 0
     scoped_countries = {*countries, "ZZ"}
     for row, ready in zip(rows, readiness["observations"], strict=True):
@@ -197,6 +199,20 @@ def _add_series(index, rows, readiness, *, verification, as_of, countries,
                 or (expected_topic is not None and topic_id != expected_topic)
                 or row.country not in scoped_countries):
             unattached += 1
+            # Literal query evidence can be inspected without making an
+            # ambiguous or new topic a canonical match. Only the owner's
+            # exact text and locale, selected market, and implemented
+            # national search-series semantics qualify. Exclude future
+            # captures from an as-of review, and never use pilot aliases.
+            if (owner_review is not None and owner_query == (row.query, row.locale)
+                    and row.country in countries and row.country != "ZZ"
+                    and ready["topic_resolution"]["status"] in {"UNRESOLVED", "AMBIGUOUS"}
+                    and SERIES_METRICS.get((row.source_id, row.metric, row.unit))
+                    in {"RELATIVE_SEARCH_INTEREST", "PUBLISHED_MONTHLY_SEARCH_ESTIMATE"}
+                    and row.collected_at.astimezone(timezone.utc).date() <= as_of):
+                key = (*row.comparable_series(), row.payload_sha256,
+                       row.collected_at.astimezone(timezone.utc).isoformat())
+                review_groups[key].append((row, ready))
             continue
         # Even a reused series_id cannot merge different exports or captures.
         key = (topic_id, *row.comparable_series(), row.payload_sha256,
@@ -206,6 +222,12 @@ def _add_series(index, rows, readiness, *, verification, as_of, countries,
         series = _series(group, verification=verification, as_of=as_of)
         series["observation_bundle_sha256"] = bundle_sha256
         index[key[0]]["temporal_series"].append(series)
+    for _, group in sorted(review_groups.items()):
+        series = _series(group, verification=verification, as_of=as_of)
+        series.update(observation_bundle_sha256=bundle_sha256,
+                      match_kind="EXACT_QUERY_ONLY_NOT_TOPIC_IDENTITY",
+                      identity_review_required=True)
+        owner_review.append(series)
     return unattached
 
 
@@ -252,8 +274,9 @@ def _load_bundles(paths: ObservationPaths):
 
 
 def build_index(*, manifest, as_of: date, countries, observations_path: ObservationPaths = None,
-                pilot_db: Path | None = None, pilot_as_of: date | None = None):
-    """Return bounded evidence linked solely by unambiguous curated identity."""
+                pilot_db: Path | None = None, pilot_as_of: date | None = None,
+                owner_query: tuple[str, str] | None = None):
+    """Return linked evidence and separately reviewable literal owner-query series."""
     if (pilot_db is None) != (pilot_as_of is None):
         raise ValueError("pilot database and pilot date must be supplied together")
     if (observations_path is not None or pilot_db is not None) and manifest is None:
@@ -261,6 +284,7 @@ def build_index(*, manifest, as_of: date, countries, observations_path: Observat
     if pilot_as_of is not None and (type(pilot_as_of) is not date or pilot_as_of > as_of):
         raise ValueError("pilot date must not follow report date")
     index = defaultdict(_new_entry)
+    owner_review = []
     summary = {"observation_bundle_sha256": None, "observation_bundle_sha256s": [],
                "observation_rows": 0,
                "unattached_observation_rows": 0, "pilot_receipt_status": "NOT_PROVIDED",
@@ -277,7 +301,8 @@ def build_index(*, manifest, as_of: date, countries, observations_path: Observat
         summary["observation_rows"] += len(rows)
         summary["unattached_observation_rows"] += _add_series(
             index, rows, readiness, verification="LOCAL_MANIFEST_METADATA_ONLY",
-            as_of=as_of, countries=countries, bundle_sha256=digest)
+            as_of=as_of, countries=countries, bundle_sha256=digest,
+            owner_query=owner_query, owner_review=owner_review)
     if pilot_db is not None:
         receipt = source_pilot_diagnostics.verify_receipt(
             pilot_as_of, db_path=pilot_db, include_evidence=True)
@@ -316,7 +341,7 @@ def build_index(*, manifest, as_of: date, countries, observations_path: Observat
                 summary["unattached_pilot_observation_rows"] += _add_series(
                     index, rows, readiness, verification="RAW_RECEIPT_REVERIFIED",
                     as_of=as_of, countries=countries, expected_topic=topic_id)
-    return dict(index), summary
+    return dict(index), summary, owner_review
 
 
 def for_identity(index: dict, identity: dict) -> dict:

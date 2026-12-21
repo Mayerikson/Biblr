@@ -431,3 +431,47 @@ coverage blocks metadata eligibility even if a manifest declares favorable
 source metadata. No ranking, consistent-demand inference, or source
 homologation. The strict Google Trends CSV test and automated historical
 discovery remain different pending evidence gates.
+
+### Free owner proposal: literal historical query review
+
+A new or ambiguous proposal can inspect existing bounded search-series inputs
+without first creating a canonical topic. The optional owner card field
+`historical_exact_query_review_series` contains only a literal query match
+with the supplied proposal text and locale, in selected markets, from
+recognized national relative-interest or published-estimate metrics.
+It uses the same independent series and descriptive-window checks as the
+canonical evidence; it excludes future captures and does not translate,
+fuzzy-match, bind aliases, combine markets, stitch exports or reinterpret
+Wikimedia attention. The source/registry manifest is still required for
+any observation bundle. These series remain unattached, explicitly labeled
+`EXACT_QUERY_ONLY_NOT_TOPIC_IDENTITY`, with zero metadata eligibility.
+No change to canonical research evidence, demand, advice, score or ranking.
+Discovery alone does not expose unrelated unresolved series.
+The same field is supported by both market and country opportunity commands.
+Keep real inputs/reports private.
+
+### Source decision — next genuine historical-access gate (2026-12-21)
+
+- The [official Trends API alpha](https://developers.google.com/search/apis/trends)
+  describes five years of history, multiple time aggregations, national and
+  subnational geography, and consistently scaled data, not the UI's 0–100
+  scale. This is the strongest fit for arbitrary owner-selected search
+  terms. Admission, quotas, prices, terms, actual schema and entitlement are
+  **unverified**. Do not activate transport or assume it is free; inspect
+  the official access process, with explicit owner consent for enrollment.
+- [Google Trends BigQuery dataset](https://support.google.com/trends/answer/12764470)
+  is valuable for censored discovery (top/rising terms); the documented US
+  dataset is DMA-based, not a national arbitrary-query series. The
+  [existing Sandbox runbook](BIGQUERY-SANDBOX-READONLY-RUNBOOK.md) is
+  sufficient for later complementary discovery. [Sandbox](https://docs.cloud.google.com/bigquery/docs/sandbox)
+  can query public data without a billing account but requires account/project
+  context. No US DMA aggregation into a national index; no duplicate adapter,
+  project or paid-tier activation in this slice.
+- The fixed-vocabulary English published-estimate experiment is retained as
+  an isolated contract test, not adopted as the national editorial-history
+  source. No upstream rights/coverage attestation or arbitrary-topic support.
+- Keep M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN, demand UNKNOWN and ranking
+  false. One next action: verify official Trends alpha access and applicable
+  zero-cost terms/quotas for the Biblr use case before any live adapter or
+  request; otherwise retain the existing source limitations. No theme
+  choice, actual audience definition, provider activation or recurring job.

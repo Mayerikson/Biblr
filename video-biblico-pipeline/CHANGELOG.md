@@ -1,3 +1,14 @@
+## Unreleased — M2-01 free-owner historical query review (2026-12-21)
+
+- An unresolved or ambiguous owner proposal can inspect literal historical
+  search-query series separately from canonical evidence in both briefs.
+  Exact locale, market, source/metric and bundle identity; no future
+  captures, inferred topic identity, demand, ranking or promotion.
+- Clarified official historical-source decision and access gate; no
+  new provider, dependency, schema or live collection.
+- 67 focused unittest PASS (3 new synthetic cases), compileall/diff PASS;
+  full local pytest unavailable, hosted CI pending.
+
 ## Unreleased — M2-01 experimental published monthly estimates (2026-12-21)
 
 - Opt-in offline adapter for a fixed-vocabulary published estimate snapshot,

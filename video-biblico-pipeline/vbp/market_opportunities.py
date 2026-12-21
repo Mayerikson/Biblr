@@ -222,9 +222,10 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
     # guess its date. A separate private existing State can be supplied.
     if pilot_as_of is not None and pilot_db is None:
         pilot_db = db_path
-    evidence_index, evidence_summary = opportunity_evidence.build_index(
+    evidence_index, evidence_summary, owner_series_review = opportunity_evidence.build_index(
         manifest=manifest, as_of=as_of, countries=countries,
-        observations_path=observations_path, pilot_db=pilot_db, pilot_as_of=pilot_as_of)
+        observations_path=observations_path, pilot_db=pilot_db, pilot_as_of=pilot_as_of,
+        owner_query=(topic, locale) if topic is not None else None)
     markets, history = _load(db_path, countries, start, as_of)
     coverage, listings = _history_index(history, manifest)
     groups = {}
@@ -257,6 +258,7 @@ def review(as_of: date, countries, *, db_path: Path, manifest: RegistryManifest 
         owner["trend_evidence"] = same["signals"] if same else []
         owner["matches_discovered_candidate_id"] = owner["candidate_id"] if same else None
         owner["research_evidence"] = opportunity_evidence.for_identity(evidence_index, owner["identity"])
+        owner["historical_exact_query_review_series"] = owner_series_review
         owner["identity_review_candidates"] = [
             {**s, "status": "EXACT_TEXT_ONLY_REVIEW_REQUIRED"}
             for key, group in groups.items() if key[0] == "term"

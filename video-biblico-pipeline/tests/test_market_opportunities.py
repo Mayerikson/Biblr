@@ -652,6 +652,61 @@ class MarketOpportunityTests(unittest.TestCase):
         self.assertEqual(result["owner_proposal"]["evidence_status"], "TOPIC_IDENTITY_REVIEW_REQUIRED")
         self.assertFalse(result["comparison"]["owner_topic_rejected"])
 
+    def test_free_proposal_can_inspect_exact_historical_query_without_identity(self):
+        State(self.path)
+        dates = [(AS_OF - timedelta(days=28-i)).isoformat() for i in range(28)]
+        payload = ("Day,Outro termo: (Brazil)\n" + "\n".join(
+            f"{day},{10 if i < 14 else 60}" for i, day in enumerate(dates))).encode("utf-8")
+        body, _ = trend_observations.convert(payload, kind="csv", geo="BR",
+                                             locale="pt-BR", collected_at=NOW)
+        path = self.bundle(body["observations"])
+        before = self.path.read_bytes()
+        with patch("socket.create_connection", side_effect=AssertionError("offline only")):
+            report = self.review(manifest=MANIFEST, topic="Outro termo", observations_path=path)
+        owner = report["owner_proposal"]
+        self.assertEqual(owner["identity"]["status"], "UNRESOLVED")
+        self.assertEqual(owner["research_evidence"]["temporal_series"], [])
+        self.assertEqual(owner["research_evidence"]["demand"], "UNKNOWN")
+        self.assertEqual(report["research_evidence_summary"]["unattached_observation_rows"], 28)
+        series, = owner["historical_exact_query_review_series"]
+        self.assertEqual(series["match_kind"], "EXACT_QUERY_ONLY_NOT_TOPIC_IDENTITY")
+        self.assertTrue(series["identity_review_required"])
+        self.assertEqual(series["country"], "BR")
+        self.assertEqual(series["locale"], "pt-BR")
+        self.assertEqual(series["relative_interest_profile"]["median_change_index_points"], 50)
+        self.assertEqual(series["metadata_eligible_count"], 0)
+        self.assertFalse(series["ranking_authorized"])
+        self.assertEqual(series["observation_bundle_sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+        self.assertIsNone(owner["assessment"]["opportunity_score"])
+        self.assertFalse(report["recommendation_authorized"])
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_literal_preview_separates_market_locale_exports_and_future_capture(self):
+        State(self.path)
+        base = self.observation("2026-12-17", query="Outro termo")
+        path = self.bundle([
+            base, {**base, "country": "US"}, {**base, "country": "US", "locale": "en"},
+            {**base, "country": "GB"}, {**base, "query": "outro termo"},
+            {**base, "query": "Outro termo distinto"},
+            {**base, "series_id": "future", "collected_at": (NOW + timedelta(days=1)).isoformat()},
+            {**base, "source_id": "wikimedia.pageviews", "country": "ZZ",
+             "metric": "pageviews_user_all_access", "unit": "views"},
+            {**base, "source_id": "unsupported"},
+        ])
+        other = self.write_bundle("other.json", [{**base, "payload_sha256": "c" * 64,
+                                                 "window_start": "2026-12-18",
+                                                 "window_end": "2026-12-18"}])
+        report = self.review(manifest=MANIFEST, topic="Outro termo", observations_path=[other, path])
+        series = report["owner_proposal"]["historical_exact_query_review_series"]
+        self.assertEqual(sorted(s["country"] for s in series), ["BR", "BR", "US"])
+        self.assertTrue(all(s["period_count"] == 1 for s in series))
+        self.assertTrue(all(s["locale"] == "pt-BR" and s["query"] == "Outro termo" for s in series))
+        self.assertEqual(report["research_evidence_summary"]["unattached_observation_rows"], 10)
+        self.assertEqual(report["owner_proposal"]["research_evidence"]["temporal_series"], [])
+        self.assertEqual(self.review(manifest=MANIFEST, topic="Tema sintético",
+                                    observations_path=path)["owner_proposal"]["historical_exact_query_review_series"], [])
+        self.assertIsNone(self.review(manifest=MANIFEST, observations_path=path)["owner_proposal"])
+
     def test_cli_optional_evidence_arguments_and_bad_date(self):
         State(self.path)
         bundle = self.bundle([self.observation("2026-12-19")])

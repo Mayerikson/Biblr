@@ -1589,3 +1589,21 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - #197/#198 and AVP #41/#42 audit retained; canonical WIP unchanged.
   Next: review rights/provenance and sustainable historical-source scope
   before any promotion; arbitrary-topic historical access and M2-01C pending.
+
+## 2026-12-21 — M2-01 livre proposta e histórico literal
+
+- BIBLR-MVP2-MOTION-001 ACTIVE; IN-SCOPE; WIP=1; R$0.
+  PR #196 base `24e13cf41c619b6459a8d6cabd653ee27aceb902`;
+  push #2444 / PR #2445 SUCCESS.
+- Reuso de `opportunity_evidence` nos relatórios market/country:
+  histórico de consulta literal e locale exato aparece separado para
+  proposta sem identidade canônica. País, métrica e exportação preservados;
+  associação de identidade continua bloqueada. Não há recomendação ou score.
+- 67 unittest focados PASS (3 novos); compileall/diff PASS; pytest local
+  NOT_RUN, hosted CI pendente, independent false. Nenhum provedor, chamada
+  real de dados, custo ou publicação. Rollback por revert.
+- API Trends alfa é candidata aderente a consultas arbitrárias; acesso e
+  gratuidade não demonstrados. BigQuery discovery regional complementar;
+  nenhuma nova integração. WIP/roadmap/AVP preservados.
+- Próxima ação: verificar acesso, termos e custo/cota aplicáveis da API
+  oficial alfa. M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN.

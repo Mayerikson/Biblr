@@ -175,6 +175,24 @@ class CountryOpportunityTests(unittest.TestCase):
         self.assertEqual(report["research_evidence_summary"]["observation_rows"], 2)
         self.assertFalse(report["ranking_authorized"])
 
+    def test_ambiguous_owner_query_is_previewed_but_not_attached(self):
+        row = {**self.observation("2026-12-17", query="Synthetic collision", country="US"),
+               "locale": "en"}
+        path = self.bundle([row, {**row, "window_start": "2026-12-18", "window_end": "2026-12-18"}])
+        report = self.replay(topic="Synthetic collision", locale="en", observations_path=path)
+        owner = report["owner_proposal"]
+        self.assertEqual(owner["identity"]["status"], "AMBIGUOUS")
+        self.assertEqual(owner["research_evidence"]["temporal_series"], [])
+        series, = owner["historical_exact_query_review_series"]
+        self.assertEqual(series["match_kind"], "EXACT_QUERY_ONLY_NOT_TOPIC_IDENTITY")
+        self.assertEqual(series["period_count"], 2)
+        self.assertEqual(series["metadata_eligible_count"], 0)
+        self.assertIn("TOPIC_AMBIGUOUS", series["readiness_reasons"])
+        self.assertEqual(report["research_evidence_summary"]["unattached_observation_rows"], 2)
+        self.assertTrue(all(not c["research_evidence"]["temporal_series"] for c in report["discovery"]["cards"]))
+        self.assertIsNone(owner["assessment"]["opportunity_score"])
+        self.assertFalse(report["ranking_authorized"])
+
     def test_series_shared_by_owner_and_discovery_but_not_scored(self):
         path = self.bundle([self.observation("2026-12-17", value=30),
                             self.observation("2026-12-18", value=40),

@@ -1006,3 +1006,28 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   WIP inalterado. Próxima ação: avaliar direitos/proveniência e escopo
   de fonte histórica sustentada para consultas arbitrárias antes de
   homologar ou recomendar; M2-01C NOT_RUN.
+
+## 2026-12-21 — M2-01 revisão histórica de tema livre
+
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE, WIP=1, R$0. Base #196
+  24e13cf41c619b6459a8d6cabd653ee27aceb902; CI #2444/#2445 PASS.
+- O cartão de proposta nova/ambígua nos relatórios market e country
+  apresenta `historical_exact_query_review_series` separado da evidência
+  canônica: consulta literal, locale exato, mercados selecionados e
+  semântica nacional reconhecida. Excluídas capturas futuras; sem
+  tradução, fusão de séries ou associação de bibliografia. Nenhuma
+  promoção de identidade, demanda, metadados elegíveis, score ou ranking.
+- 32 market + 15 country + 6 published + 14 Trends unittest PASS
+  (3 regressões sintéticas novas); compileall/diff PASS. Full pytest
+  local NOT_RUN (ausente); CI novo head pendente; independent false.
+- Documentação oficial: API Trends alfa adequada em princípio para
+  histórico arbitrário; acesso/limites/custo/termos não verificados.
+  BigQuery top/rising e DMA dos EUA é descoberta complementar, não
+  histórico nacional arbitrário; reusar runbook existente, sem adaptador
+  duplicado. Publicações estáticas de vocabulário fixo não adotadas.
+- Auditorias #197/#198 e AVP #41/#42 reaproveitadas; AVP relido, ICS
+  pausado, PIA congelado. Sem nova coleta, provedor, custo, publicação,
+  dependência ou mudança de escopo. Rollback por revert.
+- Próxima ação única: verificar acesso e condições aplicáveis de custo
+  zero da API oficial Trends alfa antes de coleta/adaptador real.
+  M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; nenhuma escolha comercial.

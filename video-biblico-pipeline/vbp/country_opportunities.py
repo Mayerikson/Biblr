@@ -137,11 +137,14 @@ def replay_briefs(as_of: date, countries, directory: Path, *, captured_at: datet
                         registry_sha256=manifest.sha256 if manifest else None,
                         include_candidate_matrix=True)
     matrix = replay["candidate_matrix"]
-    index, evidence_summary = opportunity_evidence.build_index(
+    index, evidence_summary, owner_series_review = opportunity_evidence.build_index(
         manifest=manifest, as_of=as_of, countries=[row["country"] for row in matrix["country_lists"]],
-        observations_path=observations_path, pilot_db=pilot_db, pilot_as_of=pilot_as_of)
+        observations_path=observations_path, pilot_db=pilot_db, pilot_as_of=pilot_as_of,
+        owner_query=(topic, locale) if topic is not None else None)
     discovered, grouped = _discover(matrix)
     owner = _owner_card(topic, locale, manifest, matrix, grouped) if topic is not None else None
+    if owner is not None:
+        owner["historical_exact_query_review_series"] = owner_series_review
     page = discovered[offset:offset + limit]
     more = offset + len(page) < len(discovered)
     for card in page + ([owner] if owner is not None else []):
