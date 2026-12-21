@@ -75,3 +75,13 @@ class EditorialCoverageTests(unittest.TestCase):
             self.review([self.row(narrative_structure="unknown")])
         with self.assertRaises(ValueError):
             self.review([self.row(), self.row(narrative_structure="chronology")])
+
+    def test_malformed_evidence_rejected_consistently(self):
+        for field in ("published", "work_id", "source_id", "angle"):
+            with self.subTest(field=field):
+                row = self.row()
+                del row[field]
+                with self.assertRaises(ValueError):
+                    self.review([row])
+        with self.assertRaises(ValueError):
+            self.review([self.row(published=None)])
