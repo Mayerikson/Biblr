@@ -43,3 +43,17 @@ class EditorialCoverageTests(unittest.TestCase):
             {"work_id": "a", "published": "2026-01-15", "angle": "history", "source_id": "s"},
             {"work_id": "b", "published": "2026-01-15", "angle": "science", "source_id": "s2"},
         ])
+
+    def test_assessment_does_not_promote_sample_to_score(self):
+        from vbp.editorial_opportunity import assess_topic_with_coverage
+
+        result = assess_topic_with_coverage(
+            "example", {}, owner_selected=True,
+            coverage_sample=dict(market="BR", locale="pt-BR",
+                                 start="2026-01-01", end="2026-01-31",
+                                 angles=["history", "science"], records=[self.row()]))
+        self.assertEqual(result["status"], "INSUFFICIENT_DATA")
+        self.assertIsNone(result["opportunity_score"])
+        self.assertEqual(result["dimensions"], {})
+        self.assertEqual(result["editorial_coverage"]["sample_size"], 1)
+        self.assertTrue(result["owner_selected"])
