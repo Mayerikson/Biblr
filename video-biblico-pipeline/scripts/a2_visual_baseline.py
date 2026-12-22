@@ -34,7 +34,7 @@ def character_frames(case_id):
     background = light_camera_frame(0)
     rigs, assets = [], {}
     for name, color, start, end in [("explorer", "#bd894b", 340, 600),
-                                     ("robot", "#729bb6", 850, 760)][:1 if case_id == "single-character" else 2]:
+                                     ("robot", "#729bb6", 850, 856)][:1 if case_id == "single-character" else 2]:
         parts = []
         sprites = {}
         for joint, parent, size, pivot, offset in [
@@ -70,9 +70,15 @@ def character_frames(case_id):
             def hand(rig):
                 pose = resolve_rig_pose(rig["parts"], 192, i)["arm"]
                 angle = radians(pose["rotation"])
-                return (pose["x"] + 90 * pose["scale"] * sin(angle),
-                        pose["y"] + 90 * pose["scale"] * cos(angle))
+                # Match the compositor: positive rotation maps local +Y to +X.
+                # Use the actual sprite endpoint, not a fixed 90px offset.
+                sprite, pivot = assets[rig["id"]]["arm"]
+                reach = (sprite.height - 2 - pivot[1]) * pose["scale"]
+                return (pose["x"] + reach * sin(angle),
+                        pose["y"] + reach * cos(angle))
             a, b = map(hand, rigs)
+            if 128 <= i <= 144 and (a[0] > b[0] or abs(a[1] - b[1]) > 1 or b[0] - a[0] > 24):
+                raise RuntimeError("handoff contact geometry regression")
             u = max(0, min(1, (i - 128) / 16))
             u = u * u * (3 - 2 * u)
             x, y = (round(a[k] + (b[k] - a[k]) * u) for k in (0, 1))
@@ -139,7 +145,7 @@ def render(output: Path, case_id="informative-motion"):
     streams = probe.get("streams", [])
     if len(streams) != 1 or any(streams[0].get(k) != v for k, v in {"codec_name": "h264", "width": 1280, "height": 720, "avg_frame_rate": "24/1", "nb_frames": "192"}.items()):
         raise RuntimeError("unexpected baseline video metadata")
-    report = {"case_id": case_id, "dataset_version": "v2" if case_id == "interaction" else "v1",
+    report = {"case_id": case_id, "dataset_version": "v3" if case_id == "interaction" else "v1",
               "technical_status": "METADATA_VERIFIED", "technique": "Pillow/FFmpeg", "expected_frames": 192,
               "elapsed_seconds": time.perf_counter()-start,
               "output_sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
