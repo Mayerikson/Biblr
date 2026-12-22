@@ -178,7 +178,7 @@ def prepare_multi_rig_assets(scene,episode_dir,frames):
     import hashlib,json
     from math import isfinite
     from vbp.character_motion import prepare_character_assets
-    specs=scene.get("multi_character_rigging")
+    specs=expand_scene_gaits(scene.get("multi_character_rigging"), frames)
     if not isinstance(specs,list) or not 1<=len(specs)<=2:
         raise ValueError("invalid character rig count")
     rigs,flat,bindings=[],[],[]
@@ -238,3 +238,46 @@ def solve_two_segment_joint(origin, target, length, bend=1):
     h = sqrt(max(0, length*length-distance*distance/4))
     return ((origin[0]+target[0])/2 + bend*dy/distance*h,
             (origin[1]+target[1])/2 - bend*dx/distance*h)
+
+
+def expand_scene_gaits(specs, frames):
+    """Adapt optional per-rig gait declarations to existing asset specifications."""
+    from vbp.character_motion import compile_planar_gait
+    if not isinstance(specs, list) or not 1 <= len(specs) <= 2:
+        raise ValueError("invalid character rig count")
+    result = []
+    for rig in specs:
+        if not isinstance(rig, dict) or "gait" not in rig:
+            result.append(rig)
+            continue
+        if set(rig) != {"id", "parts", "gait"}:
+            raise ValueError("invalid procedural rig fields")
+        gait = rig["gait"]
+        if not isinstance(gait, dict) or set(gait) != {"root", "left", "right", "motion"}:
+            raise ValueError("invalid gait bindings")
+        ids = [gait[k] for k in ("root", "left", "right")]
+        if any(not isinstance(x, str) for x in ids) or len(set(ids)) != 3:
+            raise ValueError("invalid gait joint bindings")
+        keys = compile_planar_gait(gait["motion"], frames)
+        parts = rig["parts"]
+        if not isinstance(parts, list) or not 3 <= len(parts) <= 16:
+            raise ValueError("invalid procedural rig parts")
+        bindings = dict(zip(ids, ("root", "left", "right")))
+        expanded, seen = [], set()
+        for part in parts:
+            if not isinstance(part, dict) or not isinstance(part.get("id"), str):
+                raise ValueError("invalid procedural rig part")
+            name = part["id"]
+            if name in bindings:
+                if set(part) != {"id", "parent", "pivot"}:
+                    raise ValueError("procedural joint cannot specify explicit keys")
+                if part["parent"] != (None if name == ids[0] else ids[0]):
+                    raise ValueError("gait requires direct-child feet")
+                seen.add(name)
+                expanded.append(dict(part, keyframes=keys[bindings[name]]))
+            else:
+                expanded.append(part)
+        if seen != set(ids):
+            raise ValueError("missing gait joint")
+        result.append({"id": rig["id"], "parts": expanded})
+    return result
