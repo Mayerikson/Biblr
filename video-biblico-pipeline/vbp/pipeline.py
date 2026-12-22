@@ -24,6 +24,7 @@ from .obs import Observer, StageResult
 from .state import State, sha256_text
 from .local_files import lock_episode
 from .renderers import RenderRequest, load_renderer
+from .compute_runtime import ComputeRuntime
 from .policy import ActionRequest, DecisionStatus, PolicyEngine, RiskClass, ToolRegistry, ToolSpec
 
 STORYBOARD_RULES_VERSION = "8"  # invalida storyboards sem classificação visual híbrida
@@ -34,6 +35,8 @@ class Pipeline:
                  tts_live: bool = False, images_live: bool = False,
                  image_scene_ids: list[int] | None = None):
         self.cfg = cfg
+        profile = cfg.get_path("compute.profile", None)
+        self.compute_runtime = ComputeRuntime(profile) if profile is not None else None
         self.live = live
         self.tts_live = tts_live
         self.images_live = images_live
@@ -710,7 +713,14 @@ class Pipeline:
         if issues:
             raise StageResult("BLOCKED", f"renderer {renderer.plugin_id} reprovou o preflight: {', '.join(issues[:12])}")
         estimate = renderer.estimate(request)
-        result = renderer.render(request)
+        if self.compute_runtime is None:
+            result = renderer.render(request)
+        else:
+            try:
+                with self.compute_runtime.job_slot(timeout_seconds=0):
+                    result = renderer.render(request)
+            except TimeoutError as exc:
+                raise StageResult("BLOCKED", "compute profile render slot unavailable or renderer timed out") from exc
         output = Path(result.get("video", d / "video.mp4")).resolve()
         try:
             output.relative_to(d.resolve())
