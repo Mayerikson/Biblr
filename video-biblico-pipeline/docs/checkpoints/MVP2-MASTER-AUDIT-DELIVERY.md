@@ -116,3 +116,19 @@ Plano canônico MVP1-CLOSURE-MVP2-PLAN.md blob 6097abd34612ced9c617339364ed3ec7d
 Dois personagens originais, IDs estáveis, versão e referência com hash/direitos, vistas frontal/perfil/3/4 quando necessárias, figurino e atributos consistentes, vínculo com storyboard e assets existentes; revisão humana em três planos; testes negativos de ID duplicado, referência ausente, hash alterado, direitos inválidos e compatibilidade legado. Não exigir segmentação automática nem novo gerador.
 ### Estado
 A0 PARCIAL: inspeção focal e comparação documental realizadas; histórico integral MVP1 (busca de commits retornou apenas um resultado), demais lotes não indexados, código/licenças transversais, CI/revisão independente e reconciliação do gate ainda pendentes. Não declarar A0 concluída. Nenhuma alteração runtime, execução de testes, custo ou publicação. Próxima ação única: reconciliar gate e fechar inventário crítico com evidência, na PR #224.
+
+## Handoff operacional — consolidação 22/12
+
+Comparação direta baseline MVP1 5f4f40248046c843a30945358aee581972ed82c2 (#165) versus main: visual_bible, asset_registry, approval e pyproject idênticos por blob; storyboard 048e9ac -> 2c94fab; media 712624c -> 9407fdf; rigging atual 9c656d6, baseline não verificada. Preservar dependências atuais; nenhum pacote novo necessário para desenhar A1. CI pull_request do head anterior #224 490d8498 SUCCESS; novo head exige CI próprio. AVP active-delivery confirma WIP=1, #165/#166/AVP#39 merged, 7h/semana, gate editorial/direitos e autorização de merge condicionada. 
+
+### Rota operacional única
+1. A0: concluir revisão focal e reconciliar M2-01. Não repetir auditorias encerradas; histórico exaustivo não comprovado. Comparação integral externa e licenças ficam condicionadas a importação concreta; não importar código sem verificar.
+2. M2-01B: recuperar evidências BR/US existentes, completar somente mercado faltante no runtime autorizado, sem retry cego; M2-01C: shortlist sustentada ou decisão explícita de separar homologação técnica neutra de homologação editorial. Não assumir essa decisão.
+3. A1: estender Visual Bible e Asset Registry, IDs estáveis e referências autorizadas; dois personagens e três planos, testes de integridade.
+4. A2: reutilizar motion/rigging e renderer registry, benchmark comparável; manter limites por cena.
+5. A3: direção e seleção por cena, fallback e orçamento.
+6. A4: voz autorizada, A/B, mastering e sincronismo.
+7. A5: piloto original 60–120s; ensaio 5–10min proposto, não requisito aprovado.
+8. A6: revisão artística, regressão, CI, runbook, dry-run e aceite; publicação real separadamente autorizada.
+
+Owner: nenhuma ação CMD para revisão documental; somente quando execução local ou revisão perceptiva exigir. Decisão reservada se gate editorial não puder ser resolvido: aprovar ou não separação entre piloto técnico neutro e entrega editorial. Não iniciar A1 enquanto conflito de gate permanecer. Meta 21/01 condicional; a 7h/semana ~9–15 semanas de esforço. A0 ainda PARCIAL, sem revisão independente, sem novos testes locais, sem declaração de auditoria exaustiva. Este handoff é consolidado, não certificado de conclusão.
