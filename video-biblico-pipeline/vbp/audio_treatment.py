@@ -8,7 +8,7 @@ def _number(value, low, high):
     return format(value, ".8g")
 
 
-def plan_treatment(*, eq=(), compression=None, cleanup=None):
+def plan_treatment(*, eq=(), compression=None, cleanup=None, limiter_dbfs=None):
     """Build a candidate FFmpeg chain from explicit parameters, default bypass."""
     if not isinstance(eq, (tuple, list)) or len(eq) > 4:
         raise ValueError("at most four EQ bands")
@@ -44,6 +44,10 @@ def plan_treatment(*, eq=(), compression=None, cleanup=None):
         threshold = format(10 ** (compression["threshold_dbfs"] / 20), ".8g")
         if compression["ratio"] > 1:
             filters.append(f"acompressor=threshold={threshold}:ratio={ratio}:attack={attack}:release={release}:makeup=1")
+    if limiter_dbfs is not None:
+        _number(limiter_dbfs, -6, -2)
+        limit = format(10 ** (limiter_dbfs / 20), ".8g")
+        filters.append(f"alimiter=limit={limit}:attack=5:release=100:level=0:latency=1")
     return {"status": "CANDIDATE" if filters else "BYPASS",
             "filter_chain": ",".join(filters), "execution_authorized": False,
             "human_review_required": bool(filters)}
