@@ -112,3 +112,55 @@ def review_editorial_hypothesis(*, sample, angle, narrative_structure):
         "market_gap_confirmed": False,
         "recommendation": None,
     }
+
+HOOK_TYPES = ("question", "contrast", "revelation", "conflict", "curiosity")
+CONTENT_FORMATS = ("short", "long_form", "documentary")
+
+
+def review_competitive_sample(*, sample, annotations):
+    """Describe manually reviewed works; never infer market-wide performance."""
+    coverage = review_coverage(**sample)
+    works = {row["work_id"]: row for row in coverage["reviewed_works"]}
+    if not isinstance(annotations, (list, tuple)) or len(annotations) > 500:
+        raise ValueError("Invalid annotations")
+    seen = {}
+    producers = set()
+    hooks, formats, combinations = Counter(), Counter(), Counter()
+    for row in annotations:
+        if not isinstance(row, Mapping):
+            raise ValueError("Invalid annotation")
+        required = {"work_id", "producer_id", "hook", "format", "evidence_ref", "reviewed", "source_policy"}
+        if set(row) != required or row["reviewed"] is not True or row["source_policy"] != "manual_qualitative":
+            raise ValueError("Only manually reviewed qualitative evidence is allowed")
+        for key in ("work_id", "producer_id", "evidence_ref"):
+            if not isinstance(row[key], str) or not row[key].strip() or row[key] != row[key].strip():
+                raise ValueError("Missing evidence identity")
+        work = row["work_id"]
+        if work not in works or work in seen:
+            raise ValueError("Unknown or duplicate work")
+        hook, fmt = row["hook"], row["format"]
+        if hook not in (*HOOK_TYPES, None) or fmt not in (*CONTENT_FORMATS, None):
+            raise ValueError("Unknown hook or format")
+        seen[work] = dict(row)
+        producers.add(row["producer_id"])
+        if hook is not None:
+            hooks[hook] += 1
+        if fmt is not None:
+            formats[fmt] += 1
+        structure = works[work].get("narrative_structure")
+        if hook is not None and fmt is not None and structure is not None:
+            combinations[(works[work]["angle"], structure, hook, fmt)] += 1
+    return {"coverage": coverage,
+            "status": "DESCRIPTIVE_SAMPLE" if seen else "INSUFFICIENT_DATA",
+            "annotated_work_count": len(seen),
+            "unannotated_work_count": len(works) - len(seen),
+            "distinct_producer_count": len(producers),
+            "hook_counts": {key: hooks[key] for key in HOOK_TYPES},
+            "format_counts": {key: formats[key] for key in CONTENT_FORMATS},
+            "unknown_hook_count": len(works) - sum(hooks.values()),
+            "unknown_format_count": len(works) - sum(formats.values()),
+            "observed_combinations": [{"angle": a, "structure": s, "hook": h, "format": f, "count": n}
+                                      for (a, s, h, f), n in sorted(combinations.items())],
+            "annotations": [seen[key] for key in sorted(seen)],
+            "market_gap_confirmed": False, "ranking_authorized": False,
+            "performance_prediction": None, "recommendation": None}
