@@ -282,3 +282,53 @@ def review_production_feasibility(topic, checks):
                        "READY_FOR_HUMAN_REVIEW"),
             "production_feasibility_score": None,
             "automated_approval": False}
+
+def assess_topic_with_temporal_history(
+    topic,
+    dimensions,
+    *,
+    state,
+    market,
+    as_of_month,
+    **assessment_options,
+):
+    """Attach verified temporal evidence to the editorial assessment."""
+    from .trend_intelligence import (
+        classify_verified_history,
+        validate_geo,
+    )
+
+    topic = _non_empty_text(topic, "topic")
+    market = validate_geo(market)
+
+    if "coverage_sample" in assessment_options:
+        coverage = assessment_options["coverage_sample"]
+
+        if (
+            not isinstance(coverage, Mapping)
+            or coverage.get("market") != market
+        ):
+            raise EditorialOpportunityError(
+                "Temporal and editorial markets must match"
+            )
+
+        result = assess_topic_with_coverage(
+            topic,
+            dimensions,
+            **assessment_options,
+        )
+    else:
+        result = assess_topic(
+            topic,
+            dimensions,
+            **assessment_options,
+        )
+
+    result["temporal_review"] = classify_verified_history(
+        state,
+        term=topic,
+        geo=market,
+        as_of_month=as_of_month,
+    )
+
+    return result
