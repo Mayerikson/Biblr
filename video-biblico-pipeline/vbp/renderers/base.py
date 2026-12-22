@@ -43,3 +43,14 @@ def validate_renderer_contract(renderer: Any, expected_id: str | None = None) ->
     for method in ("validate", "estimate", "render", "probe"):
         if not callable(getattr(renderer, method)):
             raise TypeError(f"renderer.{method} precisa ser callable")
+
+
+def estimate_frame_workload(duration_seconds: float, fps: int, seconds_per_frame: float) -> dict[str, Any]:
+    import math
+    for value in (duration_seconds, seconds_per_frame):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+            raise ValueError("invalid workload input")
+    if type(fps) is not int or not 1 <= fps <= 120:
+        raise ValueError("invalid fps")
+    frames = math.ceil(duration_seconds * fps)
+    return {"frames": frames, "estimated_seconds": round(frames * seconds_per_frame, 3), "estimate_only": True, "dispatch_authorized": False}

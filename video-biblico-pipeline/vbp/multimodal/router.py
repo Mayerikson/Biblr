@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from decimal import Decimal
+import math
 
 from .contracts import (
     AuthorizationGrant, CandidateAssessment, CapabilityRequest, DecisionStatus,
@@ -36,6 +37,8 @@ def decide_route(
     *,
     grant: AuthorizationGrant | None = None,
     now: datetime | None = None,
+    workload_seconds: dict[tuple[str, str], float] | None = None,
+    deadline_seconds: float | None = None,
 ) -> RouteDecision:
     """Choose an eligible route or return NEEDS_APPROVAL/BLOCKED.
 
@@ -43,6 +46,9 @@ def decide_route(
     must successfully reserve the scoped grant in AuthorizationLedger before
     dispatch. This function never executes a network request or mutates state.
     """
+    if deadline_seconds is not None:
+        if isinstance(deadline_seconds, bool) or not isinstance(deadline_seconds, (int, float)) or not math.isfinite(deadline_seconds) or deadline_seconds <= 0:
+            raise ValueError("invalid delivery deadline")
     instant = now or datetime.now(timezone.utc)
     providers = registry.matching(request.capability, request.operation)
     assessments: list[CandidateAssessment] = []
@@ -68,6 +74,13 @@ def decide_route(
             item.provider_id != request.requested_provider or item.model_id != request.requested_model
         ):
             reason = "not_the_manually_selected_model"
+
+        if reason == "eligible" and deadline_seconds is not None:
+            estimate = (workload_seconds or {}).get((item.provider_id, item.model_id))
+            if isinstance(estimate, bool) or not isinstance(estimate, (int, float)) or not math.isfinite(estimate) or estimate <= 0:
+                reason = "compute_estimate_missing_or_invalid"
+            elif estimate > deadline_seconds:
+                reason = "delivery_deadline_exceeded"
 
         assessments.append(CandidateAssessment(
             provider_id=item.provider_id, model_id=item.model_id,
