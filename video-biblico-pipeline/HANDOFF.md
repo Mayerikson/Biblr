@@ -1,3 +1,7 @@
+## 2026-12-22 - Parallax experimental
+
+Piloto Full HD de 8 segundos e 200 frames concluido. CI PR 218: 9 checks PASS antes da atualizacao documental. Proxima etapa: integrar composicao multicamadas ao FFmpeg existente, preservando cache, manifesto de audio e gates. MVP1 congelado, WIP=1, R$0, tema indefinido.
+
 ## 2026-12-22 - Direcao cinematografica e movimento suave
 
 PR #218: 110 testes locais PASS. Direcao por cena e storyboard, prompts e sete movimentos suaves implementados como recursos opcionais. Render sintetico Full HD PASS. Consulte docs/checkpoints/MVP2-CINEMATIC-DIRECTION.md. Proxima etapa: profundidade e movimento independente. Homologacao artistica pendente. WIP=1, R$0, tema indefinido.
