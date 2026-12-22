@@ -53,3 +53,15 @@ def apply_existing_mask(image, mask):
     result = image.convert("RGBA")
     result.putalpha(ImageChops.multiply(result.getchannel("A"), mask))
     return result
+
+
+def masked_asset_identity(source_sha256, mask_sha256):
+    """Deterministic cache identity; does not grant derivative rights."""
+    import hashlib
+    import re
+    for digest in (source_sha256, mask_sha256):
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("invalid source or mask hash")
+    return hashlib.sha256(
+        f"pillow-alpha-multiply-v1:{source_sha256}:{mask_sha256}".encode("ascii")
+    ).hexdigest()
