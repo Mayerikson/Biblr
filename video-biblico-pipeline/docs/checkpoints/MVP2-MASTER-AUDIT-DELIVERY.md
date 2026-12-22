@@ -142,3 +142,10 @@ CI #2619 SUCCESS no head d9bc766caafe1b44d5f88c7167e396b3520d259a (corrigido whi
 - Código/licenças de terceiros: não importar nesta entrega. Qualificar por candidato no ponto de adoção; padrões abstratos já mapeados. Histórico integral e revisão independente não realizados.
 - Gate M2-01: continua bloqueado; aprovação geral de continuidade não equivale a revogação explícita do gate. Próxima ação operacional: recuperar evidência BR/US e verificar runtime autorizado; se indisponível, solicitar decisão específica sobre piloto técnico neutro separado da homologação editorial. Sem produção live.
 A0: documentação consolidada para revisão, não auditoria exaustiva certificada. PR documental pode ser avaliada independentemente da homologação do produto, preservando bloqueios. Não declarar A0 integral PASS nem iniciar A1 contra gate vigente.
+
+## 2026-12-22 — A0 encerramento operacional / A1 liberação técnica
+
+Decisão explícita do owner em 22/12/2026: separar homologação técnica neutra da editorial, encerrar A0 operacionalmente e iniciar A1 sem tema comercial. A regra anterior M2-01 antes de M2-02 permanece para seleção editorial/comercial, mas não bloqueia A1–A5 técnicos neutros. M2-01B PARTIAL/BLOCKED e M2-01C NOT_RUN permanecem requisitos de homologação final; publicação real exige autorização separada. WIP=1, R$0, MVP1 congelado. A0 encerrada no escopo focal, não auditoria exaustiva ou independente; Adventures/Randy não recuperados, licenças externas condicionadas à adoção. Nenhuma nova auditoria geral sem mudança material.
+
+PR #224 MERGED e13f6d56, CI #2621 PASS. Próxima entrega A1: reutilizar Visual Bible, Asset Registry, storyboard e rigging; dois personagens originais, IDs estáveis, fichas versionadas, referências com hash/direitos, três planos, revisão humana e testes negativos de duplicidade, referência ausente, hash alterado, direitos inválidos e legado. Sem novo banco, gerador ou dependência. Implementação A1 ainda NOT_RUN; aguardar integração desta decisão.
+
