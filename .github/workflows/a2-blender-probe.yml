@@ -2,6 +2,10 @@ name: A2 Blender feasibility
 on:
   workflow_dispatch:
     inputs:
+      directed_scene:
+        description: "Compare original and directed scene plus two camera positions"
+        type: boolean
+        default: false
       oidn_comparison:
         description: "Compare official Blender 4.5.17 CPU denoising off/on"
         type: boolean
@@ -28,14 +32,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install distribution Blender and record version
-        if: inputs.oidn_comparison == false
+        if: inputs.oidn_comparison == false && inputs.directed_scene == false
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends blender
           blender --version
           dpkg-query -W blender
       - name: Render isolated still
-        if: inputs.comparison == false && inputs.oidn_comparison == false
+        if: inputs.comparison == false && inputs.oidn_comparison == false && inputs.directed_scene == false
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -44,7 +48,7 @@ jobs:
           test -s evidence/render/preview.png
           sha256sum evidence/render/preview.png > evidence/sha256.txt
       - name: Compare bounded sample counts
-        if: inputs.comparison == true && inputs.oidn_comparison == false
+        if: inputs.comparison == true && inputs.oidn_comparison == false && inputs.directed_scene == false
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -55,7 +59,7 @@ jobs:
             sha256sum "evidence/render-${samples}/preview.png" >> evidence/sha256.txt
           done
       - name: Compare official Blender CPU OIDN
-        if: inputs.oidn_comparison == true
+        if: inputs.oidn_comparison == true || inputs.directed_scene == true
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -72,6 +76,17 @@ jobs:
           bin="$RUNNER_TEMP/blender-4.5.17-linux-x64/blender"
           cd "$GITHUB_WORKSPACE"
           "$bin" --version > evidence/version.txt
+          if [ "${{ inputs.directed_scene }}" = true ]; then
+            for label in original-1 directed-1 directed-96 directed-192; do
+              flags=()
+              if [[ "$label" == directed-* ]]; then flags+=(--directed); fi
+              frame="${label##*-}"
+              /usr/bin/time -v -o "evidence/resources-$label.txt" timeout -k 10s 75s "$bin" -b -t 2 --python-exit-code 1 --python video-biblico-pipeline/scripts/a2_blender_probe.py -- --samples 8 --denoise --frame "$frame" "${flags[@]}" --output "evidence/render-$label"
+              test -s "evidence/render-$label/preview.png"
+              sha256sum "evidence/render-$label/preview.png" >> evidence/sha256.txt
+            done
+            exit 0
+          fi
           for samples in 8 16 32; do
             for mode in off on; do
               flags=()

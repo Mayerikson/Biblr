@@ -10,6 +10,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--samples", type=int, choices=(8, 16, 32, 64), default=16)
     parser.add_argument("--denoise", action="store_true")
+    parser.add_argument("--directed", action="store_true")
+    parser.add_argument("--frame", type=int, choices=(1, 96, 192), default=1)
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
     args.output.mkdir(exist_ok=False)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -37,6 +39,16 @@ def main():
         obj.scale = scale
         mat = bpy.data.materials.new(name)
         mat.diffuse_color = (*color, 1)
+        if args.directed:
+            mat.use_nodes = True
+            shader = mat.node_tree.nodes.get("Principled BSDF")
+            shader.inputs["Base Color"].default_value = (*color, 1)
+            shader.inputs["Roughness"].default_value = .65
+            bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+            bevel = obj.modifiers.new("Soft edges", "BEVEL")
+            bevel.width = .025
+            bevel.segments = 3
+            obj.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
         obj.data.materials.append(mat)
         return obj
     box("floor", (0,0,-.1), (5,5,.1), (.22,.25,.30))
@@ -47,6 +59,15 @@ def main():
         box("window side", (-4,y,2), (.1,1,1), (.35,.40,.48))
     box("stationary cube", (0,1,.65), (.65,.65,.65), (.55,.36,.18))
     box("stationary plinth", (1.8,2,.35), (.55,.55,.35), (.25,.42,.55))
+    if args.directed:
+        scene.world = bpy.data.worlds.new("Cool exterior")
+        scene.world.use_nodes = True
+        background = scene.world.node_tree.nodes.get("Background")
+        background.inputs["Color"].default_value = (.32, .46, .65, 1)
+        background.inputs["Strength"].default_value = .35
+        box("window sill", (-3.85, 0, 1.02), (.25, 2, .08), (.28,.20,.13))
+        box("window mullion", (-3.95, 0, 2), (.12,.045,1), (.28,.20,.13))
+        box("window header", (-3.85, 0, 2.98), (.25,2,.08), (.28,.20,.13))
     def aim(obj, target):
         obj.rotation_euler = (Vector(target)-obj.location).to_track_quat("-Z","Y").to_euler()
     bpy.ops.object.light_add(type="AREA", location=(-5,0,3))
@@ -72,7 +93,7 @@ def main():
         aim(camera,(0,1,1.2))
         camera.keyframe_insert(data_path="location", frame=frame)
         camera.keyframe_insert(data_path="rotation_euler", frame=frame)
-    scene.frame_set(1)
+    scene.frame_set(args.frame)
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(args.output.resolve() / "preview.png")
     bpy.ops.render.render(write_still=True)
