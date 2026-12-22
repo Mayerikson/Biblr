@@ -36,3 +36,24 @@ def test_missing_extended_criteria():
 def test_unknown_profile():
     with pytest.raises(ValueError):
         review_audiovisual_output(*fixture(CRITERIA), profile="unknown")
+
+
+def test_no_dialogue():
+    omitted = {"speech_prosody", "intelligibility", "lip_sync"}
+    row, review, media = fixture(tuple(k for k in QUALITY_FIRST_CRITERIA if k not in omitted))
+    row["has_dialogue"] = review["has_dialogue"] = False
+    result = review_audiovisual_output(row, review, media, profile="quality_first_av_v1", has_dialogue=False)
+    assert set(result["not_applicable"]) == omitted
+    assert result["status"] == "READY_FOR_HUMAN_REVIEW"
+
+def test_no_dialogue_requires_matching_evidence():
+    row, review, media = fixture(QUALITY_FIRST_CRITERIA)
+    row["has_dialogue"] = False
+    review["has_dialogue"] = True
+    with pytest.raises(ValueError):
+        review_audiovisual_output(row, review, media, profile="quality_first_av_v1", has_dialogue=False)
+
+def test_dialogue_requires_full_criteria():
+    row, review, media = fixture(CRITERIA)
+    with pytest.raises(ValueError):
+        review_audiovisual_output(row, review, media, profile="quality_first_av_v1", has_dialogue=True)
