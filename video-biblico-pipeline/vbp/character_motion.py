@@ -228,3 +228,35 @@ def planar_gait_sample(start, end, frame, right, *, duration=128, interval=8,
         x = root(before)+(root(after)-root(before))*u*u*(3-2*u)
         return root(frame), x+offset, lift*sin(pi*u), False
     return root(frame), root(a)+offset, 0, True
+
+
+def compile_planar_gait(spec, frames):
+    """Compile a scene gait declaration to root and direct-child foot keys.
+
+    Sample every two frames (or every frame for odd intervals), preserving
+    phase boundaries and the existing trajectory interpolation contract.
+    """
+    fields = {"start", "end", "duration", "interval", "lane", "lift", "root_y", "foot_y"}
+    if not isinstance(spec, dict) or set(spec) != fields:
+        raise ValueError("invalid gait declaration")
+    duration, interval = spec["duration"], spec["interval"]
+    args = {k: spec[k] for k in ("duration", "interval", "lane", "lift")}
+    planar_gait_sample(spec["start"], spec["end"], 0, False, **args)
+    if type(frames) is not int or not duration < frames <= 216000:
+        raise ValueError("gait must fit scene")
+    for k in ("root_y", "foot_y"):
+        if type(spec[k]) not in (int, float) or not isfinite(spec[k]) or abs(spec[k]) > 16384:
+            raise ValueError("invalid gait vertical offset")
+    step = 2 if interval % 2 == 0 else 1
+    if duration // step + 2 > 128:
+        raise ValueError("gait exceeds keyframe budget")
+    times = sorted(set(range(0, duration+1, step)) | {frames-1})
+    result = {"root": [], "left": [], "right": []}
+    for frame in times:
+        for role, right in (("left", False), ("right", True)):
+            root, foot, lift, _ = planar_gait_sample(spec["start"], spec["end"], frame, right, **args)
+            result[role].append(dict(frame=frame, x=foot-root, y=spec["foot_y"]-lift, scale=1, rotation=0))
+        result["root"].append(dict(frame=frame, x=root, y=spec["root_y"], scale=1, rotation=0))
+    for keys in result.values():
+        validate_trajectory(keys, frames)
+    return result
