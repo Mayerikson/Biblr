@@ -37,7 +37,7 @@ def _metric(value: object, field: str) -> float | None:
 
 
 def _read_capture(root: Path, provider: str, expected: dict, output: Path, accepted: list[dict],
-                  *, voice_root: Path | None = None) -> dict:
+                  *, voice_root: Path | None = None, text_digest: str = TEXT_DIGEST) -> dict:
     name = provider + PROVIDERS[provider].extension
     with pinned_directory(root) as directory:
         audio = directory.read(name, limit=MAX_SAMPLE_BYTES)
@@ -50,7 +50,7 @@ def _read_capture(root: Path, provider: str, expected: dict, output: Path, accep
         raise ValueError("lote excede limite de tamanho")
     data = _document(descriptor)
     if not isinstance(data, dict) or (
-        data.get("provider") != provider or data.get("text_sha256") != TEXT_DIGEST
+        data.get("provider") != provider or data.get("text_sha256") != text_digest
         or data.get("language_code") != "pt-BR" or data.get("voice") != expected["voice"]
         or data.get("model") != expected["model"] or data.get("configuration") != expected
     ):
@@ -73,7 +73,7 @@ def _read_capture(root: Path, provider: str, expected: dict, output: Path, accep
             raise ValueError("captura binária duplicada")
         origin = {"status": "UNKNOWN"}
         if attestation is not None or receipt is not None:
-            origin = capture_origin(attestation, receipt, digest, expected, text_sha256=TEXT_DIGEST)
+            origin = capture_origin(attestation, receipt, digest, expected, text_sha256=text_digest)
             if voice_root is not None:
                 origin.update(voices._capture_trust(
                     voice_root, origin["receipt_sha256"], origin["capture_id"], digest, expected))
@@ -108,7 +108,15 @@ def _read_capture(root: Path, provider: str, expected: dict, output: Path, accep
             "metrics_origin": "captura informada pelo operador"}
 
 
-def benchmark(voice_root: Path, captures: Path | None = None, output: Path | None = None) -> dict:
+def benchmark(voice_root: Path, captures: Path | None = None, output: Path | None = None,
+              *, case_id: str = "documentary") -> dict:
+    from .audio_benchmark_cases import plan_audio_benchmark
+    plan = plan_audio_benchmark()
+    case = next((row for row in plan["cases"] if row["case_id"] == case_id), None)
+    if case is None or case_id == "dialogue":
+        raise ValueError("unknown or unsupported multi-speaker benchmark case")
+    text = case["text"]
+    text_digest = case["text_sha256"]
     if (captures is None) != (output is None):
         raise ValueError("informe --captures e --output juntos")
     profile = voices._profile(voice_root, PROFILE_ID)
@@ -130,7 +138,7 @@ def benchmark(voice_root: Path, captures: Path | None = None, output: Path | Non
                 raise ValueError("benchmark exige voz vinculada explicitamente ao perfil documental")
             identity = effective_identity(provider, settings)
             row["configuration"] = identity
-            row["estimated_cost_usd"] = voices.estimate_selected_voice_cost(TEXT, {"provider": provider, "settings": settings})
+            row["estimated_cost_usd"] = voices.estimate_selected_voice_cost(text, {"provider": provider, "settings": settings})
         except (ValueError, OSError, TypeError):
             row.update(status="BLOCKED", reason="configuração, vínculo ou tarifa indisponível")
         else:
@@ -138,7 +146,7 @@ def benchmark(voice_root: Path, captures: Path | None = None, output: Path | Non
                 try:
                     row.update(_read_capture(captures, provider, identity, output,
                                              [item for item in rows.values() if item["status"] == "PASS"],
-                                             voice_root=voice_root))
+                                             voice_root=voice_root, text_digest=text_digest))
                 except CaptureLedgerError as exc:
                     row.update(status="FAIL", reason=str(exc), error_code="CAPTURE_LEDGER")
                 except FileNotFoundError:
@@ -148,7 +156,8 @@ def benchmark(voice_root: Path, captures: Path | None = None, output: Path | Non
         if output is not None:
             (output / f"{provider}.json").write_text(json.dumps(row, ensure_ascii=False, indent=2), encoding="utf-8")
         rows[provider] = row
-    report = {"profile": PROFILE_ID, "language_code": "pt-BR", "text": TEXT, "text_sha256": TEXT_DIGEST,
+    report = {"profile": PROFILE_ID, "language_code": "pt-BR", "text": text, "text_sha256": text_digest,
+              "case_id": case_id, "protocol_version": plan["protocol_version"],
               "status": "OFFLINE", "providers": rows, "human_review_required": True}
     if captures is not None:
         processed = [name for name, row in rows.items() if row["status"] == "PASS"]
