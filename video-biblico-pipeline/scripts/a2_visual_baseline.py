@@ -28,32 +28,10 @@ def light_camera_frame(i):
     return room.crop((x, 0, x + 1280, 720))
 
 
-def fixture_root_x(start, end, frame):
-    t = min(frame / 128, 1)
-    return start + (end - start) * t*t*(3-2*t)
-
-
-def fixture_foot(start, end, frame, right):
-    # Eight-frame alternating support intervals; world-space anchors.
-    from math import sin, pi
-    lane = 34 if right else -34
-    if frame >= 128:
-        return fixture_root_x(start, end, 128 if right else 120) + lane, 0
-    phase = frame // 8
-    swing = (phase % 2 == 1) == right
-    a = phase * 8
-    if swing:
-        before = max(0, a - 8)
-        after = min(128, a + 8)
-        u = (frame-a)/8
-        x = fixture_root_x(start, end, before) + (fixture_root_x(start, end, after)-fixture_root_x(start, end, before))*u*u*(3-2*u)
-        return x + lane, 8*sin(pi*u)
-    return fixture_root_x(start, end, a) + lane, 0
-
-
 def character_frames(case_id):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from vbp.character_rigging import compose_multi_rig_frame, resolve_rig_pose, solve_two_segment_joint
+    from vbp.character_motion import planar_gait_sample
     background = light_camera_frame(0)
     rigs, assets = [], {}
     for name, color, start, end in [("explorer", "#bd894b", 340, 600),
@@ -92,11 +70,10 @@ def character_frames(case_id):
             if case_id == "interaction" and name == "explorer" and (parent is None or joint.startswith("leg")):
                 keys = []
                 for frame in (*range(0, 129, 2), 160, 191):
-                    root = fixture_root_x(start, end, frame)
+                    root, foot, lift, _ = planar_gait_sample(start, end, frame, joint == "leg_r")
                     if parent is None:
                         x, y = root, offset[1]
                     else:
-                        foot, lift = fixture_foot(start, end, frame, joint == "leg_r")
                         x, y = foot-root, offset[1]-lift
                     keys.append(dict(frame=frame, x=x, y=y, scale=1, rotation=0))
             parts.append(dict(id=joint, parent=parent, keyframes=keys))
@@ -116,8 +93,7 @@ def character_frames(case_id):
                     for joint in ("leg_l", "leg_r"):
                         foot = pose[joint]
                         right_leg = joint == "leg_r"
-                        expected_x, _ = fixture_foot(340, 600, i, right_leg)
-                        supporting = i >= 128 or ((i // 8 % 2 == 1) != right_leg)
+                        _, expected_x, _, supporting = planar_gait_sample(340, 600, i, right_leg)
                         if supporting and (abs(foot["x"]-expected_x)>0.01 or abs(foot["y"]-455)>0.01):
                             raise RuntimeError("explicit support anchor regression")
                         prior = previous_feet.get(joint)
@@ -226,7 +202,7 @@ def render(output: Path, case_id="informative-motion"):
     streams = probe.get("streams", [])
     if len(streams) != 1 or any(streams[0].get(k) != v for k, v in {"codec_name": "h264", "width": 1280, "height": 720, "avg_frame_rate": "24/1", "nb_frames": "192"}.items()):
         raise RuntimeError("unexpected baseline video metadata")
-    report = {"case_id": case_id, "dataset_version": "v4.3" if case_id == "interaction" else "v1",
+    report = {"case_id": case_id, "dataset_version": "v4.3.1" if case_id == "interaction" else "v1",
               "technical_status": "METADATA_VERIFIED", "technique": "Pillow/FFmpeg", "expected_frames": 192,
               "elapsed_seconds": time.perf_counter()-start,
               "output_sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
