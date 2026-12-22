@@ -28,6 +28,29 @@ def light_camera_frame(i):
     return room.crop((x, 0, x + 1280, 720))
 
 
+def fixture_root_x(start, end, frame):
+    t = min(frame / 128, 1)
+    return start + (end - start) * t*t*(3-2*t)
+
+
+def fixture_foot(start, end, frame, right):
+    # Eight-frame alternating support intervals; world-space anchors.
+    from math import sin, pi
+    lane = 34 if right else -34
+    if frame >= 128:
+        return fixture_root_x(start, end, 128 if right else 120) + lane, 0
+    phase = frame // 8
+    swing = (phase % 2 == 1) == right
+    a = phase * 8
+    if swing:
+        before = max(0, a - 8)
+        after = min(128, a + 8)
+        u = (frame-a)/8
+        x = fixture_root_x(start, end, before) + (fixture_root_x(start, end, after)-fixture_root_x(start, end, before))*u*u*(3-2*u)
+        return x + lane, 8*sin(pi*u)
+    return fixture_root_x(start, end, a) + lane, 0
+
+
 def character_frames(case_id):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from vbp.character_rigging import compose_multi_rig_frame, resolve_rig_pose
@@ -64,9 +87,20 @@ def character_frames(case_id):
                 elif joint == "arm" and case_id == "interaction":
                     rotation = (0, 0, 0, 0, 90 if name == "explorer" else -90, 90 if name == "explorer" else -90, 0)[j]
                 keys.append(dict(frame=frame, x=x, y=y, scale=1, rotation=rotation))
+            if case_id == "interaction" and name == "explorer" and (parent is None or joint.startswith("leg")):
+                keys = []
+                for frame in (*range(0, 129, 2), 160, 191):
+                    root = fixture_root_x(start, end, frame)
+                    if parent is None:
+                        x, y = root, offset[1]
+                    else:
+                        foot, lift = fixture_foot(start, end, frame, joint == "leg_r")
+                        x, y = foot-root, offset[1]-lift
+                    keys.append(dict(frame=frame, x=x, y=y, scale=1, rotation=0))
             parts.append(dict(id=joint, parent=parent, keyframes=keys))
         rigs.append(dict(id=name, parts=parts))
         assets[name] = sprites
+    previous_feet = {}
     for i in range(192):
         if case_id == "interaction":
             for rig in rigs:
@@ -74,6 +108,13 @@ def character_frames(case_id):
                 left, right = pose["leg_l"], pose["leg_r"]
                 if right["x"] - left["x"] < 30 or abs(left["rotation"]) > 0.001 or abs(right["rotation"]) > 0.001:
                     raise RuntimeError("front-facing gait lane regression")
+                if rig["id"] == "explorer":
+                    for joint in ("leg_l", "leg_r"):
+                        foot = pose[joint]
+                        prior = previous_feet.get(joint)
+                        if prior and abs(foot["y"]-455) < 0.001 and abs(prior["y"]-455) < 0.001 and abs(foot["x"]-prior["x"]) > 0.01:
+                            raise RuntimeError("planted foot drift")
+                        previous_feet[joint] = foot
         image = compose_multi_rig_frame(background, rigs, assets, 192, i).convert("RGB")
         if case_id == "interaction":
             # A single prop, attached to the donor then receiver. Blend between
@@ -157,7 +198,7 @@ def render(output: Path, case_id="informative-motion"):
     streams = probe.get("streams", [])
     if len(streams) != 1 or any(streams[0].get(k) != v for k, v in {"codec_name": "h264", "width": 1280, "height": 720, "avg_frame_rate": "24/1", "nb_frames": "192"}.items()):
         raise RuntimeError("unexpected baseline video metadata")
-    report = {"case_id": case_id, "dataset_version": "v4" if case_id == "interaction" else "v1",
+    report = {"case_id": case_id, "dataset_version": "v4.2" if case_id == "interaction" else "v1",
               "technical_status": "METADATA_VERIFIED", "technique": "Pillow/FFmpeg", "expected_frames": 192,
               "elapsed_seconds": time.perf_counter()-start,
               "output_sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
