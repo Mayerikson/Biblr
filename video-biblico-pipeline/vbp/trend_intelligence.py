@@ -639,3 +639,127 @@ def status(state) -> dict:
             "SELECT DISTINCT geo FROM trend_snapshots WHERE item_count>0 ORDER BY geo"
         )]
     return {"snapshots": snapshots, "live_items": items, "historical_observations": history, "countries_collected": geos}
+
+def classify_verified_history(state, *, term, geo, as_of_month):
+    """Classify verified monthly history without mixing export scales."""
+    from .temporal_classification import classify_temporal
+
+    geo = validate_geo(geo)
+
+    if not isinstance(term, str) or not normalize_term(term):
+        raise TrendIntelligenceError("Invalid term")
+
+    if (
+        not isinstance(as_of_month, str)
+        or len(as_of_month) != 7
+        or _parse_period(as_of_month) != as_of_month
+    ):
+        raise TrendIntelligenceError("Expected YYYY-MM")
+
+    initialize(state)
+
+    with state.conn() as conn:
+        rows = [
+            dict(row)
+            for row in conn.execute(
+                """
+                SELECT h.period, h.interest,
+                       v.source_sha256, v.original_header,
+                       v.qualifier
+                FROM trend_history h
+                JOIN trend_history_verified v
+                USING (geo, normalized_term, period)
+                WHERE h.geo = ?
+                  AND h.normalized_term = ?
+                  AND substr(h.period, 1, 7) < ?
+                ORDER BY h.period
+                """,
+                (geo, normalize_term(term), as_of_month),
+            )
+        ]
+
+    groups = defaultdict(list)
+
+    for row in rows:
+        digest = row["source_sha256"]
+
+        if not isinstance(digest, str) or not re.fullmatch(
+            r"[a-f0-9]{64}", digest
+        ):
+            raise TrendIntelligenceError("Invalid source digest")
+
+        groups[(digest, row["original_header"])].append(row)
+
+    series = []
+
+    for (digest, header), observations in sorted(groups.items()):
+        monthly = [
+            row for row in observations
+            if len(row["period"]) == 7
+        ]
+
+        market_match, header_market = _history_market_suffix(header)
+
+        reason = None
+
+        if market_match is None or header_market != geo:
+            reason = "MARKET_NOT_VERIFIED"
+        elif len(monthly) != len(observations):
+            reason = "UNSUPPORTED_GRANULARITY"
+        elif any(row["qualifier"] != "exact" for row in monthly):
+            reason = "CENSORED_OR_UNKNOWN_VALUES"
+        elif any(
+            not math.isfinite(row["interest"])
+            or not 0 <= row["interest"] <= 100
+            for row in monthly
+        ):
+            reason = "INVALID_INTEREST"
+
+        if reason:
+            series.append({
+                "source_id": digest,
+                "status": "INSUFFICIENT_DATA",
+                "reason": reason,
+                "classifications": [],
+            })
+            continue
+
+        result = classify_temporal(
+            [(row["period"], row["interest"]) for row in monthly],
+            source_id=digest,
+            market=geo,
+            term=term,
+        )
+
+        result["first_period"] = monthly[0]["period"]
+        result["last_period"] = monthly[-1]["period"]
+
+        year, month = map(int, as_of_month.split("-"))
+        previous_month = (
+            f"{year - 1:04d}-12"
+            if month == 1
+            else f"{year:04d}-{month - 1:02d}"
+        )
+
+        if result["last_period"] != previous_month:
+            result["status"] = "INSUFFICIENT_DATA"
+            result["reason"] = "STALE_HISTORY"
+            result["classifications"] = []
+
+        series.append(result)
+
+    return {
+        "schema_version": "biblr.temporal_review.v1",
+        "term": term,
+        "market": geo,
+        "as_of_month": as_of_month,
+        "status": (
+            "ASSESSABLE"
+            if any(s["status"] == "ASSESSABLE" for s in series)
+            else "INSUFFICIENT_DATA"
+        ),
+        "series": series,
+        "series_combined": False,
+        "predicted_views": None,
+        "recommendation": None,
+    }
