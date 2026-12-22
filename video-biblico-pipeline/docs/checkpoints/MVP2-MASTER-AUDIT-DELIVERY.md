@@ -119,7 +119,7 @@ A0 PARCIAL: inspeção focal e comparação documental realizadas; histórico in
 
 ## Handoff operacional — consolidação 22/12
 
-Comparação direta baseline MVP1 5f4f40248046c843a30945358aee581972ed82c2 (#165) versus main: visual_bible, asset_registry, approval e pyproject idênticos por blob; storyboard 048e9ac -> 2c94fab; media 712624c -> 9407fdf; rigging atual 9c656d6, baseline não verificada. Preservar dependências atuais; nenhum pacote novo necessário para desenhar A1. CI pull_request do head anterior #224 490d8498 SUCCESS; novo head exige CI próprio. AVP active-delivery confirma WIP=1, #165/#166/AVP#39 merged, 7h/semana, gate editorial/direitos e autorização de merge condicionada. 
+Comparação direta baseline MVP1 5f4f40248046c843a30945358aee581972ed82c2 (#165) versus main: visual_bible, asset_registry, approval e pyproject idênticos por blob; storyboard 048e9ac -> 2c94fab; media 712624c -> 9407fdf; rigging atual 9c656d6, baseline não verificada. Preservar dependências atuais; nenhum pacote novo necessário para desenhar A1. CI pull_request do head anterior #224 490d8498 SUCCESS; novo head exige CI próprio. AVP active-delivery confirma WIP=1, #165/#166/AVP#39 merged, 7h/semana, gate editorial/direitos e autorização de merge condicionada.
 
 ### Rota operacional única
 1. A0: concluir revisão focal e reconciliar M2-01. Não repetir auditorias encerradas; histórico exaustivo não comprovado. Comparação integral externa e licenças ficam condicionadas a importação concreta; não importar código sem verificar.
