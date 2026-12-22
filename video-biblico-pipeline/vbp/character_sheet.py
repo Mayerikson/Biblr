@@ -59,3 +59,18 @@ def validate_character_sheet(ep_dir, characters: list, references: dict) -> dict
     integrity = validate_character_assets(ep_dir, characters, references)
     return {**coverage, "asset_integrity_status": integrity["status"],
             "status": "PASS" if coverage["coverage_status"] == "PASS" else "NOT_ASSESSED"}
+
+
+def character_sheet_board(characters: list) -> dict:
+    """Adapt sheet slots to the existing media.make_images board contract."""
+    import hashlib
+
+    plan = plan_character_sheet(characters)
+    scenes = []
+    for index, slot in enumerate(plan["slots"], 1):
+        seed_key = slot["entity_id"] + ":" + slot["identity_version"]
+        seed = int(hashlib.sha256(seed_key.encode()).hexdigest()[:8], 16) & 0x7fffffff
+        scenes.append({"id": index, "plano": "close" if slot["view"].startswith(
+            ("face", "expression")) else "full",
+            "seed": seed, "prompt_imagem": slot["prompt"], "character_sheet_slot": slot})
+    return {"cenas": scenes, "schema_version": plan["schema_version"]}
