@@ -53,6 +53,7 @@ def test_verified_mp3_is_consumed_even_when_wav_coexists(cached_episode, cfg, mo
     def run(args):
         if "-filter_complex" in args:
             consumed.append(Path(args[args.index("-filter_complex") - 1]).read_bytes())
+            Path(args[-1]).write_bytes(b"synthetic rendered clip")
 
     monkeypatch.setattr(media, "probe_duration", probe)
     monkeypatch.setattr(media, "run", run)
