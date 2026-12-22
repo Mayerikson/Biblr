@@ -192,3 +192,20 @@ def test_youtube_api_provider_is_rejected_even_if_mislabelled_composable():
                 "editorial_gap": _dimension(70),
             },
         )
+
+
+def test_production_feasibility_evidence_gates():
+    from vbp.editorial_opportunity import review_production_feasibility
+    import pytest
+    empty = review_production_feasibility("Tema livre", {})
+    assert empty["status"] == "INSUFFICIENT_DATA"
+    checks = {name: {"status": "PASS", "evidence_ids": ["synthetic-test"]}
+              for name in empty["checks"]}
+    ready = review_production_feasibility("Tema livre", checks)
+    assert ready["status"] == "READY_FOR_HUMAN_REVIEW"
+    assert ready["production_feasibility_score"] is None
+    assert ready["automated_approval"] is False
+    checks["budget"] = {"status": "FAIL", "evidence_ids": ["synthetic-budget"]}
+    assert review_production_feasibility("Tema livre", checks)["status"] == "BLOCKED"
+    with pytest.raises(ValueError):
+        review_production_feasibility("Tema livre", {"budget": {"status": "PASS"}})
