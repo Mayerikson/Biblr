@@ -91,3 +91,28 @@ AVP portfolio/active-delivery.yml blob ca0bd7b297af8ec60ae62503f6c5b59cf3e7758f 
 ### Estado A0
 
 PASS documental: reconciliação PRs, lotes AVP selecionados, catálogo motion, divergência de prazo e recuperação de decisões da pausa. PARCIAL: inventário integral histórico MVP1, leitura dos demais lotes e justificativas individuais, inspeção código/licenças dos outros repos, verificação CI exato. Sem novos testes ou revisão independente. Próxima ação: fechar lacunas de inventário relevantes ao caminho crítico (R03/R04 primeiro), consultar código atual e evidências de outros repos; somente então fechar A0 e iniciar A1. Nenhum novo runtime, custo ou publicação.
+
+## A0 — inspeção técnica complementar
+
+Main consultada: inventário de funções e trechos dos nove módulos abaixo (não revisão linha a linha de todo o repo).
+| Módulo vbp | Blob SHA | Decisão e lacuna |
+|---|---|---|
+| visual_bible.py | f96642507389ae84a5303fab99752e52627dc7ff | Reusar schema versionado, proveniência, referências e checks; adicionar vínculo estável de personagem e ficha, sem segundo registro de direitos; avaliação visual humana permanece necessária |
+| asset_registry.py | db61fdd972f4034d3ca540a321894ecca470a72d | Reusar hashes, origem, licença; validar cobertura de assets efetivamente renderizados, rejeitar status desconhecido e testar registros malformados (validate_registry não verifica explicitamente enum completo de rights_status) |
+| character_motion.py | 86ae2de69d0a3d95488f3cba8cd27a62f9b1afb4 | Preservar PNG RGBA, limites, hashes, cache e encoder; 2GiB raw por cena limita FullHD25fps a 258 frames (~10.32s); dividir planos, não remover proteção |
+| character_rigging.py | 9c656d6327348e423bc1786d49ab83651b2f3c1d | Preservar pivôs, hierarquia, até dois atores e 16 partes por ator; adaptar fichas para contrato existente; não criar rig paralelo |
+| storyboard.py | 2c94fabe962aef6f5fe2d8246835dbee92e42d6d | Reusar characters_in, image_prompt, direct_storyboard; ligar IDs e intenção à ficha, sem presumir atuação automática |
+| pipeline.py | da9c8bcfe0b4273a68e335b0516d1ebc3336b3a1 | Preservar estágios e gates; integração A1–A5 |
+| media.py | 9407fdf333a879be5f0095c006cd311f5475a74e | Preservar composição por cena e concatenação; benchmark escalabilidade e áudio |
+| approval.py | 5348c9912956b5105c850ab101e379a1b2e84e03 | Aprovação editorial não substitui aceite de assets/render final; testar invalidação de evidências quando mídia muda |
+| publish.py | 96c3162b8c0b57c38f06d05883e61a738e72a054 | Preservar dry-run e autorização; não publicar |
+
+### Reuso transversal complementar
+READMEs consultados: Digisystem (preflight, estados de publicação incerta, hash e idempotência), Fitness Manager (blob 571367556c161ac503d4568abccb1d5f78da1974: parser determinístico, confirmação, SQLite, transcrição opcional), ICS (db4c3dc3208130fc317277a8edd9bf4b84b07fa7: briefing, sinais e claims, draft-only), PIA (c3e2760041f90fa387825eea5bdebd5df51e36a7: mandato fiscal, aprendizado sanitizado, congelado). Reusar padrões, não importar runtime; inspeção de código/licenças externos ainda NOT_RUN.
+AVP primeiros três lotes consultados: blobs 655dbfec605251f7cc2b13254c2b993a1d691bb4, e820e54c306ba4165959ed290f906e8b1dbbfd80, 2599b72140fc8bc8bcd74163eb3598b6b63b3242. Reusar custo por aceite, proveniência, avaliação e segurança; WhisperX somente se alinhamento for gargalo A4; Docling/GROBID somente se extração for gargalo R01; não criar Dify/Activepieces/novo runtime, ledger ou wiki paralelos. Source Integrity Sentinel e Creator Rights Ledger: aproveitar Research Store e Asset Registry.
+### Bloqueio de sequência
+Plano canônico MVP1-CLOSURE-MVP2-PLAN.md blob 6097abd34612ced9c617339364ed3ec7d56f79b1 contém regra explícita de não iniciar M2-02 antes de aceite M2-01. Roadmap A0–A6 não revoga essa regra. M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN. Reconciliar evidências e autoridade antes de avançar A1; não executar coleta live sem runtime e autorização aplicáveis.
+### Critérios A1 propostos (não implementação)
+Dois personagens originais, IDs estáveis, versão e referência com hash/direitos, vistas frontal/perfil/3/4 quando necessárias, figurino e atributos consistentes, vínculo com storyboard e assets existentes; revisão humana em três planos; testes negativos de ID duplicado, referência ausente, hash alterado, direitos inválidos e compatibilidade legado. Não exigir segmentação automática nem novo gerador.
+### Estado
+A0 PARCIAL: inspeção focal e comparação documental realizadas; histórico integral MVP1 (busca de commits retornou apenas um resultado), demais lotes não indexados, código/licenças transversais, CI/revisão independente e reconciliação do gate ainda pendentes. Não declarar A0 concluída. Nenhuma alteração runtime, execução de testes, custo ou publicação. Próxima ação única: reconciliar gate e fechar inventário crítico com evidência, na PR #224.
