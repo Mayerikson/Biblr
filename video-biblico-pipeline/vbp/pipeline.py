@@ -716,8 +716,11 @@ class Pipeline:
         if self.compute_runtime is None:
             result = renderer.render(request)
         else:
-            with self.compute_runtime.job_slot(timeout_seconds=0):
-                result = renderer.render(request)
+            try:
+                with self.compute_runtime.job_slot(timeout_seconds=0):
+                    result = renderer.render(request)
+            except TimeoutError as exc:
+                raise StageResult("BLOCKED", "compute profile render slot unavailable or renderer timed out") from exc
         output = Path(result.get("video", d / "video.mp4")).resolve()
         try:
             output.relative_to(d.resolve())
