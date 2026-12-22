@@ -54,7 +54,13 @@ def character_frames(case_id):
                 if parent is None:
                     x = start + (end-start)*min(j/4, 1)
                 elif joint.startswith("leg") and j < 5:
-                    rotation = (0, 18, -18, 18, 0)[j] * (1 if joint == "leg_l" else -1)
+                    # Keep the legs in separate lanes in this front-facing fixture.
+                    # Alternate lift rather than inward rotation (which crosses feet).
+                    if case_id == "interaction":
+                        lift = (0, 8, 0, 8, 0)[j] if joint == "leg_l" else (0, 0, 8, 0, 0)[j]
+                        y -= lift if name == "explorer" else 0
+                    else:
+                        rotation = (0, 18, -18, 18, 0)[j] * (1 if joint == "leg_l" else -1)
                 elif joint == "arm" and case_id == "interaction":
                     rotation = (0, 0, 0, 0, 90 if name == "explorer" else -90, 90 if name == "explorer" else -90, 0)[j]
                 keys.append(dict(frame=frame, x=x, y=y, scale=1, rotation=rotation))
@@ -62,6 +68,12 @@ def character_frames(case_id):
         rigs.append(dict(id=name, parts=parts))
         assets[name] = sprites
     for i in range(192):
+        if case_id == "interaction":
+            for rig in rigs:
+                pose = resolve_rig_pose(rig["parts"], 192, i)
+                left, right = pose["leg_l"], pose["leg_r"]
+                if right["x"] - left["x"] < 30 or abs(left["rotation"]) > 0.001 or abs(right["rotation"]) > 0.001:
+                    raise RuntimeError("front-facing gait lane regression")
         image = compose_multi_rig_frame(background, rigs, assets, 192, i).convert("RGB")
         if case_id == "interaction":
             # A single prop, attached to the donor then receiver. Blend between
@@ -145,7 +157,7 @@ def render(output: Path, case_id="informative-motion"):
     streams = probe.get("streams", [])
     if len(streams) != 1 or any(streams[0].get(k) != v for k, v in {"codec_name": "h264", "width": 1280, "height": 720, "avg_frame_rate": "24/1", "nb_frames": "192"}.items()):
         raise RuntimeError("unexpected baseline video metadata")
-    report = {"case_id": case_id, "dataset_version": "v3" if case_id == "interaction" else "v1",
+    report = {"case_id": case_id, "dataset_version": "v4" if case_id == "interaction" else "v1",
               "technical_status": "METADATA_VERIFIED", "technique": "Pillow/FFmpeg", "expected_frames": 192,
               "elapsed_seconds": time.perf_counter()-start,
               "output_sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
