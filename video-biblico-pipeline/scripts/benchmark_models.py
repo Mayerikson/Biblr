@@ -325,6 +325,13 @@ def call_model(name: str, prompt: str, key: str, timeout: int):
             "X-Title": "Biblr synthetic model benchmark",
         }
 
+    if provider == "openrouter":
+        if not model.endswith(":free"):
+            raise RuntimeError("Only free OpenRouter models are authorized")
+        body["provider"] = {"allow_fallbacks": False, "max_price": {"prompt": 0, "completion": 0}}
+        if name == "nemotron":
+            body.pop("response_format", None)
+
     request = urllib.request.Request(
         url, data=json.dumps(body).encode("utf-8"),
         headers={"Content-Type": "application/json", **headers}, method="POST",
@@ -490,7 +497,17 @@ def main(argv=None):
                     "latency_ms": round((time.monotonic() - call_started) * 1000),
                     "error": f"{type(exc).__name__}: {str(exc)[:200]}",
                 })
+            if row.get("status") == "FAILED":
+                row["failure_category"] = "RATE_LIMIT_OR_CAPACITY" if row.get("error", "").endswith("HTTP 429") else "EXECUTION_FAILURE"
+            reported = row.get("provider_reported_usage_cost")
+            if reported is not None:
+                amount = reported.get("amount")
+                if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount != 0:
+                    row.update(status="FAILED", error="PROVIDER_COST_NOT_ZERO_OR_INVALID")
+                    stop_for_budget = True
             results.append(row)
+            if stop_for_budget:
+                break
             time.sleep(1)
         if stop_for_budget:
             break
