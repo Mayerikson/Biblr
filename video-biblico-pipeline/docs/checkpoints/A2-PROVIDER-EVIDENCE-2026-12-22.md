@@ -10,3 +10,6 @@ Next: verify primary model/license sources and owner hardware/account entitlemen
 
 ## Primary Wan evidence
 https://github.com/Wan-Video/Wan2.2 — upstream declares Apache-2.0 for models; TI2V-5B supports text/image-to-video, 720p/24fps, reference single GPU command requires 24GB VRAM. ComfyUI reports 8GB with auto-offloading https://www.youtube.com/watch?v=S45XQXFOutM ; not equivalent performance or verified owner hardware. Candidate only, no download. Record exact weights/version and license before execution; measure runtime and electricity separately.
+
+## LTX primary evidence
+https://github.com/Lightricks/LTX-Video — legacy repository identifies LTX-2.5 as successor, with multi-shot and synchronized audio. Legacy 2B 0.9.8 distilled/FP8 is a lightweight candidate; 13B distilled is another tradeoff. No measured owner VRAM or speed. Code Apache-2.0 does not cover weights. Exact 2B 0.9.6 distilled license https://huggingface.co/Lightricks/LTX-Video-2B-0.9.6-Distilled-04-25/blob/main/LICENSE permits conditional commercial use, with separate paid license for entities at or above USD 10M annual revenue. Do not extrapolate to 0.9.8 or LTX-2.5. Current model terms and hardware pending. No downloads, calls, or adoption.
