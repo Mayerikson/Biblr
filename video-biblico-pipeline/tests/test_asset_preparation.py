@@ -23,3 +23,25 @@ def test_unknown_technique(technique):
 def test_invalid_declarations():
     with pytest.raises(ValueError):
         plan_asset_preparation("3d", "scene_3d")
+
+
+@pytest.mark.parametrize("technique,module,name", [
+    ("character_2d", "character_motion", "prepare_character_assets"),
+    ("rigged_2d", "character_rigging", "prepare_rig_assets"),
+    ("multi_rig_2d", "character_rigging", "prepare_multi_rig_assets"),
+])
+def test_existing_loader_delegation(monkeypatch, tmp_path, technique, module, name):
+    import importlib
+    from vbp.asset_preparation import prepare_existing_character_assets
+    scene = {"id": 1}
+    sentinel = object()
+    def loader(*args):
+        assert args == (scene, tmp_path, 20)
+        return sentinel
+    monkeypatch.setattr(importlib.import_module("vbp." + module), name, loader)
+    assert prepare_existing_character_assets(technique, scene, tmp_path, 20) is sentinel
+
+def test_no_character_loader_for_direct_video(tmp_path):
+    from vbp.asset_preparation import prepare_existing_character_assets
+    with pytest.raises(ValueError):
+        prepare_existing_character_assets("text_to_video", {"id": 1}, tmp_path, 20)
