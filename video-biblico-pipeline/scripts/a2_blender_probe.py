@@ -9,6 +9,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--samples", type=int, choices=(8, 16, 32, 64), default=16)
+    parser.add_argument("--denoise", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
     args.output.mkdir(exist_ok=False)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -17,8 +18,11 @@ def main():
     scene.cycles.device = "CPU"
     scene.cycles.samples = args.samples
     # Ubuntu Blender 4.0.2 lacks OpenImageDenoiser (run 51137408921).
-    scene.cycles.use_denoising = False
-    print(f"A2 probe: CPU Cycles, {args.samples} samples, denoising disabled", flush=True)
+    scene.cycles.use_denoising = args.denoise
+    if args.denoise:
+        scene.cycles.denoiser = "OPENIMAGEDENOISE"
+        scene.cycles.denoising_use_gpu = False
+    print(f"A2 probe: CPU Cycles, {args.samples} samples, denoising={args.denoise}", flush=True)
     scene.render.threads_mode = "FIXED"
     scene.render.threads = 2
     scene.render.resolution_x = 1280
