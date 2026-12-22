@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 import time
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -26,12 +27,50 @@ def light_camera_frame(i):
     return room.crop((x, 0, x + 1280, 720))
 
 
+def character_frames(case_id):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from vbp.character_rigging import compose_multi_rig_frame
+    background = light_camera_frame(0)
+    rigs, assets = [], {}
+    for name, color, start, end in [("explorer", "#bd894b", 340, 600),
+                                     ("robot", "#729bb6", 850, 760)][:1 if case_id == "single-character" else 2]:
+        parts = []
+        sprites = {}
+        for joint, parent, size, pivot, offset in [
+            ("body", None, (90, 130), (45, 20), (start, 350)),
+            ("head", "body", (70, 70), (35, 60), (0, -5)),
+            ("arm", "body", (32, 100), (16, 10), (40, 20)),
+            ("leg_l", "body", (30, 125), (15, 10), (-22, 105)),
+            ("leg_r", "body", (30, 125), (15, 10), (22, 105)),
+        ]:
+            sprite = Image.new("RGBA", size)
+            ImageDraw.Draw(sprite).rounded_rectangle((1, 1, size[0]-2, size[1]-2), radius=12, fill=color)
+            sprites[joint] = (sprite, pivot)
+            keys = []
+            for j, frame in enumerate((0, 32, 64, 96, 128, 160, 191)):
+                x, y = offset
+                rotation = 0
+                if parent is None:
+                    x = start + (end-start)*min(j/4, 1)
+                elif joint.startswith("leg") and j < 5:
+                    rotation = (0, 18, -18, 18, 0)[j] * (1 if joint == "leg_l" else -1)
+                elif joint == "arm" and case_id == "interaction":
+                    rotation = (0, 0, 0, 0, 0, 65 if name == "explorer" else -65, 65 if name == "explorer" else -65)[j]
+                keys.append(dict(frame=frame, x=x, y=y, scale=1, rotation=rotation))
+            parts.append(dict(id=joint, parent=parent, keyframes=keys))
+        rigs.append(dict(id=name, parts=parts))
+        assets[name] = sprites
+    for i in range(192):
+        yield compose_multi_rig_frame(background, rigs, assets, 192, i).convert("RGB")
+
+
 def render(output: Path, case_id="informative-motion"):
-    if case_id not in ("informative-motion", "light-camera"):
+    if case_id not in ("informative-motion", "light-camera", "single-character", "interaction"):
         raise ValueError("unknown baseline case")
     output.mkdir(exist_ok=False)
     video = output / (case_id + ".mp4")
     font = ImageFont.load_default(size=36)
+    frames = character_frames(case_id) if case_id in ('single-character', 'interaction') else None
     start = time.perf_counter()
     with subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-f", "rawvideo",
                            "-pixel_format", "rgb24", "-video_size", "1280x720",
@@ -40,6 +79,9 @@ def render(output: Path, case_id="informative-motion"):
                            "-n", str(video)], stdin=subprocess.PIPE) as proc:
         try:
             for i in range(192):
+                if frames is not None:
+                    proc.stdin.write(next(frames).tobytes())
+                    continue
                 if case_id == "light-camera":
                     proc.stdin.write(light_camera_frame(i).tobytes())
                     continue
@@ -74,6 +116,6 @@ def render(output: Path, case_id="informative-motion"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--case", choices=("informative-motion", "light-camera"), default="informative-motion")
+    parser.add_argument("--case", choices=("informative-motion", "light-camera", "single-character", "interaction"), default="informative-motion")
     args = parser.parse_args()
     print(json.dumps(render(args.output, args.case), indent=2))
