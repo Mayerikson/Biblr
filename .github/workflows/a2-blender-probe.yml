@@ -62,6 +62,18 @@ jobs:
             test -s "evidence/render-${samples}/preview.png"
             sha256sum "evidence/render-${samples}/preview.png" >> evidence/sha256.txt
           done
+      - name: Prepare motion encoder before rendering
+        if: inputs.motion_preview == true
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          mkdir -p evidence
+          ffmpeg -version > evidence/ffmpeg-version.txt
+          ffprobe -version > evidence/ffprobe-version.txt
+          ffmpeg -nostdin -v error -f lavfi -i color=size=320x180:rate=24 -frames:v 1 -c:v libx264 -threads 2 -f null -
       - name: Compare official Blender CPU OIDN
         if: inputs.oidn_comparison == true || inputs.directed_scene == true || inputs.motion_preview == true
         run: |
