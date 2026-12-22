@@ -132,3 +132,42 @@ def test_disabled_privacy_quality_and_commercial_constraints_are_enforced():
 def test_manual_mode_requires_a_pinned_model():
     with pytest.raises(ValueError, match="manual routing requires"):
         request(mode=RouteMode.MANUAL)
+
+
+
+def test_compute_deadline_selection():
+    registry = ProviderRegistry([provider("local", "slow", "0", quality=0.99), provider("cloud", "fast", "0", quality=0.90)])
+    decision = decide_route(request(allow_zero=True), registry, now=NOW, workload_seconds={("local", "slow"): 120, ("cloud", "fast"): 30}, deadline_seconds=60)
+    assert decision.status is DecisionStatus.PASS
+    assert decision.provider_id == "cloud"
+    assert any(x.reason == "delivery_deadline_exceeded" for x in decision.considered)
+
+
+@pytest.mark.parametrize("estimate", [None, 0, -1, True, float("nan"), float("inf"), 61])
+def test_compute_invalid_or_excessive_estimate(estimate):
+    registry = ProviderRegistry([provider("local", "small", "0")])
+    result = decide_route(request(allow_zero=True), registry, now=NOW, workload_seconds={("local", "small"): estimate}, deadline_seconds=60)
+    assert result.status is DecisionStatus.BLOCKED
+
+
+@pytest.mark.parametrize("deadline", [0, -1, True, float("nan"), float("inf")])
+def test_invalid_compute_deadline(deadline):
+    with pytest.raises(ValueError):
+        decide_route(request(), ProviderRegistry(), now=NOW, deadline_seconds=deadline)
+
+
+def test_compute_deadline_preserves_manual_selection():
+    registry = ProviderRegistry([provider("local", "slow", "0"), provider("cloud", "fast", "0")])
+    pinned = request(mode=RouteMode.MANUAL, provider_id="local", model_id="slow", allow_zero=True)
+    result = decide_route(pinned, registry, now=NOW, workload_seconds={("local", "slow"): 120, ("cloud", "fast"): 30}, deadline_seconds=60)
+    assert result.status is DecisionStatus.BLOCKED
+
+
+
+def test_renderer_workload_drives_route():
+    from vbp.renderers.base import estimate_frame_workload
+    registry = ProviderRegistry([provider("local", "slow", "0"), provider("cloud", "fast", "0")])
+    estimates = {("local", "slow"): estimate_frame_workload(90, 25, 3.24)["estimated_seconds"], ("cloud", "fast"): estimate_frame_workload(90, 25, 0.1)["estimated_seconds"]}
+    result = decide_route(request(allow_zero=True), registry, now=NOW, workload_seconds=estimates, deadline_seconds=600)
+    assert result.status is DecisionStatus.PASS
+    assert result.provider_id == "cloud"
