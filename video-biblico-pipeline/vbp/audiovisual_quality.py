@@ -10,10 +10,17 @@ QUALITY_FIRST_CRITERIA = CRITERIA + ("visual_naturalness", "acting", "speech_pro
                                      "intelligibility", "audio_balance", "lip_sync")
 IDENTITY = ("provider", "model", "technique", "case_id", "dataset_version", "prompt_sha256")
 
-def review_audiovisual_output(row, review, media_bytes, *, profile="visual_v1"):
+def review_audiovisual_output(row, review, media_bytes, *, profile="visual_v1", has_dialogue=None):
     if profile not in ("visual_v1", "quality_first_av_v1"):
         raise ValueError("unknown review profile")
     criteria = CRITERIA if profile == "visual_v1" else QUALITY_FIRST_CRITERIA
+    if profile == "quality_first_av_v1":
+        if has_dialogue is not None and not isinstance(has_dialogue, bool):
+            raise ValueError("invalid dialogue applicability")
+        if has_dialogue is False:
+            criteria = tuple(k for k in criteria if k not in ("speech_prosody", "intelligibility", "lip_sync"))
+    elif has_dialogue is not None:
+        raise ValueError("dialogue applicability requires extended profile")
     if not isinstance(row, Mapping) or not isinstance(review, Mapping):
         raise ValueError("invalid review")
     if row.get("status") != "COMPLETED" or not isinstance(media_bytes, bytes) or not media_bytes:
@@ -24,6 +31,9 @@ def review_audiovisual_output(row, review, media_bytes, *, profile="visual_v1"):
     digest = sha256(media_bytes).hexdigest()
     if review.get("identity") != identity or review.get("output_sha256") != digest:
         raise ValueError("review does not match media")
+    if profile == "quality_first_av_v1" and has_dialogue is False:
+        if row.get("has_dialogue") is not False or review.get("has_dialogue") is not False:
+            raise ValueError("dialogue applicability must match benchmark and review")
     checks = review.get("checks")
     if not isinstance(checks, Mapping) or set(checks) != set(criteria):
         raise ValueError("all audiovisual criteria required")
@@ -41,7 +51,7 @@ def review_audiovisual_output(row, review, media_bytes, *, profile="visual_v1"):
     states = [r["status"] for r in checks.values()]
     status = "BLOCKED" if "FAIL" in states or usable == 0 else (
         "INSUFFICIENT_DATA" if "UNKNOWN" in states else "READY_FOR_HUMAN_REVIEW")
-    return {**({"review_profile": profile} if profile != "visual_v1" else {}), "identity": identity, "output_sha256": digest, "status": status,
+    return {**({"not_applicable": sorted(set(QUALITY_FIRST_CRITERIA) - set(criteria))} if profile == "quality_first_av_v1" else {}), **({"review_profile": profile} if profile != "visual_v1" else {}), "identity": identity, "output_sha256": digest, "status": status,
             "checks": {k: dict(v) for k,v in checks.items()},
             "usable_seconds": str(usable),
             "cost_per_usable_second_brl": str(cost / usable) if cost is not None and usable > 0 else None,
