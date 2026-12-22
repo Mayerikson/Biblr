@@ -1,4 +1,5 @@
 import math
+import json
 import shutil
 import wave
 import pytest
@@ -26,5 +27,6 @@ def test_integrated(tmp_path):
     original = source.read_bytes()
     result = run_audio_review(source, tmp_path / "review", case_id="documentary")
     assert result["gate"]["status"] == "READY_FOR_HUMAN_REVIEW"
+    assert json.loads((tmp_path / "review" / "review.json").read_text(encoding="utf-8")) == result
     assert source.read_bytes() == original
     assert not result["gate"]["production_approved"]

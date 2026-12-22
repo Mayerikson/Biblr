@@ -1,5 +1,6 @@
 """Offline integrated experiment; technical eligibility is not production approval."""
 from pathlib import Path
+import json
 
 from .audio_treatment_preview import render_preview
 from .audio_listening import render_listening_pair
@@ -39,6 +40,10 @@ def run_audio_review(source: Path, output: Path, *, case_id: str,
     preview = render_preview(source, preview_path, eq=eq, compression=compression,
                              cleanup=cleanup, limiter_dbfs=limiter_dbfs)
     listening = render_listening_pair(source, preview_path, output / "listening")
-    return {"schema": "audio-integrated-review-v1", "profile": profile,
+    report = {"schema": "audio-integrated-review-v1", "profile": profile,
             "preview": preview, "listening": listening,
             "gate": technical_gate(preview, listening)}
+
+    with (output / "review.json").open("x", encoding="utf-8") as handle:
+        json.dump(report, handle, ensure_ascii=False, indent=2, allow_nan=False)
+    return report
