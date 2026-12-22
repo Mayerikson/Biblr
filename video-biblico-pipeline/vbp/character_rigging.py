@@ -128,3 +128,89 @@ def prepare_rig_assets(scene,episode_dir,frames):
     payload = {"version":"character-rigging-v1","assets":identity,"parts":parts,"pivots":pivots}
     digest = hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":")).encode()).hexdigest()
     return parts,assets,digest
+
+
+def validate_multi_rig(rigs,frames):
+    if not isinstance(rigs,list) or not 1<=len(rigs)<=2:
+        raise ValueError("invalid character rig count")
+    seen=set()
+    for rig in rigs:
+        if not isinstance(rig,dict) or set(rig)!={"id","parts"}:
+            raise ValueError("invalid character rig fields")
+        name=rig["id"]
+        if not isinstance(name,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}",name) or name.casefold() in seen:
+            raise ValueError("invalid character rig id")
+        seen.add(name.casefold())
+        parts=rig["parts"]
+        if not isinstance(parts,list) or not 1<=len(parts)<=16:
+            raise ValueError("invalid character part count")
+        validate_rig(parts,frames)
+
+
+def compose_multi_rig_frame(background,rigs,assets,frames,frame):
+    validate_multi_rig(rigs,frames)
+    if not isinstance(assets,dict) or set(assets)!={rig["id"] for rig in rigs}:
+        raise ValueError("invalid multi rig assets")
+    canvas=background
+    for rig in rigs:
+        canvas=compose_rig_frame(canvas,rig["parts"],assets[rig["id"]],frames,frame)
+    return canvas
+
+
+def multi_rig_layer_frames(width,height,rigs,assets,frames):
+    from PIL import Image
+    if any(type(v) is not int or not 1<=v<=4096 for v in (width,height)):
+        raise ValueError("invalid rig canvas")
+    validate_multi_rig(rigs,frames)
+    background=Image.new("RGBA",(width,height))
+    for frame in range(frames):
+        yield compose_multi_rig_frame(background,rigs,assets,frames,frame)
+
+
+def encode_multi_rig_layer(target,width,height,fps,frames,rigs,assets):
+    from vbp.character_motion import encode_character_layer
+    validate_multi_rig(rigs,frames)
+    source=multi_rig_layer_frames(width,height,rigs,assets,frames)
+    encode_character_layer(target,width,height,fps,frames,[],frame_source=source)
+
+
+def prepare_multi_rig_assets(scene,episode_dir,frames):
+    import hashlib,json
+    from math import isfinite
+    from vbp.character_motion import prepare_character_assets
+    specs=scene.get("multi_character_rigging")
+    if not isinstance(specs,list) or not 1<=len(specs)<=2:
+        raise ValueError("invalid character rig count")
+    rigs,flat,bindings=[],[],[]
+    for spec in specs:
+        if not isinstance(spec,dict) or set(spec)!={"id","parts"}:
+            raise ValueError("invalid character rig fields")
+        name=spec["id"]
+        if not isinstance(name,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}",name):
+            raise ValueError("invalid character rig id")
+        if not isinstance(spec["parts"],list) or not 1<=len(spec["parts"])<=16:
+            raise ValueError("invalid character part count")
+        parts=[]
+        for part in spec["parts"]:
+            if not isinstance(part,dict) or set(part)!={"id","parent","keyframes","pivot"}:
+                raise ValueError("invalid rig asset fields")
+            joint=part["id"]
+            if not isinstance(joint,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}",joint):
+                raise ValueError("invalid joint id")
+            pivot=part["pivot"]
+            if not isinstance(pivot,(list,tuple)) or len(pivot)!=2 or any(type(v) not in (int,float) or not isfinite(v) or not 0<=v<=2048 for v in pivot):
+                raise ValueError("invalid pivot")
+            parts.append({k:v for k,v in part.items() if k!="pivot"})
+            flat.append({"id":name+"__"+joint,"keyframes":part["keyframes"]})
+            bindings.append((name,joint,pivot))
+        rigs.append({"id":name,"parts":parts})
+    validate_multi_rig(rigs,frames)
+    loaded,identity=prepare_character_assets({"id":scene.get("id"),"character_motion":flat},episode_dir,frames,max_parts=32)
+    assets={rig["id"]:{} for rig in rigs}
+    for (name,joint,pivot),(image,_) in zip(bindings,loaded):
+        if pivot[0]>image.width or pivot[1]>image.height:
+            raise ValueError("pivot outside asset")
+        assets[name][joint]=(image,tuple(pivot))
+    payload={"version":"multi-character-rigging-v1","assets":identity,"rigs":specs}
+    digest=hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    return rigs,assets,digest
