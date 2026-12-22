@@ -229,6 +229,7 @@ def assess_topic_with_coverage(
     coverage_sample: Mapping[str, Any],
     editorial_hypothesis: Mapping[str, Any] | None = None,
     production_checks: Mapping[str, Any] | None = None,
+    competitive_annotations: Sequence[Mapping[str, Any]] | None = None,
     **assessment_options: Any,
 ) -> dict[str, Any]:
     """Attach descriptive evidence without converting sample absence to scores."""
@@ -245,6 +246,12 @@ def assess_topic_with_coverage(
             raise EditorialOpportunityError("Invalid editorial hypothesis")
         result["editorial_hypothesis"] = review_editorial_hypothesis(
             sample=dict(coverage_sample, topic=topic), **editorial_hypothesis
+        )
+    if competitive_annotations is not None:
+        from .editorial_coverage import review_competitive_sample
+        result["competitive_review"] = review_competitive_sample(
+            sample=dict(coverage_sample, topic=topic),
+            annotations=competitive_annotations,
         )
     if production_checks is not None:
         result["production_review"] = review_production_feasibility(topic, production_checks)
