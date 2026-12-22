@@ -846,15 +846,27 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
             motion = "dutch" if sc["plano"] == "dutch_angle" else sc["movimento"]
             key = sha256_text("ffmpeg-builtin-1", sha256_file(img), digest, motion,
                               f"{w}x{h}", str(fps), crf, str(preset))
+            frames = max(1,math.ceil(dur * fps))
+            layered = "layered_motion" in sc
+            if layered:
+                from .layered_motion import prepare_layered_scene
+                try:
+                    visual_inputs, graph, identity = prepare_layered_scene(sc,ep_dir,staging,w,h,fps,frames)
+                except (OSError,ValueError) as exc:
+                    raise StageResult("BLOCKED", f"invalid layered scene: {stem}") from exc
+                key = sha256_text("ffmpeg-layered-1",identity,digest,crf,str(preset))
             stamp = clips / f"{stem}.hash"
             if out.exists() and stamp.exists() and stamp.read_text() == key:
                 continue  # clipe já renderizado com as mesmas entradas
             stamp.unlink(missing_ok=True)
-            vf = _motion_filter(motion, math.ceil(dur * fps), w, h, fps)
-            run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
-                 "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a",
-                 "-c:v", "libx264", "-preset", preset, "-crf", crf, "-r", str(fps),
-                 "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", str(out)])
+            if layered:
+                run(["ffmpeg","-y","-loglevel","error",*visual_inputs,"-i",str(aud),"-filter_complex",graph,"-map","[v]","-map","3:a","-frames:v",str(frames),"-c:v","libx264","-preset",preset,"-crf",crf,"-r",str(fps),"-c:a","aac","-b:a","128k","-ar","44100","-shortest",str(out)])
+            else:
+                vf = _motion_filter(motion, math.ceil(dur * fps), w, h, fps)
+                run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
+                     "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a",
+                     "-c:v", "libx264", "-preset", preset, "-crf", crf, "-r", str(fps),
+                     "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", str(out)])
             stamp.write_text(key)
     concat_list = clips / "lista.txt"
     concat_list.write_text("".join(f"file '{scene_name(s['id'])}.mp4'\n" for s in board["cenas"]), encoding="utf-8")

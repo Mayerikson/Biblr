@@ -93,3 +93,32 @@ def test_layer_identity_changes(layer_assets):
     after = validate_layer_assets(layer_assets,320,180,64)
     assert before[1]["sha256"] != after[1]["sha256"]
     assert before[0]==after[0]
+
+
+def test_composition_identity(layer_assets):
+    from vbp.layered_motion import layered_motion_identity as identity
+    args = (layer_assets,320,180,25,10,64)
+    original = identity(*args,(5,15,30))
+    assert original == identity(*args,(5,15,30))
+    assert original != identity(*args,(5,15,25))
+    assert original != identity(layer_assets,320,180,25,20,64,(5,15,30))
+    assert len(original)==64
+
+
+def test_resolve_episode_layers(tmp_path,layer_assets):
+    import shutil
+    from vbp.layered_motion import resolve_layer_assets
+    directory = tmp_path / "imagens" / "layers" / "cena_001"
+    directory.mkdir(parents=True)
+    for source,role in zip(layer_assets,("background","middle","foreground")):
+        shutil.copyfile(source,directory / f"{role}.png")
+    paths = resolve_layer_assets(tmp_path,1)
+    assert len(paths)==3
+    assert all(path.is_relative_to(tmp_path.resolve()) for path in paths)
+
+
+@pytest.mark.parametrize("scene_id",[0,-1,True,"../outside"])
+def test_invalid_layer_scene_id(tmp_path,scene_id):
+    from vbp.layered_motion import resolve_layer_assets
+    with pytest.raises(ValueError):
+        resolve_layer_assets(tmp_path,scene_id)

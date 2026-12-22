@@ -13,3 +13,13 @@ Baseline: 4a0b0f5
 - Integracao operacional e cache ainda pendentes.
 - Qualidade artistica NOT_ASSESSED.
 - WIP=1, R$0, MVP1 preservado, tema indefinido.
+
+## Integracao operacional
+
+- 104 testes locais PASS em 55.72 segundos.
+- FFmpegRenderer integrado ao compositor multicamadas.
+- Render real com faixa WAV sintetica silenciosa e legendas.
+- Cache interno reutilizado e invalidado corretamente.
+- Camada ausente bloqueia a renderizacao.
+- Invalidacao no pipeline superior ainda pendente.
+- Homologacao artistica NOT_ASSESSED.

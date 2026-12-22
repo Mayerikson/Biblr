@@ -1,3 +1,7 @@
+## 2026-12-22 - Integracao layered motion
+
+104 testes locais PASS. Compositor integrado ao FFmpegRenderer, cache interno e audio preservados. Pendente invalidacao do pipeline superior e homologacao artistica. PR #219, WIP=1, R$0.
+
 ## 2026-12-22 - Layered motion
 
 Compositor multicamadas validado em render Full HD sintetico. Validacao de assets e identidade adicionadas. Consulte docs/checkpoints/MVP2-LAYERED-MOTION.md. Proxima etapa: integrar ao FFmpeg oficial e ao cache existente. WIP=1, R$0, tema indefinido.

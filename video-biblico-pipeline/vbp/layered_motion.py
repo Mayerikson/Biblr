@@ -46,3 +46,53 @@ def validate_layer_assets(paths, width, height, overscan):
                 raise ValueError(f"invalid transparency: {role}")
         result.append({"role":role,"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"width":width+overscan,"height":height})
     return result
+
+
+def resolve_layer_assets(episode_dir, scene_id):
+    from pathlib import Path
+    if type(scene_id) is not int or scene_id <= 0:
+        raise ValueError("invalid scene id")
+    root = Path(episode_dir).resolve(strict=True)
+    directory = root / "imagens" / "layers" / f"cena_{scene_id:03d}"
+    paths = []
+    for role in ("background","middle","foreground"):
+        path = directory / f"{role}.png"
+        if any(part.is_symlink() for part in (path,directory,directory.parent,directory.parent.parent)):
+            raise ValueError("symbolic links not allowed")
+        resolved = path.resolve(strict=True)
+        if not resolved.is_relative_to(root) or not resolved.is_file():
+            raise ValueError("invalid episode layer path")
+        paths.append(resolved)
+    return paths
+
+
+def layered_motion_identity(paths,width,height,fps,frames,overscan,offsets):
+    import hashlib
+    import json
+    graph = layered_motion_filter(width,height,fps,frames,overscan,offsets)
+    assets = validate_layer_assets(paths,width,height,overscan)
+    payload = {"version":"layered-motion-v1","assets":assets,"filter":graph,"frames":frames,"fps":fps}
+    return hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
+
+
+def prepare_layered_scene(scene,episode_dir,staging,width,height,fps,frames):
+    from pathlib import Path
+    import shutil
+    spec = scene.get("layered_motion")
+    if not isinstance(spec,dict) or set(spec)!={"overscan","offsets"}:
+        raise ValueError("invalid layered motion specification")
+    overscan, offsets = spec["overscan"],spec["offsets"]
+    graph = layered_motion_filter(width,height,fps,frames,overscan,offsets)
+    sources = resolve_layer_assets(episode_dir,scene["id"])
+    paths = []
+    for i,source in enumerate(sources):
+        if source.stat().st_size > 32*1024*1024:
+            raise ValueError("layer too large")
+        target = Path(staging) / f"visual-layer-{i}.png"
+        shutil.copyfile(source,target)
+        paths.append(target)
+    identity = layered_motion_identity(paths,width,height,fps,frames,overscan,offsets)
+    inputs = []
+    for path in paths:
+        inputs.extend(["-loop","1","-framerate",str(fps),"-i",str(path)])
+    return inputs,graph,identity
