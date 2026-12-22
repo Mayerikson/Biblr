@@ -1,0 +1,23 @@
+# Idea intake — 2026-12-22
+Status: CAPTURE_ONLY. Owner priority A2.4 audio engine. No new dependencies, uploads, spending or publication. PR258 merged 4ff096c21955e3a47ca759d1196afa09a68552db, CI2873 success.
+
+## Evidence and boundaries
+Owner supplied links.zip: 17 entries, 12 unique by SHA256. DOCX text and PDF substantive pages visually inspected. Guide niche cover claims 15 niches/30 subniches/90 ideas but supplied pages show only two niches; performance claims not independently validated. Affiliate links not used or copied. No course assets redistributed.
+Cloudinary official sources checked 2026-12-22: https://cloudinary.com/pricing ; https://cloudinary.com/documentation/developer_onboarding_faq_free_plan ; https://cloudinary.com/documentation/billing_and_plans ; https://cloudinary.com/pricing/compare-plans ; https://production.cloudinary.com/documentation/video_manipulation_and_delivery .
+Free 25 shared credits, no card, production allowed within limits. Storage 1GB/credit, bandwidth 1GB/credit free, typical HD processing 250s/credit; uploads/derivatives may count, advanced features/add-ons separate, rolling 30 days for traffic/transformations, storage snapshot. Video max 100MB free. Account eligibility and exact operation pricing untested. Example 3GB storage + 5GB delivery + 40min HD processing = 17.6 credits, excluding other operations. No claim of guaranteed zero cost.
+Mimetismo Digital interpreted as authorized reference feature extraction, not identified vendor. Clarify if owner means specific product or method.
+
+## Decision matrix
+- Cloudinary: future A2.3/A5 delivery/preview/thumbnail derivatives, ICS product media; compare existing local FFmpeg/cache and storage alternatives before integration. No replacement of FFmpeg. Acceptance: exact quota, rights/privacy, access controls, immutable master, bounded credits, export/rollback, measured CPU/time/cost benefit.
+- Motion Control (2. Links.docx, Higgsfield): A3 candidate, reuse motion catalog and PRs 217–222; compare reference-driven movement with existing routes, consent and temporal consistency. NOT_RUN.
+- Omni Flash (AulaOmni Flash.docx, PROMPT--OBJETO.docx): selective edit constraints, preserve non-target elements, camera, scale, light, object interaction, no unsolicited effects/dialogue. A2/A3 benchmark candidate, not a new adapter now.
+- Prompt Mulher e Acessórios: identity/accessory fidelity across shots, subtle breathing/blinks, camera continuity. Reuse A1 character bible/sheet and A2 quality review. ICS product fidelity candidate, no claim of perfect accuracy. Original/licensed assets only.
+- Roteiro guide and M9 roteiro: three synopsis options, coherence checks, narrative tone, numbered semantic segments, bilingual duration alignment. Reuse editorial PR211/212 and localization roadmap; tone combinations and per-segment duration targets are candidate A2.4/A4 direction inputs, not mandatory fixed word counts. Validate measured duration and native intelligibility. No fixed 8-minute rule.
+- Mimetismo: extract abstract cadence, pauses, dynamics, gestures, narrative patterns from authorized references; no unauthorized voice/face cloning or copying scripts. A2.4 direction candidate after analyzer and benchmark; no separate engine.
+- Nichos guide: niche/subniche/topic hierarchy, fiction vs documentary, competition by language. Reuse editorial intelligence PRs169/170/211/212; claims hypotheses only, factual research required for documentary. No theme selection.
+- Ebook guides: content approval then cover then assembly, audience-related practical offer; future ICS/AI Venture Powerhouse product experiment, truthful claims, rights, disclosure and conversion measurement. Not MVP2 dependency.
+- ManyChat: future ICS consent-based commercial workflow; verify costs/terms and opt-out. HeyGen/Higgsfield: candidate only, benchmark before integration. ElevenLabs/Suno already considered; reuse Voice Lab and audio creative checkpoint; music commercial rights pending. GPT prompt master and Claude links are references, not required dependencies.
+- Cross-project recommendations captured here for later handoff, no changes to other repos or CURRENT roadmap. Search Biblr PRs Cloudinary/mimetismo returned none, motion control returned #212; not exhaustive code audit.
+
+## Resume
+A2.4 remains WIP1: actual audio analysis, diagnostic evidence, adaptive processing and perceptual benchmark. No cloud uploads or synthesis. PR258 is merged; next audio work should include true pause intervals and original signal diagnostics, not equate quiet sample fraction with silence or full-scale count with proven clipping. Real Charon/Kore captures and rights remain pending.
