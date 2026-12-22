@@ -48,3 +48,26 @@ def test_duplicate_view():
     refs["robot"].append(refs["robot"][0])
     with pytest.raises(VisualBibleError):
         validate_sheet_coverage(characters(), refs)
+
+
+def test_sheet_registry_integrity(tmp_path):
+    from vbp.asset_registry import add_asset
+    from vbp.character_sheet import validate_character_sheet
+
+    refs = references()
+    for entity_id, slots in refs.items():
+        for slot in slots:
+            name = entity_id + "_" + slot["view"] + ".png"
+            # Synthetic bytes: test registry integrity, not image quality.
+            (tmp_path / name).write_bytes(name.encode())
+            asset = add_asset(tmp_path, file=name, kind="image", license_name="fixture",
+                              evidence="synthetic test", rights_status="OWNED",
+                              generated_by="test")
+            slot.update(asset_id=asset["asset_id"], sha256=asset["sha256"])
+    report = validate_character_sheet(tmp_path, characters(), refs)
+    assert report["status"] == "PASS"
+    assert report["asset_integrity_status"] == "PASS"
+    assert report["artistic_status"] == "NOT_ASSESSED"
+    refs["robot"][0]["sha256"] = "bad"
+    with pytest.raises(VisualBibleError):
+        validate_character_sheet(tmp_path, characters(), refs)
