@@ -175,7 +175,9 @@ def test_charon_fails_closed_without_authoritative_identity(charon_accepted, voi
         voices.prepare_selected_voice(root, folder.name, "gemini")
 
 
-def test_default_authority_has_no_local_fallback():
+def test_default_authority_has_no_local_fallback(monkeypatch):
+    for name in ("BIBLR_VOICE_AUTHORITY_URL", "BIBLR_VOICE_AUTHORITY_TOKEN", "BIBLR_VOICE_REVIEWER_TOKEN", "BIBLR_VOICE_AUTHORITY_TIMEOUT"):
+        monkeypatch.delenv(name, raising=False)
     # The original resolver remains the default when the deployment supplies no adapter.
     import importlib
     default = importlib.util.spec_from_file_location("vbp_authority_unconfigured", authority.__file__)

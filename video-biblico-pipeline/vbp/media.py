@@ -855,14 +855,21 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                 except (OSError,ValueError) as exc:
                     raise StageResult("BLOCKED", f"invalid layered scene: {stem}") from exc
                 key = sha256_text("ffmpeg-layered-1",identity,digest,crf,str(preset))
-            animated = "character_motion" in sc
+            rigged = "character_rigging" in sc
+            if rigged and "character_motion" in sc:
+                raise StageResult("BLOCKED", "mixed character modes not supported")
+            animated = rigged or "character_motion" in sc
             if animated:
                 if not layered:
                     raise StageResult("BLOCKED", "character motion requires layered scene")
                 from .character_motion import prepare_character_assets, encode_character_layer
                 from .layered_motion import layered_motion_filter
                 try:
-                    characters, character_identity = prepare_character_assets(sc,ep_dir,frames)
+                    if rigged:
+                        from .character_rigging import prepare_rig_assets
+                        parts, assets, character_identity = prepare_rig_assets(sc,ep_dir,frames)
+                    else:
+                        characters, character_identity = prepare_character_assets(sc,ep_dir,frames)
                     if frames>fps*120:
                         raise ValueError("character scene exceeds duration limit")
                     spec = sc["layered_motion"]
@@ -879,7 +886,11 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                 if animated:
                     target = Path(staging) / "characters.mkv"
                     try:
-                        encode_character_layer(target,w,h,fps,frames,characters)
+                        if rigged:
+                            from .character_rigging import encode_rig_layer
+                            encode_rig_layer(target,w,h,fps,frames,parts,assets)
+                        else:
+                            encode_character_layer(target,w,h,fps,frames,characters)
                     except (OSError,ValueError) as exc:
                         raise StageResult("BLOCKED", f"character encoding failed: {stem}") from exc
                     visual_inputs.extend(["-i",str(target)])

@@ -45,6 +45,8 @@ def test_enabled_openrouter_without_price_is_not_treated_as_free(tmp_path, monke
 
 
 def test_openrouter_requires_api_key_and_verified_cost_before_build(tmp_path, monkeypatch):
+    monkeypatch.setattr("vbp.config.load_dotenv", lambda *args, **kwargs: None)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     settings = _openrouter(enabled=True, custo_por_1k_tokens_brl=0.02)
     cfg = _cfg(tmp_path, {"llm": {
         "cadeia": ["openrouter"], "provedores": {"openrouter": settings},
