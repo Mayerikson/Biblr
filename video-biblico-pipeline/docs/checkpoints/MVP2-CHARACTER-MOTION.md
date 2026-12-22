@@ -33,3 +33,16 @@
 - Limites operacionais FFV1 pendentes de qualificacao.
 - Custo externo R$0. MVP1 preservado.
 - Proxima etapa proposta: articulacao corporal modular.
+
+## Benchmark operacional Full HD
+
+- FFV1 BGRA, 1920x1080, 25 FPS, 250 frames, 10 segundos.
+- Dois personagens sinteticos com trajetorias independentes.
+- Tempo: 12.327 segundos; throughput: 20.28 FPS.
+- Arquivo intermediario: 10785202 bytes.
+- SHA256: 250f5a9c6522d9b96171db30e19f8ba59e650701645925e26b08c678482c5287.
+- FFprobe confirmou codec, dimensoes, formato, duracao e frames.
+- Benchmark tecnico PASS; CI anterior 9/9 PASS; regressao local 131/131 PASS.
+- Capacidade maxima, timeout global e homologacao artistica pendentes.
+- Execucao local usada apenas para qualificacao; arquitetura portavel.
+- R$0, MVP1 preservado, tema comercial indefinido.
