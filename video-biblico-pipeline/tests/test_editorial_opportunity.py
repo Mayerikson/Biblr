@@ -209,3 +209,57 @@ def test_production_feasibility_evidence_gates():
     assert review_production_feasibility("Tema livre", checks)["status"] == "BLOCKED"
     with pytest.raises(ValueError):
         review_production_feasibility("Tema livre", {"budget": {"status": "PASS"}})
+
+
+def _performance_record():
+    return dict(_experiment(), metric_definition="30 second retention rate", denominator="eligible viewers", measurement_source="synthetic-test", assessment_version="v1", owner_decision="test small")
+
+
+def test_performance_plan():
+    from vbp.editorial_opportunity import plan_performance_experiment
+    result = plan_performance_experiment(_performance_record())
+    assert result["status"] == "PRE_REGISTERED"
+    assert result["result"] is None
+    assert result["publication_authorized"] is False
+    assert result["performance_prediction"] is None
+
+
+@pytest.mark.parametrize("changes", [{"primary_metric": "views"}, {"format": "unknown"}, {"denominator": ""}, {"measurement_source": None}])
+def test_performance_plan_rejects_invalid_contract(changes):
+    from vbp.editorial_opportunity import plan_performance_experiment
+    with pytest.raises(EditorialOpportunityError):
+        plan_performance_experiment(dict(_performance_record(), **changes))
+
+
+def _performance_observations(plan):
+    base = {key: plan[key] for key in ("primary_metric", "measurement_source", "denominator", "market", "locale", "format")}
+    base.update(source_policy="cross_source_composable", provider_id="synthetic-test", sample_size=plan["minimum_sample"], duration_days=plan["duration_days"])
+    return {"control": dict(base, value=40, evidence_id="test-control"), "variant": dict(base, value=50, evidence_id="test-variant")}
+
+
+def test_performance_result_review():
+    from vbp.editorial_opportunity import review_performance_result
+    plan = _performance_record()
+    result = review_performance_result(plan, _performance_observations(plan))
+    assert result["status"] == "READY_FOR_HUMAN_REVIEW"
+    assert result["winner"] is None
+    assert result["statistical_significance"] is None
+    assert result["ranking_authorized"] is False
+
+
+def test_performance_result_insufficient():
+    from vbp.editorial_opportunity import review_performance_result
+    plan = dict(_performance_record(), minimum_sample=100)
+    observations = _performance_observations(plan)
+    observations["variant"]["sample_size"] = 10
+    assert review_performance_result(plan, observations)["status"] == "INSUFFICIENT_DATA"
+
+
+@pytest.mark.parametrize("changes", [{"provider_id": "youtube_api"}, {"source_policy": "isolated"}, {"market": "other"}, {"value": float("nan")}, {"sample_size": True}, {"evidence_id": "test-control"}])
+def test_performance_result_rejects_invalid_evidence(changes):
+    from vbp.editorial_opportunity import review_performance_result
+    plan = _performance_record()
+    observations = _performance_observations(plan)
+    observations["variant"].update(changes)
+    with pytest.raises(EditorialOpportunityError):
+        review_performance_result(plan, observations)
