@@ -1,0 +1,52 @@
+name: A2 HyperFrames dependency audit
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_free_runner:
+        description: Confirm available free runner allowance
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: a2-hyperframes-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: inputs.confirm_free_runner == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+      - name: Resolve metadata without executing package scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node --version > evidence/node.txt
+          npm --version > evidence/npm.txt
+          export npm_config_registry=https://registry.npmjs.org
+          export npm_config_fetch_retries=0
+          export npm_config_fetch_timeout=30000
+          export npm_config_ignore_scripts=true
+          timeout 60s npm view hyperframes@0.10.59 --json > evidence/package.json
+          node -e 'const p=require("./evidence/package.json"); if(p.version!=="0.10.59" || !p.dist?.integrity || !p.dist?.tarball) process.exit(1)'
+          mkdir isolated
+          cd isolated
+          printf '%s\n' '{"name":"a2-audit","version":"1.0.0","private":true,"dependencies":{"hyperframes":"0.10.59"}}' > package.json
+          timeout 180s npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          cp package-lock.json ../evidence/
+          timeout 60s npm audit --package-lock-only --json > ../evidence/audit.json || {
+            code=$?
+            echo "$code" > ../evidence/audit-exit.txt
+            exit "$code"
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-hyperframes-dependency-audit
+          path: evidence/
+          retention-days: 3
