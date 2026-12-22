@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:#101b2d;color:white;font-family:Arial,sans-serif}
+#main{position:relative;width:1280px;height:720px;overflow:hidden;padding:60px}
+h1{font-size:42px;margin:0}.chart{position:absolute;bottom:100px;left:120px;right:120px;height:420px;display:flex;align-items:flex-end;justify-content:space-around;border-bottom:2px solid #64748b}
+.bar{width:180px;position:relative;transform-origin:bottom;border-radius:12px 12px 0 0}.value{position:absolute;top:-55px;width:100%;text-align:center;font-size:36px}.label{position:absolute;bottom:-55px;width:100%;text-align:center;font-size:28px}
+</style></head><body><div id="main" data-composition-id="main" data-start="0" data-duration="8" data-width="1280" data-height="720">
+<h1>Informative motion</h1><div class="chart">
+<div class="bar" style="height:120px;background:#38bdf8"><span class="value">20</span><span class="label">A</span></div>
+<div class="bar" style="height:240px;background:#818cf8"><span class="value">40</span><span class="label">B</span></div>
+<div class="bar" style="height:360px;background:#2dd4bf"><span class="value">60</span><span class="label">C</span></div>
+</div></div><script>
+window.__timelines=window.__timelines||{};
+const bars=[...document.querySelectorAll('.bar')];
+const timeline={duration:()=>8, totalDuration:()=>8, pause(){return this}, seek(t){const u=Math.max(0,Math.min(1,t/5));const s=u*u*(3-2*u);bars.forEach(b=>b.style.transform='scaleY('+s+')');return this}};
+window.__timelines.main=timeline;timeline.seek(0);
+</script></body></html>
