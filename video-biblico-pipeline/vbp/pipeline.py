@@ -25,6 +25,7 @@ from .state import State, sha256_text
 from .local_files import lock_episode
 from .renderers import RenderRequest, load_renderer
 from .compute_runtime import ComputeRuntime
+from .host_utilization import sample_host_utilization
 from .policy import ActionRequest, DecisionStatus, PolicyEngine, RiskClass, ToolRegistry, ToolSpec
 
 STORYBOARD_RULES_VERSION = "8"  # invalida storyboards sem classificação visual híbrida
@@ -37,6 +38,9 @@ class Pipeline:
         self.cfg = cfg
         profile = cfg.get_path("compute.profile", None)
         self.compute_runtime = ComputeRuntime(profile) if profile is not None else None
+        admission_enabled = cfg.get_path("compute.resource_admission", False)
+        if type(admission_enabled) is not bool or (admission_enabled and self.compute_runtime is None):
+            raise ValueError("compute.resource_admission requires a boolean and an explicit compute.profile")
         self.live = live
         self.tts_live = tts_live
         self.images_live = images_live
@@ -718,6 +722,15 @@ class Pipeline:
         else:
             try:
                 with self.compute_runtime.job_slot(timeout_seconds=0):
+                    if self.cfg.get_path("compute.resource_admission", False):
+                        snapshot = sample_host_utilization()
+                        admission = self.compute_runtime.assess_resource_admission(
+                            cpu_percent=snapshot["cpu_percent"],
+                            memory_percent=snapshot["memory_percent"])
+                        self.obs.event("render_resource_admission", episode=ep["id"],
+                                       stage="RENDER", snapshot=snapshot, admission=admission)
+                        if admission["status"] != "ADMISSION_CANDIDATE":
+                            raise StageResult("BLOCKED", "resource admission: " + ", ".join(admission["reasons"]))
                     result = renderer.render(request)
             except TimeoutError as exc:
                 raise StageResult("BLOCKED", "compute profile render slot unavailable or renderer timed out") from exc
