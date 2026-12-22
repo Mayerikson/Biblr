@@ -339,3 +339,54 @@ def assess_topic_with_temporal_history(
     )
 
     return result
+
+
+PERFORMANCE_METRICS = {
+    "short": {"opening_hook": ("retention_3s", "retention_30s"), "narrative_structure": ("completion_rate", "average_percentage_viewed")},
+    "long": {"title": ("impression_ctr",), "thumbnail": ("impression_ctr",), "opening_hook": ("retention_30s",), "narrative_structure": ("average_percentage_viewed", "average_view_duration")},
+}
+
+
+def plan_performance_experiment(record):
+    plan = validate_experiment(record)
+    allowed = PERFORMANCE_METRICS.get(plan["format"], {}).get(plan["independent_variable"], ())
+    if plan["primary_metric"] not in allowed:
+        raise EditorialOpportunityError("Incompatible format, variable or metric")
+    for field in ("metric_definition", "denominator", "measurement_source", "assessment_version", "owner_decision"):
+        plan[field] = _non_empty_text(record.get(field), field)
+    plan["human_review_required"] = True
+    plan["publication_authorized"] = False
+    plan["automated_approval"] = False
+    plan["performance_prediction"] = None
+    return plan
+
+
+def review_performance_result(record, observations):
+    from math import isfinite
+    plan = plan_performance_experiment(record)
+    if not isinstance(observations, Mapping) or set(observations) != {"control", "variant"}:
+        raise EditorialOpportunityError("Expected control and variant observations")
+    results = {}
+    for arm, row in observations.items():
+        if not isinstance(row, Mapping):
+            raise EditorialOpportunityError("Invalid observation")
+        for field in ("primary_metric", "measurement_source", "denominator", "market", "locale", "format"):
+            if row.get(field) != plan[field]:
+                raise EditorialOpportunityError("Incompatible observation scope")
+        if row.get("source_policy") != "cross_source_composable" or row.get("provider_id") != "synthetic-test":
+            raise EditorialOpportunityError("Unqualified performance source")
+        count = row.get("sample_size")
+        days = row.get("duration_days")
+        value = row.get("value")
+        if type(count) is not int or count < 1 or type(days) is not int or days < 1:
+            raise EditorialOpportunityError("Invalid sample or duration")
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value) or value < 0:
+            raise EditorialOpportunityError("Invalid metric value")
+        if plan["primary_metric"] not in ("average_view_duration", "average_percentage_viewed") and value > 100:
+            raise EditorialOpportunityError("Invalid percentage")
+        evidence = _non_empty_text(row.get("evidence_id"), "evidence_id")
+        results[arm] = {"value": value, "sample_size": count, "duration_days": days, "evidence_id": evidence}
+    if results["control"]["evidence_id"] == results["variant"]["evidence_id"]:
+        raise EditorialOpportunityError("Distinct evidence required")
+    sufficient = all(row["sample_size"] >= plan["minimum_sample"] and row["duration_days"] >= plan["duration_days"] for row in results.values())
+    return {"experiment_id": plan["experiment_id"], "primary_metric": plan["primary_metric"], "status": "READY_FOR_HUMAN_REVIEW" if sufficient else "INSUFFICIENT_DATA", "observations": results, "synthetic_only": True, "statistical_significance": None, "winner": None, "automated_approval": False, "ranking_authorized": False, "publication_authorized": False}
