@@ -9,6 +9,7 @@ from .audio_treatment import plan_treatment
 from .pcm_analysis import analyze_pcm
 from .audio_analysis import measure_loudness
 from .audio_preview_quality import compare_preview
+from .audio_match import plan_loudness_match
 
 
 def render_preview(source: Path, output: Path, *, eq=(), compression=None):
@@ -52,4 +53,5 @@ def render_preview(source: Path, output: Path, *, eq=(), compression=None):
             "preview_sha256": digest, "before": before, "after": after,
             "before_loudness": before_loudness, "after_loudness": after_loudness,
             "production_approved": False, "loudness_matched": False,
-            "comparison": compare_preview(before, after, before_loudness, after_loudness)}
+            "comparison": compare_preview(before, after, before_loudness, after_loudness),
+            "listening_match_plan": plan_loudness_match(before_loudness, after_loudness)}
