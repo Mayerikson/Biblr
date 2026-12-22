@@ -12,8 +12,8 @@ from .audio_preview_quality import compare_preview
 from .audio_match import plan_loudness_match
 
 
-def render_preview(source: Path, output: Path, *, eq=(), compression=None):
-    plan = plan_treatment(eq=eq, compression=compression)
+def render_preview(source: Path, output: Path, *, eq=(), compression=None, cleanup=None):
+    plan = plan_treatment(eq=eq, compression=compression, cleanup=cleanup)
     if source.suffix != ".wav" or output.suffix != ".wav":
         raise ValueError("expected WAV paths")
     if source.is_symlink() or not source.is_file() or source.stat().st_size > 7_000_000:
