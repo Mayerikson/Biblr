@@ -214,3 +214,27 @@ def prepare_multi_rig_assets(scene,episode_dir,frames):
     payload={"version":"multi-character-rigging-v1","assets":identity,"rigs":specs}
     digest=hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":")).encode()).hexdigest()
     return rigs,assets,digest
+
+
+def solve_two_segment_joint(origin, target, length, bend=1):
+    """Return the intermediate joint of a planar equal-length chain.
+
+    Coordinates are world-space pixels; bend selects either perpendicular
+    solution. Unreachable targets are rejected rather than silently clamped.
+    """
+    from math import hypot, sqrt, isfinite
+    if any(not isinstance(p, (tuple, list)) or len(p) != 2
+           or any(type(v) not in (int, float) or not isfinite(v) or abs(v)>16384 for v in p)
+           for p in (origin, target)):
+        raise ValueError("invalid chain coordinates")
+    if type(length) not in (int, float) or not isfinite(length) or not 0 < length <= 4096:
+        raise ValueError("invalid segment length")
+    if type(bend) is not int or bend not in (-1, 1):
+        raise ValueError("invalid bend direction")
+    dx, dy = target[0]-origin[0], target[1]-origin[1]
+    distance = hypot(dx, dy)
+    if not 0 < distance <= 2*length:
+        raise ValueError("target outside articulated reach")
+    h = sqrt(max(0, length*length-distance*distance/4))
+    return ((origin[0]+target[0])/2 + bend*dy/distance*h,
+            (origin[1]+target[1])/2 - bend*dx/distance*h)
