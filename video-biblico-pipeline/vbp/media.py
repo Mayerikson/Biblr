@@ -864,17 +864,16 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
             if animated:
                 if not layered:
                     raise StageResult("BLOCKED", "character motion requires layered scene")
-                from .character_motion import prepare_character_assets, encode_character_layer
+                from .character_motion import encode_character_layer
+                from .asset_preparation import prepare_existing_character_assets
                 from .layered_motion import layered_motion_filter
                 try:
                     if multi_rigged:
-                        from .character_rigging import prepare_multi_rig_assets
-                        rigs, assets, character_identity = prepare_multi_rig_assets(sc,ep_dir,frames)
+                        rigs, assets, character_identity = prepare_existing_character_assets("multi_rig_2d",sc,ep_dir,frames)
                     elif rigged:
-                        from .character_rigging import prepare_rig_assets
-                        parts, assets, character_identity = prepare_rig_assets(sc,ep_dir,frames)
+                        parts, assets, character_identity = prepare_existing_character_assets("rigged_2d",sc,ep_dir,frames)
                     else:
-                        characters, character_identity = prepare_character_assets(sc,ep_dir,frames)
+                        characters, character_identity = prepare_existing_character_assets("character_2d",sc,ep_dir,frames)
                     if frames>fps*120:
                         raise ValueError("character scene exceeds duration limit")
                     spec = sc["layered_motion"]
