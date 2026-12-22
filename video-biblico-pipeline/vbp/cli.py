@@ -1115,6 +1115,11 @@ def main(argv: list[str] | None = None) -> int:
     vb.add_argument("--case", choices=("documentary", "suspense", "warmth", "instruction"), default="documentary")
     vb.add_argument("--captures", type=Path)
     vb.add_argument("--output", type=Path)
+    ar = voice_sub.add_parser("audio-review", help="avalia tratamento local experimental sem síntese")
+    ar.add_argument("--source", type=Path, required=True)
+    ar.add_argument("--output", type=Path, required=True)
+    ar.add_argument("--case", choices=("documentary", "suspense", "warmth", "instruction"), default="documentary")
+    ar.add_argument("--limiter-dbfs", type=float)
     decision = voice_sub.add_parser("charon-decision", help="registra decisão na autoridade externa")
     decision.add_argument("decision", choices=("approve", "revoke"))
     decision.add_argument("--sha256", required=True)
@@ -1513,6 +1518,17 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_continuity_audit(args)
     if args.cmd == "review-art":
         return cmd_review_art(args)
+    if args.cmd == "voice" and args.action == "audio-review":
+        from .audio_integrated_review import run_audio_review
+        from subprocess import SubprocessError
+        try:
+            result = run_audio_review(args.source, args.output, case_id=args.case,
+                                      limiter_dbfs=args.limiter_dbfs)
+            _print(result)
+            return 0 if result["gate"]["status"] == "READY_FOR_HUMAN_REVIEW" else 3
+        except (ValueError, OSError, SubprocessError) as exc:
+            _print({"status": "FAIL", "reason": str(exc)})
+            return 1
     if args.cmd == "voice" and args.action == "inspect-charon":
         try:
             _print(voices.inspect_charon_reference(args.library))
