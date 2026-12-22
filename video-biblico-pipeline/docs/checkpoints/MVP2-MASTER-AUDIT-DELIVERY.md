@@ -132,3 +132,13 @@ Comparação direta baseline MVP1 5f4f40248046c843a30945358aee581972ed82c2 (#165
 8. A6: revisão artística, regressão, CI, runbook, dry-run e aceite; publicação real separadamente autorizada.
 
 Owner: nenhuma ação CMD para revisão documental; somente quando execução local ou revisão perceptiva exigir. Decisão reservada se gate editorial não puder ser resolvido: aprovar ou não separação entre piloto técnico neutro e entrega editorial. Não iniciar A1 enquanto conflito de gate permanecer. Meta 21/01 condicional; a 7h/semana ~9–15 semanas de esforço. A0 ainda PARCIAL, sem revisão independente, sem novos testes locais, sem declaração de auditoria exaustiva. Este handoff é consolidado, não certificado de conclusão.
+
+## Disposição final das pendências documentais — 22/12/2026
+
+CI #2619 SUCCESS no head d9bc766caafe1b44d5f88c7167e396b3520d259a (corrigido whitespace linha 122; CI #2617 falhou antes do pytest). Novo head exige CI próprio.
+- #202 OPEN: preservar implementação privada e piloto BR/US; não mesclar nem ativar infraestrutura nesta PR. Qualificação do canal privado, execução remota e quota real pendentes.
+- #206 OPEN: preservar §12 proposto; #208–212 MERGED cobrem classificação temporal, histórico, integração operacional, evidência competitiva e contratos de experimentos. Não duplicar implementação. Comparar diff documental antes de decidir destino de #206; não fechar automaticamente.
+- Adventures/Randy: busca GitHub por ambos retornou zero resultados; isso não prova inexistência. Referências não recuperadas, registrar como lacuna não crítica para desenho A1; não inventar conteúdo. Reavaliar somente se fonte aparecer ou requisito depender delas.
+- Código/licenças de terceiros: não importar nesta entrega. Qualificar por candidato no ponto de adoção; padrões abstratos já mapeados. Histórico integral e revisão independente não realizados.
+- Gate M2-01: continua bloqueado; aprovação geral de continuidade não equivale a revogação explícita do gate. Próxima ação operacional: recuperar evidência BR/US e verificar runtime autorizado; se indisponível, solicitar decisão específica sobre piloto técnico neutro separado da homologação editorial. Sem produção live.
+A0: documentação consolidada para revisão, não auditoria exaustiva certificada. PR documental pode ser avaliada independentemente da homologação do produto, preservando bloqueios. Não declarar A0 integral PASS nem iniciar A1 contra gate vigente.
