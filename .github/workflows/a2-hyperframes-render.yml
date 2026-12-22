@@ -1,0 +1,72 @@
+name: A2 HyperFrames first render
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_free_runner:
+        description: Confirm available free runner allowance
+        type: boolean
+        required: true
+        default: false
+permissions:
+  actions: read
+  contents: read
+jobs:
+  smoke:
+    if: inputs.confirm_free_runner == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: a2-hyperframes-dependency-audit
+          run-id: 51150745196
+          github-token: ${{ github.token }}
+          path: audited
+      - name: Verify lock and install without lifecycle scripts
+        run: |
+          set -euo pipefail
+          mkdir -p evidence isolated
+          cp audited/package-lock.json isolated/
+          cd isolated
+          printf '%s\n' '{"name":"a2-audit","version":"1.0.0","private":true,"dependencies":{"hyperframes":"0.10.59"}}' > package.json
+          node -e 'const p=require("./package-lock.json").packages; if(p["node_modules/hyperframes"].version!=="0.10.59" || Object.entries(p).some(([k,v])=>k&&(!v.integrity||!v.resolved?.startsWith("https://registry.npmjs.org/"))))process.exit(1)'
+          echo 'a59efefb600ebf82f4a8ef6fd1a51adf78332dd6a3a12102f6cbb249bf1c6e4b  package-lock.json' > ../evidence/lock.sha256
+          sha256sum -c ../evidence/lock.sha256
+          export npm_config_fetch_retries=0 npm_config_fetch_timeout=30000
+          timeout 180s npm ci --ignore-scripts --no-audit --no-fund
+          timeout 90s npm audit signatures > ../evidence/signatures.txt 2>&1
+          sha256sum -c ../evidence/lock.sha256
+      - name: Bounded CLI help smoke without repository credentials
+        run: |
+          set -euo pipefail
+          cd isolated
+          timeout 30s env -i PATH="$PATH" HOME="$RUNNER_TEMP" CI=true node node_modules/hyperframes/bin/hyperframes.mjs --help > ../evidence/help.txt 2>&1
+      - name: Render original informative motion fixture
+        run: |
+          set -euo pipefail
+          command -v ffmpeg
+          command -v ffprobe
+          mkdir -p "$RUNNER_TEMP/hf-project"
+          cp video-biblico-pipeline/scripts/hyperframes_fixture/index.html "$RUNNER_TEMP/hf-project/"
+          cd "$RUNNER_TEMP/hf-project"
+          CLI="$GITHUB_WORKSPACE/isolated/node_modules/hyperframes/bin/hyperframes.mjs"
+          E="$GITHUB_WORKSPACE/evidence"
+          sha256sum index.html > "$E/input.sha256"
+          timeout 30s node "$CLI" render --help > "$E/render-help.txt"
+          timeout 60s node "$CLI" lint > "$E/lint.txt" 2>&1
+          /usr/bin/time -v -o "$E/resources.txt" timeout -k 10s 300s node "$CLI" render --fps 24 -o "$E/preview.mp4" > "$E/render.log" 2>&1
+          ffprobe -v error -count_frames -select_streams v:0 -show_streams -show_format -of json "$E/preview.mp4" > "$E/probe.json"
+          node -e 'const s=require(process.argv[1]).streams[0]; if(s.width!==1280||s.height!==720||s.avg_frame_rate!=="24/1"||Number(s.nb_read_frames)!==192)process.exit(1)' "$E/probe.json"
+          sha256sum "$E/preview.mp4" > "$E/video.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-hyperframes-first-render
+          path: evidence/
+          retention-days: 3
