@@ -347,7 +347,7 @@ def cmd_voice(cfg, args) -> int:
     if args.action == "benchmark":
         from .voice_benchmark import benchmark
         try:
-            result = benchmark(cfg.voice_library, args.captures, args.output)
+            result = benchmark(cfg.voice_library, args.captures, args.output, case_id=getattr(args, "case", "documentary"))
         except (ValueError, OSError) as exc:
             print(f"benchmark: {exc}", file=sys.stderr)
             return 1
@@ -1112,6 +1112,7 @@ def main(argv: list[str] | None = None) -> int:
     charon = voice_sub.add_parser("inspect-charon", help="verifica os originais Charon em modo somente leitura")
     charon.add_argument("--library", type=Path, required=True, help="diretório que contém o perfil Charon")
     vb = voice_sub.add_parser("benchmark", help="planeja ou compara capturas locais sem síntese")
+    vb.add_argument("--case", choices=("documentary", "suspense", "warmth", "instruction"), default="documentary")
     vb.add_argument("--captures", type=Path)
     vb.add_argument("--output", type=Path)
     decision = voice_sub.add_parser("charon-decision", help="registra decisão na autoridade externa")
