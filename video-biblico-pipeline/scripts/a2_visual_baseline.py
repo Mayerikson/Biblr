@@ -5,6 +5,7 @@ import json
 import subprocess
 import time
 import sys
+import threading
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -77,8 +78,20 @@ def render(output: Path, case_id="informative-motion"):
                            "-framerate", "24", "-i", "pipe:0", "-an", "-c:v", "libx264",
                            "-threads", "2", "-preset", "fast", "-pix_fmt", "yuv420p",
                            "-n", str(video)], stdin=subprocess.PIPE) as proc:
+        expired = threading.Event()
+        def stop_encoder():
+            expired.set()
+            try:
+                proc.kill()
+            except OSError:
+                pass
+        watchdog = threading.Timer(120, stop_encoder)
+        watchdog.daemon = True
+        watchdog.start()
         try:
             for i in range(192):
+                if expired.is_set():
+                    raise RuntimeError("baseline encoding timeout")
                 if frames is not None:
                     proc.stdin.write(next(frames).tobytes())
                     continue
@@ -95,15 +108,24 @@ def render(output: Path, case_id="informative-motion"):
                     draw.text((x+75, 640), str(value), font=font, anchor="mm", fill="white")
                 proc.stdin.write(image.tobytes())
             proc.stdin.close()
-            if proc.wait(timeout=60):
+            if proc.wait(timeout=60) or expired.is_set():
                 raise RuntimeError("FFmpeg failed")
-        finally:
+        except BaseException:
             if proc.poll() is None:
                 proc.kill()
+            proc.wait()
+            video.unlink(missing_ok=True)
+            raise
+        finally:
+            watchdog.cancel()
+            watchdog.join()
     probe = json.loads(subprocess.check_output(["ffprobe", "-v", "error",
         "-show_streams", "-show_format", "-of", "json", str(video)], timeout=30))
+    streams = probe.get("streams", [])
+    if len(streams) != 1 or any(streams[0].get(k) != v for k, v in {"codec_name": "h264", "width": 1280, "height": 720, "avg_frame_rate": "24/1", "nb_frames": "192"}.items()):
+        raise RuntimeError("unexpected baseline video metadata")
     report = {"case_id": case_id, "dataset_version": "v1",
-              "technique": "Pillow/FFmpeg", "expected_frames": 192,
+              "technical_status": "METADATA_VERIFIED", "technique": "Pillow/FFmpeg", "expected_frames": 192,
               "elapsed_seconds": time.perf_counter()-start,
               "output_sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
               "ffmpeg_version": subprocess.check_output(["ffmpeg", "-version"], timeout=10).decode().splitlines()[0],
