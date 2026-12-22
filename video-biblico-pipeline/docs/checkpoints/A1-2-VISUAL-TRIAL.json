@@ -1,0 +1,40 @@
+{
+  "schema_version": "biblr.character_sheet_trial.v1",
+  "status": "NOT_RUN",
+  "characters": [
+    {
+      "entity_id": "explorer",
+      "identity_version": "1",
+      "appearance": "Original adult explorer, oval face, short dark curly hair, brown eyes, medium build",
+      "wardrobe_version": "1",
+      "wardrobe": "Olive field jacket, charcoal trousers, brown boots"
+    },
+    {
+      "entity_id": "robot",
+      "identity_version": "1",
+      "appearance": "Original compact robot, rounded rectangular ivory head, two circular amber eyes, cylindrical limbs",
+      "wardrobe_version": "1",
+      "wardrobe": "Matte ivory shell with teal shoulder panels"
+    }
+  ],
+  "shots": [
+    "face_front",
+    "body_front",
+    "face_three_quarter"
+  ],
+  "review_criteria": [
+    "face and distinguishing features",
+    "body proportions where visible",
+    "wardrobe and color continuity",
+    "absence of identity swaps or major artifacts"
+  ],
+  "constraints": {
+    "incremental_cost_brl": 0,
+    "publication_eligible": false,
+    "provider": "UNSELECTED",
+    "artistic_status": "NOT_ASSESSED",
+    "require_authorized_access": true,
+    "require_rights_evidence": true
+  },
+  "note": "Neutral original test subjects; three-shot initial qualification does not replace full eight-view coverage."
+}
