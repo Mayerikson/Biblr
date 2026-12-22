@@ -84,3 +84,20 @@ def test_sheet_board_reuses_media_contract():
         assert scene["prompt_imagem"] == scene["character_sheet_slot"]["prompt"]
     assert len({s["seed"] for s in scenes[:8]}) == 1
     assert scenes[0]["seed"] != scenes[8]["seed"]
+
+
+def test_sheet_runs_existing_media_pipeline_offline(tmp_path):
+    from vbp.character_sheet import character_sheet_board
+    from vbp.media import make_images
+
+    class Config:
+        def get_path(self, key, default=None):
+            return {"imagens.provedor": "placeholder", "video.largura": 320,
+                    "video.altura": 180}.get(key, default)
+
+    board = character_sheet_board(characters())
+    first = make_images(board, tmp_path, Config())
+    assert first["geradas"] == 16
+    second = make_images(board, tmp_path, Config())
+    assert second["reaproveitadas"] == 16
+    assert second["geradas"] == 0
