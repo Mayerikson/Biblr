@@ -15,7 +15,9 @@ def main():
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = 16
-    scene.cycles.use_denoising = True
+    # Ubuntu Blender 4.0.2 lacks OpenImageDenoiser (run 51137408921).
+    scene.cycles.use_denoising = False
+    print("A2 probe: CPU Cycles, 16 samples, denoising disabled", flush=True)
     scene.render.threads_mode = "FIXED"
     scene.render.threads = 2
     scene.render.resolution_x = 1280
