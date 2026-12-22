@@ -1,3 +1,7 @@
+## 2026-12-22 - Parallax experimental
+
+Piloto Full HD de 8 segundos e 200 frames concluido. CI PR 218: 9 checks PASS antes da atualizacao documental. Proxima etapa: integrar composicao multicamadas ao FFmpeg existente, preservando cache, manifesto de audio e gates. MVP1 congelado, WIP=1, R$0, tema indefinido.
+
 ## Unreleased — M2-01 integration consolidation (2026-12-21)
 
 - Owner explicitly approved a freeze on architectural extensions, consolidating
@@ -650,3 +654,11 @@ Novidades:
 - Rejeita duplicação de bundle/identidade de exportação; não mistura escalas,
   nem preenche lacunas. Reusa índice comum de evidências.
 - Quatro regressões sintéticas adicionais; nenhum novo provedor ou consulta.
+
+
+## 2026-12-22 - MVP2 cinematic direction
+
+- Optional scene direction and image prompt integration.
+- Seven smooth camera motions with backward compatibility.
+- 110 focused tests passed; synthetic Full HD render verified.
+- Artistic qualification and operational integration pending.

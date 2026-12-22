@@ -1,3 +1,15 @@
+## 2026-12-22 - Parallax experimental
+
+Piloto Full HD de 8 segundos e 200 frames concluido. CI PR 218: 9 checks PASS antes da atualizacao documental. Proxima etapa: integrar composicao multicamadas ao FFmpeg existente, preservando cache, manifesto de audio e gates. MVP1 congelado, WIP=1, R$0, tema indefinido.
+
+## 2026-12-22 - Direcao cinematografica e movimento suave
+
+PR #218: 110 testes locais PASS. Direcao por cena e storyboard, prompts e sete movimentos suaves implementados como recursos opcionais. Render sintetico Full HD PASS. Consulte docs/checkpoints/MVP2-CINEMATIC-DIRECTION.md. Proxima etapa: profundidade e movimento independente. Homologacao artistica pendente. WIP=1, R$0, tema indefinido.
+
+## 2026-12-22 - Continuidade audiovisual
+
+PR #217 MERGED, CI 9/9 PASS. Nova frente audiovisual: auditoria de personagens e plano de comparacao visual implementados, 59 testes locais PASS. Consulte docs/checkpoints/MVP2-VISUAL-CONTINUITY.md. Proxima etapa: direcao cinematografica e atuacao. Inspecao visual real pendente. WIP=1, R$0, MVP1 preservado, tema comercial indefinido.
+
 ## 2026-12-22 - Direcao vigente do MVP2
 
 BIBLR-MVP2-MOTION-001 ACTIVE, WIP=1, R$0. ICS pausado, PIA congelado. MVP1 preservado. Tema comercial indefinido: referencias biblicas anteriores sao historicas, nao uma escolha vigente. Construir e homologar o motor audiovisual antes da escolha comercial. Reutilizar contratos, Voice Lab, Visual Bible, Storyboard e FFmpeg. Blender experimental e opcional. Execucao local/cloud/API sujeita a qualificacao. M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN. Piloto artistico integrado pendente. Auditoria transversal, benchmark Blender e estimador de carga registrados em docs/checkpoints. Proxima acao: integrar estimativas ao seletor multimodal existente, sem novo registry ou pipeline paralelo.

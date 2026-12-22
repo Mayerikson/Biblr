@@ -447,6 +447,13 @@ def image_prompt(scene: dict, style: str) -> str:
         "RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; "
         "não transformar ilustração em falsa fotografia histórica",
     ]
+    direction = scene.get("cinematic_direction")
+    if direction is not None:
+        if not isinstance(direction, dict):
+            raise ValueError("invalid cinematic direction")
+        validated = apply_cinematic_direction({}, {k: v for k, v in direction.items() if k != "review_status"})["cinematic_direction"]
+        labels = {"narrative_intent": "Intencao narrativa", "subject_action": "Acao do personagem", "emotion": "Emocao", "gaze": "Direcao do olhar", "reaction": "Reacao", "camera_motivation": "Motivacao da camera"}
+        parts.insert(-1, "DIRECAO CINEMATOGRAFICA: " + "; ".join(labels[k] + ": " + validated[k] for k in labels))
     return ". ".join(part for part in parts if part)
 
 
@@ -651,3 +658,53 @@ def _dist(shots: list[str]) -> dict:
 
 def total_words(script: dict) -> int:
     return len(full_text(script).split())
+
+
+def apply_cinematic_direction(scene: dict, direction: dict) -> dict:
+    from copy import deepcopy
+    fields = ("narrative_intent", "subject_action", "emotion", "gaze", "reaction", "camera_motivation")
+    if not isinstance(direction, dict) or set(direction) != set(fields):
+        raise ValueError("invalid cinematic direction fields")
+    if any(not isinstance(direction[k], str) or not direction[k].strip() or len(direction[k]) > 500 for k in fields):
+        raise ValueError("invalid cinematic direction value")
+    result = deepcopy(scene)
+    result["cinematic_direction"] = {k: direction[k].strip() for k in fields}
+    result["cinematic_direction"]["review_status"] = "NOT_ASSESSED"
+    return result
+
+
+def direct_storyboard_scene(scene: dict, direction: dict, style: str) -> dict:
+    result = apply_cinematic_direction(scene, direction)
+    result["prompt_imagem"] = image_prompt(result, style)
+    return result
+
+
+def direct_storyboard(board: dict, directions: dict) -> dict:
+    from copy import deepcopy
+    if not isinstance(board, dict) or not isinstance(board.get("cenas"), list) or not board["cenas"]:
+        raise ValueError("invalid storyboard")
+    if not isinstance(directions, dict) or any(type(k) is not int for k in directions):
+        raise ValueError("invalid scene directions")
+    ids = [scene.get("id") for scene in board["cenas"]]
+    if any(type(i) is not int or i < 1 for i in ids) or len(set(ids)) != len(ids):
+        raise ValueError("invalid or duplicate scene ids")
+    if not set(directions).issubset(ids):
+        raise ValueError("unknown directed scene")
+    result = deepcopy(board)
+    result["cenas"] = [direct_storyboard_scene(scene, directions[scene["id"]], result.get("estilo", "")) if scene["id"] in directions else scene for scene in result["cenas"]]
+    return result
+
+
+SMOOTH_MOTIONS = frozenset(m + "_smooth" for m in ("zoom_in", "zoom_out", "zoom_in_slow", "zoom_out_slow", "pan_left", "pan_right", "tilt_up"))
+SUPPORTED_MOTIONS = frozenset(SUPPORTED_MOTIONS) | SMOOTH_MOTIONS
+
+
+def apply_smooth_camera(scene: dict) -> dict:
+    from copy import deepcopy
+    motion = scene.get("movimento")
+    if not isinstance(motion, str) or motion not in SUPPORTED_MOTIONS:
+        raise ValueError("invalid camera motion")
+    result = deepcopy(scene)
+    if motion + "_smooth" in SMOOTH_MOTIONS and scene.get("plano") != "dutch_angle":
+        result["movimento"] = motion + "_smooth"
+    return result

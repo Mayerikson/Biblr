@@ -91,3 +91,28 @@ def test_observed_provenance_requires_evidence_reference():
     entity["provenance"] = "OBSERVED"
     with pytest.raises(ContinuityAuditError, match="evidence_ref"):
         audit_continuity(item)
+
+
+
+def test_visual_review_plan():
+    from vbp.continuity_audit import plan_visual_continuity_review
+    result = plan_visual_continuity_review(bible())
+    assert result["comparison_count"] == 1
+    assert result["comparisons"][0]["reference_scene_id"] == 1
+    assert result["comparisons"][0]["target_scene_id"] == 2
+    assert result["comparisons"][0]["status"] == "NOT_ASSESSED"
+    assert result["production_approval"] is False
+
+
+def test_visual_review_plan_preserves_drift():
+    from vbp.continuity_audit import plan_visual_continuity_review
+    item = bible()
+    item["scenes"][1]["continuity"]["characters"][0]["description"] = "Different appearance"
+    assert plan_visual_continuity_review(item)["metadata_status"] == "REVIEW_REQUIRED"
+
+
+def test_visual_review_plan_without_recurring_entities():
+    from vbp.continuity_audit import plan_visual_continuity_review
+    item = bible()
+    item["scenes"][1]["continuity"]["characters"] = []
+    assert plan_visual_continuity_review(item)["comparison_count"] == 0
