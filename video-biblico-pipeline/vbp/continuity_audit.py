@@ -131,3 +131,50 @@ def audit_continuity(bible: Mapping[str, Any]) -> dict[str, Any]:
             "Nenhuma divergência é corrigida automaticamente."
         ],
     }
+
+
+
+def audit_storyboard_characters(board: Mapping[str, Any]) -> dict[str, Any]:
+    if not isinstance(board, Mapping) or not isinstance(board.get("cenas"), list) or not board["cenas"]:
+        raise ContinuityAuditError("invalid storyboard")
+    records = defaultdict(list)
+    seen = set()
+    for scene in board["cenas"]:
+        if not isinstance(scene, Mapping):
+            raise ContinuityAuditError("invalid scene")
+        sid = scene.get("id")
+        if type(sid) is not int or sid < 1 or sid in seen:
+            raise ContinuityAuditError("invalid scene id")
+        seen.add(sid)
+        chars = scene.get("personagens", [])
+        if not isinstance(chars, list):
+            raise ContinuityAuditError("invalid characters")
+        local = set()
+        for char in chars:
+            if not isinstance(char, Mapping):
+                raise ContinuityAuditError("invalid character")
+            cid = char.get("id")
+            if not isinstance(cid, str) or not cid.strip() or cid in local:
+                raise ContinuityAuditError("invalid character id")
+            local.add(cid)
+            records[cid].append({"scene_id": sid, "description": char.get("descricao"), "seed": char.get("seed")})
+    findings = []
+    recurring = 0
+    for cid, rows in sorted(records.items()):
+        recurring += int(len(rows) > 1)
+        for field in ("description", "seed"):
+            values = [row[field] for row in rows]
+            invalid = any(not isinstance(v, str) or not v.strip() for v in values) if field == "description" else any(type(v) is not int or v < 0 for v in values)
+            if invalid or len({repr(v) for v in values}) > 1:
+                findings.append({"character_id": cid, "field": field, "occurrences": rows, "reason": "missing_or_invalid" if invalid else "identity_drift"})
+    return {"status": "REVIEW_REQUIRED" if findings else ("DECLARATIONS_CONSISTENT" if recurring else "NOT_ASSESSED"), "recurring_character_count": recurring, "findings": findings, "visual_inspection_performed": False, "production_approval": False}
+
+
+def plan_visual_continuity_review(bible: Mapping[str, Any]) -> dict[str, Any]:
+    audit = audit_continuity(bible)
+    comparisons = []
+    for entity in audit["recurring_entities"]:
+        scenes = entity["scene_ids"]
+        for target in scenes[1:]:
+            comparisons.append({"entity_id": entity["entity_id"], "entity_type": entity["entity_type"], "reference_scene_id": scenes[0], "target_scene_id": target, "status": "NOT_ASSESSED"})
+    return {"episode_id": audit["episode_id"], "visual_bible_version": audit["visual_bible_version"], "metadata_status": audit["status"], "comparisons": comparisons, "comparison_count": len(comparisons), "visual_inspection_performed": False, "production_approval": False}
