@@ -1,0 +1,51 @@
+name: A2 HyperFrames isolated CLI smoke
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_free_runner:
+        description: Confirm available free runner allowance
+        type: boolean
+        required: true
+        default: false
+permissions:
+  actions: read
+  contents: read
+jobs:
+  smoke:
+    if: inputs.confirm_free_runner == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: a2-hyperframes-dependency-audit
+          run-id: 51150745196
+          github-token: ${{ github.token }}
+          path: audited
+      - name: Verify lock and install without lifecycle scripts
+        run: |
+          set -euo pipefail
+          mkdir -p evidence isolated
+          cp audited/package-lock.json isolated/
+          cd isolated
+          printf '%s\n' '{"name":"a2-audit","version":"1.0.0","private":true,"dependencies":{"hyperframes":"0.10.59"}}' > package.json
+          node -e 'const p=require("./package-lock.json").packages; if(p["node_modules/hyperframes"].version!=="0.10.59" || Object.entries(p).some(([k,v])=>k&&(!v.integrity||!v.resolved?.startsWith("https://registry.npmjs.org/"))))process.exit(1)'
+          sha256sum package-lock.json > ../evidence/lock.sha256
+          export npm_config_fetch_retries=0 npm_config_fetch_timeout=30000
+          timeout 180s npm ci --ignore-scripts --no-audit --no-fund
+          timeout 90s npm audit signatures > ../evidence/signatures.txt 2>&1
+          sha256sum -c ../evidence/lock.sha256
+      - name: Bounded CLI help smoke without repository credentials
+        run: |
+          set -euo pipefail
+          cd isolated
+          timeout 30s env -i PATH="$PATH" HOME="$RUNNER_TEMP" CI=true node node_modules/hyperframes/bin/hyperframes.mjs --help > ../evidence/help.txt 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-hyperframes-cli-smoke
+          path: evidence/
+          retention-days: 3
