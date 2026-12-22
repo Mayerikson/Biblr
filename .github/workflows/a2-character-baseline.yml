@@ -1,0 +1,46 @@
+name: A2 character baseline
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_free_runner:
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+jobs:
+  interaction:
+    if: inputs.confirm_free_runner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare runtime
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            timeout 90s sudo apt-get update
+            timeout 120s sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          timeout 90s python -m pip install --only-binary=:all: Pillow==12.3.0
+      - name: Render interaction
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          /usr/bin/time -v -o evidence/resources.txt timeout -k 10s 180s python video-biblico-pipeline/scripts/a2_visual_baseline.py --case interaction --output evidence/interaction
+          ffprobe -v error -count_frames -select_streams v:0 -show_streams -of json evidence/interaction/interaction.mp4 > evidence/decoded.json
+          python -c 'import json; s=json.load(open("evidence/decoded.json"))["streams"][0]; assert (s["width"],s["height"],s["avg_frame_rate"],s["nb_read_frames"])==(1280,720,"24/1","192")'
+          sha256sum evidence/interaction/interaction.mp4 > evidence/video.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-character-interaction
+          path: evidence/
+          retention-days: 3
