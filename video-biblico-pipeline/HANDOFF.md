@@ -1,3 +1,15 @@
+## 2026-12-22 - Layered motion: fechamento tecnico
+
+104 testes locais PASS. Auditoria do pipeline confirma execucao de RENDER e preservacao dos gates. Cache multicamadas integrado. Homologacao artistica pendente. Proxima frente: movimento independente de personagens. WIP=1, R$0, tema indefinido.
+
+## 2026-12-22 - Integracao layered motion
+
+104 testes locais PASS. Compositor integrado ao FFmpegRenderer, cache interno e audio preservados. Pendente invalidacao do pipeline superior e homologacao artistica. PR #219, WIP=1, R$0.
+
+## 2026-12-22 - Layered motion
+
+Compositor multicamadas validado em render Full HD sintetico. Validacao de assets e identidade adicionadas. Consulte docs/checkpoints/MVP2-LAYERED-MOTION.md. Proxima etapa: integrar ao FFmpeg oficial e ao cache existente. WIP=1, R$0, tema indefinido.
+
 ## 2026-12-22 - Parallax experimental
 
 Piloto Full HD de 8 segundos e 200 frames concluido. CI PR 218: 9 checks PASS antes da atualizacao documental. Proxima etapa: integrar composicao multicamadas ao FFmpeg existente, preservando cache, manifesto de audio e gates. MVP1 congelado, WIP=1, R$0, tema indefinido.
