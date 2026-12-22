@@ -2,6 +2,10 @@ name: A2 Blender feasibility
 on:
   workflow_dispatch:
     inputs:
+      comparison:
+        description: "Compare 8, 16, 32 and 64 samples in the same scene"
+        type: boolean
+        default: false
       confirm_free_runner:
         description: "Confirm runner and package installation have no incremental charge"
         required: true
@@ -26,6 +30,7 @@ jobs:
           blender --version
           dpkg-query -W blender
       - name: Render isolated still
+        if: inputs.comparison == false
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -33,6 +38,17 @@ jobs:
           /usr/bin/time -v -o evidence/resources.txt timeout -k 10s 300s blender -b -t 2 --python-exit-code 1 --python video-biblico-pipeline/scripts/a2_blender_probe.py -- --output evidence/render
           test -s evidence/render/preview.png
           sha256sum evidence/render/preview.png > evidence/sha256.txt
+      - name: Compare bounded sample counts
+        if: inputs.comparison == true
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          blender --version > evidence/version.txt
+          for samples in 8 16 32 64; do
+            /usr/bin/time -v -o "evidence/resources-${samples}.txt" timeout -k 10s 120s blender -b -t 2 --python-exit-code 1 --python video-biblico-pipeline/scripts/a2_blender_probe.py -- --samples "$samples" --output "evidence/render-${samples}"
+            test -s "evidence/render-${samples}/preview.png"
+            sha256sum "evidence/render-${samples}/preview.png" >> evidence/sha256.txt
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
