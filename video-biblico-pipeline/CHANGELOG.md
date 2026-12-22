@@ -650,3 +650,11 @@ Novidades:
 - Rejeita duplicação de bundle/identidade de exportação; não mistura escalas,
   nem preenche lacunas. Reusa índice comum de evidências.
 - Quatro regressões sintéticas adicionais; nenhum novo provedor ou consulta.
+
+
+## 2026-12-22 - MVP2 cinematic direction
+
+- Optional scene direction and image prompt integration.
+- Seven smooth camera motions with backward compatibility.
+- 110 focused tests passed; synthetic Full HD render verified.
+- Artistic qualification and operational integration pending.

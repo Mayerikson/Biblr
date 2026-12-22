@@ -751,6 +751,11 @@ def _motion_filter(motion: str, frames: int, w: int, h: int, fps: int) -> str:
     # Legacy workspaces used the Portuguese alias "fixo" for a static camera.
     if motion == "fixo":
         motion = "static"
+    smooth = motion.endswith("_smooth")
+    if smooth:
+        motion = motion[:-7]
+        if motion not in {"zoom_in", "zoom_out", "zoom_in_slow", "zoom_out_slow", "pan_left", "pan_right", "tilt_up"}:
+            raise ValueError("unsupported smooth camera motion")
     if motion not in SUPPORTED_MOTIONS:
         raise ValueError(f"movimento de câmera não suportado: {motion}")
     center = "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
@@ -770,6 +775,9 @@ def _motion_filter(motion: str, frames: int, w: int, h: int, fps: int) -> str:
         z = f"z='1.18+0.04*on/{d}':{center}"
     else:
         z = zooms[motion]
+    if smooth:
+        t = f"(on/{max(d-1,1)})"
+        z = z.replace(f"on/{d}", f"({t}*{t}*(3-2*{t}))")
     return f"{pre},zoompan={z}:d={d}:s={w}x{h}:fps={fps},format=yuv420p"
 
 

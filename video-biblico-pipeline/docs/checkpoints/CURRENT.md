@@ -1,3 +1,7 @@
+## 2026-12-22 - Direcao cinematografica e movimento suave
+
+PR #218: 110 testes locais PASS. Direcao por cena e storyboard, prompts e sete movimentos suaves implementados como recursos opcionais. Render sintetico Full HD PASS. Consulte docs/checkpoints/MVP2-CINEMATIC-DIRECTION.md. Proxima etapa: profundidade e movimento independente. Homologacao artistica pendente. WIP=1, R$0, tema indefinido.
+
 ## 2026-12-22 - Continuidade audiovisual
 
 PR #217 MERGED, CI 9/9 PASS. Nova frente audiovisual: auditoria de personagens e plano de comparacao visual implementados, 59 testes locais PASS. Consulte docs/checkpoints/MVP2-VISUAL-CONTINUITY.md. Proxima etapa: direcao cinematografica e atuacao. Inspecao visual real pendente. WIP=1, R$0, MVP1 preservado, tema comercial indefinido.
