@@ -71,3 +71,16 @@ def test_sheet_registry_integrity(tmp_path):
     refs["robot"][0]["sha256"] = "bad"
     with pytest.raises(VisualBibleError):
         validate_character_sheet(tmp_path, characters(), refs)
+
+
+def test_sheet_board_reuses_media_contract():
+    from vbp.character_sheet import character_sheet_board
+    board = character_sheet_board(characters())
+    assert board == character_sheet_board(characters())
+    scenes = board["cenas"]
+    assert len(scenes) == 16
+    assert len({s["id"] for s in scenes}) == 16
+    for scene in scenes:
+        assert scene["prompt_imagem"] == scene["character_sheet_slot"]["prompt"]
+    assert len({s["seed"] for s in scenes[:8]}) == 1
+    assert scenes[0]["seed"] != scenes[8]["seed"]
