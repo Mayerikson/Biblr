@@ -249,3 +249,53 @@ def test_check_cannot_reference_unknown_visual_source():
     historical["reference_ids"] = ["REF-DOES-NOT-EXIST"]
     with pytest.raises(VisualBibleError, match="reference_ids desconhecido"):
         evaluate_visual_bible(item)
+
+
+def character_episode():
+    from copy import deepcopy
+    item = bible()
+    item["character_bible"] = [
+        dict(entity_id="explorer", identity_version="1", appearance="Short hair",
+             wardrobe_version="1", wardrobe="Green jacket"),
+        dict(entity_id="robot", identity_version="1", appearance="Oval body",
+             wardrobe_version="1", wardrobe="Blue shell"),
+    ]
+    item["scenes"][0]["continuity"]["characters"] = [
+        dict(entity_id=c["entity_id"], identity_version="1", wardrobe_version="1",
+             description=c["appearance"], provenance="INFERRED",
+             inference_basis="Original synthetic fixture")
+        for c in item["character_bible"]
+    ]
+    for scene_id, shot in [(2, "medium"), (3, "close_up")]:
+        scene = deepcopy(item["scenes"][0])
+        scene["scene_id"] = scene_id
+        scene["composition"] = {"shot": shot, "movement": "static"}
+        item["scenes"].append(scene)
+    return item
+
+
+def test_character_identity_three_shots():
+    report = evaluate_visual_bible(character_episode(), storyboard_scene_ids=[1, 2, 3])
+    assert report["storyboard_coverage"]["complete"]
+    assert len(report["character_bible"]) == 2
+    for scene in report["scenes"]:
+        assert [c["entity_id"] for c in scene["continuity"]["characters"]] == ["explorer", "robot"]
+        assert all(c["identity_version"] == "1" for c in scene["continuity"]["characters"])
+    assert report["publication_eligible"] is False
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("entity_id", "unknown"),
+    ("identity_version", "2"),
+    ("wardrobe_version", "2"),
+    ("identity_version", None),
+])
+def test_character_scene_identity_mismatch(field, value):
+    item = character_episode()
+    item["scenes"][1]["continuity"]["characters"][0][field] = value
+    with pytest.raises(VisualBibleError, match=field):
+        evaluate_visual_bible(item)
+
+
+def test_legacy_report_does_not_add_character_bible():
+    assert "character_bible" not in evaluate_visual_bible(bible())
