@@ -1,25 +1,36 @@
 """Local evidence catalog; integrity is not reviewer authentication."""
 import json
+import os
+import tempfile
 from hashlib import sha256
 from pathlib import Path
 from .review_artifacts import audiovisual_sample
 
 SCHEMA = "biblr.benchmark-evidence.v1"
+MAX_RECORD_BYTES = 1024 * 1024
 
 def store_audiovisual_sample(root, row, review, media_bytes, **options):
     sample = audiovisual_sample(row, review, media_bytes, **options)
     record = {"schema": SCHEMA, "sample": sample}
     payload = json.dumps(record, sort_keys=True, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    if len(payload) > MAX_RECORD_BYTES:
+        raise ValueError("evidence record too large")
     digest = sha256(payload).hexdigest()
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
     path = root / (digest + ".json")
+    fd, temporary = tempfile.mkstemp(dir=root, suffix=".tmp")
     try:
-        with path.open("xb") as handle:
+        with os.fdopen(fd, "wb") as handle:
             handle.write(payload)
-    except FileExistsError:
-        if path.read_bytes() != payload:
-            raise ValueError("catalog integrity mismatch")
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            load_evidence(root, digest)
+    finally:
+        os.unlink(temporary)
     return digest
 
 def load_evidence(root, digest):
@@ -28,7 +39,12 @@ def load_evidence(root, digest):
     path = Path(root) / (digest + ".json")
     if path.is_symlink():
         raise ValueError("symlink evidence forbidden")
-    payload = path.read_bytes()
+    if not path.is_file():
+        raise ValueError("evidence is not a regular file")
+    with path.open("rb") as handle:
+        payload = handle.read(MAX_RECORD_BYTES + 1)
+    if len(payload) > MAX_RECORD_BYTES:
+        raise ValueError("evidence record too large")
     if sha256(payload).hexdigest() != digest:
         raise ValueError("catalog integrity mismatch")
     record = json.loads(payload)
