@@ -12,6 +12,7 @@ import wave
 from . import voices
 from .audio_analysis import measure_loudness
 from .pcm_analysis import analyze_pcm
+from .audio_pauses import analyze_quiet_intervals
 from .state import sha256_file
 from .local_files import pinned_directory
 from .voice_capture import CaptureLedgerError, _document, capture_origin
@@ -103,7 +104,8 @@ def _read_capture(root: Path, provider: str, expected: dict, output: Path, accep
             raise ValueError("captura normalizada duplicada")
         measurements = {"original": measure_loudness(original),
                         "normalized": measure_loudness(normalized),
-                        "normalized_pcm": analyze_pcm(normalized)}
+                        "normalized_pcm": analyze_pcm(normalized),
+                        "quiet_intervals": analyze_quiet_intervals(normalized)}
         normalized.replace(final)
     return {"status": "PASS", "original": name, "original_sha256": digest,
             "normalized": final.name, "normalized_sha256": normalized_sha256,
