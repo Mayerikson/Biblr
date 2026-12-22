@@ -269,3 +269,63 @@ def test_multi_rig_renderer_end_to_end(tmp_path,cfg,monkeypatch):
     (actors/"actor_b__body.png").unlink()
     with pytest.raises(StageResult,match="invalid character scene"):
         renderer.render(request)
+
+
+def test_procedural_gait_renderer_end_to_end(tmp_path,cfg):
+    import json, subprocess
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        pytest.skip("FFmpeg unavailable")
+    cfg["video"].update(largura=320,altura=180,fps=25)
+    cfg["narracao"].update(provedor="silencio")
+    ep=tmp_path/"procedural_episode"
+    layers=ep/"imagens"/"layers"/"cena_001"
+    actors=ep/"imagens"/"characters"/"cena_001"
+    layers.mkdir(parents=True)
+    actors.mkdir(parents=True)
+    (ep/"audio").mkdir()
+    Image.new("RGB",(320,180),(30,50,80)).save(ep/"imagens"/"cena_001.png")
+    Image.new("RGB",(384,180),(30,50,80)).save(layers/"background.png")
+    for role in ("middle","foreground"):
+        image=Image.new("RGBA",(384,180))
+        ImageDraw.Draw(image).rectangle((300,40,340,140),fill=(20,180,50,255))
+        image.save(layers/(role+".png"))
+    for name,color in (("body","yellow"),("left","cyan"),("right","magenta")):
+        image=Image.new("RGBA",(20,20))
+        ImageDraw.Draw(image).rectangle((2,2,17,17),fill=color)
+        image.save(actors/("actor__"+name+".png"))
+    with wave.open(str(ep/"audio"/"cena_001.wav"),"wb") as audio:
+        audio.setparams((1,2,44100,0,"NONE","not compressed"))
+        audio.writeframes(bytes(88200*2))
+    motion=dict(start=40,end=120,duration=32,interval=8,lane=12,lift=5,root_y=80,foot_y=25)
+    rig=dict(id="actor",parts=[dict(id=n,parent=p,pivot=[10,10]) for n,p in
+             (("body",None),("left","body"),("right","body"))],
+             gait=dict(root="body",left="left",right="right",motion=motion))
+    scene=dict(id=1,texto="Personagem caminha.",plano="medio",movimento="static",
+               layered_motion=dict(overscan=64,offsets=[0,0,0]),multi_character_rigging=[rig])
+    board=json.loads(json.dumps({"cenas":[scene]}))
+    renderer=load_renderer(cfg)
+    request=RenderRequest(board,ep,cfg,"procedural-test")
+    assert renderer.validate(request)==[]
+    result=renderer.render(request)
+    assert abs(result["duracao_s"]-2)<0.15
+    final=ep/"video.mp4"
+    probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(final)],timeout=30))
+    assert {s["codec_type"] for s in probe["streams"]}=={"video","audio","subtitle"}
+    raw=subprocess.check_output(["ffmpeg","-v","error","-i",str(final),"-map","0:v:0","-fps_mode","passthrough","-f","rawvideo","-pix_fmt","rgb24","pipe:1"],timeout=30)
+    size=320*180*3
+    assert len(raw)==50*size
+    for frame,x in ((raw[:size],40),(raw[-size:],120)):
+        r,g,b=Image.frombytes("RGB",(320,180),frame).getpixel((x,80))
+        assert r>180 and g>180 and b<100
+    stamp=ep/"clipes"/"cena_001.hash"
+    clip=ep/"clipes"/"cena_001.mp4"
+    identity=stamp.read_text()
+    modified=clip.stat().st_mtime_ns
+    renderer.render(request)
+    assert clip.stat().st_mtime_ns==modified
+    board["cenas"][0]["multi_character_rigging"][0]["gait"]["motion"]["end"]=140
+    renderer.render(request)
+    assert stamp.read_text()!=identity
+    board["cenas"][0]["multi_character_rigging"][0]["gait"]["motion"]["duration"]=64
+    with pytest.raises(StageResult,match="invalid character scene"):
+        renderer.render(request)
