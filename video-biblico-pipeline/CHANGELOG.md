@@ -1,3 +1,7 @@
+## 2026-12-22 - PR 222: Multi Character Acting
+
+Motor multi-rig integrado ao renderer oficial. Dois personagens articulados, identidade independente, cache deterministico e limites globais. 123 testes locais PASS e CI inicial 9/9 PASS. Benchmark da camada Full HD: 6.872s para 100 frames. Piloto integrado: 300 frames, tres cenas, 12.024s de video em 36.412s de processamento. Script reproduzivel registrado. Homologacao artistica NOT_ASSESSED. Auditoria transversal complementar pendente. CI final e merge pendentes. WIP=1, R$0, MVP1 preservado, tema comercial indefinido.
+
 ## 2026-12-22 - PR 221: fechamento tecnico local
 
 Rigging hierarquico integrado ao renderer oficial. Benchmark Full HD: 33.725s para 4.863s, ganho de 6.93x, reducao de 85.58 por cento e pixels decodificados identicos. Protecoes operacionais validadas. Regressao inicial: 1554 PASS, 2 FAIL e 183 subtestes PASS. Corrigido isolamento dos testes OpenRouter e autoridade de voz, sem alterar seguranca de producao. Regressao direcionada final: 108 PASS em 20.84s; modulos corrigidos: 23 PASS em 8.69s. CI geral e merge pendentes. Homologacao artistica NOT_ASSESSED. WIP=1, R$0, MVP1 preservado, tema comercial indefinido.
