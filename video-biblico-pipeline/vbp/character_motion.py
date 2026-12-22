@@ -67,3 +67,84 @@ def compose_character_frame(background, characters, frames, frame):
         sprite,position = transform_character(image,transform)
         canvas.alpha_composite(sprite,dest=position)
     return canvas
+
+
+def character_layer_frames(width,height,characters,frames):
+    from PIL import Image
+    if any(type(v) is not int or not 1 <= v <= 4096 for v in (width,height)):
+        raise ValueError("invalid character canvas")
+    if not isinstance(characters,(list,tuple)) or not 1 <= len(characters) <= 16:
+        raise ValueError("invalid character count")
+    for image,keys in characters:
+        validate_trajectory(keys,frames)
+    background = Image.new("RGBA",(width,height))
+    for frame in range(frames):
+        yield compose_character_frame(background,characters,frames,frame)
+
+
+def prepare_character_assets(scene,episode_dir,frames):
+    from pathlib import Path
+    from PIL import Image
+    import hashlib,json,re,io
+    specs = scene.get("character_motion")
+    if not isinstance(specs,list) or not 1 <= len(specs) <= 16:
+        raise ValueError("invalid character specification")
+    if type(scene.get("id")) is not int or scene["id"] <= 0:
+        raise ValueError("invalid scene id")
+    root = Path(episode_dir).resolve(strict=True)
+    directory = root / "imagens" / "characters" / f"cena_{scene[chr(105)+chr(100)]:03d}"
+    characters,records,seen = [],[],set()
+    total_pixels = 0
+    for spec in specs:
+        if not isinstance(spec,dict) or set(spec)!={"id","keyframes"}:
+            raise ValueError("invalid character fields")
+        name = spec["id"]
+        if not isinstance(name,str) or not re.fullmatch("[a-zA-Z0-9_-]{1,64}",name) or name.casefold() in seen:
+            raise ValueError("invalid or duplicate character id")
+        seen.add(name.casefold())
+        keys = spec["keyframes"]
+        validate_trajectory(keys,frames)
+        path = directory / (name+".png")
+        if any(x.is_symlink() for x in (path,directory,directory.parent,directory.parent.parent)):
+            raise ValueError("symbolic links not allowed")
+        path = path.resolve(strict=True)
+        if not path.is_relative_to(root) or not path.is_file() or path.stat().st_size > 16*1024*1024:
+            raise ValueError("invalid character asset")
+        with path.open("rb") as stream:
+            data = stream.read(16*1024*1024+1)
+        if len(data)>16*1024*1024:
+            raise ValueError("character asset too large")
+        with Image.open(io.BytesIO(data)) as source:
+            if source.format != "PNG" or max(source.size)>2048:
+                raise ValueError("invalid character image")
+            total_pixels += source.width*source.height
+            if total_pixels>32*1024*1024:
+                raise ValueError("character memory limit exceeded")
+            image = source.convert("RGBA")
+        alpha = image.getchannel("A").getextrema()
+        if alpha[0]==255 or alpha[1]==0:
+            raise ValueError("invalid character transparency")
+        characters.append((image,keys))
+        records.append({"id":name,"sha256":hashlib.sha256(data).hexdigest(),"keyframes":keys})
+    identity = hashlib.sha256(json.dumps({"version":"character-motion-v1","frames":frames,"characters":records},sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    return characters,identity
+
+
+def encode_character_layer(target,width,height,fps,frames,characters):
+    import subprocess
+    if type(fps) is not int or not 1 <= fps <= 120:
+        raise ValueError("invalid frame rate")
+    if frames > fps*120:
+        raise ValueError("character scene exceeds 120 seconds")
+    args = ["ffmpeg","-hide_banner","-loglevel","error","-y","-f","rawvideo","-pixel_format","rgba","-video_size",f"{width}x{height}","-framerate",str(fps),"-i","pipe:0","-an","-c:v","ffv1","-pix_fmt","bgra",str(target)]
+    with subprocess.Popen(args,stdin=subprocess.PIPE) as proc:
+        try:
+            for image in character_layer_frames(width,height,characters,frames):
+                proc.stdin.write(image.tobytes())
+            proc.stdin.close()
+            if proc.wait(timeout=120)!=0:
+                raise ValueError("character layer encoding failed")
+        except BaseException:
+            proc.kill()
+            proc.wait()
+            raise

@@ -16,3 +16,20 @@
 - Articulacao corporal e lip sync: nao implementados.
 - Homologacao artistica: NOT_ASSESSED.
 - MVP1 preservado, tema comercial indefinido, WIP=1.
+
+## Integracao operacional
+
+- FFmpegRenderer integrado ao movimento independente de personagens.
+- Camada RGBA intermediaria FFV1 sem perdas.
+- Composicao entre middle e foreground com oclusao.
+- Cache combinado: assets, trajetorias, cenario, audio e configuracao.
+- 131 testes locais PASS em 57.53 segundos.
+- Teste integrado: dois personagens, 320x180, 25 FPS, 50 frames, 2 segundos.
+- Streams de video, audio e legendas confirmados.
+- Movimento, oclusao, cache e bloqueio de asset ausente: PASS.
+- Extracao de frames corrigida com fps_mode passthrough.
+- Deslocamento inicial apos mux: 22.969 ms; sincronizacao labial nao avaliada.
+- Piloto sintetico, audio silencioso, homologacao artistica NOT_ASSESSED.
+- Limites operacionais FFV1 pendentes de qualificacao.
+- Custo externo R$0. MVP1 preservado.
+- Proxima etapa proposta: articulacao corporal modular.

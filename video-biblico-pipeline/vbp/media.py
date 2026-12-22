@@ -855,12 +855,36 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                 except (OSError,ValueError) as exc:
                     raise StageResult("BLOCKED", f"invalid layered scene: {stem}") from exc
                 key = sha256_text("ffmpeg-layered-1",identity,digest,crf,str(preset))
+            animated = "character_motion" in sc
+            if animated:
+                if not layered:
+                    raise StageResult("BLOCKED", "character motion requires layered scene")
+                from .character_motion import prepare_character_assets, encode_character_layer
+                from .layered_motion import layered_motion_filter
+                try:
+                    characters, character_identity = prepare_character_assets(sc,ep_dir,frames)
+                    if frames>fps*120:
+                        raise ValueError("character scene exceeds duration limit")
+                    spec = sc["layered_motion"]
+                    graph = layered_motion_filter(w,h,fps,frames,spec["overscan"],spec["offsets"],characters=True)
+                    key = sha256_text("ffmpeg-characters-1",key,character_identity,graph)
+                except (OSError,ValueError) as exc:
+                    raise StageResult("BLOCKED", f"invalid character scene: {stem}") from exc
             stamp = clips / f"{stem}.hash"
             if out.exists() and stamp.exists() and stamp.read_text() == key:
                 continue  # clipe já renderizado com as mesmas entradas
             stamp.unlink(missing_ok=True)
             if layered:
-                run(["ffmpeg","-y","-loglevel","error",*visual_inputs,"-i",str(aud),"-filter_complex",graph,"-map","[v]","-map","3:a","-frames:v",str(frames),"-c:v","libx264","-preset",preset,"-crf",crf,"-r",str(fps),"-c:a","aac","-b:a","128k","-ar","44100","-shortest",str(out)])
+                audio_index = 3
+                if animated:
+                    target = Path(staging) / "characters.mkv"
+                    try:
+                        encode_character_layer(target,w,h,fps,frames,characters)
+                    except (OSError,ValueError) as exc:
+                        raise StageResult("BLOCKED", f"character encoding failed: {stem}") from exc
+                    visual_inputs.extend(["-i",str(target)])
+                    audio_index = 4
+                run(["ffmpeg","-y","-loglevel","error",*visual_inputs,"-i",str(aud),"-filter_complex",graph,"-map","[v]","-map",f"{audio_index}:a","-frames:v",str(frames),"-c:v","libx264","-preset",preset,"-crf",crf,"-r",str(fps),"-c:a","aac","-b:a","128k","-ar","44100","-shortest",str(out)])
             else:
                 vf = _motion_filter(motion, math.ceil(dur * fps), w, h, fps)
                 run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
