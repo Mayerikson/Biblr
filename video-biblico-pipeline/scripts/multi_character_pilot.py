@@ -30,20 +30,32 @@ args = parser.parse_args()
 # Validate all inputs before creating the episode workspace.
 voice_inputs = {}
 if args.audio_manifest:
-    manifest = json.loads(args.audio_manifest.read_text(encoding='utf-8'))
+    with args.audio_manifest.open('rb') as handle:
+        payload = handle.read(16385)
+    if len(payload) > 16384:
+        raise ValueError('Manifest exceeds pilot limit')
+    manifest = json.loads(payload)
     if not isinstance(manifest, list) or len(manifest) != 3:
         raise ValueError('Expected three scene audio entries')
     for entry in manifest:
+        if not isinstance(entry, dict) or set(entry) != {'scene', 'text', 'wav', 'sha256'}:
+            raise ValueError('Invalid manifest entry')
         shot = entry['scene']
         if type(shot) is not int or shot not in (1, 2, 3) or shot in voice_inputs:
             raise ValueError('Invalid or duplicate scene')
         text = entry['text']
         if not isinstance(text, str) or not text.strip() or len(text) > 300:
             raise ValueError('Invalid scene text')
-        source = args.audio_manifest.parent / entry['wav']
-        if source.stat().st_size > 1_000_000:
+        name = entry['wav']
+        if not isinstance(name, str) or Path(name).name != name or not name.endswith('.wav') or '/' in name or '\\' in name:
+            raise ValueError('Expected local WAV filename')
+        source = args.audio_manifest.parent / name
+        if source.is_symlink() or not source.is_file():
+            raise ValueError('Expected regular local WAV')
+        with source.open('rb') as handle:
+            raw = handle.read(1_000_001)
+        if len(raw) > 1_000_000:
             raise ValueError('WAV exceeds pilot limit')
-        raw = source.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
         if digest != entry['sha256']:
             raise ValueError('Audio digest mismatch')
