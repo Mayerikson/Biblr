@@ -1,3 +1,7 @@
+## 2026-12-22 - Character rigging foundation
+
+Hierarquia corporal e pivos implementados. 64 testes locais PASS. Piloto e integracao operacional pendentes. WIP=1, R$0, MVP1 preservado.
+
 ## 2026-12-22 - Character motion Full HD qualification
 
 PR #220: benchmark FFV1 Full HD PASS, 250 frames em 12.327s, 10785202 bytes, 20.28 FPS. Integracao tecnica validada. Limites operacionais globais e homologacao artistica permanecem pendentes. Proxima etapa proposta: articulacao corporal modular. WIP=1, R$0, MVP1 preservado.
