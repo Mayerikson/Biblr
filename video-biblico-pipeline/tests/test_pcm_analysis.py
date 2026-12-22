@@ -27,3 +27,13 @@ def test_full_scale(tmp_path):
     assert result["full_scale_samples"] == 2
     assert result["quiet_sample_fraction"] == 0.5
     assert result["clipping_confirmed"] is False
+
+
+def test_crest_and_window_levels(tmp_path):
+    path = tmp_path / "windows.wav"
+    write_pcm(path, [4194304] * 48000 + [0] * 48000 + [0])
+    result = analyze_pcm(path)
+    assert result["one_second_rms_dbfs"][0] == pytest.approx(-6.0206)
+    assert result["one_second_rms_dbfs"][1] is None
+    assert result["partial_window_samples"] == 1
+    assert result["crest_factor_db"] == pytest.approx(3.01035, abs=0.001)
