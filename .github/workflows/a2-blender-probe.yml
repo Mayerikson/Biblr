@@ -2,6 +2,10 @@ name: A2 Blender feasibility
 on:
   workflow_dispatch:
     inputs:
+      oidn_comparison:
+        description: "Compare official Blender 4.5.17 CPU denoising off/on"
+        type: boolean
+        default: false
       comparison:
         description: "Compare 8, 16, 32 and 64 samples in the same scene"
         type: boolean
@@ -24,13 +28,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install distribution Blender and record version
+        if: inputs.oidn_comparison == false
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends blender
           blender --version
           dpkg-query -W blender
       - name: Render isolated still
-        if: inputs.comparison == false
+        if: inputs.comparison == false && inputs.oidn_comparison == false
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -39,7 +44,7 @@ jobs:
           test -s evidence/render/preview.png
           sha256sum evidence/render/preview.png > evidence/sha256.txt
       - name: Compare bounded sample counts
-        if: inputs.comparison == true
+        if: inputs.comparison == true && inputs.oidn_comparison == false
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -48,6 +53,34 @@ jobs:
             /usr/bin/time -v -o "evidence/resources-${samples}.txt" timeout -k 10s 120s blender -b -t 2 --python-exit-code 1 --python video-biblico-pipeline/scripts/a2_blender_probe.py -- --samples "$samples" --output "evidence/render-${samples}"
             test -s "evidence/render-${samples}/preview.png"
             sha256sum "evidence/render-${samples}/preview.png" >> evidence/sha256.txt
+          done
+      - name: Compare official Blender CPU OIDN
+        if: inputs.oidn_comparison == true
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd "$RUNNER_TEMP"
+          base=https://download.blender.org/release/Blender4.5
+          archive=blender-4.5.17-linux-x64.tar.xz
+          curl --fail --location --max-time 180 --max-filesize 450000000 --output "$archive" "$base/$archive"
+          curl --fail --location --max-time 30 --max-filesize 16384 --output checksums.txt "$base/blender-4.5.17.sha256"
+          awk -v f="$archive" '$2 == f || $2 == "*" f {print}' checksums.txt > selected.sha256
+          test "$(wc -l < selected.sha256)" -eq 1
+          sha256sum --check selected.sha256
+          cp selected.sha256 "$GITHUB_WORKSPACE/evidence/distribution.sha256"
+          tar -xf "$archive"
+          bin="$RUNNER_TEMP/blender-4.5.17-linux-x64/blender"
+          cd "$GITHUB_WORKSPACE"
+          "$bin" --version > evidence/version.txt
+          for samples in 8 16 32; do
+            for mode in off on; do
+              flags=()
+              if [ "$mode" = on ]; then flags+=(--denoise); fi
+              label="$samples-$mode"
+              /usr/bin/time -v -o "evidence/resources-$label.txt" timeout -k 10s 75s "$bin" -b -t 2 --python-exit-code 1 --python video-biblico-pipeline/scripts/a2_blender_probe.py -- --samples "$samples" "${flags[@]}" --output "evidence/render-$label"
+              test -s "evidence/render-$label/preview.png"
+              sha256sum "evidence/render-$label/preview.png" >> evidence/sha256.txt
+            done
           done
       - uses: actions/upload-artifact@v4
         if: always()
