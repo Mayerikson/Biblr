@@ -54,3 +54,67 @@ def test_layered_renderer_end_to_end(tmp_path,cfg,monkeypatch):
     (directory / "middle.png").unlink()
     with pytest.raises(StageResult,match="invalid layered scene"):
         renderer.render(request)
+
+
+def test_character_renderer_end_to_end(tmp_path,cfg,monkeypatch):
+    import subprocess,json
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        pytest.skip("FFmpeg unavailable")
+    cfg["video"].update(largura=320,altura=180,fps=25)
+    cfg["narracao"].update(provedor="silencio")
+    ep = tmp_path / "EP"
+    layers = ep / "imagens" / "layers" / "cena_001"
+    actors = ep / "imagens" / "characters" / "cena_001"
+    layers.mkdir(parents=True)
+    actors.mkdir(parents=True)
+    (ep / "audio").mkdir()
+    Image.new("RGB",(320,180),(30,50,80)).save(ep / "imagens" / "cena_001.png")
+    Image.new("RGB",(384,180),(30,50,80)).save(layers / "background.png")
+    for role,color,x in [("middle",(20,180,50,255),300),("foreground",(220,40,30,255),180)]:
+        image = Image.new("RGBA",(384,180))
+        ImageDraw.Draw(image).rectangle((x,40,x+40,140),fill=color)
+        image.save(layers / (role+".png"))
+    specs = []
+    for name,color,x0,x1,y in [("actor_a",(250,250,30,255),40,168,90),("actor_b",(30,200,250,255),280,240,150)]:
+        sprite = Image.new("RGBA",(40,40))
+        ImageDraw.Draw(sprite).rectangle((5,5,34,34),fill=color)
+        sprite.save(actors / (name+".png"))
+        specs.append({"id":name,"keyframes":[dict(frame=0,x=x0,y=y,scale=1,rotation=0),dict(frame=49,x=x1,y=y,scale=1,rotation=0)]})
+    with wave.open(str(ep / "audio" / "cena_001.wav"),"wb") as audio:
+        audio.setparams((1,2,44100,0,"NONE","not compressed"))
+        audio.writeframes(bytes(44100*2*2))
+    scene = {"id":1,"texto":"Dois personagens em movimento.","plano":"medio","movimento":"static","layered_motion":{"overscan":64,"offsets":[0,0,0]},"character_motion":specs}
+    board = {"cenas":[scene]}
+    monkeypatch.setattr(media,"make_thumbnail",lambda *args:None)
+    renderer = load_renderer(cfg)
+    request = RenderRequest(board,ep,cfg,"character-test")
+    assert renderer.validate(request)==[]
+    result = renderer.render(request)
+    assert result["audio_inputs"]["cena_001"]["arquivo"]=="cena_001.wav"
+    final = ep / "video.mp4"
+    assert abs(media.probe_duration(final)-2)<0.15
+    probe = json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(final)]))
+    assert {stream["codec_type"] for stream in probe["streams"]}>={"video","audio","subtitle"}
+    data = subprocess.check_output(["ffmpeg","-v","error","-i",str(final),"-map","0:v:0","-fps_mode","passthrough","-f","rawvideo","-pix_fmt","rgb24","pipe:1"],timeout=30)
+    size = 320*180*3
+    assert len(data)==50*size
+    first = Image.frombytes("RGB",(320,180),data[:size])
+    last = Image.frombytes("RGB",(320,180),data[-size:])
+    r,g,b = first.getpixel((40,90))
+    assert r>180 and g>180 and b<100
+    r,g,b = last.getpixel((168,90))
+    assert r>150 and g<100 and b<100
+    r,g,b = last.getpixel((240,150))
+    assert r<100 and g>140 and b>150
+    stamp = ep / "clipes" / "cena_001.hash"
+    clip = ep / "clipes" / "cena_001.mp4"
+    identity = stamp.read_text()
+    modified = clip.stat().st_mtime_ns
+    renderer.render(request)
+    assert clip.stat().st_mtime_ns==modified
+    specs[0]["keyframes"][1]["x"]=120
+    renderer.render(request)
+    assert stamp.read_text()!=identity
+    (actors / "actor_a.png").unlink()
+    with pytest.raises(StageResult,match="invalid character scene"):
+        renderer.render(request)

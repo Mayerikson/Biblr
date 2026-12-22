@@ -1,7 +1,7 @@
 """Deterministic layered motion filters for the existing FFmpeg renderer."""
 
 
-def layered_motion_filter(width: int, height: int, fps: int, frames: int, overscan: int, offsets: tuple[int, int, int]) -> str:
+def layered_motion_filter(width: int, height: int, fps: int, frames: int, overscan: int, offsets: tuple[int, int, int], characters: bool = False) -> str:
     for value in (width, height, fps, frames, overscan):
         if type(value) is not int or value <= 0:
             raise ValueError("invalid composition dimensions")
@@ -17,7 +17,12 @@ def layered_motion_filter(width: int, height: int, fps: int, frames: int, oversc
     for i, (name, offset) in enumerate(zip(("bg", "mid", "fg"), offsets)):
         x = f"{overscan//2}+({offset})*({ease})"
         filters.append(f"[{i}:v]fps={fps},format=rgba,crop={width}:{height}:x='{x}':y=0[{name}]")
-    filters.extend(("[bg][mid]overlay=0:0:shortest=1[a]", "[a][fg]overlay=0:0:shortest=1,format=yuv420p[v]"))
+    if type(characters) is not bool:
+        raise ValueError("invalid character layer flag")
+    if characters:
+        filters.extend(("[bg][mid]overlay=0:0:shortest=1[a]", "[a][3:v]overlay=0:0:shortest=1[b]", "[b][fg]overlay=0:0:shortest=1,format=yuv420p[v]"))
+    else:
+        filters.extend(("[bg][mid]overlay=0:0:shortest=1[a]", "[a][fg]overlay=0:0:shortest=1,format=yuv420p[v]"))
     return ";".join(filters)
 
 

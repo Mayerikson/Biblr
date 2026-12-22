@@ -1,3 +1,15 @@
+## 2026-12-22 - Character motion Full HD qualification
+
+PR #220: benchmark FFV1 Full HD PASS, 250 frames em 12.327s, 10785202 bytes, 20.28 FPS. Integracao tecnica validada. Limites operacionais globais e homologacao artistica permanecem pendentes. Proxima etapa proposta: articulacao corporal modular. WIP=1, R$0, MVP1 preservado.
+
+## 2026-12-22 - Character motion integration
+
+PR #220: 131 testes locais PASS. Movimento independente integrado ao FFmpegRenderer, composicao multicamadas, oclusao, audio, legendas e cache. Piloto tecnico aprovado. Homologacao artistica e qualificacao operacional FFV1 pendentes. Proxima etapa proposta: articulacao corporal modular. R$0, WIP=1, MVP1 preservado, tema comercial indefinido.
+
+## 2026-12-22 - Character motion pilot
+
+106 testes PASS. Piloto Full HD com dois personagens independentes: 4 segundos renderizados em 4.277 segundos. Proxima etapa: integracao ao FFmpegRenderer e cache. Homologacao artistica pendente. R$0, WIP=1.
+
 ## 2026-12-22 - Layered motion: fechamento tecnico
 
 104 testes locais PASS. Auditoria do pipeline confirma execucao de RENDER e preservacao dos gates. Cache multicamadas integrado. Homologacao artistica pendente. Proxima frente: movimento independente de personagens. WIP=1, R$0, tema indefinido.
