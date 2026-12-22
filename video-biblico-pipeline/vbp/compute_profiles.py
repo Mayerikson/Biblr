@@ -12,7 +12,7 @@ class ComputeProfile:
 PROFILES = {
     "economico": ComputeProfile("economico", 1, 40, 60, False),
     "equilibrado": ComputeProfile("equilibrado", 2, 70, 75, True),
-    "desempenho": ComputeProfile("desempenho", 0, 90, 85, True),
+    "desempenho": ComputeProfile("desempenho", 4, 90, 85, True),
 }
 
 def get_compute_profile(name: str, *, cloud_opt_in: bool = False) -> dict:
