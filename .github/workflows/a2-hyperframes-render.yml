@@ -47,6 +47,18 @@ jobs:
           set -euo pipefail
           cd isolated
           timeout 30s env -i PATH="$PATH" HOME="$RUNNER_TEMP" CI=true node node_modules/hyperframes/bin/hyperframes.mjs --help > ../evidence/help.txt 2>&1
+      - name: Provision FFmpeg and verify runtime prerequisites
+        run: |
+          set -euo pipefail
+          {
+            if ! command -v ffmpeg || ! command -v ffprobe; then
+              timeout 90s sudo apt-get update
+              timeout 120s sudo apt-get install -y --no-install-recommends ffmpeg
+            fi
+            ffmpeg -version
+            ffprobe -version
+            command -v google-chrome || command -v chromium || true
+          } > evidence/runtime-preflight.txt 2>&1
       - name: Render original informative motion fixture
         run: |
           set -euo pipefail
