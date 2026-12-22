@@ -12,7 +12,10 @@ def main():
     parser.add_argument("--denoise", action="store_true")
     parser.add_argument("--directed", action="store_true")
     parser.add_argument("--frame", type=int, choices=(1, 96, 192), default=1)
+    parser.add_argument("--motion-preview", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+    if args.motion_preview and not (args.directed and args.denoise and args.samples == 8):
+        parser.error("motion preview requires directed scene, OIDN and 8 samples")
     args.output.mkdir(exist_ok=False)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -93,6 +96,15 @@ def main():
         aim(camera,(0,1,1.2))
         camera.keyframe_insert(data_path="location", frame=frame)
         camera.keyframe_insert(data_path="rotation_euler", frame=frame)
+    if args.motion_preview:
+        scene.render.resolution_percentage = 25
+        scene.render.image_settings.file_format = "PNG"
+        # Two seconds of contiguous camera motion, not a full eight-second shot.
+        for frame in range(73, 121):
+            scene.frame_set(frame)
+            scene.render.filepath = str(args.output.resolve() / f"frame-{frame:04d}.png")
+            bpy.ops.render.render(write_still=True)
+        return
     scene.frame_set(args.frame)
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(args.output.resolve() / "preview.png")
