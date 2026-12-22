@@ -808,6 +808,17 @@ def _render_audio_source(manifest: Manifest, stem: str, provider: str) -> tuple[
     return manifest.folder / name, digest
 
 
+def _valid_render_cache(out: Path, stamp: Path, key: str) -> bool:
+    try:
+        if out.is_symlink() or stamp.is_symlink() or not out.is_file() or not stamp.is_file():
+            return False
+        if out.stat().st_size <= 0 or stamp.stat().st_size > 256:
+            return False
+        return stamp.read_text() == key + "\n" + sha256_file(out)
+    except (OSError, UnicodeError):
+        return False
+
+
 def render(board: dict, ep_dir: Path, cfg) -> dict:
     require_ffmpeg()
     timeout = cfg.get_path("compute.render_command_timeout_seconds", None)
@@ -899,8 +910,8 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                 except (OSError,ValueError) as exc:
                     raise StageResult("BLOCKED", f"invalid character scene: {stem}") from exc
             stamp = clips / f"{stem}.hash"
-            if out.exists() and stamp.exists() and stamp.read_text() == key:
-                continue  # clipe já renderizado com as mesmas entradas
+            if _valid_render_cache(out, stamp, key):
+                continue  # clipe íntegro com as mesmas entradas
             stamp.unlink(missing_ok=True)
             if layered:
                 audio_index = 3
@@ -926,7 +937,7 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                      "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a",
                      "-c:v", "libx264", "-preset", preset, "-crf", crf, "-r", str(fps),
                      "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", str(out)])
-            stamp.write_text(key)
+            stamp.write_text(key + "\n" + sha256_file(out))
     concat_list = clips / "lista.txt"
     concat_list.write_text("".join(f"file '{scene_name(s['id'])}.mp4'\n" for s in board["cenas"]), encoding="utf-8")
     raw = ep_dir / "video_sem_legenda.mp4"
