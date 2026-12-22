@@ -286,3 +286,61 @@ candidato condicionado a conta, esquema e cobertura. Nenhuma ativação.
 **Única próxima ação:** executar o piloto BR/US delimitado no runtime
 autorizado quando disponível e conferir sua evidência privada.
 Não iniciar M2-02 enquanto M2-01 não estiver aceito.
+
+
+## 12. Decisão do owner — inteligência de oportunidade, atenção e desempenho
+
+Aprovada em 21/12/2026. Complemento do WIP BIBLR-MVP2-MOTION-001, R$0
+incremental; não cria segundo motor, novo WIP ou tema comercial escolhido.
+A arquitetura desejada é API/cloud-first, com contingência local e
+portabilidade; não equivale a infraestrutura já homologada. A orientação
+atual de construir o motor antes de escolher o tema prevalece sobre
+hipóteses temáticas históricas.
+
+Objetivo: comparar oportunidades de audiência e formular experimentos
+falsificáveis, não prometer views, viralização ou causalidade. Trending,
+emergente, evergreen e sazonal são hipóteses temporais; podem coexistir.
+Classificar somente com séries comparáveis, janela, mercado, fonte,
+cobertura e critérios registrados; caso contrário UNKNOWN. RSS não mede
+volume absoluto. Não confundir interesse, atenção, demanda e conversão.
+
+| Prioridade / gate | Entrega e aceite |
+|---|---|
+| P0 / M2-01 | Reusar descoberta e tema livre, opportunity_evidence, trend_intelligence e editorial_opportunity. Comparar evidência temporal, audiência, concorrência, lacuna, estrutura narrativa e viabilidade; ausência de dados não vira score. PR #203/#204 oferecem revisão descritiva, não prova de lacuna de mercado. |
+| P0 / M2-01 | Reusar validate_experiment para registrar hipótese de título/thumbnail, gancho, público, formato, janela, métrica primária, baseline, critério de sucesso e limitações antes da produção. Sem estimativa numérica de CTR ou retenção sem calibração. |
+| P0 / M2-01 e M2-02 | Viabilidade produtiva e modelos por tarefa: reusar Budget, benchmark, registry e gates; licença, privacidade, custo por resultado aceito, latência, qualidade e hardware. PR #205 aberta, CI final não verificada. Nenhuma promoção automática. |
+| P1 / M2-01 | Qualificar contingência de coleta privada R$0 (GitHub Actions/SQLite, Supabase, Oracle ou outra opção documentada). Verificar quotas, termos, retenção, agendamento, exportação e custo fail-closed; sem publicar dados no repo público. Cloudflare #201/#202 pendente isolada, sem declarar gate operacional aceito. |
+| P1 / M2-03 a M2-05 | Aplicar hipóteses de atenção ao roteiro/storyboard, promessa do título, gancho, ritmo, continuidade e resolução. Inspeção humana e prova original 10–20 s, depois 60–120 s. Qualidade factual e direitos continuam gates. |
+| P2 / M2-06 | Após publicação especificamente autorizada, medir desempenho próprio e registrar aprendizado. Reusar experimentos; comparar formato, duração, idade, janela e origem do tráfego; não extrapolar causalidade de comparação observacional. |
+
+### 12.1. Contrato de métricas e aprendizado
+
+CTR de impressões elegíveis (não todos os views), duração média de
+exibição (AVD), percentual médio assistido (APV), watch time, curva de
+retenção, viewed vs swiped away quando disponível em Shorts, conclusão,
+repetições, compartilhamentos, comentários, likes, retorno e conversão
+em inscritos. Definições e disponibilidade variam por plataforma/formato.
+Registrar numerador, denominador, unidade, janela, origem e cobertura;
+não somar métricas incompatíveis nem tratar ausência como zero.
+YouTube API/Analytics permanecem isolados conforme política vigente;
+nenhuma composição, derivação ou acesso novo sem revisão de termos e
+autorização. Reels é candidato futuro, não integração aprovada.
+
+Antes: hipótese e baseline; durante: qualidade de gancho, promessa,
+ritmo e narrativa; depois: observações reais autorizadas e revisão
+humana. Sem previsão calibrada, rotular potencial como hipótese.
+Critério de aceite do MVP2: demonstrar os dois modos de entrada com
+evidência e incerteza, plano de experimento, viabilidade e prova
+audiovisual; ciclo com métricas reais depende de publicação autorizada.
+Não declarar aprendizado real antes de dados suficientes.
+
+### 12.2. Ordem de execução e checkpoint
+
+Primeiro concluir CI/merge #205 se critérios atendidos; depois auditar
+e complementar viabilidade produtiva e contrato de experimento no
+avaliador existente, qualificar contingência operacional e evidência
+real M2-01. M2-02 em diante preservam gates anteriores. Não ampliar
+escopo para crawler, modelo preditivo treinado, automação de publicação,
+novo banco ou fornecedor pago. PR #196/#203/#204 integradas; #204
+merge 4d3716af8de43cece5868aafbc36d77229210964. Esta seção atualiza
+a direção estratégica, não comprova execução de novos componentes.
