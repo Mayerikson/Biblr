@@ -247,6 +247,8 @@ def test_benchmark_validates_capture_identity_and_preserves_bytes(tmp_path, monk
         "audio_sha256": hashlib.sha256(pcm()).hexdigest(), "latency_ms": 50,
     }))
     def normalize(args, **kwargs):
+        if args[-1] == "-":
+            return SimpleNamespace(returncode=0, stderr=b'{"input_i":"-23","input_tp":"-2","input_lra":"0"}')
         from pathlib import Path
         with wave.open(str(Path(args[-1])), "wb") as wav:
             wav.setparams((1, 3, 48000, 0, "NONE", "not compressed"))
