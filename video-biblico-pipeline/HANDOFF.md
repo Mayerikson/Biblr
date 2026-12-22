@@ -1,3 +1,7 @@
+## 2026-12-22 - Character motion pilot
+
+106 testes PASS. Piloto Full HD com dois personagens independentes: 4 segundos renderizados em 4.277 segundos. Proxima etapa: integracao ao FFmpegRenderer e cache. Homologacao artistica pendente. R$0, WIP=1.
+
 ## 2026-12-22 - Layered motion: fechamento tecnico
 
 104 testes locais PASS. Auditoria do pipeline confirma execucao de RENDER e preservacao dos gates. Cache multicamadas integrado. Homologacao artistica pendente. Proxima frente: movimento independente de personagens. WIP=1, R$0, tema indefinido.
