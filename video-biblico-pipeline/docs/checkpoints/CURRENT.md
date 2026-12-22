@@ -1,3 +1,20 @@
+## 2026-12-22 — Owner-approved pilot-first delivery checkpoint
+
+Owner approved shifting from isolated engineering increments toward an integrated audiovisual pilot. Theme remains undefined; original neutral test characters are engineering fixtures, not a commercial niche. WIP=1; no external spending or publication authorization; ICS paused, PIA frozen, MVP1 preserved.
+
+Verified A2.3 baseline: PR #251 merged at 5d1b371ee8a0da3e7ff7260b9210f1fefa3d48ca; CI #2830 success. PRs #240–251 merged: estimates, profiles, host inventory, encoder inventory and smoke-test contracts, per-instance concurrency, render integration, advisory local/cloud selection, resource admission, native utilization sampling, opt-in render admission, FFmpeg encoder threads and command timeout. These are not OS-wide resource enforcement or actual cloud qualification. Windows native utilization, real timeout recovery, character subprocess bounds, independent quality/rights/quota evidence and portability remain unqualified. A2.3 PARTIAL; no blanket acceptance.
+
+A1 foundations #227–229 merged; actual character-sheet artistic trial and automated asset qualification remain pending. A2 audiovisual evidence foundations #230–239 merged; human review authenticity, real benchmark samples and provider entitlements remain pending. Existing Voice Lab, storyboard, visual bible, rigging and FFmpeg are preferred reuse paths.
+
+Delivery priority (owner-approved pilot-first direction; detailed acceptance proposal):
+1. Timebox A2.3 closure to safety-critical render recovery and reproducible local qualification; document residual limits, no new generic infrastructure.
+2. Reuse Voice Lab for A2.4 and applicable A4 audio tasks; qualify naturalness, intelligibility, prosody, balance and lip sync where dialogue requires it. No unverified paid/remote calls.
+3. Integrate A3 direction/scene selection with existing renderer and character assets. Preserve technique neutrality.
+4. A5: produce an original neutral 60–120 second pilot with actual MP4, scene manifest, provenance, measured processing time, technical probe, and human visual/audio review. Compare against baseline; record failures and cost per usable result. Synthetic smoke tests alone do not qualify.
+5. A6: final technical and editorial acceptance. M2-01B PARTIAL/BLOCKED and M2-01C NOT_RUN remain; no real audience CTR, retention or revenue claims without authorized measurement.
+
+A2.5 economics and A2.6 protection: reuse existing contracts and record pilot evidence; defer optional extensions that do not affect safe pilot delivery. No change to authorization gates. Existing 12.024s pilot is technical evidence only, not the A5 deliverable. No new pilot or tests executed by this documentation update.
+
 ## A1 — sequência original recuperada e explicitada (22/12/2026)
 
 Fonte: conversa original recuperada pelo owner, roadmap Sandeco/Antares aprovado. Bonecos são protótipos de engenharia, não identidade do produto. A1.1 Character Bible: identidade independente de técnica, dois personagens originais, IDs estáveis, atributos e figurino versionados. A1.2 Character Sheet: referências consistentes de rosto/corpo, vistas e expressões, hashes e direitos, três planos com revisão humana. A1.3 Engenharia automatizada de assets: avaliar e implementar preparação de imagens geradas por IA para técnicas aplicáveis (máscaras, transparência, segmentação, profundidade, reconstrução de áreas ocultas, pivôs e articulações); reutilizar registry e rigging, não exigir rigging para vídeo generativo. Validar integridade, compatibilidade, qualidade visual e custo zero; automação ainda NOT_RUN. Não prometer segmentação universal; registrar limites e fallback manual. A2 compara 2D/2.5D/3D/image-to-video e IA generativa elegível; A3 seletor por cena e Acting Director independente da técnica; A4 voz, expressões e sincronização labial quando aplicável; A5 piloto 60–120s; A6 homologação. Sem nova auditoria geral. Próxima ação após merge: implementar A1.1, não apenas documentar. Tema e estilo comerciais indefinidos.
