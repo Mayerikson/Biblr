@@ -65,3 +65,29 @@ Consultar este mapa e catálogos existentes antes de cada PR. Registrar apenas d
 PASS: leitura documental de baseline, AGENTS, CURRENT, HANDOFF (trecho), DECISIONS (trecho), plano MVP1/MVP2 (trecho), DEVELOPMENT-CYCLE, checkpoints de reuso, cinematográfico/editorial e multi-rig (consultas desta sessão e anterior).
 NOT_RUN: leitura integral de todos os commits/branches MVP1, todos os lotes de ideias AVP, código dos demais repos, materiais externos completos, licenças, inspeção visual, testes novos, revisão independente. independent: false.
 Próxima ação única: completar A0 com inventário histórico e conciliação das ideias por ID, sem reabrir DSS001. Depois A1. Este documento é proposta de execução, não substitui gates ou plano canônico até revisão/merge.
+
+## A0 — delta de retomada 22/12/2026
+
+PR #223 MERGED em 69ea0239f58ed1f6c60d487411beea6ebf53e0e0, head 72243ddd. O commit de pausa 80ce94a4 não consta no documento main consultado; recuperar suas decisões aqui: piloto 60–120s não limita duração do produto; ensaio 5–10min proposto, impacto no prazo pendente; música, anime original e dublagem especializada pós-MVP2, direitos obrigatórios. Documentário longo não homologado. Sem reabrir DSS001.
+
+### Evidências reconciliadas
+
+PRs Biblr #165, #196–200, #222 e #223 MERGED, consultadas diretamente. #202 OPEN head c55e5d504e46: coleta privada, execução remota e quota NOT_RUN; reutilizar branch existente, não ativar serviço. #206 OPEN head 322c57b456f9: roadmap editorial documental; comparar com #208–212 e plano vigente antes de integrar, não duplicar. M2-01B PARTIAL/BLOCKED e M2-01C NOT_RUN preservados.
+
+AVP #27–32, #41–42 MERGED. Registro central portfolio/FUTURE-IDEA-REGISTER.md blob 92937d2b40bd225c80c866e583b202123b3f5bb0. Matrizes consultadas por IDs (não reavaliação integral de justificativas):
+- Fifth Batch blob 016e812c05aa87abf5ca05bab014f7c134812326: I01–30; I07–09/I17/I21/I23 -> R05/R07/R08; I11/I24 não adotar.
+- Sixth Batch blob 7fc33e5410798ebe2076850aec34d0d6abc5a58b: N01–19; N01–02/AVP-21–22 -> A0/A6; N07–11 -> A1/A3; N12–14/N19 -> A2/A4; N16 futuro.
+- Seventh Batch blob cf886359a4bcf8931ebe46a7000575868f1285d5: S01–20; S02–06/S12/AVP-29–33 -> A2/A3; S14–15 -> A4/A2; S09/S11/AVP-35–36 -> A6.
+- Eighth Batch blob ccbe752268a4969b0517a4caca7ac3e1d4836786: E01–27; AVP-37–40 -> A0/A6; AVP-41–44 -> R01/R05/R08; AVP-47 -> foco; E14 Sandeco referência; E23 mangá licenciado futuro.
+- Compatibility 20/12 blob e5b244b18541f2fa015fdb67d74cde28f2fc3fba: A01–14/B01–17/C01–11; B02–05 -> A1; B06/B08–10 -> A2; B07/B14 -> A3; B11 -> A4; B01 -> A5; B17 ranking anime com músicas de terceiros rejeitado.
+- Compatibility 21/12 blob 9e00eba16c804de680c02dadefb7e9d0e54cca66: D01–32/M01–18; D03/D07–09 -> A3; D04–05/D20–21 -> R01/R02; D11/D13–15 -> A6; demais consultar matriz original quando pertinente.
+- Biblr catálogo motion blob f7d2be42e798a86ff0f4e94efdc44492bce1c390: Antares e templates já indexados; não reinstalar/reimportar. #199 áudio blob a1930fb3ffc33c158116283ae4d353d8e9f972c6: E09/E11 direção musical como referência para trilha; E12/E13 -> A4; E21/E22 -> A1; CompilaTube apenas referência FFmpeg; cortes e upscale posteriores.
+- Auditoria de branches histórica blob d44506f8b1ddaa223d98845cd621586b1bf93302 (07/12): não presumir atual; preservar branches, não mesclar automaticamente.
+
+### Prazo e governança
+
+AVP portfolio/active-delivery.yml blob ca0bd7b297af8ec60ae62503f6c5b59cf3e7758f confirma WIP=1, objetivo piloto original 60–120s, janela de referência 7h/semana, sem prazo total comprometido. Meta 21/01 exige 14–24h/semana; a 7h/semana, 60–100h equivalem a ~9–15 semanas efetivas, sem contar bloqueios. Não alterar AVP unilateralmente nem declarar compromisso de prazo.
+
+### Estado A0
+
+PASS documental: reconciliação PRs, lotes AVP selecionados, catálogo motion, divergência de prazo e recuperação de decisões da pausa. PARCIAL: inventário integral histórico MVP1, leitura dos demais lotes e justificativas individuais, inspeção código/licenças dos outros repos, verificação CI exato. Sem novos testes ou revisão independente. Próxima ação: fechar lacunas de inventário relevantes ao caminho crítico (R03/R04 primeiro), consultar código atual e evidências de outros repos; somente então fechar A0 e iniciar A1. Nenhum novo runtime, custo ou publicação.
