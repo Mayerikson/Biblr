@@ -2,6 +2,10 @@ name: A2 Blender feasibility
 on:
   workflow_dispatch:
     inputs:
+      motion_preview:
+        description: "Render two seconds of contiguous camera motion at 320x180"
+        type: boolean
+        default: false
       directed_scene:
         description: "Compare original and directed scene plus two camera positions"
         type: boolean
@@ -32,14 +36,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install distribution Blender and record version
-        if: inputs.oidn_comparison == false && inputs.directed_scene == false
+        if: inputs.oidn_comparison == false && inputs.directed_scene == false && inputs.motion_preview == false
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends blender
           blender --version
           dpkg-query -W blender
       - name: Render isolated still
-        if: inputs.comparison == false && inputs.oidn_comparison == false && inputs.directed_scene == false
+        if: inputs.comparison == false && inputs.oidn_comparison == false && inputs.directed_scene == false && inputs.motion_preview == false
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -48,7 +52,7 @@ jobs:
           test -s evidence/render/preview.png
           sha256sum evidence/render/preview.png > evidence/sha256.txt
       - name: Compare bounded sample counts
-        if: inputs.comparison == true && inputs.oidn_comparison == false && inputs.directed_scene == false
+        if: inputs.comparison == true && inputs.oidn_comparison == false && inputs.directed_scene == false && inputs.motion_preview == false
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -59,7 +63,7 @@ jobs:
             sha256sum "evidence/render-${samples}/preview.png" >> evidence/sha256.txt
           done
       - name: Compare official Blender CPU OIDN
-        if: inputs.oidn_comparison == true || inputs.directed_scene == true
+        if: inputs.oidn_comparison == true || inputs.directed_scene == true || inputs.motion_preview == true
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -76,6 +80,16 @@ jobs:
           bin="$RUNNER_TEMP/blender-4.5.17-linux-x64/blender"
           cd "$GITHUB_WORKSPACE"
           "$bin" --version > evidence/version.txt
+          if [ "${{ inputs.motion_preview }}" = true ]; then
+            /usr/bin/time -v -o evidence/resources-motion.txt timeout -k 10s 420s "$bin" -b -t 2 --python-exit-code 1 --python video-biblico-pipeline/scripts/a2_blender_probe.py -- --samples 8 --denoise --directed --motion-preview --output evidence/motion
+            test "$(find evidence/motion -maxdepth 1 -name 'frame-*.png' | wc -l)" -eq 48
+            sha256sum evidence/motion/frame-*.png > evidence/sha256.txt
+            ffmpeg -nostdin -v error -threads 2 -framerate 24 -start_number 73 -i evidence/motion/frame-%04d.png -frames:v 48 -c:v libx264 -threads 2 -pix_fmt yuv420p -movflags +faststart evidence/motion.mp4
+            ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,codec_name,avg_frame_rate,nb_read_frames -of json evidence/motion.mp4 > evidence/motion-metadata.json
+            python -c 'import json; s=json.load(open("evidence/motion-metadata.json"))["streams"][0]; assert (s["width"],s["height"],s["codec_name"],s["avg_frame_rate"],s["nb_read_frames"]) == (320,180,"h264","24/1","48")'
+            sha256sum evidence/motion.mp4 >> evidence/sha256.txt
+            exit 0
+          fi
           if [ "${{ inputs.directed_scene }}" = true ]; then
             for label in original-1 directed-1 directed-96 directed-192; do
               flags=()
