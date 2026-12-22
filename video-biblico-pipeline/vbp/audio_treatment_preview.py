@@ -12,8 +12,8 @@ from .audio_preview_quality import compare_preview
 from .audio_match import plan_loudness_match
 
 
-def render_preview(source: Path, output: Path, *, eq=(), compression=None, cleanup=None):
-    plan = plan_treatment(eq=eq, compression=compression, cleanup=cleanup)
+def render_preview(source: Path, output: Path, *, eq=(), compression=None, cleanup=None, limiter_dbfs=None):
+    plan = plan_treatment(eq=eq, compression=compression, cleanup=cleanup, limiter_dbfs=limiter_dbfs)
     if source.suffix != ".wav" or output.suffix != ".wav":
         raise ValueError("expected WAV paths")
     if source.is_symlink() or not source.is_file() or source.stat().st_size > 7_000_000:
@@ -53,5 +53,7 @@ def render_preview(source: Path, output: Path, *, eq=(), compression=None, clean
             "preview_sha256": digest, "before": before, "after": after,
             "before_loudness": before_loudness, "after_loudness": after_loudness,
             "production_approved": False, "loudness_matched": False,
+            "peak_protection_verified": (after_loudness.get("status") == "MEASURED" and
+                                         after_loudness["true_peak_dbtp"] <= -2),
             "comparison": compare_preview(before, after, before_loudness, after_loudness),
             "listening_match_plan": plan_loudness_match(before_loudness, after_loudness)}
