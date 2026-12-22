@@ -195,3 +195,36 @@ def encode_character_layer(target,width,height,fps,frames,characters,*,frame_sou
         finally:
             watchdog.cancel()
             watchdog.join()
+
+
+def planar_gait_sample(start, end, frame, right, *, duration=128, interval=8,
+                       lane=34, lift=8):
+    """Return root x, world foot x, lift and support state for a planar gait.
+
+    Duration must contain complete alternating cycles. This is a trajectory
+    generator, not a guarantee of anatomical reach for arbitrary rigs.
+    """
+    from math import isfinite, sin, pi
+    if any(type(v) not in (int, float) or not isfinite(v) or abs(v)>16384
+           for v in (start, end, lane, lift)) or lane <= 0 or lift < 0:
+        raise ValueError("invalid gait geometry")
+    if (type(frame) is not int or frame < 0 or type(right) is not bool
+            or type(interval) is not int or not 2 <= interval <= 120
+            or type(duration) is not int or not 2*interval <= duration <= 3600
+            or duration % (2*interval)):
+        raise ValueError("invalid gait timing")
+    def root(at):
+        t = min(at / duration, 1)
+        return start + (end-start)*t*t*(3-2*t)
+    offset = lane if right else -lane
+    if frame >= duration:
+        return root(frame), root(duration if right else duration-interval)+offset, 0, True
+    phase = frame // interval
+    a = phase*interval
+    swing = (phase % 2 == 1) == right
+    if swing:
+        before, after = max(0, a-interval), min(duration, a+interval)
+        u = (frame-a)/interval
+        x = root(before)+(root(after)-root(before))*u*u*(3-2*u)
+        return root(frame), x+offset, lift*sin(pi*u), False
+    return root(frame), root(a)+offset, 0, True
