@@ -267,10 +267,22 @@ def choose_shot(text: str, previous: list[str], is_section_start: bool) -> dict:
 
 def characters_in(text: str, cfg) -> list[dict]:
     found = []
+    declared = cfg.get_path("character_bible", None)
+    identities = None
+    if declared is not None:
+        from .visual_bible import validate_character_bible
+        identities = validate_character_bible(declared)
     for key, ch in (cfg.get_path("personagens", {}) or {}).items():
         names = ch.get("nomes", [key])
         if any(re.search(rf"(?<!\w){re.escape(n)}(?!\w)", text) for n in names):
-            found.append({"id": key, "descricao": ch.get("descricao", ""), "seed": ch.get("seed")})
+            character = {"id": key, "descricao": ch.get("descricao", ""), "seed": ch.get("seed")}
+            if identities is not None:
+                if key not in identities:
+                    raise ValueError(f"character_bible: missing identity for {key}")
+                identity = identities[key]
+                character.update({k: identity[k] for k in ("identity_version", "wardrobe_version")})
+                character["descricao"] = identity["appearance"] + "; " + identity["wardrobe"]
+            found.append(character)
     return found
 
 
