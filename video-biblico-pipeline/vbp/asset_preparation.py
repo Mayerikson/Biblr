@@ -28,3 +28,16 @@ def plan_asset_preparation(technique, available=()):
         "validation_status": "NOT_RUN",
         "publication_eligible": False,
     }
+
+
+def prepare_existing_character_assets(technique, scene, episode_dir, frames):
+    """Delegate to existing loaders, preserving their native result."""
+    from . import character_motion, character_rigging
+    handlers = {
+        "character_2d": character_motion.prepare_character_assets,
+        "rigged_2d": character_rigging.prepare_rig_assets,
+        "multi_rig_2d": character_rigging.prepare_multi_rig_assets,
+    }
+    if not isinstance(technique, str) or technique not in handlers:
+        raise ValueError("technique has no character asset preparer")
+    return handlers[technique](scene, episode_dir, frames)
