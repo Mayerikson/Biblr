@@ -1,3 +1,7 @@
+## 2026-12-22 — Auditoria-mestra e entrega MVP2
+
+PR #222 MERGED, baseline edf1749, conforme log do owner. Registros anteriores de merge pendente são históricos. [Plano de auditoria-mestra e entrega](docs/checkpoints/MVP2-MASTER-AUDIT-DELIVERY.md): proposta documental, meta 21/01/2027, 60–100h estimadas, auditoria parcial. Próxima ação A0: inventário histórico MVP1 e conciliação AVP/PRs; depois identidade visual. WIP=1, R$0, M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN; tema indefinido, gates preservados. Sem novos testes ou homologação artística nesta atualização.
+
 ## 2026-12-22 - PR 222: Multi Character Acting
 
 Motor multi-rig integrado ao renderer oficial. Dois personagens articulados, identidade independente, cache deterministico e limites globais. 123 testes locais PASS e CI inicial 9/9 PASS. Benchmark da camada Full HD: 6.872s para 100 frames. Piloto integrado: 300 frames, tres cenas, 12.024s de video em 36.412s de processamento. Script reproduzivel registrado. Homologacao artistica NOT_ASSESSED. Auditoria transversal complementar pendente. CI final e merge pendentes. WIP=1, R$0, MVP1 preservado, tema comercial indefinido.
