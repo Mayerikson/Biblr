@@ -8,16 +8,17 @@ from mathutils import Vector
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--samples", type=int, choices=(8, 16, 32, 64), default=16)
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
     args.output.mkdir(exist_ok=False)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 16
+    scene.cycles.samples = args.samples
     # Ubuntu Blender 4.0.2 lacks OpenImageDenoiser (run 51137408921).
     scene.cycles.use_denoising = False
-    print("A2 probe: CPU Cycles, 16 samples, denoising disabled", flush=True)
+    print(f"A2 probe: CPU Cycles, {args.samples} samples, denoising disabled", flush=True)
     scene.render.threads_mode = "FIXED"
     scene.render.threads = 2
     scene.render.resolution_x = 1280
