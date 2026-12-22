@@ -1,3 +1,7 @@
+## 2026-12-22 — Retomada A0
+
+PR #223 MERGED 69ea0239; [auditoria-mestra](docs/checkpoints/MVP2-MASTER-AUDIT-DELIVERY.md) atualizada nesta branch com delta AVP, #202/#206, prazo e decisões de pausa. A0 PARCIAL, próxima ação: fechar inventário relevante e verificar R03/R04 antes de A1. WIP=1, R$0, sem novos testes ou homologação.
+
 ## 2026-12-22 — Auditoria-mestra e entrega MVP2
 
 PR #222 MERGED, baseline edf1749, conforme log do owner. Registros anteriores de merge pendente são históricos. [Plano de auditoria-mestra e entrega](docs/checkpoints/MVP2-MASTER-AUDIT-DELIVERY.md): proposta documental, meta 21/01/2027, 60–100h estimadas, auditoria parcial. Próxima ação A0: inventário histórico MVP1 e conciliação AVP/PRs; depois identidade visual. WIP=1, R$0, M2-01B PARTIAL/BLOCKED, M2-01C NOT_RUN; tema indefinido, gates preservados. Sem novos testes ou homologação artística nesta atualização.
