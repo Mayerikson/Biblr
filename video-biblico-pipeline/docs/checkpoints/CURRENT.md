@@ -1,3 +1,7 @@
+## 2026-12-22 - Layered motion: fechamento tecnico
+
+104 testes locais PASS. Auditoria do pipeline confirma execucao de RENDER e preservacao dos gates. Cache multicamadas integrado. Homologacao artistica pendente. Proxima frente: movimento independente de personagens. WIP=1, R$0, tema indefinido.
+
 ## 2026-12-22 - Integracao layered motion
 
 104 testes locais PASS. Compositor integrado ao FFmpegRenderer, cache interno e audio preservados. Pendente invalidacao do pipeline superior e homologacao artistica. PR #219, WIP=1, R$0.

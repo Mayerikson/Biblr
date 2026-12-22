@@ -23,3 +23,13 @@ Baseline: 4a0b0f5
 - Camada ausente bloqueia a renderizacao.
 - Invalidacao no pipeline superior ainda pendente.
 - Homologacao artistica NOT_ASSESSED.
+
+## Auditoria de invalidacao superior
+
+- Pipeline._run_episode executa RENDER nas execucoes normais que alcancam essa etapa.
+- Cache interno considera identidade das camadas, movimentos e audio.
+- Hash de aprovacao editorial preservado.
+- Gates de publicacao e idempotencia preservados.
+- Auditoria estatica PASS; regressao integrada do renderer PASS.
+- Homologacao artistica NOT_ASSESSED.
+- Proxima frente: movimento independente de personagens.
