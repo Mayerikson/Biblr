@@ -228,6 +228,7 @@ def assess_topic_with_coverage(
     *,
     coverage_sample: Mapping[str, Any],
     editorial_hypothesis: Mapping[str, Any] | None = None,
+    production_checks: Mapping[str, Any] | None = None,
     **assessment_options: Any,
 ) -> dict[str, Any]:
     """Attach descriptive evidence without converting sample absence to scores."""
@@ -245,4 +246,39 @@ def assess_topic_with_coverage(
         result["editorial_hypothesis"] = review_editorial_hypothesis(
             sample=dict(coverage_sample, topic=topic), **editorial_hypothesis
         )
+    if production_checks is not None:
+        result["production_review"] = review_production_feasibility(topic, production_checks)
     return result
+
+
+def review_production_feasibility(topic, checks):
+    """Review explicit evidence gates without inventing a feasibility score."""
+    topic = _non_empty_text(topic, "topic")
+    required = ("tool_access", "budget", "commercial_rights", "privacy",
+                "compute_capacity", "quality", "delivery_window")
+    if not isinstance(checks, Mapping) or set(checks) - set(required):
+        raise EditorialOpportunityError("Invalid production checks")
+    results = {}
+    for name in required:
+        record = checks.get(name)
+        if record is None:
+            results[name] = {"status": "UNKNOWN", "evidence_ids": []}
+            continue
+        if not isinstance(record, Mapping):
+            raise EditorialOpportunityError("Invalid production evidence")
+        status = record.get("status")
+        if status not in ("PASS", "FAIL", "UNKNOWN"):
+            raise EditorialOpportunityError("Invalid production status")
+        ids = record.get("evidence_ids", [])
+        if (not isinstance(ids, (list, tuple))
+                or any(not isinstance(i, str) or not i.strip() for i in ids)
+                or (status != "UNKNOWN" and not ids)):
+            raise EditorialOpportunityError("Production evidence references required")
+        results[name] = {"status": status, "evidence_ids": sorted(set(ids))}
+    states = [record["status"] for record in results.values()]
+    return {"topic": topic, "checks": results,
+            "status": ("BLOCKED" if "FAIL" in states else
+                       "INSUFFICIENT_DATA" if "UNKNOWN" in states else
+                       "READY_FOR_HUMAN_REVIEW"),
+            "production_feasibility_score": None,
+            "automated_approval": False}
