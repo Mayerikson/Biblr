@@ -1,0 +1,41 @@
+name: A2 Blender feasibility
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_free_runner:
+        description: "Confirm runner and package installation have no incremental charge"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: a2-blender-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: inputs.confirm_free_runner == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install distribution Blender and record version
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version
+          dpkg-query -W blender
+      - name: Render isolated still
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          blender --version > evidence/version.txt
+          /usr/bin/time -v -o evidence/resources.txt timeout -k 10s 300s blender -b -t 2 --python-exit-code 1 --python video-biblico-pipeline/scripts/a2_blender_probe.py -- --output evidence/render
+          test -s evidence/render/preview.png
+          sha256sum evidence/render/preview.png > evidence/sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-blender-still-evidence
+          path: evidence/
+          retention-days: 3
