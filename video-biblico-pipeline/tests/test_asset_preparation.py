@@ -63,3 +63,13 @@ def test_invalid_mask(mode, size):
     from vbp.asset_preparation import apply_existing_mask
     with pytest.raises(ValueError):
         apply_existing_mask(Image.new("RGB", (2, 2)), Image.new(mode, size))
+
+
+def test_mask_identity_tracks_both_inputs():
+    from vbp.asset_preparation import masked_asset_identity
+    a, b, c = "a"*64, "b"*64, "c"*64
+    assert masked_asset_identity(a,b) == masked_asset_identity(a,b)
+    assert masked_asset_identity(a,b) != masked_asset_identity(c,b)
+    assert masked_asset_identity(a,b) != masked_asset_identity(a,c)
+    with pytest.raises(ValueError):
+        masked_asset_identity(a,"invalid")
