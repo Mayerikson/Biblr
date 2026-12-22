@@ -32,7 +32,7 @@ def measure_loudness(path: Path) -> dict:
         proc = subprocess.run(
             ["ffmpeg", "-nostdin", "-hide_banner", "-v", "info",
              "-protocol_whitelist", "file", "-f", path.suffix[1:],
-             "-i", str(path), "-map", "0:a:0", "-t", "46",
+             "-t", "46", "-i", str(path), "-map", "0:a:0",
              "-af", "loudnorm=I=-23:TP=-2:LRA=7:print_format=json",
              "-f", "null", "-"], capture_output=True, timeout=60)
         if proc.returncode:
