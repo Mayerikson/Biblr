@@ -33,3 +33,31 @@ class TestSceneGait(unittest.TestCase):
         for spec, frames in ((self.motion(),128),(dict(self.motion(),duration=512),600)):
             with self.assertRaises(ValueError):
                 compile_planar_gait(spec,frames)
+
+
+    def test_asset_preparation_and_composition(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from PIL import Image, ImageDraw
+        from vbp.character_rigging import prepare_multi_rig_assets, compose_multi_rig_frame
+        rig = dict(id="actor", parts=[dict(id=n,parent=p,pivot=[5,5]) for n,p in
+                   (("body",None),("l","body"),("r","body"))],
+                   gait=dict(root="body",left="l",right="r",motion=self.motion()))
+        with TemporaryDirectory() as directory:
+            assets_dir = Path(directory)/"imagens"/"characters"/"cena_001"
+            assets_dir.mkdir(parents=True)
+            for name in ("body","l","r"):
+                sprite = Image.new("RGBA",(12,12))
+                ImageDraw.Draw(sprite).rectangle((2,2,9,9),fill="red")
+                sprite.save(assets_dir/("actor__"+name+".png"))
+            scene = dict(id=1,multi_character_rigging=[rig])
+            rigs,assets,digest = prepare_multi_rig_assets(scene,directory,192)
+            explicit = dict(id=1,multi_character_rigging=expand_scene_gaits([rig],192))
+            other,other_assets,other_digest = prepare_multi_rig_assets(explicit,directory,192)
+            self.assertEqual(digest,other_digest)
+            background = Image.new("RGBA",(720,600))
+            for frame in (0,32,64,96,128,191):
+                a = compose_multi_rig_frame(background,rigs,assets,192,frame)
+                b = compose_multi_rig_frame(background,other,other_assets,192,frame)
+                self.assertIsNotNone(a.getbbox())
+                self.assertEqual(a.tobytes(),b.tobytes())
