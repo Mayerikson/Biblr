@@ -6,9 +6,14 @@ from .multimodal.contracts import decimal_amount
 
 CRITERIA = ("lighting", "composition", "camera", "motion", "temporal_consistency",
             "narrative_fidelity", "visual_artifacts")
+QUALITY_FIRST_CRITERIA = CRITERIA + ("visual_naturalness", "acting", "speech_prosody",
+                                     "intelligibility", "audio_balance", "lip_sync")
 IDENTITY = ("provider", "model", "technique", "case_id", "dataset_version", "prompt_sha256")
 
-def review_audiovisual_output(row, review, media_bytes):
+def review_audiovisual_output(row, review, media_bytes, *, profile="visual_v1"):
+    if profile not in ("visual_v1", "quality_first_av_v1"):
+        raise ValueError("unknown review profile")
+    criteria = CRITERIA if profile == "visual_v1" else QUALITY_FIRST_CRITERIA
     if not isinstance(row, Mapping) or not isinstance(review, Mapping):
         raise ValueError("invalid review")
     if row.get("status") != "COMPLETED" or not isinstance(media_bytes, bytes) or not media_bytes:
@@ -20,7 +25,7 @@ def review_audiovisual_output(row, review, media_bytes):
     if review.get("identity") != identity or review.get("output_sha256") != digest:
         raise ValueError("review does not match media")
     checks = review.get("checks")
-    if not isinstance(checks, Mapping) or set(checks) != set(CRITERIA):
+    if not isinstance(checks, Mapping) or set(checks) != set(criteria):
         raise ValueError("all audiovisual criteria required")
     for record in checks.values():
         if not isinstance(record, Mapping) or record.get("status") not in ("PASS","FAIL","UNKNOWN"):
@@ -36,7 +41,7 @@ def review_audiovisual_output(row, review, media_bytes):
     states = [r["status"] for r in checks.values()]
     status = "BLOCKED" if "FAIL" in states or usable == 0 else (
         "INSUFFICIENT_DATA" if "UNKNOWN" in states else "READY_FOR_HUMAN_REVIEW")
-    return {"identity": identity, "output_sha256": digest, "status": status,
+    return {**({"review_profile": profile} if profile != "visual_v1" else {}), "identity": identity, "output_sha256": digest, "status": status,
             "checks": {k: dict(v) for k,v in checks.items()},
             "usable_seconds": str(usable),
             "cost_per_usable_second_brl": str(cost / usable) if cost is not None and usable > 0 else None,
