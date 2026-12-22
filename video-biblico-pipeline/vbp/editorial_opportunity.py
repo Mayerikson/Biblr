@@ -228,6 +228,7 @@ def assess_topic_with_coverage(
     *,
     coverage_sample: Mapping[str, Any],
     editorial_hypothesis: Mapping[str, Any] | None = None,
+    production_checks: Mapping[str, Any] | None = None,
     **assessment_options: Any,
 ) -> dict[str, Any]:
     """Attach descriptive evidence without converting sample absence to scores."""
@@ -245,6 +246,8 @@ def assess_topic_with_coverage(
         result["editorial_hypothesis"] = review_editorial_hypothesis(
             sample=dict(coverage_sample, topic=topic), **editorial_hypothesis
         )
+    if production_checks is not None:
+        result["production_review"] = review_production_feasibility(topic, production_checks)
     return result
 
 
