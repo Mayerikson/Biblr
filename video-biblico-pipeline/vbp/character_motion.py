@@ -130,21 +130,64 @@ def prepare_character_assets(scene,episode_dir,frames):
     return characters,identity
 
 
-def encode_character_layer(target,width,height,fps,frames,characters):
-    import subprocess
+def encode_character_layer(target,width,height,fps,frames,characters,*,frame_source=None):
+    import subprocess,threading
+    from pathlib import Path
+    from shutil import disk_usage
     if type(fps) is not int or not 1 <= fps <= 120:
         raise ValueError("invalid frame rate")
     if frames > fps*120:
         raise ValueError("character scene exceeds 120 seconds")
+    if any(type(v) is not int or not 1<=v<=4096 for v in (width,height)):
+        raise ValueError("invalid character canvas")
+    if type(frames) is not int or not 2<=frames<=fps*120:
+        raise ValueError("invalid character frame count")
+    raw_bytes = width*height*4*frames
+    if raw_bytes>2*1024**3:
+        raise ValueError("character workload exceeds resource limit")
+    target = Path(target)
+    if disk_usage(target.parent).free < raw_bytes+64*1024**2:
+        raise ValueError("insufficient disk space for character layer")
     args = ["ffmpeg","-hide_banner","-loglevel","error","-y","-f","rawvideo","-pixel_format","rgba","-video_size",f"{width}x{height}","-framerate",str(fps),"-i","pipe:0","-an","-c:v","ffv1","-pix_fmt","bgra",str(target)]
     with subprocess.Popen(args,stdin=subprocess.PIPE) as proc:
+        expired = threading.Event()
+        def terminate_on_timeout():
+            expired.set()
+            try:
+                proc.kill()
+            except OSError:
+                pass
+        watchdog = threading.Timer(120,terminate_on_timeout)
+        watchdog.daemon = True
+        watchdog.start()
         try:
-            for image in character_layer_frames(width,height,characters,frames):
+            images = character_layer_frames(width,height,characters,frames) if frame_source is None else frame_source
+            count = 0
+            for image in images:
+                if expired.is_set():
+                    raise ValueError("character encoding timeout")
+                if count >= frames or image.size != (width,height) or image.mode != "RGBA":
+                    raise ValueError("invalid character frame")
+                count += 1
                 proc.stdin.write(image.tobytes())
+            if count != frames:
+                raise ValueError("invalid character frame count")
             proc.stdin.close()
             if proc.wait(timeout=120)!=0:
                 raise ValueError("character layer encoding failed")
-        except BaseException:
+            if expired.is_set():
+                raise ValueError("character encoding timeout")
+        except BaseException as exc:
             proc.kill()
             proc.wait()
+            try:
+                proc.stdin.close()
+            except OSError:
+                pass
+            target.unlink(missing_ok=True)
+            if expired.is_set() or isinstance(exc,subprocess.TimeoutExpired):
+                raise ValueError("character encoding timeout") from exc
             raise
+        finally:
+            watchdog.cancel()
+            watchdog.join()

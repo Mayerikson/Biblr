@@ -118,3 +118,68 @@ def test_character_renderer_end_to_end(tmp_path,cfg,monkeypatch):
     (actors / "actor_a.png").unlink()
     with pytest.raises(StageResult,match="invalid character scene"):
         renderer.render(request)
+
+
+def test_rig_renderer_end_to_end(tmp_path,cfg,monkeypatch):
+    import subprocess,json,wave,shutil
+    from PIL import Image,ImageDraw
+    from vbp.renderers import load_renderer,RenderRequest
+    from vbp import media
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        pytest.skip("FFmpeg unavailable")
+    cfg["video"]["largura"]=320
+    cfg["video"]["altura"]=180
+    cfg["video"]["fps"]=25
+    cfg["narracao"]["provedor"]="silencio"
+    ep=tmp_path/"rig_episode"
+    layers=ep/"imagens"/"layers"/"cena_001"
+    layers.mkdir(parents=True)
+    actors=ep/"imagens"/"characters"/"cena_001"
+    actors.mkdir(parents=True)
+    (ep/"audio").mkdir()
+    Image.new("RGB",(320,180),(30,50,80)).save(ep/"imagens"/"cena_001.png")
+    Image.new("RGB",(384,180),(30,50,80)).save(layers/"background.png")
+    for name,color,rect in [("middle",(30,180,40,255),(300,40,340,140)),("foreground",(200,30,30,255),(142,40,162,140))]:
+        image=Image.new("RGBA",(384,180))
+        ImageDraw.Draw(image).rectangle(rect,fill=color)
+        image.save(layers/(name+".png"))
+    for name,color in [("body",(250,250,30,255)),("arm",(30,200,250,255))]:
+        image=Image.new("RGBA",(40,40))
+        ImageDraw.Draw(image).rectangle((5,5,34,34),fill=color)
+        image.save(actors/(name+".png"))
+    with wave.open(str(ep/"audio"/"cena_001.wav"),"wb") as audio:
+        audio.setparams((1,2,44100,0,"NONE","not compressed"))
+        audio.writeframes(bytes(88200*2))
+    keys=lambda x,y,a,b:[dict(frame=f,x=x,y=y,scale=1,rotation=r) for f,r in [(0,a),(49,b)]]
+    rig=[dict(id="body",parent=None,pivot=[20,20],keyframes=keys(80,90,0,-90)),dict(id="arm",parent="body",pivot=[20,20],keyframes=keys(40,0,0,90))]
+    scene=dict(id=1,texto="Rig test",plano="medio",movimento="static",layered_motion=dict(overscan=64,offsets=[0,0,0]),character_rigging=rig)
+    board={"cenas":[scene]}
+    monkeypatch.setattr(media,"make_thumbnail",lambda *a,**k:None)
+    renderer=load_renderer(cfg)
+    request=RenderRequest(board,ep,cfg,"rig-test")
+    assert renderer.validate(request)==[]
+    result=renderer.render(request)
+    assert abs(result["duracao_s"]-2)<0.15
+    video=ep/"video.mp4"
+    probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(video)]))
+    assert {x["codec_type"] for x in probe["streams"]}=={"video","audio","subtitle"}
+    raw=subprocess.check_output(["ffmpeg","-v","error","-i",str(video),"-map","0:v:0","-fps_mode","passthrough","-f","rawvideo","-pix_fmt","rgb24","pipe:1"])
+    assert len(raw)==320*180*3*50
+    first=Image.frombytes("RGB",(320,180),raw[:320*180*3])
+    last=Image.frombytes("RGB",(320,180),raw[-320*180*3:])
+    r,g,blue=first.getpixel((120,90))
+    assert r>150 and g<80 and blue<80
+    r,g,blue=last.getpixel((80,130))
+    assert r<80 and g>150 and blue>180
+    r,g,blue=first.getpixel((80,90))
+    assert r>180 and g>180 and blue<80
+    stamp=ep/"clipes"/"cena_001.hash"
+    clip=ep/"clipes"/"cena_001.mp4"
+    identity=stamp.read_text()
+    modified=clip.stat().st_mtime_ns
+    renderer.render(request)
+    assert stamp.read_text()==identity
+    assert clip.stat().st_mtime_ns==modified
+    rig[1]["pivot"]=[20,15]
+    renderer.render(request)
+    assert stamp.read_text()!=identity
