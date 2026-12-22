@@ -31,7 +31,7 @@ def light_camera_frame(i):
 def character_frames(case_id):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from vbp.character_rigging import compose_multi_rig_frame, resolve_rig_pose, solve_two_segment_joint
-    from vbp.character_motion import planar_gait_sample
+    from vbp.character_motion import planar_gait_sample, compile_planar_gait
     background = light_camera_frame(0)
     rigs, assets = [], {}
     for name, color, start, end in [("explorer", "#bd894b", 340, 600),
@@ -68,14 +68,9 @@ def character_frames(case_id):
                     rotation = (0, 0, 0, 0, 90 if name == "explorer" else -90, 90 if name == "explorer" else -90, 0)[j]
                 keys.append(dict(frame=frame, x=x, y=y, scale=1, rotation=rotation))
             if case_id == "interaction" and name == "explorer" and (parent is None or joint.startswith("leg")):
-                keys = []
-                for frame in (*range(0, 129, 2), 160, 191):
-                    root, foot, lift, _ = planar_gait_sample(start, end, frame, joint == "leg_r")
-                    if parent is None:
-                        x, y = root, offset[1]
-                    else:
-                        x, y = foot-root, offset[1]-lift
-                    keys.append(dict(frame=frame, x=x, y=y, scale=1, rotation=0))
+                compiled = compile_planar_gait(dict(start=start, end=end, duration=128,
+                    interval=8, lane=34, lift=8, root_y=350, foot_y=105), 192)
+                keys = compiled["root" if parent is None else "right" if joint == "leg_r" else "left"]
             parts.append(dict(id=joint, parent=parent, keyframes=keys))
         rigs.append(dict(id=name, parts=parts))
         assets[name] = sprites
@@ -202,7 +197,7 @@ def render(output: Path, case_id="informative-motion"):
     streams = probe.get("streams", [])
     if len(streams) != 1 or any(streams[0].get(k) != v for k, v in {"codec_name": "h264", "width": 1280, "height": 720, "avg_frame_rate": "24/1", "nb_frames": "192"}.items()):
         raise RuntimeError("unexpected baseline video metadata")
-    report = {"case_id": case_id, "dataset_version": "v4.3.1" if case_id == "interaction" else "v1",
+    report = {"case_id": case_id, "dataset_version": "v4.3.2" if case_id == "interaction" else "v1",
               "technical_status": "METADATA_VERIFIED", "technique": "Pillow/FFmpeg", "expected_frames": 192,
               "elapsed_seconds": time.perf_counter()-start,
               "output_sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
