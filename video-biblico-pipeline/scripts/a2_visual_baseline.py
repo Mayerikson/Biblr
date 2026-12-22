@@ -30,7 +30,7 @@ def light_camera_frame(i):
 
 def character_frames(case_id):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from vbp.character_rigging import compose_multi_rig_frame
+    from vbp.character_rigging import compose_multi_rig_frame, resolve_rig_pose
     background = light_camera_frame(0)
     rigs, assets = [], {}
     for name, color, start, end in [("explorer", "#bd894b", 340, 600),
@@ -40,7 +40,7 @@ def character_frames(case_id):
         for joint, parent, size, pivot, offset in [
             ("body", None, (90, 130), (45, 20), (start, 350)),
             ("head", "body", (70, 70), (35, 60), (0, -5)),
-            ("arm", "body", (32, 100), (16, 10), (40, 20)),
+            ("arm", "body", (32, 100), (16, 10), (40 if name == "explorer" else -40, 20)),
             ("leg_l", "body", (30, 125), (15, 10), (-22, 105)),
             ("leg_r", "body", (30, 125), (15, 10), (22, 105)),
         ]:
@@ -56,13 +56,28 @@ def character_frames(case_id):
                 elif joint.startswith("leg") and j < 5:
                     rotation = (0, 18, -18, 18, 0)[j] * (1 if joint == "leg_l" else -1)
                 elif joint == "arm" and case_id == "interaction":
-                    rotation = (0, 0, 0, 0, 0, 65 if name == "explorer" else -65, 65 if name == "explorer" else -65)[j]
+                    rotation = (0, 0, 0, 0, 90 if name == "explorer" else -90, 90 if name == "explorer" else -90, 0)[j]
                 keys.append(dict(frame=frame, x=x, y=y, scale=1, rotation=rotation))
             parts.append(dict(id=joint, parent=parent, keyframes=keys))
         rigs.append(dict(id=name, parts=parts))
         assets[name] = sprites
     for i in range(192):
-        yield compose_multi_rig_frame(background, rigs, assets, 192, i).convert("RGB")
+        image = compose_multi_rig_frame(background, rigs, assets, 192, i).convert("RGB")
+        if case_id == "interaction":
+            # A single prop, attached to the donor then receiver. Blend between
+            # hand positions during the transfer interval; not a physics solver.
+            from math import radians, sin, cos
+            def hand(rig):
+                pose = resolve_rig_pose(rig["parts"], 192, i)["arm"]
+                angle = radians(pose["rotation"])
+                return (pose["x"] + 90 * pose["scale"] * sin(angle),
+                        pose["y"] + 90 * pose["scale"] * cos(angle))
+            a, b = map(hand, rigs)
+            u = max(0, min(1, (i - 128) / 16))
+            u = u * u * (3 - 2 * u)
+            x, y = (round(a[k] + (b[k] - a[k]) * u) for k in (0, 1))
+            ImageDraw.Draw(image).rectangle((x-12, y-12, x+12, y+12), fill="#2563eb", outline="#93c5fd", width=2)
+        yield image
 
 
 def render(output: Path, case_id="informative-motion"):
@@ -124,7 +139,7 @@ def render(output: Path, case_id="informative-motion"):
     streams = probe.get("streams", [])
     if len(streams) != 1 or any(streams[0].get(k) != v for k, v in {"codec_name": "h264", "width": 1280, "height": 720, "avg_frame_rate": "24/1", "nb_frames": "192"}.items()):
         raise RuntimeError("unexpected baseline video metadata")
-    report = {"case_id": case_id, "dataset_version": "v1",
+    report = {"case_id": case_id, "dataset_version": "v2" if case_id == "interaction" else "v1",
               "technical_status": "METADATA_VERIFIED", "technique": "Pillow/FFmpeg", "expected_frames": 192,
               "elapsed_seconds": time.perf_counter()-start,
               "output_sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
