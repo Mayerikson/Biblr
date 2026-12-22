@@ -1,3 +1,7 @@
+## 2026-12-22 - Direcao vigente do MVP2
+
+BIBLR-MVP2-MOTION-001 ACTIVE, WIP=1, R$0. ICS pausado, PIA congelado. MVP1 preservado. Tema comercial indefinido: referencias biblicas anteriores sao historicas, nao uma escolha vigente. Construir e homologar o motor audiovisual antes da escolha comercial. Reutilizar contratos, Voice Lab, Visual Bible, Storyboard e FFmpeg. Blender experimental e opcional. Execucao local/cloud/API sujeita a qualificacao. M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN. Piloto artistico integrado pendente. Auditoria transversal, benchmark Blender e estimador de carga registrados em docs/checkpoints. Proxima acao: integrar estimativas ao seletor multimodal existente, sem novo registry ou pipeline paralelo.
+
 # HANDOFF — Video Bíblico Pipeline
 
 > **Referência documental complementar (21/12/2026 — áudio e direção criativa):** [Checkpoint de áudio, criação audiovisual e inteligência de produção](docs/checkpoints/MVP2-AUDIO-CREATIVE-KNOWLEDGE-2026-12-21.md). CAPTURE-ONLY; consolidação #196 e #197/#198 verificadas MERGED na main `2e8ea35`; preserva CURRENT, escopo, WIP=1, R$0 e bloqueio operacional M2-01B. Próxima auditoria: reconciliar referências com código integrado, sem nova arquitetura. Consultar o checkpoint também na branch documental enquanto a PR não for integrada.
