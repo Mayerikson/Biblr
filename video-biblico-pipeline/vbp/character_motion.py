@@ -82,12 +82,14 @@ def character_layer_frames(width,height,characters,frames):
         yield compose_character_frame(background,characters,frames,frame)
 
 
-def prepare_character_assets(scene,episode_dir,frames):
+def prepare_character_assets(scene,episode_dir,frames,*,max_parts=16):
     from pathlib import Path
     from PIL import Image
     import hashlib,json,re,io
     specs = scene.get("character_motion")
-    if not isinstance(specs,list) or not 1 <= len(specs) <= 16:
+    if type(max_parts) is not int or not 1<=max_parts<=32:
+        raise ValueError("invalid character part limit")
+    if not isinstance(specs,list) or not 1 <= len(specs) <= max_parts:
         raise ValueError("invalid character specification")
     if type(scene.get("id")) is not int or scene["id"] <= 0:
         raise ValueError("invalid scene id")
@@ -136,6 +138,8 @@ def encode_character_layer(target,width,height,fps,frames,characters,*,frame_sou
     from shutil import disk_usage
     if type(fps) is not int or not 1 <= fps <= 120:
         raise ValueError("invalid frame rate")
+    if type(frames) is not int:
+        raise ValueError("invalid character frame count")
     if frames > fps*120:
         raise ValueError("character scene exceeds 120 seconds")
     if any(type(v) is not int or not 1<=v<=4096 for v in (width,height)):

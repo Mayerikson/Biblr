@@ -856,16 +856,21 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                     raise StageResult("BLOCKED", f"invalid layered scene: {stem}") from exc
                 key = sha256_text("ffmpeg-layered-1",identity,digest,crf,str(preset))
             rigged = "character_rigging" in sc
-            if rigged and "character_motion" in sc:
+            multi_rigged = "multi_character_rigging" in sc
+            modes = sum(name in sc for name in ("character_motion","character_rigging","multi_character_rigging"))
+            if modes>1:
                 raise StageResult("BLOCKED", "mixed character modes not supported")
-            animated = rigged or "character_motion" in sc
+            animated = modes==1
             if animated:
                 if not layered:
                     raise StageResult("BLOCKED", "character motion requires layered scene")
                 from .character_motion import prepare_character_assets, encode_character_layer
                 from .layered_motion import layered_motion_filter
                 try:
-                    if rigged:
+                    if multi_rigged:
+                        from .character_rigging import prepare_multi_rig_assets
+                        rigs, assets, character_identity = prepare_multi_rig_assets(sc,ep_dir,frames)
+                    elif rigged:
                         from .character_rigging import prepare_rig_assets
                         parts, assets, character_identity = prepare_rig_assets(sc,ep_dir,frames)
                     else:
@@ -886,7 +891,10 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                 if animated:
                     target = Path(staging) / "characters.mkv"
                     try:
-                        if rigged:
+                        if multi_rigged:
+                            from .character_rigging import encode_multi_rig_layer
+                            encode_multi_rig_layer(target,w,h,fps,frames,rigs,assets)
+                        elif rigged:
                             from .character_rigging import encode_rig_layer
                             encode_rig_layer(target,w,h,fps,frames,parts,assets)
                         else:
