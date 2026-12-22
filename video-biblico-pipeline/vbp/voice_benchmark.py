@@ -14,6 +14,7 @@ from .audio_analysis import measure_loudness
 from .pcm_analysis import analyze_pcm
 from .audio_pauses import analyze_quiet_intervals
 from .audio_spectrum import analyze_spectrum
+from .audio_review_plan import plan_audio_review
 from .state import sha256_file
 from .local_files import pinned_directory
 from .voice_capture import CaptureLedgerError, _document, capture_origin
@@ -115,7 +116,7 @@ def _read_capture(root: Path, provider: str, expected: dict, output: Path, accep
             "true_peak_target_dbtp": -2, "origin": origin, "input_bytes": len(audio), "duration_s": duration,
             "model_version": version, "latency_ms": latency, "effective_cost_usd": effective,
             "metrics_origin": "captura informada pelo operador",
-            "audio_measurements": measurements}
+            "audio_measurements": measurements, "audio_review_plan": plan_audio_review(measurements)}
 
 
 def benchmark(voice_root: Path, captures: Path | None = None, output: Path | None = None,
