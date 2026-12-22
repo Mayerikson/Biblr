@@ -41,3 +41,15 @@ def prepare_existing_character_assets(technique, scene, episode_dir, frames):
     if not isinstance(technique, str) or technique not in handlers:
         raise ValueError("technique has no character asset preparer")
     return handlers[technique](scene, episode_dir, frames)
+
+
+def apply_existing_mask(image, mask):
+    """Combine an authorized supplied mask with existing alpha, without segmentation."""
+    from PIL import ImageChops
+    if image.size != mask.size or mask.mode != "L":
+        raise ValueError("mask must be grayscale and match image dimensions")
+    if image.width * image.height > 16_777_216:
+        raise ValueError("asset exceeds pixel limit")
+    result = image.convert("RGBA")
+    result.putalpha(ImageChops.multiply(result.getchannel("A"), mask))
+    return result
