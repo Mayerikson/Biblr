@@ -1,5 +1,7 @@
 
 import sys
+import argparse
+import io
 import time
 import json
 import hashlib
@@ -20,6 +22,37 @@ config.load_dotenv = lambda *a, **k: None
 W, H, FPS = 1920, 1080, 25
 FRAMES = 100
 OVERSCAN = 128
+
+parser = argparse.ArgumentParser(description='Existing offline multi-character pilot')
+parser.add_argument('--audio-manifest', type=Path, help='Local reviewed WAV manifest; no provider calls')
+args = parser.parse_args()
+
+# Validate all inputs before creating the episode workspace.
+voice_inputs = {}
+if args.audio_manifest:
+    manifest = json.loads(args.audio_manifest.read_text(encoding='utf-8'))
+    if not isinstance(manifest, list) or len(manifest) != 3:
+        raise ValueError('Expected three scene audio entries')
+    for entry in manifest:
+        shot = entry['scene']
+        if type(shot) is not int or shot not in (1, 2, 3) or shot in voice_inputs:
+            raise ValueError('Invalid or duplicate scene')
+        text = entry['text']
+        if not isinstance(text, str) or not text.strip() or len(text) > 300:
+            raise ValueError('Invalid scene text')
+        source = args.audio_manifest.parent / entry['wav']
+        if source.stat().st_size > 1_000_000:
+            raise ValueError('WAV exceeds pilot limit')
+        raw = source.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != entry['sha256']:
+            raise ValueError('Audio digest mismatch')
+        with wave.open(io.BytesIO(raw), 'rb') as audio:
+            if (audio.getnchannels(), audio.getsampwidth(), audio.getframerate(), audio.getnframes()) != (1, 2, 44100, 176400):
+                raise ValueError('Expected four-second mono PCM16 44100 Hz WAV')
+            if len(audio.readframes(176400)) != 352800:
+                raise ValueError('Truncated WAV')
+        voice_inputs[shot] = (text, raw, digest)
 
 root = Path(__file__).resolve().parents[1] / "workspace" / "multi-character-pilot"
 ep = root / datetime.now().strftime("pilot-%Y%m%d-%H%M%S")
@@ -219,13 +252,17 @@ for shot in range(1, 4):
     if shot == 3:
         rigs.reverse()
 
-    with wave.open(str(ep / "audio" / f"{stem}.wav"), "wb") as audio:
-        audio.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
-        audio.writeframes(bytes(44100 * 4 * 2))
+    target = ep / "audio" / f"{stem}.wav"
+    if voice_inputs:
+        target.write_bytes(voice_inputs[shot][1])
+    else:
+        with wave.open(str(target), "wb") as audio:
+            audio.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+            audio.writeframes(bytes(44100 * 4 * 2))
 
     scenes.append({
         "id": shot,
-        "texto": [
+        "texto": voice_inputs[shot][0] if voice_inputs else [
             "Aproximacao",
             "Gesto e resposta",
             "Reacao",
@@ -271,6 +308,10 @@ report = {
     "sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
     "renderer_result": result,
     "artistic_review": "NOT_ASSESSED",
+    "audio_mode": "local_import" if voice_inputs else "silence",
+    "audio_sha256": {str(k): v[2] for k, v in voice_inputs.items()},
+    "voice_rights": "NOT_ASSESSED",
+    "external_provider_calls": 0,
 }
 
 (ep / "pilot-report.json").write_text(
