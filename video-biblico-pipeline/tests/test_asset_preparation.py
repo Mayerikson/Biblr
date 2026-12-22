@@ -45,3 +45,21 @@ def test_no_character_loader_for_direct_video(tmp_path):
     from vbp.asset_preparation import prepare_existing_character_assets
     with pytest.raises(ValueError):
         prepare_existing_character_assets("text_to_video", {"id": 1}, tmp_path, 20)
+
+
+def test_existing_mask_preserves_transparency():
+    from PIL import Image
+    from vbp.asset_preparation import apply_existing_mask
+    image = Image.new("RGBA", (2, 1), (20, 40, 60, 128))
+    mask = Image.new("L", (2, 1), 255)
+    mask.putpixel((1, 0), 0)
+    result = apply_existing_mask(image, mask)
+    assert list(result.getchannel("A").getdata()) == [128, 0]
+    assert image.getpixel((1, 0))[3] == 128
+
+@pytest.mark.parametrize("mode,size", [("RGB", (2, 2)), ("L", (1, 1))])
+def test_invalid_mask(mode, size):
+    from PIL import Image
+    from vbp.asset_preparation import apply_existing_mask
+    with pytest.raises(ValueError):
+        apply_existing_mask(Image.new("RGB", (2, 2)), Image.new(mode, size))
