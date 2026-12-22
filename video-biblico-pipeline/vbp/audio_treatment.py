@@ -8,11 +8,24 @@ def _number(value, low, high):
     return format(value, ".8g")
 
 
-def plan_treatment(*, eq=(), compression=None):
+def plan_treatment(*, eq=(), compression=None, cleanup=None):
     """Build a candidate FFmpeg chain from explicit parameters, default bypass."""
     if not isinstance(eq, (tuple, list)) or len(eq) > 4:
         raise ValueError("at most four EQ bands")
     filters = []
+    if cleanup is not None:
+        if not isinstance(cleanup, dict) or not set(cleanup) <= {"noise_reduction_db", "deess_intensity"}:
+            raise ValueError("invalid cleanup settings")
+        if "noise_reduction_db" in cleanup:
+            nr = _number(cleanup["noise_reduction_db"], 0, 12)
+            if cleanup["noise_reduction_db"]:
+                if cleanup["noise_reduction_db"] < 0.01:
+                    raise ValueError("noise reduction below filter minimum")
+                filters.append(f"afftdn=nr={nr}:nf=-50")
+        if "deess_intensity" in cleanup:
+            intensity = _number(cleanup["deess_intensity"], 0, 0.3)
+            if cleanup["deess_intensity"]:
+                filters.append(f"deesser=i={intensity}:m=0.3:f=0.5")
     for band in eq:
         if not isinstance(band, dict) or set(band) != {"frequency_hz", "gain_db", "q"}:
             raise ValueError("invalid EQ band")
