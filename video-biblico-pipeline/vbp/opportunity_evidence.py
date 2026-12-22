@@ -136,6 +136,8 @@ def _published_estimate_profile(ordered, *, kind: str, structural: bool, as_of: 
     return profile
 
 
+
+
 def _series(rows, *, verification: str, as_of: date) -> dict:
     """Only compare exact source/query/market/locale/unit/export/granularity."""
     first = rows[0][0]
@@ -161,6 +163,50 @@ def _series(rows, *, verification: str, as_of: date) -> dict:
             problems.add("GAP_OR_OVERLAP")
         previous = observation
     structural = not problems
+
+    from .temporal_classification import classify_temporal
+
+    temporal = {
+        "status": "INSUFFICIENT_DATA",
+        "classifications": [],
+        "experimental": True,
+        "predicted_views": None,
+        "recommendation": None,
+        "reason": "UNSUPPORTED_OR_INCOMPLETE_SERIES",
+    }
+
+    if (
+        structural
+        and kind == "RELATIVE_SEARCH_INTEREST"
+        and first.source_id == "trends.csv"
+        and first.granularity == "month"
+        and first.country != "ZZ"
+    ):
+        current_month = as_of.replace(day=1)
+        last_month = current_month - timedelta(days=1)
+
+        if ordered[-1][0].window_end != last_month:
+            temporal["reason"] = "STALE_OR_INCOMPLETE_MONTH"
+        else:
+            temporal = classify_temporal(
+                [
+                    (
+                        row.window_start.strftime("%Y-%m"),
+                        row.value,
+                    )
+                    for row, _ in ordered
+                ],
+                source_id=first.source_id,
+                market=first.country,
+                term=first.query,
+            )
+
+    temporal["source_homologated"] = False
+    temporal["ranking_authorized"] = False
+    temporal["series_combined"] = False
+    temporal["payload_sha256"] = first.payload_sha256
+    temporal["verification"] = verification
+
     return {
         "source_id": first.source_id, "query": first.query,
         "country": first.country, "locale": first.locale,
@@ -170,6 +216,7 @@ def _series(rows, *, verification: str, as_of: date) -> dict:
         "collected_at": first.collected_at.astimezone(timezone.utc).isoformat(),
         "verification": verification, "period_count": len(ordered),
         "data_review_required": True,
+        "temporal_classification": temporal,
         "comparability": "STRUCTURALLY_COMPARABLE" if structural else "NOT_COMPARABLE",
         "comparability_blockers": sorted(problems),
         "relative_interest_profile": _interest_profile(

@@ -102,7 +102,7 @@ class MarketOpportunityTests(unittest.TestCase):
 
     def test_ambiguous_snapshot_fails_closed(self):
         self.seed()
-        with sqlite3.connect(self.path) as conn:
+        with contextlib.closing(sqlite3.connect(self.path)) as conn, conn:
             conn.execute("""INSERT INTO source_ingestion_observations
                           SELECT 'synthetic-invalid',source_id,'Invalid synthetic',country,locale,metric,unit,
                           window_start,window_end,collected_at,?,value,coverage,series_id,granularity,details_json
@@ -378,7 +378,7 @@ class MarketOpportunityTests(unittest.TestCase):
         self.collect_at(NOW - timedelta(days=1), {"BR": ["Valid"]})
         self.collect_at(NOW, {"BR": ["Latest"]})
         self.collect_at(NOW + timedelta(days=1), {"BR": ["Future"]})
-        with sqlite3.connect(self.path) as conn:
+        with contextlib.closing(sqlite3.connect(self.path)) as conn, conn:
             conn.execute("""INSERT INTO source_ingestion_observations
                          SELECT 'invalid-history',source_id,'Invalid second row',country,locale,
                          metric,unit,window_start,window_end,collected_at,?,value,coverage,
@@ -397,7 +397,7 @@ class MarketOpportunityTests(unittest.TestCase):
         self.collect_at(NOW - timedelta(days=1, hours=1), {"BR": ["Tema sintético"]})
         self.collect_at(NOW - timedelta(days=1), {"BR": ["Tema sintético", "B"]})
         self.collect_at(NOW, {"BR": ["Tema sintético"]})
-        with sqlite3.connect(self.path) as conn:
+        with contextlib.closing(sqlite3.connect(self.path)) as conn, conn:
             conn.execute("""INSERT INTO source_ingestion_observations
                          SELECT 'invalid-day',source_id,'Invalid day',country,locale,metric,unit,
                          window_start,window_end,collected_at,?,value,coverage,series_id,granularity,details_json
@@ -578,6 +578,90 @@ class MarketOpportunityTests(unittest.TestCase):
         self.assertEqual(m["latest_window_end_age_days"], 20)
         self.assertEqual(m["median_change_index_points"], 5)
         self.assertEqual(m["consistent_demand"], "UNKNOWN")
+
+    def test_monthly_temporal_classification_two_way(self):
+        self.seed()
+        months = ["2025-12"] + [
+            f"2026-{i:02d}" for i in range(1, 12)
+        ]
+        rows = self.csv_series(
+            "Month", months, [10]*11 + [40]
+        )
+        before = self.path.read_bytes()
+
+        with patch("socket.create_connection",
+                   side_effect=AssertionError("offline only")):
+            report = self.review(
+                manifest=MANIFEST,
+                topic="Tema sintético",
+                observations_path=self.bundle(rows),
+            )
+
+        owner = report["owner_proposal"]
+        discovery = report["discovery"]["cards"][0]
+
+        self.assertEqual(
+            owner["research_evidence"],
+            discovery["research_evidence"],
+        )
+
+        series = owner["research_evidence"]["temporal_series"]
+        self.assertEqual(len(series), 1)
+
+        temporal = series[0]["temporal_classification"]
+        self.assertEqual(temporal["status"], "ASSESSABLE")
+        self.assertIn("TRENDING", temporal["classifications"])
+        self.assertEqual(temporal["observations"], 12)
+        self.assertFalse(temporal["series_combined"])
+        self.assertFalse(temporal["source_homologated"])
+        self.assertFalse(temporal["ranking_authorized"])
+        self.assertIsNone(temporal["predicted_views"])
+        self.assertIsNone(temporal["recommendation"])
+        self.assertIsNone(owner["assessment"]["opportunity_score"])
+        self.assertFalse(report["ranking_authorized"])
+        self.assertEqual(before, self.path.read_bytes())
+
+    def test_monthly_temporal_classification_fail_closed(self):
+        State(self.path)
+        months = ["2025-12"] + [
+            f"2026-{i:02d}" for i in range(1, 12)
+        ]
+
+        stale = self.csv_series(
+            "Month", months[:-1], [10]*11
+        )
+        censored = self.csv_series(
+            "Month", months, [10]*11 + ["<1"]
+        )
+        short = self.csv_series(
+            "Month", months[6:], [10]*5 + [40]
+        )
+        gapped = self.csv_series(
+            "Month", months[:5] + months[6:], [20]*11
+        )
+
+        report = self.review(
+            manifest=MANIFEST,
+            topic="Tema sintético",
+            observations_path=self.bundle(
+                stale + censored + short + gapped
+            ),
+        )
+
+        series = report["owner_proposal"][
+            "research_evidence"
+        ]["temporal_series"]
+
+        self.assertEqual(len(series), 4)
+
+        for item in series:
+            temporal = item["temporal_classification"]
+            self.assertEqual(
+                temporal["status"], "INSUFFICIENT_DATA"
+            )
+            self.assertEqual(temporal["classifications"], [])
+            self.assertFalse(temporal["ranking_authorized"])
+            self.assertIsNone(temporal["predicted_views"])
 
     def write_bundle(self, name, rows):
         path = self.root / name
