@@ -1,0 +1,74 @@
+"""Run explicitly with Blender background mode; no external assets or network."""
+import argparse
+import sys
+from pathlib import Path
+import bpy
+from mathutils import Vector
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+    args.output.mkdir(exist_ok=False)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 16
+    scene.cycles.use_denoising = True
+    scene.render.threads_mode = "FIXED"
+    scene.render.threads = 2
+    scene.render.resolution_x = 1280
+    scene.render.resolution_y = 720
+    scene.render.resolution_percentage = 100
+    scene.render.fps = 24
+    scene.frame_start, scene.frame_end = 1, 192
+    def box(name, location, scale, color):
+        bpy.ops.mesh.primitive_cube_add(size=2, location=location)
+        obj = bpy.context.object
+        obj.name = name
+        obj.scale = scale
+        mat = bpy.data.materials.new(name)
+        mat.diffuse_color = (*color, 1)
+        obj.data.materials.append(mat)
+        return obj
+    box("floor", (0,0,-.1), (5,5,.1), (.22,.25,.30))
+    box("back wall", (0,4,2), (5,.1,2), (.35,.40,.48))
+    box("left lower wall", (-4,0,.5), (.1,4,.5), (.35,.40,.48))
+    box("left upper wall", (-4,0,3.5), (.1,4,.5), (.35,.40,.48))
+    for y in (-3,3):
+        box("window side", (-4,y,2), (.1,1,1), (.35,.40,.48))
+    box("stationary cube", (0,1,.65), (.65,.65,.65), (.55,.36,.18))
+    box("stationary plinth", (1.8,2,.35), (.55,.55,.35), (.25,.42,.55))
+    def aim(obj, target):
+        obj.rotation_euler = (Vector(target)-obj.location).to_track_quat("-Z","Y").to_euler()
+    bpy.ops.object.light_add(type="AREA", location=(-5,0,3))
+    light = bpy.context.object
+    light.data.energy = 1500
+    light.data.color = (1,.72,.42)
+    light.data.shape = "RECTANGLE"
+    light.data.size = 2
+    light.data.size_y = 2
+    aim(light,(0,1,0))
+    bpy.ops.object.light_add(type="AREA", location=(2,-2,3))
+    light = bpy.context.object
+    light.data.energy = 100
+    light.data.color = (.45,.65,1)
+    light.data.size = 3
+    aim(light,(0,1,0))
+    bpy.ops.object.camera_add(location=(3,-5,2.4))
+    camera = bpy.context.object
+    camera.data.lens = 32
+    scene.camera = camera
+    for frame, x in [(1,3),(192,1.5)]:
+        camera.location.x = x
+        aim(camera,(0,1,1.2))
+        camera.keyframe_insert(data_path="location", frame=frame)
+        camera.keyframe_insert(data_path="rotation_euler", frame=frame)
+    scene.frame_set(1)
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.filepath = str(args.output.resolve() / "preview.png")
+    bpy.ops.render.render(write_still=True)
+
+if __name__ == "__main__":
+    main()
