@@ -53,7 +53,7 @@ def fixture_foot(start, end, frame, right):
 
 def character_frames(case_id):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from vbp.character_rigging import compose_multi_rig_frame, resolve_rig_pose
+    from vbp.character_rigging import compose_multi_rig_frame, resolve_rig_pose, solve_two_segment_joint
     background = light_camera_frame(0)
     rigs, assets = [], {}
     for name, color, start, end in [("explorer", "#bd894b", 340, 600),
@@ -128,7 +128,7 @@ def character_frames(case_id):
         if case_id == "interaction":
             # Two equal-length segments, solved from actual interpolated ankle
             # and fixed hip. Draw connected capsules using the existing Pillow backend.
-            from math import hypot, sqrt
+            from math import hypot
             pose = resolved["explorer"]
             draw = ImageDraw.Draw(image)
             for joint, lane, bend in (("leg_l", -22, -1), ("leg_r", 22, 1)):
@@ -136,14 +136,8 @@ def character_frames(case_id):
                 rest = rest*rest*(3-2*rest)
                 hip = (pose["body"]["x"] + lane, pose["body"]["y"] + 105 - 9*rest)
                 ankle = (pose[joint]["x"], pose[joint]["y"] + 105)
-                dx, dy = ankle[0]-hip[0], ankle[1]-hip[1]
-                distance = hypot(dx, dy)
                 length = 58
-                if not 0 < distance <= 2*length:
-                    raise RuntimeError("leg target outside articulated reach")
-                h = sqrt(max(0, length*length-distance*distance/4))
-                knee = ((hip[0]+ankle[0])/2 + bend*dy/distance*h,
-                        (hip[1]+ankle[1])/2 - bend*dx/distance*h)
+                knee = solve_two_segment_joint(hip, ankle, length, bend)
                 if any(abs(hypot(a[0]-b[0], a[1]-b[1])-length)>0.001
                        for a,b in ((hip,knee),(knee,ankle))):
                     raise RuntimeError("articulated segment length regression")
@@ -232,7 +226,7 @@ def render(output: Path, case_id="informative-motion"):
     streams = probe.get("streams", [])
     if len(streams) != 1 or any(streams[0].get(k) != v for k, v in {"codec_name": "h264", "width": 1280, "height": 720, "avg_frame_rate": "24/1", "nb_frames": "192"}.items()):
         raise RuntimeError("unexpected baseline video metadata")
-    report = {"case_id": case_id, "dataset_version": "v4.2.2" if case_id == "interaction" else "v1",
+    report = {"case_id": case_id, "dataset_version": "v4.3" if case_id == "interaction" else "v1",
               "technical_status": "METADATA_VERIFIED", "technique": "Pillow/FFmpeg", "expected_frames": 192,
               "elapsed_seconds": time.perf_counter()-start,
               "output_sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
