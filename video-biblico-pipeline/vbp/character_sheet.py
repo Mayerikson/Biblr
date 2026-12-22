@@ -49,3 +49,13 @@ def validate_sheet_coverage(characters: list, references: dict) -> dict:
     return {"coverage_status": "PASS" if not any(missing.values()) else "NOT_ASSESSED",
             "missing_views": missing, "artistic_status": "NOT_ASSESSED",
             "publication_eligible": False}
+
+
+def validate_character_sheet(ep_dir, characters: list, references: dict) -> dict:
+    """Combine coverage with existing registry integrity; never approve pixels."""
+    from .character_assets import validate_character_assets
+
+    coverage = validate_sheet_coverage(characters, references)
+    integrity = validate_character_assets(ep_dir, characters, references)
+    return {**coverage, "asset_integrity_status": integrity["status"],
+            "status": "PASS" if coverage["coverage_status"] == "PASS" else "NOT_ASSESSED"}
