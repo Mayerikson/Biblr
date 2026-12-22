@@ -126,6 +126,26 @@ def _validate_check(
     }
 
 
+
+def validate_character_bible(entries: Any) -> dict[str, dict[str, Any]]:
+    """Validate optional, technique-neutral character identity declarations."""
+    if not isinstance(entries, list) or not entries:
+        raise VisualBibleError("character_bible deve conter personagens")
+    result = {}
+    for entry in entries:
+        if not isinstance(entry, Mapping):
+            raise VisualBibleError("character_bible: personagem inválido")
+        entity_id = _text(entry.get("entity_id"), "character_bible/entity_id")
+        if entity_id in result:
+            raise VisualBibleError("character_bible/entity_id duplicado")
+        identity = {
+            key: _text(entry.get(key), f"character_bible/{key}")
+            for key in ("identity_version", "appearance", "wardrobe_version", "wardrobe")
+        }
+        result[entity_id] = {"entity_id": entity_id, **identity}
+    return result
+
+
 def evaluate_visual_bible(
     bible: Mapping[str, Any],
     storyboard_scene_ids: Sequence[int] | None = None,
@@ -155,6 +175,8 @@ def evaluate_visual_bible(
         for key in visual_identity
     }
 
+    character_bible = (validate_character_bible(bible["character_bible"])
+                       if "character_bible" in bible else None)
     raw_scenes = bible.get("scenes")
     if not isinstance(raw_scenes, Sequence) or isinstance(raw_scenes, (str, bytes)) or not raw_scenes:
         raise VisualBibleError("scenes deve conter ao menos uma cena")
@@ -200,10 +222,19 @@ def evaluate_visual_bible(
                 entity_id = _text(entity.get("entity_id"), f"{entity_field}/entity_id")
                 if entity_id in entity_ids:
                     raise VisualBibleError(f"{entity_field}/entity_id duplicado")
+                if entity_type == "characters" and character_bible is not None:
+                    identity = character_bible.get(entity_id)
+                    if identity is None:
+                        raise VisualBibleError(f"{entity_field}/entity_id desconhecido")
+                    for key in ("identity_version", "wardrobe_version"):
+                        if entity.get(key) != identity[key]:
+                            raise VisualBibleError(f"{entity_field}/{key} incompatível")
                 entity_ids.add(entity_id)
                 checked.append({
                     "entity_id": entity_id,
                     **_validate_provenance(entity, entity_field),
+                    **({key: identity[key] for key in ("identity_version", "wardrobe_version")}
+                       if entity_type == "characters" and character_bible is not None else {}),
                 })
             entities[entity_type] = checked
 
@@ -332,6 +363,8 @@ def evaluate_visual_bible(
         "episode_id": episode_id,
         "version": version,
         "status": overall,
+        **({"character_bible": list(character_bible.values())}
+           if character_bible is not None else {}),
         "scene_count": len(scenes),
         "storyboard_coverage": None if storyboard_scene_ids is None else {
             "storyboard_scene_count": len(storyboard_scene_ids),
