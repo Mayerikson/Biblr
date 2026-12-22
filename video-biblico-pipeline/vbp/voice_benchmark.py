@@ -15,6 +15,7 @@ from .pcm_analysis import analyze_pcm
 from .audio_pauses import analyze_quiet_intervals
 from .audio_spectrum import analyze_spectrum
 from .audio_review_plan import plan_audio_review
+from .audio_short_term import measure_short_term
 from .state import sha256_file
 from .local_files import pinned_directory
 from .voice_capture import CaptureLedgerError, _document, capture_origin
@@ -108,7 +109,8 @@ def _read_capture(root: Path, provider: str, expected: dict, output: Path, accep
                         "normalized": measure_loudness(normalized),
                         "normalized_pcm": analyze_pcm(normalized),
                         "quiet_intervals": analyze_quiet_intervals(normalized),
-                        "spectrum": analyze_spectrum(normalized)}
+                        "spectrum": analyze_spectrum(normalized),
+                        "short_term_loudness": measure_short_term(normalized)}
         normalized.replace(final)
     return {"status": "PASS", "original": name, "original_sha256": digest,
             "normalized": final.name, "normalized_sha256": normalized_sha256,
