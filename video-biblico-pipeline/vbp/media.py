@@ -41,8 +41,12 @@ def require_ffmpeg() -> None:
         raise StageResult("BLOCKED", "ffmpeg/ffprobe não encontrados no PATH (veja README > Requisitos)")
 
 
-def run(cmd: list[str]) -> None:
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+def run(cmd: list[str], *, timeout_seconds: int | None = None) -> None:
+    options = {} if timeout_seconds is None else {"timeout": timeout_seconds}
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, **options)
+    except subprocess.TimeoutExpired as exc:
+        raise StageResult("BLOCKED", "render command exceeded configured timeout") from exc
     if proc.returncode != 0:
         tail = (proc.stderr or "")[-600:]
         raise RuntimeError(f"comando falhou ({cmd[0]}): {tail}")
@@ -806,6 +810,19 @@ def _render_audio_source(manifest: Manifest, stem: str, provider: str) -> tuple[
 
 def render(board: dict, ep_dir: Path, cfg) -> dict:
     require_ffmpeg()
+    timeout = cfg.get_path("compute.render_command_timeout_seconds", None)
+    threads = cfg.get_path("compute.encoder_threads", None)
+    for value, maximum in ((timeout, 86400), (threads, 64)):
+        if value is not None and (type(value) is not int or not 1 <= value <= maximum):
+            raise ValueError("invalid render command bound")
+    def render_run(cmd):
+        if threads is not None and "libx264" in cmd:
+            index = cmd.index("libx264") + 1
+            cmd = cmd[:index] + ["-threads:v", str(threads)] + cmd[index:]
+        if timeout is None:
+            run(cmd)
+        else:
+            run(cmd, timeout_seconds=timeout)
     w, h = int(cfg.get_path("video.largura")), int(cfg.get_path("video.altura"))
     fps, crf = int(cfg.get_path("video.fps", 25)), str(cfg.get_path("video.crf", 23))
     preset = cfg.get_path("video.preset", "veryfast")
@@ -902,10 +919,10 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                         raise StageResult("BLOCKED", f"character encoding failed: {stem}") from exc
                     visual_inputs.extend(["-i",str(target)])
                     audio_index = 4
-                run(["ffmpeg","-y","-loglevel","error",*visual_inputs,"-i",str(aud),"-filter_complex",graph,"-map","[v]","-map",f"{audio_index}:a","-frames:v",str(frames),"-c:v","libx264","-preset",preset,"-crf",crf,"-r",str(fps),"-c:a","aac","-b:a","128k","-ar","44100","-shortest",str(out)])
+                render_run(["ffmpeg","-y","-loglevel","error",*visual_inputs,"-i",str(aud),"-filter_complex",graph,"-map","[v]","-map",f"{audio_index}:a","-frames:v",str(frames),"-c:v","libx264","-preset",preset,"-crf",crf,"-r",str(fps),"-c:a","aac","-b:a","128k","-ar","44100","-shortest",str(out)])
             else:
                 vf = _motion_filter(motion, math.ceil(dur * fps), w, h, fps)
-                run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
+                render_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
                      "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a",
                      "-c:v", "libx264", "-preset", preset, "-crf", crf, "-r", str(fps),
                      "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", str(out)])
@@ -913,12 +930,12 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
     concat_list = clips / "lista.txt"
     concat_list.write_text("".join(f"file '{scene_name(s['id'])}.mp4'\n" for s in board["cenas"]), encoding="utf-8")
     raw = ep_dir / "video_sem_legenda.mp4"
-    run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat_list),
+    render_run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat_list),
          "-c", "copy", str(raw)])
     srt = ep_dir / "legendas.srt"
     srt.write_text(build_srt(durations), encoding="utf-8")
     final = ep_dir / "video.mp4"
-    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-i", str(srt), "-map", "0", "-map", "1",
+    render_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-i", str(srt), "-map", "0", "-map", "1",
          "-c", "copy", "-c:s", "mov_text", "-metadata:s:s:0", "language=por", str(final)])
     thumb = make_thumbnail(board, ep_dir)
     total = sum(d for _, d in durations)
