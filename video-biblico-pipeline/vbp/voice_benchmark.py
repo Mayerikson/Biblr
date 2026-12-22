@@ -10,6 +10,7 @@ import tempfile
 import wave
 
 from . import voices
+from .audio_analysis import measure_loudness
 from .state import sha256_file
 from .local_files import pinned_directory
 from .voice_capture import CaptureLedgerError, _document, capture_origin
@@ -99,13 +100,16 @@ def _read_capture(root: Path, provider: str, expected: dict, output: Path, accep
         normalized_sha256 = sha256_file(normalized)
         if any(row["normalized_sha256"] == normalized_sha256 for row in accepted):
             raise ValueError("captura normalizada duplicada")
+        measurements = {"original": measure_loudness(original),
+                        "normalized": measure_loudness(normalized)}
         normalized.replace(final)
     return {"status": "PASS", "original": name, "original_sha256": digest,
             "normalized": final.name, "normalized_sha256": normalized_sha256,
             "normalized_format": "wav_pcm_s24le_mono_48000", "loudness_target_lufs": -23,
             "true_peak_target_dbtp": -2, "origin": origin, "input_bytes": len(audio), "duration_s": duration,
             "model_version": version, "latency_ms": latency, "effective_cost_usd": effective,
-            "metrics_origin": "captura informada pelo operador"}
+            "metrics_origin": "captura informada pelo operador",
+            "audio_measurements": measurements}
 
 
 def benchmark(voice_root: Path, captures: Path | None = None, output: Path | None = None,
