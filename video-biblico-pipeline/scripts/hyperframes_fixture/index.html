@@ -1,14 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><style>
-*{box-sizing:border-box}body{margin:0;background:#101b2d;color:white;font-family:Arial,sans-serif}
-#main{position:relative;width:1280px;height:720px;overflow:hidden;padding:60px}
-h1{font-size:42px;margin:0}.chart{position:absolute;bottom:100px;left:120px;right:120px;height:420px;display:flex;align-items:flex-end;justify-content:space-around;border-bottom:2px solid #64748b}
-.bar{width:180px;position:relative;transform-origin:bottom;border-radius:12px 12px 0 0}.value{position:absolute;top:-55px;width:100%;text-align:center;font-size:36px}.label{position:absolute;bottom:-55px;width:100%;text-align:center;font-size:28px}
+*{box-sizing:border-box}body{margin:0;background:#182535;color:white;font-family:Arial,sans-serif}
+#main{position:relative;width:1280px;height:720px;overflow:hidden}
+.chart{position:absolute;inset:0}.bar{position:absolute;bottom:120px;width:151px;background:#68b7df;transform-origin:bottom}.label{position:absolute;top:640px;transform:translateY(-50%);width:151px;text-align:center;font-size:36px;line-height:1}
 </style></head><body><div id="main" data-composition-id="main" data-start="0" data-duration="8" data-width="1280" data-height="720">
-<h1>Informative motion</h1><div class="chart">
-<div class="bar" style="height:120px;background:#38bdf8"><span class="value">20</span><span class="label">A</span></div>
-<div class="bar" style="height:240px;background:#818cf8"><span class="value">40</span><span class="label">B</span></div>
-<div class="bar" style="height:360px;background:#2dd4bf"><span class="value">60</span><span class="label">C</span></div>
+<div class="chart">
+<div class="bar" style="height:140px;left:260px"></div><div class="bar" style="height:280px;left:560px"></div><div class="bar" style="height:420px;left:860px"></div>
+<span class="label" style="left:260px">20</span><span class="label" style="left:560px">40</span><span class="label" style="left:860px">60</span>
 </div></div><script>
 window.__timelines=window.__timelines||{};
 const bars=[...document.querySelectorAll('.bar')];
