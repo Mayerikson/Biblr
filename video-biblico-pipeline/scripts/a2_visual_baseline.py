@@ -105,14 +105,21 @@ def character_frames(case_id):
     previous_feet = {}
     for i in range(192):
         if case_id == "interaction":
+            resolved = {}
             for rig in rigs:
                 pose = resolve_rig_pose(rig["parts"], 192, i)
+                resolved[rig["id"]] = pose
                 left, right = pose["leg_l"], pose["leg_r"]
                 if right["x"] - left["x"] < 30 or abs(left["rotation"]) > 0.001 or abs(right["rotation"]) > 0.001:
                     raise RuntimeError("front-facing gait lane regression")
                 if rig["id"] == "explorer":
                     for joint in ("leg_l", "leg_r"):
                         foot = pose[joint]
+                        right_leg = joint == "leg_r"
+                        expected_x, _ = fixture_foot(340, 600, i, right_leg)
+                        supporting = i >= 128 or ((i // 8 % 2 == 1) != right_leg)
+                        if supporting and (abs(foot["x"]-expected_x)>0.01 or abs(foot["y"]-455)>0.01):
+                            raise RuntimeError("explicit support anchor regression")
                         prior = previous_feet.get(joint)
                         if prior and abs(foot["y"]-455) < 0.001 and abs(prior["y"]-455) < 0.001 and abs(foot["x"]-prior["x"]) > 0.01:
                             raise RuntimeError("planted foot drift")
@@ -122,10 +129,12 @@ def character_frames(case_id):
             # Two equal-length segments, solved from actual interpolated ankle
             # and fixed hip. Draw connected capsules using the existing Pillow backend.
             from math import hypot, sqrt
-            pose = resolve_rig_pose(rigs[0]["parts"], 192, i)
+            pose = resolved["explorer"]
             draw = ImageDraw.Draw(image)
             for joint, lane, bend in (("leg_l", -22, -1), ("leg_r", 22, 1)):
-                hip = (pose["body"]["x"] + lane, pose["body"]["y"] + 105)
+                rest = max(0, min(1, (i-120)/8))
+                rest = rest*rest*(3-2*rest)
+                hip = (pose["body"]["x"] + lane, pose["body"]["y"] + 105 - 9*rest)
                 ankle = (pose[joint]["x"], pose[joint]["y"] + 105)
                 dx, dy = ankle[0]-hip[0], ankle[1]-hip[1]
                 distance = hypot(dx, dy)
@@ -146,7 +155,7 @@ def character_frames(case_id):
             # hand positions during the transfer interval; not a physics solver.
             from math import radians, sin, cos
             def hand(rig):
-                pose = resolve_rig_pose(rig["parts"], 192, i)["arm"]
+                pose = resolved[rig["id"]]["arm"]
                 angle = radians(pose["rotation"])
                 # Match the compositor: positive rotation maps local +Y to +X.
                 # Use the actual sprite endpoint, not a fixed 90px offset.
@@ -223,7 +232,7 @@ def render(output: Path, case_id="informative-motion"):
     streams = probe.get("streams", [])
     if len(streams) != 1 or any(streams[0].get(k) != v for k, v in {"codec_name": "h264", "width": 1280, "height": 720, "avg_frame_rate": "24/1", "nb_frames": "192"}.items()):
         raise RuntimeError("unexpected baseline video metadata")
-    report = {"case_id": case_id, "dataset_version": "v4.2.1" if case_id == "interaction" else "v1",
+    report = {"case_id": case_id, "dataset_version": "v4.2.2" if case_id == "interaction" else "v1",
               "technical_status": "METADATA_VERIFIED", "technique": "Pillow/FFmpeg", "expected_frames": 192,
               "elapsed_seconds": time.perf_counter()-start,
               "output_sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
