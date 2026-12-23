@@ -1,0 +1,13 @@
+name: Lab inspetor
+on: {push: {branches: ["lab/eye-**"]}}
+permissions: {contents: read}
+jobs:
+  eye:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy: {fail-fast: false, matrix: {model: ["gemma4:12b", "gemma4:e4b", "qwen3.5:9b"]}}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          curl -fsSL https://ollama.com/install.sh | sh > /dev/null; sleep 4; ollama pull "${{ matrix.model }}" > /dev/null
+          python3 lab/eye.py "${{ matrix.model }}"; free -g
