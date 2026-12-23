@@ -987,7 +987,18 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
     render_run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat_list),
          "-c", "copy", str(raw)])
     srt = ep_dir / "legendas.srt"
-    srt.write_text(build_srt(durations), encoding="utf-8")
+    subtitle_digest = None
+    if timeline_enabled and "asr_subtitles_sha256" in board:
+        from .shot_timeline import read_verified_srt
+        try:
+            subtitle_digest = board["asr_subtitles_sha256"]
+            subtitle_bytes = read_verified_srt(ep_dir / "audio" / "transcript.srt",
+                                               subtitle_digest, cumulative_samples, clock_rate)
+        except (OSError, ValueError) as exc:
+            raise StageResult("BLOCKED", "invalid verified ASR subtitles") from exc
+        srt.write_bytes(subtitle_bytes)
+    else:
+        srt.write_text(build_srt(durations), encoding="utf-8")
     final = ep_dir / "video.mp4"
     if timeline_enabled:
         from .shot_timeline import concatenate_pcm
@@ -1006,7 +1017,8 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
     thumb = make_thumbnail(board, ep_dir)
     total = sum(d for _, d in durations)
     return {"video": str(final), "legendas": str(srt), "thumbnail": thumb, "duracao_s": round(total, 2),
-            "cenas": len(durations), "preset": preset, "crf": crf, "audio_inputs": audio_inputs}
+            "cenas": len(durations), "preset": preset, "crf": crf, "audio_inputs": audio_inputs,
+            **({"asr_subtitles_sha256": subtitle_digest} if subtitle_digest else {})}
 
 
 def make_thumbnail(board: dict, ep_dir: Path) -> str | None:
