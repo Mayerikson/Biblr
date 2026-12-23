@@ -32,3 +32,38 @@ def test_invalid_clock(rate, fps, total):
     with pytest.raises(ValueError):
         allocate_shot_frames([0, 48000], sample_rate=rate, fps=fps,
                              total_samples=total)
+
+def test_continuous_pcm_preserves_samples(tmp_path):
+    import wave
+    from vbp.shot_timeline import concatenate_pcm
+
+    parts = []
+    payloads = [bytes(range(60)), bytes(range(90))]
+    for index, payload in enumerate(payloads):
+        path = tmp_path / f"{index}.wav"
+        with wave.open(str(path), "wb") as out:
+            out.setparams((1, 3, 48000, 0, "NONE", "not compressed"))
+            out.writeframes(payload)
+        parts.append(path)
+    target = tmp_path / "continuous.wav"
+    concatenate_pcm(parts, target)
+    with wave.open(str(target), "rb") as src:
+        assert src.getframerate() == 48000
+        assert src.getsampwidth() == 3
+        assert src.getnframes() == 50
+        assert src.readframes(50) == b"".join(payloads)
+
+
+def test_continuous_pcm_rejects_mixed_formats(tmp_path):
+    import wave
+    from vbp.shot_timeline import concatenate_pcm
+
+    parts = []
+    for rate in (44100, 48000):
+        path = tmp_path / f"{rate}.wav"
+        with wave.open(str(path), "wb") as out:
+            out.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+            out.writeframes(b"\x00\x00" * 10)
+        parts.append(path)
+    with pytest.raises(ValueError, match="incompatible PCM"):
+        concatenate_pcm(parts, tmp_path / "continuous.wav")
