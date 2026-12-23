@@ -1,0 +1,25 @@
+name: Lab história
+on: {push: {branches: ["lab/story-**"]}}
+permissions: {contents: read}
+defaults: {run: {shell: bash, working-directory: video-biblico-pipeline}}
+jobs:
+  story:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix: {model: ["gemma4:12b", "gemma4:e4b", "qwen3.5:9b", "qwen2.5:14b"]}
+    env:
+      STUDIO_LLM: "${{ matrix.model }}"
+      EP: "JARRO001|O homem que carregou um jarro pelo deserto|Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva."
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: bash scripts/studio-setup.sh base llm
+      - run: |
+          IFS='|' read -r id title theme <<< "$EP"
+          python scripts/vbp.py add "$id" --titulo "$title" --tema "$theme"
+          time python scripts/vbp.py run --episode "$id" --until APROVACAO
+          ollama show "$STUDIO_LLM" | grep -iE "license|quant|param" -A1 || true
+          python scripts/studio.py show "$id"
