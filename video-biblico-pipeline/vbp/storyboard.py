@@ -442,13 +442,23 @@ FICTION_SHOTS = {
 SHOT_PREFIX = re.compile(r"^[\w' -]{0,30}?\b(?:shot|close-up|closeup|view)\b(?: looking \w+)?(?: (?:of|on))?\s*[,:.]?\s*", re.I)
 
 
+PEOPLE = re.compile(r"\b(?:protagonist|m[ae]n|wom[ae]n|child(?:ren)?|boy|girl|baby|infant|person|people|crowd|figure|"
+                    r"hands?|fingers?|face|sailors?|villagers?|father|mother|son|daughter|neighbou?r|elder(?:ly)?)\b", re.I)
+
+
 def fiction_image_prompt(scene: dict, style: str) -> str:
     """One frozen moment, then the same visual sheet in every picture."""
     visual = scene["quadro"]
-    parts = [FICTION_SHOTS.get(scene.get("plano"), "Cinematic shot") + ": " + visual["imagem"]]
+    shot = FICTION_SHOTS.get(scene.get("plano"), "Cinematic shot")
+    empty = not visual.get("protagonista") and not PEOPLE.search(visual["imagem"])
+    if empty:  # "waist up" or "small figure" would invent a person
+        shot = shot.replace(", waist up", "").replace(", small figure in a vast setting", "")
+    parts = [shot + ": " + visual["imagem"]]
     parts += [f"{label}: {visual[key]}" for key, label in (
         ("protagonista", "The protagonist"), ("objeto", "The object"), ("lugar", "Setting")) if visual.get(key)]
-    parts += [str(style).strip(), "Clean image without any writing"]
+    if empty:
+        parts.append("Nobody in the frame")
+    parts += [str(style).strip(), "One single continuous photograph", "Clean image without any writing"]
     return ". ".join(part.rstrip(". ") for part in parts if part.strip()) + "."
 
 

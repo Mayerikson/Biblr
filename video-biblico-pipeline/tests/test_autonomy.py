@@ -240,6 +240,16 @@ def test_injury_in_a_frame_sends_it_back(world):
     assert apply_fiction_visuals(board, data) == [board["cenas"][1]["id"]]
 
 
+def test_a_frame_without_people_does_not_invent_one():
+    from vbp.storyboard import fiction_image_prompt
+    glass = {"plano": "medium", "quadro": {"imagem": "glass shards flying across a dark room", "lugar": "old lighthouse"}}
+    prompt = fiction_image_prompt(glass, "film still")
+    assert "waist" not in prompt and "Nobody in the frame" in prompt
+    glass["quadro"]["imagem"] = "an old woman offering a cup"
+    prompt = fiction_image_prompt(glass, "film still")
+    assert "waist up" in prompt and "Nobody" not in prompt
+
+
 def test_every_frame_repeats_the_same_visual_sheet(world):
     world["go"]()
     board = json.loads((world["dir"] / "storyboard.json").read_text(encoding="utf-8"))

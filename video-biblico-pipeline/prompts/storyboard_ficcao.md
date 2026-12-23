@@ -21,6 +21,8 @@ Depois, para cada cena:
 
 REGRAS:
 - O quadro mostra exatamente o que a narração daquela cena diz, sem adiantar a seguinte.
+- Um quadro mostra um só lugar e um só instante. Se a narração cita dois, escolha o mais forte.
+- De noite, janelas e céu aparecem escuros; diga isso no quadro.
 - Quadros vizinhos têm ação, distância ou ângulo diferentes. A hora do dia avança com a história.
 - Não mostre nem insinue o segredo, ou o conteúdo do objeto, antes da cena que o revela.
 - Outra pessoa em cena: descreva idade, cabelo e roupa sempre com as mesmas palavras.
