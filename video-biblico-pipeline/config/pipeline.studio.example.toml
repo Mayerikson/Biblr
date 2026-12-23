@@ -20,6 +20,10 @@ titulos_alternativos = true
 cadeia = ["local"]
 timeout_segundos = 2400
 
+[llm.provedores.local]
+modelo = "gemma4:12b"
+raciocinio = "none"
+
 [storyboard]
 usar_llm = true
 camera_suave = true

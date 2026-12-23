@@ -40,6 +40,10 @@ def frames(prompt):
 
 
 def fake(prompt):
+    if prompt.startswith("ETAPA: ficcao_ideia"):
+        return json.dumps({"objeto": "jarro rachado"}, ensure_ascii=False)
+    if prompt.startswith("ETAPA: ficcao_revisao"):
+        return json.dumps({**STORY, "titulo": "O jarro inteiro"}, ensure_ascii=False)
     if prompt.startswith("ETAPA: storyboard_ficcao"):
         return json.dumps(frames(prompt), ensure_ascii=False)
     return json.dumps(STORY, ensure_ascii=False) if prompt.startswith("ETAPA: roteiro\n") else responder(prompt)
@@ -96,6 +100,17 @@ def test_original_story_reaches_the_video_without_a_human_decision(world):
     assert review["approved"] and review["human"] is False and review["publication_eligible"] is False
     assert world["state"].latest_approval("EP001") is None
     assert approval.is_approved(world["state"], "EP001", world["dir"])[0] is False
+
+
+def test_story_is_solved_first_and_a_bad_edit_is_discarded(world, make_pipeline):
+    def title(respond):
+        spy = SpyProvider(respond)
+        make_pipeline(providers=[spy], config=world["cfg"]).run("EP001", until="ROTEIRO")
+        return json.loads((world["dir"] / "roteiro.json").read_text(encoding="utf-8"))["titulo"], spy.prompts
+    chosen, prompts = title(lambda p: json.dumps({"titulo": "vazio"}) if p.startswith("ETAPA: ficcao_revisao") else fake(p))
+    assert chosen == "O jarro" and "jarro rachado" in prompts[1]
+    (world["dir"] / "roteiro.json").unlink()
+    assert title(fake)[0] == "O jarro inteiro"
 
 
 def test_technical_approval_never_publishes(world):

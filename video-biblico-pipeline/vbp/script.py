@@ -203,7 +203,19 @@ def is_fiction(cfg) -> bool:
     return str(cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower() == "ficcao"
 
 
-def build_prompt(episode: dict, cfg, feedback: str = "") -> str:
+def fiction_prompt(name: str, episode: dict, cfg, idea: object = None, script: object = None) -> str:
+    """The two extra passes of an original story: solve it first, then edit it."""
+    target = target_words(cfg)
+    tolerance = float(cfg.get_path("roteiro.tolerancia_palavras", 0.35)) / 2
+    return render_template((ROOT / "prompts" / f"{name}.md").read_text(encoding="utf-8"), {
+        "DADOS": json.dumps({k: episode[k] for k in ("titulo", "tema", "personagens")}, ensure_ascii=False, indent=2),
+        "IDEIA": json.dumps(idea, ensure_ascii=False, indent=2),
+        "ROTEIRO": json.dumps(script, ensure_ascii=False, indent=2),
+        "PALAVRAS_MIN": round(target * (1 - tolerance)), "PALAVRAS_MAX": round(target * (1 + tolerance)),
+    })
+
+
+def build_prompt(episode: dict, cfg, feedback: str = "", idea: object = None) -> str:
     fiction = is_fiction(cfg)
     tpl = (ROOT / "prompts" / ("ficcao.md" if fiction else "roteiro.md")).read_text(encoding="utf-8")
     editorial = (ROOT / "prompts" / "editorial.md").read_text(encoding="utf-8")
@@ -217,6 +229,7 @@ def build_prompt(episode: dict, cfg, feedback: str = "") -> str:
         fb = "\n=== CORRIJA OS PROBLEMAS DA VERSÃO ANTERIOR ===\n" + feedback
     return render_template(tpl, {
         "DURACAO_MIN": cfg.get_path("video.duracao_alvo_min", 12), "PALAVRAS_ALVO": target,
+        "IDEIA": json.dumps(idea, ensure_ascii=False, indent=2) if idea else "(crie a partir dos dados)",
         "PALAVRAS_MIN": round(target * (1 - tolerance)), "PALAVRAS_MAX": round(target * (1 + tolerance)),
         "EDITORIAL": editorial, "DADOS": dados, "SECOES_MIN": cfg.get_path("roteiro.secoes_min", 6),
         "SECOES_MAX": cfg.get_path("roteiro.secoes_max", 8), "FEEDBACK": fb,

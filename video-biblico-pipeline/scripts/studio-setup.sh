@@ -8,7 +8,7 @@ SD_TAG="master-1299-3972554"
 SD_ZIP="sd-master-3972554-bin-Linux-Ubuntu-24.04-x86_64.zip"
 SD_SHA="aaa22de090295545cb42ebf07f9e47b1176071e92afdd185ad9ac99d94c922d3"
 WEIGHTS="https://huggingface.co/manishdashsharma/flux2-klein-4b-gguf/resolve/37899b123f28719962abcbd2a259eef6fd28c787"
-LLM="${STUDIO_LLM:-qwen2.5:14b}"
+LLM="${STUDIO_LLM:-gemma4:12b}"
 
 fetch() { # url file sha256
   curl -sSfL --retry 4 --retry-delay 5 -o "$2" "$1"
@@ -21,6 +21,7 @@ base)
   pip install -q -e .
   [ -f config/pipeline.toml ] || cp config/pipeline.studio.example.toml config/pipeline.toml
   [ -f config/autonomia.toml ] || cp config/autonomia.example.toml config/autonomia.toml
+  sed -i "s/^modelo = .*/modelo = \"$LLM\"/" config/pipeline.toml
   sed -i "s/^kokoro_voz = .*/kokoro_voz = \"${EP_VOICE:-auto}\"/" config/pipeline.toml ;;
 llm)
   curl -fsSL https://ollama.com/install.sh | sh > /dev/null

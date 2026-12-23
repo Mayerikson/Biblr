@@ -626,8 +626,10 @@ class Pipeline:
         d = self.ep_dir(ep["id"])
         attempts = []
         max_try = max(1, self.budget.max_retries_per_stage)
+        fiction = script_mod.is_fiction(self.cfg)
+        idea = self._fiction_pass("ficcao_ideia", ep) if fiction else None
         for attempt in range(1, max_try + 1):
-            prompt = script_mod.build_prompt(ep, self.cfg, feedback)
+            prompt = script_mod.build_prompt(ep, self.cfg, feedback, idea)
             try:
                 data, prov = self.llm.json(
                     prompt, temperature=float(self.cfg.get_path("llm.temperatura_roteiro", 0.7)),
@@ -638,6 +640,12 @@ class Pipeline:
             checks = script_mod.validate_script(data, self.cfg)
             bad = script_mod.failed(checks)
             attempts.append({"tentativa": attempt, "proveniencia": prov, "checks": checks, "texto": data})
+            if not bad and fiction:
+                edited = self._fiction_pass("ficcao_revisao", ep, idea, data)
+                review = script_mod.validate_script(edited, self.cfg) if edited else [{"status": "FAIL"}]
+                attempts[-1]["revisao"] = {"aceita": not script_mod.failed(review), "checks": review}
+                if not script_mod.failed(review):
+                    attempts[-1]["texto_antes_da_revisao"], data = data, edited
             if not bad:
                 path = script_mod.save_script(d, data)
                 self.state.save_artifact(ep["id"], "ROTEIRO", path, in_hash)
@@ -649,7 +657,7 @@ class Pipeline:
             if prov.get("key"):
                 self.state.cache_delete(prov["key"])
             feedback = "\n".join(f"- {c['check']}: {c['detail']}" for c in bad)
-            if script_mod.is_fiction(self.cfg):
+            if fiction:
                 # A short story is easier to repair than to rewrite from nothing.
                 feedback += ("\nReescreva a versão abaixo corrigindo só isso e mantendo a história:\n"
                              + json.dumps(data, ensure_ascii=False))
@@ -661,6 +669,19 @@ class Pipeline:
         (d / "roteiro.rejeitado.json").write_text(json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8")
         self._diagnose(ep["id"], "ROTEIRO", f"validação falhou após {max_try} tentativas: {feedback}")
         raise StageResult("BLOCKED", f"roteiro reprovado na validação após {max_try} tentativas")
+
+    def _fiction_pass(self, name: str, ep: dict, idea: object = None, script: object = None) -> dict | None:
+        """An optional pass: when it fails, the story goes on without it."""
+        try:
+            data, _ = self.llm.json(
+                script_mod.fiction_prompt(name, ep, self.cfg, idea, script),
+                temperature=float(self.cfg.get_path("llm.temperatura_roteiro", 0.7)),
+                stage="ROTEIRO", episode=ep["id"], use_cache=False)
+        except LLMError as exc:
+            self.obs.event("fiction_pass_failed", episode=ep["id"], stage="ROTEIRO", etapa=name,
+                           reason=type(exc).__name__)
+            return None
+        return data if isinstance(data, dict) else None
 
     def _fiction_visuals(self, ep_id: str, board: dict) -> dict:
         """Ask for the visual sheet and one frame per scene, within the retry budget."""
