@@ -38,7 +38,7 @@ def filter_graph(board: dict, seconds: float, gain_db: float = 0.0) -> str:
         f"highpass=f=60,lowpass=f={cutoff},tremolo=f={pace}:d=0.6,volume={gain}[air];"
         f"aevalsrc='{voices}':s=48000:d={seconds:.3f},lowpass=f=900[pad];"
         f"[air][pad]amix=inputs=2:normalize=0,afade=t=in:d={fade:.2f},"
-        f"afade=t=out:st={seconds - fade:.3f}:d={fade:.2f},volume={gain_db}dB[bed];"
+        f"afade=t=out:st={seconds - fade:.3f}:d={fade:.2f},volume={gain_db - 8}dB[bed];"
         "[0:a]aresample=48000,aformat=channel_layouts=mono,asplit=2[voice][key];"
-        "[bed][key]sidechaincompress=threshold=0.02:ratio=5:attack=40:release=600[low];"
+        "[bed][key]sidechaincompress=threshold=0.02:ratio=3:attack=60:release=1200[low];"
         "[voice][low]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.84:level=disabled[mix]")

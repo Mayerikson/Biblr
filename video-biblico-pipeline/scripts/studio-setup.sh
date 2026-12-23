@@ -17,7 +17,7 @@ fetch() { # url file sha256
 
 for part in "$@"; do case "$part" in
 base)
-  sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
+  sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core hunspell hunspell-pt-br > /dev/null
   pip install -q -e .
   [ -f config/pipeline.toml ] || cp config/pipeline.studio.example.toml config/pipeline.toml
   [ -f config/autonomia.toml ] || cp config/autonomia.example.toml config/autonomia.toml

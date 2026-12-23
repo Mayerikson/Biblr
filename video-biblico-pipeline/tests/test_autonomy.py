@@ -208,6 +208,21 @@ def test_form_is_tidied_without_touching_the_story():
         assert SHOT_PREFIX.sub("", given) == kept
 
 
+def test_only_words_the_dictionary_rejects_are_swapped():
+    script = {**STORY, "gancho": "Ele abre a cantilada devagar. A cantiladas fica."}
+    fixed = script_mod.replace_words(script, {"cantilada": "cantimplora", "Ele": "Ela", "devagar": "a b"}, ["cantilada"])
+    assert fixed["gancho"] == "Ele abre a cantimplora devagar. A cantiladas fica."
+    assert script_mod.replace_words(script, "ruim", ["cantilada"])["gancho"] == script["gancho"]
+
+
+def test_unknown_words_need_a_person(world, monkeypatch):
+    monkeypatch.setattr(autonomy, "unknown_words", lambda text: ["cantilada"])
+    assert world["go"]()["situacao"] == "AGUARDANDO_SEU_OK"
+    monkeypatch.setattr(autonomy, "unknown_words", lambda text: None)
+    write_policy(world["policy"], extra="# nova")
+    assert world["go"]()["situacao"] == "PRONTO"
+
+
 def test_every_frame_repeats_the_same_visual_sheet(world):
     world["go"]()
     board = json.loads((world["dir"] / "storyboard.json").read_text(encoding="utf-8"))

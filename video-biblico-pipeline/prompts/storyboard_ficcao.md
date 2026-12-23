@@ -8,6 +8,9 @@ Primeiro defina a FICHA VISUAL, em inglês, que se repetirá igual em todos os q
 - "lugar": época, terreno, construções e paleta (8 a 20 palavras). Sem hora do dia nem luz: isso muda a cada cena.
 
 Depois, para cada cena:
+- "plano": um de wide, medium, close_up, low_angle, high_angle, birds_eye, pov. Escolha pelo sentido da cena:
+  wide para lugar e solidão, close_up para mãos, objeto e decisão, low_angle para força ou ameaça, high_angle para
+  fraqueza. No máximo um terço das cenas em medium. O plano indicado na lista é só sugestão.
 - "descricao": em português, o que se vê no quadro (6 a 25 palavras).
 - "imagem": em inglês, UM instante congelado (12 a 35 palavras): ação física, posição no quadro, hora do dia, luz e fundo.
   Não escreva o tipo de plano; ele já é aplicado.
@@ -16,7 +19,7 @@ Depois, para cada cena:
 - "objeto": true se o objeto aparece no quadro, senão false.
 
 REGRAS:
-- O quadro mostra exatamente o que a narração daquela cena diz, no enquadramento indicado.
+- O quadro mostra exatamente o que a narração daquela cena diz, sem adiantar a seguinte.
 - Quadros vizinhos têm ação, distância ou ângulo diferentes. A hora do dia avança com a história.
 - Não mostre nem insinue o segredo, ou o conteúdo do objeto, antes da cena que o revela.
 - Outra pessoa em cena: descreva idade, cabelo e roupa sempre com as mesmas palavras.
@@ -27,5 +30,5 @@ CENAS (id | enquadramento | narração):
 {CENAS}
 
 Responda SOMENTE com JSON válido, com todas as cenas:
-{"ficha":{"protagonista":"...","objeto":"...","lugar":"..."},"cenas":[{"id":1,"descricao":"...","imagem":"...","protagonista":true,"objeto":true}]}
+{"ficha":{"protagonista":"...","objeto":"...","lugar":"..."},"cenas":[{"id":1,"plano":"close_up","descricao":"...","imagem":"...","protagonista":true,"objeto":true}]}
 {FEEDBACK}

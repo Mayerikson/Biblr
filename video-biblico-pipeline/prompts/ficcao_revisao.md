@@ -15,6 +15,7 @@ melhor, sem mudar a história nem o formato.
 - Saltos: a causa de cada acontecimento precisa estar na frase anterior.
 - Ritmo: junte frases picadas; varie entre 6 e 18 palavras. Leia em voz alta: precisa soar natural, sem telegrama.
 - As pistas aparecem cedo, de passagem. A revelação acontece por uma ação, no fim.
-- Gramática, regência e acentos corretos.
+- O título e a primeira frase não entregam o segredo.
+- Só palavras que existem em português do Brasil. Gramática, regência e acentos corretos.
 
 Entre {PALAVRAS_MIN} e {PALAVRAS_MAX} palavras no total. Devolva SOMENTE o JSON completo, com os mesmos campos.

@@ -213,6 +213,20 @@ def tidy_fiction(script: object) -> object:
     return {**script, "texto_thumbnail": " ".join(words).upper()}
 
 
+def replace_words(script: dict, changes: object, allowed: list[str]) -> dict:
+    """Swap single words the dictionary rejected; nothing else in the story moves."""
+    pairs = {old: new.strip() for old, new in changes.items()
+             if old in allowed and isinstance(new, str) and re.fullmatch(r"[^\W\d_]+(?:-[^\W\d_]+)*", new.strip())} \
+        if isinstance(changes, dict) else {}
+
+    def fix(text: str) -> str:
+        for old, new in pairs.items():
+            text = re.sub(rf"(?<!\w){re.escape(old)}(?!\w)", new, text)
+        return text
+    return {**script, "gancho": fix(script["gancho"]), "conclusao": fix(script["conclusao"]),
+            "secoes": [{**section, "texto": fix(section["texto"])} for section in script["secoes"]]}
+
+
 def fiction_prompt(name: str, episode: dict, cfg, idea: object = None, script: object = None) -> str:
     """The two extra passes of an original story: solve it first, then edit it."""
     target = target_words(cfg)

@@ -19,6 +19,7 @@ from pathlib import Path
 from . import approval, autonomy, media, packaging, publish, script as script_mod, storyboard as sb_mod
 from .budget import Budget, BudgetExceeded
 from .config import ROOT, Config
+from .ptbr import unknown_words
 from .llm import LLMClient, LLMError, Provider, build_providers
 from .obs import Observer, StageResult
 from .state import State, sha256_text
@@ -648,6 +649,12 @@ class Pipeline:
                 attempts[-1]["revisao"] = {"aceita": not script_mod.failed(review), "checks": review}
                 if not script_mod.failed(review):
                     attempts[-1]["texto_antes_da_revisao"], data = data, edited
+                unknown = unknown_words(script_mod.full_text(data))
+                if unknown:
+                    fixes = self._fiction_pass("ficcao_ortografia", ep, unknown, script_mod.full_text(data))
+                    data = script_mod.replace_words(data, fixes, unknown)
+                attempts[-1]["ortografia"] = {
+                    "antes": unknown, "depois": unknown_words(script_mod.full_text(data))}
             if not bad:
                 path = script_mod.save_script(d, data)
                 self.state.save_artifact(ep["id"], "ROTEIRO", path, in_hash)
@@ -771,6 +778,7 @@ class Pipeline:
         cvi_scenes = [scene["cvi"] for scene in board["cenas"]]
         for decision, scene in zip(explain["decisoes"], board["cenas"], strict=True):
             decision["tipo_visual"] = scene["tipo_visual"]
+            decision["plano"] = scene["plano"]
             decision["cvi"] = scene["cvi"]
         explain["cvi"] = sb_mod.summarize_cvi(cvi_scenes)
         if script_text != roteiro.read_text(encoding="utf-8"):

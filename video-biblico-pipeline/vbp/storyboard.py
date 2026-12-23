@@ -477,6 +477,7 @@ def apply_fiction_visuals(board: dict, data: object) -> list[int]:
     counts = Counter(item["id"] for item in rows)
     by_id = {item["id"]: item for item in rows if counts[item["id"]] == 1}
     seen: set[str] = set()
+    previous: list[str] = []
     board["ficha_visual"] = ready
     for scene in board["cenas"]:
         item = by_id.get(scene["id"], {})
@@ -486,6 +487,10 @@ def apply_fiction_visuals(board: dict, data: object) -> list[int]:
             continue
         seen.add(picture.casefold())
         scene["descricao"] = description
+        shot = item.get("plano")
+        if shot in FICTION_SHOTS and previous[-2:] != [shot, shot]:
+            scene["plano"], scene["movimento"] = shot, SHOT_MOTION[shot]
+        previous.append(scene["plano"])
         scene["quadro"] = {"imagem": picture, "lugar": ready["lugar"]}
         for key in ("protagonista", "objeto"):
             if item.get(key) is True:

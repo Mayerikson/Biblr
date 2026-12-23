@@ -16,7 +16,7 @@ from pathlib import Path
 from .approval import content_hash
 from .art_review import review_storyboard
 from .config import ROOT
-from .ptbr import missing_accents
+from .ptbr import missing_accents, unknown_words
 from .script import failed, validate_script
 
 SCHEMA = "biblr.autonomy.v1"
@@ -169,6 +169,9 @@ def technical_checks(ep_dir: Path, cfg) -> list[dict]:
         ("sem_revisao_humana_obrigatoria", content_type == "ficcao" and not needs_research, content_type),
     ):
         checks.append({"criterio": name, "status": "PASS" if ok else "FAIL", "detalhe": "" if ok else detail})
+    unknown = unknown_words(" ".join(texts))
+    checks.append({"criterio": "ortografia", "status": "NOT_RUN" if unknown is None else "FAIL" if unknown else "PASS",
+                   "detalhe": "hunspell pt_BR ausente" if unknown is None else ", ".join(unknown)})
     return checks
 
 

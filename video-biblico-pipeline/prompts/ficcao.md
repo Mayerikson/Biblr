@@ -27,7 +27,7 @@ ORIGINAL de cerca de {PALAVRAS_ALVO} palavras no total (nem menos de {PALAVRAS_M
 === FORMATO DE SAÍDA ===
 Responda SOMENTE com JSON válido:
 {
-  "titulo": "até 60 caracteres, concreto e intrigante",
+  "titulo": "até 60 caracteres, concreto e intrigante, sem revelar o segredo nem o final",
   "texto_thumbnail": "duas ou três palavras em MAIÚSCULAS, sem vírgula",
   "tom": "intimo, tenso, epico ou terno: o que melhor descreve a voz desta história",
   "gancho": "abertura, 2 a 3 frases",
