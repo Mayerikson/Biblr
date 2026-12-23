@@ -820,6 +820,11 @@ def _valid_render_cache(out: Path, stamp: Path, key: str) -> bool:
 
 
 def render(board: dict, ep_dir: Path, cfg) -> dict:
+    with tempfile.TemporaryDirectory(prefix="biblr-continuous-audio-") as staging:
+        return _render_impl(board, ep_dir, cfg, Path(staging))
+
+
+def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
     require_ffmpeg()
     timeout = cfg.get_path("compute.render_command_timeout_seconds", None)
     threads = cfg.get_path("compute.encoder_threads", None)
@@ -849,6 +854,7 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
         raise ValueError("invalid continuous shot clock flag")
     cumulative_samples = 0
     clock_rate = None
+    pcm_parts = []
     for sc in board["cenas"]:
         stem = scene_name(sc["id"])
         img = _find(ep_dir / "imagens", stem, IMG_EXT)
@@ -894,9 +900,12 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                     frames = allocate_shot_frames(cuts, sample_rate=rate, fps=fps,
                                                   total_samples=end)[-1]["frames"]
                     cumulative_samples = end
+                    part = audio_staging / f"{len(pcm_parts):06d}.wav"
+                    shutil.copyfile(aud, part)
+                    pcm_parts.append(part)
                 except (OSError, EOFError, wave.Error, ValueError) as exc:
                     raise StageResult("BLOCKED", f"invalid PCM shot clock: {stem}") from exc
-                key = sha256_text("continuous-shot-clock-v1", key, str(frames))
+                key = sha256_text("continuous-shot-clock-v2", key, str(frames))
             layered = "layered_motion" in sc
             if layered:
                 from .layered_motion import prepare_layered_scene
@@ -906,7 +915,7 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                     raise StageResult("BLOCKED", f"invalid layered scene: {stem}") from exc
                 key = sha256_text("ffmpeg-layered-1",identity,digest,crf,str(preset))
                 if timeline_enabled:
-                    key = sha256_text("continuous-shot-clock-v1", key, str(frames))
+                    key = sha256_text("continuous-shot-clock-v2", key, str(frames))
             rigged = "character_rigging" in sc
             multi_rigged = "multi_character_rigging" in sc
             modes = sum(name in sc for name in ("character_motion","character_rigging","multi_character_rigging"))
@@ -954,10 +963,20 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                         raise StageResult("BLOCKED", f"character encoding failed: {stem}") from exc
                     visual_inputs.extend(["-i",str(target)])
                     audio_index = 4
-                render_run(["ffmpeg","-y","-loglevel","error",*visual_inputs,"-i",str(aud),"-filter_complex",graph,"-map","[v]","-map",f"{audio_index}:a","-frames:v",str(frames),"-c:v","libx264","-preset",preset,"-crf",crf,"-r",str(fps),"-c:a","aac","-b:a","128k","-ar","44100","-shortest",str(out)])
+                if timeline_enabled:
+                    render_run(["ffmpeg","-y","-loglevel","error",*visual_inputs,
+                                "-filter_complex",graph,"-map","[v]","-frames:v",str(frames),
+                                "-c:v","libx264","-preset",preset,"-crf",crf,"-r",str(fps),"-an",str(out)])
+                else:
+                    render_run(["ffmpeg","-y","-loglevel","error",*visual_inputs,"-i",str(aud),"-filter_complex",graph,"-map","[v]","-map",f"{audio_index}:a","-frames:v",str(frames),"-c:v","libx264","-preset",preset,"-crf",crf,"-r",str(fps),"-c:a","aac","-b:a","128k","-ar","44100","-shortest",str(out)])
             else:
                 vf = _motion_filter(motion, frames if timeline_enabled else math.ceil(dur * fps), w, h, fps)
-                render_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
+                if timeline_enabled:
+                    render_run(["ffmpeg","-y","-loglevel","error","-i",str(img),
+                                "-filter_complex",f"[0:v]{vf}[v]","-map","[v]","-frames:v",str(frames),
+                                "-c:v","libx264","-preset",preset,"-crf",crf,"-r",str(fps),"-an",str(out)])
+                else:
+                    render_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
                      "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a",
                      "-c:v", "libx264", "-preset", preset, "-crf", crf, "-r", str(fps),
                      "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", str(out)])
@@ -970,7 +989,19 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
     srt = ep_dir / "legendas.srt"
     srt.write_text(build_srt(durations), encoding="utf-8")
     final = ep_dir / "video.mp4"
-    render_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-i", str(srt), "-map", "0", "-map", "1",
+    if timeline_enabled:
+        from .shot_timeline import concatenate_pcm
+        continuous = audio_staging / "continuous.wav"
+        try:
+            concatenate_pcm(pcm_parts, continuous)
+        except (OSError, ValueError) as exc:
+            raise StageResult("BLOCKED", "incompatible continuous PCM audio") from exc
+        render_run(["ffmpeg","-y","-loglevel","error","-i",str(raw),"-i",str(continuous),
+                    "-i",str(srt),"-map","0:v","-map","1:a","-map","2:s",
+                    "-c:v","copy","-c:a","aac","-b:a","192k","-c:s","mov_text",
+                    "-metadata:s:s:0","language=por",str(final)])
+    else:
+        render_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-i", str(srt), "-map", "0", "-map", "1",
          "-c", "copy", "-c:s", "mov_text", "-metadata:s:s:0", "language=por", str(final)])
     thumb = make_thumbnail(board, ep_dir)
     total = sum(d for _, d in durations)
