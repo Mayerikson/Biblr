@@ -1,5 +1,5 @@
-// Offline-testable capture protocol. Deliberately no default Worker entrypoint,
-// live fetch binding, deploy configuration, source grant or operational State.
+// Bounded capture protocol shared by fixtures and the scheduled-only live entrypoint.
+// No implicit network transport, source grant or operational State.
 import { digest, requestDigest, requestUrl, validSlot } from "./plan.mjs";
 
 export const MARKETS = Object.freeze(["BR", "US"]);
@@ -45,8 +45,8 @@ export const FAILURE_REASONS = Object.freeze([
   "EMPTY_BODY", "TRANSPORT_ERROR", "LATE_RESPONSE",
 ]);
 
-// This function takes a caller-supplied transport only. All current callers
-// are offline fixtures. No network invocation is possible without wiring it.
+// This function takes a caller-supplied transport only. The live entrypoint
+// wires the platform Fetch implementation; offline callers inject fixtures.
 async function readBounded(country, transport) {
   const url = requestUrl(country);
   const controller = new AbortController();
@@ -108,8 +108,9 @@ function timestamp(at) {
   return new Date(at).toISOString().replace(/\.\d{3}Z$/, "+00:00");
 }
 
-export async function collectWindow(controller, env, { transport, clock = Date.now } = {}) {
-  // No default live transport or scheduled handler exists for this candidate.
+export async function collectWindow(controller, env, { transport, clock = Date.now, phase = "fixture" } = {}) {
+  // The default remains the existing fixture protocol. Live phase is explicit.
+  if (!["fixture", "pilot", "window"].includes(phase)) return "BLOCKED_PHASE";
   if (env?.WINDOW_ENABLED !== "true" || typeof transport !== "function") return "BLOCKED_DISABLED";
   let expected;
   try { expected = await windowPlan(env.WINDOW_START_UTC); } catch { return "BLOCKED_PLAN"; }
@@ -117,7 +118,11 @@ export async function collectWindow(controller, env, { transport, clock = Date.n
   const scheduledTime = controller?.scheduledTime;
   if (!Number.isFinite(scheduledTime) || !inSlot(clock(), scheduledTime)) return "BLOCKED_SLOT";
   const slot = new Date(scheduledTime).toISOString();
-  if (!expected.manifest.scheduled_slots_utc.includes(slot)) return "BLOCKED_SLOT";
+  const slotIndex = expected.manifest.scheduled_slots_utc.indexOf(slot);
+  if (slotIndex < 0) return "BLOCKED_SLOT";
+  if ((phase === "pilot" && slotIndex !== 0) || (phase === "window" && slotIndex === 0)) {
+    return "BLOCKED_PHASE";
+  }
 
   const db = env.WINDOW_DB;
   const start = expected.manifest.window_start_utc;
@@ -131,12 +136,29 @@ export async function collectWindow(controller, env, { transport, clock = Date.n
   }
 
   const day = slot.slice(0, 10);
+  if (phase !== "fixture") {
+    // A failed or ambiguous reservation stops the real window, including
+    // concurrent delivery while a capture is in progress. Never fill gaps
+    // by retrying; the owner must privately review the actual receipt.
+    const unsettled = await db.prepare(
+      "SELECT COUNT(*) AS blocked FROM rss_window_reservations r LEFT JOIN rss_window_outcomes o ON r.day_utc=o.day_utc AND r.country=o.country WHERE o.status IS NULL OR o.status <> 'CAPTURED_RAW'").first();
+    if (unsettled?.blocked !== 0) return "BLOCKED_PRIOR_OUTCOME";
+    const prior = await db.prepare(
+      "SELECT COUNT(*) AS captures FROM rss_window_outcomes WHERE day_utc < ? AND status='CAPTURED_RAW'")
+      .bind(day).first();
+    if (prior?.captures !== slotIndex * MARKETS.length) return "BLOCKED_PRIOR_COVERAGE";
+  }
   for (const country of MARKETS) {
     if (!inSlot(clock(), scheduledTime)) return "BLOCKED_SLOT";
     const reserved = changes(await db.prepare(
       "INSERT INTO rss_window_reservations VALUES (?, ?, ?, ?, ?) ON CONFLICT(day_utc,country) DO NOTHING")
       .bind(day, country, slot, await requestDigest(country), expected.sha256).run(), [0, 1]);
-    if (reserved === 0) continue; // Unresolved or complete both consume the attempt.
+    if (reserved === 0) {
+      // In live mode no invocation may skip ahead to the second market.
+      // This also handles two invocations racing before the initial check.
+      if (phase !== "fixture") return "BLOCKED_DUPLICATE";
+      continue; // Unresolved or complete both consume the attempt.
+    }
     let payload, reason, collectedAt;
     try {
       if (!inSlot(clock(), scheduledTime)) failure("LATE_RESPONSE");
@@ -152,6 +174,7 @@ export async function collectWindow(controller, env, { transport, clock = Date.n
     if (reason) {
       changes(await db.prepare("INSERT INTO rss_window_outcomes VALUES (?, ?, 'FAILED', ?, NULL, NULL, NULL, NULL)")
         .bind(day, country, reason).run(), [1]);
+      if (phase !== "fixture") return "WINDOW_STOPPED_FAILURE";
     } else {
       changes(await db.prepare("INSERT INTO rss_window_outcomes VALUES (?, ?, 'CAPTURED_RAW', NULL, ?, ?, ?, ?)")
         .bind(day, country, collectedAt, await digest(payload), payload.length, payload.buffer).run(), [1]);
