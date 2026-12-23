@@ -109,7 +109,7 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     folder.mkdir(parents=True, exist_ok=True)
     provider = cfg.get_path("imagens.provedor", "placeholder")
     manifest = [{"arquivo": scene_name(s["id"]) + ".png", "plano": s["plano"], "seed": s["seed"],
-                 "prompt": s["prompt_imagem"]} for s in board["cenas"]]
+                 "prompt": s["prompt_imagem"]} for s in board["cenas"] if "native_clip" not in s]
     (folder / "prompts.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     w, h = int(cfg.get_path("video.largura")), int(cfg.get_path("video.altura"))
     made, reused = 0, 0
@@ -127,6 +127,20 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     selected_scenes = all_scenes if selected_ids is None else [
         scene for scene in all_scenes if int(scene["id"]) in selected_ids
     ]
+
+    native_scenes = [sc for sc in selected_scenes if "native_clip" in sc]
+    for sc in native_scenes:
+        if not cfg.get_path("video.continuous_shot_clock", False) or any(
+            k in sc for k in ("layered_motion", "character_motion", "character_rigging", "multi_character_rigging")
+        ):
+            raise StageResult("BLOCKED", "native clip requires continuous clock and exclusive visual mode")
+        from .native_clip import stage_native_clip
+        with tempfile.TemporaryDirectory(prefix="biblr-native-preflight-") as staging:
+            try:
+                stage_native_clip(ep_dir, sc["native_clip"], Path(staging) / "native.mp4")
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                raise StageResult("BLOCKED", f"invalid native clip: {scene_name(sc['id'])}") from exc
+    selected_scenes = [sc for sc in selected_scenes if "native_clip" not in sc]
 
     if provider not in ("placeholder", "externo", "a1111", "cloudflare"):
         raise StageResult("BLOCKED", f"provedor de imagens desconhecido: '{provider}'")
@@ -222,7 +236,8 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
                                      f"{len(missing)} arquivo(s) em {folder} (ex.: {missing[0]})")
     return {"provedor": provider, "geradas": made, "reaproveitadas": reused,
             "cenas_selecionadas": [int(scene["id"]) for scene in selected_scenes],
-            "manifesto": str(folder / "prompts.json")}
+            "manifesto": str(folder / "prompts.json"),
+            **({"native_clips": [sc["id"] for sc in native_scenes]} if native_scenes else {})}
 
 
 def _secret_from_config(cfg, key_path: str, default_env: str) -> str:
