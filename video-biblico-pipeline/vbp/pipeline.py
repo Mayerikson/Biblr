@@ -637,11 +637,13 @@ class Pipeline:
                 )
             except LLMError as exc:
                 raise StageResult("BLOCKED", f"LLM indisponível: {exc}") from exc
+            if fiction:
+                data = script_mod.tidy_fiction(data)
             checks = script_mod.validate_script(data, self.cfg)
             bad = script_mod.failed(checks)
             attempts.append({"tentativa": attempt, "proveniencia": prov, "checks": checks, "texto": data})
             if not bad and fiction:
-                edited = self._fiction_pass("ficcao_revisao", ep, idea, data)
+                edited = script_mod.tidy_fiction(self._fiction_pass("ficcao_revisao", ep, idea, data))
                 review = script_mod.validate_script(edited, self.cfg) if edited else [{"status": "FAIL"}]
                 attempts[-1]["revisao"] = {"aceita": not script_mod.failed(review), "checks": review}
                 if not script_mod.failed(review):

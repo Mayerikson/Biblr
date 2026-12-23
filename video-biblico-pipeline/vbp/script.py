@@ -203,6 +203,16 @@ def is_fiction(cfg) -> bool:
     return str(cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower() == "ficcao"
 
 
+def tidy_fiction(script: object) -> object:
+    """Fix form, never the story: a leading article is dropped from a long thumbnail text."""
+    if not isinstance(script, dict):
+        return script
+    words = str(script.get("texto_thumbnail", "")).replace(",", " ").split()
+    if len(words) > 3 and words[0].casefold() in {"o", "a", "os", "as", "um", "uma"}:
+        words = words[1:]
+    return {**script, "texto_thumbnail": " ".join(words).upper()}
+
+
 def fiction_prompt(name: str, episode: dict, cfg, idea: object = None, script: object = None) -> str:
     """The two extra passes of an original story: solve it first, then edit it."""
     target = target_words(cfg)

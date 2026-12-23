@@ -438,6 +438,10 @@ FICTION_SHOTS = {
 }
 
 
+# The shot is chosen by rule; a second one in the sentence would contradict it.
+SHOT_PREFIX = re.compile(r"^[\w' -]{0,30}?\b(?:shot|close-up|closeup|view)\b(?: looking \w+)?(?: (?:of|on))?\s*[,:.]?\s*", re.I)
+
+
 def fiction_image_prompt(scene: dict, style: str) -> str:
     """One frozen moment, then the same visual sheet in every picture."""
     visual = scene["quadro"]
@@ -476,7 +480,8 @@ def apply_fiction_visuals(board: dict, data: object) -> list[int]:
     board["ficha_visual"] = ready
     for scene in board["cenas"]:
         item = by_id.get(scene["id"], {})
-        picture, description = text(item.get("imagem"), 6, 60), text(item.get("descricao"), 4, 45)
+        picture = SHOT_PREFIX.sub("", text(item.get("imagem"), 6, 60))
+        description = text(item.get("descricao"), 4, 45)
         if not picture or not description or picture.casefold() in seen:
             continue
         seen.add(picture.casefold())

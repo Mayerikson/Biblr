@@ -197,6 +197,17 @@ def test_voice_follows_the_tone_of_the_story(world):
     assert [c["check"] for c in checks] == ["tom_narrativo"]
 
 
+def test_form_is_tidied_without_touching_the_story():
+    from vbp.storyboard import SHOT_PREFIX
+    assert script_mod.tidy_fiction({**STORY, "texto_thumbnail": "O preço do cuidado"}) == {
+        **STORY, "texto_thumbnail": "PREÇO DO CUIDADO"}
+    for given, kept in (("Medium shot, the protagonist kneels", "the protagonist kneels"),
+                        ("Close-up on the object in dust", "the object in dust"),
+                        ("High angle shot looking down of the dune", "the dune"),
+                        ("The protagonist walks", "The protagonist walks")):
+        assert SHOT_PREFIX.sub("", given) == kept
+
+
 def test_every_frame_repeats_the_same_visual_sheet(world):
     world["go"]()
     board = json.loads((world["dir"] / "storyboard.json").read_text(encoding="utf-8"))
