@@ -1,0 +1,6 @@
+# Music Intelligence & Generative Audio
+2026-12-22 | CAPTURE-ONLY | P2 | NOT_RUN
+
+Evaluate original music for audiovisual soundtracks, thematic channels and licensed customer deliverables. Compare Suno, Stable Audio, ACE-Step, YuE, Udio, ElevenLabs Music and MusicGen; verify exact model/version, weights and output licenses, commercial eligibility, hardware, export restrictions and total cost. Free access is not commercial permission. No subscriptions or hardware purchases authorized.
+
+Reuse existing audio, FFmpeg, editorial intelligence and thumbnail-first checkpoint #319. Benchmark ten original tracks on musical coherence, vocals, artifacts, originality, human preference, processing time, VRAM/RAM and cost per accepted track. Record prompts, provenance, license and human contributions. Avoid unauthorized covers, artist impersonation, repetitive compilations and artificial streaming. Verify distributor and platform policies before release. Validate buyer demand and margin separately from audience metrics. Preserve WIP=1, R$0 incremental, active pilot and undefined commercial theme. No runtime changes, publication, training or merge authorized. External claims and overlap not independently audited.
