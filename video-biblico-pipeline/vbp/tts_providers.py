@@ -38,6 +38,16 @@ class Provider:
                 raise ValueError("velocidade Chirp deve estar entre 0,5 e 2,0")
             if settings.get("pricing_unit") != "characters":
                 raise ValueError("Chirp 3 HD requer tarifa por caracteres")
+        if name == "azure":
+            if not re.fullmatch(r"pt-BR-[A-Za-z]+Neural", voice):
+                raise ValueError("Azure requer uma voz neural pt-BR, por exemplo pt-BR-AntonioNeural")
+            region = settings.get("region")
+            if not isinstance(region, str) or not re.fullmatch(r"[a-z0-9]{2,32}", region):
+                raise ValueError("Azure requer a região do recurso, por exemplo brazilsouth")
+            if settings.get("language_code", "pt-BR") != "pt-BR":
+                raise ValueError("Azure: perfil deve usar pt-BR")
+            if settings.get("pricing_unit") != "characters":
+                raise ValueError("Azure requer tarifa por caracteres")
         return voice.strip()
 
 
@@ -46,14 +56,16 @@ PROVIDERS = {
     "elevenlabs": Provider("voice_id", ".mp3", "ELEVENLABS_API_KEY", "pt"),
     "fish": Provider("reference_id", ".mp3", "FISH_API_KEY", "pt-BR"),
     "google_cloud": Provider("voice_name", ".wav", None, "pt-BR"),
+    "azure": Provider("voice_name", ".wav", "AZURE_SPEECH_KEY", "pt-BR"),
 }
-NEW_PROVIDERS = frozenset({"fish", "google_cloud"})
+NEW_PROVIDERS = frozenset({"fish", "google_cloud", "azure"})
 
 
 def effective_identity(name: str, settings: dict) -> dict:
     spec = PROVIDERS[name]
     output_format = {"gemini": "wav", "elevenlabs": settings.get("output_format", "mp3_44100_128"),
-                     "fish": settings.get("format", "mp3"), "google_cloud": settings.get("format")}
+                     "fish": settings.get("format", "mp3"), "google_cloud": settings.get("format"),
+                     "azure": "wav"}
     return {
         "provider": name,
         "voice": spec.validate(name, settings),

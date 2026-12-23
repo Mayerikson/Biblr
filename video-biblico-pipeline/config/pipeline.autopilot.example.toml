@@ -1,0 +1,31 @@
+# Produção sem supervisão, com custo zero por padrão.
+# Copie para config/pipeline.toml (ou mescle no seu) e siga docs/AUTOPILOT.md.
+
+[video]
+duracao_alvo_min = 1.25
+palavras_por_cena = 14           # até 17 cenas: cabe no teto de 20 imagens por episódio
+continuous_shot_clock = true     # corte de imagem preso ao relógio do áudio
+
+[roteiro]
+secoes_min = 3
+secoes_max = 4
+
+[llm]
+cadeia = ["gemini", "local"]     # Gemini primeiro; Ollama local se faltar cota ou rede
+
+[storyboard]
+usar_llm = true
+direcao_cinematografica = true
+camera_suave = true
+
+[imagens]
+provedor = "cloudflare"          # exige --images-live; sem isso nada é chamado
+cloudflare_max_calls_episode = 20
+cloudflare_max_calls_day = 20
+
+[narracao]
+provedor = "kokoro"
+kokoro_voz = "pm_alex"
+
+[aprovacao]
+canal = "telegram"               # receba o resumo e responda /aprovar EP001; use "cli" sem Telegram

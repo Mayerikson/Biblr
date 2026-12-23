@@ -622,12 +622,17 @@ class Pipeline:
         if not roteiro.is_file():
             raise StageResult("BLOCKED", "roteiro.json ausente; a reconstrução exige um roteiro existente")
         script_text = roteiro.read_text(encoding="utf-8")
+        directed = self.cfg.get_path("storyboard.direcao_cinematografica", False)
+        smooth = self.cfg.get_path("storyboard.camera_suave", False)
+        if type(directed) is not bool or type(smooth) is not bool:
+            raise StageResult("BLOCKED", "direcao_cinematografica e camera_suave devem ser booleanos")
         character_order = list(self.cfg.get_path("personagens", {}) or {})
         in_hash = sha256_text(
             script_text, STORYBOARD_RULES_VERSION, json.dumps(character_order, ensure_ascii=False),
             self._cfg_hash("personagens", "imagens.estilo", "video.palavras_por_cena",
                            "roteiro.tipo_conteudo", "storyboard", "llm", "orcamento"),
             self._prompt_files_hash("storyboard.md"),
+            *([self._prompt_files_hash("direcao.md")] if directed else []),
         )
         if not force and self.state.is_fresh(ep["id"], "STORYBOARD", in_hash):
             raise StageResult("SKIPPED", "storyboard já existe para o roteiro atual")
@@ -652,6 +657,24 @@ class Pipeline:
                 explain["llm_descricoes"] = {"status": "BLOCKED", "motivo": reason}
                 for scene in board["cenas"]:
                     scene["cvi"]["description_fallback_reason"] = reason
+        if directed:
+            try:
+                data, prov = self.llm.json(
+                    sb_mod.direction_prompt(board, ROOT),
+                    temperature=float(self.cfg.get_path("llm.temperatura_storyboard", 0.3)),
+                    stage="STORYBOARD", episode=ep["id"], use_cache=False, store_response=False,
+                )
+                board, count = sb_mod.apply_llm_directions(board, data)
+                explain["direcao_cinematografica"] = {
+                    "cenas_dirigidas": count, "cenas_por_regra": len(board["cenas"]) - count,
+                    "proveniencia": {key: prov[key] for key in ("provider", "model") if key in prov},
+                }
+            except (LLMError, BudgetExceeded) as exc:
+                explain["direcao_cinematografica"] = {
+                    "status": "BLOCKED",
+                    "motivo": "orcamento" if isinstance(exc, BudgetExceeded) else "llm_indisponivel"}
+        if smooth:
+            board = {**board, "cenas": [sb_mod.apply_smooth_camera(s) for s in board["cenas"]]}
         cvi_scenes = [scene["cvi"] for scene in board["cenas"]]
         for decision, scene in zip(explain["decisoes"], board["cenas"], strict=True):
             decision["tipo_visual"] = scene["tipo_visual"]
