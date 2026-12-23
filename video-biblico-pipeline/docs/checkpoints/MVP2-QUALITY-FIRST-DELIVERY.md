@@ -23,3 +23,10 @@ Record same brief, model/version, inputs/hash, native/delivery settings, elapsed
 
 ## Status
 Documentary reconciliation only; no new render, test, provider quote, expenditure or model adoption. Next single WIP: reconcile #313/#315 and integrate temporal path, then qualify character/interaction using existing benchmark.
+
+## Execution checkpoint — 2026-12-22
+- #315 merged into main at 388f8f4c3577eb71abb3dcc6a5b23b9128d210cd. CI 51211324096: four successful jobs, 1833 tests and 183 subtests passed, one warning. Synthetic native/layered 18.74s: 469 frames at 25fps, PCM 48kHz, A/V start and duration tolerance 40ms, cache reuse, verified SRT preservation and rejection tests. Real pilot remains NOT_RUN for this implementation.
+- Opt-in `video.continuous_shot_clock: true`; optional board `asr_subtitles_sha256` binds episode `audio/transcript.srt`. Legacy path retained. #313 remains separate; do not conflate its fixed PCM manifest with this path.
+- Existing `scripts/a2_visual_baseline.py` already implements four cases; `scripts/a2_blender_probe.py` already implements directed camera/light probe. Prior A2-CHARACTER-BASELINE-EVIDENCE records equivalent subset, not exact checkout, and incomplete briefs. Do not repeat as artistic proof.
+- Next exact baseline: existing workflow `a2-character-baseline.yml` on main, manual dispatch only after owner confirms free runner eligibility. Set confirm_free_runner=true. Collect artifact a2-character-interaction within three days, verify commit, SHA256, decoded 192 frames, 720p/24fps, elapsed and resource report; review full playback for identity, gait, contact, prop continuity and acting. Record actual usable seconds and rights; no artistic pass inferred from metadata. Connector cannot dispatch this workflow. Local alternative: run existing script with --case interaction --output a fresh directory, then retain report.json and video. No new engine or provider dispatch.
+- #316 merge attempt blocked by required status context testes (HTTP 405), despite successful CI 51208682873. Do not bypass repository rules. No new artistic execution or paid calls in this checkpoint.
