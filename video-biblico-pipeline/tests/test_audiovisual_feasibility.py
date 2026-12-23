@@ -55,3 +55,36 @@ def test_deadline_and_stale_quote():
 def test_invalid_capability():
     with pytest.raises(ValueError):
         preview_audiovisual(request(capability="text"), ProviderRegistry(), now=NOW)
+
+
+@pytest.mark.parametrize("model,accepted", [("model", True), ("other", False)])
+def test_native_scene_route_binding(tmp_path, monkeypatch, model, accepted):
+    from vbp.audiovisual_feasibility import prepare_native_scene
+    from vbp.asset_registry import add_asset
+    from vbp.state import sha256_file
+    (tmp_path / "videos").mkdir()
+    source = tmp_path / "videos" / "shot.mp4"
+    source.write_bytes(b"fixture")
+    add_asset(tmp_path, file="videos/shot.mp4", kind="video",
+              license_name="fixture", evidence="fixture", rights_status="GENERATED",
+              generated_by="synthetic", model=model)
+    monkeypatch.setattr("vbp.native_clip.stage_native_clip",
+                        lambda *a: {"sha256": sha256_file(source)})
+    scene = {"id": 1, "texto": "fixture"}
+    args = (scene, request(), ProviderRegistry([candidate()]), tmp_path, "videos/shot.mp4")
+    if not accepted:
+        with pytest.raises(ValueError, match="provider and model"):
+            prepare_native_scene(*args, now=NOW)
+    else:
+        result = prepare_native_scene(*args, now=NOW)
+        assert result["scene"]["native_clip"] == "videos/shot.mp4"
+        assert not result["dispatch_authorized"] and not result["publication_eligible"]
+    assert "native_clip" not in scene
+
+
+def test_blocked_route_does_not_stage(tmp_path):
+    from vbp.audiovisual_feasibility import prepare_native_scene
+    result = prepare_native_scene({"id": 1}, request(),
+        ProviderRegistry([candidate(cost=1)]), tmp_path, "videos/missing.mp4", now=NOW)
+    assert result["scene"] is None
+    assert not result["dispatch_authorized"]
