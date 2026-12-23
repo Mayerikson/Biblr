@@ -32,6 +32,14 @@ def test_native_clip_render(tmp_path, cfg, monkeypatch, duration, blocked):
         audio.writeframes(bytes(96000))
     board = {"cenas": [dict(id=1, texto="Teste.", plano="medio",
                             movimento="static", native_clip="videos/shot.mp4")]}
+    from vbp.renderers.ffmpeg import FFmpegRenderer
+    from vbp.renderers.base import RenderRequest
+    cfg["imagens"].update(provedor="externo")
+    image_result = media.make_images(board, ep, cfg)
+    assert image_result["geradas"] == 0
+    assert image_result["native_clips"] == [1]
+    assert json.loads((ep / "imagens" / "prompts.json").read_text()) == []
+    assert FFmpegRenderer().validate(RenderRequest(board=board, episode_dir=ep, config=cfg, run_id="test")) == []
     monkeypatch.setattr(media, "make_thumbnail", lambda *args: None)
     if blocked:
         with pytest.raises(media.StageResult, match="shorter"):
