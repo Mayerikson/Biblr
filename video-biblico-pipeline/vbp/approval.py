@@ -184,7 +184,7 @@ class Telegram:
         for chat in self.allowed:
             self._call("sendMessage", {"chat_id": chat, "text": text[:4000]})
 
-    def poll_once(self, state: State, workspace: Path) -> list[str]:
+    def poll_once(self, state: State, workspace: Path, on_clips=None) -> list[str]:
         """Processa comandos pendentes UMA vez (sem daemon). Offset persistido → idempotente."""
         offset = int(state.kv_get("telegram_offset", 0))
         updates = self._call("getUpdates", {"offset": offset, "timeout": 0}).get("result", [])
@@ -200,7 +200,7 @@ class Telegram:
             cmd, ep_id = parts[0].lower(), (parts[1].upper() if len(parts) > 1 else "")
             ep_dir = workspace / "episodios" / ep_id
             who = f"telegram:{chat}"
-            if cmd not in ("/aprovar", "/ajustar", "/titulo") or not ep_id:
+            if cmd not in ("/aprovar", "/ajustar", "/titulo", "/clipes") or not ep_id:
                 continue
             if not state.episode(ep_id):  # também impede que o texto recebido vire caminho de arquivo
                 handled.append(f"{ep_id[:20]}: episódio desconhecido")
@@ -209,6 +209,10 @@ class Telegram:
                 if cmd == "/aprovar":
                     approve(state, ep_id, ep_dir, who)
                     handled.append(f"{ep_id} aprovado")
+                elif cmd == "/clipes":
+                    if on_clips is None:
+                        raise ValueError("vídeo por IA desligado")
+                    handled.append(f"{ep_id} clipes aprovados: {on_clips(ep_id, ep_dir, who)}")
                 elif cmd == "/titulo":
                     from .packaging import choose
                     title = choose(state, ep_id, ep_dir, int(parts[2]) if len(parts) > 2 and parts[2].isdecimal() else 0)
@@ -216,6 +220,6 @@ class Telegram:
                 else:
                     request_changes(state, ep_id, ep_dir, who, parts[2] if len(parts) > 2 else "sem motivo")
                     handled.append(f"{ep_id} ajuste solicitado")
-            except ValueError as exc:
+            except (ValueError, PermissionError) as exc:
                 handled.append(f"{ep_id}: {exc}")
         return handled

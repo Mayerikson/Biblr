@@ -1,3 +1,7 @@
+## 2026-12-23 — Vídeo por IA ligado ao piloto automático; Wan preparado
+
+[Guia](../GPU-VIDEO.md). Etapa opcional VIDEO_IA: prepara o pacote, espera a GPU, confere o retorno, pede o OK e monta; sem retorno no prazo, usa as imagens. `scripts/colab_queue.py`, `notebooks/biblr_gpu.ipynb` e adaptador Wan 2.2, tudo desligado por padrão. Hash das solicitações LTX preservado. Linux: regressão PASS (contagem no PR). GPU, Colab, ComfyUI e Windows local: NOT_RUN. `independent: false`. R$0. Próxima ação: owner aceita os termos do LTX, liga `[gpu_video]` e roda o notebook uma vez.
+
 ## 2026-12-23 — Fluxo image-first conectado de ponta a ponta
 
 Base 5ee7914 (PR #338, com #339 integrada). [Checkpoint](MVP2-IMAGE-FIRST-FLOW-2026-12-23.md). Recomendação narrativa, evidências, referência registrada, solicitação I2V, retorno do Colab, registro e montagem agora estão ligados em `vbp/image_first.py` e `scripts/image_first.py`. Roteiro original do piloto em `data/pilots/cinematic-pilot-001.json` (22 cenas, 81,48 s com áudio silencioso). Testes no Linux: 2012 passed, 1 warning, 183 subtests passed in 84.74s (0:01:24). Windows e GPU: NOT_RUN. R$0, sem produção ou publicação autorizada. Próxima ação: owner verificar a licença do LTX 0.9.8 e registrá-la no catálogo local.

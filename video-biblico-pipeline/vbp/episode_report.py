@@ -215,6 +215,9 @@ def activity(ep_id: str, runs_dir: Path, current: dict | None) -> dict:
 def build(ep_id: str, ep_dir: Path, cfg, state, current: dict | None = None) -> dict:
     started = time.monotonic()
     board = json.loads((ep_dir / "storyboard.json").read_text(encoding="utf-8"))
+    from . import gpu_queue
+    if gpu_queue.enabled(cfg):
+        board = gpu_queue.overlay(board, ep_dir)
     checks = quality(ep_dir, board, cfg)
     origin = provenance(ep_dir)
     work = activity(ep_id, cfg.workspace / "runs", current)

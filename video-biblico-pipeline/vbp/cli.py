@@ -201,7 +201,7 @@ def cmd_autopilot(cfg, args) -> int:
             if str(cfg.get_path("aprovacao.canal", "cli")).lower() == "telegram":
                 telegram = _telegram(cfg)
                 try:
-                    for line in telegram.poll_once(state, cfg.workspace):
+                    for line in telegram.poll_once(state, cfg.workspace, _clip_approver(cfg, state)):
                         print(f"telegram: {line}", flush=True)
                 except (OSError, RuntimeError, ValueError) as exc:
                     print(f"telegram indisponível nesta passada: {type(exc).__name__}", file=sys.stderr)
@@ -224,6 +224,30 @@ def cmd_autopilot(cfg, args) -> int:
 def cmd_approve(cfg, args) -> int:
     h = approval.approve(_state(cfg), args.id.upper(), cfg.workspace / "episodios" / args.id.upper(), args.por, args.nota or "")
     print(f"aprovado; conteúdo selado com sha256 {h[:16]}…")
+    return 0
+
+
+def _clip_approver(cfg, state):
+    from . import gpu_queue
+    if not gpu_queue.enabled(cfg):
+        return None
+    return lambda ep_id, folder, who: gpu_queue.approve(state, ep_id, folder, cfg, who, "telegram")
+
+
+def cmd_gpu(cfg, args) -> int:
+    from . import gpu_queue
+    ep_id = args.id.upper()
+    folder = cfg.workspace / "episodios" / ep_id
+    try:
+        if args.action == "approve":
+            print(f"clipes aprovados: {gpu_queue.approve(_state(cfg), ep_id, folder, cfg, args.por, 'cli', args.cenas)}")
+        elif args.action == "reject":
+            print(f"clipes recusados: {gpu_queue.reject(folder, args.cenas)}; as cenas usarão a imagem")
+        else:
+            _print(gpu_queue.load(folder) or {"status": "SEM_FILA"})
+    except (ValueError, PermissionError, OSError) as exc:
+        print(f"gpu: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -317,7 +341,7 @@ def cmd_tg_review(cfg, args) -> int:
 
 
 def cmd_tg_poll(cfg, args) -> int:
-    handled = _telegram(cfg).poll_once(_state(cfg), cfg.workspace)
+    handled = _telegram(cfg).poll_once(_state(cfg), cfg.workspace, _clip_approver(cfg, _state(cfg)))
     print("\n".join(handled) or "nenhum comando novo")
     return 0
 
@@ -1158,6 +1182,15 @@ def main(argv: list[str] | None = None) -> int:
     rj.add_argument("id"); rj.add_argument("--motivo", required=True); rj.add_argument("--por", default="revisor")
     ti = sub.add_parser("title", help="troca o título por uma das opções propostas, antes da aprovação")
     ti.add_argument("id"); ti.add_argument("--opcao", type=int, required=True)
+    gp = sub.add_parser("gpu", help="vídeo por IA: situação da fila e revisão dos clipes")
+    gps = gp.add_subparsers(dest="action", required=True)
+    for action, text in (("status", "mostra a fila"), ("approve", "autoriza os clipes"), ("reject", "volta à imagem")):
+        ga = gps.add_parser(action, help=text)
+        ga.add_argument("id")
+        if action != "status":
+            ga.add_argument("--cenas", type=_parse_image_scenes, help="IDs separados por vírgula; padrão: todos")
+        if action == "approve":
+            ga.add_argument("--por", required=True)
     er = sub.add_parser("episode-report", help="refaz o relatório de um vídeo; sem ID, compara a repetibilidade entre episódios")
     er.add_argument("id", nargs="?")
     ex = sub.add_parser("explain", help="mostra por que cada decisão foi tomada")
@@ -1834,7 +1867,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
-                "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "title": cmd_title, "episode-report": cmd_episode_report, "autopilot": cmd_autopilot, "reject": cmd_reject,
+                "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "title": cmd_title, "gpu": cmd_gpu, "episode-report": cmd_episode_report, "autopilot": cmd_autopilot, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
                 "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
                 "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts, "sources": cmd_sources, "topics": cmd_topics, "localization": cmd_localization}
