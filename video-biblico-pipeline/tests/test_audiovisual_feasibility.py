@@ -128,3 +128,148 @@ def test_episode_route_plan():
     result = preview_episode_routes(board, {2: [request()], 1: [request()]}, registry, now=NOW)
     assert result["status"] == "READY_FOR_HUMAN_REVIEW"
     assert not result["publication_eligible"]
+def directed_fixture():
+    from vbp.storyboard import apply_cinematic_direction
+
+    return apply_cinematic_direction(
+        {"id": 1},
+        {
+            k: "fixture"
+            for k in (
+                "narrative_intent",
+                "subject_action",
+                "emotion",
+                "gaze",
+                "reaction",
+                "camera_motivation",
+            )
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    "gpu,expected",
+    [
+        (True, "image_to_video"),
+        (False, "layered_2d"),
+        (None, "layered_2d"),
+    ],
+)
+def test_narrative_recommendation_gpu(gpu, expected):
+    from dataclasses import replace
+    from vbp.audiovisual_feasibility import (
+        recommend_directed_scene,
+    )
+
+    registry = ProviderRegistry([
+        candidate("image_to_video"),
+        replace(
+            candidate("layered_2d"),
+            model_id="local-2d",
+        ),
+    ])
+
+    result = recommend_directed_scene(
+        directed_fixture(),
+        [
+            request("image_to_video"),
+            request("layered_2d"),
+        ],
+        registry,
+        narrative_profile="environment_exploration",
+        available=["reference_image", "layers"],
+        gpu_available=gpu,
+        now=NOW,
+    )
+
+    assert result["preferred_technique"] == "image_to_video"
+    assert result["recommended_technique"] == expected
+    assert result["selected_technique"] is None
+    assert not result["dispatch_authorized"]
+    assert not result["production_authorized"]
+    assert not result["publication_eligible"]
+
+
+def test_narrative_preservation():
+    from dataclasses import replace
+    from vbp.audiovisual_feasibility import (
+        recommend_directed_scene,
+    )
+
+    registry = ProviderRegistry([
+        candidate("image_to_video"),
+        replace(
+            candidate("layered_2d"),
+            model_id="local-2d",
+        ),
+    ])
+
+    result = recommend_directed_scene(
+        directed_fixture(),
+        [
+            request("image_to_video"),
+            request("layered_2d"),
+        ],
+        registry,
+        narrative_profile="documentary_preservation",
+        available=["reference_image", "layers"],
+        gpu_available=True,
+        now=NOW,
+    )
+
+    assert result["recommended_technique"] == "layered_2d"
+    assert not result["fallback_used"]
+
+
+def test_recommendation_respects_commercial_gate():
+    from vbp.audiovisual_feasibility import (
+        recommend_directed_scene,
+    )
+
+    result = recommend_directed_scene(
+        directed_fixture(),
+        [request("image_to_video")],
+        ProviderRegistry([
+            candidate("image_to_video", commercial=False)
+        ]),
+        narrative_profile="character_continuity",
+        available=["reference_image"],
+        gpu_available=True,
+        now=NOW,
+    )
+
+    assert result["preferred_technique"] == "image_to_video"
+    assert result["recommended_technique"] is None
+    assert not result["dispatch_authorized"]
+
+
+def test_recommendation_missing_reference():
+    from vbp.audiovisual_feasibility import (
+        recommend_directed_scene,
+    )
+
+    result = recommend_directed_scene(
+        directed_fixture(),
+        [request("image_to_video")],
+        ProviderRegistry([candidate("image_to_video")]),
+        narrative_profile="environment_exploration",
+        gpu_available=True,
+        now=NOW,
+    )
+
+    assert result["recommended_technique"] is None
+
+
+def test_unknown_narrative_profile():
+    from vbp.audiovisual_feasibility import (
+        recommend_directed_scene,
+    )
+
+    with pytest.raises(ValueError, match="narrative profile"):
+        recommend_directed_scene(
+            directed_fixture(),
+            [request()],
+            ProviderRegistry([candidate()]),
+            narrative_profile="unknown",
+            now=NOW,
+        )

@@ -128,3 +128,131 @@ def preview_episode_routes(board, requests_by_scene, registry, *,
             "aggregate_budget_status": "NOT_ASSESSED",
             "continuity_status": "NOT_ASSESSED", "deadline_status": "NOT_ASSESSED",
             "dispatch_authorized": False, "publication_eligible": False}
+# Narrative recommendation: advisory only.
+# Reuses existing feasibility and benchmark policies.
+
+NARRATIVE_TECHNIQUES = {
+    "documentary_preservation": (
+        "layered_2d",
+        "stock_video",
+    ),
+    "environment_exploration": (
+        "image_to_video",
+        "stock_video",
+        "layered_2d",
+        "text_to_video",
+    ),
+    "character_continuity": (
+        "image_to_video",
+        "rigged_2d",
+        "character_2d",
+        "3d",
+    ),
+    "character_interaction": (
+        "image_to_video",
+        "multi_rig_2d",
+        "3d",
+    ),
+    "original_environment": (
+        "text_to_video",
+        "image_to_video",
+        "3d",
+    ),
+    "information_explanation": (
+        "motion_graphics",
+        "layered_2d",
+    ),
+}
+
+
+def recommend_directed_scene(
+    scene,
+    requests,
+    registry,
+    *,
+    narrative_profile,
+    available=(),
+    gpu_available=None,
+    now=None,
+    workload_seconds=None,
+    deadline_seconds=None,
+):
+    """Recommend a technique without authorizing execution."""
+
+    if narrative_profile not in NARRATIVE_TECHNIQUES:
+        raise ValueError("unknown narrative profile")
+
+    if gpu_available is not None and type(gpu_available) is not bool:
+        raise ValueError("invalid GPU availability")
+
+    preview = preview_directed_scene(
+        scene,
+        requests,
+        registry,
+        available=available,
+        now=now,
+        workload_seconds=workload_seconds,
+        deadline_seconds=deadline_seconds,
+    )
+
+    priorities = NARRATIVE_TECHNIQUES[narrative_profile]
+
+    candidates = {
+        item["technique"]: item
+        for item in preview["candidates"]
+    }
+
+    preferred = next(
+        (op for op in priorities if op in candidates),
+        None,
+    )
+
+    recommended = None
+
+    for operation in priorities:
+        item = candidates.get(operation)
+
+        if item is None:
+            continue
+
+        if item["status"] != "READY_FOR_HUMAN_REVIEW":
+            continue
+
+        # Conservative policy for the local pilot.
+        if operation in ("image_to_video", "text_to_video"):
+            if gpu_available is not True:
+                continue
+
+        recommended = item
+        break
+
+    return {
+        **preview,
+        "narrative_profile": narrative_profile,
+        "preferred_technique": preferred,
+        "recommended_technique": (
+            recommended["technique"]
+            if recommended else None
+        ),
+        "recommended_provider": (
+            recommended["provider_id"]
+            if recommended else None
+        ),
+        "recommended_model": (
+            recommended["model_id"]
+            if recommended else None
+        ),
+        "recommendation_status": (
+            "READY_FOR_HUMAN_REVIEW"
+            if recommended else "NO_ELIGIBLE_RECOMMENDATION"
+        ),
+        "gpu_available": gpu_available,
+        "fallback_used": (
+            recommended is not None
+            and recommended["technique"] != preferred
+        ),
+        "automatic_promotion": False,
+        "dispatch_authorized": False,
+        "production_authorized": False,
+        "publication_eligible": False,
+    }
