@@ -67,3 +67,55 @@ def test_continuous_pcm_rejects_mixed_formats(tmp_path):
         parts.append(path)
     with pytest.raises(ValueError, match="incompatible PCM"):
         concatenate_pcm(parts, tmp_path / "continuous.wav")
+
+@pytest.mark.parametrize("layered", [False, True])
+def test_continuous_renderer_end_to_end(tmp_path, cfg, monkeypatch, layered):
+    import json
+    import shutil
+    import subprocess
+    import wave
+    from fractions import Fraction
+    from PIL import Image
+    from vbp import media
+
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        pytest.skip("FFmpeg unavailable")
+    cfg["video"].update(largura=320, altura=180, fps=25, continuous_shot_clock=True)
+    cfg["narracao"].update(provedor="silencio")
+    ep = tmp_path / "EP"
+    (ep / "imagens").mkdir(parents=True)
+    (ep / "audio").mkdir()
+    scenes = []
+    for index, samples in enumerate((120000, 122880, 165120, 158400, 168000, 165120), 1):
+        stem = f"cena_{index:03d}"
+        Image.new("RGB", (320, 180), (index * 30, 50, 80)).save(ep / "imagens" / (stem + ".png"))
+        with wave.open(str(ep / "audio" / (stem + ".wav")), "wb") as audio:
+            audio.setparams((1, 3, 48000, 0, "NONE", "not compressed"))
+            audio.writeframes(bytes(samples * 3))
+        scene = dict(id=index, texto="Cena de teste.", plano="medio", movimento="static")
+        if layered:
+            directory = ep / "imagens" / "layers" / stem
+            directory.mkdir(parents=True)
+            Image.new("RGB", (384, 180), (30, 50, 80)).save(directory / "background.png")
+            for role in ("middle", "foreground"):
+                Image.new("RGBA", (384, 180)).save(directory / (role + ".png"))
+            scene["layered_motion"] = {"overscan": 64, "offsets": [0, 0, 0]}
+        scenes.append(scene)
+    monkeypatch.setattr(media, "make_thumbnail", lambda *args: None)
+    result = media.render({"cenas": scenes}, ep, cfg)
+    assert result["duracao_s"] == 18.74
+    probe = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_streams", "-of", "json", result["video"]
+    ], timeout=30))
+    streams = {s["codec_type"]: s for s in probe["streams"]}
+    video, audio = streams["video"], streams["audio"]
+    assert int(video["nb_frames"]) == 469
+    assert Fraction(video["avg_frame_rate"]) == 25
+    assert int(audio["sample_rate"]) == 48000
+    assert abs(float(video["duration"]) - float(audio["duration"])) <= 0.04
+    assert abs(float(video["start_time"]) - float(audio["start_time"])) <= 0.04
+    assert streams["subtitle"]["codec_name"] == "mov_text"
+    clip = ep / "clipes" / "cena_001.mp4"
+    stamp = clip.stat().st_mtime_ns
+    media.render({"cenas": scenes}, ep, cfg)
+    assert clip.stat().st_mtime_ns == stamp
