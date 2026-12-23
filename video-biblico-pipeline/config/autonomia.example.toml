@@ -1,0 +1,30 @@
+# Autorização permanente do owner para o motor trabalhar sem perguntar.
+# Copie para config/autonomia.toml. Só o owner edita, renova ou revoga. Veja docs/AUTONOMY.md.
+schema = "biblr.autonomy.v1"
+id = "studio-custo-zero-2026-12"
+responsavel = "Mayerikson"
+emitida_em = "2026-12-23T00:00:00-03:00"
+expira_em = "2027-01-31T00:00:00-03:00"
+revogada = false                 # true para o motor na próxima etapa
+
+[escopo]
+episodios = ["*"]                # ou IDs: ["JARRO001"]
+
+[provedores]                     # nada fora destas listas é chamado
+llm = ["local"]
+imagens = ["a1111", "placeholder"]
+narracao = ["kokoro", "silencio"]
+video_ia = []
+
+[aprovacao]
+tecnica = true                   # libera produção para revisão; não é a sua aprovação
+publicacao = false               # o motor recusa qualquer outro valor
+
+[limites]
+custo_brl_execucao = 0
+custo_brl_dia = 0
+custo_brl_mes = 0
+chamadas_llm_dia = 100
+imagens_dia = 60
+minutos_dia = 600
+falhas_dia = 5

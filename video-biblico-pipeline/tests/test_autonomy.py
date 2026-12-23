@@ -27,7 +27,21 @@ STORY = {
 }
 
 
+SHEET = {"protagonista": "a lean man around forty with a grey linen robe", "objeto": "a small terracotta jar with a chipped rim",
+         "lugar": "timeless rocky desert under warm low sun"}
+
+
+def frames(prompt):
+    ids = [int(line.split(" |")[0]) for line in prompt.splitlines() if line[:1].isdigit() and " | " in line]
+    return {"ficha": SHEET, "cenas": [
+        {"id": i, "descricao": f"O homem segura o jarro no passo {i}",
+         "imagem": f"the protagonist lifts the object toward pale light number {i}",
+         "protagonista": True, "objeto": i % 2 == 0} for i in ids]}
+
+
 def fake(prompt):
+    if prompt.startswith("ETAPA: storyboard_ficcao"):
+        return json.dumps(frames(prompt), ensure_ascii=False)
     return json.dumps(STORY, ensure_ascii=False) if prompt.startswith("ETAPA: roteiro\n") else responder(prompt)
 
 
@@ -157,6 +171,32 @@ def test_biblical_and_documentary_content_still_need_a_person(world):
         cfg = load_config(path=world["policy"].parent / "none.toml", overrides={"roteiro": {"tipo_conteudo": kind}})
         checks = {c["criterio"]: c["status"] for c in autonomy.technical_checks(world["dir"], cfg)}
         assert checks["sem_revisao_humana_obrigatoria"] == "FAIL"
+
+
+def test_every_frame_repeats_the_same_visual_sheet(world):
+    world["go"]()
+    board = json.loads((world["dir"] / "storyboard.json").read_text(encoding="utf-8"))
+    for scene in board["cenas"]:
+        assert SHEET["protagonista"] in scene["prompt_imagem"] and SHEET["lugar"] in scene["prompt_imagem"]
+        assert (SHEET["objeto"] in scene["prompt_imagem"]) == (scene["id"] % 2 == 0)
+        assert "historicamente" not in scene["prompt_imagem"]
+
+
+def test_incomplete_frames_are_asked_again_then_wait_for_a_person(world, make_pipeline):
+    asked = []
+
+    def partial(prompt):
+        if prompt.startswith("ETAPA: storyboard_ficcao"):
+            asked.append(prompt)
+            data = frames(prompt)
+            data["cenas"].pop()
+            return json.dumps(data)
+        return fake(prompt)
+    summary = make_pipeline(providers=[SpyProvider(partial)], config=world["cfg"]).run("EP001", until="RENDER")
+    assert summary["stages"][-1]["stage"] == "APROVACAO" and summary["stages"][-1]["status"] == "BLOCKED"
+    assert len(asked) == 2 and "falhou nas cenas" in asked[1]
+    failed = [c["criterio"] for c in world["state"].kv_get("technical_review:EP001")["checks"] if c["status"] == "FAIL"]
+    assert failed == ["quadros_dirigidos"]
 
 
 def test_fiction_cannot_claim_sources_and_must_say_it_is_fiction(world):

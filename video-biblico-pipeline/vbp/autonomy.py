@@ -157,10 +157,12 @@ def technical_checks(ep_dir: Path, cfg) -> list[dict]:
     findings = [f for f in review_storyboard(board) if f["criterio"] in BLOCKING_FINDINGS]
     repeated = len(texts) - len({t.casefold() for t in texts})
     accents = missing_accents(" ".join(texts))
-    needs_research = bool(script.get("research_manifest")) or cfg.get_path("research.require_evidence", False)
     content_type = str(cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower()
+    needs_research = bool(script.get("research_manifest")) or cfg.get_path("research.require_evidence", False)
     for name, ok, detail in (
         ("storyboard_sem_risco", not findings, "; ".join(f"{f['criterio']} {f['cenas']}" for f in findings)),
+        ("quadros_dirigidos", content_type != "ficcao" or all(s.get("quadro") for s in board["cenas"]),
+         f"{sum(not s.get('quadro') for s in board['cenas'])} cena(s) sem quadro"),
         ("sem_narracao_repetida", repeated == 0, f"{repeated} cena(s)"),
         ("acentuacao_das_cenas", not accents, ", ".join(accents)),
         # Biblical fidelity and sourced facts need a person, by the editorial rules.

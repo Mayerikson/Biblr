@@ -381,6 +381,7 @@ def build_storyboard(script: dict, cfg) -> tuple[dict, dict]:
     scenes = split_scenes(script, int(cfg.get_path("video.palavras_por_cena", 55)))
     style = cfg.get_path("imagens.estilo", "")
     documentary = str(cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower() == "documental"
+    fiction = str(cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower() == "ficcao"
     history: list[str] = []
     decisions = []
     last_origin = None
@@ -390,7 +391,8 @@ def build_storyboard(script: dict, cfg) -> tuple[dict, dict]:
         history.append(choice["shot"])
         chars = characters_in(sc["texto"], cfg)
         visual = classify_visual_with_evidence(sc["texto"], documentary=documentary)
-        visual_type = visual["tipo_visual"]
+        # The visual categories describe documentary evidence; a story has none.
+        visual_type = "ilustracao_narrativa" if fiction else visual["tipo_visual"]
         sc.update({
             "plano": choice["shot"], "movimento": SHOT_MOTION[choice["shot"]], "personagens": chars,
             "tipo_visual": visual_type,
@@ -426,7 +428,70 @@ def build_storyboard(script: dict, cfg) -> tuple[dict, dict]:
     return board, explain
 
 
+FICTION_SHOTS = {
+    "wide": "Wide establishing shot, small figure in a vast setting", "medium": "Medium shot, waist up",
+    "close_up": "Close-up, shallow depth of field", "low_angle": "Low angle shot looking up",
+    "high_angle": "High angle shot looking down", "birds_eye": "Overhead bird's-eye shot",
+    "dutch_angle": "Tilted dutch angle shot", "pov": "First-person point of view shot",
+}
+
+
+def fiction_image_prompt(scene: dict, style: str) -> str:
+    """One frozen moment, then the same visual sheet in every picture."""
+    visual = scene["quadro"]
+    parts = [FICTION_SHOTS.get(scene.get("plano"), "Cinematic shot") + ": " + visual["imagem"]]
+    parts += [f"{label}: {visual[key]}" for key, label in (
+        ("protagonista", "The protagonist"), ("objeto", "The object"), ("lugar", "Setting")) if visual.get(key)]
+    parts += [str(style).strip(), "Clean image without any writing"]
+    return ". ".join(part.rstrip(". ") for part in parts if part.strip()) + "."
+
+
+def fiction_prompt(board: dict, root: Path, feedback: str = "") -> str:
+    from .script import render_template
+    scenes = "\n".join(f"{s['id']} | {s['plano']} | {json.dumps(s['texto'], ensure_ascii=False)}"
+                       for s in board["cenas"])
+    template = (root / "prompts" / "storyboard_ficcao.md").read_text(encoding="utf-8")
+    return render_template(template, {"CENAS": scenes, "FEEDBACK": feedback})
+
+
+def apply_fiction_visuals(board: dict, data: object) -> list[int]:
+    """Apply a complete sheet and every valid frame; return the scenes still missing."""
+    sheet = data.get("ficha") if isinstance(data, dict) else None
+    items = data.get("cenas") if isinstance(data, dict) else None
+
+    def text(value, low, high):
+        value = " ".join(value.split()) if isinstance(value, str) else ""
+        return value if _safe_visual_text(value) and low <= len(value.split()) <= high else ""
+    ready = {key: text(sheet.get(key), 4, 50) for key in ("protagonista", "objeto", "lugar")} \
+        if isinstance(sheet, dict) else {}
+    pending = [scene["id"] for scene in board["cenas"]]
+    if not isinstance(items, list) or not ready or not all(ready.values()):
+        return pending
+    rows = [item for item in items if isinstance(item, dict) and type(item.get("id")) is int]
+    counts = Counter(item["id"] for item in rows)
+    by_id = {item["id"]: item for item in rows if counts[item["id"]] == 1}
+    seen: set[str] = set()
+    board["ficha_visual"] = ready
+    for scene in board["cenas"]:
+        item = by_id.get(scene["id"], {})
+        picture, description = text(item.get("imagem"), 6, 60), text(item.get("descricao"), 4, 45)
+        if not picture or not description or picture.casefold() in seen:
+            continue
+        seen.add(picture.casefold())
+        scene["descricao"] = description
+        scene["quadro"] = {"imagem": picture, "lugar": ready["lugar"]}
+        for key in ("protagonista", "objeto"):
+            if item.get(key) is True:
+                scene["quadro"][key] = ready[key]
+        scene["prompt_imagem"] = image_prompt(scene, board.get("estilo", ""))
+        scene["cvi"].update(description_accepted=True, description_fallback=False, description_origin="llm")
+        pending.remove(scene["id"])
+    return pending
+
+
 def image_prompt(scene: dict, style: str) -> str:
+    if scene.get("quadro"):
+        return fiction_image_prompt(scene, style)
     chars = "; ".join(f"{c['id']}: {c['descricao']}"
                       for c in scene.get("personagens", []) if c.get("descricao"))
     guidance = {

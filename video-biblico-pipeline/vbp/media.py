@@ -149,7 +149,11 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     for sc in selected_scenes:
         stem = scene_name(sc["id"])
         key = sha256_text(provider, sc["prompt_imagem"], str(sc["seed"]), f"{w}x{h}",
-                          str(cfg.get_path("imagens.cloudflare_model", "")) if provider == "cloudflare" else "")
+                          str(cfg.get_path("imagens.cloudflare_model", "")) if provider == "cloudflare" else
+                          # Changing the local model, size or steps makes a different picture.
+                          "|".join(str(cfg.get_path(f"imagens.{k}", "")) for k in (
+                              "a1111_modelo", "a1111_largura", "a1111_altura", "passos"))
+                          if provider == "a1111" else "")
         found = _find(folder, stem, IMG_EXT)
         if found and files.reusable(stem, found, key):
             reused += 1

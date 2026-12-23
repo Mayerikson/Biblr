@@ -1,0 +1,115 @@
+name: Estúdio
+
+# Produz um curta original com o motor do repositório, sem chaves e sem custo:
+# Ollama escreve e dirige, stable-diffusion.cpp desenha, Kokoro narra, FFmpeg monta.
+# O resultado é um rascunho para revisão. Este fluxo não publica nada.
+
+on:
+  workflow_dispatch:
+    inputs:
+      id: {description: "ID do episódio", default: "JARRO001"}
+      titulo: {description: "Título provisório", default: "O homem que carregou um jarro pelo deserto"}
+      tema: {description: "História em uma ou duas frases", default: "Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva."}
+      voz: {description: "Voz Kokoro", type: choice, options: [pm_alex, pm_santa, pf_dora], default: pm_alex}
+  push:
+    branches: ["lab/studio-**"]
+
+permissions:
+  contents: read
+
+concurrency: {group: "studio-${{ github.ref }}", cancel-in-progress: false}
+
+env:
+  EP_ID: ${{ inputs.id || 'JARRO001' }}
+  EP_TITLE: ${{ inputs.titulo || 'O homem que carregou um jarro pelo deserto' }}
+  EP_THEME: ${{ inputs.tema || 'Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva.' }}
+  EP_VOICE: ${{ inputs.voz || 'pm_alex' }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: video-biblico-pipeline
+
+jobs:
+  roteiro:
+    name: Roteiro e quadros
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      cenas: ${{ steps.plano.outputs.cenas }}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: bash scripts/studio-setup.sh base llm
+      - name: Escrever e dirigir
+        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
+        run: |
+          python scripts/vbp.py add "$EP_ID" --titulo "$EP_TITLE" --tema "$EP_THEME"
+          python scripts/vbp.py run --episode "$EP_ID" --until APROVACAO
+      - id: plano
+        run: echo "cenas=$(python scripts/studio.py plan "$EP_ID")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: roteiro, path: video-biblico-pipeline/workspace, include-hidden-files: false, retention-days: 30}
+
+  quadros:
+    name: Quadros
+    needs: roteiro
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        cenas: ${{ fromJSON(needs.roteiro.outputs.cenas) }}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v5
+        with: {name: roteiro, path: video-biblico-pipeline/workspace}
+      - run: bash scripts/studio-setup.sh base images
+      - name: Desenhar
+        env: {CENAS: "${{ matrix.cenas }}"}
+        run: python scripts/vbp.py run --episode "$EP_ID" --until IMAGENS --image-scenes "$CENAS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quadros-${{ strategy.job-index }}
+          path: |
+            video-biblico-pipeline/workspace/episodios/*/imagens/*.png
+            video-biblico-pipeline/workspace/episodios/*/imagens/*.json
+          retention-days: 30
+
+  montagem:
+    name: Voz e montagem
+    needs: [roteiro, quadros]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v5
+        with: {name: roteiro, path: video-biblico-pipeline/workspace}
+      - uses: actions/download-artifact@v5
+        with: {pattern: "quadros-*", path: quadros}
+      - run: bash scripts/studio-setup.sh base voice
+      - name: Narrar e montar
+        run: |
+          mapfile -t folders < <(find ../quadros -name manifesto.json -printf '%h\n' | sort)
+          python scripts/studio.py join "$EP_ID" "${folders[@]}"
+          python scripts/vbp.py autopilot --uma-vez --episode "$EP_ID"
+          cat "workspace/episodios/$EP_ID/relatorio.md" >> "$GITHUB_STEP_SUMMARY"
+          test -s "workspace/episodios/$EP_ID/video.mp4"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: episodio
+          path: |
+            video-biblico-pipeline/workspace/episodios
+            video-biblico-pipeline/workspace/runs
+          retention-days: 30

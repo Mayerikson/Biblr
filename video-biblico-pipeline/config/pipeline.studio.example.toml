@@ -1,0 +1,53 @@
+# Curta original produzido só com motores locais e gratuitos: Ollama, stable-diffusion.cpp e Kokoro.
+# Usado por .github/workflows/studio.yml; serve também no seu PC (docs/STUDIO.md).
+
+[geral]
+workspace = "workspace"
+
+[video]
+duracao_alvo_min = 1.25
+palavras_por_cena = 13
+continuous_shot_clock = true
+
+[roteiro]
+tipo_conteudo = "ficcao"
+secoes_min = 2
+secoes_max = 4
+tolerancia_palavras = 0.30
+titulos_alternativos = true
+
+[llm]
+cadeia = ["local"]
+timeout_segundos = 2400
+
+[storyboard]
+usar_llm = true
+camera_suave = true
+
+[imagens]
+provedor = "a1111"
+a1111_modelo = "FLUX.2-klein-4B Q4_0"
+a1111_licenca = "Apache-2.0"
+a1111_largura = 1024
+a1111_altura = 576
+a1111_timeout_s = 2400
+passos = 4
+estilo = "Cinematic film still, 35mm lens, natural skin and fabric texture, volumetric light, restrained warm and teal grade, fine film grain"
+
+[narracao]
+provedor = "kokoro"
+kokoro_voz = "pm_alex"
+
+[audio]
+ambiente = true
+
+[aprovacao]
+canal = "cli"
+
+[orcamento]
+max_custo_brl = 0.0
+max_segundos_execucao = 18000
+
+[autonomia]
+enabled = true
+arquivo = "config/autonomia.toml"

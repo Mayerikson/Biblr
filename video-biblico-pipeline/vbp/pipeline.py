@@ -104,15 +104,16 @@ class Pipeline:
         if human or (technical and technical["approved"]):
             approved, approval_reason = (approval.is_approved(self.state, ep_id, self.ep_dir(ep_id))
                                          if human else (True, "aprovação técnica"))
+            frozen_by = "aprovação humana" if human else "aprovação técnica"
             if not approved:
                 def block_stale_approval(_ep: dict, _info: dict) -> None:
                     raise StageResult("BLOCKED", f"aprovação anterior inválida: {approval_reason}; revise o conteúdo e aprove novamente")
                 stages = [("APROVACAO", block_stale_approval)]
             else:
                 def skip_frozen_script(_ep: dict, _info: dict) -> None:
-                    raise StageResult("SKIPPED", "conteúdo congelado por aprovação humana vigente")
+                    raise StageResult("SKIPPED", f"conteúdo congelado por {frozen_by} vigente")
                 def skip_frozen_storyboard(_ep: dict, _info: dict) -> None:
-                    raise StageResult("SKIPPED", "storyboard preservado pela aprovação humana vigente")
+                    raise StageResult("SKIPPED", f"storyboard preservado por {frozen_by} vigente")
                 stages = [("ROTEIRO", skip_frozen_script), ("STORYBOARD", skip_frozen_storyboard),
                           ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
                           ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
@@ -657,6 +658,26 @@ class Pipeline:
         self._diagnose(ep["id"], "ROTEIRO", f"validação falhou após {max_try} tentativas: {feedback}")
         raise StageResult("BLOCKED", f"roteiro reprovado na validação após {max_try} tentativas")
 
+    def _fiction_visuals(self, ep_id: str, board: dict) -> dict:
+        """Ask for the visual sheet and one frame per scene, within the retry budget."""
+        missing, feedback, source = [s["id"] for s in board["cenas"]], "", {}
+        for attempt in range(1, max(1, self.budget.max_retries_per_stage) + 1):
+            try:
+                data, source = self.llm.json(
+                    sb_mod.fiction_prompt(board, ROOT, feedback),
+                    temperature=float(self.cfg.get_path("llm.temperatura_storyboard", 0.3)),
+                    stage="STORYBOARD", episode=ep_id, use_cache=False, store_response=False)
+            except (LLMError, BudgetExceeded) as exc:
+                return {"status": "BLOCKED", "motivo": type(exc).__name__, "cenas_sem_quadro": missing}
+            missing = sb_mod.apply_fiction_visuals(board, data)
+            if not missing:
+                break
+            self.obs.event("storyboard_retry", episode=ep_id, stage="STORYBOARD", status="FAIL",
+                           tentativa=attempt, cenas=missing)
+            feedback = f"A versão anterior falhou nas cenas {missing}. Devolva a ficha e todas as cenas completas."
+        return {"cenas_atualizadas": len(board["cenas"]) - len(missing), "cenas_sem_quadro": missing,
+                "proveniencia": {key: source[key] for key in ("provider", "model") if key in source}}
+
     # ------------------------------------------------------------ STORYBOARD
     def stage_storyboard(self, ep: dict, info: dict, force: bool = False) -> None:
         d = self.ep_dir(ep["id"])
@@ -682,7 +703,10 @@ class Pipeline:
         self.budget.check_scenes(len(board["cenas"]))
         explain["versao_regras"] = STORYBOARD_RULES_VERSION
         explain["llm_descricoes"] = {"status": "NOT_RUN", "motivo": "desligado"}
-        if self.cfg.get_path("storyboard.usar_llm", True):
+        fiction = script_mod.is_fiction(self.cfg)
+        if fiction and self.cfg.get_path("storyboard.usar_llm", True):
+            explain["llm_descricoes"] = self._fiction_visuals(ep["id"], board)
+        elif self.cfg.get_path("storyboard.usar_llm", True):
             try:
                 desc, prov = self.llm.json(
                     sb_mod.storyboard_prompt(board, self.cfg, ROOT),
@@ -699,7 +723,7 @@ class Pipeline:
                 explain["llm_descricoes"] = {"status": "BLOCKED", "motivo": reason}
                 for scene in board["cenas"]:
                     scene["cvi"]["description_fallback_reason"] = reason
-        if directed:
+        if directed and not fiction:  # the fiction frames already carry their direction
             try:
                 data, prov = self.llm.json(
                     sb_mod.direction_prompt(board, ROOT),

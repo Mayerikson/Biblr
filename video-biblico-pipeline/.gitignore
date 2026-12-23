@@ -45,3 +45,5 @@ authority-worker/.dev.vars*
 authority-worker/.authority-secrets.json
 authority-worker/dist/
 .wrangler/
+config/autonomia.toml
+tools/
