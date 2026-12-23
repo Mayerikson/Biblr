@@ -719,3 +719,14 @@ Novidades:
 Implemented roadmap 09.06 initial integration. Local hybrid render PASS; 58 targeted tests passed after final fixes. Full suite before final fixes: 1858 tests and 183 subtests passed. Final CI pending. See docs/checkpoints/MVP2-NATIVE-PILOT-INTEGRATION-2026-12-23.md. Next: approved route-to-asset binding (09.05).
 
 - MVP2: Added review-only native route binding with exact single-use authorization and physical asset revalidation. No production or publication authorization.
+### 2026-12-23 — MVP2: integração experimental audiovisual Windows–Colab
+
+Executor reutilizável LTX T2V implementado com workers T5 e LTX isolados, cache persistente, controle de duplicidade, validação técnica e pacote de retorno.
+
+Evidências: 61 testes direcionados aprovados, execução integrada PR337-T2V-003 com código de saída zero, LOCAL_TECHNICAL_PASS no Windows e SHA-256 idêntico ao resultado manual PR337-T2V-002.
+
+Checkpoint: docs/checkpoints/MVP2-COLAB-AUDIOVISUAL-EXECUTION-2026-12-23.md.
+
+Próxima ação: concluir regressão completa e CI, encerrar a integração experimental T2V e avançar para LTX I2V.
+
+Homologação artística, direitos comerciais, recuperação em ambiente novo e autorização de produção permanecem pendentes.
