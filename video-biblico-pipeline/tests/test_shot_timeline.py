@@ -98,7 +98,9 @@ def test_continuous_renderer_end_to_end(tmp_path, cfg, monkeypatch, layered):
             directory.mkdir(parents=True)
             Image.new("RGB", (384, 180), (30, 50, 80)).save(directory / "background.png")
             for role in ("middle", "foreground"):
-                Image.new("RGBA", (384, 180)).save(directory / (role + ".png"))
+                layer = Image.new("RGBA", (384, 180))
+                layer.paste((180, 90, 30, 255), (100, 40, 140, 140))
+                layer.save(directory / (role + ".png"))
             scene["layered_motion"] = {"overscan": 64, "offsets": [0, 0, 0]}
         scenes.append(scene)
     monkeypatch.setattr(media, "make_thumbnail", lambda *args: None)
