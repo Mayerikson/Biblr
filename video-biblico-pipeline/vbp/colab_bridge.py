@@ -15,6 +15,18 @@ MODEL_REVISION = (
 MAX_VIDEO_BYTES = 256 * 1024 * 1024
 
 
+def i2v_parameters():
+    return {
+        "frame_index": 0,
+        "strength": 1.0,
+        "image_cond_noise_scale": 0.025,
+        "timesteps": [
+            1000, 993, 987, 981,
+            975, 909, 725, 0.03,
+        ],
+    }
+
+
 def canonical_sha256(payload):
     data = json.dumps(
         payload,
@@ -135,6 +147,8 @@ def validate_request(request):
         expected.pop("request_sha256")
         expected["schema_version"] = "1.1"
         expected["operation"] = "image_to_video"
+        expected["scheduler_mode"] = "i2v_custom_timesteps"
+        expected["conditioning"] = i2v_parameters()
         expected["reference_image"] = dict(reference)
 
         expected["request_sha256"] = canonical_sha256(expected)
@@ -195,6 +209,7 @@ def verify_result(request, report, video):
             "schema_version",
             "operation",
             "reference_image",
+            "conditioning",
         )
 
     for field in fields:
@@ -257,6 +272,8 @@ def build_i2v_request(
     payload.pop("request_sha256")
     payload["schema_version"] = "1.1"
     payload["operation"] = "image_to_video"
+    payload["scheduler_mode"] = "i2v_custom_timesteps"
+    payload["conditioning"] = i2v_parameters()
 
     payload["reference_image"] = {
         "file": request_id + "-reference" + reference.suffix.lower(),

@@ -13,7 +13,10 @@ import zipfile
 
 from pathlib import Path, PurePosixPath
 
-from vbp.colab_bridge import validate_request
+from vbp.colab_bridge import (
+    validate_request,
+    validate_reference_image,
+)
 from vbp.colab_probe import validate_local_video
 
 
@@ -200,6 +203,19 @@ def execute(request_path, root, model_root):
 
     request_id = request["request_id"]
 
+    reference = None
+
+    if request["operation"] == "image_to_video":
+        reference = (
+            Path(request_path).parent
+            / request["reference_image"]["file"]
+        )
+
+        validate_reference_image(
+            request,
+            reference,
+        )
+
     for directory in (
         "checkpoints",
         "outputs",
@@ -280,6 +296,28 @@ def execute(request_path, root, model_root):
             embeddings = work / "embeddings.safetensors"
 
             write_json(local_request, request)
+
+            if reference is not None:
+                phase = "REFERENCE_STAGING"
+
+                local_reference = (
+                    work / request["reference_image"]["file"]
+                )
+
+                copy_exclusive(
+                    reference,
+                    local_reference,
+                )
+
+                validate_reference_image(
+                    request,
+                    local_reference,
+                )
+
+                print(
+                    "BIBLR_REFERENCE_STAGING_PASS",
+                    flush=True,
+                )
 
             phase = "T5_ENCODING"
 

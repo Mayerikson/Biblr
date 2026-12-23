@@ -177,3 +177,65 @@ def test_missing_reference_in_report(request_i2v, tmp_path):
 
     with pytest.raises(ValueError, match="reference_image"):
         verify_result(request_i2v, report, video)
+def test_i2v_conditioning_contract(request_i2v):
+    assert request_i2v["scheduler_mode"] == (
+        "i2v_custom_timesteps"
+    )
+
+    assert request_i2v["conditioning"] == {
+        "frame_index": 0,
+        "strength": 1.0,
+        "image_cond_noise_scale": 0.025,
+        "timesteps": [
+            1000, 993, 987, 981,
+            975, 909, 725, 0.03,
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("frame_index", 120),
+        ("strength", 0.5),
+        ("image_cond_noise_scale", 0.5),
+        ("timesteps", [1000, 500]),
+    ],
+)
+def test_reject_modified_conditioning(
+    request_i2v,
+    field,
+    value,
+):
+    request_i2v["conditioning"][field] = value
+
+    with pytest.raises(
+        ValueError,
+        match="integrity",
+    ):
+        validate_request(resign(request_i2v))
+
+
+def test_reject_modified_conditioning_report(
+    request_i2v,
+    tmp_path,
+):
+    video = tmp_path / "TEST-I2V.mp4"
+    video.write_bytes(b"synthetic video fixture")
+
+    report = {
+        **request_i2v,
+        "sha256": file_sha256(video),
+        "bytes": video.stat().st_size,
+    }
+
+    report["conditioning"] = {
+        **request_i2v["conditioning"],
+        "strength": 0.5,
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="conditioning",
+    ):
+        verify_result(request_i2v, report, video)
