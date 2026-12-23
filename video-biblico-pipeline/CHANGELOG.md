@@ -1,3 +1,7 @@
+## 2026-12-23 — Relatório por episódio, thumbnail, títulos e acentuação
+
+[Guia](docs/EPISODE-QUALITY.md). Todo render gera `relatorio.json/.md` (qualidade, custo estimado, procedência, desempenho). Thumbnail com ajuste de texto e até 3 candidatas; títulos alternativos opcionais; repetibilidade com `episode-report`; roteiro sem acento volta ao LLM. Corrigido: erro da Cloudflare perdia o motivo. Linux: regressão PASS (contagem no PR). NOT_RUN: Windows local, provedores reais, avaliação artística, CTR. `independent: false`. R$0. Próxima ação: owner roda um episódio real e confere `relatorio.md`.
+
 ## 2026-12-23 — Piloto automático e voz local
 
 [Guia](docs/AUTOPILOT.md). `vbp autopilot` retoma cada episódio, espera o OK do owner e para no vídeo pronto; nunca publica. Voz local gratuita Kokoro (`voice setup-kokoro`), adaptador Azure Speech (atrás do bloqueio de TTS remoto), direção cinematográfica por LLM e câmera suave (desligadas por padrão) e `config/pipeline.autopilot.example.toml`. O motor gera toda a mídia; arte feita à mão foi rejeitada pelo owner. Medido no Linux: testes completos PASS (contagem no PR); prova com voz real, LLM de demonstração e imagens provisórias: 40,08 s, 1920x1080, decodificação integral, -17,2 LUFS. NOT_RUN: Windows, Gemini, Cloudflare, Telegram e Azure reais; revisão auditiva e artística. `independent: false`. R$0. O quadro AVP ainda marca BIBLR como pausado; reconciliar. Próxima ação: owner roda `doctor` e um episódio real com `autopilot --images-live`.

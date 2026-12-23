@@ -223,7 +223,7 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
                 made += 1
             except Exception as exc:
                 tmp.unlink(missing_ok=True)
-                raise StageResult(f"Cloudflare falhou ao gerar {stem}: {exc}. "
+                raise StageResult("FAIL", f"Cloudflare falhou ao gerar {stem}: {exc}. "
                                   "A reserva diária foi mantida por segurança; verifique o painel antes de tentar novamente.") from exc
 
         if len(batch) < len(jobs):
@@ -739,6 +739,11 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             except local_tts.LocalVoiceUnavailable as exc:
                 raise StageResult("BLOCKED", str(exc)) from None
             local_tts.synthesize(text, target, kokoro, engine)
+            target.with_suffix(".wav.json").write_text(json.dumps({
+                "provider": "kokoro_local", "model": "kokoro-v1.0", "voice": kokoro["voice"],
+                "license": local_tts.LICENSE, "audio_sha256": sha256_file(target),
+                "text_sha256": sha256_text(text), "estimated_cost_usd": 0.0,
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
         elif provider == "edge":
             try:
                 run(["edge-tts", "--voice", str(voice), f"--text={text}", "--write-media", str(target)])
@@ -1072,46 +1077,49 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
 
 
 def make_thumbnail(board: dict, ep_dir: Path) -> str | None:
-    """Imagem forte + 2–3 palavras grandes. Prefere uma cena de ângulo baixo ou close-up."""
-    pick = next((s for s in board["cenas"] if s["plano"] in ("low_angle", "close_up")), board["cenas"][0])
-    if "native_clip" in pick:
-        # Use the already rendered shot, not an unrelated still or provider call.
-        clip = ep_dir / "clipes" / (scene_name(pick["id"]) + ".mp4")
-        with tempfile.TemporaryDirectory(prefix="biblr-thumbnail-") as staging:
-            frame = Path(staging) / "frame.png"
-            run(["ffmpeg", "-y", "-loglevel", "error", "-xerror", "-i", str(clip),
-                 "-map", "0:v:0", "-frames:v", "1", "-threads", "1", str(frame)],
-                timeout_seconds=30)
-            return _thumbnail_from_image(board, ep_dir, frame)
-    img_path = _find(ep_dir / "imagens", scene_name(pick["id"]), IMG_EXT)
-    return _thumbnail_from_image(board, ep_dir, img_path)
-
-
-def _thumbnail_from_image(board, ep_dir, img_path):
-    if img_path is None:
-        return None
-    target = ep_dir / "thumbnail.png"
+    """Compose up to three distinct candidates from the episode's own pictures."""
+    from . import thumbnail
+    from .obs import Observer
     try:
-        from PIL import Image, ImageDraw, ImageFont
+        from PIL import Image
     except ImportError:
-        if img_path:
-            shutil.copy(img_path, target)
-        return str(target) if img_path else None
-    img = Image.open(img_path).convert("RGB")
-    img = img.resize((1280, int(1280 * img.height / img.width))).crop((0, 0, 1280, 720))
-    draw = ImageDraw.Draw(img)
-    text = str(board.get("texto_thumbnail") or "").upper()
-    font = None
-    for candidate in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf",
-                      "/System/Library/Fonts/Supplemental/Arial Bold.ttf"):
-        if Path(candidate).exists():
-            font = ImageFont.truetype(candidate, 120)
-            break
-    if font is None:
-        try:
-            font = ImageFont.load_default(size=120)
-        except TypeError:
-            font = ImageFont.load_default()
-    draw.text((60, 520), text, font=font, fill=(255, 215, 0), stroke_width=6, stroke_fill=(0, 0, 0))
-    img.save(target)
+        sources = [_find(ep_dir / "imagens", scene_name(s["id"]), IMG_EXT) for s in board["cenas"]]
+        source = next((path for path in sources if path), None)
+        return str(shutil.copy(source, ep_dir / "thumbnail.png")) if source else None
+
+    target = ep_dir / "thumbnail.png"
+    frames = []
+    with tempfile.TemporaryDirectory(prefix="biblr-thumbnail-") as staging:
+        for scene in board["cenas"]:
+            stem = scene_name(scene["id"])
+            source = _find(ep_dir / "imagens", stem, IMG_EXT)
+            if "native_clip" in scene:
+                # Use the already rendered shot, not an unrelated still or provider call.
+                source = Path(staging) / f"{stem}.png"
+                run(["ffmpeg", "-y", "-loglevel", "error", "-xerror", "-i",
+                     str(ep_dir / "clipes" / f"{stem}.mp4"), "-map", "0:v:0", "-frames:v", "1",
+                     "-threads", "1", str(source)], timeout_seconds=30)
+            if source is None:
+                continue
+            with Image.open(source) as image:
+                image.thumbnail((1920, 1920))
+                frames.append({"scene_id": scene["id"], "shot": scene["plano"],
+                               "image": image.convert("RGB")})
+    if not frames:
+        return None
+    folder = ep_dir / "thumbnails"
+    folder.mkdir(exist_ok=True)
+    for old in folder.glob("candidata_*.png"):
+        old.unlink()
+    candidates = []
+    for index, row in enumerate(thumbnail.rank(frames), 1):
+        picture, layout = thumbnail.compose(row["image"], board.get("texto_thumbnail"))
+        path = folder / f"candidata_{index}.png"
+        picture.save(path)
+        candidates.append({"arquivo": f"thumbnails/{path.name}", "cena": row["scene_id"],
+                           "medidas": row["facts"], **layout})
+    shutil.copyfile(folder / "candidata_1.png", target)
+    Observer.explain(target, {"etapa": "THUMBNAIL", "escolhida": candidates[0]["arquivo"],
+                              "candidatas": candidates, "ctr": "NOT_ASSESSED",
+                              "nota": "medidas de legibilidade; não preveem CTR"})
     return str(target)

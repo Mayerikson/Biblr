@@ -9,6 +9,7 @@ continuous_shot_clock = true     # corte de imagem preso ao relógio do áudio
 [roteiro]
 secoes_min = 3
 secoes_max = 4
+titulos_alternativos = true
 
 [llm]
 cadeia = ["gemini", "local"]     # Gemini primeiro; Ollama local se faltar cota ou rede

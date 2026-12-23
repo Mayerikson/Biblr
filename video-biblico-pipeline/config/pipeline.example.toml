@@ -45,6 +45,7 @@ secoes_max = 8
 tolerancia_palavras = 0.35       # aceita ±35% em relação à duração-alvo
 traducao_biblica = "parafrase"   # cite referências; não copie trechos longos de traduções protegidas
 max_palavras_citacao = 25
+titulos_alternativos = false     # true: propõe até 3 títulos na revisão; você escolhe com `title` ou /titulo
 
 [llm]
 timeout_segundos = 180       # timeout por requisição HTTP de LLM
