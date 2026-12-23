@@ -16,7 +16,7 @@ import tempfile
 from contextlib import ExitStack
 from pathlib import Path
 
-from . import approval, media, publish, script as script_mod, storyboard as sb_mod
+from . import approval, media, packaging, publish, script as script_mod, storyboard as sb_mod
 from .budget import Budget, BudgetExceeded
 from .config import ROOT, Config
 from .llm import LLMClient, LLMError, Provider, build_providers
@@ -142,6 +142,8 @@ class Pipeline:
                 except BudgetExceeded as exc:
                     self._diagnose(ep_id, name, f"orçamento: {exc}")
                     raise StageResult("BLOCKED", f"orçamento estourado: {exc}") from exc
+            if name == "RENDER" and info["status"] == "PASS":
+                self._episode_report(ep_id)
             if info["status"] == "CANCELLED":
                 self.obs.event(
                     "run_interrupted", episode=ep_id, stage=name,
@@ -155,6 +157,17 @@ class Pipeline:
             if until and name == until.upper():
                 break
         return self.obs.summary(self.budget.report())
+
+    def _episode_report(self, ep_id: str) -> None:
+        """The finished video survives a report problem, which is recorded instead."""
+        from . import episode_report
+        try:
+            report = episode_report.write(ep_id, self.ep_dir(ep_id), self.cfg, self.state, {
+                "run_id": self.obs.run_id, "stages": self.obs.stages, "metrics": self.obs.metrics})
+            self.obs.event("episode_report", episode=ep_id, stage="RENDER", result=report["status"],
+                           critical=report["falhas_criticas"])
+        except Exception as exc:
+            self.obs.event("episode_report_failed", episode=ep_id, stage="RENDER", reason=type(exc).__name__)
 
     def _diagnose(self, ep_id: str, stage: str, reason: str) -> None:
         d = self.ep_dir(ep_id)
@@ -708,6 +721,11 @@ class Pipeline:
             info["reason"] = why
             return
         self.state.set_status(ep["id"], "AGUARDANDO_APROVACAO")
+        if self.cfg.get_path("roteiro.titulos_alternativos", False) is True and not packaging.load(d):
+            try:
+                packaging.propose(self.llm, ep["id"], d)
+            except (LLMError, BudgetExceeded) as exc:
+                self.obs.event("titles_unavailable", episode=ep["id"], stage="APROVACAO", reason=type(exc).__name__)
         (d / "REVISAO.txt").write_text(approval.review_summary(ep["id"], d), encoding="utf-8")
         raise StageResult("BLOCKED", f"aguardando revisão humana ({why}). Veja {d / 'roteiro.md'} e prompts/revisao.md")
 

@@ -37,6 +37,18 @@ def _finished(state, ep_id: str, ep_dir: Path) -> Path | None:
     return None
 
 
+def _ready_text(ep_id: str, ep_dir: Path, video: Path) -> str:
+    text = f"{ep_id}: vídeo pronto para sua conferência em {video}"
+    try:
+        report = json.loads((ep_dir / "relatorio.json").read_text(encoding="utf-8"))
+        if report["falhas_criticas"]:
+            text += f"\nFalhas críticas: {', '.join(report['falhas_criticas'])}"
+        text += f"\nRelatório: {ep_dir / 'relatorio.md'}"
+    except (OSError, ValueError, KeyError):
+        text += "\nRelatório indisponível; rode episode-report"
+    return text
+
+
 def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
              clock=time.time) -> list[dict]:
     """Advance every episode as far as it can go now."""
@@ -74,7 +86,7 @@ def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
         done = _finished(state, ep_id, ep_dir)
         if done:
             tell(ep_id, "done", approval.content_hash(ep_dir),
-                 f"{ep_id}: vídeo pronto para sua conferência em {done}")
+                 _ready_text(ep_id, ep_dir, done))
             results.append({"episodio": ep_id, "situacao": "PRONTO", "detalhe": str(done)})
             continue
 
@@ -106,7 +118,7 @@ def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
         if done:
             state.kv_set(slot, {"inputs": inputs, "failures": 0, "next": 0})
             tell(ep_id, "done", approval.content_hash(ep_dir),
-                 f"{ep_id}: vídeo pronto para sua conferência em {done}")
+                 _ready_text(ep_id, ep_dir, done))
             results.append({"episodio": ep_id, "situacao": "PRONTO", "detalhe": str(done)})
             continue
         if status == "BLOCKED" and _waiting_for_human(state, ep_id, ep_dir):

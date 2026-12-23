@@ -227,6 +227,34 @@ def cmd_approve(cfg, args) -> int:
     return 0
 
 
+def cmd_title(cfg, args) -> int:
+    from . import packaging
+    ep_id = args.id.upper()
+    try:
+        title = packaging.choose(_state(cfg), ep_id, cfg.workspace / "episodios" / ep_id, args.opcao)
+    except (ValueError, OSError) as exc:
+        print(f"título não alterado: {exc}", file=sys.stderr)
+        return 1
+    print(f"título escolhido: {title}; falta aprovar o episódio")
+    return 0
+
+
+def cmd_episode_report(cfg, args) -> int:
+    from . import episode_report
+    if not args.id:
+        result = episode_report.compare(cfg.workspace)
+        _print(result)
+        return 1 if result["status"] == "FAIL" else 0
+    ep_id = args.id.upper()
+    folder = cfg.workspace / "episodios" / ep_id
+    if not (folder / "video.mp4").is_file():
+        print("episódio sem vídeo renderizado", file=sys.stderr)
+        return 1
+    result = episode_report.write(ep_id, folder, cfg, _state(cfg))
+    print(f"{ep_id}: {result['status']}; veja {folder / 'relatorio.md'}")
+    return 1 if result["status"] == "FAIL" else 0
+
+
 def cmd_reject(cfg, args) -> int:
     approval.request_changes(_state(cfg), args.id.upper(), cfg.workspace / "episodios" / args.id.upper(), args.por, args.motivo)
     print("ajuste registrado; no próximo `run` o roteiro será refeito com esse pedido")
@@ -1128,6 +1156,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("id"); ap.add_argument("--por", required=True); ap.add_argument("--nota")
     rj = sub.add_parser("reject", help="pede ajuste; o próximo run refaz o roteiro com o motivo")
     rj.add_argument("id"); rj.add_argument("--motivo", required=True); rj.add_argument("--por", default="revisor")
+    ti = sub.add_parser("title", help="troca o título por uma das opções propostas, antes da aprovação")
+    ti.add_argument("id"); ti.add_argument("--opcao", type=int, required=True)
+    er = sub.add_parser("episode-report", help="refaz o relatório de um vídeo; sem ID, compara a repetibilidade entre episódios")
+    er.add_argument("id", nargs="?")
     ex = sub.add_parser("explain", help="mostra por que cada decisão foi tomada")
     ex.add_argument("id"); ex.add_argument("--timeline", action="store_true")
     rp = sub.add_parser("report", help="métricas das últimas execuções")
@@ -1802,7 +1834,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
-                "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "autopilot": cmd_autopilot, "reject": cmd_reject,
+                "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "title": cmd_title, "episode-report": cmd_episode_report, "autopilot": cmd_autopilot, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
                 "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
                 "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts, "sources": cmd_sources, "topics": cmd_topics, "localization": cmd_localization}
