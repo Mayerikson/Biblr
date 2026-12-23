@@ -64,4 +64,4 @@ excedente é cobrado; os limites locais do motor continuam valendo.
 
 - Decidir se libera o transporte TTS remoto. Sem isso, Azure e Charon não falam.
 - Direitos comerciais das imagens FLUX: issue #160 continua aberta.
-- Vídeo por IA (LTX) depende de GPU e segue manual: `scripts/image_first.py`.
+- Vídeo por IA (LTX) depende de GPU e segue manual: `scripts/image_first.py` (PR #340).
