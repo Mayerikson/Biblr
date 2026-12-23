@@ -1,0 +1,321 @@
+{
+  "schema_version": "biblr.cinematic-pilot.v1",
+  "pilot_id": "CINEMATIC-PILOT-001",
+  "status": "DRAFT_FOR_HUMAN_REVIEW",
+  "content_type": "FICCAO_ORIGINAL",
+  "notice": "Demonstra o motor; não define o nicho comercial nem relata fato histórico.",
+  "video": {
+    "palavras_por_cena": 7,
+    "palavras_por_minuto": 140
+  },
+  "script": {
+    "titulo": "O homem que carregou um jarro pelo deserto",
+    "texto_thumbnail": "NÃO PODIA QUEBRAR",
+    "gancho": "Antes do amanhecer, um homem deixou a cidade sozinho. Nas mãos, levava um jarro que não podia quebrar.",
+    "secoes": [
+      {
+        "titulo": "A travessia",
+        "texto": "Ninguém perguntou para onde ele ia naquela madrugada. O deserto começou onde a última lâmpada se apagou. Durante horas, só existiram vento, pedra e silêncio. O sol subiu, e a sombra do homem encolheu. Ele poderia ter parado junto ao velho poço seco. Mas olhou o jarro, respirou fundo e continuou andando."
+      },
+      {
+        "titulo": "A subida",
+        "texto": "Ao longe, a encosta mostrou bocas escuras na rocha. Eram cavernas antigas, altas demais para um homem cansado. Ele subiu devagar, escolhendo cada pedra com os pés. No meio da subida, uma pedra cedeu sob ele. O jarro escapou, girou no ar e quase caiu. Ele o segurou contra o peito, sem respirar."
+      },
+      {
+        "titulo": "A entrega",
+        "texto": "Lá dentro, o ar era frio e muito quieto. O homem pousou o jarro no canto mais escuro. Cobriu a boca de barro com um pano limpo. Depois ficou ali, escutando o próprio coração desacelerar."
+      }
+    ],
+    "conclusao": "Dentro do jarro havia apenas palavras, escritas à mão. Palavras que alguém, um dia, precisaria encontrar. Ele nunca soube quem, e mesmo assim caminhou. Algumas coisas só chegam porque alguém aceitou carregá-las."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Abrir com uma partida sem explicação",
+        "subject_action": "Atravessa o portão e não olha para trás",
+        "emotion": "Resolução contida",
+        "gaze": "Para o escuro à frente",
+        "reaction": "O portão se fecha às suas costas",
+        "camera_motivation": "Câmera parada: é ele quem sai do quadro"
+      }
+    },
+    {
+      "id": 2,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Apresentar o objeto que move a história",
+        "subject_action": "Ajusta os dedos ao redor do barro",
+        "emotion": "Cuidado tenso",
+        "gaze": "Para o jarro",
+        "reaction": "Os ombros se fecham em volta dele",
+        "camera_motivation": "Aproximação lenta até o jarro dominar o quadro"
+      }
+    },
+    {
+      "id": 3,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Marcar o isolamento",
+        "subject_action": "Passa por janelas apagadas",
+        "emotion": "Solidão",
+        "gaze": "Uma janela, e logo o chão",
+        "reaction": "Aperta o passo",
+        "camera_motivation": "Acompanha de lado, na mesma velocidade"
+      }
+    },
+    {
+      "id": 4,
+      "narrative_profile": "environment_exploration",
+      "reference": "paisagem",
+      "cinematic_direction": {
+        "narrative_intent": "Trocar a segurança pelo vazio",
+        "subject_action": "Nenhuma figura: a luz recua na paisagem",
+        "emotion": "Apreensão",
+        "gaze": "Não se aplica",
+        "reaction": "Não se aplica",
+        "camera_motivation": "Avanço lento para o espaço aberto"
+      }
+    },
+    {
+      "id": 5,
+      "narrative_profile": "environment_exploration",
+      "reference": "paisagem",
+      "cinematic_direction": {
+        "narrative_intent": "Dar escala e duração à travessia",
+        "subject_action": "Poeira fina corre rente ao solo",
+        "emotion": "Resistência",
+        "gaze": "Não se aplica",
+        "reaction": "Não se aplica",
+        "camera_motivation": "Deslocamento lateral que não encontra fim"
+      }
+    },
+    {
+      "id": 6,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Mostrar o tempo passando no corpo",
+        "subject_action": "Caminha com a sombra curta sob os pés",
+        "emotion": "Cansaço",
+        "gaze": "Para o chão",
+        "reaction": "Protege o jarro do sol com o manto",
+        "camera_motivation": "Plano alto: o homem fica pequeno"
+      }
+    },
+    {
+      "id": 7,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Oferecer uma desistência possível",
+        "subject_action": "Para e apoia a mão na borda do poço",
+        "emotion": "Tentação",
+        "gaze": "Para o fundo do poço",
+        "reaction": "Os joelhos quase cedem",
+        "camera_motivation": "Câmera para junto com ele"
+      }
+    },
+    {
+      "id": 8,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Confirmar a escolha",
+        "subject_action": "Respira e retoma o passo",
+        "emotion": "Decisão",
+        "gaze": "Do jarro ao horizonte",
+        "reaction": "O corpo volta a ficar ereto",
+        "camera_motivation": "Parte um instante depois dele"
+      }
+    },
+    {
+      "id": 9,
+      "narrative_profile": "environment_exploration",
+      "reference": "cavernas",
+      "cinematic_direction": {
+        "narrative_intent": "Revelar o destino",
+        "subject_action": "Nenhuma figura: as aberturas surgem na encosta",
+        "emotion": "Alívio e receio",
+        "gaze": "Não se aplica",
+        "reaction": "Não se aplica",
+        "camera_motivation": "Avanço lento em direção às aberturas"
+      }
+    },
+    {
+      "id": 10,
+      "narrative_profile": "environment_exploration",
+      "reference": "cavernas",
+      "cinematic_direction": {
+        "narrative_intent": "Transformar o destino em obstáculo",
+        "subject_action": "Nenhuma figura: a altura da rocha domina",
+        "emotion": "Intimidação",
+        "gaze": "Não se aplica",
+        "reaction": "Não se aplica",
+        "camera_motivation": "Subida vertical que revela a altura"
+      }
+    },
+    {
+      "id": 11,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Construir a tensão física",
+        "subject_action": "Testa o apoio antes de cada passo",
+        "emotion": "Concentração",
+        "gaze": "Para os próprios pés",
+        "reaction": "Prende o jarro com um dos braços",
+        "camera_motivation": "Sobe junto, próxima ao corpo"
+      }
+    },
+    {
+      "id": 12,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Quebrar o ritmo com perigo",
+        "subject_action": "O pé escorrega e o corpo gira",
+        "emotion": "Susto",
+        "gaze": "Para o vazio abaixo",
+        "reaction": "A mão livre busca a rocha",
+        "camera_motivation": "Corte seco para plano fechado no pé"
+      }
+    },
+    {
+      "id": 13,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Levar a perda ao limite",
+        "subject_action": "O jarro sai das mãos e gira uma vez",
+        "emotion": "Pânico",
+        "gaze": "Preso ao jarro",
+        "reaction": "Os dois braços se lançam",
+        "camera_motivation": "Acompanha só o jarro"
+      }
+    },
+    {
+      "id": 14,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Resolver a tensão em silêncio",
+        "subject_action": "Abraça o jarro, colado à rocha",
+        "emotion": "Alívio trêmulo",
+        "gaze": "Olhos fechados",
+        "reaction": "O ar volta devagar",
+        "camera_motivation": "Imóvel: o quadro respira com ele"
+      }
+    },
+    {
+      "id": 15,
+      "narrative_profile": "environment_exploration",
+      "reference": "cavernas",
+      "cinematic_direction": {
+        "narrative_intent": "Mudar de mundo",
+        "subject_action": "Nenhuma figura: a luz para na entrada",
+        "emotion": "Reverência",
+        "gaze": "Não se aplica",
+        "reaction": "Não se aplica",
+        "camera_motivation": "Entrada lenta da luz para a sombra"
+      }
+    },
+    {
+      "id": 16,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Concluir a tarefa",
+        "subject_action": "Ajoelha e solta o jarro sem ruído",
+        "emotion": "Delicadeza",
+        "gaze": "Para as próprias mãos",
+        "reaction": "Demora a retirar os dedos",
+        "camera_motivation": "Desce até a altura do chão"
+      }
+    },
+    {
+      "id": 17,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Dar ao gesto o peso de um cuidado",
+        "subject_action": "Estende e ajusta o pano",
+        "emotion": "Ternura",
+        "gaze": "Para o pano",
+        "reaction": "Alisa uma última dobra",
+        "camera_motivation": "Detalhe fixo nas mãos"
+      }
+    },
+    {
+      "id": 18,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Deixar a história respirar",
+        "subject_action": "Senta encostado à parede",
+        "emotion": "Paz",
+        "gaze": "Para a entrada iluminada",
+        "reaction": "As mãos vazias descansam",
+        "camera_motivation": "Afastamento lento"
+      }
+    },
+    {
+      "id": 19,
+      "narrative_profile": "documentary_preservation",
+      "reference": "camadas do jarro (pendentes)",
+      "cinematic_direction": {
+        "narrative_intent": "Revelar o que era carregado",
+        "subject_action": "A luz toca a borda de folhas enroladas, sem texto legível",
+        "emotion": "Espanto discreto",
+        "gaze": "Não se aplica",
+        "reaction": "Não se aplica",
+        "camera_motivation": "Aproximação mínima, quase parada"
+      }
+    },
+    {
+      "id": 20,
+      "narrative_profile": "environment_exploration",
+      "reference": "cavernas",
+      "cinematic_direction": {
+        "narrative_intent": "Abrir o futuro",
+        "subject_action": "Nenhuma figura: a luz do dia muda na caverna",
+        "emotion": "Esperança",
+        "gaze": "Não se aplica",
+        "reaction": "Não se aplica",
+        "camera_motivation": "Parada: só a luz se move"
+      }
+    },
+    {
+      "id": 21,
+      "narrative_profile": "character_continuity",
+      "reference": "mensageiro (ficha de personagem pendente)",
+      "cinematic_direction": {
+        "narrative_intent": "Dar sentido ao esforço",
+        "subject_action": "Desce a encosta de mãos vazias",
+        "emotion": "Serenidade",
+        "gaze": "Para longe",
+        "reaction": "Não olha para trás",
+        "camera_motivation": "Plano aberto fixo: ele diminui"
+      }
+    },
+    {
+      "id": 22,
+      "narrative_profile": "environment_exploration",
+      "reference": "paisagem",
+      "cinematic_direction": {
+        "narrative_intent": "Entregar a ideia final ao público",
+        "subject_action": "Nenhuma figura: pegadas na paisagem",
+        "emotion": "Gratidão",
+        "gaze": "Não se aplica",
+        "reaction": "Não se aplica",
+        "camera_motivation": "Afastamento até a paisagem inteira"
+      }
+    }
+  ],
+  "production_authorized": false,
+  "publication_eligible": false
+}
