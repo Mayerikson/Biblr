@@ -1,0 +1,8 @@
+# Visual identity and programmatic animation
+
+Date: 2026-12-23 | P1 | CAPTURE-ONLY
+
+Reference: Tivadar Danka, How I Built My Custom Animation Engine (23 Dec), Palindraw; TLDR Marketing effort signalling. Complement #314 and active audiovisual checkpoint. Author reports 8-minute render taking 32 hours and another project with weak audience response; anecdotal, not our benchmark. Reuse current renderer and style blueprint: typography, palette, camera, transitions, maps, timelines, diagrams, narration word anchors and preview. Validate editorial demand, title/thumbnail promise and opening before full production. Compare 8–15 second samples on sync, legibility, originality, factual accuracy, render time and cost per accepted minute; no new animation engine by default. Evaluate Voxtral, PixVerse, Cardboard/Poko/Hypernatural only against measured gaps and license/cost constraints. GIS candidates DuckDB/QGIS/GDAL for sourced historical maps, distinguish reconstruction from evidence. No deceptive human-authorship claims or copying proprietary style/assets.
+
+## Governance and acceptance
+Preserve active checkpoints, WIP=1 and incremental budget R$0. Source claims from supplied materials are not independently verified; repository overlap, licenses, versions and actual viability remain pending. Before implementation, audit existing interfaces, establish baseline and measurable acceptance thresholds, document risks, rollback and owner authorization. Reject duplication or no measurable benefit. No private messages, personal identifiers, credentials, proprietary source, new dependencies or runtime changes. Runtime tests: NOT_RUN. No merge or implementation authorized.
