@@ -22,7 +22,7 @@
 
 | Uso | Modelo | Licença | Decisão |
 |---|---|---|---|
-| Texto, no Estúdio | @@WRITER@@ | Apache-2.0 | Escolhido por comparação; ver evidências |
+| Texto, no Estúdio | Gemma 4 12B, via Ollama | Apache-2.0 | Escolhido por comparação; ver evidências |
 | Texto, no PC | Gemini com cota grátis; Ollama | termos do Google; Apache-2.0 | Mantidos |
 | Imagem, no Estúdio | FLUX.2 klein 4B Q4 | Apache-2.0 | Escolhido: 4 passos, roda em CPU |
 | Imagem, no PC | Cloudflare FLUX.2 klein | #160 em aberto | Mantido, com teto diário |

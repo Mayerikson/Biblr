@@ -5,7 +5,7 @@
 workspace = "workspace"
 
 [video]
-duracao_alvo_min = 1.25
+duracao_alvo_min = 1.5            # com a tolerância abaixo, nunca menos de 60 s
 palavras_por_cena = 13
 continuous_shot_clock = true
 
@@ -13,7 +13,7 @@ continuous_shot_clock = true
 tipo_conteudo = "ficcao"
 secoes_min = 2
 secoes_max = 4
-tolerancia_palavras = 0.30
+tolerancia_palavras = 0.20
 titulos_alternativos = true
 
 [llm]

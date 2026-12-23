@@ -204,6 +204,7 @@ def test_form_is_tidied_without_touching_the_story():
     for given, kept in (("Medium shot, the protagonist kneels", "the protagonist kneels"),
                         ("Close-up on the object in dust", "the object in dust"),
                         ("High angle shot looking down of the dune", "the dune"),
+                        ("Low angle of the protagonist", "the protagonist"),
                         ("The protagonist walks", "The protagonist walks")):
         assert SHOT_PREFIX.sub("", given) == kept
 

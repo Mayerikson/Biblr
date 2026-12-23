@@ -439,7 +439,7 @@ FICTION_SHOTS = {
 
 
 # The shot is chosen by rule; a second one in the sentence would contradict it.
-SHOT_PREFIX = re.compile(r"^[\w' -]{0,30}?\b(?:shot|close-up|closeup|view)\b(?: looking \w+)?(?: (?:of|on))?\s*[,:.]?\s*", re.I)
+SHOT_PREFIX = re.compile(r"^[\w' -]{0,30}?\b(?:angle shot|shot|angle|close-up|closeup|view)\b(?: looking \w+)?(?: (?:of|on))?\s*[,:.]?\s*", re.I)
 
 
 PEOPLE = re.compile(r"\b(?:protagonist|m[ae]n|wom[ae]n|child(?:ren)?|boy|girl|baby|infant|person|people|crowd|figure|"
