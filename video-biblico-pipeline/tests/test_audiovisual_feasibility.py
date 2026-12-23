@@ -88,3 +88,22 @@ def test_blocked_route_does_not_stage(tmp_path):
         ProviderRegistry([candidate(cost=1)]), tmp_path, "videos/missing.mp4", now=NOW)
     assert result["scene"] is None
     assert not result["dispatch_authorized"]
+
+
+def test_directed_scene_comparison():
+    from vbp.audiovisual_feasibility import preview_directed_scene
+    from vbp.storyboard import apply_cinematic_direction
+    scene = apply_cinematic_direction({"id": 1}, {
+        k: "fixture" for k in ("narrative_intent", "subject_action", "emotion",
+                               "gaze", "reaction", "camera_motivation")})
+    registry = ProviderRegistry([candidate()])
+    result = preview_directed_scene(scene, [request(), request("image_to_video")],
+                                    registry, now=NOW)
+    assert result["status"] == "READY_FOR_HUMAN_REVIEW"
+    assert [c["status"] for c in result["candidates"]] == ["READY_FOR_HUMAN_REVIEW", "BLOCKED"]
+    assert result["selected_technique"] is None
+    assert not result["dispatch_authorized"]
+    with pytest.raises(ValueError, match="duplicate"):
+        preview_directed_scene(scene, [request(), request()], registry, now=NOW)
+    with pytest.raises(ValueError, match="direction"):
+        preview_directed_scene({"id": 1}, [request()], registry, now=NOW)

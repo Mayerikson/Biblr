@@ -71,3 +71,33 @@ def prepare_native_scene(scene, request, registry, episode_dir, relative, *,
     proposal["native_clip"] = relative
     result.update(scene=proposal, asset=asset, status="READY_FOR_HUMAN_REVIEW")
     return result
+
+
+def preview_directed_scene(scene, requests, registry, *, available=(), now=None,
+                           workload_seconds=None, deadline_seconds=None):
+    """Compare explicit technique candidates without guessing artistic suitability."""
+    from .storyboard import apply_cinematic_direction
+    direction = scene.get("cinematic_direction")
+    if not isinstance(direction, dict):
+        raise ValueError("cinematic direction required")
+    validated = apply_cinematic_direction({}, {
+        k: v for k, v in direction.items() if k != "review_status"
+    })["cinematic_direction"]
+    if not isinstance(requests, (list, tuple)) or not 1 <= len(requests) <= 9:
+        raise ValueError("one to nine technique candidates required")
+    operations = [request.operation for request in requests]
+    if len(set(operations)) != len(operations):
+        raise ValueError("duplicate technique candidate")
+    if len({request.task_id for request in requests}) != 1:
+        raise ValueError("candidates must describe the same task")
+    candidates = []
+    for request in requests:
+        preview = preview_audiovisual(request, registry, available=available,
+            now=now, workload_seconds=workload_seconds, deadline_seconds=deadline_seconds)
+        candidates.append({"technique": request.operation, **preview})
+    return {"scene_id": scene.get("id"), "direction": validated,
+            "candidates": candidates, "selected_technique": None,
+            "status": "READY_FOR_HUMAN_REVIEW" if any(
+                c["status"] == "READY_FOR_HUMAN_REVIEW" for c in candidates
+            ) else "BLOCKED", "artistic_status": "NOT_ASSESSED",
+            "dispatch_authorized": False, "publication_eligible": False}
