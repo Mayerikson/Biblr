@@ -707,6 +707,42 @@ def direct_storyboard(board: dict, directions: dict) -> dict:
     return result
 
 
+def direction_prompt(board: dict, root: Path) -> str:
+    from .script import render_template
+    template = (root / "prompts" / "direcao.md").read_text(encoding="utf-8")
+    scenes = "\n".join(
+        f"{s['id']} | plano imutável: {s['plano']} | descrição: "
+        f"{json.dumps(s.get('descricao', ''), ensure_ascii=False)} | narração: "
+        f"{json.dumps(s['texto'], ensure_ascii=False)}" for s in board["cenas"])
+    return render_template(template, {"CENAS": scenes})
+
+
+def apply_llm_directions(board: dict, response: object) -> tuple[dict, int]:
+    """Apply only well-formed directions; other scenes keep the rule-based prompt."""
+    items = response.get("cenas") if isinstance(response, dict) else response
+    if not isinstance(items, list):
+        return board, 0
+    ids = {scene["id"] for scene in board["cenas"]}
+    fields = ("narrative_intent", "subject_action", "emotion", "gaze", "reaction", "camera_motivation")
+    accepted: dict[int, dict] = {}
+    repeated = set()
+    for item in items:
+        if not isinstance(item, dict) or type(item.get("id")) is not int or item["id"] not in ids:
+            continue
+        if item["id"] in accepted:
+            repeated.add(item["id"])
+        direction = {key: item.get(key) for key in fields}
+        if all(isinstance(value, str) and _safe_visual_text(value) for value in direction.values()):
+            try:
+                apply_cinematic_direction({}, direction)
+            except ValueError:
+                continue
+            accepted[item["id"]] = direction
+    for scene_id in repeated:
+        accepted.pop(scene_id, None)
+    return direct_storyboard(board, accepted), len(accepted)
+
+
 SMOOTH_MOTIONS = frozenset(m + "_smooth" for m in ("zoom_in", "zoom_out", "zoom_in_slow", "zoom_out_slow", "pan_left", "pan_right", "tilt_up"))
 SUPPORTED_MOTIONS = frozenset(SUPPORTED_MOTIONS) | SMOOTH_MOTIONS
 

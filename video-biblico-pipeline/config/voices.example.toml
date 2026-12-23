@@ -54,6 +54,18 @@ language_code = "pt"
 pricing_unit = "characters"
 estimated_usd_per_1k_units = 0.08 # eleven_v4: $0.08 / 1K characters; confirmar plano/API
 
+# Azure AI Speech. A camada F0 inclui 0,5 milhão de caracteres neurais por mês
+# (consultado em 2026-12-23). Preencha a tarifa paga vigente: ela é a trava de custo.
+[providers.azure]
+enabled = false
+api_key_env = "AZURE_SPEECH_KEY"
+model = "neural"
+region = "brazilsouth"
+voice_name = "pt-BR-AntonioNeural"
+language_code = "pt-BR"
+pricing_unit = "characters"
+estimated_usd_per_1k_units = 0.0
+
 [providers.google_cloud]
 enabled = false
 model = "chirp3-hd"

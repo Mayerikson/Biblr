@@ -74,8 +74,8 @@ def pin_capture(root, sample, approved):
     return digest
 
 
-def test_registry_has_four_providers_and_chirp_character_price():
-    assert set(PROVIDERS) == {"gemini", "elevenlabs", "fish", "google_cloud"}
+def test_registry_has_expected_providers_and_chirp_character_price():
+    assert set(PROVIDERS) == {"gemini", "elevenlabs", "fish", "google_cloud", "azure"}
     assert not PROVIDERS["google_cloud"].key_env
     assert voices.estimate_selected_voice_cost("áé", {
         "provider": "google_cloud", "settings": settings("google_cloud"),
