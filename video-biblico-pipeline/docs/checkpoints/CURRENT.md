@@ -885,3 +885,8 @@ Corrected exact-head hosted smoke pending.
 - **Next single action:** complete the main-targeting integration with
   exact-head CI and verify the merged result. Subsequent work only toward
   operational validation of the existing free/private capture path.
+
+
+## 2026-12-23 - MVP2 native hybrid pilot
+
+Implemented roadmap 09.06 initial integration. Local hybrid render PASS; 58 targeted tests passed after final fixes. Full suite before final fixes: 1858 tests and 183 subtests passed. Final CI pending. See docs/checkpoints/MVP2-NATIVE-PILOT-INTEGRATION-2026-12-23.md. Next: approved route-to-asset binding (09.05).
