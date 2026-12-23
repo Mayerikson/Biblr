@@ -7,9 +7,9 @@ name: Estúdio
 on:
   workflow_dispatch:
     inputs:
-      id: {description: "ID do episódio", default: "JARRO001"}
-      titulo: {description: "Título provisório", default: "O homem que carregou um jarro pelo deserto"}
-      tema: {description: "História em uma ou duas frases", default: "Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva."}
+      id: {description: "ID do episódio", default: "FAROL002"}
+      titulo: {description: "Título provisório", default: "A última luz do farol"}
+      tema: {description: "História em uma ou duas frases", default: "Numa noite de tempestade, uma faroleira idosa fica sem combustível para manter o farol aceso, e um barco se aproxima das pedras. Ela precisa decidir o que está disposta a queimar."}
       voz: {description: "Voz Kokoro", type: choice, options: [auto, pm_alex, pm_santa, pf_dora], default: auto}
   push:
     branches: ["lab/studio-**"]
@@ -20,9 +20,9 @@ permissions:
 concurrency: {group: "studio-${{ github.ref }}", cancel-in-progress: false}
 
 env:
-  EP_ID: ${{ inputs.id || 'JARRO001' }}
-  EP_TITLE: ${{ inputs.titulo || 'O homem que carregou um jarro pelo deserto' }}
-  EP_THEME: ${{ inputs.tema || 'Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva.' }}
+  EP_ID: ${{ inputs.id || 'FAROL002' }}
+  EP_TITLE: ${{ inputs.titulo || 'A última luz do farol' }}
+  EP_THEME: ${{ inputs.tema || 'Numa noite de tempestade, uma faroleira idosa fica sem combustível para manter o farol aceso, e um barco se aproxima das pedras. Ela precisa decidir o que está disposta a queimar.' }}
   EP_VOICE: ${{ inputs.voz || 'auto' }}
 
 defaults:
