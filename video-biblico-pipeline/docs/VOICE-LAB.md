@@ -6,6 +6,27 @@ canais/projetos. Ela contém dez
 perfis iniciais, textos de teste, amostras por provedor, ficha de auditoria e
 referência selecionada.
 
+## Piper local — estado de homologação
+
+O pipeline possui um adaptador local Piper em `narracao.provedor = "piper"`.
+Ele não exige chave de API e executa o modelo ONNX na máquina do operador.
+A validação técnica do arquivo ONNX, do JSON associado e do WAV produzido
+não equivale à homologação editorial ou jurídica da voz.
+
+**Restrição do MVP:** Piper ainda não integra o fluxo completo de Voice Lab
+(cadastro versionado do modelo, amostra vinculada ao hash do modelo, auditoria
+auditiva, confirmação de licença/uso comercial e seleção explícita). Portanto,
+não declarar uma voz Piper aprovada para publicação apenas porque a síntese
+local funcionou. Antes de usar Piper no DSS001 ou em qualquer publicação,
+concluir essa integração e registrar evidência verificável da licença do modelo
+e da voz. Até lá, tratar a geração Piper como teste técnico local.
+
+A chave de cache da síntese local inclui os SHA-256 do modelo ONNX e do JSON
+associado. Substituir qualquer um dos arquivos invalida a reutilização do áudio
+anterior, mesmo quando o caminho do modelo permanece igual. Essa proteção de
+reprodutibilidade não substitui a auditoria de licença, a avaliação auditiva ou
+a aprovação editorial.
+
 ## Provedores suportados
 
 - Gemini TTS via Gemini API Interactions (`POST /v1beta/interactions`, saída `audio`); este adaptador usa a chave `GEMINI_API_KEY`.
@@ -146,3 +167,45 @@ execute `python scripts/vbp.py run --episode DSS001 --until NARRACAO` sem flags 
 A CLI pode percorrer as etapas anteriores à narração. Se houver cenas de áudio pendentes,
 a etapa informa o custo estimado ou o requisito que bloqueou a simulação. A autorização
 de TTS real é separada da aprovação editorial e da publicação.
+
+## Uso local do Piper — validação sem API paga
+
+O adaptador Piper é uma opção de síntese local para validar o caminho de narração sem
+chamadas TTS remotas. Ele não herda aprovação editorial nem direitos de outros perfis.
+
+1. Instale o runtime Piper conforme a documentação oficial do projeto e mantenha o
+   executável acessível no ambiente local.
+2. Baixe manualmente um modelo cuja licença permita o uso pretendido. Guarde o arquivo
+   `.onnx` e o respectivo `.onnx.json` fora do Git, dentro do workspace local.
+3. Em `config/pipeline.toml`, configure:
+   ```toml
+   [narracao]
+   provedor = "piper"
+   piper_modelo = "workspace/models/pt_BR-modelo.onnx"
+   ```
+4. Confirme que o JSON associado declara `audio.sample_rate` válido e que a licença
+   do modelo está arquivada na ficha local do perfil.
+5. Execute o episódio até NARRACAO com o ambiente local preparado:
+   `python scripts/vbp.py run --episode DSS001 --until NARRACAO`
+6. Inspecione o WAV gerado e faça a avaliação auditiva humana. Registre o resultado
+   e a evidência de licença no pacote editorial/registro de ativos do episódio.
+
+**Limitação de integração atual:** Piper está disponível como provedor local do
+pipeline de narração, mas ainda não faz parte do catálogo de provedores do comando
+`vbp voice bind/score/select`. Portanto, não execute esses comandos com
+`--provider piper`: a CLI rejeita esse valor. A amostra Piper pode ser testada no
+pipeline e avaliada manualmente, mas ainda não recebe seleção versionada pelo Voice
+Lab. A integração formal entre Piper e o ciclo de perfil/auditoria/seleção do Voice
+Lab permanece uma entrega técnica separada.
+
+O adaptador valida a presença e a identidade SHA-256 do modelo e do JSON, confere
+a frequência declarada contra o WAV e descarta saídas se os arquivos de referência
+mudarem ou desaparecerem durante a síntese. O cache é vinculado ao conteúdo dos
+dois arquivos, não apenas ao caminho.
+
+**Limites:** Piper local não exige chave de API nem chamada TTS paga, mas o download
+do modelo pode depender de rede e a licença precisa ser verificada separadamente.
+A execução local não comprova qualidade auditiva, direitos comerciais, consentimento
+ou aprovação editorial. Não usar voz clonada nem referência de pessoa real sem
+autorização documentada. Não adicionar modelos, WAVs, chaves ou documentos privados
+ao Git.
