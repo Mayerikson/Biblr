@@ -296,3 +296,58 @@ PR #224 MERGED e13f6d56, CI #2621 PASS. Próxima entrega A1: reutilizar Visual B
 ## A1 — sequência original recuperada e explicitada (22/12/2026)
 
 Fonte: conversa original recuperada pelo owner, roadmap Sandeco/Antares aprovado. Bonecos são protótipos de engenharia, não identidade do produto. A1.1 Character Bible: identidade independente de técnica, dois personagens originais, IDs estáveis, atributos e figurino versionados. A1.2 Character Sheet: referências consistentes de rosto/corpo, vistas e expressões, hashes e direitos, três planos com revisão humana. A1.3 Engenharia automatizada de assets: avaliar e implementar preparação de imagens geradas por IA para técnicas aplicáveis (máscaras, transparência, segmentação, profundidade, reconstrução de áreas ocultas, pivôs e articulações); reutilizar registry e rigging, não exigir rigging para vídeo generativo. Validar integridade, compatibilidade, qualidade visual e custo zero; automação ainda NOT_RUN. Não prometer segmentação universal; registrar limites e fallback manual. A2 compara 2D/2.5D/3D/image-to-video e IA generativa elegível; A3 seletor por cena e Acting Director independente da técnica; A4 voz, expressões e sincronização labial quando aplicável; A5 piloto 60–120s; A6 homologação. Sem nova auditoria geral. Próxima ação após merge: implementar A1.1, não apenas documentar. Tema e estilo comerciais indefinidos.
+
+
+## Complemento estratégico A2/A3 — Geração audiovisual orientada por imagens (23/12/2026)
+
+Decisão aprovada pelo owner: priorizar a geração de imagens cinematográficas de referência seguida de animação I2V quando a consistência visual e a intenção narrativa justificarem essa técnica.
+
+### Estratégia operacional
+
+- Reutilizar Visual Bible, Character Bible, Character Sheet, Asset Registry, storyboard e Acting Director.
+- Utilizar LTX para geração rápida T2V e I2V, conforme qualificação.
+- Qualificar Wan 2.2 I2V para cenas cinematográficas que demandem maior controle visual.
+- Avaliar geração de imagens de referência com identidade, figurino, composição, iluminação e ambiente consistentes.
+- Estudar os workflows de Codex e Antigravity como referências operacionais, sem dependência obrigatória dessas ferramentas.
+- Preservar a seleção inteligente entre T2V, I2V, 2D, 2.5D, rigging, 3D e motion graphics.
+- Reutilizar a infraestrutura Windows–Colab, os modelos persistidos no Google Drive e os contratos existentes.
+- Avaliar processamento em lotes e reutilização de modelos carregados para reduzir tempo e consumo de recursos.
+
+### Prioridades e dependências
+
+| Item | Prioridade | Dependência |
+|---|---|---|
+| Consolidação do executor LTX T2V | P0 | Integração audiovisual atual |
+| Integração LTX I2V | P0 | Referências visuais e executor |
+| Integração Wan 2.2 I2V | P0 | Qualificação de modelo, licença e GPU |
+| Geração consistente de referências | P0 | Visual Bible e Character Sheet |
+| Seleção automática por cena | P0 | Seletor multimodal existente |
+| Processamento em lotes | P1 | Executor estável |
+| Benchmark Codex e Antigravity | P1 | Evidências reproduzíveis |
+
+### Evidências disponíveis
+
+- LTX T2V: geração observada de 25,26 segundos, pico de memória GPU de 8,53 GiB.
+- LTX I2V: benchmark anterior de 22,6 segundos.
+- Wan 2.2 I2V: benchmark anterior de aproximadamente 7,91 minutos em Tesla T4.
+- Cache LTX e T5: nove arquivos, 23,647 GiB, integridade SHA-256 verificada.
+- Bridge Windows–Colab: geração experimental real e retorno de MP4 validados tecnicamente.
+- Regressão direcionada: 49 testes aprovados.
+
+Os tempos correspondem a experimentos específicos e não constituem garantia de desempenho. O relato externo de geração em cinco minutos permanece não verificado.
+
+### Critérios de aceitação
+
+1. Preservação da identidade visual entre cenas.
+2. Movimento coerente com a intenção narrativa.
+3. Continuidade de personagens, objetos e ambientes.
+4. Integridade técnica e decodificação integral dos vídeos.
+5. Direitos comerciais verificados para os modelos e ativos utilizados.
+6. Medição de tempo, memória e custo por vídeo efetivamente aprovado, incluindo falhas.
+7. Piloto integrado de 60–120 segundos com narração real e avaliação humana.
+
+### Restrições
+
+WIP=1. Custo incremental autorizado: R$0. MVP1 preservado. Tema comercial indefinido. Nenhuma publicação automática autorizada.
+
+Esta decisão complementa A2/A3 e não cria um pipeline paralelo. A homologação artística e comercial permanece pendente. Não iniciar nova auditoria geral nem repetir benchmarks sem necessidade operacional.
