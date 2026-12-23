@@ -104,7 +104,14 @@ def test_continuous_renderer_end_to_end(tmp_path, cfg, monkeypatch, layered):
             scene["layered_motion"] = {"overscan": 64, "offsets": [0, 0, 0]}
         scenes.append(scene)
     monkeypatch.setattr(media, "make_thumbnail", lambda *args: None)
-    result = media.render({"cenas": scenes}, ep, cfg)
+    import hashlib
+    raw_srt = b"0\r\n00:00:00,000 --> 00:00:04,280\r\nCena real.\r\n"
+    (ep / "audio" / "transcript.srt").write_bytes(raw_srt)
+    digest = hashlib.sha256(raw_srt).hexdigest()
+    board = {"cenas": scenes, "asr_subtitles_sha256": digest}
+    result = media.render(board, ep, cfg)
+    assert (ep / "legendas.srt").read_bytes() == raw_srt
+    assert result["asr_subtitles_sha256"] == digest
     assert result["duracao_s"] == 18.74
     probe = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_streams", "-of", "json", result["video"]
@@ -119,5 +126,5 @@ def test_continuous_renderer_end_to_end(tmp_path, cfg, monkeypatch, layered):
     assert streams["subtitle"]["codec_name"] == "mov_text"
     clip = ep / "clipes" / "cena_001.mp4"
     stamp = clip.stat().st_mtime_ns
-    media.render({"cenas": scenes}, ep, cfg)
+    media.render(board, ep, cfg)
     assert clip.stat().st_mtime_ns == stamp
