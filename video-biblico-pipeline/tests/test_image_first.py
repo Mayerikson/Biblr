@@ -135,3 +135,124 @@ def test_invalid_path(context, path):
 
     with pytest.raises(ValueError):
         prepare_image_first(**context)
+def test_stage_image_first(context, tmp_path):
+    import json
+
+    from pathlib import Path
+
+    from vbp.image_first import stage_image_first
+    from vbp.colab_bridge import validate_reference_image
+
+    result = stage_image_first(
+        **context,
+        output_dir=tmp_path / "exchange",
+    )
+
+    assert result["status"] == "STAGED_FOR_HUMAN_REVIEW"
+
+    request_path = Path(result["request_file"])
+    reference_path = Path(result["reference_file"])
+    binding_path = Path(result["binding_file"])
+
+    request = json.loads(
+        request_path.read_text(encoding="utf-8")
+    )
+
+    validate_reference_image(
+        request,
+        reference_path,
+    )
+
+    binding = json.loads(
+        binding_path.read_text(encoding="utf-8")
+    )
+
+    assert binding["binding_sha256"] == (
+        result["binding_sha256"]
+    )
+
+    assert result["dispatch_authorized"] is False
+    assert result["production_authorized"] is False
+    assert result["publication_eligible"] is False
+
+
+def test_stage_rejects_duplicate(context, tmp_path):
+    from vbp.image_first import stage_image_first
+
+    output = tmp_path / "exchange"
+
+    first = stage_image_first(
+        **context,
+        output_dir=output,
+    )
+
+    with pytest.raises(FileExistsError):
+        stage_image_first(
+            **context,
+            output_dir=output,
+        )
+
+    from pathlib import Path
+
+    assert Path(first["request_file"]).is_file()
+    assert Path(first["reference_file"]).is_file()
+
+
+def test_stage_rejects_modified_image(
+    context,
+    tmp_path,
+):
+    from vbp.image_first import stage_image_first
+
+    reference = (
+        context["episode_dir"] / "reference.png"
+    )
+
+    Image.new(
+        "RGB",
+        (768, 448),
+        "red",
+    ).save(reference)
+
+    output = tmp_path / "exchange"
+
+    with pytest.raises(ValueError, match="SHA256"):
+        stage_image_first(
+            **context,
+            output_dir=output,
+        )
+
+    assert not output.exists()
+
+
+def test_stage_cleans_failed_transfer(
+    context,
+    tmp_path,
+    monkeypatch,
+):
+    from vbp.image_first import stage_image_first
+    from vbp import colab_bridge
+
+    def fail(*args, **kwargs):
+        raise ValueError("Simulated transfer failure")
+
+    monkeypatch.setattr(
+        colab_bridge,
+        "validate_reference_image",
+        fail,
+    )
+
+    output = tmp_path / "exchange"
+
+    with pytest.raises(
+        ValueError,
+        match="Simulated transfer failure",
+    ):
+        stage_image_first(
+            **context,
+            output_dir=output,
+        )
+
+    assert not (
+        output / context["request_id"]
+    ).exists()
