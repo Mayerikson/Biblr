@@ -1,0 +1,25 @@
+# MVP2 — quality-first delivery reconciliation
+
+Owner authorized the revised roadmap on 2026-12-22 (conversation). Baseline main 6c1fc566b695eb2ce2206de46bd4591e0368da0c. This supersedes the proposed seven-new-components roadmap, not existing contracts or acceptance gates. WIP=1; MVP1 preserved; theme undefined; ICS paused; PIA frozen. Quality is a hard acceptance gate; optimize total cost per accepted commercially usable video, not cost per generation. Prefer free/local when quality is equivalent. Paid candidates may be researched; external spend remains BRL 0 until explicit capped authorization. No publication authorization.
+
+## Reuse and evidence
+- CURRENT and MVP2-MASTER-AUDIT-DELIVERY remain canonical history. A0 closed operationally; no exhaustive re-audit.
+- #93–98/#196/#198/#208–212: research/editorial/narrative foundations; reuse, real market evidence pending.
+- #217–222: continuity, smooth camera, parallax, layered composition, character motion and multi-rig already integrated or technically demonstrated; artistic acceptance pending. #227–229 identity foundations; #240–251 compute controls; #305–312 gait evidence. No parallel engines.
+- Voice Lab #78/#79/#255 and #267–276 audio review: reuse existing providers, mastering, authority and budget.
+- #313 open, head 1f1dc85e5ab089952bf83259342b7f8366a97f7f: optional offline three-scene PCM16 44.1kHz fixed-duration manifest, not compatible directly with Charon PCM24 48kHz variable cuts. Owner local evidence in PR comments: Charon 18.74s, PCM segmentation exact, Whisper CPU 4.03s; V1 9.768s, V2-A 8.487s, V2-B six shots 9.636s + remux .33s, 467 frames. Three visual sources, repeated fragment, HTTP429, artistic acceptance not achieved, rights pending. Preparation time unmeasured. Preserve raw SRT and original WAV. No claim of full production benchmark.
+- #315 open draft, head 8b78b89ec0a1a275238350ef5a5068458c817f05: cumulative frame allocator and tests; CI run 51207132750 reported four successful jobs. 469 frames expected at 25fps; renderer integration and real output verification pending. Neither PR is merged at baseline.
+
+## Ordered delivery
+1. Consolidate #313/#315: reconfirm exact heads/checks, reconcile manifest and continuous audio requirements, integrate timeline only into existing renderer with legacy fallback. Verify CFR, cuts, audio start/end, subtitles and regression. No merge of draft or unqualified changes.
+2. A1/A2: qualify original character sheets/assets and compare existing techniques/models using A2-BENCHMARK-CASES.md, ADR-019, MODEL-BENCHMARK-RUNBOOK and multimodal registry. No new registry.
+3. A3/A4: integrate existing storyboard, visual bible, scene routing, layered motion, rigging and Voice Lab; use technique appropriate to scene, not mandatory rigging for generative video. Human review of acting, continuity, dialogue, mastering and sync.
+4. A5: original neutral 60–120s pilot, two characters, 3+ shots, dialogue, perceptible acting, authorized assets, manifest, MP4, reproducibility, cost and quality evidence.
+5. A6: technical and artistic acceptance, regression, operational runbook, cost per accepted deliverable. Commercial gates M2-01B PARTIAL/BLOCKED and M2-01C NOT_RUN remain; no fabricated CTR, retention or revenue. Publication requires separate approval.
+
+## Focal benchmark — documentary screening, not new execution
+Use existing four 8s briefs (light-camera, single-character, interaction, informative-motion). Existing native baseline first; HyperFrames simple chart comparison 1.13s native vs 9.76s HyperFrames (single run, setup included, not universal ranking). Defer repeating chart test without gap. Prioritize character/interaction because documentary V2-B is not artistic acceptance. Blender and native 2.5D candidates for controllable staging; Wan/LTX candidates subject to hardware/license; Veo/Kling and other premium options only after official exact version, price, rights, privacy, quota and budget verification. Existing Gemini/OpenRouter text harness offline by default, max nine calls, no retries; do not infer free commercial entitlement. Voice benchmark separate; Charon reference is not rights clearance.
+Record same brief, model/version, inputs/hash, native/delivery settings, elapsed time, hardware, attempts, failures, human review, usable seconds, actual charges and estimated charges separately. Cost per accepted video = total attributable production cost including rejected attempts divided by number of accepted videos; zero accepted means undefined, not zero. Track human time and compute separately unless monetized with explicit rate. Compare only candidates passing factual, rights, privacy and artistic gates; prefer lowest total cost among acceptable outputs. Unknown cost stays unknown. No paid dispatch or model promotion by this document.
+
+## Status
+Documentary reconciliation only; no new render, test, provider quote, expenditure or model adoption. Next single WIP: reconcile #313/#315 and integrate temporal path, then qualify character/interaction using existing benchmark. 
