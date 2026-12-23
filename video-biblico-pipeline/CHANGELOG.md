@@ -712,3 +712,8 @@ Novidades:
 - Seven smooth camera motions with backward compatibility.
 - 110 focused tests passed; synthetic Full HD render verified.
 - Artistic qualification and operational integration pending.
+
+
+## 2026-12-23 - MVP2 native hybrid pilot
+
+Implemented roadmap 09.06 initial integration. Local hybrid render PASS; 58 targeted tests passed after final fixes. Full suite before final fixes: 1858 tests and 183 subtests passed. Final CI pending. See docs/checkpoints/MVP2-NATIVE-PILOT-INTEGRATION-2026-12-23.md. Next: approved route-to-asset binding (09.05).

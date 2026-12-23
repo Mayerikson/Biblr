@@ -1186,3 +1186,8 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 - Próxima ação única: verificar acesso e condições aplicáveis de custo
   zero da API oficial Trends alfa antes de coleta/adaptador real.
   M2-01B PARTIAL/BLOCKED; M2-01C NOT_RUN; nenhuma escolha comercial.
+
+
+## 2026-12-23 - MVP2 native hybrid pilot
+
+Implemented roadmap 09.06 initial integration. Local hybrid render PASS; 58 targeted tests passed after final fixes. Full suite before final fixes: 1858 tests and 183 subtests passed. Final CI pending. See docs/checkpoints/MVP2-NATIVE-PILOT-INTEGRATION-2026-12-23.md. Next: approved route-to-asset binding (09.05).

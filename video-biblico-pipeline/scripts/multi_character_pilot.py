@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 from vbp.config import load_config
 from vbp.renderers import load_renderer, RenderRequest
 from vbp import config
+from vbp.pilot_native import import_native_manifest
 
 # Impede o carregamento do .env neste processo experimental.
 config.load_dotenv = lambda *a, **k: None
@@ -25,6 +26,7 @@ OVERSCAN = 128
 
 parser = argparse.ArgumentParser(description='Existing offline multi-character pilot')
 parser.add_argument('--audio-manifest', type=Path, help='Local reviewed WAV manifest; no provider calls')
+parser.add_argument('--native-manifest', type=Path, help='Local native MP4 manifest; no provider calls')
 args = parser.parse_args()
 
 # Validate all inputs before creating the episode workspace.
@@ -68,8 +70,15 @@ if args.audio_manifest:
 
 root = Path(__file__).resolve().parents[1] / "workspace" / "multi-character-pilot"
 ep = root / datetime.now().strftime("pilot-%Y%m%d-%H%M%S")
-ep.mkdir(parents=True, exist_ok=False)
+native_inputs = {}
+if ep.exists():
+    raise FileExistsError(ep)
+if args.native_manifest:
+    native_inputs = import_native_manifest(args.native_manifest, ep)
+else:
+    ep.mkdir(parents=True, exist_ok=False)
 (ep / "audio").mkdir()
+
 
 cfg = load_config(
     path=ep / "isolated.toml",
@@ -79,6 +88,7 @@ cfg = load_config(
             "largura": W,
             "altura": H,
             "fps": FPS,
+            **({"continuous_shot_clock": True} if native_inputs else {}),
         },
         "imagens": {"provedor": "placeholder"},
         "narracao": {"provedor": "silencio"},
@@ -288,6 +298,11 @@ for shot in range(1, 4):
         "multi_character_rigging": rigs,
     })
 
+    if shot in native_inputs:
+        scenes[-1].pop("layered_motion")
+        scenes[-1].pop("multi_character_rigging")
+        scenes[-1]["native_clip"] = native_inputs[shot]["file"]
+
     print("SCENE_PREPARED", shot, flush=True)
 
 board = {"cenas": scenes}
@@ -324,6 +339,9 @@ report = {
     "audio_sha256": {str(k): v[2] for k, v in voice_inputs.items()},
     "voice_rights": "NOT_ASSESSED",
     "external_provider_calls": 0,
+    "native_assets": native_inputs,
+    "visual_mode": "hybrid" if 0 < len(native_inputs) < 3 else ("native" if native_inputs else "rigged"),
+    "publication_eligible": False,
 }
 
 (ep / "pilot-report.json").write_text(
