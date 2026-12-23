@@ -1,3 +1,7 @@
+## 2026-12-22 — Owner-approved quality-first reconciliation
+
+See [MVP2 quality-first delivery](MVP2-QUALITY-FIRST-DELIVERY.md) for the updated A0–A6 path, #313/#315 evidence and focal benchmark. Quality is the acceptance gate; optimize cost per accepted commercially usable video. Prefer free/local when adequate; paid candidates may be researched, but external spend remains BRL 0 until a capped authorization. Preserve existing modules, WIP=1, MVP1, theme neutrality and publication gates. Next: reconcile #313/#315 and integrate timeline before character/interaction qualification. No new execution or merge claimed by this update.
+
 ## 2026-12-22 — Owner-approved pilot-first delivery checkpoint
 
 Owner approved shifting from isolated engineering increments toward an integrated audiovisual pilot. Theme remains undefined; original neutral test characters are engineering fixtures, not a commercial niche. WIP=1; no external spending or publication authorization; ICS paused, PIA frozen, MVP1 preserved.
