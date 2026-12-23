@@ -23,7 +23,12 @@ class FFmpegRenderer:
             issues.append("ffprobe_not_found")
         for scene in request.board.get("cenas", []):
             stem = f"cena_{int(scene['id']):03d}"
-            if not any((request.episode_dir / "imagens" / f"{stem}{ext}").is_file()
+            if "native_clip" in scene:
+                if not request.config.get_path("video.continuous_shot_clock", False) or any(
+                    k in scene for k in ("layered_motion", "character_motion", "character_rigging", "multi_character_rigging")
+                ):
+                    issues.append(f"native_clip_mode_invalid:{stem}")
+            elif not any((request.episode_dir / "imagens" / f"{stem}{ext}").is_file()
                        for ext in (".png", ".jpg", ".jpeg", ".webp")):
                 issues.append(f"image_missing:{stem}")
             if not any((request.episode_dir / "audio" / f"{stem}{ext}").is_file()
