@@ -18,7 +18,7 @@ from collections import Counter
 from pathlib import Path
 
 from .obs import redact
-from .script import full_text, spoken_text
+from .script import SENSITIVE, full_text, spoken_text
 
 # Ordem = prioridade. (plano, motivo, palavras-gatilho)
 SHOT_RULES: list[tuple[str, str, tuple[str, ...]]] = [
@@ -483,7 +483,7 @@ def apply_fiction_visuals(board: dict, data: object) -> list[int]:
         item = by_id.get(scene["id"], {})
         picture = SHOT_PREFIX.sub("", text(item.get("imagem"), 6, 60))
         description = text(item.get("descricao"), 4, 45)
-        if not picture or not description or picture.casefold() in seen:
+        if not picture or not description or picture.casefold() in seen or SENSITIVE.search(picture):
             continue
         seen.add(picture.casefold())
         scene["descricao"] = description

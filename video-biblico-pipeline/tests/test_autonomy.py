@@ -223,6 +223,23 @@ def test_unknown_words_need_a_person(world, monkeypatch):
     assert world["go"]()["situacao"] == "PRONTO"
 
 
+@pytest.mark.parametrize("line", ["Ele corta a própria palma.", "O sangue marca a areia.", "Ele sangrava muito."])
+def test_injury_never_passes_alone(world, line):
+    script = {**STORY, "conclusao": line + " Diante da porta, uma criança estende a cuia."}
+    assert "conteudo_para_todos" in {c["check"] for c in script_mod.failed(script_mod.validate_script(script, world["cfg"]))}
+
+
+def test_injury_in_a_frame_sends_it_back(world):
+    from vbp.storyboard import apply_fiction_visuals
+    world["go"]()
+    board = json.loads((world["dir"] / "storyboard.json").read_text(encoding="utf-8"))
+    data = {"ficha": SHEET, "cenas": [
+        {"id": s["id"], "descricao": "O homem segura o jarro com cuidado", "protagonista": True, "objeto": True,
+         "imagem": f"the protagonist walks past stone number {s['id']} at noon"} for s in board["cenas"]]}
+    data["cenas"][1]["imagem"] = "the protagonist ties a bloody knot around the object at dusk"
+    assert apply_fiction_visuals(board, data) == [board["cenas"][1]["id"]]
+
+
 def test_every_frame_repeats_the_same_visual_sheet(world):
     world["go"]()
     board = json.loads((world["dir"] / "storyboard.json").read_text(encoding="utf-8"))

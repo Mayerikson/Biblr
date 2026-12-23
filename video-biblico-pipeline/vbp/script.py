@@ -116,6 +116,10 @@ def validate_script(
         claimed = find_refs(told) or re.search(r"\d+:\d+", told) or any(sec.get("referencias") for sec in secoes)
         add("ficcao_sem_fontes", not claimed, "ficção não pode citar fontes ou versículos" if claimed else "")
         disclosed = re.search(r"fic[çc][ãa]o", str(script.get("descricao_youtube", "")).lower())
+        hits = sorted({m.group(0).lower() for m in SENSITIVE.finditer(told + " " + str(script.get("gancho", ""))
+                                                                      + " " + str(script.get("conclusao", "")))})
+        add("conteudo_para_todos", not hits,
+            f"troque a ação que envolve {', '.join(hits)} por outra sem ferimento" if hits else "")
         from .local_tts import TONES
         tone = str(script.get("tom", "intimo")).lower()
         add("tom_narrativo", tone in TONES, f"tom deve ser um de {', '.join(TONES)}")
@@ -197,6 +201,14 @@ def validate_script(
 
 def failed(checks: list[dict]) -> list[dict]:
     return [c for c in checks if c["status"] == "FAIL"]
+
+
+# Autonomous stories stay suitable for a general audience: no injury, self-harm, sex or gore.
+SENSITIVE = re.compile(
+    r"\b(?:sangu\w*|sangr\w*|ferid[ao]s? abert\w*|cadáver\w*|suic[ií]d\w*|enforc\w*|mutil\w*|decapit\w*|estupr\w*|"
+    r"nu[as]?|cort(?:a|ou|ar)(?:-se| a própria| o próprio| os próprios| as próprias)|"
+    r"blood\w*|bleed\w*|wound\w*|corpse\w*|suicid\w*|hang(?:ed|ing) himself|naked|nude|gore|"
+    r"cutting (?:his|her) (?:own )?(?:hand|palm|arm|wrist|finger))\b", re.I)
 
 
 def is_fiction(cfg) -> bool:

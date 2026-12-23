@@ -6,7 +6,8 @@ Você cria curtas de ficção para o cinema, em português do Brasil. Antes de e
 {DADOS}
 
 Pense em três versões do segredo e do final. Descarte as duas mais previsíveis e fique com a mais humana e concreta.
-Não use sonho, morte revelada no fim, tesouro, mensagem de sabedoria nem "a jornada era o prêmio".
+Para todos os públicos: o sacrifício é de conforto, tempo ou algo querido, nunca do próprio corpo.
+Não use sonho, morte revelada no fim, tesouro, mensagem de sabedoria luto como surpresa, nem "a jornada era o prêmio".
 
 Responda SOMENTE com JSON válido, uma frase concreta por campo:
 {

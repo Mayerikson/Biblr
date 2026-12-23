@@ -21,7 +21,8 @@ ORIGINAL de cerca de {PALAVRAS_ALVO} palavras no total (nem menos de {PALAVRAS_M
 
 === LIMITES ===
 - Ficção. Não apresente nada como fato histórico, bíblico ou real. Sem nomes de pessoas reais.
-- Não copie histórias, falas ou letras existentes. Sem violência gráfica.
+- Não copie histórias, falas ou letras existentes. Para todos os públicos: ninguém se
+  fere nem se machuca de propósito; sem sangue, violência gráfica, morte mostrada ou nudez.
 - Sem linguagem de direção ("corta para"), sem falar com o espectador e sem pedir curtida ou compartilhamento.
 
 === FORMATO DE SAÍDA ===
