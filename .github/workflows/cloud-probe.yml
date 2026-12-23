@@ -7,53 +7,31 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        size: ["512 288", "832 480", "1024 576"]
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Machine
-        run: nproc; free -g; df -h /; lscpu | grep -E "Model name|Flags" | cut -c1-400 | sed 's/Flags.*avx512f.*/avx512 yes/'
-      - name: Image engine
+      - run: lscpu | grep -E "Model name|^CPU\(s\)"; lscpu | grep -o "avx[0-9a-z_]*" | sort -u | tr '\n' ' '
+      - name: Engine
         run: |
-          set -x
-          gh release view -R leejet/stable-diffusion.cpp --json tagName,assets --jq '.tagName, (.assets[].name)'
-          mkdir -p sd && cd sd
-          TAG=$(gh release view -R leejet/stable-diffusion.cpp --json tagName --jq .tagName)
-          gh release download "$TAG" -R leejet/stable-diffusion.cpp -p '*bin-Linux*x86_64.zip' || true
-          ls -la; for z in *.zip; do case "$z" in *vulkan*|*rocm*|*cuda*) ;; *) unzip -qo "$z";; esac; done; find . -name 'sd-*' | head
-          BIN=$(find . -name sd-server -type f | head -1); chmod +x "$BIN" || true
-          if ! "$BIN" --help > help.txt 2>&1; then
-            tail -3 help.txt
-            git clone -q --depth 1 --branch "$TAG" --recursive https://github.com/leejet/stable-diffusion.cpp src
-            cmake -S src -B build -DCMAKE_BUILD_TYPE=Release > /dev/null && time cmake --build build -j4 --config Release > build.log 2>&1 || tail -20 build.log
-            BIN=$(find build -name sd-server -type f | head -1); "$BIN" --help > help.txt 2>&1
-          fi
-          realpath "$BIN" > ../bin.txt; grep -E "listen|diffusion-model|llm|vae|steps|cfg-scale|threads|flash|offload|sampling" help.txt | head -40
+          TAG=$(gh release view -R leejet/stable-diffusion.cpp --json tagName --jq .tagName); echo "TAG $TAG"
+          mkdir sd && cd sd && gh release download "$TAG" -R leejet/stable-diffusion.cpp -p '*bin-Linux*x86_64.zip'; sha256sum *.zip
+          for z in *.zip; do case "$z" in *vulkan*|*rocm*|*cuda*) ;; *) unzip -qo "$z";; esac; done; find . -type f | head -30
       - name: Models
         run: |
-          mkdir -p m && cd m
+          mkdir m && cd m
           for f in flux-2-klein-4b-q4_0.gguf Qwen3-4B-Q4_K_S.gguf flux2-vae.safetensors; do curl -sSfL -o $f https://huggingface.co/manishdashsharma/flux2-klein-4b-gguf/resolve/main/$f; done
-          sha256sum *; ls -la; curl -s https://huggingface.co/api/models/manishdashsharma/flux2-klein-4b-gguf | python3 -c "import json,sys;d=json.load(sys.stdin);print(d['sha'],d.get('cardData',{}).get('license'))"
-      - name: One picture through the Automatic1111 route
+          sha256sum *; curl -s https://huggingface.co/api/models/manishdashsharma/flux2-klein-4b-gguf | python3 -c "import json,sys;d=json.load(sys.stdin);print('REV',d['sha'],d.get('cardData',{}).get('license'))"
+      - name: Picture
+        timeout-minutes: 35
         run: |
-          BIN=$(cat bin.txt)
-          "$BIN" --listen-ip 127.0.0.1 --listen-port 7860 --diffusion-model m/flux-2-klein-4b-q4_0.gguf --llm m/Qwen3-4B-Q4_K_S.gguf --vae m/flux2-vae.safetensors --cfg-scale 1.0 --steps 4 --diffusion-fa -v > server.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://127.0.0.1:7860/sdapi/v1/sd-models > /dev/null && break; sleep 3; done
-          for s in "1024 576" "1344 768"; do set -- $s
-          python3 - $1 $2 <<'PY'
-          import json,sys,time,urllib.request,base64
-          w,h=map(int,sys.argv[1:]);t=time.time()
-          b={"prompt":"cinematic wide shot, a lone messenger in a dusty robe carries a terracotta jar across a desert at dawn, warm rim light, film grain","seed":7,"steps":4,"width":w,"height":h}
-          r=urllib.request.Request("http://127.0.0.1:7860/sdapi/v1/txt2img",json.dumps(b).encode(),{"Content-Type":"application/json"})
-          d=json.load(urllib.request.urlopen(r,timeout=3000));open(f"p{w}.png","wb").write(base64.b64decode(d["images"][0]));print("SECONDS",w,h,round(time.time()-t,1))
-          PY
-          done; tail -5 server.log; free -g; pkill sd-server || true
-      - name: Language model
-        if: always()
-        run: |
-          curl -fsSL https://ollama.com/install.sh | sh > /dev/null 2>&1; sleep 4
-          for m in qwen2.5:14b; do time ollama pull $m > /dev/null 2>&1
-          curl -s http://localhost:11434/api/generate -d "{\"model\":\"$m\",\"stream\":false,\"options\":{\"num_ctx\":8192},\"prompt\":\"Escreva, em português do Brasil, um parágrafo de 80 palavras sobre um homem que atravessa o deserto levando um jarro que não pode quebrar.\"}" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d['response']);print('TOK/S',d['eval_count']/d['eval_duration']*1e9,'PROMPT TOK/S',d['prompt_eval_count']/d['prompt_eval_duration']*1e9)"; done
+          D=$(dirname $(find $PWD/sd -name sd-cli -type f | head -1)); export LD_LIBRARY_PATH=$D
+          set -- ${{ matrix.size }}
+          time timeout 2000 stdbuf -oL $D/sd-cli --diffusion-model m/flux-2-klein-4b-q4_0.gguf --llm m/Qwen3-4B-Q4_K_S.gguf --vae m/flux2-vae.safetensors --cfg-scale 1.0 --steps 4 --diffusion-fa --vae-tiling -v -W $1 -H $2 --seed 7 -o p$1.png -p "Wide establishing shot: a lone messenger in a dusty robe carries a terracotta jar across a desert at dawn, warm rim light, 35mm film still" 2>&1 | tr '\r' '\n' | tail -70
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: probe, path: "*.png"}
+        with: {name: "probe-${{ strategy.job-index }}", path: "*.png"}
