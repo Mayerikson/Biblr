@@ -40,12 +40,15 @@ def test_native_clip_render(tmp_path, cfg, monkeypatch, duration, blocked):
     assert image_result["native_clips"] == [1]
     assert json.loads((ep / "imagens" / "prompts.json").read_text()) == []
     assert FFmpegRenderer().validate(RenderRequest(board=board, episode_dir=ep, config=cfg, run_id="test")) == []
-    monkeypatch.setattr(media, "make_thumbnail", lambda *args: None)
     if blocked:
         with pytest.raises(media.StageResult, match="shorter"):
             media.render(board, ep, cfg)
         return
     result = media.render(board, ep, cfg)
+    assert (ep / "thumbnail.png").is_file()
+    from PIL import Image
+    with Image.open(ep / "thumbnail.png") as thumb:
+        assert thumb.size == (1280, 720)
     probe = json.loads(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_streams", "-of", "json", result["video"]],
         timeout=30))
@@ -93,11 +96,14 @@ def test_hybrid_native_and_controlled_scenes(tmp_path, cfg, monkeypatch):
     assert not (ep / "imagens" / "cena_001.png").exists()
     assert (ep / "imagens" / "cena_002.png").exists()
     assert not (ep / "imagens" / "cena_003.png").exists()
-    monkeypatch.setattr(media, "make_thumbnail", lambda *args: None)
     renderer = FFmpegRenderer()
     request = RenderRequest(board=board, episode_dir=ep, config=cfg, run_id="hybrid")
     assert renderer.validate(request) == []
     result = renderer.render(request)
+    assert (ep / "thumbnail.png").is_file()
+    from PIL import Image
+    with Image.open(ep / "thumbnail.png") as thumb:
+        assert thumb.size == (1280, 720)
     probe = json.loads(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_streams", "-of", "json", result["video"]],
         timeout=30))
