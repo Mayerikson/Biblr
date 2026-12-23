@@ -35,4 +35,4 @@ Status: engineering foundations integrated; cinematic and commercial acceptance 
 7. P2 choose niche after motor validation, authorized commercial publication, CTR/retention/revenue learning; ICS later.
 
 ## Constraints
-R$0 incremental spending unless explicit capped approval; no automatic paid retries, no publication authorization. Reuse existing engines and evidence; no new generic registry/framework. At most bounded tests that unblock pilot. Preserve MVP1. CI success is not artistic acceptance. Next action is implementation of step 2, not another planning PR. No work running in background. 
+R$0 incremental spending unless explicit capped approval; no automatic paid retries, no publication authorization. Reuse existing engines and evidence; no new generic registry/framework. At most bounded tests that unblock pilot. Preserve MVP1. CI success is not artistic acceptance. Next action is implementation of step 2, not another planning PR. No work running in background.
