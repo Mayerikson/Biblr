@@ -12,6 +12,23 @@ MODEL_REVISION = (
     "8984fa25007f376c1a299016d0957a37a2f797bb"
 )
 
+WAN_MODEL_ID = "wan2.2-ti2v-5b-q6_k"
+
+# Each entry overrides the shared request fields. The LTX payload must stay
+# byte-identical, because stored requests are verified by hash.
+MODELS = {
+    MODEL_ID: {},
+    WAN_MODEL_ID: {
+        # Weight files are pinned by the owner's cache manifest, not by a Git revision.
+        "revision": "wan-cache-manifest",
+        "steps": 20,
+        "guidance_scale": 5.0,
+        "shift": 8.0,
+        "sampler": "uni_pc",
+        "scheduler_mode": "simple",
+    },
+}
+
 MAX_VIDEO_BYTES = 256 * 1024 * 1024
 
 
@@ -25,6 +42,16 @@ def i2v_parameters():
             975, 909, 725, 0.03,
         ],
     }
+
+
+def i2v_overrides(model):
+    if model == MODEL_ID:
+        return {
+            "scheduler_mode": "i2v_custom_timesteps",
+            "conditioning": i2v_parameters(),
+        }
+
+    return {"conditioning": {"method": "wan22_start_image", "frame_index": 0}}
 
 
 def canonical_sha256(payload):
@@ -64,7 +91,11 @@ def build_request(
     prompt,
     *,
     seed=42,
+    model=MODEL_ID,
 ):
+    if model not in MODELS:
+        raise ValueError("Unknown model")
+
     if not isinstance(request_id, str) or not re.fullmatch(
         r"[A-Za-z0-9_-]{1,80}", request_id
     ):
@@ -102,6 +133,11 @@ def build_request(
         "publication_eligible": False,
     }
 
+    if model != MODEL_ID:
+        for key in ("decode_timestep", "decode_noise_scale"):
+            del payload[key]
+        payload.update(MODELS[model], model=model)
+
     return {
         **payload,
         "request_sha256": canonical_sha256(payload),
@@ -113,6 +149,7 @@ def validate_request(request):
         request["request_id"],
         request["prompt"],
         seed=request["seed"],
+        model=request["model"],
     )
 
     if request.get("operation") == "image_to_video":
@@ -147,8 +184,7 @@ def validate_request(request):
         expected.pop("request_sha256")
         expected["schema_version"] = "1.1"
         expected["operation"] = "image_to_video"
-        expected["scheduler_mode"] = "i2v_custom_timesteps"
-        expected["conditioning"] = i2v_parameters()
+        expected.update(i2v_overrides(request["model"]))
         expected["reference_image"] = dict(reference)
 
         expected["request_sha256"] = canonical_sha256(expected)
@@ -203,6 +239,8 @@ def verify_result(request, report, video):
         "scheduler_mode",
     )
 
+    if request["model"] != MODEL_ID:
+        fields = tuple(request)
 
     if request["operation"] == "image_to_video":
         fields += (
@@ -254,6 +292,7 @@ def build_i2v_request(
     reference_image,
     *,
     seed=42,
+    model=MODEL_ID,
 ):
     reference = Path(reference_image)
 
@@ -267,13 +306,13 @@ def build_i2v_request(
         request_id,
         prompt,
         seed=seed,
+        model=model,
     )
 
     payload.pop("request_sha256")
     payload["schema_version"] = "1.1"
     payload["operation"] = "image_to_video"
-    payload["scheduler_mode"] = "i2v_custom_timesteps"
-    payload["conditioning"] = i2v_parameters()
+    payload.update(i2v_overrides(model))
 
     payload["reference_image"] = {
         "file": request_id + "-reference" + reference.suffix.lower(),

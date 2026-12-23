@@ -45,6 +45,7 @@ secoes_max = 8
 tolerancia_palavras = 0.35       # aceita ±35% em relação à duração-alvo
 traducao_biblica = "parafrase"   # cite referências; não copie trechos longos de traduções protegidas
 max_palavras_citacao = 25
+titulos_alternativos = false     # true: propõe até 3 títulos na revisão; você escolhe com `title` ou /titulo
 
 [llm]
 timeout_segundos = 180       # timeout por requisição HTTP de LLM
@@ -171,3 +172,35 @@ max_custo_brl = 5.0
 max_tentativas_por_etapa = 2
 max_cenas = 120
 max_segundos_execucao = 3600
+
+# Vídeo por IA em algumas cenas. Desligado por padrão; veja docs/GPU-VIDEO.md.
+# Ligar declara que você vai rodar o pacote em uma GPU gratuita (Colab).
+[gpu_video]
+enabled = false
+max_cenas = 4                    # clipes por episódio; as outras cenas usam a imagem
+esperar_horas = 24               # sem retorno nesse prazo, segue com as imagens
+pasta_saida = ""                 # ex.: "G:/Meu Drive/Biblr-MVP2/fila"; vazio = workspace/gpu/saida
+pasta_retorno = ""               # ex.: "G:/Meu Drive/Biblr-MVP2/returns"; vazio = workspace/gpu/retorno
+licenca_imagens = ""             # preencha depois de conferir os termos do gerador de imagens
+evidencia_imagens = ""
+licenca_modelo = ""              # preencha depois de aceitar os termos do modelo de vídeo
+evidencia_modelo = ""
+
+# O roteador só libera um modelo com termos comerciais conferidos por você e dentro da validade.
+[multimodal.providers.ltx]
+provider_id = "local_colab"
+model_id = "ltxv-2b-0.9.8-distilled"
+enabled = false
+capabilities = ["video_production"]
+operations = ["image_to_video"]
+quality_score = 0.0              # sem amostras revisadas suficientes
+commercial_use = false
+
+[multimodal.providers.wan]
+provider_id = "local_colab"
+model_id = "wan2.2-ti2v-5b-q6_k"
+enabled = false
+capabilities = ["video_production"]
+operations = ["image_to_video"]
+quality_score = 0.0
+commercial_use = false

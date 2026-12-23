@@ -4,6 +4,8 @@ from pathlib import Path
 
 from .asset_registry import load_registry, RIGHTS
 from .colab_bridge import (
+    MODEL_ID,
+    MODELS,
     build_i2v_request,
     canonical_sha256,
     file_sha256,
@@ -18,6 +20,7 @@ def prepare_image_first(
     prompt,
     *,
     seed=42,
+    model=None,
 ):
     if not isinstance(scene, dict):
         raise ValueError("Invalid scene")
@@ -92,6 +95,7 @@ def prepare_image_first(
         prompt,
         reference,
         seed=seed,
+        model=model or MODEL_ID,
     )
 
     if request["reference_image"]["sha256"] != digest:
@@ -129,6 +133,7 @@ def stage_image_first(
     output_dir,
     *,
     seed=42,
+    model=None,
 ):
     """Stage a validated I2V request without executing it."""
 
@@ -147,6 +152,7 @@ def stage_image_first(
         request_id,
         prompt,
         seed=seed,
+        model=model,
     )
 
     request = prepared["request"]
@@ -249,7 +255,7 @@ def plan_scene_execution(
     from math import isfinite
 
     from .audiovisual_feasibility import recommend_directed_scene
-    from .colab_bridge import MODEL_ID, build_request
+    from .colab_bridge import build_request
     from .multimodal.evidence_preview import preview_with_evidence
 
     if "reference_image" in available:
@@ -295,9 +301,9 @@ def plan_scene_execution(
         if recommendation["recommended_technique"] != "image_to_video":
             reason = "scene_binding_requires_reference_image"
         elif (
-            recommendation["recommended_provider"],
-            recommendation["recommended_model"],
-        ) != (contract["provider"], MODEL_ID):
+            recommendation["recommended_provider"] != contract["provider"]
+            or recommendation["recommended_model"] not in MODELS
+        ):
             reason = "no_operational_executor_for_model"
         elif (
             scene_seconds is not None
@@ -372,6 +378,7 @@ def plan_scene_execution(
             prompt,
             output_dir,
             seed=seed,
+            model=recommendation["recommended_model"],
         ),
     }
 
@@ -470,6 +477,7 @@ def accept_image_first_return(
             request_id,
             request["prompt"],
             seed=request["seed"],
+            model=request["model"],
         )
     except (KeyError, TypeError) as exc:
         raise ValueError("Invalid scene binding") from exc

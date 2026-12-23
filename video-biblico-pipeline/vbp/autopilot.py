@@ -11,7 +11,7 @@ import json
 import time
 from pathlib import Path
 
-from . import approval
+from . import approval, gpu_queue
 
 MAX_FAILURES = 2          # same limit as the rest of the project
 FAILURE_WAIT_S = 600
@@ -35,6 +35,18 @@ def _finished(state, ep_id: str, ep_dir: Path) -> Path | None:
         path = Path(artifact["path"])
         return path if path.is_file() else None
     return None
+
+
+def _ready_text(ep_id: str, ep_dir: Path, video: Path) -> str:
+    text = f"{ep_id}: vídeo pronto para sua conferência em {video}"
+    try:
+        report = json.loads((ep_dir / "relatorio.json").read_text(encoding="utf-8"))
+        if report["falhas_criticas"]:
+            text += f"\nFalhas críticas: {', '.join(report['falhas_criticas'])}"
+        text += f"\nRelatório: {ep_dir / 'relatorio.md'}"
+    except (OSError, ValueError, KeyError):
+        text += "\nRelatório indisponível; rode episode-report"
+    return text
 
 
 def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
@@ -74,14 +86,14 @@ def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
         done = _finished(state, ep_id, ep_dir)
         if done:
             tell(ep_id, "done", approval.content_hash(ep_dir),
-                 f"{ep_id}: vídeo pronto para sua conferência em {done}")
+                 _ready_text(ep_id, ep_dir, done))
             results.append({"episodio": ep_id, "situacao": "PRONTO", "detalhe": str(done)})
             continue
 
         # A changed script, decision or configuration earns a fresh attempt.
         last = state.latest_approval(ep_id) or {}
         inputs = hashlib.sha256("\0".join([
-            config, approval.content_hash(ep_dir), str(last.get("id")),
+            config, approval.content_hash(ep_dir), str(last.get("id")), gpu_queue.signal(cfg, ep_dir),
         ]).encode("utf-8")).hexdigest()
         slot = f"autopilot_attempt:{ep_id}"
         attempt = state.kv_get(slot) or {}
@@ -106,7 +118,7 @@ def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
         if done:
             state.kv_set(slot, {"inputs": inputs, "failures": 0, "next": 0})
             tell(ep_id, "done", approval.content_hash(ep_dir),
-                 f"{ep_id}: vídeo pronto para sua conferência em {done}")
+                 _ready_text(ep_id, ep_dir, done))
             results.append({"episodio": ep_id, "situacao": "PRONTO", "detalhe": str(done)})
             continue
         if status == "BLOCKED" and _waiting_for_human(state, ep_id, ep_dir):
@@ -115,7 +127,7 @@ def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
         failures = attempt["failures"] + (status == "FAIL")
         # Scripts are written during the run, so store what the next pass sees.
         inputs = hashlib.sha256("\0".join([
-            config, approval.content_hash(ep_dir), str(last.get("id")),
+            config, approval.content_hash(ep_dir), str(last.get("id")), gpu_queue.signal(cfg, ep_dir),
         ]).encode("utf-8")).hexdigest()
         state.kv_set(slot, {
             "inputs": inputs, "failures": failures, "reason": reason[:500],
