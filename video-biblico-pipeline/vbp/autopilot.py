@@ -11,7 +11,7 @@ import json
 import time
 from pathlib import Path
 
-from . import approval
+from . import approval, autonomy
 
 MAX_FAILURES = 2          # same limit as the rest of the project
 FAILURE_WAIT_S = 600
@@ -19,14 +19,23 @@ BLOCKED_WAIT_S = 3600     # daily quotas, missing keys, offline model
 FINAL = frozenset({"PUBLICADO"})
 
 
-def _waiting_for_human(state, ep_id: str, ep_dir: Path) -> bool:
+def _waiting_for_human(state, ep_id: str, ep_dir: Path, cfg) -> bool:
     if not (ep_dir / "roteiro.json").is_file() or not (ep_dir / "storyboard.json").is_file():
         return False
     last = state.latest_approval(ep_id)
     if last and last["decision"] != "APROVADO":
         # A requested change is work for the engine until a new version exists.
         return last["content_hash"] != approval.content_hash(ep_dir)
-    return not approval.is_approved(state, ep_id, ep_dir)[0]
+    if approval.is_approved(state, ep_id, ep_dir)[0]:
+        return False
+    if autonomy.enabled(cfg) and not (last and last["decision"] == "APROVADO"):
+        try:
+            if autonomy.load(cfg)["technical"]:
+                row = autonomy.technical_status(state, ep_id, ep_dir, cfg)
+                return bool(row and not row["approved"])
+        except autonomy.PolicyError:
+            pass
+    return True
 
 
 def _finished(state, ep_id: str, ep_dir: Path) -> Path | None:
@@ -54,6 +63,11 @@ def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
     """Advance every episode as far as it can go now."""
     config = json.dumps(dict(cfg),
                         sort_keys=True, default=str, ensure_ascii=False)
+    if autonomy.enabled(cfg):
+        try:
+            config += autonomy.load(cfg)["sha256"]  # a renewed policy earns a fresh attempt
+        except autonomy.PolicyError as exc:
+            config += str(exc)
     results = []
 
     def tell(ep_id: str, kind: str, key: str, text: str) -> None:
@@ -80,7 +94,7 @@ def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
         if episode["status"] in FINAL or (only and ep_id != only):
             continue
         ep_dir = cfg.workspace / "episodios" / ep_id
-        if _waiting_for_human(state, ep_id, ep_dir):
+        if _waiting_for_human(state, ep_id, ep_dir, cfg):
             ask_review(ep_id, ep_dir)
             continue
         done = _finished(state, ep_id, ep_dir)
@@ -121,7 +135,7 @@ def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
                  _ready_text(ep_id, ep_dir, done))
             results.append({"episodio": ep_id, "situacao": "PRONTO", "detalhe": str(done)})
             continue
-        if status == "BLOCKED" and _waiting_for_human(state, ep_id, ep_dir):
+        if status == "BLOCKED" and _waiting_for_human(state, ep_id, ep_dir, cfg):
             ask_review(ep_id, ep_dir)
             continue
         failures = attempt["failures"] + (status == "FAIL")

@@ -81,6 +81,8 @@ def validate_script(
         return checks
     required = ["titulo", "texto_thumbnail", "gancho", "momento_pov", "cta_compartilhamento",
                 "secoes", "conclusao", "descricao_youtube"]
+    if is_fiction(cfg):
+        required = [k for k in required if k not in ("momento_pov", "cta_compartilhamento")]
     missing = [k for k in required if not script.get(k)]
     add("campos_obrigatorios", not missing, f"faltando: {missing}" if missing else "")
     secoes = script.get("secoes") or []
@@ -109,6 +111,12 @@ def validate_script(
         add("referencia_por_secao", not sections_without_ref,
             f"seções sem fonte: {sections_without_ref}" if sections_without_ref else "")
         add("referencias_validas", not invalid_refs, "; ".join(invalid_refs))
+    elif content_type == "ficcao":
+        told = " ".join(str(sec.get("texto", "")) for sec in secoes)
+        claimed = find_refs(told) or re.search(r"\d+:\d+", told) or any(sec.get("referencias") for sec in secoes)
+        add("ficcao_sem_fontes", not claimed, "ficção não pode citar fontes ou versículos" if claimed else "")
+        disclosed = re.search(r"fic[çc][ãa]o", str(script.get("descricao_youtube", "")).lower())
+        add("ficcao_declarada", bool(disclosed), "" if disclosed else "a descrição precisa dizer que é ficção")
     else:
         invalid_refs, sections_without_ref = [], []
         for i, sec in enumerate(secoes, 1):
@@ -148,9 +156,10 @@ def validate_script(
     full_spoken = full_text(script)
     pov = str(script.get("momento_pov", "")).strip()
     cta = str(script.get("cta_compartilhamento", "")).strip()
-    add("pov_integrado_ao_roteiro", bool(pov) and pov in full_spoken,
+    optional = is_fiction(cfg)
+    add("pov_integrado_ao_roteiro", (optional and not pov) or bool(pov) and pov in full_spoken,
         "momento_pov deve ser um trecho literal do texto falado")
-    add("cta_integrado_a_conclusao", bool(cta) and cta in str(script.get("conclusao", "")),
+    add("cta_integrado_a_conclusao", (optional and not cta) or bool(cta) and cta in str(script.get("conclusao", "")),
         "cta_compartilhamento deve aparecer literalmente na conclusão")
 
     # Documentary safeguards are deterministic and do not replace human review.
@@ -187,16 +196,25 @@ def failed(checks: list[dict]) -> list[dict]:
     return [c for c in checks if c["status"] == "FAIL"]
 
 
+def is_fiction(cfg) -> bool:
+    return str(cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower() == "ficcao"
+
+
 def build_prompt(episode: dict, cfg, feedback: str = "") -> str:
-    tpl = (ROOT / "prompts" / "roteiro.md").read_text(encoding="utf-8")
+    fiction = is_fiction(cfg)
+    tpl = (ROOT / "prompts" / ("ficcao.md" if fiction else "roteiro.md")).read_text(encoding="utf-8")
     editorial = (ROOT / "prompts" / "editorial.md").read_text(encoding="utf-8")
-    dados = json.dumps({k: episode[k] for k in ("id", "titulo", "tema", "referencias", "personagens")},
+    dados = json.dumps({k: episode[k] for k in ("id", "titulo", "tema", "referencias", "personagens")
+                        if not (fiction and k == "referencias")},
                        ensure_ascii=False, indent=2)
+    target = target_words(cfg)
+    tolerance = float(cfg.get_path("roteiro.tolerancia_palavras", 0.35)) / 2
     fb = ""
     if feedback:
         fb = "\n=== CORRIJA OS PROBLEMAS DA VERSÃO ANTERIOR ===\n" + feedback
     return render_template(tpl, {
-        "DURACAO_MIN": cfg.get_path("video.duracao_alvo_min", 12), "PALAVRAS_ALVO": target_words(cfg),
+        "DURACAO_MIN": cfg.get_path("video.duracao_alvo_min", 12), "PALAVRAS_ALVO": target,
+        "PALAVRAS_MIN": round(target * (1 - tolerance)), "PALAVRAS_MAX": round(target * (1 + tolerance)),
         "EDITORIAL": editorial, "DADOS": dados, "SECOES_MIN": cfg.get_path("roteiro.secoes_min", 6),
         "SECOES_MAX": cfg.get_path("roteiro.secoes_max", 8), "FEEDBACK": fb,
     })

@@ -16,7 +16,7 @@ import tempfile
 from contextlib import ExitStack
 from pathlib import Path
 
-from . import approval, media, packaging, publish, script as script_mod, storyboard as sb_mod
+from . import approval, autonomy, media, packaging, publish, script as script_mod, storyboard as sb_mod
 from .budget import Budget, BudgetExceeded
 from .config import ROOT, Config
 from .llm import LLMClient, LLMError, Provider, build_providers
@@ -99,8 +99,11 @@ class Pipeline:
         # A human approval freezes the exact script + storyboard pair. Check it
         # BEFORE any stage that can regenerate those files or spend LLM budget.
         prior = self.state.latest_approval(ep_id)
-        if prior and prior.get("decision") == "APROVADO":
-            approved, approval_reason = approval.is_approved(self.state, ep_id, self.ep_dir(ep_id))
+        human = bool(prior and prior.get("decision") == "APROVADO")
+        technical = None if human else autonomy.technical_status(self.state, ep_id, self.ep_dir(ep_id), self.cfg)
+        if human or (technical and technical["approved"]):
+            approved, approval_reason = (approval.is_approved(self.state, ep_id, self.ep_dir(ep_id))
+                                         if human else (True, "aprovação técnica"))
             if not approved:
                 def block_stale_approval(_ep: dict, _info: dict) -> None:
                     raise StageResult("BLOCKED", f"aprovação anterior inválida: {approval_reason}; revise o conteúdo e aprove novamente")
@@ -137,11 +140,13 @@ class Pipeline:
                     # The wall-clock budget applies to every stage, including local
                     # rendering and media work that does not call an LLM.
                     self.budget.check_time()
+                    self._check_policy(ep_id, name)
                     fn(ep, info)
                     self.budget.check_time()
                 except BudgetExceeded as exc:
                     self._diagnose(ep_id, name, f"orçamento: {exc}")
                     raise StageResult("BLOCKED", f"orçamento estourado: {exc}") from exc
+            self._record_policy_usage(ep_id, name, info)
             if name == "RENDER" and info["status"] == "PASS":
                 self._episode_report(ep_id)
             if info["status"] == "CANCELLED":
@@ -157,6 +162,29 @@ class Pipeline:
             if until and name == until.upper():
                 break
         return self.obs.summary(self.budget.report())
+
+    def _check_policy(self, ep_id: str, stage: str) -> None:
+        self._metrics_before = dict(self.obs.metrics)
+        if not autonomy.enabled(self.cfg) or stage in ("APROVACAO", "PUBLICACAO"):
+            return
+        try:
+            policy = autonomy.load(self.cfg)
+        except autonomy.PolicyError as exc:
+            raise StageResult("BLOCKED", str(exc)) from None
+        refusal = autonomy.authorize(policy, ep_id, stage, self.cfg, self.state,
+                                     float(self.budget.report()["used"]["cost_brl"]))
+        self.obs.event("autonomy_decision", episode=ep_id, stage=stage, policy_id=policy["id"],
+                       decision="DENY" if refusal else "ALLOW", reason=refusal or "dentro da política")
+        if refusal:
+            raise StageResult("BLOCKED", refusal)
+
+    def _record_policy_usage(self, ep_id: str, stage: str, info: dict) -> None:
+        if not autonomy.enabled(self.cfg):
+            return
+        before = getattr(self, "_metrics_before", {})
+        spent = {k: self.obs.metrics[k] - before.get(k, 0) for k in ("cost_brl_est", "llm_calls")}
+        autonomy.record(self.state, spent, int(info.get("generated", 0)),
+                        info.get("duration_ms", 0) / 1000, info["status"] == "FAIL")
 
     def _episode_report(self, ep_id: str) -> None:
         """The finished video survives a report problem, which is recorded instead."""
@@ -353,7 +381,8 @@ class Pipeline:
             raise StageResult("SKIPPED", "roteiro já existe para as mesmas entradas")
 
         # The legacy single-shot path remains available for controlled rollback.
-        if not self.cfg.get_path("roteiro.geracao_segmentada", True):
+        # Short original stories are also written whole, so the arc stays in one piece.
+        if script_mod.is_fiction(self.cfg) or not self.cfg.get_path("roteiro.geracao_segmentada", True):
             self._stage_script_legacy(ep, in_hash, feedback, human)
             return
 
@@ -720,6 +749,8 @@ class Pipeline:
             self.state.set_status(ep["id"], "APROVADO")
             info["reason"] = why
             return
+        if self._technical_gate(ep["id"], d, info):
+            return
         self.state.set_status(ep["id"], "AGUARDANDO_APROVACAO")
         if self.cfg.get_path("roteiro.titulos_alternativos", False) is True and not packaging.load(d):
             try:
@@ -728,6 +759,30 @@ class Pipeline:
                 self.obs.event("titles_unavailable", episode=ep["id"], stage="APROVACAO", reason=type(exc).__name__)
         (d / "REVISAO.txt").write_text(approval.review_summary(ep["id"], d), encoding="utf-8")
         raise StageResult("BLOCKED", f"aguardando revisão humana ({why}). Veja {d / 'roteiro.md'} e prompts/revisao.md")
+
+    def _technical_gate(self, ep_id: str, d: Path, info: dict) -> bool:
+        """Policy-based approval for production only; never a human decision."""
+        if not autonomy.enabled(self.cfg):
+            return False
+        last = self.state.latest_approval(ep_id)
+        if last and last["decision"] == "AJUSTE_SOLICITADO" and last["content_hash"] == approval.content_hash(d):
+            return False
+        try:
+            policy = autonomy.load(self.cfg)
+        except autonomy.PolicyError as exc:
+            self.obs.event("autonomy_unavailable", episode=ep_id, stage="APROVACAO", reason=str(exc))
+            return False
+        if not policy["technical"] or not approval._research_release_check(self.state, d)[0]:
+            return False
+        row = autonomy.technical_status(self.state, ep_id, d, self.cfg) or autonomy.review(
+            self.state, ep_id, d, self.cfg, policy)
+        bad = [c["criterio"] for c in row["checks"] if c["status"] == "FAIL"]
+        self.obs.event("technical_review", episode=ep_id, stage="APROVACAO", policy_id=policy["id"],
+                       category=row["category"], result="PASS" if row["approved"] else "FAIL", failed=bad)
+        if row["approved"]:
+            self.state.set_status(ep_id, "APROVADO")
+            info["reason"] = f"aprovação técnica automática ({policy['id']}); publicação exige aprovação humana"
+        return row["approved"]
 
     # ------------------------------------------------------------ MÍDIA
     def _board(self, ep_id: str) -> dict:
@@ -739,6 +794,7 @@ class Pipeline:
             allow_paid=self.images_live, scene_ids=self.image_scene_ids,
         )
         info["reason"] = f"{result['geradas']} geradas, {result['reaproveitadas']} reaproveitadas"
+        info["generated"] = result["geradas"]
         self.obs.event("images_done", episode=ep["id"], stage="IMAGENS", **result)
         self.state.set_status(ep["id"], "IMAGENS")
 

@@ -39,7 +39,7 @@ max_assessments = 48
 
 [roteiro]
 geracao_segmentada = true       # plano + seções + metadados em chamadas menores, com retomada
-tipo_conteudo = "biblico"      # biblico | documental
+tipo_conteudo = "biblico"      # biblico | documental | ficcao (história original, sem fontes)
 secoes_min = 6
 secoes_max = 8
 tolerancia_palavras = 0.35       # aceita ±35% em relação à duração-alvo
@@ -116,6 +116,11 @@ estilo = "pintura digital cinematográfica, luz dramática, paleta terrosa, anti
 a1111_url = "http://127.0.0.1:7860"
 passos = 28
 # Cloudflare Workers AI: chamadas pagas somente com `vbp run --images-live`.
+a1111_modelo = ""                # nome do modelo carregado no servidor local, para a procedência
+a1111_licenca = ""               # licença do modelo, depois de conferida
+a1111_largura = 1344
+a1111_altura = 768
+a1111_timeout_s = 600
 cloudflare_model = "@cf/black-forest-labs/flux-2-klein-4b"
 cloudflare_account_id_env = "CLOUDFLARE_ACCOUNT_ID"
 cloudflare_api_token_env = "CLOUDFLARE_API_TOKEN"
@@ -172,3 +177,13 @@ max_custo_brl = 5.0
 max_tentativas_por_etapa = 2
 max_cenas = 120
 max_segundos_execucao = 3600
+
+# Som ambiente gerado pelo próprio motor, abaixo da voz. Exige video.continuous_shot_clock.
+[audio]
+ambiente = false
+ambiente_db = 0                  # -30 a 12
+
+# Autorização permanente do owner para o motor trabalhar sem perguntar. Veja docs/AUTONOMY.md.
+[autonomia]
+enabled = false
+arquivo = "config/autonomia.toml"

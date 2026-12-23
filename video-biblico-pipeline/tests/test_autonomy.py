@@ -1,0 +1,194 @@
+"""The standing policy narrows the engine; it never becomes the owner's voice."""
+
+import json
+import subprocess
+import wave
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from conftest import SpyProvider
+from vbp import approval, autonomy, script as script_mod, sound_bed
+from vbp.autopilot import one_pass
+from vbp.config import load_config
+from vbp.demo import responder
+
+NOW = datetime.now(timezone.utc)
+STORY = {
+    "titulo": "O jarro", "texto_thumbnail": "NÃO QUEBRE",
+    "gancho": "O homem segura o jarro com as duas mãos. O vento apaga suas pegadas na areia.",
+    "momento_pov": "",
+    "secoes": [
+        {"titulo": "a", "texto": "Uma rachadura fina corta o barro. Ele cobre a fenda com o próprio lenço."},
+        {"titulo": "b", "texto": "Na duna mais alta, seus joelhos cedem. O jarro rola até a beira da pedra."},
+    ],
+    "conclusao": "Ele alcança a alça no último instante. Diante da porta, uma criança estende a cuia.",
+    "descricao_youtube": "História de ficção criada com IA.",
+}
+
+
+def fake(prompt):
+    return json.dumps(STORY, ensure_ascii=False) if prompt.startswith("ETAPA: roteiro\n") else responder(prompt)
+
+
+def write_policy(path, technical=True, start=NOW - timedelta(days=1), days=30, extra="", publication="false",
+                 revoked="false", images='["placeholder"]', episodes='["*"]', limits=""):
+    path.write_text(f'''schema = "{autonomy.SCHEMA}"
+id = "teste"
+responsavel = "owner"
+emitida_em = "{start.isoformat()}"
+expira_em = "{(start + timedelta(days=days)).isoformat()}"
+revogada = {revoked}
+{extra}
+[escopo]
+episodios = {episodes}
+[provedores]
+llm = ["fake"]
+imagens = {images}
+narracao = ["silencio"]
+[aprovacao]
+tecnica = {str(technical).lower()}
+publicacao = {publication}
+[limites]
+{limits}
+''', encoding="utf-8")
+
+
+@pytest.fixture
+def world(tmp_path, make_pipeline):
+    policy = tmp_path / "autonomia.toml"
+    write_policy(policy)
+    cfg = load_config(path=tmp_path / "none.toml", overrides={
+        "geral": {"workspace": str(tmp_path / "ws")},
+        "video": {"largura": 320, "altura": 180, "fps": 10, "duracao_alvo_min": 0.5, "palavras_por_cena": 14,
+                  "continuous_shot_clock": True},
+        "roteiro": {"tipo_conteudo": "ficcao", "secoes_min": 2, "secoes_max": 4, "tolerancia_palavras": 0.6},
+        "llm": {"cadeia": ["fake"]}, "autonomia": {"enabled": True, "arquivo": str(policy)},
+        "imagens": {"provedor": "placeholder"}, "narracao": {"provedor": "silencio"},
+    })
+
+    def make():
+        return make_pipeline(providers=[SpyProvider(fake)], config=cfg)
+    pipe = make()
+    pipe.state.add_episode("EP001", "O jarro", "um homem leva um jarro", "", "")
+    return {"cfg": cfg, "make": make, "state": pipe.state, "policy": policy,
+            "dir": cfg.workspace / "episodios" / "EP001", "go": lambda: one_pass(cfg, pipe.state, make)[-1]}
+
+
+def test_original_story_reaches_the_video_without_a_human_decision(world):
+    assert world["go"]()["situacao"] == "PRONTO"
+    assert (world["dir"] / "video.mp4").is_file()
+    review = world["state"].kv_get("technical_review:EP001")
+    assert review["approved"] and review["human"] is False and review["publication_eligible"] is False
+    assert world["state"].latest_approval("EP001") is None
+    assert approval.is_approved(world["state"], "EP001", world["dir"])[0] is False
+
+
+def test_technical_approval_never_publishes(world):
+    world["go"]()
+    summary = world["make"]().run("EP001", until="PUBLICACAO")
+    last = summary["stages"][-1]
+    assert (last["stage"], last["status"]) == ("PUBLICACAO", "BLOCKED")
+    assert "aprovação" in last["reason"]
+
+
+def test_without_technical_permission_the_owner_is_asked(world):
+    write_policy(world["policy"], technical=False)
+    assert world["go"]()["situacao"] == "AGUARDANDO_SEU_OK"
+    assert not (world["dir"] / "video.mp4").exists()
+
+
+def test_a_request_for_changes_beats_the_technical_approval(world):
+    world["go"]()
+    world["state"].record_approval(
+        "EP001", "AJUSTE_SOLICITADO", "owner", approval.content_hash(world["dir"]), "mude o final")
+    pipe = world["make"]()
+    assert pipe._technical_gate("EP001", world["dir"], {}) is False
+
+
+def test_edited_content_or_policy_drops_the_technical_approval(world):
+    world["go"]()
+    status = lambda: autonomy.technical_status(world["state"], "EP001", world["dir"], world["cfg"])  # noqa: E731
+    assert status()
+    write_policy(world["policy"], extra="# renovada")
+    assert status() is None
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"start": NOW - timedelta(days=60)}, "validade"),
+    ({"start": NOW + timedelta(days=1)}, "validade"),
+    ({"days": 400}, "um ano"),
+    ({"revoked": "true"}, "revogada"),
+    ({"publication": "true"}, "publicação"),
+    ({"limits": "custo_brl_dia = -1"}, "limite inválido"),
+    ({"limits": "custo_brl_dia = nan"}, "limite inválido"),
+    ({"limits": "custo_livre = 1"}, "desconhecido"),
+])
+def test_invalid_policy_stops_everything(world, change, message):
+    write_policy(world["policy"], **change)
+    with pytest.raises(autonomy.PolicyError, match=message):
+        autonomy.load(world["cfg"])
+    last = world["make"]().run("EP001", until="RENDER")["stages"][-1]
+    assert (last["stage"], last["status"]) == ("ROTEIRO", "BLOCKED")
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"images": '["cloudflare"]'}, "provedor não autorizado"),
+    ({"episodes": '["EP999"]'}, "escopo"),
+    ({"limits": "imagens_dia = 0"}, "imagens no dia"),
+    ({"limits": "chamadas_llm_dia = 0"}, "chamadas de LLM"),
+])
+def test_work_outside_the_policy_is_refused(world, change, message):
+    write_policy(world["policy"], **change)
+    last = world["make"]().run("EP001", until="RENDER")["stages"][-1]
+    assert last["status"] == "BLOCKED" and message in last["reason"]
+
+
+def test_usage_is_counted_per_day_and_month(world):
+    world["go"]()
+    for key in (NOW.strftime("%Y-%m-%d"), NOW.strftime("%Y-%m")):
+        used = autonomy._usage(world["state"], key)
+        assert used["llm_calls"] >= 1 and used["images"] >= 4 and used["cost_brl"] == 0
+
+
+def test_biblical_and_documentary_content_still_need_a_person(world):
+    world["go"]()
+    for kind in ("biblico", "documental"):
+        cfg = load_config(path=world["policy"].parent / "none.toml", overrides={"roteiro": {"tipo_conteudo": kind}})
+        checks = {c["criterio"]: c["status"] for c in autonomy.technical_checks(world["dir"], cfg)}
+        assert checks["sem_revisao_humana_obrigatoria"] == "FAIL"
+
+
+def test_fiction_cannot_claim_sources_and_must_say_it_is_fiction(world):
+    def bad(**changes):
+        return {c["check"] for c in script_mod.failed(script_mod.validate_script({**STORY, **changes}, world["cfg"]))}
+    assert bad() == set()
+    assert "ficcao_declarada" in bad(descricao_youtube="Um homem no deserto.")
+    cited = [{"titulo": "a", "texto": "Como diz 1 Samuel 17:4, ele andou."}, STORY["secoes"][1]]
+    assert "ficcao_sem_fontes" in bad(secoes=cited)
+    prompt = script_mod.build_prompt({"id": "E", "titulo": "t", "tema": "x", "referencias": "", "personagens": ""}, world["cfg"])
+    assert "referencias" not in prompt and "{" + "PALAVRAS" not in prompt
+
+
+def test_ambience_follows_the_place_and_stays_under_the_voice(tmp_path):
+    desert = {"cenas": [{"texto": "O vento cobre a areia do deserto."}]}
+    assert sound_bed.choose(desert) != sound_bed.choose({"cenas": [{"texto": "A onda chega à praia."}]})
+    voice = tmp_path / "v.wav"
+    # Two seconds of tone, then two of silence: the bed must drop under the tone.
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i",
+                    "aevalsrc='0.25*sin(2*PI*3000*t)*lt(t,3)':s=48000:d=8", "-ac", "1", str(voice)], check=True)
+    out = tmp_path / "o.wav"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(voice), "-filter_complex",
+                    sound_bed.filter_graph(desert, 8), "-map", "[mix]", "-ar", "48000", "-ac", "1", str(out)], check=True)
+    with wave.open(str(out)) as wav:
+        assert abs(wav.getnframes() / wav.getframerate() - 8) < 0.02
+
+    def level(start, end):
+        text = subprocess.run(["ffmpeg", "-i", str(out), "-af",
+                               f"atrim={start}:{end},lowpass=f=500,volumedetect", "-f", "null", "-"],
+                              capture_output=True, text=True).stderr
+        return float(text.split("mean_volume:")[1].split()[0])
+    assert -60 < level(4.5, 5.5) < -20
+    assert level(1.5, 2.8) < level(4.5, 5.5) - 2
+    with pytest.raises(ValueError):
+        sound_bed.filter_graph(desert, 0)

@@ -160,6 +160,12 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             made += 1
         elif provider == "a1111":
             _a1111(folder / f"{stem}.png", sc, cfg)
+            (folder / f"{stem}.png.json").write_text(json.dumps({
+                "provider": "local_a1111", "model": str(cfg.get_path("imagens.a1111_modelo", "") or "NAO_INFORMADO"),
+                "license": str(cfg.get_path("imagens.a1111_licenca", "") or "NAO_REGISTRADA"),
+                "seed": sc["seed"], "prompt_sha256": sha256_text(sc["prompt_imagem"]),
+                "image_sha256": sha256_file(folder / f"{stem}.png"),
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
             files.record(stem, folder / f"{stem}.png", key, generated=True)
             made += 1
         elif provider == "cloudflare":
@@ -349,12 +355,15 @@ def _placeholder(path: Path, w: int, h: int, label: str) -> None:
 def _a1111(path: Path, scene: dict, cfg) -> None:
     url = cfg.get_path("imagens.a1111_url", "http://127.0.0.1:7860").rstrip("/") + "/sdapi/v1/txt2img"
     body = {"prompt": scene["prompt_imagem"], "seed": scene["seed"], "steps": int(cfg.get_path("imagens.passos", 28)),
-            "width": 1344, "height": 768,
+            "width": int(cfg.get_path("imagens.a1111_largura", 1344)),
+            "height": int(cfg.get_path("imagens.a1111_altura", 768)),
             "negative_prompt": "texto, letras, marca d'água, deformado, sangue, violência gráfica, anacronismo"}
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as resp:
+    with urllib.request.urlopen(req, timeout=int(cfg.get_path("imagens.a1111_timeout_s", 600))) as resp:
         data = json.loads(resp.read().decode())
-    path.write_bytes(base64.b64decode(data["images"][0]))
+    image = base64.b64decode(data["images"][0])
+    _validate_generated_image(image)
+    path.write_bytes(image)
 
 
 # ------------------------------------------------------------------ narração
@@ -1062,6 +1071,13 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
             concatenate_pcm(pcm_parts, continuous)
         except (OSError, ValueError) as exc:
             raise StageResult("BLOCKED", "incompatible continuous PCM audio") from exc
+        if cfg.get_path("audio.ambiente", False) is True:
+            from .sound_bed import filter_graph
+            mixed = audio_staging / "mixed.wav"
+            graph = filter_graph(board, sum(d for _, d in durations), float(cfg.get_path("audio.ambiente_db", 0)))
+            render_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(continuous), "-filter_complex", graph,
+                        "-map", "[mix]", "-ar", "48000", "-ac", "1", "-c:a", "pcm_s24le", str(mixed)])
+            continuous = mixed
         render_run(["ffmpeg","-y","-loglevel","error","-i",str(raw),"-i",str(continuous),
                     "-i",str(srt),"-map","0:v","-map","1:a","-map","2:s",
                     "-c:v","copy","-c:a","aac","-b:a","192k","-c:s","mov_text",
