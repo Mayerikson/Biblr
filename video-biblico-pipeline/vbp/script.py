@@ -12,6 +12,8 @@ from pathlib import Path
 from .bible_refs import find_refs, parse_ref
 from .config import ROOT
 
+from .ptbr import missing_accents
+
 BANNED = [
     "não pule", "nao pule", "deus mandou essa mensagem", "deus te mandou", "compartilhe ou",
     "o que a igreja esconde", "a igreja esconde", "segredo proibido", "o que não querem que você saiba",
@@ -169,6 +171,10 @@ def validate_script(
     text = full_spoken.lower()
     hits = [b for b in BANNED if b in text]
     add("sem_isca_ou_direcao_de_cena", not hits, f"encontrado: {hits}" if hits else "")
+
+    # Missing accents end up spoken wrong and in the subtitles, so fix them at the source.
+    unaccented = missing_accents(" ".join([str(script.get("titulo", "")), full_spoken]))
+    add("acentuacao", len(unaccented) < 3, f"sem acento: {unaccented}" if unaccented else "")
 
     words, target = word_count(full_text(script)), target_words(cfg)
     tol = float(cfg.get_path("roteiro.tolerancia_palavras", 0.35))
