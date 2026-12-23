@@ -1,8 +1,8 @@
 # MVP2 — Execução audiovisual integrada Windows–Colab
 
-Data: 2026-12-23  
-Branch: feat/mvp2-audiovisual-execution  
-PR prevista: #337  
+Data: 2026-12-23
+Branch: feat/mvp2-audiovisual-execution
+PR prevista: #337
 Status: EXPERIMENTAL_INTEGRATION_TECHNICAL_PASS
 
 ## 1. Objetivo
