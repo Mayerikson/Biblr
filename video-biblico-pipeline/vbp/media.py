@@ -1059,7 +1059,22 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
 def make_thumbnail(board: dict, ep_dir: Path) -> str | None:
     """Imagem forte + 2–3 palavras grandes. Prefere uma cena de ângulo baixo ou close-up."""
     pick = next((s for s in board["cenas"] if s["plano"] in ("low_angle", "close_up")), board["cenas"][0])
+    if "native_clip" in pick:
+        # Use the already rendered shot, not an unrelated still or provider call.
+        clip = ep_dir / "clipes" / (scene_name(pick["id"]) + ".mp4")
+        with tempfile.TemporaryDirectory(prefix="biblr-thumbnail-") as staging:
+            frame = Path(staging) / "frame.png"
+            run(["ffmpeg", "-y", "-loglevel", "error", "-xerror", "-i", str(clip),
+                 "-map", "0:v:0", "-frames:v", "1", "-threads", "1", str(frame)],
+                timeout_seconds=30)
+            return _thumbnail_from_image(board, ep_dir, frame)
     img_path = _find(ep_dir / "imagens", scene_name(pick["id"]), IMG_EXT)
+    return _thumbnail_from_image(board, ep_dir, img_path)
+
+
+def _thumbnail_from_image(board, ep_dir, img_path):
+    if img_path is None:
+        return None
     target = ep_dir / "thumbnail.png"
     try:
         from PIL import Image, ImageDraw, ImageFont
