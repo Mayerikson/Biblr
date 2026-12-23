@@ -24,6 +24,12 @@ FILES = {
         28214398, "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"),
 }
 VOICES = ("pm_alex", "pm_santa", "pf_dora")  # pt-BR
+# Starting point by narrative tone: voice, speed, pause. A hypothesis until someone
+# compares the voices by ear (docs/AUTONOMY.md); every choice is recorded.
+TONES = {
+    "intimo": ("pm_alex", 0.88, 0.6), "tenso": ("pm_alex", 0.96, 0.35),
+    "epico": ("pm_santa", 0.90, 0.6), "terno": ("pf_dora", 0.90, 0.55),
+}
 LICENSE = "Apache-2.0 (hexgrad/Kokoro-82M)"
 TARGET_RMS = 10 ** (-17 / 20)
 PEAK_LIMIT = 10 ** (-1.5 / 20)
@@ -33,12 +39,14 @@ class LocalVoiceUnavailable(RuntimeError):
     """The local voice is not installed or is misconfigured."""
 
 
-def options(cfg) -> dict:
+def options(cfg, tone: str | None = None) -> dict:
     voice = cfg.get_path("narracao.kokoro_voz", "pm_alex")
     speed = cfg.get_path("narracao.kokoro_velocidade", 0.9)
     pause = cfg.get_path("narracao.kokoro_pausa_s", 0.5)
+    if voice == "auto":
+        voice, speed, pause = TONES.get(str(tone), TONES["intimo"])
     if voice not in VOICES:
-        raise LocalVoiceUnavailable(f"kokoro_voz deve ser uma de {', '.join(VOICES)}")
+        raise LocalVoiceUnavailable(f"kokoro_voz deve ser auto ou uma de {', '.join(VOICES)}")
     for name, value, low, high in (("kokoro_velocidade", speed, 0.5, 2.0),
                                    ("kokoro_pausa_s", pause, 0.0, 5.0)):
         if (isinstance(value, bool) or not isinstance(value, (int, float))

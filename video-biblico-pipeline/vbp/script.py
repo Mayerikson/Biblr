@@ -116,6 +116,9 @@ def validate_script(
         claimed = find_refs(told) or re.search(r"\d+:\d+", told) or any(sec.get("referencias") for sec in secoes)
         add("ficcao_sem_fontes", not claimed, "ficção não pode citar fontes ou versículos" if claimed else "")
         disclosed = re.search(r"fic[çc][ãa]o", str(script.get("descricao_youtube", "")).lower())
+        from .local_tts import TONES
+        tone = str(script.get("tom", "intimo")).lower()
+        add("tom_narrativo", tone in TONES, f"tom deve ser um de {', '.join(TONES)}")
         add("ficcao_declarada", bool(disclosed), "" if disclosed else "a descrição precisa dizer que é ficção")
     else:
         invalid_refs, sections_without_ref = [], []

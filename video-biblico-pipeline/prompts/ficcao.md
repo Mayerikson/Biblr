@@ -25,6 +25,7 @@ Responda SOMENTE com JSON válido:
 {
   "titulo": "até 60 caracteres, concreto e intrigante",
   "texto_thumbnail": "2 a 3 palavras em MAIÚSCULAS, com acentos",
+  "tom": "intimo, tenso, epico ou terno: o que melhor descreve a voz desta história",
   "gancho": "abertura, 2 a 3 frases",
   "momento_pov": "uma frase copiada exatamente do texto, a mais humana",
   "secoes": [{"titulo": "nome interno", "texto": "narração contínua desta parte"}],

@@ -720,7 +720,7 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     if provider == "kokoro":
         from . import local_tts
         try:
-            kokoro = local_tts.options(cfg)
+            kokoro = local_tts.options(cfg, board.get("tom"))
         except local_tts.LocalVoiceUnavailable as exc:
             raise StageResult("BLOCKED", str(exc)) from None
     voice = local_tts.identity(kokoro) if kokoro else {"piper": cfg.get_path("narracao.piper_modelo", ""),

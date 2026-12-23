@@ -637,7 +637,7 @@ class Pipeline:
                 raise StageResult("BLOCKED", f"LLM indisponível: {exc}") from exc
             checks = script_mod.validate_script(data, self.cfg)
             bad = script_mod.failed(checks)
-            attempts.append({"tentativa": attempt, "proveniencia": prov, "checks": checks})
+            attempts.append({"tentativa": attempt, "proveniencia": prov, "checks": checks, "texto": data})
             if not bad:
                 path = script_mod.save_script(d, data)
                 self.state.save_artifact(ep["id"], "ROTEIRO", path, in_hash)
@@ -649,6 +649,10 @@ class Pipeline:
             if prov.get("key"):
                 self.state.cache_delete(prov["key"])
             feedback = "\n".join(f"- {c['check']}: {c['detail']}" for c in bad)
+            if script_mod.is_fiction(self.cfg):
+                # A short story is easier to repair than to rewrite from nothing.
+                feedback += ("\nReescreva a versão abaixo corrigindo só isso e mantendo a história:\n"
+                             + json.dumps(data, ensure_ascii=False))
             if attempt < max_try:
                 self.obs.count("retries")
                 self.obs.event("script_retry", episode=ep["id"], stage="ROTEIRO", status="FAIL",

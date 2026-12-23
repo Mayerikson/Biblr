@@ -36,7 +36,7 @@ estilo = "Cinematic film still, 35mm lens, natural skin and fabric texture, volu
 
 [narracao]
 provedor = "kokoro"
-kokoro_voz = "pm_alex"
+kokoro_voz = "auto"             # escolhida pelo tom da história
 
 [audio]
 ambiente = true

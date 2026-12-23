@@ -173,6 +173,15 @@ def test_biblical_and_documentary_content_still_need_a_person(world):
         assert checks["sem_revisao_humana_obrigatoria"] == "FAIL"
 
 
+def test_voice_follows_the_tone_of_the_story(world):
+    from vbp import local_tts
+    cfg = load_config(path=world["policy"].parent / "none.toml", overrides={"narracao": {"kokoro_voz": "auto"}})
+    assert local_tts.options(cfg, "terno")["voice"] == "pf_dora"
+    assert local_tts.options(cfg)["voice"] == "pm_alex"
+    checks = script_mod.failed(script_mod.validate_script({**STORY, "tom": "gritado"}, world["cfg"]))
+    assert [c["check"] for c in checks] == ["tom_narrativo"]
+
+
 def test_every_frame_repeats_the_same_visual_sheet(world):
     world["go"]()
     board = json.loads((world["dir"] / "storyboard.json").read_text(encoding="utf-8"))

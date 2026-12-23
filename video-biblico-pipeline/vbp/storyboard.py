@@ -423,6 +423,8 @@ def build_storyboard(script: dict, cfg) -> tuple[dict, dict]:
     _vary_fallbacks(scenes, style)
     board = {"titulo": script.get("titulo"), "texto_thumbnail": script.get("texto_thumbnail"),
              "estilo": style, "cenas": scenes}
+    if fiction:
+        board["tom"] = str(script.get("tom", "intimo")).lower()
     explain = {"metodo": "regras determinísticas + CVI (classificação visual auditável)",
                "total_cenas": len(scenes), "distribuicao_planos": _dist(history), "decisoes": decisions}
     return board, explain

@@ -2,6 +2,7 @@
 """Split the image stage between machines and join the results back.
 
     python scripts/studio.py plan EP001            # JSON list of scene groups
+    python scripts/studio.py show EP001            # text and frames, or why they were refused
     python scripts/studio.py join EP001 folder...  # verified images from each machine
 """
 from __future__ import annotations
@@ -27,6 +28,16 @@ def plan(ep_dir: Path, machines: int) -> list[str]:
     return [",".join(map(str, ids[i::machines])) for i in range(min(machines, len(ids)))]
 
 
+def show(ep_dir: Path) -> None:
+    for name in ("roteiro.md", "roteiro.rejeitado.json", "REVISAO.txt"):
+        if (ep_dir / name).is_file():
+            print(f"===== {name}\n{(ep_dir / name).read_text(encoding='utf-8')}")
+    if (ep_dir / "storyboard.json").is_file():
+        board = json.loads((ep_dir / "storyboard.json").read_text(encoding="utf-8"))
+        for scene in board["cenas"]:
+            print(f"--- {scene['id']} {scene['plano']} | {scene['texto']}\n{scene['prompt_imagem']}")
+
+
 def join(ep_dir: Path, folders: list[Path]) -> int:
     """Copy only images whose bytes match their manifest and whose prompt is the approved one."""
     board = json.loads((ep_dir / "storyboard.json").read_text(encoding="utf-8"))
@@ -49,17 +60,29 @@ def join(ep_dir: Path, folders: list[Path]) -> int:
     return joined
 
 
+def cleared(cfg, ep_id: str) -> bool:
+    row = autonomy.technical_status(State(cfg.workspace / "estado.sqlite3"), ep_id,
+                                    cfg.workspace / "episodios" / ep_id, cfg)
+    return bool(row and row["approved"])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("plan", "join"))
+    parser.add_argument("action", choices=("plan", "show", "join"))
     parser.add_argument("episode")
     parser.add_argument("folders", nargs="*", type=Path)
-    parser.add_argument("--machines", type=int, default=16)
+    parser.add_argument("--machines", type=int, default=20)
     parser.add_argument("--config", type=Path)
     args = parser.parse_args()
     cfg = load_config(args.config)
     ep_dir = cfg.workspace / "episodios" / args.episode.upper()
+    if args.action == "show":
+        show(ep_dir)
+        return 0
     if args.action == "plan":
+        if not cleared(cfg, args.episode.upper()):
+            print("episódio sem aprovação técnica; revise o texto", file=sys.stderr)
+            return 1
         print(json.dumps(plan(ep_dir, args.machines)))
         return 0
     try:

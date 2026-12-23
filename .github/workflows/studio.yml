@@ -10,7 +10,7 @@ on:
       id: {description: "ID do episódio", default: "JARRO001"}
       titulo: {description: "Título provisório", default: "O homem que carregou um jarro pelo deserto"}
       tema: {description: "História em uma ou duas frases", default: "Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva."}
-      voz: {description: "Voz Kokoro", type: choice, options: [pm_alex, pm_santa, pf_dora], default: pm_alex}
+      voz: {description: "Voz Kokoro", type: choice, options: [auto, pm_alex, pm_santa, pf_dora], default: auto}
   push:
     branches: ["lab/studio-**"]
 
@@ -23,7 +23,7 @@ env:
   EP_ID: ${{ inputs.id || 'JARRO001' }}
   EP_TITLE: ${{ inputs.titulo || 'O homem que carregou um jarro pelo deserto' }}
   EP_THEME: ${{ inputs.tema || 'Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva.' }}
-  EP_VOICE: ${{ inputs.voz || 'pm_alex' }}
+  EP_VOICE: ${{ inputs.voz || 'auto' }}
 
 defaults:
   run:
@@ -48,8 +48,13 @@ jobs:
         run: |
           python scripts/vbp.py add "$EP_ID" --titulo "$EP_TITLE" --tema "$EP_THEME"
           python scripts/vbp.py run --episode "$EP_ID" --until APROVACAO
+      - name: Texto e quadros
+        if: always()
+        run: python scripts/studio.py show "$EP_ID"
       - id: plano
-        run: echo "cenas=$(python scripts/studio.py plan "$EP_ID")" >> "$GITHUB_OUTPUT"
+        run: |
+          cenas=$(python scripts/studio.py plan "$EP_ID")
+          echo "cenas=$cenas" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: roteiro, path: video-biblico-pipeline/workspace, include-hidden-files: false, retention-days: 30}
@@ -61,7 +66,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 16
+      max-parallel: 20
       matrix:
         cenas: ${{ fromJSON(needs.roteiro.outputs.cenas) }}
     steps:
@@ -113,3 +118,23 @@ jobs:
             video-biblico-pipeline/workspace/episodios
             video-biblico-pipeline/workspace/runs
           retention-days: 30
+
+  rascunho:
+    name: Guardar rascunho para revisão
+    needs: montagem
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # só este trabalho; cria um release em rascunho, visível apenas a quem tem acesso
+    steps:
+      - uses: actions/download-artifact@v5
+        with: {name: episodio, path: episodio}
+      - name: Release em rascunho
+        working-directory: ${{ github.workspace }}
+        env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          cd "episodio/episodios/$EP_ID"
+          (cd imagens && zip -q ../quadros.zip cena_*.png cena_*.png.json)
+          gh release create "estudio-$EP_ID-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" \
+            --title "Rascunho $EP_ID" --notes-file relatorio.md \
+            video.mp4 thumbnail.png legendas.srt roteiro.md storyboard.json relatorio.json quadros.zip
