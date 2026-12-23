@@ -128,3 +128,28 @@ def test_continuous_renderer_end_to_end(tmp_path, cfg, monkeypatch, layered):
     stamp = clip.stat().st_mtime_ns
     media.render(board, ep, cfg)
     assert clip.stat().st_mtime_ns == stamp
+
+@pytest.mark.parametrize("payload", [
+    b"1\n00:00:00,000 --> 00:00:19,000\nToo long\n",
+    b"1\n00:00:02,000 --> 00:00:01,000\nReversed\n",
+    b"1\n00:00:00,000 --> 00:00:02,000\nFirst\n\n2\n00:00:01,000 --> 00:00:03,000\nOverlap\n",
+    b"1\n00:00:60,000 --> 00:01:01,000\nInvalid\n",
+    b"not an SRT",
+])
+def test_verified_srt_rejects_invalid_cues(tmp_path, payload):
+    import hashlib
+    from vbp.shot_timeline import read_verified_srt
+
+    path = tmp_path / "transcript.srt"
+    path.write_bytes(payload)
+    with pytest.raises(ValueError):
+        read_verified_srt(path, hashlib.sha256(payload).hexdigest(), 899520, 48000)
+
+
+def test_verified_srt_rejects_digest_mismatch(tmp_path):
+    from vbp.shot_timeline import read_verified_srt
+
+    path = tmp_path / "transcript.srt"
+    path.write_bytes(b"1\n00:00:00,000 --> 00:00:01,000\nTest\n")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        read_verified_srt(path, "0" * 64, 899520, 48000)
