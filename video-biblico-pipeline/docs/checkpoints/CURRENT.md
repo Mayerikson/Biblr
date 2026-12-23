@@ -1,3 +1,7 @@
+## 2026-12-23 — Fluxo image-first conectado de ponta a ponta
+
+Base 5ee7914 (PR #338, com #339 integrada). [Checkpoint](MVP2-IMAGE-FIRST-FLOW-2026-12-23.md). Recomendação narrativa, evidências, referência registrada, solicitação I2V, retorno do Colab, registro e montagem agora estão ligados em `vbp/image_first.py` e `scripts/image_first.py`. Roteiro original do piloto em `data/pilots/cinematic-pilot-001.json` (22 cenas, 81,48 s com áudio silencioso). Testes no Linux: 2012 passed, 1 warning, 183 subtests passed in 84.74s (0:01:24). Windows e GPU: NOT_RUN. R$0, sem produção ou publicação autorizada. Próxima ação: owner verificar a licença do LTX 0.9.8 e registrá-la no catálogo local.
+
 ## 2026-12-22 — Owner-approved quality-first reconciliation
 
 See [MVP2 quality-first delivery](MVP2-QUALITY-FIRST-DELIVERY.md) for the updated A0–A6 path, #313/#315 evidence and focal benchmark. Quality is the acceptance gate; optimize cost per accepted commercially usable video. Prefer free/local when adequate; paid candidates may be researched, but external spend remains BRL 0 until a capped authorization. Preserve existing modules, WIP=1, MVP1, theme neutrality and publication gates. Next: reconcile #313/#315 and integrate timeline before character/interaction qualification. No new execution or merge claimed by this update.
