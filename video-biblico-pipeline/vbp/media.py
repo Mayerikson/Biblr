@@ -859,7 +859,10 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
         stem = scene_name(sc["id"])
         img = _find(ep_dir / "imagens", stem, IMG_EXT)
         source, digest = _render_audio_source(manifest, stem, provider)
-        if not img:
+        native = "native_clip" in sc
+        if native and (not timeline_enabled or any(k in sc for k in ("layered_motion", "character_motion", "character_rigging", "multi_character_rigging"))):
+            raise StageResult("BLOCKED", "native clip requires continuous clock and exclusive visual mode")
+        if not img and not native:
             raise StageResult("BLOCKED", f"faltando imagem da {stem}")
         # Feed FFmpeg the actual bytes validated by SHA-256. Validating a
         # path and letting FFmpeg reopen that path allows an intervening swap.
@@ -883,7 +886,7 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
             durations.append((sc["texto"], dur))
             out = clips / f"{stem}.mp4"
             motion = "dutch" if sc["plano"] == "dutch_angle" else sc["movimento"]
-            key = sha256_text("ffmpeg-builtin-1", sha256_file(img), digest, motion,
+            key = sha256_text("ffmpeg-builtin-1", ("native" if native else sha256_file(img)), digest, motion,
                               f"{w}x{h}", str(fps), crf, str(preset))
             frames = max(1,math.ceil(dur * fps))
             if timeline_enabled:
@@ -906,6 +909,16 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
                 except (OSError, EOFError, wave.Error, ValueError) as exc:
                     raise StageResult("BLOCKED", f"invalid PCM shot clock: {stem}") from exc
                 key = sha256_text("continuous-shot-clock-v2", key, str(frames))
+            if native:
+                from .native_clip import stage_native_clip
+                native_path = Path(staging) / "native.mp4"
+                try:
+                    clip_info = stage_native_clip(ep_dir, sc["native_clip"], native_path)
+                except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                    raise StageResult("BLOCKED", f"invalid native clip: {stem}") from exc
+                if clip_info["duration_seconds"] < frames / fps:
+                    raise StageResult("BLOCKED", f"native clip shorter than shot clock: {stem}")
+                key = sha256_text("native-clip-v1", key, clip_info["sha256"])
             layered = "layered_motion" in sc
             if layered:
                 from .layered_motion import prepare_layered_scene
@@ -946,7 +959,14 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
             if _valid_render_cache(out, stamp, key):
                 continue  # clipe íntegro com as mesmas entradas
             stamp.unlink(missing_ok=True)
-            if layered:
+            if native:
+                render_run(["ffmpeg", "-y", "-loglevel", "error", "-xerror", "-i", str(native_path),
+                            "-map", "0:v:0", "-vf", f"fps={fps},scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p",
+                            "-frames:v", str(frames), "-c:v", "libx264", "-preset", preset, "-crf", crf, "-an", str(out)])
+                count = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=nb_read_frames", "-of", "default=nw=1:nk=1", str(out)], capture_output=True, text=True, timeout=30, check=True)
+                if count.stdout.strip() != str(frames):
+                    raise StageResult("BLOCKED", f"native clip frame count mismatch: {stem}")
+            elif layered:
                 audio_index = 3
                 if animated:
                     target = Path(staging) / "characters.mkv"
