@@ -101,3 +101,30 @@ def preview_directed_scene(scene, requests, registry, *, available=(), now=None,
                 c["status"] == "READY_FOR_HUMAN_REVIEW" for c in candidates
             ) else "BLOCKED", "artistic_status": "NOT_ASSESSED",
             "dispatch_authorized": False, "publication_eligible": False}
+
+
+def preview_episode_routes(board, requests_by_scene, registry, *,
+                           assets_by_scene=None, now=None):
+    """Bounded review plan; no aggregate budget or deadline certification."""
+    scenes = board.get("cenas") if isinstance(board, dict) else None
+    if not isinstance(scenes, list) or not 1 <= len(scenes) <= 120:
+        raise ValueError("invalid episode scenes")
+    ids = [scene.get("id") for scene in scenes]
+    if any(type(i) is not int or i < 1 for i in ids) or len(set(ids)) != len(ids):
+        raise ValueError("invalid or duplicate scene ids")
+    if not isinstance(requests_by_scene, dict) or set(requests_by_scene) != set(ids):
+        raise ValueError("candidate coverage must match storyboard")
+    assets = {} if assets_by_scene is None else assets_by_scene
+    if not isinstance(assets, dict) or not set(assets).issubset(ids):
+        raise ValueError("unknown scene asset declarations")
+    plans = []
+    for scene in scenes:
+        i = scene["id"]
+        plans.append(preview_directed_scene(scene, requests_by_scene[i], registry,
+                                           available=assets.get(i, ()), now=now))
+    blocked = [p["scene_id"] for p in plans if p["status"] == "BLOCKED"]
+    return {"scenes": plans, "blocked_scene_ids": blocked,
+            "status": "BLOCKED" if blocked else "READY_FOR_HUMAN_REVIEW",
+            "aggregate_budget_status": "NOT_ASSESSED",
+            "continuity_status": "NOT_ASSESSED", "deadline_status": "NOT_ASSESSED",
+            "dispatch_authorized": False, "publication_eligible": False}

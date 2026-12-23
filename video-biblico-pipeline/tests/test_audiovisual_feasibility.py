@@ -107,3 +107,24 @@ def test_directed_scene_comparison():
         preview_directed_scene(scene, [request(), request()], registry, now=NOW)
     with pytest.raises(ValueError, match="direction"):
         preview_directed_scene({"id": 1}, [request()], registry, now=NOW)
+
+
+def test_episode_route_plan():
+    from vbp.audiovisual_feasibility import preview_episode_routes
+    from vbp.storyboard import apply_cinematic_direction
+    direction = {k: "fixture" for k in ("narrative_intent", "subject_action",
+                 "emotion", "gaze", "reaction", "camera_motivation")}
+    board = {"cenas": [apply_cinematic_direction({"id": i}, direction) for i in (2, 1)]}
+    registry = ProviderRegistry([candidate()])
+    result = preview_episode_routes(board, {2: [request()], 1: [request("image_to_video")]},
+                                    registry, now=NOW)
+    assert [p["scene_id"] for p in result["scenes"]] == [2, 1]
+    assert result["blocked_scene_ids"] == [1]
+    assert result["status"] == "BLOCKED"
+    assert not result["dispatch_authorized"]
+    assert result["aggregate_budget_status"] == "NOT_ASSESSED"
+    with pytest.raises(ValueError, match="coverage"):
+        preview_episode_routes(board, {2: [request()]}, registry, now=NOW)
+    result = preview_episode_routes(board, {2: [request()], 1: [request()]}, registry, now=NOW)
+    assert result["status"] == "READY_FOR_HUMAN_REVIEW"
+    assert not result["publication_eligible"]
