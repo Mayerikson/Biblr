@@ -18,7 +18,7 @@ fetch() { # url file sha256
 for part in "$@"; do case "$part" in
 base)
   sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core hunspell hunspell-pt-br > /dev/null
-  pip install -q -e .
+  pip install -q -e ".[imagens]"
   [ -f config/pipeline.toml ] || cp config/pipeline.studio.example.toml config/pipeline.toml
   [ -f config/autonomia.toml ] || cp config/autonomia.example.toml config/autonomia.toml
   sed -i "s/^modelo = .*/modelo = \"$LLM\"/" config/pipeline.toml
@@ -46,7 +46,7 @@ images)
   for _ in $(seq 120); do curl -sf http://127.0.0.1:7860/sdapi/v1/sd-models > /dev/null && break; sleep 2; done
   curl -sf http://127.0.0.1:7860/sdapi/v1/sd-models > /dev/null || { tail -20 /tmp/sd-server.log; exit 1; } ;;
 voice)
-  pip install -q -e ".[voz-local]"
+  pip install -q -e ".[imagens,voz-local]"
   python scripts/vbp.py voice setup-kokoro ;;
 *) echo "parte desconhecida: $part" >&2; exit 2 ;;
 esac; done

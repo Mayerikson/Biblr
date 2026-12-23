@@ -40,6 +40,18 @@ def test_every_scene_is_planned_once_and_joined(world):
     assert len(joined) == 5 and joined["cena_003"]["entrada"] == "key3" and joined["cena_003"]["gerado"] is True
 
 
+def test_captions_never_leave_a_word_alone():
+    from vbp.media import build_srt, caption_chunks
+    text = ("Uma tempestade de areia surge, cegando o horizonte e chicoteando sua pele curtida. "
+            "Ele vira o recipiente e molha apenas a argila do jarro, evitando que o calor a rache. Ele para.")
+    chunks = caption_chunks(text.split(), 12)
+    assert [w for c in chunks for w in c] == text.split()
+    assert all(3 <= len(c) <= 12 for c in chunks[:-1]) and chunks[0][-1] == "surge,"
+    long = ["palavra"] * 49
+    assert all(9 <= len(c) <= 12 for c in caption_chunks(long, 12))
+    assert build_srt([(text, 9.0)]).count("-->") == len(chunks)
+
+
 @pytest.mark.parametrize("damage", ["bytes", "prompt"])
 def test_changed_images_are_refused(world, damage):
     ep, folders = world

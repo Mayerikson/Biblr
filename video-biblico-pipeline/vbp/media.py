@@ -783,12 +783,43 @@ def _fmt_ts(sec: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
+def caption_chunks(words: list[str], max_words: int) -> list[list[str]]:
+    """Captions follow sentences and split evenly, so no word flashes alone on screen."""
+    sentences, current = [], []
+    for word in words:
+        current.append(word)
+        if word.rstrip("\"'”’)»")[-1:] in tuple(".!?…"):
+            sentences.append(current)
+            current = []
+    if current:
+        sentences.append(current)
+    merged: list[list[str]] = []
+    for sentence in sentences:
+        if merged and min(len(sentence), len(merged[-1])) < 4 and len(sentence) + len(merged[-1]) <= max_words:
+            merged[-1] = merged[-1] + sentence
+        else:
+            merged.append(sentence)
+    chunks = []
+    for sentence in merged:
+        parts, start = math.ceil(len(sentence) / max_words), 0
+        for part in range(1, parts + 1):
+            end = round(len(sentence) * part / parts)
+            if part < parts:  # prefer a pause near the even split
+                near = [i for i in (end, end - 1, end + 1, end - 2, end + 2)
+                        if start < i <= start + max_words and len(sentence) - i <= (parts - part) * max_words
+                        and sentence[i - 1][-1:] in tuple(",;:—")]
+                end = near[0] if near else end
+            chunks.append(sentence[start:end])
+            start = end
+    return chunks
+
+
 def build_srt(scenes_with_duration: list[tuple[str, float]], max_words: int = 12) -> str:
     """Legenda determinística: o tempo de cada bloco é proporcional às palavras dentro da cena."""
     out, idx, t = [], 1, 0.0
     for text, dur in scenes_with_duration:
         words = text.split()
-        chunks = [words[i:i + max_words] for i in range(0, len(words), max_words)] or [[""]]
+        chunks = caption_chunks(words, max_words) or [[""]]
         total = sum(len(c) for c in chunks) or 1
         for chunk in chunks:
             seg = dur * len(chunk) / total

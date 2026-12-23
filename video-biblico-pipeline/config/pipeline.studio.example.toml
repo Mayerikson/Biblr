@@ -36,7 +36,7 @@ a1111_largura = 1024
 a1111_altura = 576
 a1111_timeout_s = 2400
 passos = 4
-estilo = "Cinematic film still, 35mm lens, natural skin and fabric texture, volumetric light, restrained warm and teal grade, fine film grain"
+estilo = "Cinematic film still, 35mm lens, natural skin and fabric texture, natural light, true-to-life neutral colors, soft contrast, subtle film grain"
 
 [narracao]
 provedor = "kokoro"
