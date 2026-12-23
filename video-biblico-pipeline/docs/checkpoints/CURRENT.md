@@ -890,3 +890,5 @@ Corrected exact-head hosted smoke pending.
 ## 2026-12-23 - MVP2 native hybrid pilot
 
 Implemented roadmap 09.06 initial integration. Local hybrid render PASS; 58 targeted tests passed after final fixes. Full suite before final fixes: 1858 tests and 183 subtests passed. Final CI pending. See docs/checkpoints/MVP2-NATIVE-PILOT-INTEGRATION-2026-12-23.md. Next: approved route-to-asset binding (09.05).
+
+- 2026-12-23: Roadmap 09.05 PARTIAL. Native route binding verified locally. Next: enforce approved binding at renderer boundary. See MVP2-APPROVED-ROUTE-BINDING-2026-12-23.md.
