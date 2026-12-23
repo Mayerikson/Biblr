@@ -30,3 +30,33 @@ def allocate_shot_frames(
         result.append(dict(shot_id=index, start_sample=start, end_sample=end,
                            start_frame=first, end_frame=last, frames=last-first))
     return result
+
+def concatenate_pcm(parts, target):
+    """Join validated PCM WAV segments without resampling or intermediate AAC."""
+    import wave
+
+    if not parts:
+        raise ValueError("no PCM segments")
+    expected = None
+    try:
+        with wave.open(str(target), "wb") as out:
+            for part in parts:
+                with wave.open(str(part), "rb") as src:
+                    fmt = (src.getnchannels(), src.getsampwidth(), src.getframerate())
+                    if expected is None:
+                        expected = fmt
+                        out.setnchannels(fmt[0])
+                        out.setsampwidth(fmt[1])
+                        out.setframerate(fmt[2])
+                    elif fmt != expected:
+                        raise ValueError("incompatible PCM formats")
+                    remaining = src.getnframes()
+                    while remaining:
+                        count = min(remaining, 65536)
+                        data = src.readframes(count)
+                        if len(data) != count * fmt[0] * fmt[1]:
+                            raise ValueError("truncated PCM segment")
+                        out.writeframesraw(data)
+                        remaining -= count
+    except (wave.Error, EOFError) as exc:
+        raise ValueError("invalid PCM segment") from exc
