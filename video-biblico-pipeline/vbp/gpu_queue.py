@@ -39,7 +39,7 @@ PROFILES = {"representacao_de_artefato": "documentary_preservation",
 
 
 def enabled(cfg) -> bool:
-    return cfg.get_path("gpu_video.enabled", False) is True
+    return (cfg.get("gpu_video") or {}).get("enabled") is True
 
 
 def settings(cfg) -> dict:
