@@ -106,6 +106,8 @@ commercial_use = false
 
 [storyboard]
 usar_llm = true                  # LLM só descreve a composição; o plano é escolhido por regras. Falhou? segue com regras.
+direcao_cinematografica = false  # true: o LLM propõe intenção, ação, emoção, olhar, reação e câmera por cena
+camera_suave = false             # true: movimentos com aceleração e desaceleração
 
 [imagens]
 provedor = "placeholder"         # placeholder | externo | a1111
@@ -133,9 +135,12 @@ descricao = "guerreiro filisteu gigantesco, armadura de bronze, lança enorme, e
 seed = 2045
 
 [narracao]
-provedor = "silencio"            # silencio | externo | piper | edge | elevenlabs | gemini | fish | google_cloud
+provedor = "silencio"            # silencio | externo | kokoro | piper | edge | elevenlabs | gemini | fish | google_cloud | azure
 edge_voz = "pt-BR-AntonioNeural" # só para "edge" (pip install edge-tts; envia o texto a um serviço online)
 piper_modelo = ""                # caminho do .onnx do Piper
+kokoro_voz = "pm_alex"           # voz local gratuita: pm_alex | pm_santa | pf_dora (`vbp voice setup-kokoro`)
+kokoro_velocidade = 0.9
+kokoro_pausa_s = 0.5             # respiro no fim de cada cena
 voice_profile = "m-documentario-45" # perfil independente; para optar por Charon consulte pipeline.charon.example.toml
 max_cost_usd = 2.0              # teto estimado por episódio; não é a fatura real
 max_calls = 60                  # máximo de cenas TTS cobradas por episódio

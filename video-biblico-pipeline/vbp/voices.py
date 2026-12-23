@@ -448,6 +448,24 @@ def _elevenlabs(text: str, config: dict, key: str) -> tuple[bytes, str]:
                  json.dumps(body).encode("utf-8")), "audio/mpeg"
 
 
+def _azure(text: str, settings: dict, key: str) -> tuple[bytes, str]:
+    from xml.sax.saxutils import escape
+
+    voice = PROVIDERS["azure"].validate("azure", settings)
+    if not text.strip() or len(text) > 5000:
+        raise ValueError("texto Azure vazio ou acima de 5.000 caracteres")
+    ssml = (f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="pt-BR">'
+            f'<voice name="{voice}">{escape(text)}</voice></speak>')
+    data = _http(
+        f"https://{settings['region']}.tts.speech.microsoft.com/cognitiveservices/v1",
+        {"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml",
+         "X-Microsoft-OutputFormat": "riff-48khz-16bit-mono-pcm", "User-Agent": "Biblr"},
+        ssml.encode("utf-8"))
+    if len(data) <= 44 or not data.startswith(b"RIFF"):
+        raise RuntimeError("Azure retornou áudio WAV inválido")
+    return data, "audio/wav"
+
+
 def _google_cloud(text: str, settings: dict) -> tuple[bytes, str]:
     # Block before loading the optional SDK or resolving ADC.
     _require_remote_transport()
@@ -997,7 +1015,7 @@ def _dispatch_voice(text: str, context: dict) -> tuple[bytes, str]:
         raise RuntimeError(f"credencial de {provider} ausente")
     if provider == "gemini":
         return _gemini(text, str(context.get("style", "")), settings, key)
-    adapter = {"elevenlabs": _elevenlabs, "fish": _fish}[provider]
+    adapter = {"elevenlabs": _elevenlabs, "fish": _fish, "azure": _azure}[provider]
     return adapter(text, settings, key)
 
 

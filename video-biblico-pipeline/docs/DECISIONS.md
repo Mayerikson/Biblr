@@ -235,3 +235,18 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 - Rationale: the dataset offers a complementary multi-market discovery signal; the Sandbox is documented to work without a billing account/card. Preserve provider-native score/rank and geography; do not merge raw indices across countries/providers.
 - Evidence: official dataset guide and Sandbox docs linked in [runbook](BIGQUERY-SANDBOX-READONLY-RUNBOOK.md). Live access, schema, coverage and export remain NOT_RUN; source stays UNVERIFIED/not_approved. No editorial ranking until real data, terms, coverage and canonical identity are reviewed.
 - Rollback: remove the SQL/runbook files. No runtime or data migration.
+
+## ADR — autopilot schedules the pipeline, never approves or publishes (2026-12-23)
+
+Decision: add `vbp autopilot`, a loop that only chooses when to call the existing
+`Pipeline.run(until="RENDER")`. State lives in the existing SQLite `kv` table.
+Human approval, budgets, provider limits and LIVE flags are unchanged. After two
+failures with the same inputs it stops and reports.
+
+Decision: add Kokoro as the zero-cost local voice, with pinned SHA-256 files.
+Charon remains the preferred final voice. Add an Azure Speech adapter behind the
+existing remote-transport block and Voice Lab audit.
+
+Rejected: an external scheduler or agent framework (new dependency), hand-made
+media in the repository (the engine must produce it), and removing the remote TTS
+block (owner decision). Rollback: revert the commit; defaults are unchanged.

@@ -603,7 +603,7 @@ def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
                     voices._write_gemini_wav(audio, raw_tmp)
                 else:
                     if mime != "audio/wav" or not audio.startswith(b"RIFF"):
-                        raise RuntimeError("Google Cloud retornou áudio fora do contrato WAV")
+                        raise RuntimeError(f"{provider} retornou áudio fora do contrato WAV")
                     raw_tmp.write_bytes(audio)
                 voices._validate_wav(raw_tmp)
                 if profile_id == voices.CHARON_PROFILE:
@@ -688,7 +688,7 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     wpm = float(cfg.get_path("video.palavras_por_minuto", 140))
     dictionary = cfg.get_path("pronuncia", {}) or {}
     made, reused, missing = 0, 0, []
-    if provider not in ("silencio", "piper", "edge", "externo", *PROVIDERS):
+    if provider not in ("silencio", "piper", "edge", "externo", "kokoro", *PROVIDERS):
         raise StageResult("BLOCKED", f"provedor de narração desconhecido: '{provider}'")
     exe = {"piper": "piper", "edge": "edge-tts"}.get(provider)
     if exe and not shutil.which(exe):
@@ -703,7 +703,14 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
         return _make_paid_tts_narration(board, folder, cfg, texts, files, allow_paid, provider,
                                          observer_run_id=observer_run_id, budget=budget)
 
-    voice = {"piper": cfg.get_path("narracao.piper_modelo", ""),
+    kokoro = engine = None
+    if provider == "kokoro":
+        from . import local_tts
+        try:
+            kokoro = local_tts.options(cfg)
+        except local_tts.LocalVoiceUnavailable as exc:
+            raise StageResult("BLOCKED", str(exc)) from None
+    voice = local_tts.identity(kokoro) if kokoro else {"piper": cfg.get_path("narracao.piper_modelo", ""),
              "edge": cfg.get_path("narracao.edge_voz", "pt-BR-AntonioNeural")}.get(provider, "")
     for sc in board["cenas"]:
         stem, text = scene_name(sc["id"]), texts[sc["id"]]
@@ -724,6 +731,14 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             if proc.returncode != 0:
                 target.unlink(missing_ok=True)
                 raise RuntimeError(f"piper falhou: {proc.stderr[-300:]}")
+        elif provider == "kokoro":
+            if budget is not None:
+                budget.check_time()
+            try:
+                engine = engine or local_tts.prepare(kokoro)
+            except local_tts.LocalVoiceUnavailable as exc:
+                raise StageResult("BLOCKED", str(exc)) from None
+            local_tts.synthesize(text, target, kokoro, engine)
         elif provider == "edge":
             try:
                 run(["edge-tts", "--voice", str(voice), f"--text={text}", "--write-media", str(target)])

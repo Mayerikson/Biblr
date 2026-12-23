@@ -77,6 +77,16 @@ def cmd_doctor(cfg, args) -> int:
         add("workspace gravável", "PASS", str(cfg.workspace))
     except OSError as exc:
         add("workspace gravável", "FAIL", str(exc))
+    if cfg.get_path("narracao.provedor") == "kokoro":
+        from . import local_tts
+        try:
+            local_tts.prepare(local_tts.options(cfg))
+            add("voz local Kokoro", "PASS")
+        except local_tts.LocalVoiceUnavailable as exc:
+            add("voz local Kokoro", "FAIL", str(exc))
+    if cfg.get_path("imagens.provedor") == "cloudflare":
+        for env in ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"):
+            add(f"imagens: {env}", "PASS" if os.environ.get(env) else "FAIL", "definida" if os.environ.get(env) else "ausente no .env")
     try:
         renderer = load_renderer(cfg)
         add("renderer selecionado", "PASS", f"{renderer.plugin_id}@{renderer.version}")
@@ -173,6 +183,42 @@ def cmd_run(cfg, args) -> int:
         if summary["status"] == "FAIL" or (rebuild and summary["status"] == "BLOCKED"):
             rc = 1
     return rc
+
+
+def cmd_autopilot(cfg, args) -> int:
+    """Run until interrupted (or once). Configuration is re-read on every pass."""
+    import time
+    from .autopilot import one_pass
+
+    if not args.uma_vez and args.intervalo < 60:
+        print("--intervalo deve ser de pelo menos 60 segundos", file=sys.stderr)
+        return 2
+    seen = None
+    try:
+        while True:
+            state = _state(cfg)
+            telegram = None
+            if str(cfg.get_path("aprovacao.canal", "cli")).lower() == "telegram":
+                telegram = _telegram(cfg)
+                try:
+                    for line in telegram.poll_once(state, cfg.workspace):
+                        print(f"telegram: {line}", flush=True)
+                except (OSError, RuntimeError, ValueError) as exc:
+                    print(f"telegram indisponível nesta passada: {type(exc).__name__}", file=sys.stderr)
+            results = one_pass(cfg, state, lambda: _pipeline(cfg, args),
+                               notify=telegram.send if telegram else None,
+                               only=args.episode.upper() if args.episode else None)
+            if results != seen:
+                for row in results or [{"episodio": "-", "situacao": "PAUTA_VAZIA", "detalhe": ""}]:
+                    print(f"{row['episodio']}: {row['situacao']} {row['detalhe']}", flush=True)
+                seen = results
+            if args.uma_vez:
+                return 1 if any(r["situacao"] in ("PARADO", "FAIL") for r in results) else 0
+            time.sleep(args.intervalo)
+            cfg = load_config(args.config)
+    except KeyboardInterrupt:
+        print("piloto automático encerrado; o que está pronto será reaproveitado")
+        return 130
 
 
 def cmd_approve(cfg, args) -> int:
@@ -334,6 +380,17 @@ def cmd_voice(cfg, args) -> int:
     if args.action == "init":
         path = voices.init_voice_library(cfg.voice_library)
         print(f"Biblioteca criada em {path}")
+        return 0
+    if args.action == "setup-kokoro":
+        from . import local_tts
+        try:
+            opts = local_tts.options(cfg)
+            fetched = local_tts.install(opts["folder"])
+            local_tts.prepare(opts)
+        except (local_tts.LocalVoiceUnavailable, OSError) as exc:
+            print(f"voz local indisponível: {exc}", file=sys.stderr)
+            return 1
+        print(f"voz local pronta em {opts['folder']} ({len(fetched)} arquivo(s) baixado(s)); {local_tts.LICENSE}")
         return 0
     if args.action == "list":
         root = cfg.voice_library
@@ -1058,6 +1115,13 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--publicar-em", help="agendamento ISO 8601 UTC, ex.: 2026-12-01T21:00:00Z")
     r.add_argument("--fake-llm", action="store_true", help="usa o LLM de demonstração (sem custo)")
     r.add_argument("--rebuild-storyboard", action="store_true", help="reconstrói somente o storyboard, preservando o roteiro")
+    auto = sub.add_parser("autopilot", help="produz sozinho: retoma cada episódio, espera seu OK e para no vídeo pronto")
+    auto.add_argument("--uma-vez", action="store_true", help="faz uma passada e sai (para o Agendador de Tarefas)")
+    auto.add_argument("--intervalo", type=int, default=300, help="segundos entre passadas (mínimo 60)")
+    auto.add_argument("--episode", "-e", help="limita a um episódio")
+    auto.add_argument("--images-live", action="store_true", help="autoriza imagens Cloudflare dentro dos limites configurados")
+    auto.add_argument("--tts-live", action="store_true", help="autoriza TTS remoto; as travas do Voice Lab continuam valendo")
+    auto.add_argument("--fake-llm", action="store_true", help="usa o LLM de demonstração (sem custo)")
     art = sub.add_parser("review-art", help="inspeciona um storyboard local para revisão editorial")
     art.add_argument("storyboard", type=Path, help="arquivo storyboard.json")
     ap = sub.add_parser("approve", help="aprova roteiro+storyboard (revisão humana)")
@@ -1109,6 +1173,7 @@ def main(argv: list[str] | None = None) -> int:
     voice_sub = voice.add_subparsers(dest="action", required=True)
     voice_sub.add_parser("init", help="cria os 10 perfis de voz PT-BR")
     voice_sub.add_parser("list", help="lista os perfis disponíveis")
+    voice_sub.add_parser("setup-kokoro", help="baixa e verifica a voz local gratuita (cerca de 354 MB)")
     charon = voice_sub.add_parser("inspect-charon", help="verifica os originais Charon em modo somente leitura")
     charon.add_argument("--library", type=Path, required=True, help="diretório que contém o perfil Charon")
     vb = voice_sub.add_parser("benchmark", help="planeja ou compara capturas locais sem síntese")
@@ -1737,7 +1802,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     cfg = load_config(args.config)
     handlers = {"init": cmd_init, "doctor": cmd_doctor, "renderers": cmd_renderers, "add": cmd_add, "import-pauta": cmd_import,
-                "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "reject": cmd_reject,
+                "status": cmd_status, "run": cmd_run, "approve": cmd_approve, "autopilot": cmd_autopilot, "reject": cmd_reject,
                 "explain": cmd_explain, "report": cmd_report, "telegram-review": cmd_tg_review,
                 "telegram-poll": cmd_tg_poll, "demo": cmd_demo,
                 "compliance": cmd_compliance, "voice": cmd_voice, "evidence": cmd_evidence, "assets": cmd_assets, "backup": cmd_backup, "research": cmd_research, "trends": cmd_trends, "alerts": cmd_alerts, "sources": cmd_sources, "topics": cmd_topics, "localization": cmd_localization}
