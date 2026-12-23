@@ -844,6 +844,11 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
     manifest = Manifest(ep_dir / "audio")
     provider = cfg.get_path("narracao.provedor", "silencio")
     charon = provider == "gemini" and cfg.get_path("narracao.voice_profile") == DOCUMENTARY_AUDIO_PROFILE_ID
+    timeline_enabled = cfg.get_path("video.continuous_shot_clock", False)
+    if type(timeline_enabled) is not bool:
+        raise ValueError("invalid continuous shot clock flag")
+    cumulative_samples = 0
+    clock_rate = None
     for sc in board["cenas"]:
         stem = scene_name(sc["id"])
         img = _find(ep_dir / "imagens", stem, IMG_EXT)
@@ -875,6 +880,23 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
             key = sha256_text("ffmpeg-builtin-1", sha256_file(img), digest, motion,
                               f"{w}x{h}", str(fps), crf, str(preset))
             frames = max(1,math.ceil(dur * fps))
+            if timeline_enabled:
+                import wave
+                from .shot_timeline import allocate_shot_frames
+                try:
+                    with wave.open(str(aud), "rb") as pcm:
+                        rate, samples = pcm.getframerate(), pcm.getnframes()
+                    if clock_rate is not None and rate != clock_rate:
+                        raise ValueError("mixed sample rates")
+                    clock_rate = rate
+                    end = cumulative_samples + samples
+                    cuts = [0, end] if cumulative_samples == 0 else [0, cumulative_samples, end]
+                    frames = allocate_shot_frames(cuts, sample_rate=rate, fps=fps,
+                                                  total_samples=end)[-1]["frames"]
+                    cumulative_samples = end
+                except (OSError, EOFError, wave.Error, ValueError) as exc:
+                    raise StageResult("BLOCKED", f"invalid PCM shot clock: {stem}") from exc
+                key = sha256_text("continuous-shot-clock-v1", key, str(frames))
             layered = "layered_motion" in sc
             if layered:
                 from .layered_motion import prepare_layered_scene
@@ -883,6 +905,8 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                 except (OSError,ValueError) as exc:
                     raise StageResult("BLOCKED", f"invalid layered scene: {stem}") from exc
                 key = sha256_text("ffmpeg-layered-1",identity,digest,crf,str(preset))
+                if timeline_enabled:
+                    key = sha256_text("continuous-shot-clock-v1", key, str(frames))
             rigged = "character_rigging" in sc
             multi_rigged = "multi_character_rigging" in sc
             modes = sum(name in sc for name in ("character_motion","character_rigging","multi_character_rigging"))
@@ -932,7 +956,7 @@ def render(board: dict, ep_dir: Path, cfg) -> dict:
                     audio_index = 4
                 render_run(["ffmpeg","-y","-loglevel","error",*visual_inputs,"-i",str(aud),"-filter_complex",graph,"-map","[v]","-map",f"{audio_index}:a","-frames:v",str(frames),"-c:v","libx264","-preset",preset,"-crf",crf,"-r",str(fps),"-c:a","aac","-b:a","128k","-ar","44100","-shortest",str(out)])
             else:
-                vf = _motion_filter(motion, math.ceil(dur * fps), w, h, fps)
+                vf = _motion_filter(motion, frames if timeline_enabled else math.ceil(dur * fps), w, h, fps)
                 render_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-i", str(aud),
                      "-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "1:a",
                      "-c:v", "libx264", "-preset", preset, "-crf", crf, "-r", str(fps),
