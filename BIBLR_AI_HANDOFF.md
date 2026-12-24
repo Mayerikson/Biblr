@@ -1,6 +1,6 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
-> **24/12/2026 — entrega ativa BIBLR-ENGINE-HOMOLOGATION-001 (AVP #73).** Homologar o motor existente. B1 em revisão: licença e relatório bloqueiam o envio LIVE. Estado em [CURRENT](video-biblico-pipeline/docs/checkpoints/CURRENT.md). Os registros abaixo são históricos.
+> **24/12/2026 — entrega ativa BIBLR-ENGINE-HOMOLOGATION-001 (AVP #73).** Homologar o motor existente. B1: licença e relatório bloqueiam o envio LIVE. B2: legenda visível e enquadramento, desligados por padrão. Estado em [CURRENT](video-biblico-pipeline/docs/checkpoints/CURRENT.md). Os registros abaixo são históricos.
 
 > **Referência documental complementar (21/12/2026 — áudio e direção criativa):** [Checkpoint de áudio, criação audiovisual e inteligência de produção](video-biblico-pipeline/docs/checkpoints/MVP2-AUDIO-CREATIVE-KNOWLEDGE-2026-12-21.md). CAPTURE-ONLY; consolidação #196 e #197/#198 verificadas MERGED na main `2e8ea35`; preserva CURRENT, escopo, WIP=1, R$0 e bloqueio operacional M2-01B. Próxima auditoria: reconciliar referências com código integrado, sem nova arquitetura. Consultar o checkpoint também na branch documental enquanto a PR não for integrada.
 
