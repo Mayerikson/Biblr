@@ -251,6 +251,19 @@ Rejected: an external scheduler or agent framework (new dependency), hand-made
 media in the repository (the engine must produce it), and removing the remote TTS
 block (owner decision). Rollback: revert the commit; defaults are unchanged.
 
+## ADR — AI clips are an authorized overlay, not a storyboard edit (2026-12-23)
+
+Decision: an optional VIDEO_IA stage runs between narration and render. It reuses
+image_first, the router, route_binding and the authorization store. Clips never
+change the approved files; they are overlaid at render time after the owner's OK
+and re-verified by scene hash and SHA-256. A deadline falls back to pictures.
+
+Decision: the exchange contract accepts a second model (Wan). LTX payloads keep
+their exact hash. Wan stays disabled and requires a pinned cache manifest.
+
+Rejected: automating Colab sessions (fragile, and against free-tier intent),
+automatic retries, and accepting clips without a person. Rollback: `enabled = false`.
+
 ## ADR — bounded autonomy and a separate technical approval (2026-12-23)
 
 Decision: the owner's "Prompt Master V2" asks for a persistent execution policy and

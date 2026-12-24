@@ -11,7 +11,7 @@ import json
 import time
 from pathlib import Path
 
-from . import approval, autonomy
+from . import approval, autonomy, gpu_queue
 
 MAX_FAILURES = 2          # same limit as the rest of the project
 FAILURE_WAIT_S = 600
@@ -107,7 +107,7 @@ def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
         # A changed script, decision or configuration earns a fresh attempt.
         last = state.latest_approval(ep_id) or {}
         inputs = hashlib.sha256("\0".join([
-            config, approval.content_hash(ep_dir), str(last.get("id")),
+            config, approval.content_hash(ep_dir), str(last.get("id")), gpu_queue.signal(cfg, ep_dir),
         ]).encode("utf-8")).hexdigest()
         slot = f"autopilot_attempt:{ep_id}"
         attempt = state.kv_get(slot) or {}
@@ -141,7 +141,7 @@ def one_pass(cfg, state, make_pipeline, *, notify=None, only: str | None = None,
         failures = attempt["failures"] + (status == "FAIL")
         # Scripts are written during the run, so store what the next pass sees.
         inputs = hashlib.sha256("\0".join([
-            config, approval.content_hash(ep_dir), str(last.get("id")),
+            config, approval.content_hash(ep_dir), str(last.get("id")), gpu_queue.signal(cfg, ep_dir),
         ]).encode("utf-8")).hexdigest()
         state.kv_set(slot, {
             "inputs": inputs, "failures": failures, "reason": reason[:500],

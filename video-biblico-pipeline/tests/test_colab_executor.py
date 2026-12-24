@@ -348,3 +348,197 @@ def test_worker_offline_environment(monkeypatch):
     assert captured["env"]["TRANSFORMERS_OFFLINE"] == "1"
     assert captured["timeout"] == 600
     assert captured["check"] is True
+@pytest.fixture
+def i2v_context(context):
+    from PIL import Image
+    from vbp.colab_bridge import build_i2v_request
+
+    root, models, _, request_path = context
+
+    reference = (
+        request_path.parent
+        / "EXECUTOR-I2V-reference.png"
+    )
+
+    Image.new(
+        "RGB",
+        (768, 448),
+        (40, 80, 120),
+    ).save(reference)
+
+    request = build_i2v_request(
+        "EXECUTOR-I2V",
+        "Slow cinematic camera movement",
+        reference,
+    )
+
+    request_path.write_text(
+        json.dumps(request),
+        encoding="utf-8",
+    )
+
+    return root, models, request, request_path, reference
+
+
+def test_i2v_complete_execution(
+    i2v_context,
+    monkeypatch,
+):
+    from vbp.colab_bridge import validate_reference_image
+
+    root, models, request, request_path, reference = (
+        i2v_context
+    )
+
+    calls = mock_execution(monkeypatch)
+
+    original_worker = executor.run_worker
+    staged = []
+
+    def worker(module, arguments, timeout):
+        local_request = arguments[0]
+
+        local_reference = (
+            local_request.parent
+            / request["reference_image"]["file"]
+        )
+
+        validate_reference_image(
+            request,
+            local_reference,
+        )
+
+        assert local_reference != reference
+
+        assert local_reference.read_bytes() == (
+            reference.read_bytes()
+        )
+
+        staged.append(module)
+
+        return original_worker(
+            module,
+            arguments,
+            timeout,
+        )
+
+    monkeypatch.setattr(
+        executor,
+        "run_worker",
+        worker,
+    )
+
+    package = executor.execute(
+        request_path,
+        root,
+        models,
+    )
+
+    assert package.is_file()
+
+    assert calls == staged == [
+        "scripts.colab_t5_worker",
+        "scripts.colab_ltx_worker",
+    ]
+
+    with zipfile.ZipFile(package) as archive:
+        report = json.loads(
+            archive.read("EXECUTOR-I2V.json")
+        )
+
+    assert report["operation"] == "image_to_video"
+
+    assert report["reference_image"] == (
+        request["reference_image"]
+    )
+
+    assert report["conditioning"] == (
+        request["conditioning"]
+    )
+
+    assert report["production_authorized"] is False
+    assert report["publication_eligible"] is False
+
+
+@pytest.mark.parametrize(
+    "failure",
+    ["missing", "corrupted"],
+)
+def test_i2v_invalid_reference_blocks_execution(
+    i2v_context,
+    monkeypatch,
+    failure,
+):
+    root, models, request, request_path, reference = (
+        i2v_context
+    )
+
+    calls = mock_execution(monkeypatch)
+
+    if failure == "missing":
+        reference.unlink()
+    else:
+        reference.write_bytes(b"corrupted image")
+
+    with pytest.raises(ValueError):
+        executor.execute(
+            request_path,
+            root,
+            models,
+        )
+
+    assert calls == []
+
+    assert not models.exists()
+
+    assert not (
+        root / "checkpoints"
+        / "EXECUTOR-I2V.started.json"
+    ).exists()
+
+
+def test_i2v_corrupted_staging_blocks_workers(
+    i2v_context,
+    monkeypatch,
+):
+    root, models, request, request_path, reference = (
+        i2v_context
+    )
+
+    calls = mock_execution(monkeypatch)
+
+    original_copy = executor.copy_exclusive
+
+    def corrupt_copy(source, destination):
+        original_copy(source, destination)
+
+        if destination.name == reference.name:
+            destination.write_bytes(b"corrupted staging")
+
+    monkeypatch.setattr(
+        executor,
+        "copy_exclusive",
+        corrupt_copy,
+    )
+
+    with pytest.raises(ValueError):
+        executor.execute(
+            request_path,
+            root,
+            models,
+        )
+
+    assert calls == []
+
+    failure = executor.read_json(
+        root / "checkpoints"
+        / "EXECUTOR-I2V.failed.json"
+    )
+
+    assert failure["phase"] == "REFERENCE_STAGING"
+    assert failure["automatic_retry"] is False
+
+    assert not (
+        root / "returns"
+        / "EXECUTOR-I2V-RETURN.zip"
+    ).exists()

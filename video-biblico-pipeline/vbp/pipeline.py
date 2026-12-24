@@ -16,7 +16,7 @@ import tempfile
 from contextlib import ExitStack
 from pathlib import Path
 
-from . import approval, autonomy, media, packaging, publish, script as script_mod, storyboard as sb_mod
+from . import approval, autonomy, gpu_queue, media, packaging, publish, script as script_mod, storyboard as sb_mod
 from .budget import Budget, BudgetExceeded
 from .config import ROOT, Config
 from .ptbr import unknown_words
@@ -124,6 +124,9 @@ class Pipeline:
                       ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
                       ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
                       ("PUBLICACAO", lambda e, i: self.stage_publish(e, i, publish_at))]
+        if gpu_queue.enabled(self.cfg) and any(name == "RENDER" for name, _ in stages):
+            position = [name for name, _ in stages].index("RENDER")
+            stages.insert(position, ("VIDEO_IA", self.stage_gpu_video))
         if rebuild_storyboard:
             def rebuild(e: dict, info: dict) -> None:
                 if ((until and until.upper() != "STORYBOARD") or publish_at
@@ -864,9 +867,16 @@ class Pipeline:
         self.obs.event("narration_done", episode=ep["id"], stage="NARRACAO", **result)
         self.state.set_status(ep["id"], "NARRACAO")
 
+    def stage_gpu_video(self, ep: dict, info: dict) -> None:
+        result = gpu_queue.advance(ep["id"], self.ep_dir(ep["id"]), self._board(ep["id"]), self.cfg)
+        info["reason"] = f"{result['clipes']} clipe(s) de IA, {result['locais']} cena(s) com imagem"
+        self.obs.event("gpu_video_done", episode=ep["id"], stage="VIDEO_IA", **result)
+
     def stage_render(self, ep: dict, info: dict) -> None:
         d = self.ep_dir(ep["id"])
         board = self._board(ep["id"])
+        if gpu_queue.enabled(self.cfg):
+            board = gpu_queue.overlay(board, d)
         renderer = load_renderer(self.cfg)
         request = RenderRequest(board=board, episode_dir=d, config=self.cfg, run_id=self.obs.run_id)
         issues = renderer.validate(request)

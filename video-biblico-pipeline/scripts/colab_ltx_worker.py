@@ -7,6 +7,7 @@ from pathlib import Path
 
 from vbp.colab_bridge import (
     validate_request,
+    validate_reference_image,
     file_sha256,
 )
 from vbp.colab_probe import validate_local_video
@@ -30,6 +31,36 @@ def generate(
     model_root = Path(model_root)
 
     request_id = request["request_id"]
+
+    is_i2v = request["operation"] == "image_to_video"
+
+    conditioning = {}
+
+    if is_i2v:
+        from PIL import Image
+
+        reference = (
+            Path(request_path).parent
+            / request["reference_image"]["file"]
+        )
+
+        validate_reference_image(
+            request,
+            reference,
+        )
+
+        with Image.open(reference) as image:
+            reference_image = image.copy()
+
+        validate_reference_image(
+            request,
+            reference,
+        )
+
+        conditioning = {
+            "image": reference_image,
+            **request["conditioning"],
+        }
 
     output = output_dir / f"{request_id}.mp4"
     report_path = output_dir / f"{request_id}.json"
@@ -113,7 +144,14 @@ def generate(
         shift_terminal=None,
     )
 
-    pipe = LTXPipeline(
+    pipeline_class = LTXPipeline
+
+    if is_i2v:
+        from diffusers import LTXConditionPipeline
+
+        pipeline_class = LTXConditionPipeline
+
+    pipe = pipeline_class(
         scheduler=scheduler,
         vae=vae,
         text_encoder=None,
@@ -144,6 +182,7 @@ def generate(
                 device="cuda"
             ).manual_seed(request["seed"]),
             output_type="pil",
+            **conditioning,
         )
 
     torch.cuda.synchronize()
@@ -183,6 +222,18 @@ def generate(
             pipe.scheduler.sigmas.cpu().tolist()
         ),
     }
+
+    if is_i2v:
+        report["conditioning_evidence"] = {
+            "pipeline": "LTXConditionPipeline",
+            "reference_sha256": (
+                request["reference_image"]["sha256"]
+            ),
+            "frame_index": 0,
+            "strength": 1.0,
+            "image_cond_noise_scale": 0.025,
+            "requested_timesteps": conditioning["timesteps"],
+        }
 
     validation = validate_local_video(
         request,

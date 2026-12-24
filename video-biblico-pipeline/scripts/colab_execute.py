@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -13,7 +14,11 @@ import zipfile
 
 from pathlib import Path, PurePosixPath
 
-from vbp.colab_bridge import validate_request
+from vbp.colab_bridge import (
+    WAN_MODEL_ID,
+    validate_request,
+    validate_reference_image,
+)
 from vbp.colab_probe import validate_local_video
 
 
@@ -39,6 +44,27 @@ EXPECTED_FILES = {
     "t5/tokenizer/spiece.model",
     "t5/tokenizer/tokenizer_config.json",
 }
+
+
+WAN_FILES = {
+    "wan/unet/Wan2.2-TI2V-5B-Q6_K.gguf",
+    "wan/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "wan/vae/wan2.2_vae.safetensors",
+}
+
+
+def valid_wan_models(models):
+    """The owner pins each source; an unpinned or partial list is refused."""
+    return (
+        isinstance(models, dict)
+        and set(models) == {"unet", "text_encoder", "vae"}
+        and all(
+            isinstance(m, dict)
+            and m.get("repository")
+            and re.fullmatch(r"[0-9a-f]{40}", str(m.get("revision")))
+            for m in models.values()
+        )
+    )
 
 
 def read_json(path):
@@ -82,28 +108,35 @@ def verify_model(path, entry):
         raise ValueError(f"Model hash mismatch: {path}")
 
 
-def restore_models(root, model_root):
+def restore_models(root, model_root, wan=False):
     root = Path(root)
     model_root = Path(model_root)
 
     manifest = read_json(
-        root / "checkpoints/model-cache-manifest.json"
+        root / "checkpoints" / (
+            "wan-cache-manifest.json" if wan
+            else "model-cache-manifest.json"
+        )
     )
 
     if (
         manifest.get("schema_version") != "1.0"
         or manifest.get("status") != "VERIFIED_LOCAL_CACHE"
-        or manifest.get("models") != EXPECTED_MODELS
+        or not (
+            valid_wan_models(manifest.get("models")) if wan
+            else manifest.get("models") == EXPECTED_MODELS
+        )
         or manifest.get("production_authorized") is not False
     ):
         raise ValueError("Invalid model cache manifest")
 
     entries = manifest["files"]
     names = [entry["file"] for entry in entries]
+    expected_files = WAN_FILES if wan else EXPECTED_FILES
 
     if (
-        len(names) != len(EXPECTED_FILES)
-        or set(names) != EXPECTED_FILES
+        len(names) != len(expected_files)
+        or set(names) != expected_files
     ):
         raise ValueError("Unexpected model inventory")
 
@@ -200,6 +233,19 @@ def execute(request_path, root, model_root):
 
     request_id = request["request_id"]
 
+    reference = None
+
+    if request["operation"] == "image_to_video":
+        reference = (
+            Path(request_path).parent
+            / request["reference_image"]["file"]
+        )
+
+        validate_reference_image(
+            request,
+            reference,
+        )
+
     for directory in (
         "checkpoints",
         "outputs",
@@ -269,7 +315,12 @@ def execute(request_path, root, model_root):
     phase = "MODEL_RESTORE"
 
     try:
-        restore_models(root, model_root)
+        wan = request["model"] == WAN_MODEL_ID
+
+        if wan:
+            restore_models(root, model_root, wan=True)
+        else:
+            restore_models(root, model_root)
 
         with tempfile.TemporaryDirectory(
             prefix=f"biblr-{request_id}-"
@@ -281,37 +332,75 @@ def execute(request_path, root, model_root):
 
             write_json(local_request, request)
 
-            phase = "T5_ENCODING"
+            if reference is not None:
+                phase = "REFERENCE_STAGING"
 
-            print("BIBLR_T5_STARTED", flush=True)
+                local_reference = (
+                    work / request["reference_image"]["file"]
+                )
 
-            run_worker(
-                "scripts.colab_t5_worker",
-                [
-                    local_request,
-                    embeddings,
-                    model_root,
-                ],
-                timeout=600,
-            )
+                copy_exclusive(
+                    reference,
+                    local_reference,
+                )
 
-            if not embeddings.is_file():
-                raise RuntimeError("Missing embeddings")
+                validate_reference_image(
+                    request,
+                    local_reference,
+                )
 
-            phase = "LTX_GENERATION"
+                print(
+                    "BIBLR_REFERENCE_STAGING_PASS",
+                    flush=True,
+                )
 
-            print("BIBLR_LTX_STARTED", flush=True)
+            if wan:
+                phase = "WAN_GENERATION"
 
-            run_worker(
-                "scripts.colab_ltx_worker",
-                [
-                    local_request,
-                    embeddings,
-                    work,
-                    model_root,
-                ],
-                timeout=900,
-            )
+                print("BIBLR_WAN_STARTED", flush=True)
+
+                run_worker(
+                    "scripts.colab_wan_worker",
+                    [
+                        local_request,
+                        work,
+                        model_root,
+                    ],
+                    timeout=1500,
+                )
+
+            else:
+                phase = "T5_ENCODING"
+
+                print("BIBLR_T5_STARTED", flush=True)
+
+                run_worker(
+                    "scripts.colab_t5_worker",
+                    [
+                        local_request,
+                        embeddings,
+                        model_root,
+                    ],
+                    timeout=600,
+                )
+
+                if not embeddings.is_file():
+                    raise RuntimeError("Missing embeddings")
+
+                phase = "LTX_GENERATION"
+
+                print("BIBLR_LTX_STARTED", flush=True)
+
+                run_worker(
+                    "scripts.colab_ltx_worker",
+                    [
+                        local_request,
+                        embeddings,
+                        work,
+                        model_root,
+                    ],
+                    timeout=900,
+                )
 
             phase = "TECHNICAL_VALIDATION"
 
