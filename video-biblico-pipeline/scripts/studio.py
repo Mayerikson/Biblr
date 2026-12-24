@@ -4,11 +4,13 @@
     python scripts/studio.py plan EP001            # JSON list of scene groups
     python scripts/studio.py show EP001            # text and frames, or why they were refused
     python scripts/studio.py join EP001 folder...  # verified images from each machine
+    python scripts/studio.py vertical              # switch config/pipeline.toml to a 9:16 short of up to 60 s
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -60,6 +62,29 @@ def join(ep_dir: Path, folders: list[Path]) -> int:
     return joined
 
 
+VERTICAL = {
+    "video": {"largura": "1080", "altura": "1920", "legenda_gravada": "true", "duracao_alvo_min": "0.8"},
+    "imagens": {"a1111_largura": "576", "a1111_altura": "1024"},
+}
+
+
+def vertical(source: str) -> str:
+    """Studio settings for a 9:16 short. With the script tolerance, narration stays under 60 s."""
+    for table, values in VERTICAL.items():
+        head = re.search(rf"(?m)^\[{table}\]\n", source)
+        if head is None:
+            raise ValueError(f"tabela [{table}] ausente")
+        end = re.compile(r"(?m)^\[").search(source, head.end())
+        body = source[head.end():end.start() if end else len(source)]
+        for key, value in values.items():
+            body = re.sub(rf"(?m)^{key} *=.*\n", "", body)
+            body = f"{key} = {value}\n" + body
+        if table == "imagens":
+            body = re.sub(r'(?m)^(estilo = ".*?)"$', r'\1, vertical composition, main subject centered"', body)
+        source = source[:head.end()] + body + (source[end.start():] if end else "")
+    return source
+
+
 def cleared(cfg, ep_id: str) -> bool:
     row = autonomy.technical_status(State(cfg.workspace / "estado.sqlite3"), ep_id,
                                     cfg.workspace / "episodios" / ep_id, cfg)
@@ -68,12 +93,18 @@ def cleared(cfg, ep_id: str) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("plan", "show", "join"))
-    parser.add_argument("episode")
+    parser.add_argument("action", choices=("plan", "show", "join", "vertical"))
+    parser.add_argument("episode", nargs="?")
     parser.add_argument("folders", nargs="*", type=Path)
     parser.add_argument("--machines", type=int, default=20)
     parser.add_argument("--config", type=Path)
     args = parser.parse_args()
+    if args.action == "vertical":
+        path = args.config or ROOT / "config" / "pipeline.toml"
+        path.write_text(vertical(path.read_text(encoding="utf-8")), encoding="utf-8")
+        return 0
+    if not args.episode:
+        parser.error("informe o ID do episódio")
     cfg = load_config(args.config)
     ep_dir = cfg.workspace / "episodios" / args.episode.upper()
     if args.action == "show":

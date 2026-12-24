@@ -61,3 +61,18 @@ def test_changed_images_are_refused(world, damage):
         (folders[0] / "cena_001.png.json").write_text('{"prompt_sha256": "x"}', encoding="utf-8")
     with pytest.raises(ValueError, match="não confere"):
         studio.join(ep, folders)
+
+
+def test_vertical_settings_keep_the_studio_and_stay_under_a_minute(tmp_path):
+    import tomllib
+    example = Path(__file__).resolve().parents[1] / "config" / "pipeline.studio.example.toml"
+    before = tomllib.loads(example.read_text(encoding="utf-8"))
+    text = studio.vertical(example.read_text(encoding="utf-8"))
+    after = tomllib.loads(text)
+    assert (after["video"]["largura"], after["video"]["altura"], after["video"]["legenda_gravada"]) == (1080, 1920, True)
+    assert after["imagens"]["a1111_largura"] * 16 == after["imagens"]["a1111_altura"] * 9
+    assert after["video"]["duracao_alvo_min"] * (1 + after["roteiro"]["tolerancia_palavras"]) * 60 <= 60
+    assert after["imagens"]["estilo"].startswith(before["imagens"]["estilo"])
+    assert {k: v for k, v in after.items() if k not in ("video", "imagens")} == {
+        k: v for k, v in before.items() if k not in ("video", "imagens")}
+    assert studio.vertical(text).count("largura = 1080") == 1
