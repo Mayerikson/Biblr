@@ -1,3 +1,7 @@
+## 2026-12-24 — B1: licença e relatório bloqueiam o envio LIVE
+
+[Guia](docs/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001 (AVP #73), IN-SCOPE, R$0. O `--live` agora recusa mídia gerada sem licença do modelo registrada para aquele arquivo, licença que proíbe uso comercial, e vídeo sem relatório próprio aprovado. O DRY_RUN lista as pendências. Reuso: `licencas.csv`, `assets_registry.json`, registro ao lado da mídia e `relatorio.json`; nenhum serviço, dependência ou módulo novo. Pesquisa externa: não se aplica. Linux: suíte completa PASS (contagem no PR). NOT_RUN: Windows, envio real ao YouTube, avaliação artística. Limite: confere registros, não o direito em si; o relatório é um arquivo local e pode ser editado por quem usa a máquina. `independent: false`. Rollback: reverter o PR. Próxima ação única: B2, legenda visível e enquadramento.
+
 ## 2026-12-24 — Estúdio autônomo, autonomia com limites e auditoria do MVP 2
 
 [Auditoria](docs/auditoria-mvp2/README.md), [autonomia](docs/AUTONOMY.md), [estúdio](docs/STUDIO.md). O motor produz um curta original sozinho no GitHub Actions, sem chaves e a R$ 0: Gemma 4 12B, FLUX.2 klein, Kokoro e FFmpeg. Novos: tipo `ficcao`, política permanente, aprovação técnica separada da humana, inspetor de quadros, som ambiente, voz por tom, dicionário pt-BR, bloqueio de conteúdo com ferimento e legendas por frase. Desligado por padrão; publicação continua exigindo o owner. NOT_RUN: avaliação artística, escuta humana, Windows local, vídeo por IA em GPU (#338).
