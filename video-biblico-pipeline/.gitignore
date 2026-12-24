@@ -47,3 +47,5 @@ authority-worker/dist/
 .wrangler/
 config/autonomia.toml
 tools/
+# registros locais de autorização de voz (não publicar dados do revisor)
+config/charon-authorizations/

@@ -35,7 +35,8 @@ STORYBOARD_RULES_VERSION = "8"  # invalida storyboards sem classificação visua
 class Pipeline:
     def __init__(self, cfg: Config, providers: list[Provider] | None = None, live: bool = False, echo: bool = True,
                  tts_live: bool = False, images_live: bool = False,
-                 image_scene_ids: list[int] | None = None):
+                 image_scene_ids: list[int] | None = None,
+                 retry_charon: tuple[int, str] | None = None):
         self.cfg = cfg
         profile = cfg.get_path("compute.profile", None)
         self.compute_runtime = ComputeRuntime(profile) if profile is not None else None
@@ -46,6 +47,7 @@ class Pipeline:
         self.tts_live = tts_live
         self.images_live = images_live
         self.image_scene_ids = image_scene_ids
+        self.retry_charon = retry_charon  # (cena, revisor): uma nova tentativa após resultado incerto
         self.ws = cfg.workspace
         self.ws.mkdir(parents=True, exist_ok=True)
         self.state = State(self.ws / "estado.sqlite3")
@@ -124,6 +126,11 @@ class Pipeline:
                       ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
                       ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
                       ("PUBLICACAO", lambda e, i: self.stage_publish(e, i, publish_at))]
+        if self.retry_charon is not None:
+            if ((until or "").upper() != "NARRACAO" or not self.tts_live or self.live or self.images_live
+                    or publish_at or rebuild_storyboard):
+                raise ValueError("nova tentativa Charon exige --until NARRACAO e --tts-live, sem imagens ou publicação")
+            stages = [row for row in stages if row[0] in ("APROVACAO", "NARRACAO")]
         if rebuild_storyboard:
             def rebuild(e: dict, info: dict) -> None:
                 if ((until and until.upper() != "STORYBOARD") or publish_at
@@ -858,11 +865,19 @@ class Pipeline:
         self.state.set_status(ep["id"], "IMAGENS")
 
     def stage_narration(self, ep: dict, info: dict) -> None:
-        result = media.make_narration(self._board(ep["id"]), self.ep_dir(ep["id"]), self.cfg,
-                                      allow_paid=self.tts_live, observer_run_id=self.obs.run_id, budget=self.budget)
+        board, retry = self._board(ep["id"]), {}
+        if self.retry_charon is not None:
+            scene_id, reviewer = self.retry_charon
+            board = {**board, "cenas": [s for s in board["cenas"] if s["id"] == scene_id]}
+            if not board["cenas"]:
+                raise StageResult("BLOCKED", f"cena {scene_id} não existe neste episódio")
+            retry = {"retry_reviewer": reviewer}
+        result = media.make_narration(board, self.ep_dir(ep["id"]), self.cfg, allow_paid=self.tts_live,
+                                      observer_run_id=self.obs.run_id, budget=self.budget, **retry)
         info["reason"] = f"{result['geradas']} geradas, {result['reaproveitadas']} reaproveitadas"
         self.obs.event("narration_done", episode=ep["id"], stage="NARRACAO", **result)
-        self.state.set_status(ep["id"], "NARRACAO")
+        if self.retry_charon is None:
+            self.state.set_status(ep["id"], "NARRACAO")
 
     def stage_render(self, ep: dict, info: dict) -> None:
         d = self.ep_dir(ep["id"])

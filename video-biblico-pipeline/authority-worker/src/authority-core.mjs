@@ -16,6 +16,16 @@ export class AuthorityError extends Error {
   }
 }
 
+// Only fixed diagnostic codes, never upstream body, headers, or exception text.
+export class DeveloperTtsFailure extends Error {
+  constructor(code) {
+    const safe = /^(developer_http_[345][0-9]{2}|developer_transport_error|developer_fetch_binding|developer_timeout|developer_invalid_json|developer_invalid_audio|developer_invalid_wav|developer_disabled)$/.test(code)
+      ? code : "developer_transport_error";
+    super(safe);
+    this.code = safe;
+  }
+}
+
 function plainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
@@ -135,6 +145,9 @@ function requireRequest(request) {
       throw new AuthorityError(400, "invalid_request", "campo Charon inválido: " + key);
     }
   }
+  if (request.route !== undefined && !["agent-platform","developer-free"].includes(request.route)) {
+    throw new AuthorityError(403, "route_denied", "rota Charon inválida", "denied");
+  }
   if (!ID.test(request.operation_id)) throw new AuthorityError(400, "invalid_operation_id", "ID de operação inválido");
   requireHash(request.pin, "pin");
   requireHash(request.reference_sha256, "reference_sha256");
@@ -163,7 +176,7 @@ function assertApprovalCurrent(approval, now) {
   return record;
 }
 
-function isGeminiWav48kMonoPcm(audio) {
+function isGeminiWavMonoPcm(audio, requiredRate) {
   if (!(audio instanceof Uint8Array) || audio.length < 46
       || new TextDecoder().decode(audio.subarray(0,4)) !== "RIFF"
       || new TextDecoder().decode(audio.subarray(8,12)) !== "WAVE"
@@ -181,7 +194,7 @@ function isGeminiWav48kMonoPcm(audio) {
       const codec = view.getUint16(start,true), channels = view.getUint16(start+2,true);
       const rate = view.getUint32(start+4,true), byteRate = view.getUint32(start+8,true);
       const align = view.getUint16(start+12,true), bits = view.getUint16(start+14,true);
-      if (codec !== 1 || channels !== 1 || rate !== 48_000 || byteRate !== 96_000 || align !== 2 || bits !== 16) return false;
+      if (codec !== 1 || channels !== 1 || rate !== requiredRate || byteRate !== requiredRate*2 || align !== 2 || bits !== 16) return false;
       format = true;
     } else if (name === "data") {
       if (!format || samples || size === 0 || size % 2 !== 0) return false;
@@ -212,8 +225,15 @@ function base64ToBytes(value) {
 }
 
 export function ttsEnabled(env) {
-  if (env?.TTS_ENABLED !== "true"
-      || env?.TTS_BILLING_ACKNOWLEDGED !== "I_ACKNOWLEDGE_BILLABLE_TTS"
+  if (env?.TTS_ENABLED !== "true") return false;
+  const route = env.TTS_ROUTE ?? "agent-platform";
+  if (route === "developer-free") {
+    return env.TTS_BILLING_ACKNOWLEDGED === "false"
+      && env.TTS_FREE_PROJECT_ACKNOWLEDGED === "I_VERIFIED_UNBILLED_GEMINI_PROJECT"
+      && typeof env.GEMINI_API_KEY === "string" && env.GEMINI_API_KEY.trim().length > 0;
+  }
+  if (route !== "agent-platform"
+      || env.TTS_BILLING_ACKNOWLEDGED !== "I_ACKNOWLEDGE_BILLABLE_TTS"
       || typeof env?.GCP_PROJECT_ID !== "string" || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(env.GCP_PROJECT_ID)
       || typeof env?.GOOGLE_SERVICE_ACCOUNT_JSON !== "string" || !env.GOOGLE_SERVICE_ACCOUNT_JSON) return false;
   try {
@@ -338,6 +358,7 @@ export class AuthorityService {
     const evidenceHash = await sha256Hex(evidenceBytes);
     if (approval.evidence_sha256 !== evidenceHash || approval.profile !== "m-documentario-charon"
         || approval.provider !== "gemini" || approval.voice !== "Charon"
+        || (approval.route !== undefined && !["agent-platform","developer-free"].includes(approval.route))
         || approval.purpose !== "episode_narration" || approval.reviewer !== actor
         || typeof approval.evidence_reference !== "string" || !approval.evidence_reference.trim()
         || !Array.isArray(approval.text_sha256) || !approval.text_sha256.length
@@ -375,6 +396,10 @@ export class AuthorityService {
       reference_sha256: request.reference_sha256, purpose: request.purpose,
       text: request.text, style: request.style,
     };
+    if (request.route !== undefined) scope.route = request.route;
+    if ((request.route ?? "agent-platform") !== (this.env.TTS_ROUTE ?? "agent-platform")) {
+      throw new AuthorityError(403, "route_denied", "rota Charon diverge do gateway", "denied");
+    }
     const scopeHash = await sha256Hex(canonicalJson(scope));
     const textHash = await sha256Hex(request.text);
     const approval = this.store.getApproval(request.pin);
@@ -403,6 +428,7 @@ export class AuthorityService {
       purpose: request.purpose, reviewer: request.reviewer,
     };
     if (approval.reviewer !== record.reviewer
+        || (record.route ?? "agent-platform") !== (request.route ?? "agent-platform")
         || Object.entries(scopeFields).some(([key, expected]) => record[key] !== expected)
         || !record.text_sha256.includes(textHash)
         || Date.parse(record.approved_at) > this.clock() || Date.parse(record.expires_at) <= this.clock()
@@ -414,7 +440,7 @@ export class AuthorityService {
 
   _requireProductionTransport() {
     if (!ttsEnabled(this.env) || typeof this.transport !== "function") {
-      throw new AuthorityError(503, "tts_gateway_disabled", "gateway TTS Charon permanece bloqueado; transporte billable não provisionado", "denied");
+      throw new AuthorityError(503, "tts_gateway_disabled", "gateway TTS Charon permanece bloqueado; transporte não autorizado", "denied");
     }
   }
 
@@ -479,11 +505,14 @@ export class AuthorityService {
     try {
       result = await this.transport(request);
       if (!result || result.audio.length > MAX_AUDIO_BYTES || result.mime !== "audio/wav"
-          || !isGeminiWav48kMonoPcm(result.audio)) {
-        throw new Error("invalid Gemini 48 kHz mono PCM WAV response");
+          || !isGeminiWavMonoPcm(result.audio, request.route === "developer-free" ? 24_000 : 48_000)) {
+        if (request.route === "developer-free") throw new DeveloperTtsFailure("developer_invalid_wav");
+        throw new Error("invalid Gemini route-specific mono PCM WAV response");
       }
-    } catch {
-      this.store.transactionSync(() => this.store.markOperationUncertain(request.operation_id, "provider_or_response_uncertain"));
+    } catch (error) {
+      const code = request.route === "developer-free" && error instanceof DeveloperTtsFailure
+        ? new DeveloperTtsFailure(error.code).code : "provider_or_response_uncertain";
+      this.store.transactionSync(() => this.store.markOperationUncertain(request.operation_id, code));
       throw new AuthorityError(502, "dispatch_uncertain", "resultado TTS incerto; não repetir automaticamente", "uncertain");
     }
     const audioHash = await sha256Hex(result.audio);

@@ -1,3 +1,7 @@
+## 2026-12-24 — B3: rota gratuita da Charon para um episódio
+
+[Guia](docs/VOICE-PROFILE-CHARON.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Trazida da PR #164 só a parte de voz: rota `developer-free` com teto zero, autorização por episódio presa aos textos exatos e uma nova tentativa revisada por cena. Desligada por padrão.
+
 ## 2026-12-24 — B2: legenda visível e enquadramento
 
 [Guia](docs/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Novas opções em `[video]`, desligadas por padrão: `legenda_gravada` põe o texto na imagem e `enquadramento = "inteira"` mostra a foto toda sobre cor lisa.

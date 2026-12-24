@@ -42,6 +42,23 @@ Em 2026-12-10, o owner aceitou as condições de tratamento de dados do Gemini A
 
 Não marcar os direitos como confirmados até que haja evidência adequada e revisão explícita.
 
+## Rota gratuita para um episódio
+
+A rota `developer-free` usa o plano gratuito do Gemini, sem alternativa paga em caso de falha. O Google pode ler e
+usar os textos enviados: só texto original, sem dado pessoal, confidencial ou de cliente.
+
+1. Aprove o roteiro e o storyboard do episódio.
+2. Registre a autorização. Vale 48 horas, só para as falas atuais, com até 60 s estimados:
+   `python scripts/prepare-charon-approval.py --episode ID --reviewer NOME --decision REFERENCIA --confirm-original-text --confirm-audited-reference --accept-free-data-use`
+3. Ative a rota no gateway conforme o [README da autoridade](../authority-worker/README.md). Ela vem desligada.
+4. Gere a narração com `narracao.max_cost_usd = 0`: `python scripts/vbp.py run --episode ID --until NARRACAO --tts-live`.
+
+As chamadas têm 20 s de intervalo, valor conservador e não medido na conta. Se uma cena terminar com resultado
+incerto, ela não se repete sozinha. O revisor pode autorizar **uma** nova tentativa:
+`python scripts/vbp.py run --episode ID --until NARRACAO --tts-live --retry-charon-scene 2 --reviewer NOME`.
+
+O áudio não recebe licença registrada: o envio LIVE continua bloqueado até a decisão sobre os direitos.
+
 ## Uso no DSS001
 
 A configuração local registrada seleciona `gemini` e `m-documentario-charon`. Na última verificação registrada, não havia WAV de narração em `workspace/episodios/DSS001` nem em `workspace/runs`. Portanto, a narração do DSS001 permanece **NOT_RUN**.

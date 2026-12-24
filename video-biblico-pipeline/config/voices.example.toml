@@ -12,6 +12,8 @@
 # [charon_authorization]
 # status = "approved"
 # sha256 = "<sha256 do registro de autorização humana>"
+# A rota developer-free exige o campo "route": "developer-free" no JSON pinado,
+# com evidência e aprovação específicas da rota. O teto estimado é então zero.
 
 [providers.gemini]
 enabled = false

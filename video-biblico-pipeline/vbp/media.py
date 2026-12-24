@@ -33,6 +33,8 @@ from .voice_authority import AudioStream, MAX_CHARON_AUDIO_BYTES, charon_wav_fra
 from .storyboard import SUPPORTED_MOTIONS
 
 IMG_EXT = (".png", ".jpg", ".jpeg", ".webp")
+# A cota gratuita limita pedidos por minuto; o valor é conservador, não medido na conta.
+FREE_CHARON_INTERVAL_S = 20
 AUD_EXT = (".wav", ".mp3", ".m4a", ".ogg")
 
 
@@ -430,7 +432,8 @@ def _normalize_gemini_wav(source: Path, target: Path, *, speaking_rate: float = 
 
 def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
                              files: Manifest, allow_paid: bool, provider: str,
-                             *, observer_run_id: str | None = None, budget: Budget | None = None) -> dict:
+                             *, observer_run_id: str | None = None, budget: Budget | None = None,
+                             retry_reviewer: str | None = None) -> dict:
     from . import voices
 
     profile_id = str(cfg.get_path("narracao.voice_profile", "")).strip()
@@ -446,8 +449,14 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
         max_calls = int(cfg.get_path("narracao.max_calls", 60))
     except (TypeError, ValueError) as exc:
         raise StageResult("BLOCKED", "limites de TTS inválidos em [narracao]") from exc
-    if not math.isfinite(max_cost) or max_cost <= 0 or not 1 <= max_calls <= 120:
-        raise StageResult("BLOCKED", "narracao.max_cost_usd deve ser > 0 e max_calls deve ficar entre 1 e 120")
+    free_charon = voices.is_charon_developer_free(context)
+    if not math.isfinite(max_cost) or max_cost < 0 or (max_cost == 0 and not free_charon) or not 1 <= max_calls <= 120:
+        raise StageResult("BLOCKED", "narracao.max_cost_usd inválido; zero exige rota Charon Developer Free e max_calls deve ficar entre 1 e 120")
+    if free_charon:
+        max_cost = 0.0
+    if retry_reviewer is not None and (not free_charon or not allow_paid or len(board["cenas"]) != 1
+            or retry_reviewer != context.get("charon_authorization", {}).get("reviewer")):
+        raise StageResult("BLOCKED", "recuperação exige Charon gratuito, uma cena e o revisor da autorização vigente")
 
     settings = context["settings"]
     model = str(settings.get("model", ""))
@@ -458,6 +467,8 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
     output_format = "wav_pcm_s24le_48000" if is_wav else str(settings.get("output_format", "mp3_44100_128"))
     language_code = "pt-BR" if is_gemini else str(settings.get("language_code", spec.default_language))
     extra_identity = [effective_identity(provider, settings)] if provider in NEW_PROVIDERS else []
+    if free_charon:
+        extra_identity.append("developer-free")
     preset = DOCUMENTARY_AUDIO_PRESET if is_gemini and profile_id == DOCUMENTARY_AUDIO_PROFILE_ID else "none"
     reference_hash = context["reference_sha256"]
     style = context.get("style", "")
@@ -529,6 +540,11 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
 
     state = State(cfg.workspace / "estado.sqlite3")
     tariff = None
+    retry_check = None
+    if retry_reviewer is not None and jobs:
+        require_ffmpeg()
+        from .voice_authority import get_authority
+        retry_check = get_authority().charon_operation_status
     if provider == "fish" and jobs:
         try:
             with voices.current_voice(context) as current:
@@ -546,7 +562,7 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
     else:
         execution_id, status, reason = state.plan_tts(
             folder.parent.name, provider, observer_run_id, costs, ceiling, status, reason, model=model,
-            completed_artifacts=completed_artifacts,
+            completed_artifacts=completed_artifacts, retry_reviewer=retry_reviewer, retry_check=retry_check,
         )
     if status in ("BLOCKED", "DRY_RUN"):
         raise StageResult("BLOCKED", f"{reason}; nenhuma chamada foi feita (TTS {execution_id})")
@@ -556,7 +572,8 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
             require_ffmpeg()
         made = _render_tts_jobs(jobs, folder, Manifest(folder), provider, context, profile_id,
                                 model, voice_identity, output_format, language_code, preset,
-                                state, execution_id, budget)
+                                state, execution_id, budget, retry_reviewed=retry_reviewer is not None,
+                                interval=FREE_CHARON_INTERVAL_S if free_charon else 0)
     except BaseException as exc:
         final_status = exc.status if isinstance(exc, StageResult) else (
             "CANCELLED" if isinstance(exc, KeyboardInterrupt) else "FAIL"
@@ -574,14 +591,17 @@ def _make_paid_tts_narration(board: dict, folder: Path, cfg, texts: dict,
 
 def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
                      model, voice_identity, output_format, language_code, preset,
-                     state, execution_id, budget: Budget | None) -> int:
+                     state, execution_id, budget: Budget | None, *, retry_reviewed: bool = False,
+                     interval: float = 0) -> int:
     from . import voices
 
     spec = PROVIDERS[provider]
     is_wav = spec.extension == ".wav"
     reference_hash = context["reference_sha256"]
     made = 0
-    for job in jobs:
+    for number, job in enumerate(jobs):
+        if interval and number:
+            time.sleep(interval)
         if budget is not None:
             budget.check_time()
         ext = spec.extension
@@ -595,10 +615,10 @@ def _render_tts_jobs(jobs, folder, files, provider, context, profile_id,
                 started = time.monotonic()
                 dispatch_context = context
                 if profile_id == voices.CHARON_PROFILE:
-                    dispatch_context = {
-                        **context,
-                        "charon_operation_id": sha256_text(folder.parent.name, job["stem"], job["input_hash"]),
-                    }
+                    operation_id = sha256_text(folder.parent.name, job["stem"], job["input_hash"])
+                    if retry_reviewed:
+                        operation_id = sha256_text(operation_id, "reviewed-retry-v1")
+                    dispatch_context = {**context, "charon_operation_id": operation_id}
                 audio, mime = voices.synthesize_selected_voice(job["text"], dispatch_context)
                 if profile_id == voices.CHARON_PROFILE:
                     read_charon_audio((audio, mime))
@@ -701,13 +721,16 @@ def _make_elevenlabs_narration(board: dict, folder: Path, cfg, texts: dict,
 
 
 def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
-                   *, observer_run_id: str | None = None, budget: Budget | None = None) -> dict:
+                   *, observer_run_id: str | None = None, budget: Budget | None = None,
+                   retry_reviewer: str | None = None) -> dict:
     folder = ep_dir / "audio"
     folder.mkdir(parents=True, exist_ok=True)
     provider = cfg.get_path("narracao.provedor", "silencio")
     wpm = float(cfg.get_path("video.palavras_por_minuto", 140))
     dictionary = cfg.get_path("pronuncia", {}) or {}
     made, reused, missing = 0, 0, []
+    if retry_reviewer is not None and provider != "gemini":
+        raise StageResult("BLOCKED", "recuperação exclusiva para Charon Developer Free")
     if provider not in ("silencio", "piper", "edge", "externo", "kokoro", *PROVIDERS):
         raise StageResult("BLOCKED", f"provedor de narração desconhecido: '{provider}'")
     exe = {"piper": "piper", "edge": "edge-tts"}.get(provider)
@@ -721,7 +744,7 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     files = Manifest(folder)
     if provider in PROVIDERS:
         return _make_paid_tts_narration(board, folder, cfg, texts, files, allow_paid, provider,
-                                         observer_run_id=observer_run_id, budget=budget)
+                                         observer_run_id=observer_run_id, budget=budget, retry_reviewer=retry_reviewer)
 
     kokoro = engine = None
     if provider == "kokoro":

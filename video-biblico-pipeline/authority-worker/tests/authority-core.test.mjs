@@ -72,7 +72,7 @@ function makeWav({sampleRate=48_000,channels=1,bits=16}={}) {
   return bytes;
 }
 
-async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"}), enabled = true, expiresAt = "2026-12-17T20:00:00.000Z"} = {}) {
+async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"}), enabled = true, overrideEnv = null, approvalRoute = null, requestRoute = null, expiresAt = "2026-12-17T20:00:00.000Z"} = {}) {
   const store = new MemoryStore();
   let now = NOW;
   let sequence = 0;
@@ -80,7 +80,7 @@ async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"
     TTS_ENABLED:"true", TTS_BILLING_ACKNOWLEDGED:"I_ACKNOWLEDGE_BILLABLE_TTS",
     GCP_PROJECT_ID:"synthetic-project", GOOGLE_SERVICE_ACCOUNT_JSON:JSON.stringify({client_email:"ci@example.iam.gserviceaccount.com",private_key:"-----BEGIN PRIVATE KEY-----\\nsynthetic\\n-----END PRIVATE KEY-----"}),
   } : {};
-  const service = new AuthorityService(store,env,transport,()=>now,()=>"ticket-" + (++sequence));
+  const service = new AuthorityService(store,overrideEnv ?? env,transport,()=>now,()=>"ticket-" + (++sequence));
   const text = "Narração de teste aprovada.";
   const evidence = new TextEncoder().encode("evidência sintética de direitos");
   const approval = {
@@ -92,6 +92,7 @@ async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"
     evidence_sha256:await sha256Hex(evidence),
     text_sha256:[await sha256Hex(text)],
   };
+  if (approvalRoute !== null) approval.route = approvalRoute;
   const approvalBytes = new TextEncoder().encode(JSON.stringify(approval));
   const pin = await sha256Hex(approvalBytes);
   await service.registerApproval(pin,approvalBytes,evidence,"reviewer","owner-reviewer");
@@ -103,6 +104,7 @@ async function setup({transport = async () => ({audio:makeWav(),mime:"audio/wav"
     model:"gemini-3.8-flash-tts", reference_sha256:"a".repeat(64),
     purpose:"episode_narration", text, style:"documentário, pausado",
   };
+  if (requestRoute !== null) request.route = requestRoute;
   return {service,store,request,pin,setNow:value=>{now=value;}};
 }
 
@@ -304,4 +306,131 @@ test("concurrent append requests using the same head cannot both commit", async 
   assert.equal(results.filter(x=>x.status==="fulfilled").length,1);
   assert.equal(results.filter(x=>x.status==="rejected"&&x.reason.status===409).length,1);
   assert.equal((await service.snapshot(CAPTURE_STREAM)).sequence,1);
+});
+
+import { generateDeveloperTts, probeDeveloperTts } from "../src/gemini-developer.mjs";
+
+const developerEnv = {
+  TTS_ROUTE:"developer-free", TTS_ENABLED:"true", TTS_BILLING_ACKNOWLEDGED:"false",
+  TTS_FREE_PROJECT_ACKNOWLEDGED:"I_VERIFIED_UNBILLED_GEMINI_PROJECT",
+  GEMINI_API_KEY:"synthetic-test-key",
+};
+test("Developer route requires explicit unbilled project and rejects mixed billing mode", () => {
+  assert.equal(ttsEnabled(developerEnv),true);
+  for (const override of [
+    {TTS_ENABLED:"false"}, {TTS_FREE_PROJECT_ACKNOWLEDGED:"false"},
+    {TTS_BILLING_ACKNOWLEDGED:"I_ACKNOWLEDGE_BILLABLE_TTS"},
+    {GEMINI_API_KEY:""}, {TTS_ROUTE:"unknown"},
+  ]) assert.equal(ttsEnabled({...developerEnv,...override}),false);
+});
+test("Developer route uses only authenticated Interactions request with Charon and exact text", async () => {
+  const request = {route:"developer-free",model:"gemini-3.8-flash-tts",voice:"Charon",text:"Teste editorial.",style:"documentary"};
+  let calls = 0;
+  const result = await generateDeveloperTts(request,developerEnv,async (url, options) => {
+    calls++;
+    assert.equal(url,"https://generativelanguage.googleapis.com/v1beta/interactions");
+    assert.equal(options.redirect,"manual");
+    assert.equal(options.headers["x-goog-api-key"],developerEnv.GEMINI_API_KEY);
+    const body = JSON.parse(options.body);
+    assert.deepEqual(body.response_format,{type:"audio",mime_type:"audio/wav",sample_rate:24000});
+    assert.deepEqual(body.generation_config.speech_config,[{voice:"Charon"}]);
+    assert.equal(body.input[0].content[0].text,request.text);
+    assert.equal(body.input[0].content[0].annotations[0].style,request.style);
+    return Response.json({steps:[{type:"model_output",content:[{type:"audio",mime_type:"audio/wav",data:"AQID"}]}]});
+  });
+  assert.equal(calls,1);
+  assert.deepEqual([...result.audio],[1,2,3]);
+});
+test("Developer transport refuses disabled configuration, quota failure and wrong response format without fallback", async () => {
+  const request = {route:"developer-free",model:"gemini-3.8-flash-tts",voice:"Charon",text:"Teste",style:"documentary"};
+  let calls = 0;
+  const fail = async () => { calls++; return new Response(null,{status:429}); };
+  await assert.rejects(generateDeveloperTts(request,{...developerEnv,TTS_ENABLED:"false"},fail));
+  assert.equal(calls,0);
+  await assert.rejects(generateDeveloperTts(request,developerEnv,fail));
+  assert.equal(calls,1);
+  await assert.rejects(generateDeveloperTts(request,developerEnv,async () => Response.json({
+    steps:[{type:"model_output",content:[{type:"audio",mime_type:"audio/mpeg",data:"AQID"}]}],
+  })));
+});
+
+test("Developer dispatch retains approval, receipt, exact WAV validation and replay prevention", async () => {
+  for (const sampleRate of [48_000,24_000]) {
+    let calls = 0;
+    const audio = makeWav({sampleRate});
+    const transport = request => generateDeveloperTts(request,developerEnv,async () => {
+      calls++;
+      return Response.json({steps:[{type:"model_output",content:[{
+        type:"audio",mime_type:"audio/wav",data:btoa(String.fromCharCode(...audio)),
+      }]}]});
+    });
+    const {service,request} = await setup({overrideEnv:developerEnv,transport,approvalRoute:"developer-free",requestRoute:"developer-free"});
+    const ticket = await service.issueTicket(request,"app");
+    if (sampleRate === 24_000) {
+      const result = await service.dispatch(ticket,request,"app");
+      assert.equal(result.audio_sha256,await sha256Hex(audio));
+      assert.equal(service.operationStatus(request.operation_id,"app").status,"COMPLETED");
+    } else {
+      await assert.rejects(service.dispatch(ticket,request,"app"));
+      assert.equal(service.operationStatus(request.operation_id,"app").status,"UNCERTAIN");
+    }
+    await assert.rejects(service.dispatch(ticket,request,"app"));
+    assert.equal(calls,1);
+  }
+});
+
+test("free route requires matching explicit approved route and rejects paid transport", async () => {
+  for (const [overrideEnv,approvalRoute,requestRoute] of [
+    [developerEnv,null,"developer-free"],
+    [developerEnv,"developer-free",null],
+    [null,"developer-free","developer-free"],
+  ]) {
+    let calls=0;
+    const {service,request}=await setup({overrideEnv,approvalRoute,requestRoute,
+      transport:async()=>{calls++;return {audio:makeWav(),mime:"audio/wav"};}});
+    await assert.rejects(service.issueTicket(request,"app"),error=>error.status===403);
+    assert.equal(calls,0);
+  }
+});
+
+test("Developer failure retains only safe diagnostic code and still blocks replay", async () => {
+  let calls = 0;
+  const transport = request => generateDeveloperTts(request,developerEnv,async () => {
+    calls++;
+    return new Response("private upstream response synthetic-test-key",{status:403});
+  });
+  const {service,request} = await setup({overrideEnv:developerEnv,transport,approvalRoute:"developer-free",requestRoute:"developer-free"});
+  const ticket = await service.issueTicket(request,"app");
+  await assert.rejects(service.dispatch(ticket,request,"app"), error => error.dispatchState === "uncertain");
+  const op = service.operationStatus(request.operation_id,"app");
+  assert.equal(op.status,"UNCERTAIN");
+  assert.equal(op.failure_code,"developer_http_403");
+  assert.ok(!JSON.stringify(op).includes("synthetic-test-key"));
+  await assert.rejects(service.dispatch(ticket,request,"app"));
+  assert.equal(calls,1);
+});
+
+test("Developer preflight preserves native fetch receiver and performs only GET", async () => {
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = function(url, options) {
+    assert.equal(this,globalThis);
+    assert.equal(url,"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts");
+    assert.equal(options.method,"GET");
+    assert.equal(options.redirect,"manual");
+    assert.equal(options.headers["x-goog-api-key"],developerEnv.GEMINI_API_KEY);
+    calls++;
+    return Promise.resolve(new Response("model metadata",{status:200}));
+  };
+  try {
+    assert.deepEqual(await probeDeveloperTts(developerEnv),{ok:true, code:"model_reachable",http:200});
+    assert.deepEqual(await probeDeveloperTts({...developerEnv,TTS_ENABLED:"false"}),{ok:false,code:"developer_disabled"});
+    assert.equal(calls,1);
+  } finally { globalThis.fetch = original; }
+});
+
+test("Developer preflight returns only safe codes and never follows redirects", async () => {
+  const redirect = await probeDeveloperTts(developerEnv, async () => new Response("private",{status:302,headers:{Location:"https://example.com"}}));
+  assert.deepEqual(redirect,{ok:false,code:"developer_http_302",http:302});
+  assert.deepEqual(await probeDeveloperTts(developerEnv,async () => {throw new TypeError("Illegal invocation");}),{ok:false,code:"developer_fetch_binding"});
 });

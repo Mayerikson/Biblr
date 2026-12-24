@@ -161,7 +161,9 @@ def _pipeline(cfg, args, demo: bool = False) -> Pipeline:
     return Pipeline(cfg, providers=providers, live=getattr(args, "live", False),
                     tts_live=getattr(args, "tts_live", False),
                     images_live=getattr(args, "images_live", False),
-                    image_scene_ids=getattr(args, "image_scenes", None))
+                    image_scene_ids=getattr(args, "image_scenes", None),
+                    retry_charon=(args.retry_charon_scene, args.reviewer)
+                    if getattr(args, "retry_charon_scene", None) else None)
 
 
 def cmd_run(cfg, args) -> int:
@@ -170,6 +172,11 @@ def cmd_run(cfg, args) -> int:
                     or args.live or args.tts_live or args.images_live or args.image_scenes
                     or args.publicar_em):
         print("--rebuild-storyboard exige --episode e aceita apenas a etapa STORYBOARD, sem opções de mídia ou publicação", file=sys.stderr)
+        return 2
+    if getattr(args, "retry_charon_scene", None) and (
+            not args.episode or not args.reviewer or (args.until or "").upper() != "NARRACAO" or not args.tts_live
+            or args.live or args.images_live or args.image_scenes or args.publicar_em or rebuild):
+        print("--retry-charon-scene exige --episode, --reviewer, --until NARRACAO e --tts-live, sem imagens ou publicação", file=sys.stderr)
         return 2
     pipe = _pipeline(cfg, args)
     ids = [args.episode.upper()] if args.episode else [e["id"] for e in pipe.state.episodes()
@@ -1138,6 +1145,9 @@ def main(argv: list[str] | None = None) -> int:
                    help="autoriza chamadas pagas de TTS (independente de --live; exige voz aprovada e teto de custo)")
     r.add_argument("--images-live", action="store_true",
                    help="autoriza geração paga de imagens Cloudflare (independente de --live e --tts-live; respeita limites)")
+    r.add_argument("--retry-charon-scene", type=int, metavar="CENA",
+                   help="autoriza UMA nova tentativa da Charon gratuita numa cena com resultado incerto")
+    r.add_argument("--reviewer", help="revisor da autorização Charon vigente, exigido por --retry-charon-scene")
     r.add_argument("--image-scenes", type=_parse_image_scenes,
                    help="IDs das cenas a processar, separados por vírgula (ex.: 1,8,10); padrão: todas")
     r.add_argument("--publicar-em", help="agendamento ISO 8601 UTC, ex.: 2026-12-01T21:00:00Z")
