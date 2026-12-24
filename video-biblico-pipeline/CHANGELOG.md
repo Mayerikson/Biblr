@@ -1,3 +1,7 @@
+## 2026-12-24 — Encerramento do MVP 2
+
+[Registro completo](docs/checkpoints/MVP2-CLOSURE-2026-12-24.md). Decisão do owner, efetiva ao integrar esta PR: o MVP 2 termina sem o resultado desejado, porque entrega imagens com movimento de câmera e não vídeo. O roteiro fiel à história aprovada fica como defeito documentado, sem correção agora.
+
 ## 2026-12-24 — B5: narração longa demais é cortada por frases
 
 [Guia](docs/STUDIO.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Quando uma ficção passa do tempo, o modelo ordena as frases por importância e o código corta frases inteiras até caber. Antes, a segunda tentativa podia devolver o mesmo texto e o episódio parava.
