@@ -961,3 +961,5 @@ class Pipeline:
             info["reason"] = "DRY_RUN: publish_plan.json gerado; nada foi enviado"
             if plan.get("pendencias_licenca"):
                 info["reason"] += f" ({len(plan['pendencias_licenca'])} licença(s) pendente(s); --live será bloqueado)"
+            if plan.get("pendencias_qualidade"):
+                info["reason"] += " (relatório técnico com pendência; --live será bloqueado)"

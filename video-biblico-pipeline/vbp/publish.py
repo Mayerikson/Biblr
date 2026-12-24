@@ -1,7 +1,8 @@
 """Etapa PUBLICACAO (YouTube Data API v3).
 
 - DRY_RUN (padrão): só grava publish_plan.json com os metadados — nada sai da máquina.
-- LIVE: exige --live na CLI, aprovação válida e envia SEMPRE como 'private' (ou agendado com publishAt).
+- LIVE: exige --live na CLI, aprovação válida, licenças registradas e relatório do mesmo vídeo sem falha
+  crítica; envia SEMPRE como 'private' (ou agendado com publishAt).
   O agendamento usa o próprio YouTube: não precisamos de servidor/cron (ver ADR-006).
 - Dependências opcionais: google-api-python-client, google-auth-oauthlib (requirements-optional.txt).
 """
@@ -14,6 +15,7 @@ from typing import Callable
 
 from .assets import check_licenses
 from .obs import StageResult
+from .state import sha256_file
 
 
 def normalize_publish_at(value: str) -> str:
@@ -61,17 +63,35 @@ def build_metadata(ep_dir: Path, cfg, publish_at: str | None = None) -> dict:
     }
 
 
+def report_problems(ep_dir: Path) -> list[str]:
+    """Falhas do relatório técnico deste exato video.mp4. Sem relatório válido, também é pendência."""
+    from .episode_report import SCHEMA
+    video = ep_dir / "video.mp4"
+    try:
+        report = json.loads((ep_dir / "relatorio.json").read_text(encoding="utf-8"))
+        if report["schema"] != SCHEMA or report["video_sha256"] != sha256_file(video):
+            return ["relatório de outro vídeo ou versão; refaça com episode-report"]
+        if report["status"] == "READY_FOR_HUMAN_REVIEW" and report["falhas_criticas"] == []:
+            return []
+        return [str(f) for f in report["falhas_criticas"]] or ["relatório sem situação válida"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return ["relatório ausente ou ilegível; refaça com episode-report"]
+
+
 def publish(ep_dir: Path, cfg, live: bool, publish_at: str | None = None,
             on_uploaded: Callable[[str], None] | None = None) -> dict:
     meta = build_metadata(ep_dir, cfg, publish_at)
     plan = {"modo": "LIVE" if live else "DRY_RUN", "video": str(ep_dir / "video.mp4"),
             "thumbnail": str(ep_dir / "thumbnail.png"), "legendas": str(ep_dir / "legendas.srt"), "metadata": meta,
-            "pendencias_licenca": check_licenses(ep_dir)[0]}
+            "pendencias_licenca": check_licenses(ep_dir)[0],
+            "pendencias_qualidade": report_problems(ep_dir)}
     (ep_dir / "publish_plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     if not live:
         return {**plan, "video_id": None}
     if plan["pendencias_licenca"]:
         raise StageResult("BLOCKED", "licenças pendentes: " + "; ".join(plan["pendencias_licenca"][:3]))
+    if plan["pendencias_qualidade"]:
+        raise StageResult("BLOCKED", "relatório técnico reprovado: " + "; ".join(plan["pendencias_qualidade"][:3]))
     try:
         from google.oauth2.credentials import Credentials
         from google_auth_oauthlib.flow import InstalledAppFlow

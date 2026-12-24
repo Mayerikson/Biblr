@@ -16,6 +16,16 @@ provisória e narração silenciosa são falhas críticas. Avaliação artístic
 direitos comerciais ficam `NOT_ASSESSED` até uma pessoa conferir. Problema no
 relatório não descarta o vídeo: fica registrado como `episode_report_failed`.
 
+O envio `--live` é recusado quando:
+
+- falta o relatório, ele é de outro vídeo ou tem falha crítica;
+- alguma imagem ou áudio gerado não tem a licença do modelo registrada para aquele arquivo, ou a licença proíbe uso comercial.
+
+A licença vem do registro gravado pelo motor, de `vbp assets add` ou de uma linha com o nome exato em
+`licencas.csv`. Imagens do Cloudflare saem sem licença de propósito, enquanto a issue #160 estiver aberta.
+O DRY_RUN continua disponível e lista as pendências em `publish_plan.json`. Isso confere registros; não é
+parecer jurídico nem aprovação artística.
+
 ```powershell
 python scripts\vbp.py episode-report EP001   # refaz o relatório
 python scripts\vbp.py episode-report         # repetibilidade; mínimo de 3 episódios distintos

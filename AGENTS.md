@@ -10,7 +10,7 @@ Before starting any work, read:
 
 ## Current portfolio constraint
 
-Portfolio WIP limit is one principal delivery. The current principal delivery is read from the canonical AVP YAML. As of 2026-12-19 it is BIBLR-MVP2-MOTION-001 ACTIVE (Founder reprioritization, AVP #39/#40); ICS paused and PIA frozen. The earlier ICS-OR-001-HOMOLOGATION statement is superseded.
+Portfolio WIP limit is one principal delivery. The current principal delivery is read from the canonical AVP YAML. This file does not repeat it, so the two cannot disagree. Earlier statements here naming a specific delivery are superseded.
 
 Preserve Biblr's roadmap, code, evidence and current project state. Proceed only within the active Founder-approved delivery; do not start unrelated work or expand scope.
 
