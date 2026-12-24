@@ -52,6 +52,7 @@ Contagem das entregas marcadas ✓ acima, sem peso. Substitui os ~70% antigos.
 | P1 | Decidir #147 e #148: rebase ou fechamento | PR pronta ou encerrada | R$ 0 | owner |
 | P1 | Escuta comparada das vozes | tabela de tons confirmada ou trocada | R$ 0 | owner |
 | P2 | Publicar o coletor (#202) e observar 7 dias | dados reais de BR e US | R$ 0 na cota | owner |
+| P2 | Avaliar os formatos virais da #346 em lotes pequenos | CTR e retenção reais contra uma linha de base | R$ 0 | canal e autorização do owner |
 | P2 | Ligar ou remover os módulos sem uso que a #338 não usa | grafo sem órfãos | R$ 0 | #338 |
 | P3 | Fechar PRs substituídas e limpar branches já integradas (#27) | lista aprovada pelo owner | R$ 0 | owner |
 | P3 | Remover a cópia `biblr/Biblr-main` | nenhum uso encontrado | R$ 0 | owner |
