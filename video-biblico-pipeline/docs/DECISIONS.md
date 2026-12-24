@@ -263,3 +263,22 @@ their exact hash. Wan stays disabled and requires a pinned cache manifest.
 
 Rejected: automating Colab sessions (fragile, and against free-tier intent),
 automatic retries, and accepting clips without a person. Rollback: `enabled = false`.
+
+## ADR — bounded autonomy and a separate technical approval (2026-12-23)
+
+Decision: the owner's "Prompt Master V2" asks for a persistent execution policy and
+for automatic approval by technical criteria as a category distinct from human
+approval. `vbp/autonomy.py` implements both. This amends the "human gate before
+images and render" rule only for original fiction, only inside a valid policy, and
+only for production to be reviewed. Publication still needs the human approval,
+which the engine cannot create.
+
+Decision: add the `ficcao` content type with its own prompts, so the engine can
+tell original stories without Bible or documentary assumptions.
+
+Decision: draw scenes in parallel on GitHub-hosted runners with pinned open
+weights, and accept an image only when its bytes and prompt match the storyboard.
+
+Rejected: a second autopilot, storing technical decisions in `approvals`, technical
+approval for biblical or sourced content, and any spend above BRL 0. Rollback: set
+`[autonomia] enabled = false` (the default) or revert.

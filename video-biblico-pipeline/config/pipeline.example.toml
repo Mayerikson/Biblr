@@ -39,7 +39,7 @@ max_assessments = 48
 
 [roteiro]
 geracao_segmentada = true       # plano + seções + metadados em chamadas menores, com retomada
-tipo_conteudo = "biblico"      # biblico | documental
+tipo_conteudo = "biblico"      # biblico | documental | ficcao (história original, sem fontes)
 secoes_min = 6
 secoes_max = 8
 tolerancia_palavras = 0.35       # aceita ±35% em relação à duração-alvo
@@ -58,6 +58,7 @@ temperatura_storyboard = 0.3
 tipo = "openai_compat"           # Ollama, LM Studio, Groq, OpenRouter…
 base_url = "http://localhost:11434/v1"
 modelo = "qwen2.5:14b"
+raciocinio = ""                  # none | low | medium | high, em modelos que pensam antes de responder
 api_key_env = ""                 # vazio = sem chave (local)
 custo_por_1k_tokens_brl = 0.0
 allow_zero_cost = true        # somente inferência local; provedores remotos exigem preço verificado
@@ -116,6 +117,13 @@ estilo = "pintura digital cinematográfica, luz dramática, paleta terrosa, anti
 a1111_url = "http://127.0.0.1:7860"
 passos = 28
 # Cloudflare Workers AI: chamadas pagas somente com `vbp run --images-live`.
+a1111_modelo = ""                # nome do modelo carregado no servidor local, para a procedência
+a1111_licenca = ""               # licença do modelo, depois de conferida
+a1111_largura = 1344
+a1111_altura = 768
+a1111_timeout_s = 600
+inspetor = false                 # modelo local com visão confere cada quadro e pede um redesenho se falhar
+inspetor_modelo = "gemma4:12b"
 cloudflare_model = "@cf/black-forest-labs/flux-2-klein-4b"
 cloudflare_account_id_env = "CLOUDFLARE_ACCOUNT_ID"
 cloudflare_api_token_env = "CLOUDFLARE_API_TOKEN"
@@ -139,7 +147,7 @@ seed = 2045
 provedor = "silencio"            # silencio | externo | kokoro | piper | edge | elevenlabs | gemini | fish | google_cloud | azure
 edge_voz = "pt-BR-AntonioNeural" # só para "edge" (pip install edge-tts; envia o texto a um serviço online)
 piper_modelo = ""                # caminho do .onnx do Piper
-kokoro_voz = "pm_alex"           # voz local gratuita: pm_alex | pm_santa | pf_dora (`vbp voice setup-kokoro`)
+kokoro_voz = "pm_alex"           # voz local gratuita: pm_alex | pm_santa | pf_dora | auto, pelo tom da ficção (`vbp voice setup-kokoro`)
 kokoro_velocidade = 0.9
 kokoro_pausa_s = 0.5             # respiro no fim de cada cena
 voice_profile = "m-documentario-45" # perfil independente; para optar por Charon consulte pipeline.charon.example.toml
@@ -204,3 +212,13 @@ capabilities = ["video_production"]
 operations = ["image_to_video"]
 quality_score = 0.0
 commercial_use = false
+
+# Som ambiente gerado pelo próprio motor, abaixo da voz. Exige video.continuous_shot_clock.
+[audio]
+ambiente = false
+ambiente_db = 0                  # -30 a 12
+
+# Autorização permanente do owner para o motor trabalhar sem perguntar. Veja docs/AUTONOMY.md.
+[autonomia]
+enabled = false
+arquivo = "config/autonomia.toml"

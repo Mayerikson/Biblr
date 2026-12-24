@@ -149,7 +149,11 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     for sc in selected_scenes:
         stem = scene_name(sc["id"])
         key = sha256_text(provider, sc["prompt_imagem"], str(sc["seed"]), f"{w}x{h}",
-                          str(cfg.get_path("imagens.cloudflare_model", "")) if provider == "cloudflare" else "")
+                          str(cfg.get_path("imagens.cloudflare_model", "")) if provider == "cloudflare" else
+                          # Changing the local model, size or steps makes a different picture.
+                          "|".join(str(cfg.get_path(f"imagens.{k}", "")) for k in (
+                              "a1111_modelo", "a1111_largura", "a1111_altura", "passos"))
+                          if provider == "a1111" else "")
         found = _find(folder, stem, IMG_EXT)
         if found and files.reusable(stem, found, key):
             reused += 1
@@ -159,9 +163,22 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             files.record(stem, folder / f"{stem}.png", key, generated=True)
             made += 1
         elif provider == "a1111":
-            _a1111(folder / f"{stem}.png", sc, cfg)
+            from .frame_inspector import inspect
+            # One redraw with another seed when the inspector finds a defect.
+            for attempt in range(2):
+                drawn = {**sc, "seed": sc["seed"] + 1000 * attempt}
+                _a1111(folder / f"{stem}.png", drawn, cfg)
+                seen = inspect(folder / f"{stem}.png", sc, cfg)
+                made += 1
+                if seen["status"] != "FAIL":
+                    break
+            (folder / f"{stem}.png.json").write_text(json.dumps({
+                "provider": "local_a1111", "model": str(cfg.get_path("imagens.a1111_modelo", "") or "NAO_INFORMADO"),
+                "license": str(cfg.get_path("imagens.a1111_licenca", "") or "NAO_REGISTRADA"),
+                "seed": drawn["seed"], "tentativas": attempt + 1, "inspecao": seen, "prompt_sha256": sha256_text(sc["prompt_imagem"]),
+                "image_sha256": sha256_file(folder / f"{stem}.png"),
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
             files.record(stem, folder / f"{stem}.png", key, generated=True)
-            made += 1
         elif provider == "cloudflare":
             jobs.append((stem, sc, key))
         else:
@@ -349,12 +366,15 @@ def _placeholder(path: Path, w: int, h: int, label: str) -> None:
 def _a1111(path: Path, scene: dict, cfg) -> None:
     url = cfg.get_path("imagens.a1111_url", "http://127.0.0.1:7860").rstrip("/") + "/sdapi/v1/txt2img"
     body = {"prompt": scene["prompt_imagem"], "seed": scene["seed"], "steps": int(cfg.get_path("imagens.passos", 28)),
-            "width": 1344, "height": 768,
+            "width": int(cfg.get_path("imagens.a1111_largura", 1344)),
+            "height": int(cfg.get_path("imagens.a1111_altura", 768)),
             "negative_prompt": "texto, letras, marca d'água, deformado, sangue, violência gráfica, anacronismo"}
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as resp:
+    with urllib.request.urlopen(req, timeout=int(cfg.get_path("imagens.a1111_timeout_s", 600))) as resp:
         data = json.loads(resp.read().decode())
-    path.write_bytes(base64.b64decode(data["images"][0]))
+    image = base64.b64decode(data["images"][0])
+    _validate_generated_image(image)
+    path.write_bytes(image)
 
 
 # ------------------------------------------------------------------ narração
@@ -707,7 +727,7 @@ def make_narration(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
     if provider == "kokoro":
         from . import local_tts
         try:
-            kokoro = local_tts.options(cfg)
+            kokoro = local_tts.options(cfg, board.get("tom"))
         except local_tts.LocalVoiceUnavailable as exc:
             raise StageResult("BLOCKED", str(exc)) from None
     voice = local_tts.identity(kokoro) if kokoro else {"piper": cfg.get_path("narracao.piper_modelo", ""),
@@ -770,12 +790,43 @@ def _fmt_ts(sec: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
+def caption_chunks(words: list[str], max_words: int) -> list[list[str]]:
+    """Captions follow sentences and split evenly, so no word flashes alone on screen."""
+    sentences, current = [], []
+    for word in words:
+        current.append(word)
+        if word.rstrip("\"'”’)»")[-1:] in tuple(".!?…"):
+            sentences.append(current)
+            current = []
+    if current:
+        sentences.append(current)
+    merged: list[list[str]] = []
+    for sentence in sentences:
+        if merged and min(len(sentence), len(merged[-1])) < 4 and len(sentence) + len(merged[-1]) <= max_words:
+            merged[-1] = merged[-1] + sentence
+        else:
+            merged.append(sentence)
+    chunks = []
+    for sentence in merged:
+        parts, start = math.ceil(len(sentence) / max_words), 0
+        for part in range(1, parts + 1):
+            end = round(len(sentence) * part / parts)
+            if part < parts:  # prefer a pause near the even split
+                near = [i for i in (end, end - 1, end + 1, end - 2, end + 2)
+                        if start < i <= start + max_words and len(sentence) - i <= (parts - part) * max_words
+                        and sentence[i - 1][-1:] in tuple(",;:—")]
+                end = near[0] if near else end
+            chunks.append(sentence[start:end])
+            start = end
+    return chunks
+
+
 def build_srt(scenes_with_duration: list[tuple[str, float]], max_words: int = 12) -> str:
     """Legenda determinística: o tempo de cada bloco é proporcional às palavras dentro da cena."""
     out, idx, t = [], 1, 0.0
     for text, dur in scenes_with_duration:
         words = text.split()
-        chunks = [words[i:i + max_words] for i in range(0, len(words), max_words)] or [[""]]
+        chunks = caption_chunks(words, max_words) or [[""]]
         total = sum(len(c) for c in chunks) or 1
         for chunk in chunks:
             seg = dur * len(chunk) / total
@@ -1062,6 +1113,13 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
             concatenate_pcm(pcm_parts, continuous)
         except (OSError, ValueError) as exc:
             raise StageResult("BLOCKED", "incompatible continuous PCM audio") from exc
+        if cfg.get_path("audio.ambiente", False) is True:
+            from .sound_bed import filter_graph
+            mixed = audio_staging / "mixed.wav"
+            graph = filter_graph(board, sum(d for _, d in durations), float(cfg.get_path("audio.ambiente_db", 0)))
+            render_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(continuous), "-filter_complex", graph,
+                        "-map", "[mix]", "-ar", "48000", "-ac", "1", "-c:a", "pcm_s24le", str(mixed)])
+            continuous = mixed
         render_run(["ffmpeg","-y","-loglevel","error","-i",str(raw),"-i",str(continuous),
                     "-i",str(srt),"-map","0:v","-map","1:a","-map","2:s",
                     "-c:v","copy","-c:a","aac","-b:a","192k","-c:s","mov_text",

@@ -108,6 +108,16 @@ def quality(ep_dir: Path, board: dict, cfg) -> list[dict]:
     voice = cfg.get_path("narracao.provedor", "silencio")
     add("narracao_real", "FAIL" if voice == "silencio" else "PASS",
         "áudio de teste, sem voz" if voice == "silencio" else voice)
+    looks = {}
+    for scene in drawn:
+        sidecar = ep_dir / "imagens" / f"cena_{scene['id']:03d}.png.json"
+        found = json.loads(sidecar.read_text(encoding="utf-8")).get("inspecao") if sidecar.is_file() else None
+        looks[scene["id"]] = found if isinstance(found, dict) else {"status": "NOT_RUN"}
+    broken = [f"cena {i}: {', '.join(v['problemas'])}" for i, v in looks.items() if v["status"] == "FAIL"]
+    unseen = [i for i, v in looks.items() if v["status"] == "NOT_RUN"]
+    add("inspecao_dos_quadros", "FAIL" if broken else "NOT_RUN" if unseen else "PASS",
+        "; ".join(broken) or (f"{len(unseen)} quadro(s) sem inspeção" if unseen else
+                              f"{len(looks)} quadros conferidos por modelo local"))
     try:
         from PIL import Image
         from .thumbnail import fingerprint, similar

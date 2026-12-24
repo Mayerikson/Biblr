@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 from .bible_refs import find_refs, parse_ref
@@ -81,6 +82,8 @@ def validate_script(
         return checks
     required = ["titulo", "texto_thumbnail", "gancho", "momento_pov", "cta_compartilhamento",
                 "secoes", "conclusao", "descricao_youtube"]
+    if is_fiction(cfg):
+        required = [k for k in required if k not in ("momento_pov", "cta_compartilhamento")]
     missing = [k for k in required if not script.get(k)]
     add("campos_obrigatorios", not missing, f"faltando: {missing}" if missing else "")
     secoes = script.get("secoes") or []
@@ -109,6 +112,19 @@ def validate_script(
         add("referencia_por_secao", not sections_without_ref,
             f"seções sem fonte: {sections_without_ref}" if sections_without_ref else "")
         add("referencias_validas", not invalid_refs, "; ".join(invalid_refs))
+    elif content_type == "ficcao":
+        told = " ".join(str(sec.get("texto", "")) for sec in secoes)
+        claimed = find_refs(told) or re.search(r"\d+:\d+", told) or any(sec.get("referencias") for sec in secoes)
+        add("ficcao_sem_fontes", not claimed, "ficção não pode citar fontes ou versículos" if claimed else "")
+        disclosed = re.search(r"fic[çc][ãa]o", str(script.get("descricao_youtube", "")).lower())
+        hits = sorted({m.group(0).lower() for m in SENSITIVE.finditer(told + " " + str(script.get("gancho", ""))
+                                                                      + " " + str(script.get("conclusao", "")))})
+        add("conteudo_para_todos", not hits,
+            f"troque a ação que envolve {', '.join(hits)} por outra sem ferimento" if hits else "")
+        from .local_tts import TONES
+        tone = str(script.get("tom", "intimo")).lower()
+        add("tom_narrativo", tone in TONES, f"tom deve ser um de {', '.join(TONES)}")
+        add("ficcao_declarada", bool(disclosed), "" if disclosed else "a descrição precisa dizer que é ficção")
     else:
         invalid_refs, sections_without_ref = [], []
         for i, sec in enumerate(secoes, 1):
@@ -148,9 +164,10 @@ def validate_script(
     full_spoken = full_text(script)
     pov = str(script.get("momento_pov", "")).strip()
     cta = str(script.get("cta_compartilhamento", "")).strip()
-    add("pov_integrado_ao_roteiro", bool(pov) and pov in full_spoken,
+    optional = is_fiction(cfg)
+    add("pov_integrado_ao_roteiro", (optional and not pov) or bool(pov) and pov in full_spoken,
         "momento_pov deve ser um trecho literal do texto falado")
-    add("cta_integrado_a_conclusao", bool(cta) and cta in str(script.get("conclusao", "")),
+    add("cta_integrado_a_conclusao", (optional and not cta) or bool(cta) and cta in str(script.get("conclusao", "")),
         "cta_compartilhamento deve aparecer literalmente na conclusão")
 
     # Documentary safeguards are deterministic and do not replace human review.
@@ -187,16 +204,74 @@ def failed(checks: list[dict]) -> list[dict]:
     return [c for c in checks if c["status"] == "FAIL"]
 
 
-def build_prompt(episode: dict, cfg, feedback: str = "") -> str:
-    tpl = (ROOT / "prompts" / "roteiro.md").read_text(encoding="utf-8")
+# Autonomous stories stay suitable for a general audience: no injury, self-harm, sex or gore.
+SENSITIVE = re.compile(
+    r"\b(?:sangu\w*|sangr\w*|ferid[ao]s? abert\w*|cadáver\w*|suic[ií]d\w*|enforc\w*|mutil\w*|decapit\w*|estupr\w*|"
+    r"nu[as]?|cort(?:a|ou|ar)(?:-se| a própria| o próprio| os próprios| as próprias)|"
+    r"blood\w*|bleed\w*|wound\w*|corpse\w*|suicid\w*|hang(?:ed|ing) himself|naked|nude|gore|"
+    r"cutting (?:his|her) (?:own )?(?:hand|palm|arm|wrist|finger))\b", re.I)
+
+
+def is_fiction(cfg) -> bool:
+    return str(cfg.get_path("roteiro.tipo_conteudo", "biblico")).lower() == "ficcao"
+
+
+def tidy_fiction(script: object) -> object:
+    """Fix form, never the story: a leading article is dropped from a long thumbnail text."""
+    if not isinstance(script, dict):
+        return script
+    words = str(script.get("texto_thumbnail", "")).replace(",", " ").split()
+    if len(words) > 3 and words[0].casefold() in {"o", "a", "os", "as", "um", "uma"}:
+        words = words[1:]
+    result = {**script, "texto_thumbnail": " ".join(words).upper()}
+    if isinstance(script.get("tom"), str):  # "Íntimo" and "intimo" are the same tone
+        plain = unicodedata.normalize("NFKD", script["tom"].strip().lower())
+        result["tom"] = "".join(ch for ch in plain if not unicodedata.combining(ch))
+    return result
+
+
+def replace_words(script: dict, changes: object, allowed: list[str]) -> dict:
+    """Swap single words the dictionary rejected; nothing else in the story moves."""
+    pairs = {old: new.strip() for old, new in changes.items()
+             if old in allowed and isinstance(new, str) and re.fullmatch(r"[^\W\d_]+(?:-[^\W\d_]+)*", new.strip())} \
+        if isinstance(changes, dict) else {}
+
+    def fix(text: str) -> str:
+        for old, new in pairs.items():
+            text = re.sub(rf"(?<!\w){re.escape(old)}(?!\w)", new, text)
+        return text
+    return {**script, "gancho": fix(script["gancho"]), "conclusao": fix(script["conclusao"]),
+            "secoes": [{**section, "texto": fix(section["texto"])} for section in script["secoes"]]}
+
+
+def fiction_prompt(name: str, episode: dict, cfg, idea: object = None, script: object = None) -> str:
+    """The two extra passes of an original story: solve it first, then edit it."""
+    target = target_words(cfg)
+    tolerance = float(cfg.get_path("roteiro.tolerancia_palavras", 0.35)) / 2
+    return render_template((ROOT / "prompts" / f"{name}.md").read_text(encoding="utf-8"), {
+        "DADOS": json.dumps({k: episode[k] for k in ("titulo", "tema", "personagens")}, ensure_ascii=False, indent=2),
+        "IDEIA": json.dumps(idea, ensure_ascii=False, indent=2),
+        "ROTEIRO": json.dumps(script, ensure_ascii=False, indent=2),
+        "PALAVRAS_MIN": round(target * (1 - tolerance)), "PALAVRAS_MAX": round(target * (1 + tolerance)),
+    })
+
+
+def build_prompt(episode: dict, cfg, feedback: str = "", idea: object = None) -> str:
+    fiction = is_fiction(cfg)
+    tpl = (ROOT / "prompts" / ("ficcao.md" if fiction else "roteiro.md")).read_text(encoding="utf-8")
     editorial = (ROOT / "prompts" / "editorial.md").read_text(encoding="utf-8")
-    dados = json.dumps({k: episode[k] for k in ("id", "titulo", "tema", "referencias", "personagens")},
+    dados = json.dumps({k: episode[k] for k in ("id", "titulo", "tema", "referencias", "personagens")
+                        if not (fiction and k == "referencias")},
                        ensure_ascii=False, indent=2)
+    target = target_words(cfg)
+    tolerance = float(cfg.get_path("roteiro.tolerancia_palavras", 0.35)) / 2
     fb = ""
     if feedback:
         fb = "\n=== CORRIJA OS PROBLEMAS DA VERSÃO ANTERIOR ===\n" + feedback
     return render_template(tpl, {
-        "DURACAO_MIN": cfg.get_path("video.duracao_alvo_min", 12), "PALAVRAS_ALVO": target_words(cfg),
+        "DURACAO_MIN": cfg.get_path("video.duracao_alvo_min", 12), "PALAVRAS_ALVO": target,
+        "IDEIA": json.dumps(idea, ensure_ascii=False, indent=2) if idea else "(crie a partir dos dados)",
+        "PALAVRAS_MIN": round(target * (1 - tolerance)), "PALAVRAS_MAX": round(target * (1 + tolerance)),
         "EDITORIAL": editorial, "DADOS": dados, "SECOES_MIN": cfg.get_path("roteiro.secoes_min", 6),
         "SECOES_MAX": cfg.get_path("roteiro.secoes_max", 8), "FEEDBACK": fb,
     })
