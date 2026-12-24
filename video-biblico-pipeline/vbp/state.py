@@ -133,6 +133,23 @@ CREATE TABLE IF NOT EXISTS tts_jobs (
     PRIMARY KEY (run_id, scene)
 );
 
+CREATE TABLE IF NOT EXISTS tts_reviewed_retries (
+    original_run_id TEXT NOT NULL,
+    scene TEXT NOT NULL,
+    retry_run_id TEXT NOT NULL UNIQUE,
+    original_operation_id TEXT NOT NULL UNIQUE,
+    retry_operation_id TEXT NOT NULL UNIQUE,
+    reviewer TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (original_run_id, scene),
+    FOREIGN KEY (original_run_id, scene) REFERENCES tts_jobs(run_id, scene),
+    FOREIGN KEY (retry_run_id, scene) REFERENCES tts_jobs(run_id, scene)
+);
+CREATE TRIGGER IF NOT EXISTS tts_reviewed_retries_no_update
+BEFORE UPDATE ON tts_reviewed_retries BEGIN SELECT RAISE(ABORT, 'reviewed retries append-only'); END;
+CREATE TRIGGER IF NOT EXISTS tts_reviewed_retries_no_delete
+BEFORE DELETE ON tts_reviewed_retries BEGIN SELECT RAISE(ABORT, 'reviewed retries append-only'); END;
+
 CREATE TABLE IF NOT EXISTS tts_run_models (
     run_id TEXT PRIMARY KEY REFERENCES tts_runs(id),
     model TEXT NOT NULL
@@ -274,7 +291,9 @@ class State:
                  jobs: list[tuple[str, str, int]], ceiling: int,
                  status: str, reason: str | None, *, model: str = "", tariff: dict | None = None,
                  validate_tariff: Callable[[], None] | None = None,
-                 completed_artifacts: dict[str, str] | None = None) -> tuple[str, str, str | None]:
+                 completed_artifacts: dict[str, str] | None = None,
+                 retry_reviewer: str | None = None,
+                 retry_check: Callable[[str], str | None] | None = None) -> tuple[str, str, str | None]:
         """Record an estimate and atomically reserve eligible work."""
         run_id = uuid4().hex
         estimate = sum(cost for _, _, cost in jobs)
@@ -284,13 +303,16 @@ class State:
                 validate_tariff()
             history = conn.execute(
                 """SELECT j.scene, j.input_hash, j.status, r.status AS run_status,
-                          MAX(j.estimated_microusd, COALESCE(p.effective_microusd, 0)) AS booked_microusd
+                          r.id AS original_run_id, r.provider, m.model,
+                          j.estimated_microusd, MAX(j.estimated_microusd, COALESCE(p.effective_microusd, 0)) AS booked_microusd
                    FROM tts_jobs j JOIN tts_runs r ON r.id = j.run_id
+                   LEFT JOIN tts_run_models m ON m.run_id = r.id
                    LEFT JOIN tts_receipts p ON p.run_id = j.run_id AND p.scene = j.scene
                    WHERE r.episode_id = ? AND j.status IN ('RESERVED', 'STARTED', 'COMMITTED')
                    ORDER BY r.rowid""",
                 (episode_id,),
             ).fetchall()
+            retry_link = None
             active = status in ("RESERVED", "DRY_RUN", "PASS") and conn.execute(
                 "SELECT 1 FROM tts_runs WHERE episode_id = ? AND status = 'RESERVED'",
                 (episode_id,),
@@ -300,6 +322,32 @@ class State:
             elif status in ("RESERVED", "DRY_RUN"):
                 if sum(row["booked_microusd"] for row in history) + estimate > ceiling:
                     status, reason = "BLOCKED", "estimativa cumulativa de TTS excede teto do episódio"
+                elif retry_reviewer is not None:
+                    # Explicit one-time recovery; retain the original STARTED row and all booked cost.
+                    if (status != "RESERVED" or provider != "gemini" or model != "gemini-3.8-flash-tts"
+                            or ceiling != 0 or estimate != 0 or len(jobs) != 1
+                            or not isinstance(retry_reviewer, str) or not 0 < len(retry_reviewer.strip()) <= 120
+                            or retry_check is None):
+                        status, reason = "BLOCKED", "recuperação exige uma cena Charon gratuita, revisor e consulta remota"
+                    else:
+                        scene, key, _ = jobs[0]
+                        prior = [row for row in history if row["scene"] == scene]
+                        if (len(prior) != 1 or prior[0]["status"] != "STARTED"
+                                or prior[0]["run_status"] != "FAIL" or prior[0]["input_hash"] != key
+                                or prior[0]["provider"] != provider or prior[0]["model"] != model
+                                or prior[0]["estimated_microusd"] != 0):
+                            status, reason = "BLOCKED", "recuperação exige tentativa original incerta com mesmo conteúdo e modelo"
+                        else:
+                            old = prior[0]["original_run_id"]
+                            original_op = sha256_text(episode_id, scene, key)
+                            retry_op = sha256_text(original_op, "reviewed-retry-v1")
+                            if conn.execute("SELECT 1 FROM tts_reviewed_retries WHERE original_run_id=? AND scene=?",
+                                            (old, scene)).fetchone():
+                                status, reason = "BLOCKED", "recuperação já autorizada; não repetir"
+                            elif retry_check(original_op) != "UNCERTAIN" or retry_check(retry_op) is not None:
+                                status, reason = "BLOCKED", "autoridade remota não confirma recuperação elegível"
+                            else:
+                                retry_link = (old, scene, run_id, original_op, retry_op, retry_reviewer.strip(), now_iso())
                 elif {scene for scene, _, _ in jobs} & {
                     row["scene"] for row in history
                     if row["status"] == "STARTED" or (row["status"] == "COMMITTED" and row["run_status"] != "PASS")
@@ -335,6 +383,8 @@ class State:
                        VALUES (?, ?, ?, ?, 'RESERVED')""",
                     [(run_id, scene, key, cost) for scene, key, cost in jobs],
                 )
+                if retry_link is not None:
+                    conn.execute("INSERT INTO tts_reviewed_retries VALUES (?, ?, ?, ?, ?, ?, ?)", retry_link)
         return run_id, status, reason
 
     def record_capture(self, capture_id: str, digest: str, receipt_hash: str, external_hash: str) -> None:
