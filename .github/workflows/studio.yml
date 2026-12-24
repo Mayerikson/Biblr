@@ -24,9 +24,9 @@ permissions:
 concurrency: {group: "studio-${{ github.ref }}", cancel-in-progress: false}
 
 env:
-  EP_ID: ${{ inputs.id || 'GARRAFA001' }}
+  EP_ID: ${{ inputs.id || 'GARRAFA002' }}
   EP_TITLE: ${{ inputs.titulo || 'A garrafa que voltou' }}
-  EP_THEME: ${{ inputs.tema || 'Um pescador encontra no mar uma garrafa com um bilhete dentro. Ele coloca uma resposta e devolve a garrafa ao mar. No fim, é a resposta que encontra o pescador.' }}
+  EP_THEME: ${{ inputs.tema || 'Um pescador solitário acha na rede uma garrafa com um bilhete que pergunta se ainda existe alguém naquela praia. Ele responde desenhando o próprio cais no verso do bilhete, põe a única lanterna do barco como sinal no fim do cais e devolve a garrafa ao mar. Na última cena, uma mulher desembarca no cais iluminado com a garrafa na mão. A resposta encontrou o pescador.' }}
   EP_VOICE: ${{ inputs.voz || 'auto' }}
   EP_FORMAT: ${{ inputs.formato || 'vertical' }}
   EP_SOURCE: ${{ inputs.origem || '' }}
