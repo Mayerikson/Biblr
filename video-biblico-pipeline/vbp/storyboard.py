@@ -502,6 +502,8 @@ def apply_fiction_visuals(board: dict, data: object) -> list[int]:
             scene["plano"], scene["movimento"] = shot, SHOT_MOTION[shot]
         previous.append(scene["plano"])
         scene["quadro"] = {"imagem": picture, "lugar": ready["lugar"]}
+        if type(item.get("pessoas")) is int and 0 <= item["pessoas"] <= 20:
+            scene["quadro"]["pessoas"] = max(item["pessoas"], int(item.get("protagonista") is True))
         for key in ("protagonista", "objeto"):
             if item.get(key) is True:
                 scene["quadro"][key] = ready[key]

@@ -36,6 +36,8 @@ a1111_largura = 1024
 a1111_altura = 576
 a1111_timeout_s = 2400
 passos = 4
+inspetor = true
+inspetor_modelo = "gemma4:12b"
 estilo = "Cinematic film still, 35mm lens, natural skin and fabric texture, natural light, true-to-life neutral colors, soft contrast, subtle film grain"
 
 [narracao]

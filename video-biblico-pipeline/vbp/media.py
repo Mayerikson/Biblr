@@ -163,15 +163,22 @@ def make_images(board: dict, ep_dir: Path, cfg, allow_paid: bool = False,
             files.record(stem, folder / f"{stem}.png", key, generated=True)
             made += 1
         elif provider == "a1111":
-            _a1111(folder / f"{stem}.png", sc, cfg)
+            from .frame_inspector import inspect
+            # One redraw with another seed when the inspector finds a defect.
+            for attempt in range(2):
+                drawn = {**sc, "seed": sc["seed"] + 1000 * attempt}
+                _a1111(folder / f"{stem}.png", drawn, cfg)
+                seen = inspect(folder / f"{stem}.png", sc, cfg)
+                made += 1
+                if seen["status"] != "FAIL":
+                    break
             (folder / f"{stem}.png.json").write_text(json.dumps({
                 "provider": "local_a1111", "model": str(cfg.get_path("imagens.a1111_modelo", "") or "NAO_INFORMADO"),
                 "license": str(cfg.get_path("imagens.a1111_licenca", "") or "NAO_REGISTRADA"),
-                "seed": sc["seed"], "prompt_sha256": sha256_text(sc["prompt_imagem"]),
+                "seed": drawn["seed"], "tentativas": attempt + 1, "inspecao": seen, "prompt_sha256": sha256_text(sc["prompt_imagem"]),
                 "image_sha256": sha256_file(folder / f"{stem}.png"),
             }, ensure_ascii=False, indent=2), encoding="utf-8")
             files.record(stem, folder / f"{stem}.png", key, generated=True)
-            made += 1
         elif provider == "cloudflare":
             jobs.append((stem, sc, key))
         else:

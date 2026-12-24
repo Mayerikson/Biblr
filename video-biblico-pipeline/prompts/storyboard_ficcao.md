@@ -17,6 +17,7 @@ Depois, para cada cena:
   Não escreva o tipo de plano; ele já é aplicado.
   Chame o personagem de "the protagonist" e o objeto de "the object". Não repita a ficha.
 - "protagonista": true se ele aparece no quadro, senão false.
+- "pessoas": quantas pessoas aparecem no quadro, contando o protagonista; 0 se ninguém.
 - "objeto": true se o objeto aparece no quadro, senão false.
 
 REGRAS:
@@ -33,5 +34,5 @@ CENAS (id | enquadramento | narração):
 {CENAS}
 
 Responda SOMENTE com JSON válido, com todas as cenas:
-{"ficha":{"protagonista":"...","objeto":"...","lugar":"..."},"cenas":[{"id":1,"plano":"close_up","descricao":"...","imagem":"...","protagonista":true,"objeto":true}]}
+{"ficha":{"protagonista":"...","objeto":"...","lugar":"..."},"cenas":[{"id":1,"plano":"close_up","descricao":"...","imagem":"...","protagonista":true,"pessoas":1,"objeto":true}]}
 {FEEDBACK}

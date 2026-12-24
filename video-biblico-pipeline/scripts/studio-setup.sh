@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prepare a clean Linux machine for the studio config. No keys, no paid service.
-#   scripts/studio-setup.sh base [llm] [images] [voice]
+#   scripts/studio-setup.sh base [llm] [images] [eyes] [voice]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -22,10 +22,13 @@ base)
   [ -f config/pipeline.toml ] || cp config/pipeline.studio.example.toml config/pipeline.toml
   [ -f config/autonomia.toml ] || cp config/autonomia.example.toml config/autonomia.toml
   sed -i "s/^modelo = .*/modelo = \"$LLM\"/" config/pipeline.toml
+  sed -i "s/^inspetor_modelo = .*/inspetor_modelo = \"$LLM\"/" config/pipeline.toml
   sed -i "s/^kokoro_voz = .*/kokoro_voz = \"${EP_VOICE:-auto}\"/" config/pipeline.toml ;;
-llm)
+llm|eyes)
   curl -fsSL https://ollama.com/install.sh | sh > /dev/null
   sudo systemctl stop ollama || true
+  # Free the memory right after each answer: the image engine shares this machine.
+  [ "$part" = eyes ] && export OLLAMA_KEEP_ALIVE=0
   OLLAMA_CONTEXT_LENGTH="${OLLAMA_CONTEXT_LENGTH:-8192}" nohup ollama serve > /tmp/ollama.log 2>&1 &
   for _ in $(seq 60); do curl -sf http://127.0.0.1:11434/api/version > /dev/null && break; sleep 1; done
   ollama pull "$LLM" > /dev/null ;;

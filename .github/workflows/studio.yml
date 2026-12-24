@@ -63,7 +63,7 @@ jobs:
     name: Quadros
     needs: roteiro
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -76,7 +76,7 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/download-artifact@v5
         with: {name: roteiro, path: video-biblico-pipeline/workspace}
-      - run: bash scripts/studio-setup.sh base images
+      - run: bash scripts/studio-setup.sh base images eyes
       - name: Desenhar
         env: {CENAS: "${{ matrix.cenas }}"}
         run: python scripts/vbp.py run --episode "$EP_ID" --until IMAGENS --image-scenes "$CENAS"
