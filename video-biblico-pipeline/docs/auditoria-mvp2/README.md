@@ -35,6 +35,9 @@ ligação, conteúdo original e limites permanentes, não mais módulos.
 | A6 | Média | Trocar modelo ou tamanho do servidor local reaproveitava a imagem antiga | Corrigido na chave de cache |
 | A7 | Média | Personagem mudava de aparência entre cenas | Mitigado: ficha visual repetida em todo quadro. Continuidade real só com referência de imagem |
 | A8 | Média | Voz fixa, sem relação com a história; trilha inexistente | Corrigido: voz por tom e ambiente gerado. Ninguém ouviu |
+| A12 | Alta | Nada olhava as imagens: um quadro com dois corpos fundidos passou como "pronto para revisão" | Corrigido: inspetor local |
+| A13 | Alta | A história automática chegou a incluir um corte na própria mão | Corrigido: bloqueio no texto e nos quadros |
+| A14 | Média | Legendas cortadas por contagem deixavam uma palavra por 0,4 s na tela | Corrigido para todos os modos |
 | A9 | Média | 33 módulos sem uso | Parte é ligada pela #338; o resto está no backlog |
 | A10 | Média | Vídeo por IA nunca rodou de ponta a ponta em GPU | Bloqueado: depende do owner (#338) |
 | A11 | Baixa | `biblr/Biblr-main` é cópia antiga aninhada; 344 branches | Recomendação no backlog; nada foi apagado |

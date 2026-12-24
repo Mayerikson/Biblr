@@ -7,6 +7,7 @@ O fluxo `Estúdio` do GitHub Actions roda o motor deste repositório de ponta a 
 |---|---|---|
 | História, tom e quadros | Ollama com Gemma 4 12B | Apache-2.0 |
 | Imagens, uma máquina por cena | stable-diffusion.cpp com FLUX.2 klein 4B | MIT; pesos Apache-2.0 |
+| Inspeção dos quadros | Gemma 4 12B, com visão | Apache-2.0 |
 | Voz | Kokoro-82M | Apache-2.0 |
 | Som ambiente e montagem | FFmpeg | LGPL/GPL |
 
@@ -16,6 +17,14 @@ No GitHub: **Actions → Estúdio → Run workflow**. Preencha ID, título e a h
 O resultado fica em *Artifacts* por 30 dias, no pacote `episodio`: vídeo, thumbnail, legendas, roteiro e relatório.
 
 Tudo ali é público, como o repositório. Não use temas confidenciais.
+
+## Como ele cuida da qualidade
+
+Resolve a história antes de escrever, revisa o texto, troca palavras que o dicionário não conhece e recusa
+ferimento, sangue e nudez. Depois de desenhar, um modelo com visão conta as pessoas e procura corpo deformado,
+imagem dividida e texto. Se falhar, redesenha uma vez. Se falhar de novo, o relatório reprova o episódio.
+
+O inspetor não julga beleza nem continuidade. Isso continua sendo seu.
 
 ## O que ele não faz
 

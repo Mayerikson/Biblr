@@ -201,6 +201,7 @@ def test_form_is_tidied_without_touching_the_story():
     from vbp.storyboard import SHOT_PREFIX
     assert script_mod.tidy_fiction({**STORY, "texto_thumbnail": "O preço do cuidado"}) == {
         **STORY, "texto_thumbnail": "PREÇO DO CUIDADO"}
+    assert script_mod.tidy_fiction({**STORY, "tom": " Íntimo"})["tom"] == "intimo"
     for given, kept in (("Medium shot, the protagonist kneels", "the protagonist kneels"),
                         ("Close-up on the object in dust", "the object in dust"),
                         ("High angle shot looking down of the dune", "the dune"),

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 from .bible_refs import find_refs, parse_ref
@@ -222,7 +223,11 @@ def tidy_fiction(script: object) -> object:
     words = str(script.get("texto_thumbnail", "")).replace(",", " ").split()
     if len(words) > 3 and words[0].casefold() in {"o", "a", "os", "as", "um", "uma"}:
         words = words[1:]
-    return {**script, "texto_thumbnail": " ".join(words).upper()}
+    result = {**script, "texto_thumbnail": " ".join(words).upper()}
+    if isinstance(script.get("tom"), str):  # "Íntimo" and "intimo" are the same tone
+        plain = unicodedata.normalize("NFKD", script["tom"].strip().lower())
+        result["tom"] = "".join(ch for ch in plain if not unicodedata.combining(ch))
+    return result
 
 
 def replace_words(script: dict, changes: object, allowed: list[str]) -> dict:

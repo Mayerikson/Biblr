@@ -20,7 +20,8 @@ decididos pela política.
 
 ## Critérios da aprovação técnica
 
-Os mesmos testes do roteiro, mais: todas as cenas com quadro dirigido, nenhuma narração repetida, acentos
+Os mesmos testes do roteiro (que para ficção incluem conteúdo para todos os públicos), mais: ortografia pelo
+dicionário pt-BR, todas as cenas com quadro dirigido, nenhuma narração repetida, acentos
 corretos e nenhum risco bloqueante no storyboard. Qualquer reprovação devolve o episódio para você.
 
 ## Limites
