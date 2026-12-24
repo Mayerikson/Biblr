@@ -1,3 +1,7 @@
+## 2026-12-24 — B5: narração longa demais é cortada por frases
+
+[Guia](../STUDIO.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Corrige um defeito real: na execução 51514836495 o roteiro veio com 164 palavras para um limite de 134, e a segunda tentativa devolveu o mesmo texto. Agora, quando o tamanho é a única falha de uma ficção, o modelo ordena as frases por importância e o código corta frases inteiras e confere a contagem. A primeira e a última frase ficam. Ordem inútil mantém a recusa. Sem dependência nova. Linux: suíte completa, contagem no PR. NOT_RUN: Windows, avaliação artística. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner ler o roteiro da versão 2.
+
 ## 2026-12-24 — B4: Estúdio vertical, com parada para revisar o roteiro
 
 [Guia](../STUDIO.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. O fluxo Estúdio aceita formato vertical 9:16 de até 60 s, com legenda na imagem, e pode parar no roteiro. As imagens podem partir de um roteiro já aprovado em outra execução. O padrão horizontal não muda. História escolhida pelo owner: pescador, garrafa e resposta. NOT_RUN até registro na PR: imagens verticais reais, narração Charon do episódio, Windows. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner aprovar ou ajustar o roteiro.

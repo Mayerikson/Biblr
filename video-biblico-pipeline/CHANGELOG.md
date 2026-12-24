@@ -1,3 +1,7 @@
+## 2026-12-24 — B5: narração longa demais é cortada por frases
+
+[Guia](docs/STUDIO.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Quando uma ficção passa do tempo, o modelo ordena as frases por importância e o código corta frases inteiras até caber. Antes, a segunda tentativa podia devolver o mesmo texto e o episódio parava.
+
 ## 2026-12-24 — B4: Estúdio vertical, com parada para revisar o roteiro
 
 [Guia](docs/STUDIO.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. O fluxo Estúdio aceita formato vertical 9:16 de até 60 s, com legenda na imagem, e pode parar no roteiro. As imagens podem partir de um roteiro já aprovado em outra execução.

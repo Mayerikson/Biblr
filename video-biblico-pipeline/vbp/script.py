@@ -57,6 +57,12 @@ def target_words(cfg) -> int:
     return int(cfg.get_path("video.duracao_alvo_min", 12) * cfg.get_path("video.palavras_por_minuto", 140))
 
 
+def word_limits(cfg) -> tuple[int, int]:
+    target = target_words(cfg)
+    tolerance = float(cfg.get_path("roteiro.tolerancia_palavras", 0.35))
+    return int(target * (1 - tolerance)), int(target * (1 + tolerance))
+
+
 def validate_script(
     script: dict,
     cfg,
@@ -194,8 +200,7 @@ def validate_script(
     add("acentuacao", len(unaccented) < 3, f"sem acento: {unaccented}" if unaccented else "")
 
     words, target = word_count(full_text(script)), target_words(cfg)
-    tol = float(cfg.get_path("roteiro.tolerancia_palavras", 0.35))
-    lo, hi = int(target * (1 - tol)), int(target * (1 + tol))
+    lo, hi = word_limits(cfg)
     add("duracao_estimada", lo <= words <= hi, f"{words} palavras (alvo {target}, aceito {lo}–{hi})")
     return checks
 
@@ -242,6 +247,41 @@ def replace_words(script: dict, changes: object, allowed: list[str]) -> dict:
         return text
     return {**script, "gancho": fix(script["gancho"]), "conclusao": fix(script["conclusao"]),
             "secoes": [{**section, "texto": fix(section["texto"])} for section in script["secoes"]]}
+
+
+def _parts(script: dict) -> list[list[str]]:
+    texts = [script["gancho"], *(section["texto"] for section in script["secoes"]), script["conclusao"]]
+    return [[s for s in re.split(r"(?<=[.!?…])\s+", text.strip()) if s] for text in texts]
+
+
+def numbered_sentences(script: dict) -> list[str]:
+    return [f"{i}. {s}" for i, s in enumerate((s for part in _parts(script) for s in part), 1)]
+
+
+def trim_to(script: dict, order: object, limit: int) -> dict:
+    """Drop whole sentences, least essential first, until the text fits.
+
+    The model only ranks; counting and cutting are done here. The first and last
+    sentences of the story stay, and no part is left empty.
+    """
+    parts = [list(part) for part in _parts(script)]
+    places = [(p, s) for p, part in enumerate(parts) for s in range(len(part))]
+    ranked = order.get("ordem") if isinstance(order, dict) else None
+    ranked = [i for i in dict.fromkeys(ranked if isinstance(ranked, list) else [])
+              if type(i) is int and 1 < i < len(places)]
+
+    def rebuilt() -> dict:
+        texts = [" ".join(s for s in part if s) for part in parts]
+        return {**script, "gancho": texts[0], "conclusao": texts[-1],
+                "secoes": [{**section, "texto": text} for section, text in zip(script["secoes"], texts[1:-1])]}
+
+    for number in ranked:
+        if word_count(full_text(rebuilt())) <= limit:
+            break
+        part, sentence = places[number - 1]
+        if sum(bool(s) for s in parts[part]) > 1:
+            parts[part][sentence] = ""
+    return rebuilt()
 
 
 def fiction_prompt(name: str, episode: dict, cfg, idea: object = None, script: object = None) -> str:
