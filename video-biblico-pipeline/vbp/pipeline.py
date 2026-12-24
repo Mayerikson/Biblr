@@ -650,6 +650,17 @@ class Pipeline:
             checks = script_mod.validate_script(data, self.cfg)
             bad = script_mod.failed(checks)
             attempts.append({"tentativa": attempt, "proveniencia": prov, "checks": checks, "texto": data})
+            _, longest = script_mod.word_limits(self.cfg)
+            if (fiction and [c["check"] for c in bad] == ["duracao_estimada"]
+                    and script_mod.word_count(script_mod.full_text(data)) > longest):
+                # Models count words badly: this one ranks the sentences, the code cuts and counts.
+                order = self._fiction_pass("ficcao_corte", ep, idea, script_mod.numbered_sentences(data))
+                limit = (script_mod.target_words(self.cfg) + longest) // 2  # leaves room for the edit below
+                shorter = script_mod.trim_to(data, order, limit)
+                checks = script_mod.validate_script(shorter, self.cfg)
+                attempts[-1]["corte"] = {"ordem": order, "checks": checks}
+                if not script_mod.failed(checks):
+                    data, bad = shorter, []
             if not bad and fiction:
                 edited = script_mod.tidy_fiction(self._fiction_pass("ficcao_revisao", ep, idea, data))
                 review = script_mod.validate_script(edited, self.cfg) if edited else [{"status": "FAIL"}]

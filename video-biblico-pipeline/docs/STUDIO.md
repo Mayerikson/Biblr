@@ -25,7 +25,7 @@ Tudo ali é público, como o repositório. Não use temas confidenciais.
 
 ## Como ele cuida da qualidade
 
-Resolve a história antes de escrever, revisa o texto, troca palavras que o dicionário não conhece e recusa
+Resolve a história antes de escrever, corta frases inteiras quando o texto passa do tempo, revisa, troca palavras que o dicionário não conhece e recusa
 ferimento, sangue e nudez. Depois de desenhar, um modelo com visão conta as pessoas e procura corpo deformado,
 imagem dividida e texto. Se falhar, redesenha uma vez. Se falhar de novo, o relatório reprova o episódio.
 

@@ -1,3 +1,11 @@
+## 2026-12-24 — Encerramento do MVP 2
+
+[Registro completo](MVP2-CLOSURE-2026-12-24.md). Decisão do owner, efetiva ao integrar esta PR: o MVP 2 termina sem o resultado desejado, porque entrega imagens com movimento de câmera e não vídeo. O roteiro fiel à história aprovada fica como defeito documentado, sem correção agora. Nenhum desenvolvimento autorizado. Uma próxima fase só deveria começar depois de o owner dar nota 4 ou mais a um clipe com movimento real. `independent: false`. Próxima ação única: owner decidir a próxima entrega no AVP.
+
+## 2026-12-24 — B5: narração longa demais é cortada por frases
+
+[Guia](../STUDIO.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Corrige um defeito real: na execução 51514836495 o roteiro veio com 164 palavras para um limite de 134, e a segunda tentativa devolveu o mesmo texto. Agora, quando o tamanho é a única falha de uma ficção, o modelo ordena as frases por importância e o código corta frases inteiras e confere a contagem. A primeira e a última frase ficam. Ordem inútil mantém a recusa. Sem dependência nova. Linux: suíte completa, contagem no PR. NOT_RUN: Windows, avaliação artística. `independent: false`. Rollback: reverter o PR. Roteiro da versão 2: gerado e não recomendado; ver o encerramento.
+
 ## 2026-12-24 — B4: Estúdio vertical, com parada para revisar o roteiro
 
 [Guia](../STUDIO.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. O fluxo Estúdio aceita formato vertical 9:16 de até 60 s, com legenda na imagem, e pode parar no roteiro. As imagens podem partir de um roteiro já aprovado em outra execução. O padrão horizontal não muda. História escolhida pelo owner: pescador, garrafa e resposta. NOT_RUN até registro na PR: imagens verticais reais, narração Charon do episódio, Windows. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner aprovar ou ajustar o roteiro.
