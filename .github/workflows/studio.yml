@@ -7,9 +7,9 @@ name: Estúdio
 on:
   workflow_dispatch:
     inputs:
-      id: {description: "ID do episódio", default: "JARRO001"}
-      titulo: {description: "Título provisório", default: "O homem que carregou um jarro pelo deserto"}
-      tema: {description: "História em uma ou duas frases", default: "Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva."}
+      id: {description: "ID do episódio", default: "RELOGIO003"}
+      titulo: {description: "Título provisório", default: "O relógio que andava para trás"}
+      tema: {description: "História em uma ou duas frases", default: "Um relojoeiro solitário recebe de uma desconhecida um relógio que anda para trás e tem uma noite para descobrir por quê."}
       voz: {description: "Voz Kokoro", type: choice, options: [auto, pm_alex, pm_santa, pf_dora], default: auto}
   push:
     branches: ["lab/studio-**"]
@@ -20,9 +20,9 @@ permissions:
 concurrency: {group: "studio-${{ github.ref }}", cancel-in-progress: false}
 
 env:
-  EP_ID: ${{ inputs.id || 'JARRO001' }}
-  EP_TITLE: ${{ inputs.titulo || 'O homem que carregou um jarro pelo deserto' }}
-  EP_THEME: ${{ inputs.tema || 'Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva.' }}
+  EP_ID: ${{ inputs.id || 'RELOGIO003' }}
+  EP_TITLE: ${{ inputs.titulo || 'O relógio que andava para trás' }}
+  EP_THEME: ${{ inputs.tema || 'Um relojoeiro solitário recebe de uma desconhecida um relógio que anda para trás e tem uma noite para descobrir por quê.' }}
   EP_VOICE: ${{ inputs.voz || 'auto' }}
 
 defaults:
