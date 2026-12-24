@@ -18,3 +18,22 @@ def missing_accents(text: str) -> list[str]:
         if low in _WORDS or _ENDING.fullmatch(low):
             found.append(low)
     return found
+
+
+def unknown_words(text: str) -> list[str] | None:
+    """Words the pt-BR dictionary rejects, or None when hunspell is not installed.
+
+    Capitalized words are skipped: they are usually names or invented places.
+    """
+    import shutil
+    import subprocess
+    tool = shutil.which("hunspell")
+    if not tool:
+        return None
+    try:
+        done = subprocess.run([tool, "-d", "pt_BR", "-i", "utf-8", "-l"], input=text.encode("utf-8"),
+                              capture_output=True, timeout=30, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    words = done.stdout.decode("utf-8", "replace").split()
+    return sorted({word for word in words if word[:1].islower()})

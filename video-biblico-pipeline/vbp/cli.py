@@ -1126,7 +1126,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("renderers", help="lista engines de renderização e plugins instalados")
     a = sub.add_parser("add", help="adiciona um episódio à pauta")
     a.add_argument("id"); a.add_argument("--titulo", required=True); a.add_argument("--tema", required=True)
-    a.add_argument("--referencias", required=True, help="separe por ';'"); a.add_argument("--personagens")
+    a.add_argument("--referencias", default="", help="separe por ';'; vazio em ficção"); a.add_argument("--personagens")
     a.add_argument("--forcar", action="store_true", help="adiciona mesmo se o tema repetir")
     i = sub.add_parser("import-pauta", help="importa episódios de um CSV (id,titulo,tema,referencias,personagens)")
     i.add_argument("csv"); i.add_argument("--forcar", action="store_true", help="importa mesmo se o tema repetir")

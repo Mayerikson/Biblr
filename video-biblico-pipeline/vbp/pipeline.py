@@ -16,9 +16,10 @@ import tempfile
 from contextlib import ExitStack
 from pathlib import Path
 
-from . import approval, media, packaging, publish, script as script_mod, storyboard as sb_mod
+from . import approval, autonomy, media, packaging, publish, script as script_mod, storyboard as sb_mod
 from .budget import Budget, BudgetExceeded
 from .config import ROOT, Config
+from .ptbr import unknown_words
 from .llm import LLMClient, LLMError, Provider, build_providers
 from .obs import Observer, StageResult
 from .state import State, sha256_text
@@ -99,17 +100,21 @@ class Pipeline:
         # A human approval freezes the exact script + storyboard pair. Check it
         # BEFORE any stage that can regenerate those files or spend LLM budget.
         prior = self.state.latest_approval(ep_id)
-        if prior and prior.get("decision") == "APROVADO":
-            approved, approval_reason = approval.is_approved(self.state, ep_id, self.ep_dir(ep_id))
+        human = bool(prior and prior.get("decision") == "APROVADO")
+        technical = None if human else autonomy.technical_status(self.state, ep_id, self.ep_dir(ep_id), self.cfg)
+        if human or (technical and technical["approved"]):
+            approved, approval_reason = (approval.is_approved(self.state, ep_id, self.ep_dir(ep_id))
+                                         if human else (True, "aprovação técnica"))
+            frozen_by = "aprovação humana" if human else "aprovação técnica"
             if not approved:
                 def block_stale_approval(_ep: dict, _info: dict) -> None:
                     raise StageResult("BLOCKED", f"aprovação anterior inválida: {approval_reason}; revise o conteúdo e aprove novamente")
                 stages = [("APROVACAO", block_stale_approval)]
             else:
                 def skip_frozen_script(_ep: dict, _info: dict) -> None:
-                    raise StageResult("SKIPPED", "conteúdo congelado por aprovação humana vigente")
+                    raise StageResult("SKIPPED", f"conteúdo congelado por {frozen_by} vigente")
                 def skip_frozen_storyboard(_ep: dict, _info: dict) -> None:
-                    raise StageResult("SKIPPED", "storyboard preservado pela aprovação humana vigente")
+                    raise StageResult("SKIPPED", f"storyboard preservado por {frozen_by} vigente")
                 stages = [("ROTEIRO", skip_frozen_script), ("STORYBOARD", skip_frozen_storyboard),
                           ("APROVACAO", self.stage_gate), ("IMAGENS", self.stage_images),
                           ("NARRACAO", self.stage_narration), ("RENDER", self.stage_render),
@@ -137,11 +142,13 @@ class Pipeline:
                     # The wall-clock budget applies to every stage, including local
                     # rendering and media work that does not call an LLM.
                     self.budget.check_time()
+                    self._check_policy(ep_id, name)
                     fn(ep, info)
                     self.budget.check_time()
                 except BudgetExceeded as exc:
                     self._diagnose(ep_id, name, f"orçamento: {exc}")
                     raise StageResult("BLOCKED", f"orçamento estourado: {exc}") from exc
+            self._record_policy_usage(ep_id, name, info)
             if name == "RENDER" and info["status"] == "PASS":
                 self._episode_report(ep_id)
             if info["status"] == "CANCELLED":
@@ -157,6 +164,29 @@ class Pipeline:
             if until and name == until.upper():
                 break
         return self.obs.summary(self.budget.report())
+
+    def _check_policy(self, ep_id: str, stage: str) -> None:
+        self._metrics_before = dict(self.obs.metrics)
+        if not autonomy.enabled(self.cfg) or stage in ("APROVACAO", "PUBLICACAO"):
+            return
+        try:
+            policy = autonomy.load(self.cfg)
+        except autonomy.PolicyError as exc:
+            raise StageResult("BLOCKED", str(exc)) from None
+        refusal = autonomy.authorize(policy, ep_id, stage, self.cfg, self.state,
+                                     float(self.budget.report()["used"]["cost_brl"]))
+        self.obs.event("autonomy_decision", episode=ep_id, stage=stage, policy_id=policy["id"],
+                       decision="DENY" if refusal else "ALLOW", reason=refusal or "dentro da política")
+        if refusal:
+            raise StageResult("BLOCKED", refusal)
+
+    def _record_policy_usage(self, ep_id: str, stage: str, info: dict) -> None:
+        if not autonomy.enabled(self.cfg):
+            return
+        before = getattr(self, "_metrics_before", {})
+        spent = {k: self.obs.metrics[k] - before.get(k, 0) for k in ("cost_brl_est", "llm_calls")}
+        autonomy.record(self.state, spent, int(info.get("generated", 0)),
+                        info.get("duration_ms", 0) / 1000, info["status"] == "FAIL")
 
     def _episode_report(self, ep_id: str) -> None:
         """The finished video survives a report problem, which is recorded instead."""
@@ -353,7 +383,8 @@ class Pipeline:
             raise StageResult("SKIPPED", "roteiro já existe para as mesmas entradas")
 
         # The legacy single-shot path remains available for controlled rollback.
-        if not self.cfg.get_path("roteiro.geracao_segmentada", True):
+        # Short original stories are also written whole, so the arc stays in one piece.
+        if script_mod.is_fiction(self.cfg) or not self.cfg.get_path("roteiro.geracao_segmentada", True):
             self._stage_script_legacy(ep, in_hash, feedback, human)
             return
 
@@ -596,8 +627,10 @@ class Pipeline:
         d = self.ep_dir(ep["id"])
         attempts = []
         max_try = max(1, self.budget.max_retries_per_stage)
+        fiction = script_mod.is_fiction(self.cfg)
+        idea = self._fiction_pass("ficcao_ideia", ep) if fiction else None
         for attempt in range(1, max_try + 1):
-            prompt = script_mod.build_prompt(ep, self.cfg, feedback)
+            prompt = script_mod.build_prompt(ep, self.cfg, feedback, idea)
             try:
                 data, prov = self.llm.json(
                     prompt, temperature=float(self.cfg.get_path("llm.temperatura_roteiro", 0.7)),
@@ -605,9 +638,23 @@ class Pipeline:
                 )
             except LLMError as exc:
                 raise StageResult("BLOCKED", f"LLM indisponível: {exc}") from exc
+            if fiction:
+                data = script_mod.tidy_fiction(data)
             checks = script_mod.validate_script(data, self.cfg)
             bad = script_mod.failed(checks)
-            attempts.append({"tentativa": attempt, "proveniencia": prov, "checks": checks})
+            attempts.append({"tentativa": attempt, "proveniencia": prov, "checks": checks, "texto": data})
+            if not bad and fiction:
+                edited = script_mod.tidy_fiction(self._fiction_pass("ficcao_revisao", ep, idea, data))
+                review = script_mod.validate_script(edited, self.cfg) if edited else [{"status": "FAIL"}]
+                attempts[-1]["revisao"] = {"aceita": not script_mod.failed(review), "checks": review}
+                if not script_mod.failed(review):
+                    attempts[-1]["texto_antes_da_revisao"], data = data, edited
+                unknown = unknown_words(script_mod.full_text(data))
+                if unknown:
+                    fixes = self._fiction_pass("ficcao_ortografia", ep, unknown, script_mod.full_text(data))
+                    data = script_mod.replace_words(data, fixes, unknown)
+                attempts[-1]["ortografia"] = {
+                    "antes": unknown, "depois": unknown_words(script_mod.full_text(data))}
             if not bad:
                 path = script_mod.save_script(d, data)
                 self.state.save_artifact(ep["id"], "ROTEIRO", path, in_hash)
@@ -619,6 +666,10 @@ class Pipeline:
             if prov.get("key"):
                 self.state.cache_delete(prov["key"])
             feedback = "\n".join(f"- {c['check']}: {c['detail']}" for c in bad)
+            if fiction:
+                # A short story is easier to repair than to rewrite from nothing.
+                feedback += ("\nReescreva a versão abaixo corrigindo só isso e mantendo a história:\n"
+                             + json.dumps(data, ensure_ascii=False))
             if attempt < max_try:
                 self.obs.count("retries")
                 self.obs.event("script_retry", episode=ep["id"], stage="ROTEIRO", status="FAIL",
@@ -627,6 +678,39 @@ class Pipeline:
         (d / "roteiro.rejeitado.json").write_text(json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8")
         self._diagnose(ep["id"], "ROTEIRO", f"validação falhou após {max_try} tentativas: {feedback}")
         raise StageResult("BLOCKED", f"roteiro reprovado na validação após {max_try} tentativas")
+
+    def _fiction_pass(self, name: str, ep: dict, idea: object = None, script: object = None) -> dict | None:
+        """An optional pass: when it fails, the story goes on without it."""
+        try:
+            data, _ = self.llm.json(
+                script_mod.fiction_prompt(name, ep, self.cfg, idea, script),
+                temperature=float(self.cfg.get_path("llm.temperatura_roteiro", 0.7)),
+                stage="ROTEIRO", episode=ep["id"], use_cache=False)
+        except LLMError as exc:
+            self.obs.event("fiction_pass_failed", episode=ep["id"], stage="ROTEIRO", etapa=name,
+                           reason=type(exc).__name__)
+            return None
+        return data if isinstance(data, dict) else None
+
+    def _fiction_visuals(self, ep_id: str, board: dict) -> dict:
+        """Ask for the visual sheet and one frame per scene, within the retry budget."""
+        missing, feedback, source = [s["id"] for s in board["cenas"]], "", {}
+        for attempt in range(1, max(1, self.budget.max_retries_per_stage) + 1):
+            try:
+                data, source = self.llm.json(
+                    sb_mod.fiction_prompt(board, ROOT, feedback),
+                    temperature=float(self.cfg.get_path("llm.temperatura_storyboard", 0.3)),
+                    stage="STORYBOARD", episode=ep_id, use_cache=False, store_response=False)
+            except (LLMError, BudgetExceeded) as exc:
+                return {"status": "BLOCKED", "motivo": type(exc).__name__, "cenas_sem_quadro": missing}
+            missing = sb_mod.apply_fiction_visuals(board, data)
+            if not missing:
+                break
+            self.obs.event("storyboard_retry", episode=ep_id, stage="STORYBOARD", status="FAIL",
+                           tentativa=attempt, cenas=missing)
+            feedback = f"A versão anterior falhou nas cenas {missing}. Devolva a ficha e todas as cenas completas."
+        return {"cenas_atualizadas": len(board["cenas"]) - len(missing), "cenas_sem_quadro": missing,
+                "proveniencia": {key: source[key] for key in ("provider", "model") if key in source}}
 
     # ------------------------------------------------------------ STORYBOARD
     def stage_storyboard(self, ep: dict, info: dict, force: bool = False) -> None:
@@ -653,7 +737,10 @@ class Pipeline:
         self.budget.check_scenes(len(board["cenas"]))
         explain["versao_regras"] = STORYBOARD_RULES_VERSION
         explain["llm_descricoes"] = {"status": "NOT_RUN", "motivo": "desligado"}
-        if self.cfg.get_path("storyboard.usar_llm", True):
+        fiction = script_mod.is_fiction(self.cfg)
+        if fiction and self.cfg.get_path("storyboard.usar_llm", True):
+            explain["llm_descricoes"] = self._fiction_visuals(ep["id"], board)
+        elif self.cfg.get_path("storyboard.usar_llm", True):
             try:
                 desc, prov = self.llm.json(
                     sb_mod.storyboard_prompt(board, self.cfg, ROOT),
@@ -670,7 +757,7 @@ class Pipeline:
                 explain["llm_descricoes"] = {"status": "BLOCKED", "motivo": reason}
                 for scene in board["cenas"]:
                     scene["cvi"]["description_fallback_reason"] = reason
-        if directed:
+        if directed and not fiction:  # the fiction frames already carry their direction
             try:
                 data, prov = self.llm.json(
                     sb_mod.direction_prompt(board, ROOT),
@@ -691,6 +778,7 @@ class Pipeline:
         cvi_scenes = [scene["cvi"] for scene in board["cenas"]]
         for decision, scene in zip(explain["decisoes"], board["cenas"], strict=True):
             decision["tipo_visual"] = scene["tipo_visual"]
+            decision["plano"] = scene["plano"]
             decision["cvi"] = scene["cvi"]
         explain["cvi"] = sb_mod.summarize_cvi(cvi_scenes)
         if script_text != roteiro.read_text(encoding="utf-8"):
@@ -720,6 +808,8 @@ class Pipeline:
             self.state.set_status(ep["id"], "APROVADO")
             info["reason"] = why
             return
+        if self._technical_gate(ep["id"], d, info):
+            return
         self.state.set_status(ep["id"], "AGUARDANDO_APROVACAO")
         if self.cfg.get_path("roteiro.titulos_alternativos", False) is True and not packaging.load(d):
             try:
@@ -728,6 +818,30 @@ class Pipeline:
                 self.obs.event("titles_unavailable", episode=ep["id"], stage="APROVACAO", reason=type(exc).__name__)
         (d / "REVISAO.txt").write_text(approval.review_summary(ep["id"], d), encoding="utf-8")
         raise StageResult("BLOCKED", f"aguardando revisão humana ({why}). Veja {d / 'roteiro.md'} e prompts/revisao.md")
+
+    def _technical_gate(self, ep_id: str, d: Path, info: dict) -> bool:
+        """Policy-based approval for production only; never a human decision."""
+        if not autonomy.enabled(self.cfg):
+            return False
+        last = self.state.latest_approval(ep_id)
+        if last and last["decision"] == "AJUSTE_SOLICITADO" and last["content_hash"] == approval.content_hash(d):
+            return False
+        try:
+            policy = autonomy.load(self.cfg)
+        except autonomy.PolicyError as exc:
+            self.obs.event("autonomy_unavailable", episode=ep_id, stage="APROVACAO", reason=str(exc))
+            return False
+        if not policy["technical"] or not approval._research_release_check(self.state, d)[0]:
+            return False
+        row = autonomy.technical_status(self.state, ep_id, d, self.cfg) or autonomy.review(
+            self.state, ep_id, d, self.cfg, policy)
+        bad = [c["criterio"] for c in row["checks"] if c["status"] == "FAIL"]
+        self.obs.event("technical_review", episode=ep_id, stage="APROVACAO", policy_id=policy["id"],
+                       category=row["category"], result="PASS" if row["approved"] else "FAIL", failed=bad)
+        if row["approved"]:
+            self.state.set_status(ep_id, "APROVADO")
+            info["reason"] = f"aprovação técnica automática ({policy['id']}); publicação exige aprovação humana"
+        return row["approved"]
 
     # ------------------------------------------------------------ MÍDIA
     def _board(self, ep_id: str) -> dict:
@@ -739,6 +853,7 @@ class Pipeline:
             allow_paid=self.images_live, scene_ids=self.image_scene_ids,
         )
         info["reason"] = f"{result['geradas']} geradas, {result['reaproveitadas']} reaproveitadas"
+        info["generated"] = result["geradas"]
         self.obs.event("images_done", episode=ep["id"], stage="IMAGENS", **result)
         self.state.set_status(ep["id"], "IMAGENS")
 

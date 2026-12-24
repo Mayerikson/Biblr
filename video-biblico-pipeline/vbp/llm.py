@@ -56,9 +56,10 @@ def _post_json(url: str, body: dict, headers: dict, timeout: int = 120) -> dict:
 
 class OpenAICompat(Provider):
     def __init__(self, name: str, base_url: str, model: str, api_key: str = "",
-                 cost_per_1k: float = 0.0, timeout: int = 120):
+                 cost_per_1k: float = 0.0, timeout: int = 120, reasoning: str = ""):
         if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout < 1:
             raise ValueError("timeout deve ser inteiro >= 1")
+        self.reasoning = reasoning
         self.name, self.base_url, self.model = name, base_url.rstrip("/"), model
         self.api_key, self.cost_per_1k, self.timeout = api_key, cost_per_1k, timeout
 
@@ -67,6 +68,7 @@ class OpenAICompat(Provider):
         data = _post_json(f"{self.base_url}/chat/completions", {
             "model": self.model, "temperature": temperature,
             "response_format": {"type": "json_object"},
+            **({"reasoning_effort": self.reasoning} if self.reasoning else {}),
             "messages": [{"role": "user", "content": prompt}],
         }, headers, timeout=self.timeout)
         try:
@@ -154,7 +156,10 @@ def _build_provider(cfg, key: str, settings: dict) -> Provider | None:
             raise LLMError(f"{key}: base_url inválida")
         if not isinstance(model, str) or not model.strip():
             raise LLMError(f"{key}: modelo não configurado")
-        return OpenAICompat(key, base_url, model, api_key, cost, timeout)
+        reasoning = settings.get("raciocinio", "")
+        if reasoning not in ("", "none", "low", "medium", "high"):
+            raise LLMError(f"{key}: raciocinio inválido")
+        return OpenAICompat(key, base_url, model, api_key, cost, timeout, reasoning)
     if settings.get("tipo") == "gemini":
         model = settings.get("modelo")
         if not isinstance(model, str) or not model.strip():

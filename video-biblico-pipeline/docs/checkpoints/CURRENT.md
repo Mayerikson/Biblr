@@ -1,3 +1,7 @@
+## 2026-12-24 — Estúdio autônomo, autonomia com limites e auditoria do MVP 2
+
+[Auditoria](../auditoria-mvp2/README.md), [autonomia](../AUTONOMY.md), [estúdio](../STUDIO.md). O motor produz um curta original sozinho no GitHub Actions, sem chaves e a R$ 0: Gemma 4 12B, FLUX.2 klein, Kokoro e FFmpeg. Novos: tipo `ficcao`, política permanente, aprovação técnica separada da humana, inspetor de quadros, som ambiente, voz por tom, dicionário pt-BR, bloqueio de conteúdo com ferimento e legendas por frase. Desligado por padrão; publicação continua exigindo o owner. NOT_RUN: avaliação artística, escuta humana, Windows local, vídeo por IA em GPU (#338).
+
 ## 2026-12-23 — Relatório por episódio, thumbnail, títulos e acentuação
 
 [Guia](../EPISODE-QUALITY.md). Todo render gera `relatorio.json/.md` (qualidade, custo estimado, procedência, desempenho). Thumbnail com ajuste de texto e até 3 candidatas; títulos alternativos opcionais; repetibilidade com `episode-report`; roteiro sem acento volta ao LLM. Corrigido: erro da Cloudflare perdia o motivo. Linux: regressão PASS (contagem no PR). NOT_RUN: Windows local, provedores reais, avaliação artística, CTR. `independent: false`. R$0. Próxima ação: owner roda um episódio real e confere `relatorio.md`.
