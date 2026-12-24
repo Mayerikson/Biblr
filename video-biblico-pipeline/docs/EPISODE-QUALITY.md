@@ -31,6 +31,27 @@ python scripts\vbp.py episode-report EP001   # refaz o relatório
 python scripts\vbp.py episode-report         # repetibilidade; mínimo de 3 episódios distintos
 ```
 
+## Legenda visível e enquadramento
+
+Desligados por padrão. Em `config/pipeline.toml`:
+
+```toml
+[video]
+largura = 1080
+altura = 1920
+legenda_gravada = true      # texto na própria imagem
+enquadramento = "inteira"   # mostra a imagem toda; "cortar" preenche a tela
+cor_fundo = "#101010"
+```
+
+- A legenda gravada usa o mesmo SRT, em blocos curtos de até duas linhas. No vertical, ficam livres os 20% de
+  baixo e os 10% de cima da tela. O MP4 sai sem a faixa separada, para o texto não aparecer duas vezes, e o
+  `legendas.srt` continua na pasta.
+- `inteira` nunca corta a borda: a câmera só se aproxima devagar. Vale para cenas de imagem única; clipes e cenas
+  em camadas mantêm o próprio enquadramento.
+- Para gerar imagens já no vertical, ajuste também a largura e a altura do provedor em `[imagens]`.
+- A thumbnail continua horizontal, 1280x720.
+
 ## Thumbnail
 
 O texto usa a maior fonte que cabe na área segura, com quebra de linha, e deixa

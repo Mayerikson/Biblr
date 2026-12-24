@@ -15,6 +15,9 @@ preset = "veryfast"
 duracao_alvo_min = 12            # padrão do MVP (alvo configurável de 8–15 minutos)
 palavras_por_minuto = 140        # ritmo médio de narração em PT-BR
 palavras_por_cena = 55           # ~20–25 s por imagem
+legenda_gravada = false          # true: texto visível na imagem, sem depender do aplicativo; o SRT continua à parte
+enquadramento = "cortar"         # cortar: preenche a tela | inteira: mostra a imagem toda sobre cor_fundo
+cor_fundo = "#101010"
 
 [render]
 engine = "ffmpeg"               # ffmpeg | ID de plugin instalado

@@ -836,6 +836,25 @@ def build_srt(scenes_with_duration: list[tuple[str, float]], max_words: int = 12
 
 
 # ------------------------------------------------------------------ render
+WHOLE_ZOOM = 1.08
+
+
+def _whole_picture_filter(motion: str, frames: int, w: int, h: int, fps: int, color: str) -> str:
+    """A imagem inteira sobre cor lisa. A aproximação é lenta e termina antes de cortar a borda."""
+    known = motion[:-7] if motion.endswith("_smooth") else motion
+    if known not in SUPPORTED_MOTIONS and known != "fixo":
+        raise ValueError(f"movimento de câmera não suportado: {motion}")
+    d, still = max(frames, 1), known in ("static", "fixo")
+    inner = 1 if still else WHOLE_ZOOM
+    t = f"(on/{max(d - 1, 1)})"
+    if motion.endswith("_smooth"):
+        t = f"({t}*{t}*(3-2*{t}))"
+    zoom = "1" if still else f"{WHOLE_ZOOM}-{WHOLE_ZOOM - 1:.2f}*{t}" if known.startswith("zoom_out") else f"1+{WHOLE_ZOOM - 1:.2f}*{t}"
+    box = f"{int(w * 2 / inner) // 2 * 2}:{int(h * 2 / inner) // 2 * 2}"
+    return (f"scale={box}:force_original_aspect_ratio=decrease,pad={w * 2}:{h * 2}:(ow-iw)/2:(oh-ih)/2:color={color},"
+            f"setsar=1,zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={d}:s={w}x{h}:fps={fps},format=yuv420p")
+
+
 def _motion_filter(motion: str, frames: int, w: int, h: int, fps: int) -> str:
     d = max(frames, 1)
     # Legacy workspaces used the Portuguese alias "fixo" for a static camera.
@@ -928,6 +947,12 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
     w, h = int(cfg.get_path("video.largura")), int(cfg.get_path("video.altura"))
     fps, crf = int(cfg.get_path("video.fps", 25)), str(cfg.get_path("video.crf", 23))
     preset = cfg.get_path("video.preset", "veryfast")
+    framing = cfg.get_path("video.enquadramento", "cortar")
+    background = str(cfg.get_path("video.cor_fundo", "#101010"))
+    burn = cfg.get_path("video.legenda_gravada", False)
+    if framing not in ("cortar", "inteira") or not re.fullmatch(r"#[0-9a-fA-F]{6}", background) or type(burn) is not bool:
+        raise StageResult("BLOCKED", "use video.enquadramento 'cortar' ou 'inteira', video.cor_fundo '#RRGGBB' "
+                                     "e video.legenda_gravada true ou false")
     clips = ep_dir / "clipes"
     clips.mkdir(parents=True, exist_ok=True)
     durations: list[tuple[str, float]] = []
@@ -974,6 +999,8 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
             motion = "dutch" if sc["plano"] == "dutch_angle" else sc["movimento"]
             key = sha256_text("ffmpeg-builtin-1", ("native" if native else sha256_file(img)), digest, motion,
                               f"{w}x{h}", str(fps), crf, str(preset))
+            if framing == "inteira" and not native and "layered_motion" not in sc:
+                key = sha256_text("whole-picture-v1", key, background)
             frames = max(1,math.ceil(dur * fps))
             if timeline_enabled:
                 import wave
@@ -1076,7 +1103,8 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
                 else:
                     render_run(["ffmpeg","-y","-loglevel","error",*visual_inputs,"-i",str(aud),"-filter_complex",graph,"-map","[v]","-map",f"{audio_index}:a","-frames:v",str(frames),"-c:v","libx264","-preset",preset,"-crf",crf,"-r",str(fps),"-c:a","aac","-b:a","128k","-ar","44100","-shortest",str(out)])
             else:
-                vf = _motion_filter(motion, frames if timeline_enabled else math.ceil(dur * fps), w, h, fps)
+                vf = (_whole_picture_filter(motion, frames, w, h, fps, "0x" + background[1:]) if framing == "inteira"
+                      else _motion_filter(motion, frames if timeline_enabled else math.ceil(dur * fps), w, h, fps))
                 if timeline_enabled:
                     render_run(["ffmpeg","-y","-loglevel","error","-i",str(img),
                                 "-filter_complex",f"[0:v]{vf}[v]","-map","[v]","-frames:v",str(frames),
@@ -1120,6 +1148,11 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
             render_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(continuous), "-filter_complex", graph,
                         "-map", "[mix]", "-ar", "48000", "-ac", "1", "-c:a", "pcm_s24le", str(mixed)])
             continuous = mixed
+    burned = 0
+    if burn:
+        burned = _burn_captions(srt, raw, continuous if timeline_enabled else None, final, audio_staging,
+                                (w, h, fps, preset, crf), render_run)
+    elif timeline_enabled:
         render_run(["ffmpeg","-y","-loglevel","error","-i",str(raw),"-i",str(continuous),
                     "-i",str(srt),"-map","0:v","-map","1:a","-map","2:s",
                     "-c:v","copy","-c:a","aac","-b:a","192k","-c:s","mov_text",
@@ -1131,7 +1164,28 @@ def _render_impl(board: dict, ep_dir: Path, cfg, audio_staging: Path) -> dict:
     total = sum(d for _, d in durations)
     return {"video": str(final), "legendas": str(srt), "thumbnail": thumb, "duracao_s": round(total, 2),
             "cenas": len(durations), "preset": preset, "crf": crf, "audio_inputs": audio_inputs,
+            **({"legenda_gravada_blocos": burned} if burn else {}),
             **({"asr_subtitles_sha256": subtitle_digest} if subtitle_digest else {})}
+
+
+def _burn_captions(srt: Path, raw: Path, audio: Path | None, final: Path, staging: Path, video: tuple, render_run) -> int:
+    """Grava o SRT na imagem. A faixa separada sai do MP4 para o texto não aparecer duas vezes; o SRT continua."""
+    from . import captions
+    w, h, fps, preset, crf = video
+    folder = staging / "legendas"
+    folder.mkdir()
+    try:
+        track, top, count = captions.overlay_track(srt.read_text(encoding="utf-8-sig"), w, h, folder)
+    except ImportError as exc:
+        raise StageResult("BLOCKED", "video.legenda_gravada precisa do Pillow: pip install -e .[imagens]") from exc
+    except ValueError as exc:
+        raise StageResult("BLOCKED", str(exc)) from exc
+    sound = ["-i", str(audio)] if audio else []
+    render_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-f", "concat", "-safe", "0", "-i", str(track), *sound,
+                "-filter_complex", f"[0:v][1:v]overlay=0:{top}:shortest=1,format=yuv420p[v]", "-map", "[v]",
+                "-map", "2:a" if audio else "0:a", "-c:v", "libx264", "-preset", preset, "-crf", crf, "-r", str(fps),
+                *(["-c:a", "aac", "-b:a", "192k"] if audio else ["-c:a", "copy"]), str(final)])
+    return count
 
 
 def make_thumbnail(board: dict, ep_dir: Path) -> str | None:
