@@ -11,11 +11,15 @@ on:
       titulo: {description: "Título provisório", default: "O homem que carregou um jarro pelo deserto"}
       tema: {description: "História em uma ou duas frases", default: "Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva."}
       voz: {description: "Voz Kokoro", type: choice, options: [auto, pm_alex, pm_santa, pf_dora], default: auto}
+      formato: {description: "Formato do vídeo", type: choice, options: [horizontal, vertical], default: horizontal}
+      etapa: {description: "Parar no roteiro para revisão, ou ir até o vídeo", type: choice, options: [completo, roteiro], default: completo}
+      origem: {description: "Número da execução cujo roteiro você já aprovou (opcional)", default: ""}
   push:
     branches: ["lab/studio-**"]
 
 permissions:
   contents: read
+  actions: read      # reaproveita o roteiro de uma execução anterior
 
 concurrency: {group: "studio-${{ github.ref }}", cancel-in-progress: false}
 
@@ -24,6 +28,8 @@ env:
   EP_TITLE: ${{ inputs.titulo || 'O homem que carregou um jarro pelo deserto' }}
   EP_THEME: ${{ inputs.tema || 'Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva.' }}
   EP_VOICE: ${{ inputs.voz || 'auto' }}
+  EP_FORMAT: ${{ inputs.formato || 'horizontal' }}
+  EP_SOURCE: ${{ inputs.origem || '' }}
 
 defaults:
   run:
@@ -42,8 +48,13 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
-      - run: bash scripts/studio-setup.sh base llm
+      - name: Recuperar roteiro aprovado
+        if: env.EP_SOURCE != ''
+        uses: actions/download-artifact@v5
+        with: {name: roteiro, path: video-biblico-pipeline/workspace, run-id: "${{ env.EP_SOURCE }}", github-token: "${{ github.token }}"}
+      - run: bash scripts/studio-setup.sh base $([ -n "$EP_SOURCE" ] || echo llm)
       - name: Escrever e dirigir
+        if: env.EP_SOURCE == ''
         env: {OLLAMA_CONTEXT_LENGTH: "8192"}
         run: |
           python scripts/vbp.py add "$EP_ID" --titulo "$EP_TITLE" --tema "$EP_THEME"
@@ -62,6 +73,7 @@ jobs:
   quadros:
     name: Quadros
     needs: roteiro
+    if: ${{ (inputs.etapa || 'completo') == 'completo' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     strategy:

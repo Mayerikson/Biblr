@@ -23,7 +23,8 @@ base)
   [ -f config/autonomia.toml ] || cp config/autonomia.example.toml config/autonomia.toml
   sed -i "s/^modelo = .*/modelo = \"$LLM\"/" config/pipeline.toml
   sed -i "s/^inspetor_modelo = .*/inspetor_modelo = \"$LLM\"/" config/pipeline.toml
-  sed -i "s/^kokoro_voz = .*/kokoro_voz = \"${EP_VOICE:-auto}\"/" config/pipeline.toml ;;
+  sed -i "s/^kokoro_voz = .*/kokoro_voz = \"${EP_VOICE:-auto}\"/" config/pipeline.toml
+  if [ "${EP_FORMAT:-horizontal}" = vertical ]; then python scripts/studio.py vertical; fi ;;
 llm|eyes)
   curl -fsSL https://ollama.com/install.sh | sh > /dev/null
   sudo systemctl stop ollama || true

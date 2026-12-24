@@ -1,3 +1,7 @@
+## 2026-12-24 — B4: Estúdio vertical, com parada para revisar o roteiro
+
+[Guia](docs/STUDIO.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. O fluxo Estúdio aceita formato vertical 9:16 de até 60 s, com legenda na imagem, e pode parar no roteiro. As imagens podem partir de um roteiro já aprovado em outra execução.
+
 ## 2026-12-24 — B3: rota gratuita da Charon para um episódio
 
 [Guia](docs/VOICE-PROFILE-CHARON.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Trazida da PR #164 só a parte de voz: rota `developer-free` com teto zero, autorização por episódio presa aos textos exatos e uma nova tentativa revisada por cena. Desligada por padrão.

@@ -14,6 +14,11 @@ O fluxo `Estúdio` do GitHub Actions roda o motor deste repositório de ponta a 
 ## Usar
 
 No GitHub: **Actions → Estúdio → Run workflow**. Preencha ID, título e a história em uma ou duas frases.
+**Formato:** `vertical` gera 1080x1920, com legenda na imagem e narração de até 60 s.
+
+**Etapa:** `roteiro` para antes das imagens. Leia o texto no passo *Texto e quadros*. Se aprovar, rode de novo com o
+mesmo ID e formato, etapa `completo` e o número daquela execução em *origem*. Assim as imagens usam o texto que você leu.
+
 O resultado fica em *Artifacts* por 30 dias, no pacote `episodio`: vídeo, thumbnail, legendas, roteiro e relatório.
 
 Tudo ali é público, como o repositório. Não use temas confidenciais.
