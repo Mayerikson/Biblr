@@ -24,11 +24,11 @@ permissions:
 concurrency: {group: "studio-${{ github.ref }}", cancel-in-progress: false}
 
 env:
-  EP_ID: ${{ inputs.id || 'JARRO001' }}
-  EP_TITLE: ${{ inputs.titulo || 'O homem que carregou um jarro pelo deserto' }}
-  EP_THEME: ${{ inputs.tema || 'Um homem atravessa o deserto a pé levando um jarro de barro que não pode quebrar. Só no fim descobrimos o que há dentro e para quem ele leva.' }}
+  EP_ID: ${{ inputs.id || 'GARRAFA003' }}
+  EP_TITLE: ${{ inputs.titulo || 'A garrafa que voltou' }}
+  EP_THEME: ${{ inputs.tema || 'Um pescador solitário acha na rede uma garrafa com um bilhete que pergunta se ainda existe alguém naquela praia. Ele responde desenhando o próprio cais no verso do bilhete, põe a única lanterna do barco como sinal no fim do cais e devolve a garrafa ao mar. Na última cena, uma mulher desembarca no cais iluminado com a garrafa na mão. A resposta encontrou o pescador.' }}
   EP_VOICE: ${{ inputs.voz || 'auto' }}
-  EP_FORMAT: ${{ inputs.formato || 'horizontal' }}
+  EP_FORMAT: ${{ inputs.formato || 'vertical' }}
   EP_SOURCE: ${{ inputs.origem || '' }}
 
 defaults:
@@ -73,7 +73,7 @@ jobs:
   quadros:
     name: Quadros
     needs: roteiro
-    if: ${{ (inputs.etapa || 'completo') == 'completo' }}
+    if: ${{ (inputs.etapa || 'roteiro') == 'completo' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     strategy:
