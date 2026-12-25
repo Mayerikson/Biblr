@@ -1,0 +1,363 @@
+# Leitura editorial da sessão 03. Escrita pelo Claude em 25/12/2026; nada aqui foi validado pelo Founder.
+# "pertinencia_youtube" e "concorrencia" resumem a leitura dos títulos das listas. Sem números, títulos ou canais:
+# a política da API do YouTube não permite guardar esses dados aqui. Nenhum vídeo foi assistido.
+# "atlas": boa = a história anda entre lugares; parcial = só com recorte; ruim = sem percurso que sustente o mapa.
+versao = 1
+mercado = "br-youtube-horizontal"
+meses_fora_da_epoca = ["2026-10", "2026-11"]   # sem Natal nem Páscoa
+candidatos_nao_validados = ["Raabe", "Eliseu", "Samuel", "Rainha de Sabá", "Ezequiel", "Enoque"]
+
+[viabilidade.budget]
+status = "PASS"
+evidence_ids = ["config/rotas-mvp3.toml"]
+
+[viabilidade.commercial_rights]
+status = "UNKNOWN"      # voz Charon: uso comercial não confirmado
+
+[viabilidade.quality]
+status = "UNKNOWN"      # a nota 4 vale para seis cenas dirigidas à mão, não para um tema novo
+
+[[temas]]
+id = "abraao"
+nome = "Abraão"
+atlas = "boa"
+sazonal = ""
+diferenciacao = "mostrar o percurso no mapa em até 60 s, de Ur a Canaã"
+custo = "médio: mapa novo; o roteiro de Gênesis 12 já passou no teste da sessão 01"
+risco = "baixo no recorte do chamado; o sacrifício de Isaque é sensível e fica fora"
+pertinencia_youtube = "boa"
+concorrencia = "muitos relatos longos, aulas e podcasts; também desenhos infantis e filmes; já existem vídeos longos sobre os lugares por onde ele passou"
+
+[[temas]]
+id = "apocalipse"
+nome = "Livro do Apocalipse"
+apelidos = ["Apocalipse"]
+sinal_invalido = "inválido: a coleta mediu o artigo do conceito geral, não o do livro"
+atlas = "parcial"
+sazonal = ""
+diferenciacao = "o único recorte com mapa que vi é o das sete igrejas; visões e símbolos não cabem no Atlas"
+custo = "alto: exige um recorte e cenas que o Atlas ainda não provou"
+risco = "alto: as igrejas evangélicas divergem na interpretação; fácil cair em sensacionalismo"
+pertinencia_youtube = "parcial: há Bíblia em áudio, vídeos em outras línguas e assuntos vizinhos"
+concorrencia = "muito forte: Bíblia narrada, estudos longos e vídeos de fim dos tempos"
+
+[[temas]]
+id = "arca-alianca"
+nome = "Arca da Aliança"
+atlas = "boa"
+sazonal = ""
+diferenciacao = "mostrar o percurso no mapa em até 60 s, de Siló a Jerusalém"
+custo = "médio: mapa e figuras novos; o motor do Atlas ainda não aceita outro tema"
+risco = "médio: o paradeiro da arca atrai especulação; contar só o que o texto diz"
+pertinencia_youtube = "parcial: a lista recente mistura com a Arca de Noé"
+concorrencia = "documentários longos e vídeos de mistério; já existe vídeo longo sobre o percurso"
+
+[[temas]]
+id = "arca-noe"
+nome = "Arca de Noé"
+atlas = "parcial"
+sazonal = ""
+diferenciacao = "fraca: a história fica num lugar só"
+custo = "alto: exige um recorte e cenas que o Atlas ainda não provou"
+risco = "médio: notícias de suposta descoberta distorcem o interesse"
+pertinencia_youtube = "parcial: muito infantil e muito vídeo em outras línguas"
+concorrencia = "muito forte em música e desenho infantil"
+
+[[temas]]
+id = "crucificacao"
+nome = "Crucificação de Jesus"
+atlas = "parcial"
+sazonal = "Páscoa, em 28/03/2027"
+diferenciacao = "trajeto em Jerusalém"
+custo = "alto: exige um recorte e cenas que o Atlas ainda não provou"
+risco = "médio: cena de violência"
+pertinencia_youtube = "parcial: a lista recente traz outros episódios da vida de Jesus"
+concorrencia = "muito forte: filmes, estudos e cortes de podcast"
+
+[[temas]]
+id = "daniel"
+nome = "Daniel"
+atlas = "parcial"
+sazonal = ""
+diferenciacao = "só o exílio de Jerusalém à Babilônia tem percurso"
+custo = "alto: exige um recorte e cenas que o Atlas ainda não provou"
+risco = "médio: as profecias têm leituras diferentes"
+pertinencia_youtube = "parcial: a lista recente traz filmes estrangeiros e outros profetas"
+concorrencia = "muitos relatos longos, aulas e podcasts; também desenhos infantis e filmes"
+
+[[temas]]
+id = "davi"
+nome = "Rei Davi"
+atlas = "parcial"
+sazonal = ""
+diferenciacao = "tema largo; precisaria de um recorte, como a fuga de Saul"
+custo = "alto: exige um recorte e cenas que o Atlas ainda não provou"
+risco = "médio: vida longa, com episódios sensíveis"
+pertinencia_youtube = "parcial: a lista recente é quase toda infantil ou sobre Golias"
+concorrencia = "muitos relatos longos, aulas e podcasts; também desenhos infantis e filmes"
+
+[[temas]]
+id = "dez-mandamentos"
+nome = "Dez Mandamentos"
+atlas = "ruim"
+sazonal = ""
+diferenciacao = "é um texto de lei, não um percurso"
+custo = "não estimado: o estilo aprovado não serve"
+risco = "médio: a numeração muda entre católicos e evangélicos"
+pertinencia_youtube = "parcial: há novela, humor e filme com o mesmo nome"
+concorrencia = "forte: estudos, novela e filmes"
+
+[[temas]]
+id = "dez-pragas"
+nome = "Dez pragas do Egito"
+atlas = "ruim"
+sazonal = ""
+diferenciacao = "sequência de cenas num lugar só"
+custo = "não estimado: o estilo aprovado não serve"
+risco = "médio: cenas de morte"
+pertinencia_youtube = "boa"
+concorrencia = "muitos relatos longos, aulas e podcasts; também desenhos infantis e filmes"
+
+[[temas]]
+id = "elias"
+nome = "Profeta Elias"
+atlas = "boa"
+sazonal = ""
+diferenciacao = "mostrar o percurso no mapa em até 60 s, de Querite ao Horebe"
+custo = "médio: mapa e figuras novos; o motor do Atlas ainda não aceita outro tema"
+risco = "baixo no recorte da fuga"
+pertinencia_youtube = "parcial: a lista recente é quase toda em espanhol e inglês"
+concorrencia = "muitos relatos longos, aulas e podcasts; também desenhos infantis e filmes"
+
+[[temas]]
+id = "ester"
+nome = "Ester"
+atlas = "ruim"
+sazonal = ""
+diferenciacao = "a história se passa no palácio"
+custo = "não estimado: o estilo aprovado não serve"
+risco = "baixo: seguir só o texto bíblico"
+pertinencia_youtube = "parcial: a lista recente tem muito vídeo em outras línguas"
+concorrencia = "forte: filmes completos e pregações"
+
+[[temas]]
+id = "exodo"
+nome = "Êxodo do Egito"
+atlas = "boa"
+sazonal = ""
+diferenciacao = "mostrar o percurso no mapa em até 60 s, do Egito ao Sinai"
+custo = "alto: muitas cenas e figuras novas"
+risco = "médio: rota e data são discutidas"
+pertinencia_youtube = "parcial: Bíblia em áudio e vídeos em outras línguas"
+concorrencia = "forte: Bíblia narrada e documentários, inclusive sobre os lugares"
+
+[[temas]]
+id = "golias"
+nome = "Davi e Golias"
+atlas = "parcial"
+sazonal = ""
+diferenciacao = "um só vale; o combate depende de atuação"
+custo = "alto: exige um recorte e cenas que o Atlas ainda não provou"
+risco = "baixo: seguir só o texto bíblico"
+pertinencia_youtube = "boa, mas quase toda infantil"
+concorrencia = "muito forte em desenho e música infantil"
+
+[[temas]]
+id = "jerico"
+nome = "Jericó"
+atlas = "boa"
+sazonal = ""
+diferenciacao = "a travessia do Jordão e as sete voltas vistas no mapa"
+custo = "médio: mapa e figuras novos; o motor do Atlas ainda não aceita outro tema"
+risco = "médio: a guerra é sensível e a arqueologia é discutida"
+pertinencia_youtube = "parcial: aparecem o cego de Jericó e Zaqueu"
+concorrencia = "documentários e vídeos de arqueologia; desenhos infantis"
+
+[[temas]]
+id = "jo"
+nome = "Jó"
+apelidos = ["Paciência de Jó", "A paciência de Jó"]
+atlas = "ruim"
+sazonal = ""
+diferenciacao = "a força está no sofrimento e nos diálogos, não num percurso"
+custo = "não estimado: o estilo aprovado não serve"
+risco = "médio: sofrimento e luto pedem cuidado; não prometer recompensa"
+pertinencia_youtube = "boa"
+concorrencia = "forte: Bíblia narrada, pregações longas e podcasts"
+
+[[temas]]
+id = "jonas"
+nome = "Jonas"
+atlas = "boa"
+sazonal = ""
+diferenciacao = "mostrar o percurso no mapa em até 60 s, de Jope ao mar e a Nínive"
+custo = "médio: mapa e barco novos; o roteiro de Jonas 1 já passou no teste da sessão 01"
+risco = "baixo: seguir só o texto bíblico"
+pertinencia_youtube = "parcial: a lista recente é em boa parte infantil ou em outras línguas"
+concorrencia = "muito forte em música e desenho infantil; pregações"
+
+[[temas]]
+id = "jose-egito"
+nome = "José do Egito"
+atlas = "boa"
+sazonal = ""
+diferenciacao = "mostrar o percurso no mapa em até 60 s, de Canaã ao Egito"
+custo = "médio: mapa e figuras novos; o motor do Atlas ainda não aceita outro tema"
+risco = "baixo; história longa, pede recorte da venda à chegada"
+pertinencia_youtube = "boa"
+concorrencia = "muito forte: novela, filmes, podcasts e relatos longos"
+
+[[temas]]
+id = "mar-vermelho"
+nome = "Travessia do Mar Vermelho"
+atlas = "boa"
+sazonal = ""
+diferenciacao = "é a cena que o Founder já aprovou"
+custo = "o menor: as seis cenas do teste já existem"
+risco = "médio: o local da travessia é discutido"
+pertinencia_youtube = "boa"
+concorrencia = "forte: novela, filmes e vídeos de arqueologia"
+
+[[temas]]
+id = "moises"
+nome = "Moisés"
+atlas = "boa"
+sazonal = ""
+diferenciacao = "a vida em mapa: Egito, Midiã, Sinai e Nebo"
+custo = "menor se o recorte for a travessia, que já tem cenas; médio nos outros"
+risco = "médio: tema largo; rota e data do êxodo são discutidas"
+pertinencia_youtube = "parcial: a lista recente é em boa parte infantil ou em outras línguas"
+concorrencia = "muitos relatos longos, aulas e podcasts; também desenhos infantis e filmes"
+
+[[temas]]
+id = "nascimento-jesus"
+nome = "Nascimento de Jesus"
+atlas = "parcial"
+sazonal = "Natal"
+diferenciacao = "de Nazaré a Belém"
+custo = "médio: mapa e figuras novos; o motor do Atlas ainda não aceita outro tema"
+risco = "baixo"
+pertinencia_youtube = "parcial: boa parte da lista recente trata de outros episódios"
+concorrencia = "muito forte em dezembro"
+
+[[temas]]
+id = "paulo"
+nome = "Paulo de Tarso"
+apelidos = ["Apóstolo Paulo", "Paulo"]
+atlas = "boa"
+sazonal = ""
+diferenciacao = "uma viagem de Paulo no mapa em até 60 s; vi mais biografias e explicações das cartas do que viagens"
+custo = "médio: mapa e figuras novos; o motor do Atlas ainda não aceita outro tema; viagem por mar pede navio"
+risco = "médio: vida longa pede um recorte; o martírio vem da tradição, não do texto bíblico"
+pertinencia_youtube = "boa: há vídeos em espanhol e um tema sobre culpa cristã"
+concorrencia = "biografias longas, podcasts, filmes e explicações das cartas"
+
+[[temas]]
+id = "reis-magos"
+nome = "Reis Magos"
+atlas = "boa"
+sazonal = "Natal"
+diferenciacao = "do Oriente a Belém"
+custo = "médio: mapa e figuras novos; o motor do Atlas ainda não aceita outro tema"
+risco = "médio: a tradição mistura número e nomes que o texto não dá"
+pertinencia_youtube = "boa"
+concorrencia = "forte em dezembro, com muitos vídeos curtos sobre o mesmo ponto"
+
+[[temas]]
+id = "ressurreicao"
+nome = "Ressurreição de Jesus"
+atlas = "ruim"
+sazonal = "Páscoa, em 28/03/2027"
+diferenciacao = "um lugar só"
+custo = "não estimado: o estilo aprovado não serve"
+risco = "baixo"
+pertinencia_youtube = "parcial: aparecem Lázaro e temas gerais"
+concorrencia = "forte: estudos e pregações"
+
+[[temas]]
+id = "rute"
+nome = "Rute"
+atlas = "boa"
+sazonal = ""
+diferenciacao = "mostrar o percurso no mapa em até 60 s, de Belém a Moabe e de volta"
+custo = "médio: mapa e figuras novos; o motor do Atlas ainda não aceita outro tema"
+risco = "baixo: seguir só o texto bíblico"
+pertinencia_youtube = "boa"
+concorrencia = "estudos, pregações e relatos longos"
+
+[[temas]]
+id = "salomao"
+nome = "Rei Salomão"
+atlas = "parcial"
+sazonal = ""
+diferenciacao = "palácio e sabedoria; só a visita da rainha de Sabá tem viagem"
+custo = "alto: exige um recorte e cenas que o Atlas ainda não provou"
+risco = "médio: há muito conteúdo de magia e promessa de riqueza em torno do nome"
+pertinencia_youtube = "boa, com parte sobre riqueza e demônios"
+concorrencia = "muitos relatos longos, aulas e podcasts; também desenhos infantis e filmes"
+
+[[temas]]
+id = "sansao"
+nome = "Sansão"
+atlas = "parcial"
+sazonal = ""
+diferenciacao = "ação corporal; o mapa ajuda pouco"
+custo = "alto: exige um recorte e cenas que o Atlas ainda não provou"
+risco = "médio: violência e sedução"
+pertinencia_youtube = "boa, mas a lista recente é quase toda infantil"
+concorrencia = "muitos relatos longos, aulas e podcasts; também desenhos infantis e filmes"
+
+[[temas]]
+id = "sodoma"
+nome = "Sodoma e Gomorra"
+atlas = "parcial"
+sazonal = ""
+diferenciacao = "a fuga de Ló é curta; o centro é a destruição"
+custo = "alto: exige um recorte e cenas que o Atlas ainda não provou"
+risco = "alto: pecado sexual e morte; o debate vira polêmica"
+pertinencia_youtube = "parcial: parte da lista recente é antiga ou em outras línguas"
+concorrencia = "forte: vídeos de mistério e arqueologia"
+
+[[temas]]
+id = "templo-salomao"
+nome = "Templo de Salomão"
+atlas = "parcial"
+sazonal = ""
+diferenciacao = "construção de um edifício, não um percurso"
+custo = "alto: exige um recorte e cenas que o Atlas ainda não provou"
+risco = "baixo"
+pertinencia_youtube = "ruim: a busca confunde com o templo de uma igreja em São Paulo"
+concorrencia = "documentários sobre a construção"
+
+[[temas]]
+id = "torre-babel"
+nome = "Torre de Babel"
+atlas = "parcial"
+sazonal = ""
+diferenciacao = "a dispersão dos povos caberia no mapa, mas o texto dá pouco detalhe"
+custo = "alto: exige um recorte e cenas que o Atlas ainda não provou"
+risco = "médio: fácil inventar o que o texto não diz"
+pertinencia_youtube = "parcial: a lista recente tem muito vídeo em outras línguas"
+concorrencia = "vídeos de curiosidade, estudos e desenhos infantis"
+
+[[temas]]
+id = "ultima-ceia"
+nome = "Última Ceia"
+atlas = "ruim"
+sazonal = "Páscoa, em 28/03/2027"
+diferenciacao = "uma sala e uma conversa"
+custo = "não estimado: o estilo aprovado não serve"
+risco = "médio: a prática da ceia difere entre igrejas"
+pertinencia_youtube = "parcial: metade do assunto é a Santa Ceia na igreja"
+concorrencia = "estudos, pregações e série"
+
+[[temas]]
+id = "neemias"
+nome = "Neemias"
+atlas = "boa"
+sazonal = ""
+diferenciacao = "de Susã a Jerusalém e a volta da muralha no mapa"
+custo = "médio: mapa e figuras novos; o motor do Atlas ainda não aceita outro tema"
+risco = "baixo: seguir só o texto bíblico"
+pertinencia_youtube = "não verificada: não houve busca"
+concorrencia = "desconhecida: nenhuma busca foi feita"

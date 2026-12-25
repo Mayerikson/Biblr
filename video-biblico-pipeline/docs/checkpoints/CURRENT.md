@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 03: decisão de oportunidade, PARTIAL
+
+[Relatório](../mvp3/sessions/SESSION-03-OPPORTUNITIES.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Dois modos com a mesma regra em `scripts/theme_opportunities.py`: recomendar temas e avaliar um tema do owner. Reusa `editorial_opportunity.py` e os sinais guardados, sem nova coleta. Proposta: testar Paulo de Tarso; depois Moisés e Abraão, empatados. Temas do owner: Jó, não no Atlas; Apocalipse e Neemias, sem dado válido. Demanda por vídeo e público não medidos: nota geral não calculada e nenhum "produzir". YouTube lido por título, em quadro separado, fora do Git. Suíte completa PASS. NOT_RUN: vídeos assistidos, coleta de Neemias, Windows. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner revisar o PR da sessão 03 e indicar o tema da sessão 04.
+
 ## 2026-12-25 — MVP3 sessão 02: complemento YouTube
 
 [Relatório](../mvp3/sessions/SESSION-02-YOUTUBE.md). Leitura pública autorizada pelo owner: 60 de 60 buscas, 794 vídeos, R$ 0. Dados isolados, sem alteração, fora do Git e temporários (até 19/01/2027), pela política da API. Não entram em nota calculada. Pertinência dos vídeos NOT_RUN. A sessão 02 segue PARTIAL. Próxima ação única: owner revisar o PR do complemento.
