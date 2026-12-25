@@ -1,6 +1,6 @@
 ## 2026-12-25 — MVP3 G0: estilo Atlas com nota 4
 
-[Decisão](docs/mvp3/G0-DECISION-2026-12-25.md). O Founder deu nota 4 ao Atlas, animado por código, e 3 à pintura. Voz preferida: Charon. Protótipo guardado como evidência; nada foi ligado ao motor. R$0. `independent: false`. Rollback: reverter o PR. Próxima ação única: narração com a Charon para a versão final do Atlas.
+[Decisão](docs/mvp3/G0-DECISION-2026-12-25.md). O Founder deu nota 4 ao Atlas, animado por código, e 3 à pintura. Voz preferida: Charon. Protótipo guardado como evidência; nada foi ligado ao motor. R$0. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner revisar o registro e a entrega ativa no AVP.
 
 ## 2026-12-24 — Encerramento do MVP 2
 

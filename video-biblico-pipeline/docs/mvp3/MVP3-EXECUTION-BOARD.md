@@ -9,4 +9,4 @@ Status PLANNED_NOT_ACTIVE. This is a documentary checklist, not AVP canonical WI
 | M1–M7 | NOT_STARTED |
 | Old PR338 and other historical PRs/issues | PRESERVE; no blanket closure or merge |
 | Oi cross-repo audit | RECONCILED at oi ce16c98f; lab branch not merged. H3 kept as benchmark reserve: 1 s clips, license excludes US, EU, UK and South Korea |
-Next portfolio action: Founder checks ICS candidates 1–3 in affiliate panel and approves/refuses each. Biblr documentary action: Founder reviews the G0 record; next, the Atlas test with the Charon voice. Future Biblr action only after explicit activation and the entry gate. No tests executed for this documentation.
+Next portfolio action: Founder checks ICS candidates 1–3 in affiliate panel and approves/refuses each. Biblr documentary action: Founder reviews the G0 record. Charon is already selected (score 4); the engine must call it without manual work. Future Biblr action only after explicit activation and the entry gate. No tests executed for this documentation.
