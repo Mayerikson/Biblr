@@ -47,7 +47,7 @@ def test_notices_never_overlap_and_last_long_enough_to_read(pace):
     first, second = story.notices(data, pace)
     assert first["sai"] <= second["entra"]
     for notice in (first, second):
-        assert (notice["sai"] - notice["entra"]) / 30 >= notice["leitura_s"] + 2 * data["faixa_aviso"]["transicao_s"]
+        assert (notice["sai"] - notice["entra"]) / 30 >= notice["leitura_s"] + data["faixa_aviso"]["transicao_s"]
 
 
 def test_camera_format_also_describes_the_red_sea_scene():

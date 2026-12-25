@@ -1,10 +1,10 @@
 {
  "schema": "biblr.atlas-teste.v1",
- "estado": "PROPOSTO",
- "aprovacao": "PENDENTE: Founder",
- "manifesto": {"arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json", "sha256": "21e87f95c0c76569313dbacadd3058254532b57cced30fcdb61b88c49d09ac78"},
+ "estado": "NOTA 4",
+ "aprovacao": "Founder, 25/12/2026, cena 1",
+ "manifesto": {"arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json", "sha256": "efc245ab5c0118f72c2de0d791fd8d77cfb174cdea03e9ba8dfd54dd4b427acb"},
  "cena": 1,
- "nota": "O manifesto não foi alterado. Tudo em 'ajustes' vale só para este teste e troca o valor de mesmo nome.",
+ "nota": "Valores da cena que recebeu nota 4. Os que valem para o episódio foram propostos no manifesto, e um teste confere que são iguais. O trecho com t acima de 1 e Harã são só do teste.",
  "ajustes": {
   "mapa": {
    "motivo": "Área um pouco maior, para Ur e Harã caberem juntos no fim sem a câmera sair do mapa.",
@@ -49,7 +49,7 @@
    ]
   },
   "etiquetas": {
-   "motivo": "Nome da pessoa quando a legenda a cita. Exceção à regra 'só nome de lugar, legenda ou aviso' do manifesto; depende da aprovação do Founder.",
+   "motivo": "Nome da pessoa quando a legenda a cita. Regra proposta no manifesto; depende da aprovação do Founder.",
    "ligadas": true,
    "corpo_px": 66
   }

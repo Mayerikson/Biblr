@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 07: ajustes da cena 1 no manifesto
+
+[Relatório](docs/mvp3/sessions/SESSION-07-VISUAL.md). Com a nota 4 na cena 1, os ajustes do teste entram no manifesto: etiqueta com o nome da pessoa, aviso do nome junto com "Abrão", faixa mais baixa com uma linha, câmera, espaço entre figuras e área do mapa largo. Só a cena 1 e o começo da cena 2 mudam. O clipe refeito é idêntico ao avaliado. Roteiro e `vbp/` não mudaram. Suíte completa PASS, 2.194 testes. NOT_RUN: celular real, voz, som, outras cenas. R$0. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner aprovar ou recusar o PR do manifesto.
+
 ## 2026-12-25 — MVP3 sessão 07, revisão 2: etiquetas maiores
 
 [Relatório](docs/mvp3/sessions/SESSION-07-VISUAL.md). O owner integrou a PR #365 e pediu etiquetas maiores para o celular; depois de receber a revisão 2, deu **nota 4** à cena 1. Letra das etiquetas de 46 para 66 px, com um fio até a figura; nada mais mudou na cena. Áudio, citado como ponto fraco, fica para a sessão 09. Suíte completa PASS, 2.193 testes. A nota não vale para altar, carvalho, contornos nem mapas de perto. NOT_RUN: celular real, voz, som. R$0. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner integrar a PR #366 e decidir a PR do manifesto.
