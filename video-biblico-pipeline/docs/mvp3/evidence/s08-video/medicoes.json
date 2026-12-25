@@ -181,7 +181,8 @@
  },
  "cena_4": {
   "revisao": 2,
-  "nota_do_founder": null,
+  "nota_do_founder": 3.9,
+  "motivo": "quando os personagens viram, parecem pedaço de papel recortado",
   "quadros": 291,
   "duracao_s": 9.7,
   "render_s": [

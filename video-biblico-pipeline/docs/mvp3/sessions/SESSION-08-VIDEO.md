@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. No lote 3, as cenas 2 e 4 receberam **3,5**, foram corrigidas e esperam a segunda nota; a cena 3 ainda não tem nota. As cenas 5 e 6 não foram feitas.
+**Status: BLOCKED.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. No lote 3, a cena 4 recebeu **3,5** e, depois da correção, **3,9**: são duas notas abaixo de 4, e parei, pela regra do AVP. A revisão 2 da cena 2 e a cena 3 ainda não têm nota. As cenas 5 e 6 não foram feitas.
 
 | Item | Valor |
 |---|---|
@@ -12,6 +12,22 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 | Independência | `independent: false`: o Claude escreveu o código, conferiu e fez este relatório |
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
+
+## Cena 4: segunda nota e parada
+
+| Campo | Registro |
+|---|---|
+| Nota da revisão 2 | **3,9**, dada pelo Founder em 25/12/2026, sem dizer a cena. Registrei na 4, a única em que alguém se vira |
+| Motivo, nas palavras dele | "quando os personagens viram, parecem pedaço de papel recortado" (erros de digitação corrigidos) |
+| Cenas 2 e 3 | Sem nota nessa resposta |
+
+**Causa:** o corpo não gira de verdade. Só mudam o rosto, a ponta da faixa e os pés, e a figura estreita até 11%. Ombros, braços, véu e dobras do manto ficam sempre de frente. A borda creme e a sombra, que são do estilo Atlas, reforçam a impressão.
+
+| Opção, ainda não feita | O que muda | Consequência |
+|---|---|---|
+| **A. Giro com volume (recomendada)** | Ombros, braços, véu, dobras e luz mudam com o ângulo; um braço passa à frente e o outro some atrás | Só a cena 4. É desenho novo e pode exigir ajuste |
+| B. Sem giro na tela | Abrão já aparece voltado para o terreno aberto; só cabeça, olhar e tecido se movem | Mais simples, mas a cena fica mais parada, e o manifesto pede que ele se vire |
+| C. Tirar a borda de papel das figuras | Menos aparência de recorte em todo o vídeo | Muda o estilo aprovado e obriga a refazer e reavaliar as cenas 1, 7, 8 e 9 |
 
 ## Lote 3, revisão 2: resposta do Founder
 
@@ -196,7 +212,7 @@ Pela regra do AVP, esta era a única correção.
 |---|---|---|---:|---:|---:|---|
 | 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **Aprovado, nota 4 na revisão 3** |
 | 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | **Aprovado: 4 na cena 8 e 4 na cena 9, revisão 2** |
-| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Feito; cenas 2 e 4 com 3,5, corrigidas; cena 3 sem nota** |
+| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Feito; cena 4 com 3,5 e 3,9, não aprovada; cenas 2 e 3 aguardam nota** |
 | 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Não iniciado |
 
 O lote 1 vem primeiro porque o mapa e o carvalho servem também às cenas 8 e 9. Cada lote espera a nota do anterior.
@@ -210,7 +226,7 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | 1 | 7,4 s | **4**, dada em 25/12/2026, na sessão 07 | Clipe de 10,4 s, anexo da sessão 07. Não foi alterado |
 | 2 | 3,5 s | **3,5** na revisão 1; revisão 2 pendente | `cena-2.mp4`, anexo da conversa da sessão 08 |
 | 3 | 3,2 s | **Pendente** | `cena-3.mp4`, anexo da conversa da sessão 08 |
-| 4 | 9,7 s | **3,5** na revisão 1; revisão 2 pendente | `cena-4.mp4`, anexo da conversa da sessão 08 |
+| 4 | 9,7 s | **3,5** na revisão 1; **3,9** na revisão 2 | `cena-4.mp4`, anexo da conversa da sessão 08 |
 | 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2; **4** na revisão 3 | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
 | 8 | 6,6 s | **4** | `cena-8.mp4`, anexo da conversa da sessão 08 |
@@ -359,6 +375,6 @@ Rollback: reverter a PR.
 | Com a voz real, o tempo da cena muda | A chegada está em segundos; reajustar e conferir na sessão 09 |
 | Aviso do nome atravessa o corte da cena 1 para a 2 | Conferido por teste; conferir de novo com a voz real |
 
-Nenhum bloqueio técnico. A sessão 09 não foi iniciada.
+**Bloqueio:** a cena 4 não alcançou a nota 4. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder dá a nota da cena 3 e a segunda nota das cenas 2 e 4.
+**Próxima ação única:** o Founder decide a opção da cena 4 e dá a nota das cenas 2 e 3.
