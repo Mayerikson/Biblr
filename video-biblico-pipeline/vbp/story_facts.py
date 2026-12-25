@@ -11,6 +11,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .config import ROOT
 
@@ -175,6 +176,21 @@ def check_verses(spec: dict, source: dict) -> list[dict]:
             result = "NAO_CONFERE" if all(found.values()) else "DIVERGENCIA"
         rows.append({"fato": fact["id"], "versiculos": fact.get("versiculos", []), "resultado": result, "falta": found})
     return rows
+
+
+def check_sources(source: dict) -> list[str]:
+    """Toda consulta exige o robots.txt do site lido antes e uma rota que ele não feche. O verificador não acessa a rede."""
+    robots, out = source.get("robots", {}), []
+    for code, edition in source.get("traducoes", {}).items():
+        for url in edition.get("fonte") or [""]:
+            site = urlsplit(url)
+            rule = robots.get(site.hostname or "", {})
+            closed = rule.get("fechadas")
+            if site.scheme != "https" or not rule.get("lido_em") or not isinstance(closed, list):
+                out.append(f"{code}: {url or 'sem fonte'}: robots.txt não registrado")
+            elif any(site.path.startswith(path) for path in closed):
+                out.append(f"{code}: {url}: rota fechada pelo robots.txt")
+    return out
 
 
 def check_order(spec: dict) -> bool:
