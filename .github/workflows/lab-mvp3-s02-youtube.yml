@@ -1,0 +1,25 @@
+name: Lab MVP3 S02 YouTube
+# Leitura autorizada pelo Founder em 25/12/2026. Uma rodada, sem agenda, R$ 0. Não integrar.
+on:
+  push:
+    branches: ["lab/mvp3-s02-youtube"]
+    paths: [".github/workflows/lab-mvp3-s02-youtube.yml"]
+permissions: {contents: read}
+jobs:
+  ler:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install -q tzdata
+      - name: Ler dados públicos
+        working-directory: video-biblico-pipeline
+        env: {YOUTUBE_API_KEY: "${{ secrets.YOUTUBE_API_KEY }}"}
+        run: python scripts/youtube_signals.py coletar --mercado br-youtube-horizontal --saida "$RUNNER_TEMP/youtube" --confirm-network
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: youtube-sinais, path: "${{ runner.temp }}/youtube", retention-days: 25, if-no-files-found: ignore}
