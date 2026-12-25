@@ -1,0 +1,20 @@
+{
+ "nota": "Mapa de perto de Siquém, um só para as cenas 7, 8 e 9. Montes, dunas e palmeiras são desenho ilustrativo, escolhido à mão; não são dado geográfico.",
+ "semente": 21,
+ "traco": 1.32,
+ "livre_da_rota_graus": 0.13,
+ "verde_dos_rios": ["Jordan"],
+ "rios_em_destaque": ["Jordan"],
+ "nomes": [
+  {"lugar": "canaa", "lon": 35.30, "lat": 33.0, "corpo_px": 90}
+ ],
+ "livres": [[35.24, 32.24, 0.36], [35.24, 32.45, 0.34], [35.24, 32.66, 0.24]],
+ "zonas": [
+  {"tipo": "monte", "nome": "Serra central, ao sul", "n": 60, "lon": [34.95, 35.35], "lat": [31.42, 32.05], "corpo": 52},
+  {"tipo": "monte", "nome": "Galileia", "n": 26, "lon": [35.15, 35.48], "lat": [32.95, 33.25], "corpo": 50},
+  {"tipo": "monte", "nome": "Líbano e Hermom", "n": 80, "lon": [35.40, 36.10], "lat": [33.20, 34.35], "puxa": 0.25, "corpo": 66},
+  {"tipo": "monte", "nome": "Gileade", "n": 70, "lon": [35.72, 36.10], "lat": [31.50, 32.62], "corpo": 54},
+  {"tipo": "duna", "nome": "Estepe a leste", "n": 90, "lon": [36.20, 37.90], "lat": [31.45, 33.60], "corpo": 46},
+  {"tipo": "palmeira", "nome": "Vale do Jordão", "n": 34, "lon": [35.42, 35.66], "lat": [31.75, 32.55], "corpo": 26}
+ ]
+}

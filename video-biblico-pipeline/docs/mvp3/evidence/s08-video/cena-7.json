@@ -1,0 +1,57 @@
+{
+ "schema": "biblr.atlas-teste.v1",
+ "estado": "NOTA 4 na revisão 3 (revisão 1: 3,5; revisão 2: 3,8)",
+ "aprovacao": "Founder, 25/12/2026, cena 7",
+ "manifesto": {"arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json", "sha256": "efc245ab5c0118f72c2de0d791fd8d77cfb174cdea03e9ba8dfd54dd4b427acb"},
+ "cena": 7,
+ "nota": "Lote 1 da sessão 08. Só o que muda em relação ao manifesto, que continua igual.",
+ "ajustes": {
+  "camera": {
+   "motivo": "No manifesto, o ponto de Siquém e a árvore começavam sob a legenda.",
+   "quadros": [
+    {"t": 0, "lon": 35.60, "lat": 32.60, "largura": 3.0, "inclinacao": 0.50, "giro": 0, "alvo_y": 0.5},
+    {"t": 1, "lon": 35.30, "lat": 32.49, "largura": 2.1, "inclinacao": 0.56, "giro": 0, "alvo_y": 0.5}
+   ]
+  },
+  "rota": {
+   "motivo": "Começa mais perto: do ponto do manifesto (0,8), as figuras teriam de correr para chegar em 4,8 s.",
+   "id": "hara_siquem",
+   "substitui": {"de": 0.897},
+   "linha": [[0, 0.897], [0.62, 1.0], [1, 1.0]]
+  },
+  "figuras": {
+   "motivo": "Param lado a lado; na linha da rota ficariam uma na frente da outra. Abrão fica junto à árvore.",
+   "atraso": {"abrao": 0.012, "sarai": 0.045, "lo": 0.078},
+   "altura_graus": 0.31,
+   "olhar": "esquerda",
+   "vista": "tres_quartos",
+   "percurso": {
+    "abrao": {"sai_de": 0.884, "deixa_a_rota": 0.965, "fim": [35.228, 32.228], "para_s": 3.9, "freia_s": 0.7, "pe": 0},
+    "sarai": {"sai_de": 0.850, "deixa_a_rota": 0.94, "fim": [35.362, 32.265], "para_s": 4.1, "freia_s": 0.7, "pe": 1},
+    "lo": {"sai_de": 0.816, "deixa_a_rota": 0.915, "fim": [35.48, 32.30], "para_s": 4.3, "freia_s": 0.7, "pe": 0}
+   }
+  },
+  "objetos": {
+   "motivo": "A oeste do ponto, e não a leste: as figuras chegam pelo nordeste e ficariam atrás da árvore.",
+   "itens": [{"id": "carvalho", "junto_de": "siquem", "lon": 35.15, "lat": 32.245, "altura_graus": 0.48, "largura": 0.94, "semente": 7, "atras_das_figuras": true}]
+  },
+  "rotulos": {
+   "motivo": "Siquém à direita e abaixo do ponto, longe da árvore e das figuras. Canaã mais ao norte, fora do caminho.",
+   "itens": [
+    {"lugar": "canaa", "lon": 35.24, "lat": 33.02, "corpo_px": 66, "espaco_px": 5, "entra_t": 0},
+    {"lugar": "siquem", "lon": 35.283, "lat": 32.214, "lado": "direita", "desce_px": 34, "corpo_px": 70, "entra_t": 0}
+   ]
+  },
+  "etiquetas": {"motivo": "Os nomes já apareceram na cena 1, na primeira citação.", "ligadas": false}
+ },
+ "desenho": {
+  "arquivo": "docs/mvp3/evidence/s07-visual/cena-1.json",
+  "motivo": "Opção A, autorizada pelo Founder em 25/12/2026: traços simples no rosto, porque o oval liso ficou estranho de frente. A ficha do manifesto ainda diz 'sem traços de rosto'.",
+  "acrescenta": {
+   "abrao": {"rosto": {"sobrancelha": [0.40, 0.36, 0.33], "grossura": 0.0075}},
+   "sarai": {"rosto": {"sobrancelha": [0.16, 0.09, 0.05], "grossura": 0.0045}},
+   "lo": {"rosto": {"sobrancelha": [0.11, 0.07, 0.05], "grossura": 0.0072}}
+  }
+ },
+ "paisagem": {"arquivo": "docs/mvp3/evidence/s08-video/mapa-siquem.json"}
+}
