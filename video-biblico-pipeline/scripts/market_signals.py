@@ -60,10 +60,10 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def load_market(name: str, folder: Path = PROFILES) -> dict:
+def load_market(name: str, folder: Path = PROFILES, text: str | None = None) -> dict:
     if not re.fullmatch(r"[a-z0-9-]{3,60}", name):
         raise ValueError("id de mercado inválido")
-    profile = tomllib.loads((folder / f"{name}.toml").read_text(encoding="utf-8"))
+    profile = tomllib.loads(text or (folder / f"{name}.toml").read_text(encoding="utf-8"))
     market, themes = profile["mercado"], profile["temas"]
     if profile["id"] != name or not profile.get("aprovado_por"):
         raise ValueError("perfil sem aprovação ou com id diferente do arquivo")
@@ -268,15 +268,17 @@ def summarize(profile: dict, state: State, titles: dict, snapshots: list, rows: 
     }
 
 
-def save(folder: Path, rows: list[dict], summary: dict) -> None:
+def save(folder: Path, profile_text: str, rows: list[dict], summary: dict) -> None:
     folder.mkdir(parents=True, exist_ok=False)  # uma coleta nunca sobrescreve outra
+    (folder / "perfil.toml").write_text(profile_text, encoding="utf-8")  # o perfil pode mudar depois; a coleta não
     raw = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode("utf-8")
     (folder / "respostas.jsonl.gz").write_bytes(gzip.compress(raw, 9, mtime=0))
     (folder / "pedidos.json").write_text(json.dumps([{k: v for k, v in r.items() if k != "corpo"} for r in rows], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (folder / "sinais.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
-def replay(profile: dict, folder: Path, db: Path) -> dict:
+def replay(name: str, folder: Path, db: Path) -> dict:
+    profile = load_market(name, text=(folder / "perfil.toml").read_text(encoding="utf-8"))
     rows = [json.loads(line) for line in gzip.decompress((folder / "respostas.jsonl.gz").read_bytes()).decode("utf-8").splitlines()]
     now = datetime.fromisoformat(json.loads((folder / "sinais.json").read_text(encoding="utf-8"))["coletado_em"])
     state = State(db)
@@ -290,6 +292,7 @@ def main(argv=None) -> int:
     parser.add_argument("--mercado", required=True)
     parser.add_argument("--data", help="pasta da coleta, AAAA-MM-DD")
     parser.add_argument("--banco", type=Path, help="SQLite de destino em `resumir`; padrão: temporário")
+    parser.add_argument("--gravar", action="store_true", help="em `resumir`, regrava sinais.json a partir das respostas")
     parser.add_argument("--confirm-network", action="store_true")
     args = parser.parse_args(argv)
     try:
@@ -304,7 +307,9 @@ def main(argv=None) -> int:
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.data or ""):
                 raise ValueError("informe --data AAAA-MM-DD")
             with tempfile.TemporaryDirectory() as tmp:
-                print(json.dumps(replay(profile, DATA / args.mercado / args.data, args.banco or Path(tmp) / "e.sqlite3"), ensure_ascii=False, indent=1))
+                print(json.dumps(summary := replay(args.mercado, DATA / args.mercado / args.data, args.banco or Path(tmp) / "e.sqlite3"), ensure_ascii=False, indent=1))
+            if args.gravar:
+                (DATA / args.mercado / args.data / "sinais.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             return 0
         if not args.confirm_network:
             raise ValueError("a coleta real exige --confirm-network")
@@ -312,6 +317,7 @@ def main(argv=None) -> int:
         folder = DATA / args.mercado / now.date().isoformat()
         if folder.exists():
             raise ValueError("já existe coleta deste mercado hoje; use `resumir`")
+        text = (PROFILES / f"{args.mercado}.toml").read_text(encoding="utf-8")
         recorder = Recorder(profile["coleta"]["max_pedidos"])
         with tempfile.TemporaryDirectory() as tmp:
             state = State(Path(tmp) / "e.sqlite3")
@@ -319,9 +325,9 @@ def main(argv=None) -> int:
                 titles, snapshots = ingest(profile, state, recorder, now)
                 summary = summarize(profile, state, titles, snapshots, recorder.rows, now)
             except Exception as exc:  # guarda o que já veio: `resumir` refaz depois da correção, sem novo pedido
-                save(folder, recorder.rows, {"coletado_em": now.isoformat(timespec="seconds"), "erro": f"{type(exc).__name__}: {str(exc)[:200]}"})
+                save(folder, text, recorder.rows, {"coletado_em": now.isoformat(timespec="seconds"), "erro": f"{type(exc).__name__}: {str(exc)[:200]}"})
                 raise ValueError("coleta guardada, mas o resumo falhou") from exc
-        save(folder, recorder.rows, summary)
+        save(folder, text, recorder.rows, summary)
         print(json.dumps(summary["cobertura"], ensure_ascii=False, indent=1))
         return 0 if all(c["respostas_ok"] == c["pedidos_previstos"] for c in summary["cobertura"].values()) else 3
     except (ValueError, OSError, KeyError) as exc:

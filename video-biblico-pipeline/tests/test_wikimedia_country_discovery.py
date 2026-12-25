@@ -245,3 +245,15 @@ def test_cli_plan_and_replay_before_runtime_config(tmp_path, monkeypatch, capsys
     assert json.loads(capsys.readouterr().out)["candidate_matrix"]["candidate_count"] == 5
     with pytest.raises(SystemExit, match="2"):
         cli.main(args + ["--confirm-network"])
+
+
+def test_real_provider_ties_and_bare_projects():
+    rows = [{"article": "A", "project": "pt.wikipedia", "rank": 5, "views_ceil": 1200},
+            {"article": "B", "project": "wikifunctions", "rank": 5, "views_ceil": 1200}]
+    body = {"items": [{"country": "BR", "access": "all-access", "year": "2026", "month": "12", "day": "01", "articles": rows}]}
+    stamp = datetime(2026, 12, 25, tzinfo=timezone.utc)
+    snap = geo.convert(json.dumps(body).encode(), country="BR", day=date(2026, 12, 1), captured_at=stamp)
+    assert [a.provider_rank for a in snap.articles] == [5, 5]
+    rows[1]["views_ceil"] = 1100
+    with pytest.raises(ValueError):
+        geo.convert(json.dumps(body).encode(), country="BR", day=date(2026, 12, 1), captured_at=stamp)

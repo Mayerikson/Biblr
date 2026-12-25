@@ -31,7 +31,7 @@ noticias = 'Abraham Bible'
 [[temas]]
 id = "apocalipse"
 nome = "Livro do Apocalipse"
-artigos = ["Apocalipse", "Livro do Apocalipse"]
+artigos = ["Livro do Apocalipse"]     # em 25/12/2026 a coleta usou "Apocalipse", o conceito geral
 
 [[temas]]
 id = "arca-alianca"

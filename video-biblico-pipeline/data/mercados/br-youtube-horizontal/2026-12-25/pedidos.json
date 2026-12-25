@@ -1,0 +1,529 @@
+[
+ {
+  "url": "https://pt.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops&ppprop=disambiguation&titles=Abra%C3%A3o%7CApocalipse%7CLivro+do+Apocalipse%7CArca+da+Alian%C3%A7a%7CArca+de+No%C3%A9%7CCrucifica%C3%A7%C3%A3o+de+Jesus%7CDaniel+%28profeta%29%7CLivro+de+Daniel%7CDavi%7CDavid%7CDez+Mandamentos%7CDez+pragas+do+Egito%7CPragas+do+Egito%7CElias%7CElias+%28profeta%29%7CEster+%28B%C3%ADblia%29%7CLivro+de+Ester%7CO+%C3%8Axodo%7C%C3%8Axodo%7CGolias%7CJeric%C3%B3%7CJ%C3%B3+%28B%C3%ADblia%29%7CLivro+de+J%C3%B3%7CJonas+%28profeta%29%7CLivro+de+Jonas%7CJos%C3%A9+%28filho+de+Jac%C3%B3%29%7CJos%C3%A9+do+Egito%7CTravessia+do+Mar+Vermelho%7CMois%C3%A9s%7CNascimento+de+Jesus%7CPaulo+de+Tarso%7CReis+Magos%7CTr%C3%AAs+Reis+Magos%7CRessurrei%C3%A7%C3%A3o+de+Jesus%7CLivro+de+Rute%7CRute+%28B%C3%ADblia%29%7CSalom%C3%A3o%7CSans%C3%A3o%7CSodoma+e+Gomorra%7CTemplo+de+Salom%C3%A3o%7CTorre+de+Babel%7C%C3%9Altima+Ceia",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:39+00:00",
+  "tipo": "application/json",
+  "bytes": 2320,
+  "sha256": "3d24cc73d3b239fc11052b19d9cb5a9b4d8984fc01efca76f3de696a5f63f9be"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Abra%C3%A3o/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:39+00:00",
+  "tipo": "application/json",
+  "bytes": 12878,
+  "sha256": "b658b556b2369397a0aa2c2c20971764d5dbdc343bb1f2b8c583771b6e8494d5"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Apocalipse/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:40+00:00",
+  "tipo": "application/json",
+  "bytes": 13061,
+  "sha256": "172431b89c381bcd1b6f24ec993068b458f392aeb5d21915adc60bda884d22d5"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Arca_da_Alian%C3%A7a/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:40+00:00",
+  "tipo": "application/json",
+  "bytes": 13610,
+  "sha256": "0e85c022988cde79f95f8a2b66c1e89b34b1342e2e5b2f93259accb6d4017520"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Arca_de_No%C3%A9/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:41+00:00",
+  "tipo": "application/json",
+  "bytes": 13270,
+  "sha256": "cb7630b46951a0cf9b416173a0e5d26829d92e9caff7723a87e589690a39f085"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Crucifica%C3%A7%C3%A3o_de_Jesus/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:42+00:00",
+  "tipo": "application/json",
+  "bytes": 14251,
+  "sha256": "ee4fe13d5e2004ce7df95e6d46c591c3577e6d834a6b5450637d95bf058e632a"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Daniel/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:42+00:00",
+  "tipo": "application/json",
+  "bytes": 12706,
+  "sha256": "f6de10387bc228065b2884cbc4a0b45d6f87397c8653d9c27425f9a9996ae0b4"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/David/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:43+00:00",
+  "tipo": "application/json",
+  "bytes": 12701,
+  "sha256": "29fbb024c95285932572326d75fbc91f6f106f49600509342c27b6e00631f362"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Dez_Mandamentos/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:44+00:00",
+  "tipo": "application/json",
+  "bytes": 13562,
+  "sha256": "4c3780b30968969df8ef76a5536368cb9f18d2f3ad8299a0385111c3f1f8a7f2"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Dez_pragas_do_Egito/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:44+00:00",
+  "tipo": "application/json",
+  "bytes": 13869,
+  "sha256": "24f4c5941bfad3bf5bde10cf58b2c07e12b95d5feaf80798d9ef5f9432da52d6"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Elias/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:45+00:00",
+  "tipo": "application/json",
+  "bytes": 12611,
+  "sha256": "f0c65d97749024bfde79c2badcfa21bbc1c4ac7841da6336c455cae59d61d545"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Livro_de_Ester/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:46+00:00",
+  "tipo": "application/json",
+  "bytes": 13420,
+  "sha256": "ec107f1f87de1d7b4b8c4c3483b8d7403fecd1d708cc7f16973831c62244060e"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/%C3%8Axodo/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:47+00:00",
+  "tipo": "application/json",
+  "bytes": 12691,
+  "sha256": "6ded7caf6f04d2d967e101e61afbcdfb12d14a3d601a79fa75534b0180186729"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Golias/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:47+00:00",
+  "tipo": "application/json",
+  "bytes": 12701,
+  "sha256": "66cdcf06d09748a7121fdfc459499935f9562278c326aff8a6ce81bcb293dd4b"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Jeric%C3%B3/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:48+00:00",
+  "tipo": "application/json",
+  "bytes": 12804,
+  "sha256": "b4ef25402a9566c9d6fccb202ffd7dfefa998e7c9a254d8f8505fccf03306d58"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Livro_de_J%C3%B3/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:48+00:00",
+  "tipo": "application/json",
+  "bytes": 13241,
+  "sha256": "d00d0843d8b234aa38c986756177aa2ef8c5302b058dc5f1b9a08f55755fadf3"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Jonas/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:49+00:00",
+  "tipo": "application/json",
+  "bytes": 12611,
+  "sha256": "227d38c588ad2152ccca19aa2f781ac62376134e91442b933389502b00ccf4d9"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Jos%C3%A9_%28filho_de_Jacob%29/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:50+00:00",
+  "tipo": "application/json",
+  "bytes": 14144,
+  "sha256": "f1b4940e51dd5cc1599e065a75a5126d8c24d3cf1ac550cf72e3963ac0793f9d"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Travessia_do_Mar_Vermelho/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:51+00:00",
+  "tipo": "application/json",
+  "bytes": 14404,
+  "sha256": "6ae47400d69c5525cafa3a500ab9cdcaeced505d9ebf4c6506a1594efe2bab39"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Mois%C3%A9s/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:51+00:00",
+  "tipo": "application/json",
+  "bytes": 12879,
+  "sha256": "b7ec6aaa10e9f57e9a39ce90cd91c07263f407b00667a25b7b29008472be0b29"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Nascimento_de_Jesus/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:52+00:00",
+  "tipo": "application/json",
+  "bytes": 13896,
+  "sha256": "e4890e5ddfdab4e620c9dec37496878d3c510409ca8076f09261f83fda879255"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Paulo_de_Tarso/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:53+00:00",
+  "tipo": "application/json",
+  "bytes": 13511,
+  "sha256": "ab3e633d3c8a679a903ebfce17172c46573bedb126ecc45083332219b931f1e2"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Tr%C3%AAs_Reis_Magos/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:53+00:00",
+  "tipo": "application/json",
+  "bytes": 13651,
+  "sha256": "1f061b07f32e95edd7a92f99f5bf924adfe37d019e8a83d6797d8032d40f981e"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Ressurrei%C3%A7%C3%A3o_de_Jesus/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:54+00:00",
+  "tipo": "application/json",
+  "bytes": 14231,
+  "sha256": "6b7d00b665e0ca19171ebea46642f18643fa2385e16e047b03311336c57ea3cd"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Livro_de_Rute/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:55+00:00",
+  "tipo": "application/json",
+  "bytes": 13330,
+  "sha256": "d0d3c07a4debf4399ecaf7253d3ed8d675863ce1908d97049a442b368b3171a1"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Salom%C3%A3o/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:55+00:00",
+  "tipo": "application/json",
+  "bytes": 12971,
+  "sha256": "489ced690d7b9ea300714608e7d3750349c28739776c5cee18c9ee7b5b54aa2b"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Sans%C3%A3o/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:56+00:00",
+  "tipo": "application/json",
+  "bytes": 12793,
+  "sha256": "3434046562458d6441604f071366d9d85fad8c2a5fafdc4bc28670f9a4568ba6"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Sodoma_e_Gomorra/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:57+00:00",
+  "tipo": "application/json",
+  "bytes": 13658,
+  "sha256": "e4c935bb5f5e2484b60883aa403fa1527232c044a7df3a71edd4913a0bee5658"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Templo_de_Salom%C3%A3o/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:57+00:00",
+  "tipo": "application/json",
+  "bytes": 13781,
+  "sha256": "637f8a4afb15f1cbbc806b3f2ba25dbd126c8bd7633c5122950bde83134dd7b0"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/Torre_de_Babel/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:58+00:00",
+  "tipo": "application/json",
+  "bytes": 13468,
+  "sha256": "215f73154ceb2a254bfd280c743929ac66b85c966ca1a23bfe4f7fad95e91a8f"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/pt.wikipedia.org/all-access/user/%C3%9Altima_Ceia/daily/20260926/20261224",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:21:59+00:00",
+  "tipo": "application/json",
+  "bytes": 13241,
+  "sha256": "d0cbb151264cc30a4042fb1828f7920fa34f1b0f3305b13c2c7faf7d63aa4e70"
+ },
+ {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=Abraham+Bible+sourcecountry%3Abrazil&mode=timelinevolraw&format=json&startdatetime=20261127000000&enddatetime=20261224235959&timelinesmooth=0",
+  "status": "ERRO: HTTP 429 Too Many Requests",
+  "pedido_em": "2026-12-25T12:21:59+00:00"
+ },
+ {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22Noah%27s+Ark%22+sourcecountry%3Abrazil&mode=timelinevolraw&format=json&startdatetime=20261127000000&enddatetime=20261224235959&timelinesmooth=0",
+  "status": "NAO_PEDIDO: fonte parada"
+ },
+ {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22King+David%22+sourcecountry%3Abrazil&mode=timelinevolraw&format=json&startdatetime=20261127000000&enddatetime=20261224235959&timelinesmooth=0",
+  "status": "NAO_PEDIDO: fonte parada"
+ },
+ {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22Ten+Commandments%22+sourcecountry%3Abrazil&mode=timelinevolraw&format=json&startdatetime=20261127000000&enddatetime=20261224235959&timelinesmooth=0",
+  "status": "NAO_PEDIDO: fonte parada"
+ },
+ {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22David+and+Goliath%22+sourcecountry%3Abrazil&mode=timelinevolraw&format=json&startdatetime=20261127000000&enddatetime=20261224235959&timelinesmooth=0",
+  "status": "NAO_PEDIDO: fonte parada"
+ },
+ {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22Red+Sea%22+Moses+sourcecountry%3Abrazil&mode=timelinevolraw&format=json&startdatetime=20261127000000&enddatetime=20261224235959&timelinesmooth=0",
+  "status": "NAO_PEDIDO: fonte parada"
+ },
+ {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22Moses%22+Bible+sourcecountry%3Abrazil&mode=timelinevolraw&format=json&startdatetime=20261127000000&enddatetime=20261224235959&timelinesmooth=0",
+  "status": "NAO_PEDIDO: fonte parada"
+ },
+ {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22birth+of+Jesus%22+sourcecountry%3Abrazil&mode=timelinevolraw&format=json&startdatetime=20261127000000&enddatetime=20261224235959&timelinesmooth=0",
+  "status": "NAO_PEDIDO: fonte parada"
+ },
+ {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22Apostle+Paul%22+sourcecountry%3Abrazil&mode=timelinevolraw&format=json&startdatetime=20261127000000&enddatetime=20261224235959&timelinesmooth=0",
+  "status": "NAO_PEDIDO: fonte parada"
+ },
+ {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22Three+Wise+Men%22+sourcecountry%3Abrazil&mode=timelinevolraw&format=json&startdatetime=20261127000000&enddatetime=20261224235959&timelinesmooth=0",
+  "status": "NAO_PEDIDO: fonte parada"
+ },
+ {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22Tower+of+Babel%22+sourcecountry%3Abrazil&mode=timelinevolraw&format=json&startdatetime=20261127000000&enddatetime=20261224235959&timelinesmooth=0",
+  "status": "NAO_PEDIDO: fonte parada"
+ },
+ {
+  "url": "https://trends.google.com/trending/rss?geo=BR",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:11+00:00",
+  "sha256_original": "11ac45d9883be06540872f6ad2f0dc2ed2a213c014f9e7983d5ecffc4494a388",
+  "reduzido": true,
+  "tipo": "application/rss+xml",
+  "bytes": 1361,
+  "sha256": "015dc752397c56c8f19ad8ddb1fabcc5e67a7fbd5e9fb3824a085425d312dc47"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/11/26",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:11+00:00",
+  "tipo": "application/json",
+  "bytes": 8027,
+  "sha256": "926f278f4d61f524d5b984204b09e9f8def7f44ca301db62e1cef88cc79b1938"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/11/27",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:11+00:00",
+  "tipo": "application/json",
+  "bytes": 15231,
+  "sha256": "d025f7477d3cd9ed4f5430af52ca5140a0288dcfa42eeb90877f23ea9b375ae7"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/11/28",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:12+00:00",
+  "tipo": "application/json",
+  "bytes": 16416,
+  "sha256": "cb5cdc55e20eab4f56ad09b0425eb959e2765aaac86f4b04a176a95f55b5a15f"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/11/29",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:13+00:00",
+  "tipo": "application/json",
+  "bytes": 20938,
+  "sha256": "220294e26195ee2918fdf0ad5d8f362d8839c8c8790d4c7fd0f3821dbf2319e0"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/11/30",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:13+00:00",
+  "tipo": "application/json",
+  "bytes": 17005,
+  "sha256": "c43786af3b89566633e8def50dbf4245c29fd589d28d078ec4de84a7f54b555b"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/01",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:14+00:00",
+  "tipo": "application/json",
+  "bytes": 8623,
+  "sha256": "2fb99e537549b1c94528a8e16899153c2cb6f1cb9efc572a073321320946e5c4"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/02",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:15+00:00",
+  "tipo": "application/json",
+  "bytes": 7549,
+  "sha256": "c5faffc16a9dd3648582aec044496e3b720106d4dd776e936da00432344b0e25"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/03",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:15+00:00",
+  "tipo": "application/json",
+  "bytes": 11131,
+  "sha256": "99849cfe1ebb001142ffd888b3ff6ef736f46dfe4284f40eef0bd5a9173febd0"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/04",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:16+00:00",
+  "tipo": "application/json",
+  "bytes": 7446,
+  "sha256": "b77dc3204b4b0267b0cd0a9783010b504e2594c3c6d54c096610d73b441f4720"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/05",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:17+00:00",
+  "tipo": "application/json",
+  "bytes": 10407,
+  "sha256": "77c12aeda5cb26af6f25819665f7beab1e51e27df87ba089182ab35095c5d94b"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/06",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:17+00:00",
+  "tipo": "application/json",
+  "bytes": 17095,
+  "sha256": "42fa666bbf216ed6b8e64a73128401bdd0d53ca38f1e12675db988800b93d2e0"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/07",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:18+00:00",
+  "tipo": "application/json",
+  "bytes": 17356,
+  "sha256": "e3c179e541ef183f5bc320da0e5b0b4ea85b9655fdcddeeef353f4d51f89de06"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/08",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:19+00:00",
+  "tipo": "application/json",
+  "bytes": 15700,
+  "sha256": "33312e8782e6ac37ff8e9b66fd4cd9802405b472f1373a77c366abc1b53fd938"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/09",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:19+00:00",
+  "tipo": "application/json",
+  "bytes": 18292,
+  "sha256": "4e9f9601cb7ea5c4def236adc6a183402b7443b572eda10a442e3ed1c731bae7"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/10",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:20+00:00",
+  "tipo": "application/json",
+  "bytes": 10384,
+  "sha256": "16497a86c1d1170a44d8a7aa5c139b566878554d448a3fd4661a5d8237419986"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/11",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:21+00:00",
+  "tipo": "application/json",
+  "bytes": 10930,
+  "sha256": "bc1f065f7b1bbe3669c19c2f8859535a10a40f0cec70bd3d985eaea10c782429"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/12",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:21+00:00",
+  "tipo": "application/json",
+  "bytes": 11728,
+  "sha256": "bfffb287e3444ca6aa0a86206791002507e1719ec1e266e9690138769ed1fb77"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/13",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:22+00:00",
+  "tipo": "application/json",
+  "bytes": 14188,
+  "sha256": "1187d550bbaa2c897d46da87ea61db0de5d7e9950bdaefbc8e22392a65d0d8c0"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/14",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:23+00:00",
+  "tipo": "application/json",
+  "bytes": 11519,
+  "sha256": "531191f57b630d0068bd43b64eaf01476e022730482ec29edfa6fada05e387c0"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/15",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:23+00:00",
+  "tipo": "application/json",
+  "bytes": 10198,
+  "sha256": "e5eb2003ced4b7a9f3c417d4a2da9de19a2209dab801344d92906b5caf57a2d0"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/16",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:24+00:00",
+  "tipo": "application/json",
+  "bytes": 12044,
+  "sha256": "f05745988f14121753730dbadf4de7b043029b2ca7f0daf24c6e8c5fc8f2141a"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/17",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:25+00:00",
+  "tipo": "application/json",
+  "bytes": 11084,
+  "sha256": "4e429cc80295ef810f0451410e2d6f837398948b3777eabbe738ccd5765b2d60"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/18",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:25+00:00",
+  "tipo": "application/json",
+  "bytes": 10717,
+  "sha256": "a51520b43b9743d01e83a0c3567d09bde2b1a62f0ded76a2f435908a32427f7b"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/19",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:26+00:00",
+  "tipo": "application/json",
+  "bytes": 8815,
+  "sha256": "c0e0e767b473227288a2eee389f7f345a1e32f7f44c91699322445aa053b2255"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/20",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:27+00:00",
+  "tipo": "application/json",
+  "bytes": 9200,
+  "sha256": "35b1b4c86eefd0ff4996919bae0e5fa275113303f7688175864d3c8d595d82c5"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/21",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:27+00:00",
+  "tipo": "application/json",
+  "bytes": 9179,
+  "sha256": "89670bd5a52172c7f374c4d290727dcc997c7a1d954df5a794d993ac61a83677"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/22",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:28+00:00",
+  "tipo": "application/json",
+  "bytes": 8228,
+  "sha256": "d2132d517262f20fe09b1623b265c20d73be5b173dc40ced0e86f7bb9d809b39"
+ },
+ {
+  "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/BR/all-access/2026/12/23",
+  "status": "OK",
+  "pedido_em": "2026-12-25T12:22:29+00:00",
+  "tipo": "application/json",
+  "bytes": 9567,
+  "sha256": "f32912536f11a51e51e78166904fbc2464f53cddf8ef64d740a5b47e168b2557"
+ }
+]

@@ -15,6 +15,7 @@ spec = importlib.util.spec_from_file_location("market_signals", ROOT / "scripts"
 ms = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ms)
 NOW = datetime(2026, 12, 25, 13, tzinfo=timezone.utc)
+TEXT = (ROOT / "config" / "mercados" / "br-youtube-horizontal.toml").read_text(encoding="utf-8")
 RSS = """<rss xmlns:ht="https://trends.google.com/trending/rss"><channel><item><title>feliz natal</title>
 <ht:approx_traffic>200+</ht:approx_traffic><pubDate>Fri, 25 Dec 2026 05:00:00 -0800</pubDate><ht:news_item>
 <ht:news_item_title>Manchete alheia</ht:news_item_title><ht:news_item_url>https://x.example/a</ht:news_item_url></ht:news_item></item></channel></rss>"""
@@ -77,11 +78,11 @@ def test_saved_answers_rebuild_the_same_signals_without_network(tmp_path):
     assert [d["artigo"] for d in summary["descobertos_na_lista_do_pais"]] == ["Natal"]
     assert summary["buscas_em_alta"][0]["no_vocabulario"] is True
     folder = tmp_path / "coleta"
-    ms.save(folder, recorder.rows, summary)
+    ms.save(folder, TEXT, recorder.rows, summary)
     assert b"Manchete" not in ms.gzip.decompress((folder / "respostas.jsonl.gz").read_bytes())
-    assert ms.replay(profile, folder, tmp_path / "b.sqlite3") == summary
+    assert ms.replay("br-youtube-horizontal", folder, tmp_path / "b.sqlite3") == summary
     with pytest.raises(FileExistsError):
-        ms.save(folder, recorder.rows, summary)
+        ms.save(folder, TEXT, recorder.rows, summary)
 
 
 def test_refusal_stops_the_source_and_missing_data_stays_null(tmp_path):
@@ -136,5 +137,12 @@ def test_answers_survive_a_failure_in_the_summary(tmp_path, monkeypatch):
     assert ms.main(["coletar", "--mercado", "br-youtube-horizontal", "--confirm-network"]) == 2
     monkeypatch.setattr(ms, "summarize", summarize)
     folder = next((tmp_path / "br-youtube-horizontal").iterdir())
-    assert len(ms.replay(ms.load_market("br-youtube-horizontal"), folder, tmp_path / "c.sqlite3")["temas"]) == 30
+    assert len(ms.replay("br-youtube-horizontal", folder, tmp_path / "c.sqlite3")["temas"]) == 30
     assert ms.main(["coletar", "--mercado", "br-youtube-horizontal", "--confirm-network"]) == 2
+
+
+def test_committed_collection_rebuilds_the_committed_signals(tmp_path):
+    folder = ms.DATA / "br-youtube-horizontal" / "2026-12-25"
+    summary = ms.replay("br-youtube-horizontal", folder, tmp_path / "d.sqlite3")
+    assert summary == json.loads((folder / "sinais.json").read_text(encoding="utf-8"))
+    assert summary["temas"][0]["lista_do_pais"]["dias_coletados"] == 28

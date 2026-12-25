@@ -30,6 +30,8 @@ MIN_DAY = date(2021, 1, 1)
 DAY_LAG = 2
 PROJECT_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,62}(?:\.[a-z0-9][a-z0-9-]{0,62}){1,3}", re.ASCII)
 EDITION_LOCALES = {**PROJECT_LOCALES, "ja.wikipedia": "ja"}
+# Single-label projects seen in real BR responses on 2026-12-25; anything else still fails closed.
+BARE_PROJECTS = frozenset({"mediawiki", "wikifunctions", "wikisource"})
 ENDPOINT = "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country"
 ACCESS = "all-access"
 
@@ -53,6 +55,8 @@ def _stamp(value: datetime) -> datetime:
 
 
 def _project(value: str) -> str:
+    if isinstance(value, str) and value in BARE_PROJECTS:
+        return value
     if not isinstance(value, str) or not PROJECT_RE.fullmatch(value):
         raise ValueError("invalid Wikimedia project")
     # A domain suffix is not a different project identity.
@@ -178,17 +182,17 @@ def convert(payload: bytes, *, country: str, day: date,
                 or not isinstance(envelope["articles"], list)
                 or len(envelope["articles"]) > MAX_ROWS):
             raise ValueError("response does not match requested country/day/access or bounds")
-        seen_pages, seen_ranks = set(), set()
+        seen_pages, seen_ranks = set(), {}
         for row in envelope["articles"]:
             if not isinstance(row, dict) or set(row) != {"article", "project", "rank", "views_ceil"}:
                 raise ValueError("invalid country-top article record")
             title, project = _title(row["article"]), _project(row["project"])
             rank, views = row["rank"], row["views_ceil"]
-            if (type(rank) is not int or not 1 <= rank <= MAX_ROWS or rank in seen_ranks
+            if (type(rank) is not int or not 1 <= rank <= MAX_ROWS or seen_ranks.get(rank, views) != views
                     or type(views) is not int or not 1000 < views <= 2**63 - 1
                     or (project, title) in seen_pages):
                 raise ValueError("invalid, duplicate or privacy-threshold article value")
-            seen_ranks.add(rank)
+            seen_ranks[rank] = views  # the provider gives tied pages the same rank
             seen_pages.add((project, title))
             rows.append(CountryArticle(project, row["article"], title, rank, views))
     return CountrySnapshot(country, day, stamp, _sha(payload), _sha(url.encode("ascii")),

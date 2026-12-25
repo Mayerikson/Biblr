@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 02: sinais do mercado, PARTIAL
+
+[Relatório](../mvp3/sessions/SESSION-02-MARKET.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Mercado aprovado: YouTube horizontal, Brasil, pt-BR, evangélicos adultos. Sinais reais da Wikimedia e do Google Trends guardados em `data/mercados/`, reutilizáveis sem rede por `scripts/market_signals.py`. GDELT recusou (HTTP 429); YouTube fora por exigir chave; público não medido. Corrigida a leitura da lista por país com dados reais. Próxima ação única: owner revisar o PR da sessão 02.
+
 ## 2026-12-25 — MVP3 sessão 01: rotas qualificadas
 
 [Relatório](../mvp3/sessions/SESSION-01-HYBRID-ENGINE.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. O motor atual montou dois clipes Atlas com legenda e som, com narração silenciosa. Tarefas qualificadas em `config/rotas-mvp3.toml`; demonstração em `scripts/mvp3_routes.py`. Roteiro: Gemma 4 12B, com leitura obrigatória do Founder. Cenas, mapa, legenda, som e montagem: código. Tema para fatos: não qualificado. Voz Charon: aguarda autorização. Próxima ação única: owner revisar o PR da sessão 01.
