@@ -37,8 +37,9 @@ STEP = .165          # meia passada, em alturas do corpo
 STYLE = 1.32         # traço do mapa: mantém na tela a espessura do mapa largo do G0
 STAND = .35          # parado: quanto um pé fica à frente do outro, em meias passadas
 # o que este arquivo sabe desenhar; o resto é recusado, nunca trocado por outra coisa
-ARRIVALS = {"andar e parar", "andar e parar junto à árvore"}
-STANDS = {"ficar de pé, manto ao vento", "colocar pedras e parar"}
+ARRIVALS = {"andar e parar", "andar e parar junto à árvore", "chegar e parar"}
+STANDS = {"ficar de pé, manto ao vento", "colocar pedras e parar", "perder a cor e sumir do papel", "ficar parado",
+          "virar-se do grupo para o terreno aberto"}
 ACTIONS = {"andar"} | ARRIVALS | STANDS
 OBJECTS = {"carvalho", "altar"}
 VIEWS = {"perfil", "tres_quartos"}  # perfil para rota deitada na tela; três quartos para quem desce o mapa
@@ -64,6 +65,7 @@ def join(data: dict, test: dict) -> dict:
     frames = row["fim"] - row["inicio"]
     people = {p["entity_id"]: p for p in data["personagens"]}
     unknown = [f["acao"] for f in scene["figuras"] if f["acao"] not in ACTIONS] + [o["id"] for o in scene["objetos"] if o["id"] not in OBJECTS]
+    unknown += ["contornos de famílias" for e in scene["elementos"] if "contornos" in e]
     if unknown:
         raise ValueError(f"cena {scene['id']}: ainda sem desenho para {', '.join(unknown)}")
     land = test["paisagem"]
@@ -85,19 +87,19 @@ def join(data: dict, test: dict) -> dict:
     drawn = change.get("objetos", {}).get("itens", [])
     if not {o["id"] for o in scene["objetos"]} <= {o["id"] for o in drawn}:
         raise ValueError(f"cena {scene['id']}: falta objeto do manifesto")
-    leg = next(r for r in scene["rota"] if r["id"] == change["rota"]["id"])
+    leg = next((r for r in scene["rota"] if r["id"] == change["rota"]["id"]), {"id": change["rota"]["id"], "de": 1, "ate": 1, "oculta": True})
     area = {**data["mapas"][scene["camera"]["mapa"]], **change.get("mapa", {})}
     cues = captions.split_cues([(0, round(frames / fps * 1000), scene["texto"])], captions.layout(1920, 1080)["words"])
     return {
         "video": data["video"], "texto": scene["texto"], "cena_s": frames / fps, "cenas": data["cenas"],
         "quadros": frames + round(tail * fps), "mapa": area, "mapa_nome": scene["camera"]["mapa"], "geografia": data["geografia"],
-        "lugares": data["lugares"], "camera": change["camera"]["quadros"], "rota": data["rotas"][leg["id"]]["pontos"],
+        "lugares": data["lugares"], "camera": change["camera"]["quadros"], "rota": change["rota"].get("pontos", data["rotas"][leg["id"]]["pontos"]), "rota_oculta": leg.get("oculta", False),
         "rota_do_manifesto": {**leg, **change["rota"].get("substitui", {})}, "linha": change["rota"]["linha"], "avanco": change["rota"].get("figuras", change["rota"]["linha"]), "legenda": cues, "faixa": data["faixa_aviso"],
         "avisos": _notices(data, notices, cues), "recolhe_s": notices["recolhe_s"],
         "faixa_uma_linha": notices["altura_uma_linha"],
         "rotulos": change["rotulos"]["itens"], "paisagem": land, "objetos": drawn,
         "luz": change.get("luz"), "vento": change.get("vento", {}).get("quadros"), "folhas_soltas": change.get("vento", {}).get("folhas_soltas", 0),
-        "obra": change.get("obra"),
+        "obra": change.get("obra"), "poeira": change.get("poeira"),
         "etiquetas": change["etiquetas"] if change["etiquetas"]["ligadas"] else None,
         "altura": change["figuras"]["altura_graus"], "olhar": -1 if change["figuras"]["olhar"] == "esquerda" else 1,
         "vista": change["figuras"].get("vista", "perfil"),
@@ -232,6 +234,24 @@ def foot(cycle: float) -> tuple[float, float]:
     return -1 + 2 * story.ease(q), .05 * math.sin(math.pi * q)
 
 
+def moods(plan: dict, second: float) -> dict:
+    """Rosto, corpo e presença ao longo do tempo.
+
+    `corpo` vai de 1 (virado para onde a pessoa olha) a -1. Ao girar, um pé e depois o outro se erguem e pousam no novo rumo.
+    """
+    now = {name: glide(plan[name], second) for name in ("olha", "ergue", "some") if name in plan}
+    if "corpo" in plan:
+        keys, feet = plan["corpo"], [[plan["corpo"][0][1], 0.0], [plan["corpo"][0][1], 0.0]]
+        for (t0, a), (t1, b) in zip(keys, keys[1:]):
+            half = (t1 - t0) / 2
+            for foot_, begin in enumerate((t0, t0 + half)):  # um pé na primeira metade do giro, o outro na segunda
+                u = min(1.0, max(0.0, (second - begin) / half))
+                if u > 0:
+                    feet[foot_] = [a + (b - a) * story.ease(u), min(.05, .05 * abs(b - a)) * math.sin(math.pi * u)]
+        now.update(corpo=glide(keys, second), giro=feet)
+    return now
+
+
 class Arrival:
     """Caminho de quem chega e para: segue a rota, sai dela perto do fim e freia até o ponto marcado.
 
@@ -274,7 +294,7 @@ def arrivals(scene: dict, path: Path_, second: float) -> list[dict]:
         (lon, lat), rest = way.path.at(gone), {k: v for k, v in figure.items() if k != "_chegada"}
         x, y = view.at(lon, lat)
         rows.append({**rest, "x": x, "y": y, "px": tall * view.scale(lon, lat), "pes": feet, "ciclo": cycle, "surge": 1.0, "para": still,
-                     "gone": gone})
+                     "gone": gone, **moods(figure["percurso"], second)})
     return rows
 
 
@@ -288,7 +308,7 @@ def standing(scene: dict, view: View) -> list[dict]:
         (x, y), step = view.at(lon, lat), view.at(lon + dx * k, lat + dy * k)
         rows.append({**figure, "x": x, "y": y, "px": tall * view.scale(lon, lat), "pes": [(x, y, 0.0, 0.0), (*step, 0.0, 0.0)],
                      "ciclo": .25, "surge": 1.0, "para": 1.0, "base": figure["lugar"].get("base", 1.0),
-                     "ergue": glide(figure["lugar"]["ergue"], second) if "ergue" in figure["lugar"] else 0.0})
+                     **moods(figure["lugar"], second)})
     return rows
 
 
@@ -491,6 +511,9 @@ def check(scene: dict) -> list[str]:
             for who, bx, half, by, tall in bodies if objects and not label.get("sem_nome") else ():
                 if bx + half > left and bx - half < right and by > y - size * .5 and by - tall < y + size * .35:
                     errors.append(f"{who} cobre o nome {name} em {n / fps:.2f} s")
+        for item in objects:
+            if item["id"] == "cidade" and any(w["y"] - w["px"] < item["y"] and abs(w["x"] - item["x"]) < .17 * w["px"] + item["largura"] / 2 * item["px"] - 8 for w in cast):
+                errors.append(f"alguém cobre a cidade em {n / fps:.2f} s")
         for w in cast:
             if w["x"] - .3 * w["px"] < 0 or w["x"] + .3 * w["px"] > view.size[0] or w["y"] - 1.06 * w["px"] < view.top or w["y"] > floor:
                 errors.append(f"{w['nome']} fora da área livre em {n / fps:.2f} s ({w['x']:.0f}, {w['y']:.0f})")
@@ -761,7 +784,9 @@ class Atlas:
             self.cache["a"], self.cache["l"] = z["a"], z["l"]
         self.cache["rio"] = [self.np.array(a) for a in json.loads(self.saved("-rio.json").read_text())]
         rg, sea, spots = self.np.random.default_rng(8), self.cache["l"], []
-        while len(spots) < 520:  # ondas só onde há água larga
+        for _ in range(60000):  # ondas só onde há água larga; um mapa sem mar fica sem ondas
+            if len(spots) == 520:
+                break
             x, y = rg.uniform(0, self.mw - 1), rg.uniform(0, self.mh - 1)
             near = sea[max(0, int(y) - 30):int(y) + 31, max(0, int(x) - 45):int(x) + 46]
             if not near.any():
@@ -788,7 +813,11 @@ class Atlas:
                                              borderMode=cv.BORDER_REFLECT), (w, h), interpolation=cv.INTER_AREA)
         _, c, layer = g0.surf(w, h)
         self._water(c, m, second)
-        self._route(c, view)
+        for o in things(self.scene, view):
+            if o["id"] == "cidade":
+                self._city(c, o)
+        if not self.scene["rota_oculta"]:
+            self._route(c, view)
         self._names(c, view)
         image = g0.over(image, layer)
         people = walkers(self.scene, self.path, view)
@@ -798,8 +827,11 @@ class Atlas:
             if self.scene["obra"]:
                 by = {o["id"]: o for o in objects}
                 p["gesto"] = {**work(self.scene, second, by["altar"], by["pedras_soltas"], p), "altar_px": by["altar"]["px"], "corpo_px": p["px"]}
-        cast = sorted([(p["y"], "pessoa", p) for p in people] + [(0 if o.get("atras_das_figuras") else o["y"], o["id"], o) for o in objects], key=lambda q: q[0])
-        alone = self.scene["vista"] != "perfil"  # de frente, os braços se encostam: cada pessoa com a sua borda
+        cast = sorted([(p["y"], "pessoa", p) for p in people] + [(0 if o.get("atras_das_figuras") else o["y"], o["id"], o) for o in objects if o["id"] != "cidade"], key=lambda q: q[0])
+        alone = self.scene["vista"] != "perfil" or any("some" in p for p in people)  # de frente, os braços se encostam: cada pessoa com a sua borda
+
+        def group_gone(p, kind):
+            return p.get("some", 0) if kind == "pessoa" else 0
 
         def paint(image, stones):
             """Desenha todos. `stones` é o instante que vale para saber onde está cada pedra."""
@@ -814,7 +846,16 @@ class Atlas:
                         self._oak(c, p, second)
                     else:
                         {"altar": self._altar, "pedras_soltas": self._pile}[kind](c, p, stones)
-                image = self._cutout(image, layer, 5)
+                gone = group_gone(p, kind)
+                if gone >= 1:
+                    continue
+                if gone > 0:  # primeiro perde a cor; depois some do papel
+                    grey = np.clip(layer[..., :3].astype(np.float32) @ np.array([.12, .58, .30], np.float32), 0, 255)[..., None] * np.array([.80, .92, 1.0], np.float32)
+                    pale = min(1, gone / .5)
+                    layer[..., :3] = np.clip(layer[..., :3] * (1 - pale) + np.minimum(255, grey * 1.35 + layer[..., 3:] * .10) * pale, 0, layer[..., 3:]).astype(np.uint8)
+                    image = cv.addWeighted(self._cutout(image, layer, 5), 1 - story.ease((gone - .42) / .58), image, story.ease((gone - .42) / .58), 0)
+                else:
+                    image = self._cutout(image, layer, 5)
             return image
 
         swap = next((p["gesto"]["troca"] for p in people if p.get("gesto")), None)
@@ -830,6 +871,10 @@ class Atlas:
                 if o["id"] == "carvalho":
                     self._loose_leaves(c, o, second)
             image = g0.over(image, layer)
+        if self.scene["poeira"]:
+            _, c, layer = g0.surf(w, h)
+            self._drift(c, view, second)
+            image = g0.over(image, cv.resize(cv.GaussianBlur(cv.resize(layer, (w // 4, h // 4), interpolation=cv.INTER_AREA), (0, 0), 2.2), (w, h), interpolation=cv.INTER_LINEAR))
         glow = light_at(self.scene, second)
         if glow > 0:  # o quadro inteiro clareia por igual: some a sombra das bordas e todo ponto sobe na mesma conta
             shade = (256 - (256 - self.vignette.astype(np.float32)) * (1 - glow)).astype(np.uint16)
@@ -952,7 +997,8 @@ class Atlas:
         turn = 2 * math.pi * p["ciclo"]
         still = p.get("para", 0)  # 1 = parado: braços soltos e só respiração, sem passo
         bob = (.013 * math.cos(2 * turn) + .004) * (1 - still) + still * .004 * math.sin(second * 1.9 + p["atraso"] * 60)
-        wind = lambda n, a: a * math.sin(second * 3.1 + n + p["atraso"] * 40)  # noqa: E731
+        blow = p.get("vento", 1)
+        wind = lambda n, a: a * blow * math.sin(second * 3.1 + n + p["atraso"] * 40) + a * (blow - 1) * 4 * look  # noqa: E731
         coat, skin, lean = d["cor"], (.56, .37, .23), d["curvado"]
         (back, back_y), (front, front_y) = min(feet), max(feet)
         c.save()
@@ -1076,6 +1122,34 @@ class Atlas:
         c.restore()
         self._blend(c, -.03, 0, .07, 0, (0, *tone(skin, .72)), (1, *tone(skin, 1.22)))
         c.fill()
+        if d.get("rosto"):  # mesmos traços da vista de frente, vistos de lado
+            c.move_to(.058, -.010)
+            c.curve_to(.070, .006, .082, .018, .078, .024)
+            c.curve_to(.072, .029, .064, .027, .058, .026)
+            c.close_path()
+            c.set_source_rgba(*tone(skin, 1.18))
+            c.fill()
+            c.save()
+            c.translate(.046, -.002)
+            c.scale(.0095, .0062)
+            c.arc(0, 0, 1, 0, 7)
+            c.restore()
+            c.set_source_rgba(.93, .88, .80, 1)
+            c.fill()
+            c.arc(.0495, -.002, .0052, 0, 7)
+            c.set_source_rgba(.13, .07, .04, 1)
+            c.fill()
+            c.set_source_rgba(*d["rosto"]["sobrancelha"], .95)
+            c.set_line_width(d["rosto"]["grossura"])
+            c.move_to(.034, -.019)
+            c.curve_to(.042, -.026, .052, -.026, .060, -.019)
+            c.stroke()
+            if not d["barba"]:
+                c.set_source_rgba(.50, .20, .17, .95)
+                c.set_line_width(.0060)
+                c.move_to(.046, .043)
+                c.line_to(.060, .042)
+                c.stroke()
         if d["barba"]:
             size_ = d["barba_tamanho"]
             c.move_to(-.022, .015)
@@ -1088,6 +1162,29 @@ class Atlas:
             c.set_source_rgba(.1, .06, .04, .35)
             c.set_line_width(.006)
             c.stroke()
+            if d.get("rosto"):  # costeleta, bigode e fios: a barba nasce do rosto, sem borda reta
+                hair = d["barba"]
+                c.move_to(-.034, -.020)
+                c.curve_to(-.016, -.014, -.006, .012, .016, .026)
+                c.curve_to(.034, .034, .046, .022, .062, .024)
+                c.curve_to(.072, .034, .066, .050, .052, .056)
+                c.line_to(-.014, .062)
+                c.curve_to(-.030, .040, -.036, .010, -.034, -.020)
+                c.close_path()
+                c.set_source_rgba(*tone(hair, 1))
+                c.fill()
+                c.set_source_rgba(*tone(skin, .60))
+                c.set_line_width(.005)
+                c.move_to(.048, .043)
+                c.line_to(.064, .042)
+                c.stroke()
+                c.set_source_rgba(*tone(hair, .55, .7))
+                c.set_line_width(.0036)
+                for k in range(5):
+                    x = -.012 + .016 * k
+                    c.move_to(x, .056)
+                    c.curve_to(x + .002, .06 + size_ * .3, .016 + (x - .016) * .7, .056 + size_ * .5, .016 + (x - .016) * .4, .052 + size_ * (.80 - abs(k - 2) * .10))
+                    c.stroke()
         c.move_to(.056, -.040)
         c.curve_to(.045, -.085, -.02, -.10, -.065, -.062)
         c.curve_to(-.10, -.02, -.085, .05, -.07, .10)
@@ -1104,7 +1201,7 @@ class Atlas:
         c.restore()
         if d["cajado"]:  # a ponta toca o chão no ritmo do passo
             tip, lift = foot(p["ciclo"] + .5)
-            tx, ty = .17 + tip * STEP * .55, -lift * .7 - bob
+            tx, ty = .17 + tip * STEP * .55, -lift * .7 * (1 - still) - bob
             gx, gy = .185, -.60
             up = 1.72
             c.set_source_rgba(.27, .15, .07, 1)
@@ -1143,6 +1240,10 @@ class Atlas:
         # pé 0 é o do lado de trás (x negativo), mais perto de quem assiste
         feet = [((fx - p["x"]) / size * look + side * .052 * p.get("base", 1), (fy - p["y"]) / size - side * .016 - lift)
                 for (fx, fy, lift, _), side in zip(p["pes"], (-1, 1))]
+        aim, yaw = [1, 1], p.get("corpo")  # rumo da ponta de cada pé e giro do corpo
+        if yaw is not None:
+            aim = [q[0] for q in p["giro"]]
+            feet = [(fx, fy - q[1]) for (fx, fy), q in zip(feet, p["giro"])]
         stride = math.cos(turn) * (1 - still)  # 1 = pé 0 à frente
         bob = (.012 * math.cos(2 * turn) + .004) * (1 - still) + still * .004 * math.sin(second * 1.9 + p["atraso"] * 60)
         sway = -.011 * math.sin(turn) * (1 - still) + still * .004 * math.sin(second * 1.1 + p["atraso"] * 30)
@@ -1161,20 +1262,22 @@ class Atlas:
             c.stroke()
             c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
             c.set_line_width(.050)
-            c.move_to(fx - .004, fy - .030)
-            c.line_to(fx + .022, fy - .012)
+            c.move_to(fx - .004 * aim[n], fy - .030)
+            c.line_to(fx + .022 * aim[n], fy - .012)
             c.stroke()
             c.set_source_rgba(*tone(skin, 1.12 * dark))
             c.set_line_width(.026)
-            c.move_to(fx + .006, fy - .030)
-            c.line_to(fx + .024, fy - .016)
+            c.move_to(fx + .006 * aim[n], fy - .030)
+            c.line_to(fx + .024 * aim[n], fy - .016)
             c.stroke()
             c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
             c.set_line_width(.012)
-            c.move_to(fx - .006, fy - .014)
-            c.line_to(fx + .034, fy - .030)
+            c.move_to(fx - .006 * aim[n], fy - .014)
+            c.line_to(fx + .034 * aim[n], fy - .030)
             c.stroke()
         c.translate(sway, bob)
+        if yaw is not None:  # virado, o corpo mostra menos largura
+            c.scale(1 - .11 * yaw * yaw, 1)
         plain = c
         if pose:  # o tronco se curva a partir do quadril; os pés não saem do lugar
             c = Bent(plain, pose["inclina"], pose["abaixa"])
@@ -1254,9 +1357,13 @@ class Atlas:
         c.stroke()
         c.set_line_width(.018)
         for n, x in enumerate((.030, .050)):
+            knot = 0 if yaw is None else .040 * (yaw - 1)
+            c.save()
+            c.translate(knot, 0)
             c.move_to(.036, -.450)
             c.curve_to(x, -.40, x + wind(3 + n, .010), -.36, x + wind(4 + n, .014), -.30 - .03 * n)
             c.stroke()
+            c.restore()
         if d.get("bolsa"):
             c.set_source_rgba(.30, .17, .08, 1)
             c.set_line_width(.017)
@@ -1285,7 +1392,7 @@ class Atlas:
             c.translate(side, tall)
             c.rotate(pose["inclina"] * .85)
             c.translate(0, .82)
-        self._face(c, d, wind, pose["olha"] if pose else 1, -.9 * min(1, pose["abaixa"] * 6 + .3) if pose else p.get("ergue", 0))
+        self._face(c, d, wind, pose["olha"] if pose else p.get("olha", 1), -.9 * min(1, pose["abaixa"] * 6 + .3) if pose else p.get("ergue", 0), yaw is not None)
         if pose:
             c.restore()
             self._hands(c, pose, coat, skin, tone)
@@ -1322,7 +1429,7 @@ class Atlas:
             c.arc(tx, ty, .027, 0, 7)
             c.fill()
 
-    def _face(self, c, d, wind, turn=1, lift=0):
+    def _face(self, c, d, wind, turn=1, lift=0, smooth=False):
         """Cabeça de três quartos: traços simples, barba que nasce das têmporas e véu de uma peça só.
 
         turn vai de 1 (olha para x positivo) a -1; lift positivo ergue o rosto, negativo o abaixa.
@@ -1389,7 +1496,11 @@ class Atlas:
             c.move_to(x - wide * 1.2, -.0185)
             c.curve_to(x - wide * .4, -.0255, x + wide * .5, -.0255, x + wide * 1.2, -.0195)
             c.stroke()
-        if turn < 0:
+        if smooth:  # o nariz passa pelo meio ao virar, sem trocar de lado de uma vez
+            c.translate(.0195, 0)
+            c.scale(max(-1, min(1, turn * 1.6)) or .01, 1)
+            c.translate(-.0195, 0)
+        elif turn < 0:
             c.translate(.039, 0)
             c.scale(-1, 1)
         c.set_source_rgba(*tone(skin, .62, .85))  # nariz: um lado e a base
@@ -1400,7 +1511,7 @@ class Atlas:
         c.stroke()
         c.restore()
         c.save()
-        c.translate((turn - 1) * .004, -.007 * lift)
+        c.translate((turn - 1) * (.006 if smooth else .004), -.007 * lift)
         if d["barba"]:
             tall, hair = d["barba_tamanho"], d["barba"]
             c.move_to(-.053, -.012)  # nasce sob o véu, na altura dos olhos, e contorna o rosto
@@ -1464,6 +1575,79 @@ class Atlas:
         c.curve_to(-.055, -.070, .060, -.070, .098, -.034)
         c.stroke()
         c.restore()
+
+    def _city(self, c, p):
+        """Cidade murada de mapa antigo, em traço: muralha com ameias, três torres e um portão. Sem casa nem gente."""
+        ink = self.g0.INK
+        c.save()
+        c.translate(p["x"], p["y"])
+        c.scale(p["px"], p["px"])
+        c.set_line_join(1)
+
+        def block(x, wide, tall, light, teeth):
+            """Torre ou muro com ameias; (x) é o meio e a base fica em y=0."""
+            a, tooth = x - wide / 2, wide / (2 * teeth - 1)
+            c.move_to(a, 0)
+            c.line_to(a, -tall)
+            for n in range(teeth):
+                u = a + 2 * n * tooth
+                c.line_to(u, -tall)
+                c.line_to(u, -tall - .07)
+                c.line_to(u + tooth, -tall - .07)
+                c.line_to(u + tooth, -tall)
+            c.line_to(a + wide, 0)
+            c.close_path()
+            self._blend(c, a, 0, a + wide, 0, (0, .86 * light, .72 * light, .50 * light, 1), (.6, .80 * light, .65 * light, .44 * light, 1), (1, .55 * light, .42 * light, .28 * light, 1))
+            c.fill_preserve()
+            c.set_source_rgba(*ink, .95)
+            c.set_line_width(.024)
+            c.stroke()
+            c.set_line_width(.012)  # fiadas de tijolo
+            c.set_source_rgba(*ink, .40)
+            for n in range(1, int(tall / .13)):
+                y = -n * .13
+                for k in range(3):
+                    u = a + wide * (.12 + .30 * k + .10 * (n % 2))
+                    c.move_to(u, y)
+                    c.line_to(min(a + wide * .95, u + wide * .18), y)
+                    c.stroke()
+
+        block(.02, .30, .86, .94, 3)
+        block(0, 1.16, .44, 1.0, 9)
+        block(-.56, .27, .66, 1.04, 3)
+        block(.56, .27, .66, .92, 3)
+        c.move_to(-.10, 0)
+        c.line_to(-.10, -.18)
+        c.curve_to(-.10, -.31, .12, -.31, .12, -.18)
+        c.line_to(.12, 0)
+        c.close_path()
+        c.set_source_rgba(.17, .10, .07, 1)
+        c.fill()
+        for x, y in ((.02, -.66), (-.56, -.46), (.56, -.46)):
+            c.rectangle(x - .025, y - .05, .05, .10)
+            c.fill()
+        c.restore()
+
+    def _drift(self, c, view, second):
+        """Poeira baixa que o vento leva pelo terreno, em riscos longos e claros."""
+        import random
+        plan, blow = self.scene["poeira"], wind_at(self.scene, second)
+        (w0, w1), (s0, s1) = plan["lon"], plan["lat"]
+        c.set_line_cap(1)
+        for i in range(plan["n"]):
+            rnd = random.Random(300 + i)
+            life = rnd.uniform(2.2, 3.4)
+            age = (second / life + rnd.random()) % 1
+            x, y = view.at(w0 + (w1 - w0) * (rnd.random() * .8 + .35 * age), rnd.uniform(s0, s1))
+            size = view.scale(w0, s0) * rnd.uniform(.07, .14)
+            seen = math.sin(math.pi * age)**1.5 * .26 * min(1.6, blow)
+            for k in range(4):
+                u, v = x + size * (.35 * k - .5), y - size * (.10 * k * math.sin(second * 1.7 + i) + .05 * k)
+                c.set_source_rgba(1, .95, .80, seen * (1 - .18 * k))
+                c.set_line_width(size * (.10 - .018 * k))
+                c.move_to(u - size * .6, v)
+                c.curve_to(u - size * .2, v - size * .16, u + size * .25, v + size * .10, u + size * .7, v - size * .05)
+                c.stroke()
 
     def _oak(self, c, p, second):
         """Carvalho grande: tronco nodoso e copa em tufos. Cada tufo balança no seu tempo. O chão é y=0 e a altura é 1."""

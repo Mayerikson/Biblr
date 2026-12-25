@@ -1,0 +1,237 @@
+{
+ "schema": "biblr.atlas-teste.v1",
+ "estado": "AGUARDA NOTA",
+ "aprovacao": "PENDENTE: Founder",
+ "manifesto": {
+  "arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json",
+  "sha256": "efc245ab5c0118f72c2de0d791fd8d77cfb174cdea03e9ba8dfd54dd4b427acb"
+ },
+ "cena": 3,
+ "nota": "Lote 3 da sessão 08. Só o que muda em relação ao manifesto, que continua igual.",
+ "ajustes": {
+  "camera": {
+   "motivo": "Continua a da cena 2, mais lenta.",
+   "quadros": [
+    {
+     "t": 0,
+     "lon": 39.38,
+     "lat": 36.8,
+     "largura": 2.15,
+     "inclinacao": 0.58,
+     "giro": 0,
+     "alvo_y": 0.5
+    },
+    {
+     "t": 1,
+     "lon": 39.36,
+     "lat": 36.8,
+     "largura": 1.95,
+     "inclinacao": 0.6,
+     "giro": 0,
+     "alvo_y": 0.5
+    }
+   ]
+  },
+  "rota": {
+   "id": "ur_hara",
+   "motivo": "A linha já terminou em Harã.",
+   "pontos": [
+    [
+     41.0,
+     34.6
+    ],
+    [
+     40.8,
+     35.75
+    ],
+    [
+     40.2,
+     36.4
+    ],
+    [
+     39.6,
+     36.68
+    ],
+    [
+     39.031,
+     36.863
+    ]
+   ],
+   "linha": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "figuras": {
+   "motivo": "Todos onde pararam na cena 2, do mesmo jeito. Só Terá muda.",
+   "altura_graus": 0.3,
+   "olhar": "esquerda",
+   "atraso": {
+    "tera": 0,
+    "abrao": 0.02,
+    "sarai": 0.04,
+    "lo": 0.06
+   },
+   "lugar": {
+    "tera": {
+     "onde": [
+      39.315,
+      36.745
+     ],
+     "rumo": [
+      -0.1,
+      -0.04
+     ],
+     "some": [
+      [
+       0,
+       0
+      ],
+      [
+       0.45,
+       0
+      ],
+      [
+       2.5,
+       1
+      ],
+      [
+       4,
+       1
+      ]
+     ]
+    },
+    "abrao": {
+     "onde": [
+      39.48,
+      36.705
+     ],
+     "rumo": [
+      -0.1,
+      -0.04
+     ]
+    },
+    "sarai": {
+     "onde": [
+      39.64,
+      36.665
+     ],
+     "rumo": [
+      -0.1,
+      -0.04
+     ]
+    },
+    "lo": {
+     "onde": [
+      39.79,
+      36.61
+     ],
+     "rumo": [
+      -0.1,
+      -0.04
+     ]
+    }
+   }
+  },
+  "objetos": {
+   "motivo": "A mesma cidade da cena 2.",
+   "itens": [
+    {
+     "id": "cidade",
+     "junto_de": "hara",
+     "longe_ate": 0.05,
+     "lon": 39.031,
+     "lat": 36.888,
+     "altura_graus": 0.19,
+     "largura": 1.4,
+     "atras_das_figuras": true
+    }
+   ]
+  },
+  "poeira": {
+   "motivo": "A mesma da cena 2.",
+   "n": 10,
+   "lon": [
+    38.6,
+    40.4
+   ],
+   "lat": [
+    36.3,
+    36.62
+   ]
+  },
+  "rotulos": {
+   "motivo": "O mesmo da cena 2.",
+   "itens": [
+    {
+     "lugar": "hara",
+     "lon": 39.031,
+     "lat": 36.863,
+     "lado": "esquerda",
+     "desce_px": 36,
+     "corpo_px": 70,
+     "entra_t": 0
+    }
+   ]
+  },
+  "etiquetas": {
+   "motivo": "Os nomes já apareceram na cena 1.",
+   "ligadas": false
+  }
+ },
+ "desenho": {
+  "arquivo": "docs/mvp3/evidence/s07-visual/cena-1.json",
+  "motivo": "Aparência da cena 1, com os traços simples que o Founder aprovou na cena 7. Terá ganha os mesmos traços.",
+  "acrescenta": {
+   "abrao": {
+    "rosto": {
+     "sobrancelha": [
+      0.4,
+      0.36,
+      0.33
+     ],
+     "grossura": 0.0075
+    }
+   },
+   "sarai": {
+    "rosto": {
+     "sobrancelha": [
+      0.16,
+      0.09,
+      0.05
+     ],
+     "grossura": 0.0045
+    }
+   },
+   "lo": {
+    "rosto": {
+     "sobrancelha": [
+      0.11,
+      0.07,
+      0.05
+     ],
+     "grossura": 0.0072
+    }
+   },
+   "tera": {
+    "rosto": {
+     "sobrancelha": [
+      0.8,
+      0.77,
+      0.7
+     ],
+     "grossura": 0.008
+    }
+   }
+  }
+ },
+ "paisagem": {
+  "arquivo": "docs/mvp3/evidence/s08-video/mapa-hara.json"
+ }
+}

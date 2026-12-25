@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. As cenas 2 a 6 não foram feitas.
+**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. O lote 3, com as cenas 2, 3 e 4, está pronto e espera as notas. As cenas 5 e 6 não foram feitas.
 
 | Item | Valor |
 |---|---|
@@ -12,6 +12,48 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 | Independência | `independent: false`: o Claude escreveu o código, conferiu e fez este relatório |
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
+
+## Lote 3: cenas 2, 3 e 4
+
+![Seis momentos da cena 2](../evidence/s08-video/folha-cena-2.jpg)
+
+![Seis momentos da cena 3](../evidence/s08-video/folha-cena-3.jpg)
+
+![Seis momentos da cena 4](../evidence/s08-video/folha-cena-4.jpg)
+
+**Cena 2.** A linha chega a Harã. Terá, Abrão, Sarai e Ló andam até a cidade, freiam e param, na ordem da cena 1. O aviso do nome continua da cena 1 sem salto e sai no tempo certo; depois a faixa se recolhe.
+
+**Cena 3.** Terá perde a cor e some do papel. O lugar dela fica vazio. Os outros continuam onde estavam; só o tecido se move. Sem corpo, túmulo ou gesto de luto.
+
+**Cena 4.** Abrão acompanha a fala com o corpo: olha a terra, vira-se para os parentes, vira-se para a cidade e, na segunda frase, para o terreno aberto. Ele gira com passinhos no lugar, um pé por vez, e não anda. Sarai e Ló voltam-se para ele. O vento cresce, e uma poeira baixa corre pelo terreno.
+
+| Diferença do manifesto | Motivo |
+|---|---|
+| **O fim da rota chega a Harã pelo leste** | No manifesto, o último trecho sobe e muda de lado; as figuras andariam de costas ou de lado. O trajeto já é aproximado. O resto da rota da cena 1 não muda |
+| Onde param | À direita da cidade, para não cobri-la |
+| Câmera das três cenas | Todos e a cidade cabem no quadro; a cena 4 começa mais perto, para o corte ficar claro |
+| **Terá com traços de rosto**, e os quatro também de perfil | Os traços aprovados na cena 7, agora de lado. A cena 1 continua sem traços |
+| O que Abrão olha na cena 4 | O manifesto só pede que ele se vire do grupo para o terreno aberto |
+| Poeira | Proposta na sessão 07 |
+
+| Medida | Cena 2 | Cena 3 | Cena 4 |
+|---|---:|---:|---:|
+| Duração | 3,5 s | 3,2 s | 9,7 s |
+| Render, em duas execuções | 20 e 18 s | 25 e 26 s | 57 e 55 s |
+| Memória no render, Python e FFmpeg | 219 e 285 MB | 403 e 284 MB | 217 e 285 MB |
+| Arquivo | 4,1 MB | 2,6 MB | 5,6 MB |
+| Se aprovada, render por segundo aceito, com a repetição | 11 s | 16 s | 12 s |
+
+**Mapa de Harã:** pico medido de **1,07 GB**, contra 1,4 GB estimados na sessão 06. Gasto: R$ 0. Quadros idênticos nas duas execuções.
+
+**Contraevidências do lote 3**
+
+- **Cena 4:** são 9,7 s sem ninguém andar, e o giro de Abrão é discreto. É a que mais pode parecer parada.
+- **Cena 3:** só Terá muda. Depois que ele some, resta 0,7 s com pouca ação.
+- **Cena 2:** o passo está mais rápido que na cena 1: de 1.31 a 1.39 ciclo por segundo, contra 0,86.
+- De perfil na cena 3 e de frente na cena 4: a mudança acontece no corte.
+- A cidade é um símbolo genérico, com torres; não representa a Harã histórica.
+- No celular em pé, "Harã" e as legendas se leem. O giro, os rostos e a poeira quase somem.
 
 ## Cena 9, revisão 2: resposta do Founder
 
@@ -135,7 +177,7 @@ Pela regra do AVP, esta era a única correção.
 |---|---|---|---:|---:|---:|---|
 | 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **Aprovado, nota 4 na revisão 3** |
 | 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | **Aprovado: 4 na cena 8 e 4 na cena 9, revisão 2** |
-| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | Não iniciado |
+| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Feito, sem nota** |
 | 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Não iniciado |
 
 O lote 1 vem primeiro porque o mapa e o carvalho servem também às cenas 8 e 9. Cada lote espera a nota do anterior.
@@ -147,6 +189,9 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | Cena | Duração | Nota do Founder | Onde baixar |
 |---|---:|---|---|
 | 1 | 7,4 s | **4**, dada em 25/12/2026, na sessão 07 | Clipe de 10,4 s, anexo da sessão 07. Não foi alterado |
+| 2 | 3,5 s | **Pendente** | `cena-2.mp4`, anexo da conversa da sessão 08 |
+| 3 | 3,2 s | **Pendente** | `cena-3.mp4`, anexo da conversa da sessão 08 |
+| 4 | 9,7 s | **Pendente** | `cena-4.mp4`, anexo da conversa da sessão 08 |
 | 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2; **4** na revisão 3 | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
 | 8 | 6,6 s | **4** | `cena-8.mp4`, anexo da conversa da sessão 08 |
@@ -156,7 +201,10 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 - O repositório não versiona MP4. O código refaz o clipe.
 - `cena-8.mp4`: `1056efb56a05a606a0ee279daa9a62f151f77b7c8aeced48635e397d46dc99ab`.
 - `cena-9.mp4`: `eded5dce68362e20f92df5b0279ffde6a2e489ff5f9281adcafb7aa4d345089d`.
-- **Soma:** 23,7 s de 55,0 s, todos aprovados. Cada cena tem exatamente os quadros do manifesto.
+- `cena-2.mp4`: `bf1a10eb5af38f1c8e9dd4defd0515cdfb69e585152c955a2b101b42ac59c4c8`.
+- `cena-3.mp4`: `9912320c1c511c91bc181b95b966c42b8f1a53e128d93aeba417b15b63b92535`.
+- `cena-4.mp4`: `beda1a0972a884b79d7cb3cf2b0f7fccc09772736dadc4eb102a6d66b0e1af1c`.
+- **Soma:** 40,1 s de 55,0 s, dos quais 23,7 s aprovados. Cada cena tem exatamente os quadros do manifesto.
 - A cena 1 ainda precisa ser cortada em 7,4 s na montagem; os 3 s finais eram só do teste.
 
 ## 3. O que mudou, ponto por ponto
@@ -170,7 +218,7 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | Avisos | Nenhum nesta cena: o manifesto põe os dois nas cenas 1 e 2 |
 | Etiquetas | Nenhuma: os nomes foram citados primeiro na cena 1 |
 
-As cenas 8 e 9 estão na seção do lote 2. Os pontos sobre as cenas 4 e 5 ficam para os próximos lotes.
+As cenas 2, 3, 4, 8 e 9 têm seções próprias. O ponto sobre a cena 5 fica para o lote 4.
 
 ## 4. Diferenças em relação ao manifesto
 
@@ -246,6 +294,8 @@ Reaproveitei o leitor de dados e o desenho de `scripts/mvp3_atlas.py`, as contas
 | Nenhum objeto tinha desenho | O carvalho, com copa em tufos que balançam |
 | O mapa era sempre o largo | Mapa escolhido pela cena, com um arquivo de paisagem para as cenas 7, 8 e 9 |
 | Não havia luz, vento variável nem altar | Claridade igual no quadro, força do vento por tempo, e pedras com as mãos de quem as leva |
+| Não havia cidade, giro do corpo nem figura que some | Símbolo de cidade, corpo que vira com passos no lugar e perda de cor até sumir |
+| Num mapa sem mar, a busca de lugar para ondas não terminava | Busca com limite; os mapas com mar não mudam |
 | O mapa salvo não percebia mudança nos dados | O nome do arquivo agora depende dos dados |
 
 Nenhum programa novo. Nada em `vbp/` mudou.
@@ -263,19 +313,19 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 
 ## 10. Verificação
 
-- `conferir` nas cenas 7, 8 e 9: PASS em todos os quadros. Confere câmera, nomes, figuras, árvore, ponto e zona da legenda.
-- Nove versões estragadas de propósito: todas recusadas.
-- **Cena 7 preservada:** refeita com o código do lote 2, saiu idêntica à que recebeu nota 4.
+- `conferir` nas cenas 2, 3, 4, 7, 8 e 9: PASS em todos os quadros. Confere câmera, nomes, figuras, árvore, ponto e zona da legenda.
+- Dez versões estragadas de propósito: todas recusadas.
+- **Cenas 7, 8 e 9 preservadas:** refeitas com o código do lote 3, saíram idênticas às que receberam nota 4.
 - **Cena 1 preservada:** refiz o clipe com o código novo e saiu idêntico ao que recebeu a nota, inclusive o MP4.
-- Suíte completa: PASS, 2.214 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa: PASS, 2.218 testes e 183 subtestes, Linux, Python 3.13.
 - Vi amostras de todo o clipe, tiradas do MP4 final, também a 390 px.
 - CI até `9ac7be0`, com o código da revisão 3: PASS nos quatro checks.
 
-**NOT_RUN:** celular real, Windows, voz, som, cenas 2 a 6, mapa de Harã, revisão independente. O CI não desenha a cena; confere só os dados.
+**NOT_RUN:** notas das cenas 2, 3 e 4, celular real, Windows, voz, som, cenas 5 e 6, revisão independente. O CI não desenha a cena; confere só os dados.
 
 ## 11. Mudanças
 
-- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 20 testes novos.
+- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 24 testes novos.
 - `docs/mvp3/evidence/s08-video/`: dados da cena, do mapa, medições e folha de imagens.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 
@@ -288,8 +338,8 @@ Rollback: reverter a PR.
 | Risco | Tratamento |
 |---|---|
 | Com a voz real, o tempo da cena muda | A chegada está em segundos; reajustar e conferir na sessão 09 |
-| Aviso do nome termina na cena 2 | O lote 3 precisa continuar a faixa sem salto |
+| Aviso do nome atravessa o corte da cena 1 para a 2 | Conferido por teste; conferir de novo com a voz real |
 
 Nenhum bloqueio técnico. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder integra as PRs dos lotes 1 e 2.
+**Próxima ação única:** o Founder assiste às cenas 2, 3 e 4 e dá uma nota a cada uma.

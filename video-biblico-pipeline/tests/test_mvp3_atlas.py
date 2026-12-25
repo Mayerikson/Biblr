@@ -39,8 +39,8 @@ def test_a_changed_manifest_is_refused(tmp_path):
 
 def test_an_action_without_a_drawing_is_refused():
     data, test = parts()
-    test["cena"] = 3  # Terá que some ainda não tem desenho
-    with pytest.raises(ValueError, match="ainda sem desenho.*sumir"):
+    test["cena"] = 5  # as formas de família ainda não têm desenho
+    with pytest.raises(ValueError, match="ainda sem desenho.*famílias"):
         atlas.join(data, test)
 
 
@@ -247,3 +247,43 @@ def test_the_body_bends_from_the_hip_with_the_feet_in_place():
     hip, shoulder = atlas.bend(-.46, .3, 0)[0], atlas.bend(-.755, .3, 0)[0]
     assert hip < shoulder * .4
     assert atlas.bend(-.755, 0, .2)[1] - atlas.bend(-.46, 0, .2)[1] == pytest.approx(-.295)  # quem encurta são as pernas
+
+
+def test_scene_2_carries_the_notice_from_scene_1_without_a_jump():
+    first, second = atlas.load(), atlas.load(S08 / "cena-2.json")
+    assert atlas.check(second) == [] and second["quadros"] == 105
+    notice = second["avisos"][0]
+    assert notice["linhas"] == first["avisos"][1]["linhas"]
+    assert first["cena_s"] + notice["sai"] == pytest.approx(first["avisos"][1]["sai"], abs=.01)
+    assert atlas.shift_at(second, 0) == atlas.shift_at(first, first["cena_s"]) == 112 and atlas.shift_at(second, 3.4) == 0
+
+
+def test_scene_3_only_changes_tera():
+    scene, second = atlas.load(S08 / "cena-3.json"), atlas.load(S08 / "cena-2.json")
+    assert atlas.check(scene) == [] and scene["quadros"] == 96
+    path = atlas.Path_(scene)
+    first, last = (atlas.walkers(scene, path, atlas.View(scene, n / 30)) for n in (0, 95))
+    assert [w.get("some") for w in first] == [0, None, None, None] and last[0]["some"] == 1
+    ends = {f["id"]: f["percurso"]["fim"] for f in second["figuras"]}
+    assert all(f["lugar"]["onde"] == ends[f["id"]] for f in scene["figuras"])  # onde pararam na cena 2
+    assert {k: v for k, v in second["camera"][-1].items() if k != "t"} == {k: v for k, v in scene["camera"][0].items() if k != "t"}
+
+
+def test_scene_4_turns_abram_without_walking_and_without_a_line():
+    scene = atlas.load(S08 / "cena-4.json")
+    assert atlas.check(scene) == [] and scene["quadros"] == 291
+    assert scene["rota_oculta"] and scene["rotulos"] == [] and "tera" not in [f["id"] for f in scene["figuras"]]
+    path = atlas.Path_(scene)
+    rows = [atlas.walkers(scene, path, atlas.View(scene, n / 30))[0] for n in range(291)]
+    yaw = [w["corpo"] for w in rows]
+    assert min(yaw) < -.99 and max(yaw) > .99 and max(abs(b - a) for a, b in zip(yaw, yaw[1:])) < .12
+    assert all(min(q[1] for q in w["giro"]) < 1e-9 for w in rows)  # um pé de cada vez
+
+
+def _hidden_city(a): a["figuras"]["percurso"]["tera"]["fim"] = [39.10, 36.80]
+
+
+def test_nobody_may_cover_the_city():
+    data, test = lote(2)
+    _hidden_city(test["ajustes"])
+    assert any("cobre a cidade" in e for e in atlas.check(atlas.join(data, test)))

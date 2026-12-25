@@ -25,6 +25,22 @@
  },
  "cena_9_revisao_1": {"nota_do_founder": 3.8, "motivo": "a transição quando pega e coloca a pedra fica estranha", "render_s": [34.4, 36.5], "maior_passo_da_mao_por_quadro_em_alturas": 0.23, "sha256": "2bbfb442c08781c9aab41a218cc065c31aab5eddac901a3f454ab1e51228435c"},
  "cena_9_descartada_antes_de_enviar": {"motivo": "a pedra ainda descia ao trocar de camada", "render_s": [35.1, 38.3]},
+ "cena_2": {
+  "nota_do_founder": null, "quadros": 105, "duracao_s": 3.5, "render_s": [20.1, 18.3], "pico_mb_python": 219, "pico_mb_ffmpeg": 285, "bytes": 4066608,
+  "sha256": "bf1a10eb5af38f1c8e9dd4defd0515cdfb69e585152c955a2b101b42ac59c4c8", "sha256_dos_quadros": "a8cc7beb742982ed76fbfbf6525298a21cde306090bf78fe025403542bcc8227",
+  "versao_390px": {"bytes": 203232, "sha256": "2d8e5baa404d30fdd001016fe9e5d1634d2b69723066e469627c279db81fd8f1"}
+ },
+ "cena_3": {
+  "nota_do_founder": null, "quadros": 96, "duracao_s": 3.2, "render_s": [25.3, 25.6], "pico_mb_python": 403, "pico_mb_ffmpeg": 284, "bytes": 2639328,
+  "sha256": "9912320c1c511c91bc181b95b966c42b8f1a53e128d93aeba417b15b63b92535", "sha256_dos_quadros": "be10325fc11d77ba53216c0cd3ac4edf3a6d4d80c9c6c2f1a55d3d2a645b6bcb",
+  "versao_390px": {"bytes": 116819, "sha256": "ffa2e7eaa94deafd5084bf4497412c43eb4c5c32db54123a86948258a4ae3a7f"}
+ },
+ "cena_4": {
+  "nota_do_founder": null, "quadros": 291, "duracao_s": 9.7, "render_s": [56.8, 55.4], "pico_mb_python": 217, "pico_mb_ffmpeg": 285, "bytes": 5576159,
+  "sha256": "beda1a0972a884b79d7cb3cf2b0f7fccc09772736dadc4eb102a6d66b0e1af1c", "sha256_dos_quadros": "9a2eab1e3e34eb2079d863fcb011d2c97540f93c46a7969dad7781f34fcb5555",
+  "versao_390px": {"bytes": 307920, "sha256": "228bf0696482951813ca3ab4faff8b1e37be7f490a0bdb6274ce767e9ede26e7"}
+ },
+ "mapa_hara": {"pixels": [4414, 3120], "mp": 13.8, "segundos": [3.4, 3.1, 3.1], "pico_mb": [1067, 1067, 1067], "estimado_na_sessao_06_mb": 1400},
  "mapa_siquem": {"pixels": [4554, 3600], "mp": 16.4, "segundos": [3.7, 4.1, 4.3], "pico_mb": [1238, 1239, 1238], "estimado_na_sessao_06_mb": 1600},
  "cena_1_refeita_so_para_conferir": {
   "codigo_antes": "8c9a87c1f6c8b163a092ad1705cd81c3ec681fd39e7bb43dfffca7f5406bafe2",
