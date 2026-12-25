@@ -1,0 +1,475 @@
+{
+ "schema": "biblr.atlas-scenes.v1",
+ "episodio": "ABRAAO001",
+ "estado": "PROPOSTO",
+ "aprovacao": "PENDENTE: Founder",
+ "roteiro": {"arquivo": "docs/mvp3/evidence/s05-roteiro/roteiro-final.json", "sha256": "96304736e1b3a328e699f64be177032d1dbfa787836f6255fed27af42a17e974"},
+ "video": {"largura": 1920, "altura": 1080, "fps": 30, "taxa_audio": 48000},
+ "ritmo": {"nominal_ppm": 120, "lento_ppm": 110, "rapido_ppm": 140, "limite_s": 60},
+ "mapas": {
+  "largo": {"limites": [32.3, 49.5, 27.4, 38.7], "lat_ref": 34, "px_por_grau": 300, "cenas": [1, 5, 6]},
+  "perto_hara": {"limites": [37.1, 41.7, 35.3, 37.9], "lat_ref": 36.9, "px_por_grau": 1200, "cenas": [2, 3, 4]},
+  "perto_siquem": {"limites": [33.5, 38.0, 31.4, 34.4], "lat_ref": 32.5, "px_por_grau": 1200, "cenas": [7, 8, 9]}
+ },
+ "geografia": {
+  "fonte": "Natural Earth 1:10m, domínio público",
+  "camadas": ["ne_10m_land", "ne_10m_lakes", "ne_10m_rivers_lake_centerlines"],
+  "rios": ["Firat", "Al Furat", "Euphrates", "Shatt al Arab", "Dicle", "Tigris", "Jordan"],
+  "lagos_naturais": ["Dead Sea", "Sea of Galilee", "Lake Van", "Lake Urmia", "Lake Tuz", "Lake Hammar"],
+  "lagos_excluidos": ["Lake Habbaniyah", "Buhayrat ath Tharthar", "Saksak Dagi", "Ataturk Barajt", "Buhayrat al-Assad", "Keban Baraji", "Lake Razazah"]
+ },
+ "lugares": {
+  "ur": {
+   "nome": "Ur",
+   "tipo": "ponto",
+   "lon": 46.106,
+   "lat": 30.961,
+   "fonte": "Pleiades, CC BY 3.0, https://pleiades.stoa.org/places/912985",
+   "nota": "Sul da Mesopotâmia, Tell el-Muqayyar. Identificação debatida."
+  },
+  "hara": {"nome": "Harã", "tipo": "ponto", "lon": 39.031, "lat": 36.863, "fonte": "Pleiades, CC BY 3.0, https://pleiades.stoa.org/places/658427"},
+  "siquem": {"nome": "Siquém", "tipo": "ponto", "lon": 35.283, "lat": 32.214, "fonte": "Pleiades, CC BY 3.0, https://pleiades.stoa.org/places/678403"},
+  "canaa": {"nome": "Canaã", "tipo": "regiao", "lon": null, "lat": null, "fonte": "Gênesis 11:31 e 12:5", "nota": "Só nome. Sem limite, contorno ou cor."},
+  "eufrates": {
+   "nome": "Rio Eufrates",
+   "tipo": "rio",
+   "lon": null,
+   "lat": null,
+   "fonte": "Natural Earth, domínio público",
+   "nota": "Curso atual; o antigo era diferente perto de Ur."
+  }
+ },
+ "rotulos": {
+  "ur": {"lugar": "ur", "lon": 46.106, "lat": 30.961},
+  "hara": {"lugar": "hara", "lon": 39.031, "lat": 36.863, "lado": "esquerda"},
+  "hara_partida": {"lugar": "hara", "lon": 39.031, "lat": 36.863, "lado": "direita"},
+  "siquem": {"lugar": "siquem", "lon": 35.283, "lat": 32.214, "lado": "esquerda"},
+  "canaa_largo": {"lugar": "canaa", "lon": 35.6, "lat": 32.1},
+  "canaa_perto": {"lugar": "canaa", "lon": 35.2, "lat": 32.62},
+  "eufrates": {"lugar": "eufrates", "lon": 41.3, "lat": 33.15}
+ },
+ "rotas": {
+  "ur_hara": {
+   "aproximada": true,
+   "pontos": [
+    [46.106, 30.961],
+    [45.2, 31.55],
+    [44.35, 32.65],
+    [43.4, 33.55],
+    [42.2, 34.15],
+    [41.0, 34.6],
+    [40.1, 35.35],
+    [39.3, 35.95],
+    [39.5, 36.5],
+    [39.031, 36.863]
+   ]
+  },
+  "hara_siquem": {
+   "aproximada": true,
+   "pontos": [[39.031, 36.863], [38.05, 36.65], [37.2, 36.2], [36.85, 35.2], [36.75, 34.3], [36.3, 33.5], [35.75, 32.9], [35.45, 32.5], [35.283, 32.214]]
+  }
+ },
+ "personagens": [
+  {
+   "entity_id": "tera",
+   "nome": "Terá",
+   "identity_version": "v1",
+   "appearance": "figura de papel, homem mais velho do grupo, barba longa e clara, corpo pouco curvado, sem traços de rosto",
+   "wardrobe_version": "v1",
+   "wardrobe": "manto ocre-escuro até o chão, véu creme, faixa escura na cintura, cajado reto na mão da frente",
+   "desenho": {"base": "person", "altura": 1.0, "cor": [0.36, 0.25, 0.11], "cajado": true}
+  },
+  {
+   "entity_id": "abrao",
+   "nome": "Abrão",
+   "identity_version": "v1",
+   "appearance": "figura de papel, homem de barba média e grisalha, corpo ereto, sem traços de rosto",
+   "wardrobe_version": "v1",
+   "wardrobe": "manto azul-índigo até o chão, véu areia, faixa ocre na cintura, sem cajado",
+   "desenho": {"base": "person", "altura": 1.0, "cor": [0.09, 0.15, 0.32], "cajado": false}
+  },
+  {
+   "entity_id": "sarai",
+   "nome": "Sarai",
+   "identity_version": "v1",
+   "appearance": "figura de papel, mulher adulta, sem traços de rosto",
+   "wardrobe_version": "v1",
+   "wardrobe": "vestido vinho até o chão, véu longo rosa-claro até a cintura, mãos livres",
+   "desenho": {"base": "person", "altura": 0.93, "cor": [0.36, 0.1, 0.15], "cajado": false}
+  },
+  {
+   "entity_id": "lo",
+   "nome": "Ló",
+   "identity_version": "v1",
+   "appearance": "figura de papel, homem adulto, barba curta e escura, sem traços de rosto",
+   "wardrobe_version": "v1",
+   "wardrobe": "manto verde-oliva até o joelho sobre túnica clara, véu curto, bolsa pequena a tiracolo",
+   "desenho": {"base": "person", "altura": 0.97, "cor": [0.17, 0.22, 0.09], "cajado": false}
+  }
+ ],
+ "avisos": [
+  {"id": "ur_debatida", "linhas": ["Local de Ur e caminho aproximados.", "O local de Ur é debatido."], "ancora": {"cena": 1, "segundo": 0.2}},
+  {"id": "nome_abrao", "linhas": ["Em Gênesis 11 e 12, Abraão ainda se chama Abrão."], "ancora": {"cena": 1, "palavra": "Abrão"}}
+ ],
+ "faixa_aviso": {
+  "x": 0,
+  "y": 0,
+  "largura": 1920,
+  "altura": 184,
+  "fundo": [61, 33, 20],
+  "texto": [250, 240, 204],
+  "fonte": "Alegreya Sans ExtraBold, OFL",
+  "corpo_px": 64,
+  "entrelinha_px": 74,
+  "caracteres_por_s": 12,
+  "transicao_s": 0.25,
+  "regra": "A faixa é opaca e o mapa desce junto com ela: nada do mapa fica por baixo."
+ },
+ "nao_mostra_em_nenhuma_cena": [
+  "cenário, objeto ou roupa moderna",
+  "bandeira, brasão, fronteira ou nome de país atual",
+  "mapa político, seta de conquista ou ligação com conflitos de hoje",
+  "represa ou lago artificial",
+  "rosto, mão ou silhueta de Deus",
+  "fala em balão ou texto que não seja nome de lugar, legenda ou aviso aprovado"
+ ],
+ "cenas": [
+  {
+   "id": 1,
+   "fatos": ["F1"],
+   "texto": "Terá sai de Ur dos caldeus rumo a Canaã, com Abrão, Sarai e Ló.",
+   "plano": "wide",
+   "movimento": "static",
+   "native_clip": "videos/cena_001.mp4",
+   "pausa_s": 0.4,
+   "lugares": ["ur", "eufrates"],
+   "rotulos": ["ur", "eufrates", "canaa_largo"],
+   "camera": {
+    "mapa": "largo",
+    "suavizacao": "smoothstep",
+    "quadros": [
+     {"t": 0, "lon": 40.9, "lat": 31.3, "largura": 12.6, "inclinacao": 0.42, "giro": 0, "alvo_y": 0.5},
+     {"t": 1, "lon": 41.0, "lat": 32.5, "largura": 11.0, "inclinacao": 0.44, "giro": 0, "alvo_y": 0.5}
+    ]
+   },
+   "rota": [{"id": "ur_hara", "de": 0.03, "ate": 0.66}],
+   "figuras": [
+    {"id": "tera", "onde": {"rota": "ur_hara", "atraso": 0}, "acao": "andar"},
+    {"id": "abrao", "onde": {"rota": "ur_hara", "atraso": 0.05}, "acao": "andar"},
+    {"id": "sarai", "onde": {"rota": "ur_hara", "atraso": 0.1}, "acao": "andar"},
+    {"id": "lo", "onde": {"rota": "ur_hara", "atraso": 0.15}, "acao": "andar"}
+   ],
+   "objetos": [],
+   "elementos": ["linha de rota", "ondas no mar", "nome Canaã ao longe, sem linha até lá"],
+   "acao": "A linha sai de Ur já no primeiro quadro. As quatro figuras andam atrás da ponta, Terá na frente.",
+   "som": "Vento de deserto, baixo. Entra em 0 s; a voz entra em 0,2 s, dentro da pausa da cena.",
+   "contrato": {
+    "mostra": ["Ur no sul da Mesopotâmia, com ponto e nome", "o rio Eufrates", "o nome Canaã a oeste, como destino", "Terá à frente de Abrão, Sarai e Ló"],
+    "nao_mostra": [
+     "linha completa até Canaã",
+     "motivo da saída",
+     "perigo, tempestade ou perseguição",
+     "tempo de viagem, dias ou distância",
+     "cidades do caminho como paradas"
+    ]
+   },
+   "continuidade": {"entra": "Abre direto no mapa, sem vinheta.", "sai": "Figuras a meio caminho, na ordem Terá, Abrão, Sarai, Ló."}
+  },
+  {
+   "id": 2,
+   "fatos": ["F2"],
+   "texto": "Chegam a Harã e moram ali.",
+   "plano": "wide",
+   "movimento": "static",
+   "native_clip": "videos/cena_002.mp4",
+   "pausa_s": 0.5,
+   "lugares": ["hara"],
+   "rotulos": ["hara"],
+   "camera": {
+    "mapa": "perto_hara",
+    "suavizacao": "smoothstep",
+    "quadros": [
+     {"t": 0, "lon": 39.45, "lat": 36.5, "largura": 2.8, "inclinacao": 0.58, "giro": 0.03, "alvo_y": 0.5},
+     {"t": 1, "lon": 39.25, "lat": 36.56, "largura": 2.2, "inclinacao": 0.62, "giro": 0, "alvo_y": 0.5}
+    ]
+   },
+   "rota": [{"id": "ur_hara", "de": 0.962, "ate": 1}],
+   "figuras": [
+    {"id": "tera", "onde": {"rota": "ur_hara", "atraso": 0.012}, "acao": "chegar e parar"},
+    {"id": "abrao", "onde": {"rota": "ur_hara", "atraso": 0.028}, "acao": "chegar e parar"},
+    {"id": "sarai", "onde": {"rota": "ur_hara", "atraso": 0.044}, "acao": "chegar e parar"},
+    {"id": "lo", "onde": {"rota": "ur_hara", "atraso": 0.06}, "acao": "chegar e parar"}
+   ],
+   "objetos": [],
+   "elementos": ["linha de rota que para no ponto", "símbolo de cidade, igual aos de mapa antigo"],
+   "acao": "A linha chega ao ponto e para. As figuras chegam e ficam juntas. Só o tecido se move.",
+   "som": "O mesmo vento, contínuo.",
+   "contrato": {
+    "mostra": ["Harã com ponto e nome", "os quatro parados junto ao ponto"],
+    "nao_mostra": [
+     "motivo da parada",
+     "cansaço, doença, dúvida ou briga",
+     "sinal de erro, alerta ou caminho errado",
+     "tendas ou casas em que moraram",
+     "passagem de dias ou estações"
+    ]
+   },
+   "continuidade": {"entra": "Mesma ordem da cena 1: Terá, Abrão, Sarai, Ló.", "sai": "Quatro figuras de pé junto a Harã."}
+  },
+  {
+   "id": 3,
+   "fatos": ["F3"],
+   "texto": "Terá morre em Harã.",
+   "plano": "wide",
+   "movimento": "static",
+   "native_clip": "videos/cena_003.mp4",
+   "pausa_s": 1.2,
+   "lugares": ["hara"],
+   "rotulos": ["hara"],
+   "camera": {
+    "mapa": "perto_hara",
+    "suavizacao": "smoothstep",
+    "quadros": [
+     {"t": 0, "lon": 39.25, "lat": 36.56, "largura": 2.2, "inclinacao": 0.62, "giro": 0, "alvo_y": 0.5},
+     {"t": 1, "lon": 39.23, "lat": 36.6, "largura": 1.9, "inclinacao": 0.62, "giro": -0.02, "alvo_y": 0.5}
+    ]
+   },
+   "rota": [{"id": "ur_hara", "de": 1, "ate": 1}],
+   "figuras": [
+    {"id": "tera", "onde": {"rota": "ur_hara", "ponto": 0.988}, "acao": "perder a cor e sumir do papel"},
+    {"id": "abrao", "onde": {"rota": "ur_hara", "ponto": 0.972}, "acao": "ficar parado"},
+    {"id": "sarai", "onde": {"rota": "ur_hara", "ponto": 0.956}, "acao": "ficar parado"},
+    {"id": "lo", "onde": {"rota": "ur_hara", "ponto": 0.94}, "acao": "ficar parado"}
+   ],
+   "objetos": [],
+   "elementos": ["símbolo de cidade"],
+   "acao": "A figura de Terá perde a cor aos poucos e some. O lugar dela fica vazio. Os outros não se mexem.",
+   "som": "O mesmo vento. A pausa de 1,2 s fica sem voz.",
+   "contrato": {
+    "mostra": ["Terá sumindo em Harã", "Abrão, Sarai e Ló no mesmo lugar"],
+    "nao_mostra": ["corpo, túmulo, enterro ou doença", "choro ou gesto de luto", "idade de Terá", "ligação entre a morte e a ordem de Deus"]
+   },
+   "continuidade": {"entra": "Continua a câmera da cena 2, sem corte de lugar.", "sai": "Três figuras. Terá não volta em nenhuma cena."}
+  },
+  {
+   "id": 4,
+   "fatos": ["F4"],
+   "texto": "Deus manda Abrão deixar terra, parentes e a casa do pai. Deve ir à terra que Deus mostrará.",
+   "plano": "wide",
+   "movimento": "static",
+   "native_clip": "videos/cena_004.mp4",
+   "pausa_s": 0.7,
+   "lugares": [],
+   "rotulos": [],
+   "camera": {
+    "mapa": "perto_hara",
+    "suavizacao": "smoothstep",
+    "quadros": [
+     {"t": 0, "lon": 39.2, "lat": 36.68, "largura": 1.75, "inclinacao": 0.68, "giro": -0.02, "alvo_y": 0.5},
+     {"t": 1, "lon": 39.08, "lat": 36.6, "largura": 1.4, "inclinacao": 0.72, "giro": 0.02, "alvo_y": 0.5}
+    ]
+   },
+   "rota": [],
+   "figuras": [
+    {"id": "abrao", "onde": {"rota": "ur_hara", "ponto": 0.972}, "acao": "virar-se do grupo para o terreno aberto"},
+    {"id": "sarai", "onde": {"rota": "ur_hara", "ponto": 0.956}, "acao": "ficar parado"},
+    {"id": "lo", "onde": {"rota": "ur_hara", "ponto": 0.94}, "acao": "ficar parado"}
+   ],
+   "objetos": [],
+   "elementos": ["símbolo de cidade ao fundo, sem nome", "vento leve no manto"],
+   "acao": "Abrão se vira devagar, do grupo para o terreno aberto. Ainda não anda.",
+   "som": "O mesmo vento, sem efeito quando se fala de Deus.",
+   "contrato": {
+    "mostra": ["Abrão em destaque", "Sarai, Ló e a cidade atrás dele", "terreno aberto à frente, sem nenhuma linha"],
+    "nao_mostra": [
+     "Deus, anjo, raio de luz ou nuvem",
+     "nome de Harã na tela, para não dizer onde a ordem foi dada",
+     "linha, seta ou nome do destino",
+     "Abrão perdido ou com medo",
+     "frase que diga que foi a primeira vez"
+    ]
+   },
+   "continuidade": {"entra": "Três figuras, com a mesma roupa.", "sai": "Abrão de costas para a cidade, parado."}
+  },
+  {
+   "id": 5,
+   "fatos": ["F5"],
+   "texto": "Deus promete fazer dele uma grande nação e abençoar nele todas as famílias da terra.",
+   "plano": "wide",
+   "movimento": "static",
+   "native_clip": "videos/cena_005.mp4",
+   "pausa_s": 0.6,
+   "lugares": [],
+   "rotulos": [],
+   "camera": {
+    "mapa": "largo",
+    "suavizacao": "smoothstep",
+    "quadros": [
+     {"t": 0, "lon": 38.8, "lat": 36.3, "largura": 5.0, "inclinacao": 0.56, "giro": 0, "alvo_y": 0.5},
+     {"t": 1, "lon": 38.0, "lat": 35.6, "largura": 8.2, "inclinacao": 0.44, "giro": 0, "alvo_y": 0.5}
+    ]
+   },
+   "rota": [],
+   "figuras": [{"id": "abrao", "onde": {"lugar": "hara", "desvio": [0, 0]}, "acao": "ficar parado"}],
+   "objetos": [],
+   "elementos": ["contornos de famílias, só traço, iguais entre si, por todo o quadro e saindo pelas bordas"],
+   "acao": "A câmera se afasta. Contornos de famílias são desenhados a traço, uns depois dos outros, em todas as direções.",
+   "som": "O mesmo vento.",
+   "contrato": {
+    "mostra": ["Abrão pequeno, com cor", "contornos sem cor, todos do mesmo tamanho e traço"],
+    "nao_mostra": [
+     "um povo ou lugar destacado",
+     "cruz, estrela, coroa, igreja ou templo",
+     "estrelas do céu ou areia do mar, que são de outros capítulos",
+     "contorno que vire figura colorida, como se a promessa já estivesse cumprida",
+     "nomes de povos"
+    ]
+   },
+   "continuidade": {"entra": "Corte do mapa de perto para o largo, com Abrão no mesmo lado do quadro.", "sai": "Os contornos se apagam no corte."}
+  },
+  {
+   "id": 6,
+   "fatos": ["F6"],
+   "texto": "Aos setenta e cinco anos, Abrão parte de Harã com Sarai e Ló.",
+   "plano": "wide",
+   "movimento": "static",
+   "native_clip": "videos/cena_006.mp4",
+   "pausa_s": 0.3,
+   "lugares": ["hara"],
+   "rotulos": ["hara_partida"],
+   "camera": {
+    "mapa": "largo",
+    "suavizacao": "smoothstep",
+    "quadros": [
+     {"t": 0, "lon": 38.5, "lat": 36.2, "largura": 4.6, "inclinacao": 0.54, "giro": 0.02, "alvo_y": 0.5},
+     {"t": 1, "lon": 37.2, "lat": 35.0, "largura": 4.9, "inclinacao": 0.52, "giro": 0, "alvo_y": 0.5}
+    ]
+   },
+   "rota": [{"id": "hara_siquem", "de": 0.1, "ate": 0.58}],
+   "figuras": [
+    {"id": "abrao", "onde": {"rota": "hara_siquem", "atraso": 0}, "acao": "andar"},
+    {"id": "sarai", "onde": {"rota": "hara_siquem", "atraso": 0.045}, "acao": "andar"},
+    {"id": "lo", "onde": {"rota": "hara_siquem", "atraso": 0.09}, "acao": "andar"}
+   ],
+   "objetos": [],
+   "elementos": ["linha de rota que volta a andar"],
+   "acao": "A linha volta a andar a partir de Harã. Abrão vai na frente, com Sarai e Ló.",
+   "som": "O mesmo vento.",
+   "contrato": {
+    "mostra": ["Harã com ponto e nome", "três figuras em marcha"],
+    "nao_mostra": ["Terá", "número 75 escrito na tela", "rebanho, carga ou servos, que o roteiro não cita", "tempo ou distância da viagem"]
+   },
+   "continuidade": {"entra": "Abrão, Sarai e Ló, sem Terá.", "sai": "Marcha para o sul, na ordem Abrão, Sarai, Ló."}
+  },
+  {
+   "id": 7,
+   "fatos": ["F7"],
+   "texto": "Atravessa Canaã até Siquém, junto ao carvalho de Moré.",
+   "plano": "wide",
+   "movimento": "static",
+   "native_clip": "videos/cena_007.mp4",
+   "pausa_s": 0.3,
+   "lugares": ["canaa", "siquem"],
+   "rotulos": ["canaa_perto", "siquem"],
+   "camera": {
+    "mapa": "perto_siquem",
+    "suavizacao": "smoothstep",
+    "quadros": [
+     {"t": 0, "lon": 35.75, "lat": 33.0, "largura": 2.9, "inclinacao": 0.56, "giro": 0.02, "alvo_y": 0.5},
+     {"t": 1, "lon": 35.32, "lat": 32.36, "largura": 1.9, "inclinacao": 0.62, "giro": 0, "alvo_y": 0.5}
+    ]
+   },
+   "rota": [{"id": "hara_siquem", "de": 0.8, "ate": 1}],
+   "figuras": [
+    {"id": "abrao", "onde": {"rota": "hara_siquem", "atraso": 0.012}, "acao": "andar e parar junto à árvore"},
+    {"id": "sarai", "onde": {"rota": "hara_siquem", "atraso": 0.045}, "acao": "andar e parar"},
+    {"id": "lo", "onde": {"rota": "hara_siquem", "atraso": 0.078}, "acao": "andar e parar"}
+   ],
+   "objetos": [{"id": "carvalho", "onde": {"lugar": "siquem", "desvio": [0.17, 0.03]}}],
+   "elementos": ["carvalho de Moré, uma árvore grande", "rio Jordão, sem nome", "linha de rota que para em Siquém"],
+   "acao": "As três figuras atravessam o quadro de norte a sul e param junto a uma árvore grande.",
+   "som": "O mesmo vento. Folhas são opcionais.",
+   "contrato": {
+    "mostra": ["os nomes Canaã e Siquém", "uma árvore junto ao ponto"],
+    "nao_mostra": ["contorno, cor ou limite para Canaã", "terra vazia dita por texto ou nome de povos", "templo, ídolo ou altar já pronto"]
+   },
+   "continuidade": {"entra": "Mesma ordem e mesma roupa da cena 6.", "sai": "Abrão junto à árvore. A rota terminou."}
+  },
+  {
+   "id": 8,
+   "fatos": ["F8"],
+   "texto": "O Senhor aparece a Abrão e promete aquela terra à sua descendência.",
+   "plano": "wide",
+   "movimento": "static",
+   "native_clip": "videos/cena_008.mp4",
+   "pausa_s": 0.6,
+   "lugares": ["siquem"],
+   "rotulos": [],
+   "camera": {
+    "mapa": "perto_siquem",
+    "suavizacao": "smoothstep",
+    "quadros": [
+     {"t": 0, "lon": 35.3, "lat": 32.27, "largura": 1.45, "inclinacao": 0.72, "giro": 0, "alvo_y": 0.5},
+     {"t": 1, "lon": 35.29, "lat": 32.25, "largura": 1.3, "inclinacao": 0.74, "giro": 0.01, "alvo_y": 0.5}
+    ]
+   },
+   "rota": [{"id": "hara_siquem", "de": 1, "ate": 1}],
+   "figuras": [{"id": "abrao", "onde": {"rota": "hara_siquem", "ponto": 0.988}, "acao": "ficar de pé, manto ao vento"}],
+   "objetos": [{"id": "carvalho", "onde": {"lugar": "siquem", "desvio": [0.17, 0.03]}}],
+   "elementos": ["carvalho de Moré", "luz clara que cresce por todo o quadro, sem fonte visível"],
+   "acao": "O quadro clareia devagar em volta de Abrão. O manto e as folhas se movem.",
+   "som": "O mesmo vento. Sem trovão, coro ou voz.",
+   "contrato": {
+    "mostra": ["Abrão e a árvore", "mudança de luz, igual em todo o quadro"],
+    "nao_mostra": [
+     "Deus com forma, rosto, voz desenhada ou anjo",
+     "raio que aponte para um pedaço de terra",
+     "terra destacada, pintada ou com limite",
+     "multidão de descendentes, criança ou bebê",
+     "símbolo de Israel, da igreja ou de outra religião"
+    ]
+   },
+   "continuidade": {
+    "entra": "Corte. Abrão no mesmo ponto em que parou, agora sozinho no quadro: o versículo fala só com ele.",
+    "sai": "A luz volta ao normal no fim da pausa."
+   }
+  },
+  {
+   "id": 9,
+   "fatos": ["F9"],
+   "texto": "Abrão constrói ali um altar ao Senhor.",
+   "plano": "wide",
+   "movimento": "static",
+   "native_clip": "videos/cena_009.mp4",
+   "pausa_s": 1.4,
+   "lugares": ["siquem"],
+   "rotulos": [],
+   "camera": {
+    "mapa": "perto_siquem",
+    "suavizacao": "smoothstep",
+    "quadros": [
+     {"t": 0, "lon": 35.29, "lat": 32.25, "largura": 1.3, "inclinacao": 0.74, "giro": 0.01, "alvo_y": 0.5},
+     {"t": 1, "lon": 35.285, "lat": 32.26, "largura": 1.7, "inclinacao": 0.64, "giro": 0, "alvo_y": 0.5}
+    ]
+   },
+   "rota": [{"id": "hara_siquem", "de": 1, "ate": 1}],
+   "figuras": [{"id": "abrao", "onde": {"rota": "hara_siquem", "ponto": 0.988}, "acao": "colocar pedras e parar"}],
+   "objetos": [{"id": "carvalho", "onde": {"lugar": "siquem", "desvio": [0.17, 0.03]}}, {"id": "altar", "onde": {"lugar": "siquem", "desvio": [-0.09, -0.03]}}],
+   "elementos": ["carvalho de Moré", "altar de pedras sem corte, montado pedra a pedra"],
+   "acao": "Abrão coloca as pedras, uma a uma. O altar fica pronto na última palavra. A câmera se afasta e para.",
+   "som": "O mesmo vento até o fim, com saída suave. Som de pedra é opcional.",
+   "contrato": {
+    "mostra": ["o altar sendo construído por Abrão", "o altar pronto, ao lado da árvore"],
+    "nao_mostra": [
+     "animal, sacrifício, fogo, fumaça ou sangue",
+     "inscrição no altar",
+     "templo ou construção posterior",
+     "continuação da viagem",
+     "convite ou texto final"
+    ]
+   },
+   "continuidade": {"entra": "Mesma posição da cena 8.", "sai": "Último quadro parado por 1,4 s, com som ambiente."}
+  }
+ ],
+ "teste": {"cena": 1, "cauda_s": 3.0}
+}
