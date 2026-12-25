@@ -1,0 +1,53 @@
+name: Lab MVP3 S05 roteiro
+# Só existe na branch de laboratório, que não será integrada. Modelo local, sem chave, R$ 0. Não gera mídia nem publica.
+on:
+  push:
+    branches: ["lab/mvp3-s05-script"]
+    paths: [".github/workflows/lab-mvp3-s05.yml"]
+permissions: {contents: read}
+concurrency: {group: lab-mvp3-s05, cancel-in-progress: false}
+jobs:
+  modelo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults: {run: {shell: bash, working-directory: video-biblico-pipeline}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - env: {STUDIO_LLM: "gemma4:12b"}
+        run: |
+          pip install -q tzdata -e .
+          bash scripts/studio-setup.sh llm
+          cp config/pipeline.studio.example.toml config/pipeline.toml
+          cp config/autonomia.example.toml config/autonomia.toml
+          e=docs/mvp3/evidence/s05-roteiro; r=/tmp/r; mkdir -p "$r"
+          ollama list | awk 'NR==2{print $1,$2}' > "$r/modelo.id"
+          gerar() {
+            python scripts/vbp.py add "$1" --titulo "$2" --tema "$2"
+            mkdir -p "workspace/episodios/$1" "$r/$3"
+            cp "$e/$3.json" "workspace/episodios/$1/fatos.json"
+            python scripts/vbp.py run --episode "$1" --until ROTEIRO || true
+            cp workspace/episodios/"$1"/roteiro* workspace/episodios/"$1"/diagnostico* "$r/$3/" 2>/dev/null || true
+          }
+          gerar ABRAAO001 "A viagem de Abraão começou com o pai dele" abraao
+          gerar GARRAFA001 "A garrafa que voltou" garrafa
+          find "$r" -type f
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: respostas, path: /tmp/r}
+  guardar:
+    needs: modelo
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: {name: respostas, path: /tmp/r}
+      - run: |
+          d=video-biblico-pipeline/docs/mvp3/evidence/s05-roteiro/gemma4-12b; mkdir -p "$d"; cp -r /tmp/r/. "$d/"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$d"; git commit -m "lab(mvp3): respostas do Gemma 4 12B da sessao 05"; git push
