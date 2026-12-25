@@ -18,4 +18,4 @@ Status ACTIVE as BIBLR-MVP3-ENGINE-001. The canonical WIP record is the AVP `por
 | Sessions 09–14 | NOT_STARTED |
 | Old PR338 and other historical PRs/issues | PRESERVE; no blanket closure or merge |
 | Oi cross-repo audit | RECONCILED at oi ce16c98f; lab branch not merged. H3 kept as benchmark reserve: 1 s clips, license excludes US, EU, UK and South Korea |
-Single next action: the Founder merges the batch 3 and batch 4 pull requests, in that order.
+Single next action: in a new conversation, propose the manifest update for scenes 2 to 9 in a separate pull request, before session 09. [Checkpoint](sessions/CHECKPOINT-SESSAO-08.md)
