@@ -1,0 +1,15 @@
+{
+ "nota": "Mapa de perto de Harã, um só para as cenas 2, 3 e 4. Montes, dunas e palmeiras são desenho ilustrativo, escolhido à mão; não são dado geográfico.",
+ "semente": 33,
+ "traco": 1.32,
+ "livre_da_rota_graus": 0.16,
+ "verde_dos_rios": ["Firat", "Al Furat", "Euphrates"],
+ "nomes": [{"lugar": "hara", "lon": 39.031, "lat": 36.863, "lado": "esquerda", "corpo_px": 90}],
+ "livres": [[39.05, 36.95, 0.36], [39.45, 36.70, 0.42], [39.30, 36.45, 0.36]],
+ "zonas": [
+  {"tipo": "monte", "nome": "Tauro", "n": 120, "lon": [37.4, 41.5], "lat": [37.22, 37.85], "corpo": 70},
+  {"tipo": "monte", "nome": "Colinas a leste", "n": 26, "lon": [40.05, 41.2], "lat": [36.75, 37.10], "corpo": 48},
+  {"tipo": "duna", "nome": "Planície ao sul", "n": 95, "lon": [38.5, 41.4], "lat": [35.45, 36.62], "corpo": 46},
+  {"tipo": "palmeira", "nome": "Beira do Eufrates", "n": 26, "lon": [37.9, 39.6], "lat": [35.75, 36.75], "corpo": 24}
+ ]
+}

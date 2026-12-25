@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. As cenas 2 a 6 não foram feitas.
+**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. O lote 3 também: **nota 4** para as cenas 2, 3 e 4, depois de correções nas cenas 2 e 4. As cenas 5 e 6 não foram feitas.
 
 | Item | Valor |
 |---|---|
@@ -12,6 +12,132 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 | Independência | `independent: false`: o Claude escreveu o código, conferiu e fez este relatório |
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
+
+## Lote 3 aprovado
+
+**Nota 4 do Founder para as cenas 2, 3 e 4, em 25/12/2026**, cada uma citada por ele.
+
+## Cena 4, revisão 4: corte no lugar do giro
+
+Em 25/12/2026, o Founder escolheu a **opção 1**. Ninguém gira na tela.
+
+| Plano | Tempo | O que mostra |
+|---|---|---|
+| 1 | 0 a 5,93 s, primeira frase | Abrão, de perfil, de frente para Sarai e Ló, com a cidade ao lado. Ele abaixa a cabeça e a ergue; os parentes respondem com a cabeça. Câmera aproxima |
+| 2 | 5,93 a 9,7 s, segunda frase | Mais perto. Abrão já voltado para o terreno aberto, com Sarai, Ló e a cidade junto dele. Ele olha o chão e ergue o rosto. Vento e poeira crescem |
+
+- O corte entra junto com "Deve ir à terra que Deus mostrará."
+- O plano 2 usa o desenho das figuras aprovado nas cenas 7 e 8. O plano 1 usa o perfil das cenas 2 e 3.
+- **Muda a ação do manifesto**, que ainda diz "Abrão se vira devagar". A opção foi autorizada; o texto do manifesto muda em PR separada, se a cena for aprovada.
+- O código do giro recusado saiu.
+- **Defeito achado e corrigido antes da entrega:** o brilho do Eufrates, fora do quadro, voltava como um tracinho claro solto em 83 quadros da cena 4. As outras cenas não tinham o defeito e continuam idênticas.
+
+## Cena 4, revisão 3: resposta do Founder
+
+**Comentário, em 25/12/2026, sem número:** "está parecendo um boneco de Olinda girando" (erros de digitação corrigidos). Não registro nota, porque ele não deu.
+
+**Causa:** o corpo tem volume, mas gira inteiro, como um bloco em volta de um eixo. Cabeça, ombros e quadril viram quase juntos, os braços ficam pendurados e não há troca de peso.
+
+| Opção apresentada em seguida | O que muda | Consequência |
+|---|---|---|
+| **1. Trocar o giro por um corte (recomendada)** | Primeiro plano: Abrão voltado para os parentes. Corte. Segundo plano, mais perto: ele já voltado para o terreno aberto, com vento, cabeça e olhar | Ninguém gira na tela. Muda a ação do manifesto, que pede "Abrão se vira devagar" |
+| 2. Giro em etapas | Olhos e cabeça primeiro, depois ombros, quadril e pés, com peso e braços atrasados | Mantém o manifesto. Três tentativas de giro já falharam; o risco é alto |
+| 3. Deixar a cena 4 para depois | Segue para as cenas 5 e 6 | A cena 4 continua sem aprovação |
+
+## Cena 4, revisão 3: correção autorizada
+
+Em 25/12/2026, depois da parada, o Founder escolheu a **opção A**: giro com volume, só na cena 4.
+
+| Parte | Como gira agora |
+|---|---|
+| Ombros e braços | O braço de lá some atrás do tronco; o de cá passa à frente |
+| Manto | 14 dobras em volta do corpo: entram por um lado e saem pelo outro. A barra ondula junto |
+| Véu | A aba de trás cresce e a da frente fecha na borda do rosto |
+| Rosto e barba | Presos em volta da cabeça; o nariz avança para o lado do giro |
+| Luz | Não gira: fica sempre do mesmo lado da tela |
+| Pés | Um por vez, sem se cruzar |
+
+- Abrão, Sarai e Ló usam o mesmo desenho novo nesta cena. Cores, véus, barbas, faixas e bolsa são os mesmos.
+- **As outras cenas não mudaram:** 1, 2, 3, 7, 8 e 9, refeitas, saíram idênticas.
+- A borda creme e a sombra, do estilo Atlas, continuam.
+- O corpo gira até cerca de 60 graus para cada lado. Não há desenho de costas.
+
+## Cena 4: segunda nota e parada
+
+| Campo | Registro |
+|---|---|
+| Nota da revisão 2 | **3,9**, dada pelo Founder em 25/12/2026, sem dizer a cena. Registrei na 4, a única em que alguém se vira |
+| Motivo, nas palavras dele | "quando os personagens viram, parecem pedaço de papel recortado" (erros de digitação corrigidos) |
+| Cenas 2 e 3 | Sem nota nessa resposta |
+
+**Causa:** o corpo não gira de verdade. Só mudam o rosto, a ponta da faixa e os pés, e a figura estreita até 11%. Ombros, braços, véu e dobras do manto ficam sempre de frente. A borda creme e a sombra, que são do estilo Atlas, reforçam a impressão.
+
+| Opção apresentada | O que muda | Consequência |
+|---|---|---|
+| **A. Giro com volume (recomendada)** | Ombros, braços, véu, dobras e luz mudam com o ângulo; um braço passa à frente e o outro some atrás | Só a cena 4. É desenho novo e pode exigir ajuste |
+| B. Sem giro na tela | Abrão já aparece voltado para o terreno aberto; só cabeça, olhar e tecido se movem | Mais simples, mas a cena fica mais parada, e o manifesto pede que ele se vire |
+| C. Tirar a borda de papel das figuras | Menos aparência de recorte em todo o vídeo | Muda o estilo aprovado e obriga a refazer e reavaliar as cenas 1, 7, 8 e 9 |
+
+## Lote 3, revisão 2: resposta do Founder
+
+| Campo | Registro |
+|---|---|
+| Nota | **3,5**, dada pelo Founder em 25/12/2026, sem dizer a cena. Registrei nas cenas 2 e 4, as únicas do lote em que os pés se movem |
+| Motivo, nas palavras dele | "o problema é como movimenta os pés" (erros de digitação corrigidos) |
+| Cena 3 | Sem nota nessa resposta |
+
+| Causa | Correção |
+|---|---|
+| O pé era uma tábua sempre reta | Pousa de calcanhar, assenta, ergue o calcanhar com a ponta no chão e passa baixo. Pé, sandália e tornozelo têm desenho novo |
+| Passo de 1,31 a 1,39 ciclo por segundo | De 0,87 a 0,91; a cena 1 tem 0,86 |
+| A rota inclinada deixava um pé num "degrau" | A chegada ficou mais deitada na tela |
+| A saia abria e fechava como sino | O pano acompanha menos o pé |
+| Os pés trocavam sem apoio duplo | Há sempre um instante com os dois no chão, e o pé apoiado não escorrega |
+| Na cena 4, o pé que girava mudava de forma e pulava | O pé gira inteiro, mais baixo e mais devagar |
+
+As posições em Harã mudaram um pouco, por causa da rota; por isso refiz também a cena 3. O resto não mudou. É a única correção das cenas 2 e 4 pela regra do AVP.
+
+## Lote 3: cenas 2, 3 e 4
+
+![Seis momentos da cena 2](../evidence/s08-video/folha-cena-2.jpg)
+
+![Seis momentos da cena 3](../evidence/s08-video/folha-cena-3.jpg)
+
+![Seis momentos da cena 4](../evidence/s08-video/folha-cena-4.jpg)
+
+**Cena 2.** A linha chega a Harã. Terá, Abrão, Sarai e Ló andam até a cidade, freiam e param, na ordem da cena 1. O aviso do nome continua da cena 1 sem salto e sai no tempo certo; depois a faixa se recolhe.
+
+**Cena 3.** Terá perde a cor e some do papel. O lugar dela fica vazio. Os outros continuam onde estavam; só o tecido se move. Sem corpo, túmulo ou gesto de luto.
+
+**Cena 4.** Na versão atual, dois planos: Abrão diante dos parentes e, depois do corte, voltado para o terreno aberto. Ele não anda. O vento cresce, e uma poeira baixa corre pelo terreno.
+
+| Diferença do manifesto | Motivo |
+|---|---|
+| **O fim da rota chega a Harã pelo leste** | No manifesto, o último trecho sobe e muda de lado; as figuras andariam de costas ou de lado. O trajeto já é aproximado. O resto da rota da cena 1 não muda |
+| Onde param | À direita da cidade, para não cobri-la |
+| Câmera das três cenas | Todos e a cidade cabem no quadro; a cena 4 começa mais perto, para o corte ficar claro |
+| **Terá com traços de rosto**, e os quatro também de perfil | Os traços aprovados na cena 7, agora de lado. A cena 1 continua sem traços |
+| **Corte no lugar do giro na cena 4** | O manifesto pede que Abrão se vire devagar; o giro não convenceu em três versões |
+| Poeira | Proposta na sessão 07 |
+
+| Medida | Cena 2 | Cena 3 | Cena 4 |
+|---|---:|---:|---:|
+| Duração | 3,5 s | 3,2 s | 9,7 s |
+| Render, em duas execuções | 19 e 17 s | 25 e 24 s | 33 e 33 s |
+| Memória no render, Python e FFmpeg | 223 e 287 MB | 403 e 284 MB | 223 e 286 MB |
+| Arquivo | 4,0 MB | 2,6 MB | 6,3 MB |
+| Render por segundo aceito, com repetições e versões anteriores | 21 s | 31 s | 65 s |
+
+**Mapa de Harã:** pico medido de **1,07 GB**, contra 1,4 GB estimados na sessão 06. Gasto: R$ 0. Quadros idênticos nas duas execuções.
+
+**Contraevidências do lote 3**
+
+- **Cena 4:** são 9,7 s sem ninguém andar. É a que mais pode parecer parada. No primeiro plano, só cabeças, tecido, poeira e câmera se movem.
+- **Cena 3:** só Terá muda. Depois que ele some, resta 0,7 s com pouca ação.
+- **Cena 2:** a passada é nova e a cena 1 mantém a antiga, com o pé reto. A diferença se vê de perto.
+- De perfil na cena 3 e de frente na cena 4: a mudança acontece no corte.
+- A cidade é um símbolo genérico, com torres; não representa a Harã histórica.
+- No celular em pé, "Harã" e as legendas se leem. O giro, os rostos e a poeira quase somem.
 
 ## Cena 9, revisão 2: resposta do Founder
 
@@ -135,7 +261,7 @@ Pela regra do AVP, esta era a única correção.
 |---|---|---|---:|---:|---:|---|
 | 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **Aprovado, nota 4 na revisão 3** |
 | 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | **Aprovado: 4 na cena 8 e 4 na cena 9, revisão 2** |
-| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | Não iniciado |
+| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Aprovado: 4 nas cenas 2, 3 e 4** |
 | 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Não iniciado |
 
 O lote 1 vem primeiro porque o mapa e o carvalho servem também às cenas 8 e 9. Cada lote espera a nota do anterior.
@@ -147,6 +273,9 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | Cena | Duração | Nota do Founder | Onde baixar |
 |---|---:|---|---|
 | 1 | 7,4 s | **4**, dada em 25/12/2026, na sessão 07 | Clipe de 10,4 s, anexo da sessão 07. Não foi alterado |
+| 2 | 3,5 s | **3,5** na revisão 1; **4** na revisão 2 | `cena-2.mp4`, anexo da conversa da sessão 08 |
+| 3 | 3,2 s | **4** | `cena-3.mp4`, anexo da conversa da sessão 08 |
+| 4 | 9,7 s | **3,5** na revisão 1; **3,9** na revisão 2; revisão 3 recusada em comentário; **4** na revisão 4 | `cena-4.mp4`, anexo da conversa da sessão 08 |
 | 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2; **4** na revisão 3 | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
 | 8 | 6,6 s | **4** | `cena-8.mp4`, anexo da conversa da sessão 08 |
@@ -156,7 +285,10 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 - O repositório não versiona MP4. O código refaz o clipe.
 - `cena-8.mp4`: `1056efb56a05a606a0ee279daa9a62f151f77b7c8aeced48635e397d46dc99ab`.
 - `cena-9.mp4`: `eded5dce68362e20f92df5b0279ffde6a2e489ff5f9281adcafb7aa4d345089d`.
-- **Soma:** 23,7 s de 55,0 s, todos aprovados. Cada cena tem exatamente os quadros do manifesto.
+- `cena-2.mp4`: `7a9a241c11dc8e024ec59a829bb91acf637052371a79b6ff96e5cd0416aa887d`.
+- `cena-3.mp4`: `7451debec9d73c8888b05ae18e627073bf5c489baf63aaa8613bda4168802032`.
+- `cena-4.mp4`: `d1b644519bcda322df9e7156f166d55da02a0c759e63c1f2c276b00ebf88fe3f`.
+- **Soma:** 40,1 s de 55,0 s, todos aprovados. Cada cena tem exatamente os quadros do manifesto.
 - A cena 1 ainda precisa ser cortada em 7,4 s na montagem; os 3 s finais eram só do teste.
 
 ## 3. O que mudou, ponto por ponto
@@ -170,7 +302,7 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | Avisos | Nenhum nesta cena: o manifesto põe os dois nas cenas 1 e 2 |
 | Etiquetas | Nenhuma: os nomes foram citados primeiro na cena 1 |
 
-As cenas 8 e 9 estão na seção do lote 2. Os pontos sobre as cenas 4 e 5 ficam para os próximos lotes.
+As cenas 2, 3, 4, 8 e 9 têm seções próprias. O ponto sobre a cena 5 fica para o lote 4.
 
 ## 4. Diferenças em relação ao manifesto
 
@@ -246,6 +378,8 @@ Reaproveitei o leitor de dados e o desenho de `scripts/mvp3_atlas.py`, as contas
 | Nenhum objeto tinha desenho | O carvalho, com copa em tufos que balançam |
 | O mapa era sempre o largo | Mapa escolhido pela cena, com um arquivo de paisagem para as cenas 7, 8 e 9 |
 | Não havia luz, vento variável nem altar | Claridade igual no quadro, força do vento por tempo, e pedras com as mãos de quem as leva |
+| Não havia cidade, corte dentro da cena nem figura que some | Símbolo de cidade, corte entre planos na mesma cena e perda de cor até sumir |
+| Num mapa sem mar, a busca de lugar para ondas não terminava | Busca com limite; os mapas com mar não mudam |
 | O mapa salvo não percebia mudança nos dados | O nome do arquivo agora depende dos dados |
 
 Nenhum programa novo. Nada em `vbp/` mudou.
@@ -263,19 +397,19 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 
 ## 10. Verificação
 
-- `conferir` nas cenas 7, 8 e 9: PASS em todos os quadros. Confere câmera, nomes, figuras, árvore, ponto e zona da legenda.
-- Nove versões estragadas de propósito: todas recusadas.
-- **Cena 7 preservada:** refeita com o código do lote 2, saiu idêntica à que recebeu nota 4.
+- `conferir` nas cenas 2, 3, 4, 7, 8 e 9: PASS em todos os quadros. Confere câmera, nomes, figuras, árvore, ponto e zona da legenda.
+- Dez versões estragadas de propósito: todas recusadas.
+- **Cenas 7, 8 e 9 preservadas:** refeitas com o código do lote 3, saíram idênticas às que receberam nota 4.
 - **Cena 1 preservada:** refiz o clipe com o código novo e saiu idêntico ao que recebeu a nota, inclusive o MP4.
-- Suíte completa: PASS, 2.214 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa: PASS, 2.220 testes e 183 subtestes, Linux, Python 3.13.
 - Vi amostras de todo o clipe, tiradas do MP4 final, também a 390 px.
 - CI até `9ac7be0`, com o código da revisão 3: PASS nos quatro checks.
 
-**NOT_RUN:** celular real, Windows, voz, som, cenas 2 a 6, mapa de Harã, revisão independente. O CI não desenha a cena; confere só os dados.
+**NOT_RUN:** celular real, Windows, voz, som, cenas 5 e 6, revisão independente. O CI não desenha a cena; confere só os dados.
 
 ## 11. Mudanças
 
-- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 20 testes novos.
+- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 26 testes novos.
 - `docs/mvp3/evidence/s08-video/`: dados da cena, do mapa, medições e folha de imagens.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 
@@ -288,8 +422,8 @@ Rollback: reverter a PR.
 | Risco | Tratamento |
 |---|---|
 | Com a voz real, o tempo da cena muda | A chegada está em segundos; reajustar e conferir na sessão 09 |
-| Aviso do nome termina na cena 2 | O lote 3 precisa continuar a faixa sem salto |
+| Aviso do nome atravessa o corte da cena 1 para a 2 | Conferido por teste; conferir de novo com a voz real |
 
 Nenhum bloqueio técnico. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder integra as PRs dos lotes 1 e 2.
+**Próxima ação única:** o Founder integra a PR do lote 3.

@@ -39,8 +39,8 @@ def test_a_changed_manifest_is_refused(tmp_path):
 
 def test_an_action_without_a_drawing_is_refused():
     data, test = parts()
-    test["cena"] = 3  # Terá que some ainda não tem desenho
-    with pytest.raises(ValueError, match="ainda sem desenho.*sumir"):
+    test["cena"] = 5  # as formas de família ainda não têm desenho
+    with pytest.raises(ValueError, match="ainda sem desenho.*famílias"):
         atlas.join(data, test)
 
 
@@ -247,3 +247,70 @@ def test_the_body_bends_from_the_hip_with_the_feet_in_place():
     hip, shoulder = atlas.bend(-.46, .3, 0)[0], atlas.bend(-.755, .3, 0)[0]
     assert hip < shoulder * .4
     assert atlas.bend(-.755, 0, .2)[1] - atlas.bend(-.46, 0, .2)[1] == pytest.approx(-.295)  # quem encurta são as pernas
+
+
+def test_scene_2_carries_the_notice_from_scene_1_without_a_jump():
+    first, second = atlas.load(), atlas.load(S08 / "cena-2.json")
+    assert atlas.check(second) == [] and second["quadros"] == 105
+    notice = second["avisos"][0]
+    assert notice["linhas"] == first["avisos"][1]["linhas"]
+    assert first["cena_s"] + notice["sai"] == pytest.approx(first["avisos"][1]["sai"], abs=.01)
+    assert atlas.shift_at(second, 0) == atlas.shift_at(first, first["cena_s"]) == 112 and atlas.shift_at(second, 3.4) == 0
+
+
+def test_scene_3_only_changes_tera():
+    scene, second = atlas.load(S08 / "cena-3.json"), atlas.load(S08 / "cena-2.json")
+    assert atlas.check(scene) == [] and scene["quadros"] == 96
+    path = atlas.Path_(scene)
+    first, last = (atlas.walkers(scene, path, atlas.View(scene, n / 30)) for n in (0, 95))
+    assert [w.get("some") for w in first] == [0, None, None, None] and last[0]["some"] == 1
+    ends = {f["id"]: f["percurso"]["fim"] for f in second["figuras"]}
+    assert all(f["lugar"]["onde"] == ends[f["id"]] for f in scene["figuras"])  # onde pararam na cena 2
+    assert {k: v for k, v in second["camera"][-1].items() if k != "t"} == {k: v for k, v in scene["camera"][0].items() if k != "t"}
+
+
+def test_scene_4_cuts_instead_of_turning():
+    scene = atlas.load(S08 / "cena-4.json")
+    assert atlas.check(scene) == [] and scene["quadros"] == 291
+    first, second = scene["planos"]
+    assert first["trecho"][1] == second["trecho"][0] and (first["trecho"][0], second["trecho"][1]) == (0, 291)
+    assert abs(first["trecho"][1] / 30 - scene["legenda"][2][0] / 1000) <= 1 / 30  # o corte entra com a segunda frase
+    sides = []
+    for shot in (first, second):
+        assert shot["rota_oculta"] and shot["rotulos"] == [] and "tera" not in [f["id"] for f in shot["figuras"]]
+        path = atlas.Path_(shot)
+        rows = [atlas.walkers(shot, path, atlas.View(shot, n / 30))[0] for n in range(*shot["trecho"])]
+        assert len({w.get("lado", shot["olhar"]) for w in rows}) == 1  # ninguém muda de lado dentro do plano
+        sides.append(rows[0].get("lado", shot["olhar"]))
+    assert sides == [1, -1]
+    assert [f["lugar"]["onde"] for f in first["figuras"]] == [f["lugar"]["onde"] for f in second["figuras"]]
+
+
+def _hidden_city(a): a["figuras"]["percurso"]["tera"]["fim"] = [39.10, 36.80]
+
+
+def test_nobody_may_cover_the_city():
+    data, test = lote(2)
+    _hidden_city(test["ajustes"])
+    assert any("cobre a cidade" in e for e in atlas.check(atlas.join(data, test)))
+
+
+def test_the_full_step_rolls_from_heel_to_toe_and_never_slides():
+    before = atlas.tread(0)
+    assert before[2] < 0  # pousa de calcanhar
+    for n in range(1, 400):
+        now = atlas.tread(n / 400)
+        assert abs(now[0] - before[0]) < .05 and abs(now[1] - before[1]) < .01 and abs(now[2] - before[2]) < .05  # sem salto
+        if n / 400 < atlas.GROUND:
+            assert now[1] == 0 and now[0] - before[0] == pytest.approx(-4 / 400)  # recua o que o corpo avança
+        before = now
+    assert atlas.tread(.55)[2] > .4  # sai com o calcanhar erguido
+    assert all(min(atlas.tread(c / 100)[1], atlas.tread(c / 100 + .5)[1]) == 0 for c in range(100))  # sempre um pé no chão
+
+
+def test_scene_2_walks_at_the_pace_of_scene_1():
+    scene = atlas.load(S08 / "cena-2.json")
+    path = atlas.Path_(scene)
+    for figure in scene["figuras"]:
+        way = atlas.Arrival(scene, path, figure)
+        assert .8 < (way.end - way.begin) / way.pace / (way.stop - way.brake / 2) < .95  # a cena 1 tem 0,86; a revisão 1 tinha 1,3

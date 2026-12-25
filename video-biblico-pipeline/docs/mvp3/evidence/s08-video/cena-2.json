@@ -1,0 +1,243 @@
+{
+ "schema": "biblr.atlas-teste.v1",
+ "estado": "NOTA 4 na revisão 2 (revisão 1: 3,5)",
+ "aprovacao": "Founder, 25/12/2026, cena 2",
+ "manifesto": {
+  "arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json",
+  "sha256": "efc245ab5c0118f72c2de0d791fd8d77cfb174cdea03e9ba8dfd54dd4b427acb"
+ },
+ "cena": 2,
+ "nota": "Lote 3 da sessão 08. Só o que muda em relação ao manifesto, que continua igual.",
+ "ajustes": {
+  "camera": {
+   "motivo": "Todos cabem na tela do começo ao fim, com a cidade.",
+   "quadros": [
+    {
+     "t": 0,
+     "lon": 39.62,
+     "lat": 36.7,
+     "largura": 2.75,
+     "inclinacao": 0.54,
+     "giro": 0,
+     "alvo_y": 0.5
+    },
+    {
+     "t": 1,
+     "lon": 39.38,
+     "lat": 36.8,
+     "largura": 2.15,
+     "inclinacao": 0.58,
+     "giro": 0,
+     "alvo_y": 0.5
+    }
+   ]
+  },
+  "rota": {
+   "id": "ur_hara",
+   "motivo": "A chegada vem de leste, quase deitada na tela, para as figuras andarem para onde olham e os pés ficarem no mesmo nível. No manifesto, o último trecho sobe e muda de lado.",
+   "pontos": [
+    [
+     41.0,
+     34.6
+    ],
+    [
+     41.0,
+     35.85
+    ],
+    [
+     40.5,
+     36.46
+    ],
+    [
+     39.8,
+     36.7
+    ],
+    [
+     39.031,
+     36.863
+    ]
+   ],
+   "linha": [
+    [
+     0,
+     0.84
+    ],
+    [
+     0.6,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "substitui": {
+    "de": 0.84
+   }
+  },
+  "figuras": {
+   "motivo": "Andam de perfil com passada inteira, chegam e ficam olhando para Harã.",
+   "altura_graus": 0.3,
+   "olhar": "esquerda",
+   "atraso": {
+    "tera": 0,
+    "abrao": 0.02,
+    "sarai": 0.04,
+    "lo": 0.06
+   },
+   "percurso": {
+    "tera": {
+     "sai_de": 0.8095,
+     "deixa_a_rota": 0.8967,
+     "fim": [
+      39.315,
+      36.795
+     ],
+     "para_s": 2.5,
+     "freia_s": 0.7,
+     "pe": 0
+    },
+    "abrao": {
+     "sai_de": 0.7595,
+     "deixa_a_rota": 0.855,
+     "fim": [
+      39.48,
+      36.765
+     ],
+     "para_s": 2.65,
+     "freia_s": 0.7,
+     "pe": 1
+    },
+    "sarai": {
+     "sai_de": 0.7197,
+     "deixa_a_rota": 0.814,
+     "fim": [
+      39.64,
+      36.732
+     ],
+     "para_s": 2.8,
+     "freia_s": 0.7,
+     "pe": 0
+    },
+    "lo": {
+     "sai_de": 0.6679,
+     "deixa_a_rota": 0.7755,
+     "fim": [
+      39.79,
+      36.697
+     ],
+     "para_s": 2.95,
+     "freia_s": 0.7,
+     "pe": 1
+    }
+   },
+   "passo": 2
+  },
+  "avisos": {
+   "motivo": "Continuação do aviso do nome, que entrou na cena 1 aos 4,76 s e dura 4,3 s.",
+   "itens": [
+    {
+     "id": "nome_abrao",
+     "entra_s": -2.64,
+     "dura_s": 4.3
+    }
+   ],
+   "altura_uma_linha": 112,
+   "recolhe_s": 0.7
+  },
+  "objetos": {
+   "motivo": "Símbolo de cidade de mapa antigo, pedido nos elementos da cena.",
+   "itens": [
+    {
+     "id": "cidade",
+     "junto_de": "hara",
+     "longe_ate": 0.05,
+     "lon": 39.031,
+     "lat": 36.888,
+     "altura_graus": 0.19,
+     "largura": 1.4,
+     "atras_das_figuras": true
+    }
+   ]
+  },
+  "poeira": {
+   "motivo": "Poeira baixa, como na proposta da sessão 07.",
+   "n": 10,
+   "lon": [
+    38.6,
+    40.4
+   ],
+   "lat": [
+    36.3,
+    36.62
+   ]
+  },
+  "rotulos": {
+   "motivo": "Nome abaixo da cidade.",
+   "itens": [
+    {
+     "lugar": "hara",
+     "lon": 39.031,
+     "lat": 36.863,
+     "lado": "esquerda",
+     "desce_px": 36,
+     "corpo_px": 70,
+     "entra_t": 0
+    }
+   ]
+  },
+  "etiquetas": {
+   "motivo": "Os nomes já apareceram na cena 1.",
+   "ligadas": false
+  }
+ },
+ "desenho": {
+  "arquivo": "docs/mvp3/evidence/s07-visual/cena-1.json",
+  "motivo": "Aparência da cena 1, com os traços simples que o Founder aprovou na cena 7. Terá ganha os mesmos traços.",
+  "acrescenta": {
+   "abrao": {
+    "rosto": {
+     "sobrancelha": [
+      0.4,
+      0.36,
+      0.33
+     ],
+     "grossura": 0.0075
+    }
+   },
+   "sarai": {
+    "rosto": {
+     "sobrancelha": [
+      0.16,
+      0.09,
+      0.05
+     ],
+     "grossura": 0.0045
+    }
+   },
+   "lo": {
+    "rosto": {
+     "sobrancelha": [
+      0.11,
+      0.07,
+      0.05
+     ],
+     "grossura": 0.0072
+    }
+   },
+   "tera": {
+    "rosto": {
+     "sobrancelha": [
+      0.8,
+      0.77,
+      0.7
+     ],
+     "grossura": 0.008
+    }
+   }
+  }
+ },
+ "paisagem": {
+  "arquivo": "docs/mvp3/evidence/s08-video/mapa-hara.json"
+ }
+}
