@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O clipe da cena 1 está pronto e as conferências por código passaram. Falta a nota do Founder, e só ela aprova o visual.
+**Status: PASS proposto, só para a cena 1.** O Founder deu **nota 4** à revisão 2 em 25/12/2026. Vale quando ele integrar a PR. Altar, carvalho, contornos e mapas de perto continuam sem desenho e sem nota.
 
 | Item | Valor |
 |---|---|
@@ -22,7 +22,7 @@ O Founder integrou a PR #365 e respondeu em 25/12/2026. Registro só o que veio 
 
 | Campo | Resposta |
 |---|---|
-| Nota | **Não preenchida.** Veio como "[1 a 5]" |
+| Nota | Não veio nessa resposta. Depois de receber a revisão 2, às 12:32: **4** |
 | Pontos fortes | Imagens e animação |
 | Pontos fracos | Não tem áudio |
 | Etiquetas | Opção não marcada, com o pedido de tamanho maior para o celular |
@@ -216,6 +216,6 @@ Nenhum bloqueio.
 
 ## 14. Aprovação
 
-**PENDENTE.** A sessão 08 não foi iniciada.
+**Nota 4 do Founder para a cena 1, em 25/12/2026.** O merge da PR #366 é dele. A sessão 08 não foi iniciada.
 
-**Próxima ação única:** o Founder assiste ao clipe e dá a nota, de 1 a 5.
+**Próxima ação única:** o Founder integra a PR #366 e decide, em PR separada, se os ajustes da seção 4 entram no manifesto.
