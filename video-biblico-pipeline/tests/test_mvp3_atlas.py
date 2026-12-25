@@ -287,3 +287,24 @@ def test_nobody_may_cover_the_city():
     data, test = lote(2)
     _hidden_city(test["ajustes"])
     assert any("cobre a cidade" in e for e in atlas.check(atlas.join(data, test)))
+
+
+def test_the_full_step_rolls_from_heel_to_toe_and_never_slides():
+    before = atlas.tread(0)
+    assert before[2] < 0  # pousa de calcanhar
+    for n in range(1, 400):
+        now = atlas.tread(n / 400)
+        assert abs(now[0] - before[0]) < .05 and abs(now[1] - before[1]) < .01 and abs(now[2] - before[2]) < .05  # sem salto
+        if n / 400 < atlas.GROUND:
+            assert now[1] == 0 and now[0] - before[0] == pytest.approx(-4 / 400)  # recua o que o corpo avança
+        before = now
+    assert atlas.tread(.55)[2] > .4  # sai com o calcanhar erguido
+    assert all(min(atlas.tread(c / 100)[1], atlas.tread(c / 100 + .5)[1]) == 0 for c in range(100))  # sempre um pé no chão
+
+
+def test_scene_2_walks_at_the_pace_of_scene_1():
+    scene = atlas.load(S08 / "cena-2.json")
+    path = atlas.Path_(scene)
+    for figure in scene["figuras"]:
+        way = atlas.Arrival(scene, path, figure)
+        assert .8 < (way.end - way.begin) / way.pace / (way.stop - way.brake / 2) < .95  # a cena 1 tem 0,86; a revisão 1 tinha 1,3

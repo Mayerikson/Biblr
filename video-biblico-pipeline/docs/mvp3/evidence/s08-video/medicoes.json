@@ -1,51 +1,269 @@
 {
  "ambiente": "Linux, 2 núcleos, 8 GB, Python 3.13, sem GPU, 25/12/2026. Render local; GitHub Actions não foi usado.",
  "cena_7": {
-  "revisao": 3, "nota_do_founder": 4,
-  "quadros": 144, "duracao_s": 4.8, "tamanho": [1920, 1080], "fps": 30, "audio": "nenhum",
-  "render_s": [24.5, 25.0], "pico_mb_python": 218, "pico_mb_ffmpeg": 284, "bytes": 6443405,
+  "revisao": 3,
+  "nota_do_founder": 4,
+  "quadros": 144,
+  "duracao_s": 4.8,
+  "tamanho": [
+   1920,
+   1080
+  ],
+  "fps": 30,
+  "audio": "nenhum",
+  "render_s": [
+   24.5,
+   25.0
+  ],
+  "pico_mb_python": 218,
+  "pico_mb_ffmpeg": 284,
+  "bytes": 6443405,
   "sha256": "0afb14a3f7bd3d843f0ccf748f7a608cba242697b2b8fbde3b37b33b58a11268",
   "sha256_dos_quadros": "1dd3af8beb2407f7cda24240e86d0eb91a4ca88dafcab3b2710d10f4fbafc5d4",
-  "versao_390px": {"bytes": 329448, "sha256": "ba9f27149d1b658e366aaaa0fc8ddd6a0c1cf0ac68aae68be673406b7a3202a3"},
-  "passos_por_segundo_em_ciclos": {"abrao": 0.99, "sarai": 1.18, "lo": 1.26, "cena_1": 0.86},
+  "versao_390px": {
+   "bytes": 329448,
+   "sha256": "ba9f27149d1b658e366aaaa0fc8ddd6a0c1cf0ac68aae68be673406b7a3202a3"
+  },
+  "passos_por_segundo_em_ciclos": {
+   "abrao": 0.99,
+   "sarai": 1.18,
+   "lo": 1.26,
+   "cena_1": 0.86
+  },
   "ressalva": "O código pede x264 medium, crf 18. O ambiente trocou por veryfast, crf 15. Em outra máquina o tamanho, o tempo e o sha256 do MP4 mudam."
  },
- "cena_7_revisao_2": {"nota_do_founder": 3.8, "motivo": "o rosto está estranho", "render_s": [24.4, 24.8], "sha256": "c55383560ceda17479950e3d2379923190bbd64f7b2f94f207c18622f59e8c90"},
- "cena_7_revisao_1": {"nota_do_founder": 3.5, "motivo": "os personagens andam de lado", "render_s": [22.8, 23.7], "sha256": "2ec5aec42d37362840759ffefea483285b64266fafd1ea37cde2c696865273d1"},
- "cena_7_primeira_versao_descartada": {"motivo": "o carvalho estava a 0,16 grau do ponto, mais longe que os 0,15 do manifesto", "render_s": [25.0, 24.9], "sha256": "28551eaa413ef8feebb89925591a23ede5fd6d1bcaa61befdde888fed7c6a1d2"},
+ "cena_7_revisao_2": {
+  "nota_do_founder": 3.8,
+  "motivo": "o rosto está estranho",
+  "render_s": [
+   24.4,
+   24.8
+  ],
+  "sha256": "c55383560ceda17479950e3d2379923190bbd64f7b2f94f207c18622f59e8c90"
+ },
+ "cena_7_revisao_1": {
+  "nota_do_founder": 3.5,
+  "motivo": "os personagens andam de lado",
+  "render_s": [
+   22.8,
+   23.7
+  ],
+  "sha256": "2ec5aec42d37362840759ffefea483285b64266fafd1ea37cde2c696865273d1"
+ },
+ "cena_7_primeira_versao_descartada": {
+  "motivo": "o carvalho estava a 0,16 grau do ponto, mais longe que os 0,15 do manifesto",
+  "render_s": [
+   25.0,
+   24.9
+  ],
+  "sha256": "28551eaa413ef8feebb89925591a23ede5fd6d1bcaa61befdde888fed7c6a1d2"
+ },
  "cena_8": {
-  "nota_do_founder": 4, "quadros": 198, "duracao_s": 6.6, "render_s": [42.6, 45.5], "pico_mb_python": 219, "pico_mb_ffmpeg": 293, "bytes": 6023582,
-  "sha256": "1056efb56a05a606a0ee279daa9a62f151f77b7c8aeced48635e397d46dc99ab", "sha256_dos_quadros": "7e1bbb8d06a0b24cbf9bfa5b5672cb086be82dce1281da57e7012eef8e893866",
-  "versao_390px": {"bytes": 291423, "sha256": "e685d0db67ae3c53acf26166bd49702fc4e7a71a88726ccb2b82926138eeab46"}
+  "nota_do_founder": 4,
+  "quadros": 198,
+  "duracao_s": 6.6,
+  "render_s": [
+   42.6,
+   45.5
+  ],
+  "pico_mb_python": 219,
+  "pico_mb_ffmpeg": 293,
+  "bytes": 6023582,
+  "sha256": "1056efb56a05a606a0ee279daa9a62f151f77b7c8aeced48635e397d46dc99ab",
+  "sha256_dos_quadros": "7e1bbb8d06a0b24cbf9bfa5b5672cb086be82dce1281da57e7012eef8e893866",
+  "versao_390px": {
+   "bytes": 291423,
+   "sha256": "e685d0db67ae3c53acf26166bd49702fc4e7a71a88726ccb2b82926138eeab46"
+  }
  },
  "cena_9": {
-  "revisao": 2, "nota_do_founder": 4, "quadros": 147, "duracao_s": 4.9, "render_s": [37.4, 36.9], "pico_mb_python": 235, "pico_mb_ffmpeg": 285, "bytes": 3519111, "maior_passo_da_mao_por_quadro_em_alturas": 0.058,
-  "sha256": "eded5dce68362e20f92df5b0279ffde6a2e489ff5f9281adcafb7aa4d345089d", "sha256_dos_quadros": "20ab9e97e990498ce50865d1e1ab9cf12ccf7706f4724388613f8e52c5674972",
-  "versao_390px": {"bytes": 217403, "sha256": "c5625e0f88b8e9646b1ae48ea689bcbb84863d31d81e3ce0a2a2e94a43ad8675"}
+  "revisao": 2,
+  "nota_do_founder": 4,
+  "quadros": 147,
+  "duracao_s": 4.9,
+  "render_s": [
+   37.4,
+   36.9
+  ],
+  "pico_mb_python": 235,
+  "pico_mb_ffmpeg": 285,
+  "bytes": 3519111,
+  "maior_passo_da_mao_por_quadro_em_alturas": 0.058,
+  "sha256": "eded5dce68362e20f92df5b0279ffde6a2e489ff5f9281adcafb7aa4d345089d",
+  "sha256_dos_quadros": "20ab9e97e990498ce50865d1e1ab9cf12ccf7706f4724388613f8e52c5674972",
+  "versao_390px": {
+   "bytes": 217403,
+   "sha256": "c5625e0f88b8e9646b1ae48ea689bcbb84863d31d81e3ce0a2a2e94a43ad8675"
+  }
  },
- "cena_9_revisao_1": {"nota_do_founder": 3.8, "motivo": "a transição quando pega e coloca a pedra fica estranha", "render_s": [34.4, 36.5], "maior_passo_da_mao_por_quadro_em_alturas": 0.23, "sha256": "2bbfb442c08781c9aab41a218cc065c31aab5eddac901a3f454ab1e51228435c"},
- "cena_9_descartada_antes_de_enviar": {"motivo": "a pedra ainda descia ao trocar de camada", "render_s": [35.1, 38.3]},
+ "cena_9_revisao_1": {
+  "nota_do_founder": 3.8,
+  "motivo": "a transição quando pega e coloca a pedra fica estranha",
+  "render_s": [
+   34.4,
+   36.5
+  ],
+  "maior_passo_da_mao_por_quadro_em_alturas": 0.23,
+  "sha256": "2bbfb442c08781c9aab41a218cc065c31aab5eddac901a3f454ab1e51228435c"
+ },
+ "cena_9_descartada_antes_de_enviar": {
+  "motivo": "a pedra ainda descia ao trocar de camada",
+  "render_s": [
+   35.1,
+   38.3
+  ]
+ },
  "cena_2": {
-  "nota_do_founder": null, "quadros": 105, "duracao_s": 3.5, "render_s": [20.1, 18.3], "pico_mb_python": 219, "pico_mb_ffmpeg": 285, "bytes": 4066608,
-  "sha256": "bf1a10eb5af38f1c8e9dd4defd0515cdfb69e585152c955a2b101b42ac59c4c8", "sha256_dos_quadros": "a8cc7beb742982ed76fbfbf6525298a21cde306090bf78fe025403542bcc8227",
-  "versao_390px": {"bytes": 203232, "sha256": "2d8e5baa404d30fdd001016fe9e5d1634d2b69723066e469627c279db81fd8f1"}
+  "revisao": 2,
+  "nota_do_founder": null,
+  "quadros": 105,
+  "duracao_s": 3.5,
+  "render_s": [
+   18.7,
+   17.3
+  ],
+  "pico_mb_python": 223,
+  "pico_mb_ffmpeg": 287,
+  "bytes": 4037844,
+  "sha256": "7a9a241c11dc8e024ec59a829bb91acf637052371a79b6ff96e5cd0416aa887d",
+  "sha256_dos_quadros": "1245f02a56a4281237ef0c23fa96ac13d2a9cd1ee472a062da80ebd36217ea14",
+  "versao_390px": {
+   "bytes": 199816,
+   "sha256": "2f82cfdd210e4cf264f1bb9efd916d837b1ae7074d99068a51567dd6d9ad39cb"
+  },
+  "ciclos_de_passo_por_segundo": {
+   "revisao_1": [
+    1.31,
+    1.39
+   ],
+   "revisao_2": [
+    0.87,
+    0.91
+   ],
+   "cena_1": 0.86
+  }
+ },
+ "cena_2_revisao_1": {
+  "nota_do_founder": 3.5,
+  "motivo": "como movimenta os pés",
+  "render_s": [
+   20.1,
+   18.3
+  ],
+  "sha256": "bf1a10eb5af38f1c8e9dd4defd0515cdfb69e585152c955a2b101b42ac59c4c8"
  },
  "cena_3": {
-  "nota_do_founder": null, "quadros": 96, "duracao_s": 3.2, "render_s": [25.3, 25.6], "pico_mb_python": 403, "pico_mb_ffmpeg": 284, "bytes": 2639328,
-  "sha256": "9912320c1c511c91bc181b95b966c42b8f1a53e128d93aeba417b15b63b92535", "sha256_dos_quadros": "be10325fc11d77ba53216c0cd3ac4edf3a6d4d80c9c6c2f1a55d3d2a645b6bcb",
-  "versao_390px": {"bytes": 116819, "sha256": "ffa2e7eaa94deafd5084bf4497412c43eb4c5c32db54123a86948258a4ae3a7f"}
+  "revisao": 2,
+  "nota_do_founder": null,
+  "quadros": 96,
+  "duracao_s": 3.2,
+  "render_s": [
+   24.6,
+   23.6
+  ],
+  "pico_mb_python": 403,
+  "pico_mb_ffmpeg": 284,
+  "bytes": 2626425,
+  "sha256": "7451debec9d73c8888b05ae18e627073bf5c489baf63aaa8613bda4168802032",
+  "sha256_dos_quadros": "263ce588b6ddeca79f2bf3b3ee3658d64762cdcde638b224fbb5185e0e8e3672",
+  "versao_390px": {
+   "bytes": 126868,
+   "sha256": "b950a86564c3eb5a079ab7424f87b450f4b877403c0b6b69baab28d0ce2ba564"
+  }
+ },
+ "cena_3_revisao_1": {
+  "nota_do_founder": null,
+  "render_s": [
+   25.3,
+   25.6
+  ],
+  "sha256": "9912320c1c511c91bc181b95b966c42b8f1a53e128d93aeba417b15b63b92535"
  },
  "cena_4": {
-  "nota_do_founder": null, "quadros": 291, "duracao_s": 9.7, "render_s": [56.8, 55.4], "pico_mb_python": 217, "pico_mb_ffmpeg": 285, "bytes": 5576159,
-  "sha256": "beda1a0972a884b79d7cb3cf2b0f7fccc09772736dadc4eb102a6d66b0e1af1c", "sha256_dos_quadros": "9a2eab1e3e34eb2079d863fcb011d2c97540f93c46a7969dad7781f34fcb5555",
-  "versao_390px": {"bytes": 307920, "sha256": "228bf0696482951813ca3ab4faff8b1e37be7f490a0bdb6274ce767e9ede26e7"}
+  "revisao": 2,
+  "nota_do_founder": null,
+  "quadros": 291,
+  "duracao_s": 9.7,
+  "render_s": [
+   54.7,
+   54.4
+  ],
+  "pico_mb_python": 217,
+  "pico_mb_ffmpeg": 285,
+  "bytes": 5520234,
+  "sha256": "402a05697cefd08a882fd958ba403efdb45d6a1cc561577e376076c61bfc58e5",
+  "sha256_dos_quadros": "ed75a3448ad59caeb5b9356b3729ba5c40aae35446aee211945ff59e2935fc65",
+  "versao_390px": {
+   "bytes": 301925,
+   "sha256": "4c5c7f6556d8151902170617468a647e0e677d2cf9b277e203a87a191e5b9fc0"
+  }
  },
- "mapa_hara": {"pixels": [4414, 3120], "mp": 13.8, "segundos": [3.4, 3.1, 3.1], "pico_mb": [1067, 1067, 1067], "estimado_na_sessao_06_mb": 1400},
- "mapa_siquem": {"pixels": [4554, 3600], "mp": 16.4, "segundos": [3.7, 4.1, 4.3], "pico_mb": [1238, 1239, 1238], "estimado_na_sessao_06_mb": 1600},
+ "cena_4_revisao_1": {
+  "nota_do_founder": 3.5,
+  "motivo": "como movimenta os pés",
+  "render_s": [
+   56.8,
+   55.4
+  ],
+  "sha256": "beda1a0972a884b79d7cb3cf2b0f7fccc09772736dadc4eb102a6d66b0e1af1c"
+ },
+ "mapa_hara": {
+  "pixels": [
+   4414,
+   3120
+  ],
+  "mp": 13.8,
+  "segundos": [
+   3.4,
+   3.1,
+   3.1
+  ],
+  "pico_mb": [
+   1067,
+   1067,
+   1067
+  ],
+  "estimado_na_sessao_06_mb": 1400
+ },
+ "mapa_siquem": {
+  "pixels": [
+   4554,
+   3600
+  ],
+  "mp": 16.4,
+  "segundos": [
+   3.7,
+   4.1,
+   4.3
+  ],
+  "pico_mb": [
+   1238,
+   1239,
+   1238
+  ],
+  "estimado_na_sessao_06_mb": 1600
+ },
  "cena_1_refeita_so_para_conferir": {
   "codigo_antes": "8c9a87c1f6c8b163a092ad1705cd81c3ec681fd39e7bb43dfffca7f5406bafe2",
   "codigo_depois": "8c9a87c1f6c8b163a092ad1705cd81c3ec681fd39e7bb43dfffca7f5406bafe2",
   "resultado": "quadros e MP4 idênticos aos registrados na sessão 07"
  },
- "custo_por_segundo_aceito": {"cena_7": {"segundos_aceitos": 4.8, "reais": 0, "render_s_por_segundo_so_a_versao_aceita": 5.2, "render_s_por_segundo_com_versoes_recusadas": 41}, "cena_8": {"segundos_aceitos": 6.6, "reais": 0, "render_s_por_segundo_com_repeticao": 13}, "cena_9": {"segundos_aceitos": 4.9, "reais": 0, "render_s_por_segundo_com_versoes_recusadas": 45}}
+ "custo_por_segundo_aceito": {
+  "cena_7": {
+   "segundos_aceitos": 4.8,
+   "reais": 0,
+   "render_s_por_segundo_so_a_versao_aceita": 5.2,
+   "render_s_por_segundo_com_versoes_recusadas": 41
+  },
+  "cena_8": {
+   "segundos_aceitos": 6.6,
+   "reais": 0,
+   "render_s_por_segundo_com_repeticao": 13
+  },
+  "cena_9": {
+   "segundos_aceitos": 4.9,
+   "reais": 0,
+   "render_s_por_segundo_com_versoes_recusadas": 45
+  }
+ }
 }

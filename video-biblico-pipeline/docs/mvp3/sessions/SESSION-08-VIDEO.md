@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. O lote 3, com as cenas 2, 3 e 4, está pronto e espera as notas. As cenas 5 e 6 não foram feitas.
+**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. No lote 3, as cenas 2 e 4 receberam **3,5**, foram corrigidas e esperam a segunda nota; a cena 3 ainda não tem nota. As cenas 5 e 6 não foram feitas.
 
 | Item | Valor |
 |---|---|
@@ -12,6 +12,25 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 | Independência | `independent: false`: o Claude escreveu o código, conferiu e fez este relatório |
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
+
+## Lote 3, revisão 2: resposta do Founder
+
+| Campo | Registro |
+|---|---|
+| Nota | **3,5**, dada pelo Founder em 25/12/2026, sem dizer a cena. Registrei nas cenas 2 e 4, as únicas do lote em que os pés se movem |
+| Motivo, nas palavras dele | "o problema é como movimenta os pés" (erros de digitação corrigidos) |
+| Cena 3 | Sem nota nessa resposta |
+
+| Causa | Correção |
+|---|---|
+| O pé era uma tábua sempre reta | Pousa de calcanhar, assenta, ergue o calcanhar com a ponta no chão e passa baixo. Pé, sandália e tornozelo têm desenho novo |
+| Passo de 1,31 a 1,39 ciclo por segundo | De 0,87 a 0,91; a cena 1 tem 0,86 |
+| A rota inclinada deixava um pé num "degrau" | A chegada ficou mais deitada na tela |
+| A saia abria e fechava como sino | O pano acompanha menos o pé |
+| Os pés trocavam sem apoio duplo | Há sempre um instante com os dois no chão, e o pé apoiado não escorrega |
+| Na cena 4, o pé que girava mudava de forma e pulava | O pé gira inteiro, mais baixo e mais devagar |
+
+As posições em Harã mudaram um pouco, por causa da rota; por isso refiz também a cena 3. O resto não mudou. É a única correção das cenas 2 e 4 pela regra do AVP.
 
 ## Lote 3: cenas 2, 3 e 4
 
@@ -39,10 +58,10 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 | Medida | Cena 2 | Cena 3 | Cena 4 |
 |---|---:|---:|---:|
 | Duração | 3,5 s | 3,2 s | 9,7 s |
-| Render, em duas execuções | 20 e 18 s | 25 e 26 s | 57 e 55 s |
-| Memória no render, Python e FFmpeg | 219 e 285 MB | 403 e 284 MB | 217 e 285 MB |
-| Arquivo | 4,1 MB | 2,6 MB | 5,6 MB |
-| Se aprovada, render por segundo aceito, com a repetição | 11 s | 16 s | 12 s |
+| Render, em duas execuções | 19 e 17 s | 25 e 24 s | 55 e 54 s |
+| Memória no render, Python e FFmpeg | 223 e 287 MB | 403 e 284 MB | 217 e 285 MB |
+| Arquivo | 4,0 MB | 2,6 MB | 5,5 MB |
+| Se aprovada, render por segundo aceito, com repetições e versões anteriores | 21 s | 31 s | 23 s |
 
 **Mapa de Harã:** pico medido de **1,07 GB**, contra 1,4 GB estimados na sessão 06. Gasto: R$ 0. Quadros idênticos nas duas execuções.
 
@@ -50,7 +69,7 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 
 - **Cena 4:** são 9,7 s sem ninguém andar, e o giro de Abrão é discreto. É a que mais pode parecer parada.
 - **Cena 3:** só Terá muda. Depois que ele some, resta 0,7 s com pouca ação.
-- **Cena 2:** o passo está mais rápido que na cena 1: de 1.31 a 1.39 ciclo por segundo, contra 0,86.
+- **Cena 2:** a passada é nova e a cena 1 mantém a antiga, com o pé reto. A diferença se vê de perto.
 - De perfil na cena 3 e de frente na cena 4: a mudança acontece no corte.
 - A cidade é um símbolo genérico, com torres; não representa a Harã histórica.
 - No celular em pé, "Harã" e as legendas se leem. O giro, os rostos e a poeira quase somem.
@@ -177,7 +196,7 @@ Pela regra do AVP, esta era a única correção.
 |---|---|---|---:|---:|---:|---|
 | 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **Aprovado, nota 4 na revisão 3** |
 | 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | **Aprovado: 4 na cena 8 e 4 na cena 9, revisão 2** |
-| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Feito, sem nota** |
+| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Feito; cenas 2 e 4 com 3,5, corrigidas; cena 3 sem nota** |
 | 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Não iniciado |
 
 O lote 1 vem primeiro porque o mapa e o carvalho servem também às cenas 8 e 9. Cada lote espera a nota do anterior.
@@ -189,9 +208,9 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | Cena | Duração | Nota do Founder | Onde baixar |
 |---|---:|---|---|
 | 1 | 7,4 s | **4**, dada em 25/12/2026, na sessão 07 | Clipe de 10,4 s, anexo da sessão 07. Não foi alterado |
-| 2 | 3,5 s | **Pendente** | `cena-2.mp4`, anexo da conversa da sessão 08 |
+| 2 | 3,5 s | **3,5** na revisão 1; revisão 2 pendente | `cena-2.mp4`, anexo da conversa da sessão 08 |
 | 3 | 3,2 s | **Pendente** | `cena-3.mp4`, anexo da conversa da sessão 08 |
-| 4 | 9,7 s | **Pendente** | `cena-4.mp4`, anexo da conversa da sessão 08 |
+| 4 | 9,7 s | **3,5** na revisão 1; revisão 2 pendente | `cena-4.mp4`, anexo da conversa da sessão 08 |
 | 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2; **4** na revisão 3 | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
 | 8 | 6,6 s | **4** | `cena-8.mp4`, anexo da conversa da sessão 08 |
@@ -201,9 +220,9 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 - O repositório não versiona MP4. O código refaz o clipe.
 - `cena-8.mp4`: `1056efb56a05a606a0ee279daa9a62f151f77b7c8aeced48635e397d46dc99ab`.
 - `cena-9.mp4`: `eded5dce68362e20f92df5b0279ffde6a2e489ff5f9281adcafb7aa4d345089d`.
-- `cena-2.mp4`: `bf1a10eb5af38f1c8e9dd4defd0515cdfb69e585152c955a2b101b42ac59c4c8`.
-- `cena-3.mp4`: `9912320c1c511c91bc181b95b966c42b8f1a53e128d93aeba417b15b63b92535`.
-- `cena-4.mp4`: `beda1a0972a884b79d7cb3cf2b0f7fccc09772736dadc4eb102a6d66b0e1af1c`.
+- `cena-2.mp4`: `7a9a241c11dc8e024ec59a829bb91acf637052371a79b6ff96e5cd0416aa887d`.
+- `cena-3.mp4`: `7451debec9d73c8888b05ae18e627073bf5c489baf63aaa8613bda4168802032`.
+- `cena-4.mp4`: `402a05697cefd08a882fd958ba403efdb45d6a1cc561577e376076c61bfc58e5`.
 - **Soma:** 40,1 s de 55,0 s, dos quais 23,7 s aprovados. Cada cena tem exatamente os quadros do manifesto.
 - A cena 1 ainda precisa ser cortada em 7,4 s na montagem; os 3 s finais eram só do teste.
 
@@ -317,7 +336,7 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 - Dez versões estragadas de propósito: todas recusadas.
 - **Cenas 7, 8 e 9 preservadas:** refeitas com o código do lote 3, saíram idênticas às que receberam nota 4.
 - **Cena 1 preservada:** refiz o clipe com o código novo e saiu idêntico ao que recebeu a nota, inclusive o MP4.
-- Suíte completa: PASS, 2.218 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa: PASS, 2.220 testes e 183 subtestes, Linux, Python 3.13.
 - Vi amostras de todo o clipe, tiradas do MP4 final, também a 390 px.
 - CI até `9ac7be0`, com o código da revisão 3: PASS nos quatro checks.
 
@@ -325,7 +344,7 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 
 ## 11. Mudanças
 
-- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 24 testes novos.
+- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 26 testes novos.
 - `docs/mvp3/evidence/s08-video/`: dados da cena, do mapa, medições e folha de imagens.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 
@@ -342,4 +361,4 @@ Rollback: reverter a PR.
 
 Nenhum bloqueio técnico. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder assiste às cenas 2, 3 e 4 e dá uma nota a cada uma.
+**Próxima ação única:** o Founder dá a nota da cena 3 e a segunda nota das cenas 2 e 4.

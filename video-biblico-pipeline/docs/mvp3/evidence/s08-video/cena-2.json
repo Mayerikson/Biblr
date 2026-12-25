@@ -1,6 +1,6 @@
 {
  "schema": "biblr.atlas-teste.v1",
- "estado": "AGUARDA NOTA",
+ "estado": "REVISÃO 2, AGUARDA NOTA (revisão 1: 3,5)",
  "aprovacao": "PENDENTE: Founder",
  "manifesto": {
   "arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json",
@@ -34,23 +34,23 @@
   },
   "rota": {
    "id": "ur_hara",
-   "motivo": "A chegada vem de leste, quase deitada na tela, para as figuras andarem para onde olham. No manifesto, o último trecho sobe e muda de lado.",
+   "motivo": "A chegada vem de leste, quase deitada na tela, para as figuras andarem para onde olham e os pés ficarem no mesmo nível. No manifesto, o último trecho sobe e muda de lado.",
    "pontos": [
     [
      41.0,
      34.6
     ],
     [
-     40.8,
-     35.75
+     41.0,
+     35.85
     ],
     [
-     40.2,
-     36.4
+     40.5,
+     36.46
     ],
     [
-     39.6,
-     36.68
+     39.8,
+     36.7
     ],
     [
      39.031,
@@ -60,10 +60,10 @@
    "linha": [
     [
      0,
-     0.86
+     0.84
     ],
     [
-     0.55,
+     0.6,
      1
     ],
     [
@@ -72,11 +72,11 @@
     ]
    ],
    "substitui": {
-    "de": 0.86
+    "de": 0.84
    }
   },
   "figuras": {
-   "motivo": "Andam de perfil, chegam e ficam olhando para Harã.",
+   "motivo": "Andam de perfil com passada inteira, chegam e ficam olhando para Harã.",
    "altura_graus": 0.3,
    "olhar": "esquerda",
    "atraso": {
@@ -87,50 +87,51 @@
    },
    "percurso": {
     "tera": {
-     "sai_de": 0.76,
-     "deixa_a_rota": 0.9,
+     "sai_de": 0.8095,
+     "deixa_a_rota": 0.8967,
      "fim": [
       39.315,
-      36.745
-     ],
-     "para_s": 2.2,
-     "freia_s": 0.7,
-     "pe": 0
-    },
-    "abrao": {
-     "sai_de": 0.7,
-     "deixa_a_rota": 0.84,
-     "fim": [
-      39.48,
-      36.705
-     ],
-     "para_s": 2.35,
-     "freia_s": 0.7,
-     "pe": 1
-    },
-    "sarai": {
-     "sai_de": 0.645,
-     "deixa_a_rota": 0.785,
-     "fim": [
-      39.64,
-      36.665
+      36.795
      ],
      "para_s": 2.5,
      "freia_s": 0.7,
      "pe": 0
     },
-    "lo": {
-     "sai_de": 0.59,
-     "deixa_a_rota": 0.735,
+    "abrao": {
+     "sai_de": 0.7595,
+     "deixa_a_rota": 0.855,
      "fim": [
-      39.79,
-      36.61
+      39.48,
+      36.765
      ],
      "para_s": 2.65,
      "freia_s": 0.7,
      "pe": 1
+    },
+    "sarai": {
+     "sai_de": 0.7197,
+     "deixa_a_rota": 0.814,
+     "fim": [
+      39.64,
+      36.732
+     ],
+     "para_s": 2.8,
+     "freia_s": 0.7,
+     "pe": 0
+    },
+    "lo": {
+     "sai_de": 0.6679,
+     "deixa_a_rota": 0.7755,
+     "fim": [
+      39.79,
+      36.697
+     ],
+     "para_s": 2.95,
+     "freia_s": 0.7,
+     "pe": 1
     }
-   }
+   },
+   "passo": 2
   },
   "avisos": {
    "motivo": "Continuação do aviso do nome, que entrou na cena 1 aos 4,76 s e dura 4,3 s.",

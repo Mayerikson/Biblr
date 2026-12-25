@@ -102,7 +102,7 @@ def join(data: dict, test: dict) -> dict:
         "obra": change.get("obra"), "poeira": change.get("poeira"),
         "etiquetas": change["etiquetas"] if change["etiquetas"]["ligadas"] else None,
         "altura": change["figuras"]["altura_graus"], "olhar": -1 if change["figuras"]["olhar"] == "esquerda" else 1,
-        "vista": change["figuras"].get("vista", "perfil"),
+        "vista": change["figuras"].get("vista", "perfil"), "passo": change["figuras"].get("passo", 1),
         "figuras": [{"id": f["id"], "nome": people[f["id"]]["nome"], "atraso": change["figuras"].get("atraso", {}).get(f["id"], 0), "lugar": places.get(f["id"]),
                      "dita_s": _spoken(cues, people[f["id"]]["nome"]) if change["etiquetas"]["ligadas"] else None, "percurso": stops.get(f["id"]),
                      "desenho": {**people[f["id"]]["desenho"], **_looks(test)[f["id"]]}} for f in scene["figuras"]]}
@@ -247,7 +247,7 @@ def moods(plan: dict, second: float) -> dict:
             for foot_, begin in enumerate((t0, t0 + half)):  # um pé na primeira metade do giro, o outro na segunda
                 u = min(1.0, max(0.0, (second - begin) / half))
                 if u > 0:
-                    feet[foot_] = [a + (b - a) * story.ease(u), min(.05, .05 * abs(b - a)) * math.sin(math.pi * u)]
+                    feet[foot_] = [a + (b - a) * story.ease(u), min(.030, .030 * abs(b - a)) * math.sin(math.pi * u)**1.3]
         now.update(corpo=glide(keys, second), giro=feet)
     return now
 
@@ -269,7 +269,7 @@ class Arrival:
         self.path = Path_(scene, points + [end, [end[k] + (end[k] - last[k]) * room / reach for k in (0, 1)]])
         near = min(range(len(self.path.points)), key=lambda i: math.dist(self.path.points[i], end))
         self.begin, self.end, self.stop, self.brake = room, self.path.sum[near], plan["para_s"], plan["freia_s"]
-        self.pace, self.phase = 4 * STEP * tall, (.25 - self.path.sum[near] / (4 * STEP * tall)) % .5 + .5 * plan["pe"]
+        self.pace, self.phase = 4 * STEP * tall, ((.25 if scene["passo"] == 1 else GROUND / 2) - self.path.sum[near] / (4 * STEP * tall)) % .5 + .5 * plan["pe"]
 
     def gone(self, second: float) -> float:
         t, steady = min(max(second, 0), self.stop), self.stop - self.brake
@@ -285,16 +285,18 @@ def arrivals(scene: dict, path: Path_, second: float) -> list[dict]:
         figure["_chegada"] = way
         gone, tall = way.gone(second), scene["altura"] * figure["desenho"]["altura"]
         still, cycle, feet = story.ease((second - way.stop + .22) / .34), gone / way.pace + way.phase, []
+        tilts = []
         for side in (0, .5):
-            ahead, lift = foot(cycle + side)
-            if (cycle + side) % 1 >= .5:  # só o pé no ar muda de destino
-                ahead, lift = ahead + STAND * still, lift * (1 - still)
+            ahead, lift, tilt = tread(cycle + side) if scene["passo"] == 2 else (*foot(cycle + side), 0.0)
+            if (cycle + side) % 1 >= (GROUND if scene["passo"] == 2 else .5):  # só o pé no ar muda de destino
+                ahead, lift, tilt = ahead + STAND * still, lift * (1 - still), tilt * (1 - still)
             place = gone + ahead * STEP * tall
             feet.append((*view.at(*way.path.at(place)), lift, place))
+            tilts.append(tilt)
         (lon, lat), rest = way.path.at(gone), {k: v for k, v in figure.items() if k != "_chegada"}
         x, y = view.at(lon, lat)
         rows.append({**rest, "x": x, "y": y, "px": tall * view.scale(lon, lat), "pes": feet, "ciclo": cycle, "surge": 1.0, "para": still,
-                     "gone": gone, **moods(figure["percurso"], second)})
+                     "gone": gone, "inclina_pe": tilts, **moods(figure["percurso"], second)})
     return rows
 
 
@@ -416,6 +418,24 @@ def things(scene: dict, view: View) -> list[dict]:
         rows.append({**item, "x": x, "y": y, "px": item["altura_graus"] * view.scale(item["lon"], item["lat"]),
                      "vento": wind_at(scene, view.u * scene["cena_s"])})
     return rows
+
+
+GROUND = .6  # parte do ciclo em que cada pé fica no chão: há sempre um instante com os dois apoiados
+
+
+def tread(cycle: float) -> tuple[float, float, float]:
+    """Passada inteira: (quanto o pé está à frente, quanto está erguido, inclinação em radianos).
+
+    Pousa de calcanhar, assenta, ergue o calcanhar com a ponta no chão, passa baixo e chega de novo de calcanhar.
+    Inclinação positiva ergue o calcanhar; negativa, a ponta. No chão, o pé recua exatamente o que o corpo avança.
+    """
+    c, reach = cycle % 1, 2 * GROUND
+    if c < GROUND:
+        return reach - 4 * c, 0.0, glide([(0, -.30), (.09, 0), (.34, 0), (GROUND, .72)], c)
+    q = (c - GROUND) / (1 - GROUND)
+    speed = -4 * (1 - GROUND)  # sai e chega na velocidade do chão, sem tranco
+    ahead = (2 * q**3 - 3 * q**2 + 1) * -reach + (q**3 - 2 * q**2 + q) * speed + (-2 * q**3 + 3 * q**2) * reach + (q**3 - q**2) * speed
+    return ahead, .045 * math.sin(math.pi * q)**1.2, glide([(0, .72), (.22, .80), (.62, .10), (1, -.30)], q)
 
 
 def walkers(scene: dict, path: Path_, view: View) -> list[dict]:
@@ -1006,7 +1026,11 @@ class Atlas:
         c.scale(size * look, size * max(.02, p["surge"]))
         c.set_line_cap(1)
         c.set_line_join(1)
-        for n, (fx, fy) in enumerate(feet):  # pernas e sandálias; a de trás mais escura
+        whole = self.scene["passo"] == 2
+        if whole:
+            for n, (fx, fy) in reversed(list(enumerate(feet))):  # a perna de lá primeiro
+                self._foot(c, fx, fy, p["inclina_pe"][n] if "inclina_pe" in p else 0, skin, .66 if n else 1)
+        for n, (fx, fy) in enumerate(feet if not whole else ()):  # pernas e sandálias; a de trás mais escura
             dark = .62 if n else 1
             c.set_source_rgba(*tone(skin, dark))
             c.set_line_width(.05)
@@ -1045,11 +1069,15 @@ class Atlas:
 
         def robe(colour, hem, room, light):
             """Manto preso nos ombros; a barra acompanha o pé da frente e o de trás."""
-            b, f = back * room - .075, front * room + .07
+            if whole:  # o pano acompanha menos o pé: balança em vez de abrir e fechar
+                b, f = back * room * .66 - .088, front * room * .66 + .084
+            else:
+                b, f = back * room - .075, front * room + .07
             c.move_to(lean + .035, -.845)
             c.curve_to(lean - .06, -.835, lean - .115, -.80, lean * .8 - .115, -.72)
             c.curve_to(-.13, -.58, -.105, -.48, -.115, -.42)
-            hb, hf = hem + min(0, back_y) * .9, hem + front_y * .9  # a barra sobe com o terreno e com o pé
+            tied = .35 if whole else .9
+            hb, hf = hem + min(0, back_y) * tied, hem + front_y * tied  # a barra sobe com o terreno e com o pé
             c.curve_to(-.14, -.30, b, -.22, b + wind(1, .008), hb + .012)
             c.curve_to(b * .4, hb + .035, f * .4, hf + .03, f + wind(2, .005), hf - .004)
             c.curve_to(f, -.22, .115, -.32, .10, -.44)
@@ -1200,7 +1228,7 @@ class Atlas:
         c.stroke()
         c.restore()
         if d["cajado"]:  # a ponta toca o chão no ritmo do passo
-            tip, lift = foot(p["ciclo"] + .5)
+            tip, lift = tread(p["ciclo"] + .5)[:2] if whole else foot(p["ciclo"] + .5)
             tx, ty = .17 + tip * STEP * .55, -lift * .7 * (1 - still) - bob
             gx, gy = .185, -.60
             up = 1.72
@@ -1221,6 +1249,44 @@ class Atlas:
             c.fill()
         else:
             arm(swing, 1.2)
+        c.restore()
+
+    def _foot(self, c, x, y, tilt, skin, dark):
+        """Pé de lado, com sandália. (x, y) é o chão sob o tornozelo; gira na ponta ao erguer o calcanhar e no calcanhar ao pousar."""
+        pivot = .052 if tilt > 0 else -.036
+        c.save()
+        c.translate(x + pivot, y)
+        c.rotate(tilt)
+        c.translate(-pivot, 0)
+        ax, ay = c.user_to_device(-.010, -.062)
+        c.restore()
+        ax, ay = c.device_to_user(ax, ay)
+        c.set_source_rgba(*(min(1, v * dark) for v in skin), 1)  # canela, até sumir sob o manto
+        c.set_line_width(.047)
+        c.move_to(x * .45 + .012, -.30)
+        c.curve_to(x * .60 + .020, -.21, ax + .012, ay - .06, ax, ay)
+        c.stroke()
+        c.save()
+        c.translate(x + pivot, y)
+        c.rotate(tilt)
+        c.translate(-pivot, 0)
+        c.move_to(-.038, -.014)
+        c.curve_to(-.044, -.040, -.036, -.066, -.030, -.074)
+        c.line_to(.014, -.072)
+        c.curve_to(.020, -.050, .044, -.040, .062, -.026)
+        c.curve_to(.070, -.018, .066, -.012, .058, -.012)
+        c.close_path()
+        c.fill()
+        c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
+        c.set_line_width(.018)
+        c.move_to(-.036, -.009)
+        c.line_to(.060, -.009)
+        c.stroke()
+        c.set_line_width(.011)
+        for a, b in (((-.032, -.050), (.018, -.056)), ((.022, -.012), (.034, -.040))):
+            c.move_to(*a)
+            c.line_to(*b)
+            c.stroke()
         c.restore()
 
     def _figure_front(self, c, p, second):
@@ -1260,6 +1326,25 @@ class Atlas:
             c.move_to((-.045 if n == 0 else .050) + sway + (bend(-.30, pose["inclina"], pose["abaixa"])[0] if pose else 0), bend(-.30, 0, pose["abaixa"])[1] if pose else -.30)
             c.line_to(fx, fy - .045)
             c.stroke()
+            if yaw is not None:  # pé visto de cima e de frente, que gira inteiro sem mudar de forma
+                c.save()
+                c.translate(fx, fy - .026)
+                c.rotate(math.atan2(.019 + .012 * (1 - abs(aim[n])), .024 * aim[n]))
+                for long, wide, colour in ((.040, .0235, (.20 * dark, .11 * dark, .06 * dark)), (.031, .0165, [min(1, v * 1.12 * dark) for v in skin])):
+                    c.save()
+                    c.translate(.014, 0)
+                    c.scale(long, wide)
+                    c.arc(0, 0, 1, 0, 7)
+                    c.restore()
+                    c.set_source_rgba(*colour, 1)
+                    c.fill()
+                c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
+                c.set_line_width(.013)
+                c.move_to(.016, -.019)
+                c.curve_to(.024, -.008, .024, .008, .016, .019)
+                c.stroke()
+                c.restore()
+                continue
             c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
             c.set_line_width(.050)
             c.move_to(fx - .004 * aim[n], fy - .030)
