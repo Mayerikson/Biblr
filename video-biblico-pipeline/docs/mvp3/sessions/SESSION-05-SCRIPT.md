@@ -42,7 +42,7 @@ A duração real da Charon só sai na sessão 09. O texto está no teto de palav
 **Minha leitura**
 
 - Não achei fato errado, contradição nem item proibido.
-- **Uma frase soa mal:** "Ele abençoará nele todas as famílias da terra". Proposta para F5: "Deus promete fazer dele uma grande nação e abençoar nele todas as famílias da terra." Passa na conferência e baixa para 104 palavras. Não apliquei.
+- **Uma frase soa mal:** "Ele abençoará nele todas as famílias da terra". Proposta para F5: "Deus promete fazer dele uma grande nação e abençoar nele todas as famílias da terra." Passa na conferência e mantém 105 palavras. Não apliquei.
 - **O texto é fiel, mas seco.** 7 das 12 frases repetem a lista de fatos, escrita por mim a partir do brief. A regra que impede invenção também limita o estilo.
 - Nenhuma sequência de seis palavras é igual às duas traduções consultadas. Outras traduções não foram comparadas.
 
