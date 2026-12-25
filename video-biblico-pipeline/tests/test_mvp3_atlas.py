@@ -101,3 +101,58 @@ def test_the_manifest_carries_the_scene_that_was_scored():
     shown = atlas.load()["avisos"]
     for plan, drawn in zip(atlas.story.notices(data, 120), shown):
         assert abs(plan["entra"] / 30 - drawn["entra"]) < 1 / 30 and abs(plan["sai"] / 30 - drawn["sai"]) < 1 / 30
+
+
+# sessão 08: cenas com chegada e objetos
+
+S08 = ROOT / "docs/mvp3/evidence/s08-video"
+
+
+def lote(number=7):
+    test = json.loads((S08 / f"cena-{number}.json").read_text(encoding="utf-8"))
+    return atlas.story.load(ROOT / test["manifesto"]["arquivo"]), test
+
+
+def test_scene_7_follows_the_manifest_time_and_the_cast_of_scene_1():
+    scene, first = atlas.load(S08 / "cena-7.json"), {f["id"]: f["desenho"] for f in atlas.load()["figuras"]}
+    assert atlas.check(scene) == []
+    assert scene["quadros"] == 144 and scene["avisos"] == [] and scene["etiquetas"] is None
+    assert [f["nome"] for f in scene["figuras"]] == ["Abrão", "Sarai", "Ló"]
+    assert all(f["desenho"] == first[f["id"]] for f in scene["figuras"])  # mesma roupa, cor e altura
+
+
+def test_who_arrives_stops_with_both_feet_down_and_never_slides():
+    scene = atlas.load(S08 / "cena-7.json")
+    path = atlas.Path_(scene)
+    frames = [atlas.walkers(scene, path, atlas.View(scene, n / 30)) for n in range(scene["quadros"])]
+    for before, now in zip(frames, frames[1:]):
+        for a, b in zip(before, now):
+            assert b["gone"] >= a["gone"] - 1e-12  # ninguém anda para trás
+            assert any(p[2] == 0 for p in b["pes"])  # nunca os dois pés no ar
+            assert all(abs(p[3] - q[3]) < 1e-9 for p, q in zip(a["pes"], b["pes"]) if p[2] == q[2] == 0)
+    assert all(p[2] == 0 for w in frames[-1] for p in w["pes"])
+    assert all(a["gone"] == b["gone"] for a, b in zip(frames[-9], frames[-1]))
+
+
+def _far_oak(a): a["objetos"]["itens"][0].update(lon=34.9)
+def _low_oak(a): a["objetos"]["itens"][0].update(lat=32.1)
+def _old_camera(a): a["camera"]["quadros"][0].update(lat=33.0, largura=2.9)
+def _late_stop(a): a["figuras"]["percurso"]["lo"]["para_s"] = 4.7
+def _old_name(a): a["rotulos"]["itens"][0].update(lon=35.2, lat=32.62)
+
+
+@pytest.mark.parametrize("change,reason", [
+    (_far_oak, "carvalho longe de Siquém"), (_low_oak, "zona da legenda"), (_old_camera, "ponto Siquém na zona da legenda"),
+    (_late_stop, "não termina de parar"), (_old_name, "cobre o nome Canaã")])
+def test_a_broken_arrival_is_refused(change, reason):
+    data, test = lote()
+    test = copy.deepcopy(test)
+    change(test["ajustes"])
+    assert any(reason in error for error in atlas.check(atlas.join(data, test)))
+
+
+def test_who_stops_needs_a_place_to_stop():
+    data, test = lote()
+    del test["ajustes"]["figuras"]["percurso"]["lo"]
+    with pytest.raises(ValueError, match="precisa de percurso"):
+        atlas.join(data, test)

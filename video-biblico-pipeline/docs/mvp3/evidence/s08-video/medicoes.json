@@ -1,0 +1,20 @@
+{
+ "ambiente": "Linux, 2 núcleos, 8 GB, Python 3.13, sem GPU, 25/12/2026. Render local; GitHub Actions não foi usado.",
+ "cena_7": {
+  "quadros": 144, "duracao_s": 4.8, "tamanho": [1920, 1080], "fps": 30, "audio": "nenhum",
+  "render_s": [22.8, 23.7], "pico_mb_python": 213, "pico_mb_ffmpeg": 287, "bytes": 6408273,
+  "sha256": "2ec5aec42d37362840759ffefea483285b64266fafd1ea37cde2c696865273d1",
+  "sha256_dos_quadros": "f3236bd3813745691087757a9e5ba761922e4bae0f9787e37da7ad1d5db4dca1",
+  "versao_390px": {"bytes": 331859, "sha256": "619e7f6c859f16cf2951b1a4e487e3966eff1f338bab15d556c5096b3ce8b538"},
+  "passos_por_segundo_em_ciclos": {"abrao": 0.99, "sarai": 1.18, "lo": 1.26, "cena_1": 0.86},
+  "ressalva": "O código pede x264 medium, crf 18. O ambiente trocou por veryfast, crf 15. Em outra máquina o tamanho, o tempo e o sha256 do MP4 mudam."
+ },
+ "cena_7_primeira_versao_descartada": {"motivo": "o carvalho estava a 0,16 grau do ponto, mais longe que os 0,15 do manifesto", "render_s": [25.0, 24.9], "sha256": "28551eaa413ef8feebb89925591a23ede5fd6d1bcaa61befdde888fed7c6a1d2"},
+ "mapa_siquem": {"pixels": [4554, 3600], "mp": 16.4, "segundos": [3.7, 4.1, 4.3], "pico_mb": [1238, 1239, 1238], "estimado_na_sessao_06_mb": 1600},
+ "cena_1_refeita_so_para_conferir": {
+  "codigo_antes": "8c9a87c1f6c8b163a092ad1705cd81c3ec681fd39e7bb43dfffca7f5406bafe2",
+  "codigo_depois": "8c9a87c1f6c8b163a092ad1705cd81c3ec681fd39e7bb43dfffca7f5406bafe2",
+  "resultado": "quadros e MP4 idênticos aos registrados na sessão 07"
+ },
+ "custo_por_segundo_aceito": "indefinido: a cena 7 ainda não tem nota"
+}
