@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. O lote 3 também: **nota 4** para as cenas 2, 3 e 4, depois de correções nas cenas 2 e 4. O lote 4, com as cenas 5 e 6, está pronto e espera as notas. Com ele, as nove cenas estão feitas.
+**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. O lote 3 também: **nota 4** para as cenas 2, 3 e 4, depois de correções nas cenas 2 e 4. No lote 4, a cena 5 recebeu **nota 4** e a cena 6 recebeu 3,8; a revisão 2 da cena 6 espera a nota. As nove cenas estão feitas.
 
 | Item | Valor |
 |---|---|
@@ -13,7 +13,38 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
 
-## Lote 4: cenas 5 e 6
+## Cena 6, revisão 2
+
+**Notas do Founder no lote 4:** cena 5, **4**. Cena 6, revisão 1, **3,8**: "personagens anda de lado".
+
+**Causa:** a revisão 1 usou o perfil, com a rota quase deitada. O mesmo comentário já tinha sido feito na cena 7, e este relatório já dizia que a cena 6 devia usar a vista de três quartos. Foi erro de execução.
+
+| O que mudou | Como |
+|---|---|
+| Vista | Três quartos, de frente para quem assiste, com o rosto aprovado na cena 7 |
+| Rota perto de Harã | Desce na diagonal, para sudoeste, em vez de seguir para oeste. Passa a leste do traçado do manifesto e volta a ele em 36,3° L; 33,5° N |
+| Passada | A da cena 2, 30% mais curta, para o manto cobrir as pernas. Ritmo de cerca de 0,8 ciclo por segundo |
+| Câmera | Mais perto no começo; cidade e nome ficam inteiros até o fim |
+
+| Medida | Revisão 2 |
+|---|---:|
+| Render, em duas execuções | 36 e 37 s |
+| Memória no render, Python e FFmpeg | 225 e 285 MB |
+| Arquivo | 4.9 MB |
+| Nove cenas, versões atuais, soma do render | cerca de 291 s |
+
+**Contraevidências**
+
+- As figuras continuam pequenas; no celular em pé, os pés quase não se notam.
+- Quando o pé direito avança, um pouco da perna ainda aparece sob o manto.
+- No fim, Abrão chega perto da legenda, sem tocá-la.
+- A rota, que já era aproximada, se afasta do manifesto perto de Harã.
+
+**Regra:** é a única correção antes de nova autorização. Se a nota ficar abaixo de 4, o trabalho para.
+
+## Lote 4: cenas 5 e 6, revisão 1
+
+As imagens da cena 5 valem; a folha da cena 6 já mostra a revisão 2. O texto da cena 6 abaixo descreve a revisão 1.
 
 ![Seis momentos da cena 5](../evidence/s08-video/folha-cena-5.jpg)
 
@@ -305,7 +336,7 @@ Pela regra do AVP, esta era a única correção.
 | 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **Aprovado, nota 4 na revisão 3** |
 | 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | **Aprovado: 4 na cena 8 e 4 na cena 9, revisão 2** |
 | 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Aprovado: 4 nas cenas 2, 3 e 4** |
-| 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | **Feito, sem nota** |
+| 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Cena 5 **aprovada**; cena 6 na revisão 2, sem nota |
 
 O lote 1 vem primeiro porque o mapa e o carvalho servem também às cenas 8 e 9. Cada lote espera a nota do anterior.
 
@@ -319,8 +350,8 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | 2 | 3,5 s | **3,5** na revisão 1; **4** na revisão 2 | `cena-2.mp4`, anexo da conversa da sessão 08 |
 | 3 | 3,2 s | **4** | `cena-3.mp4`, anexo da conversa da sessão 08 |
 | 4 | 9,7 s | **3,5** na revisão 1; **3,9** na revisão 2; revisão 3 recusada em comentário; **4** na revisão 4 | `cena-4.mp4`, anexo da conversa da sessão 08 |
-| 5 | 8,1 s | **Pendente** | `cena-5.mp4`, anexo da conversa da sessão 08 |
-| 6 | 6,8 s | **Pendente** | `cena-6.mp4`, anexo da conversa da sessão 08 |
+| 5 | 8,1 s | **4** | `cena-5.mp4`, anexo da conversa da sessão 08 |
+| 6 | 6,8 s | **3,8** na revisão 1 ("personagens anda de lado"); revisão 2 **pendente** | `cena-6.mp4`, anexo da conversa da sessão 08 |
 | 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2; **4** na revisão 3 | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
 | 8 | 6,6 s | **4** | `cena-8.mp4`, anexo da conversa da sessão 08 |
@@ -334,8 +365,8 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 - `cena-3.mp4`: `7451debec9d73c8888b05ae18e627073bf5c489baf63aaa8613bda4168802032`.
 - `cena-4.mp4`: `d1b644519bcda322df9e7156f166d55da02a0c759e63c1f2c276b00ebf88fe3f`.
 - `cena-5.mp4`: `da71feec9b6f3645e5d043ca6f4cc0ad17e9482d1f7be52763a85305b3e51e47`.
-- `cena-6.mp4`: `658db9d209e2d992f9cd61d6e9a394b4aa634a7ce0312da1454383306cfdb99c`.
-- **Soma:** 55,0 s de 55,0 s, dos quais 40,1 s aprovados. Cada cena tem exatamente os quadros do manifesto.
+- `cena-6.mp4`, revisão 2: `d39b8c0b7563f704b613d5dd9bed8fed9b6dd4e4db54c532d75578fb8c17993d`.
+- **Soma:** 55,0 s de 55,0 s, dos quais 48,2 s aprovados. Cada cena tem exatamente os quadros do manifesto.
 - A cena 1 ainda precisa ser cortada em 7,4 s na montagem; os 3 s finais eram só do teste.
 
 ## 3. O que mudou, ponto por ponto
@@ -447,13 +478,13 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 
 - `conferir` nas nove cenas: PASS em todos os quadros. Confere câmera, nomes, figuras, árvore, ponto e zona da legenda.
 - Doze versões estragadas de propósito: todas recusadas.
-- **Cenas 2, 3, 4, 7, 8 e 9 preservadas:** refeitas com o código do lote 4, saíram idênticas às que receberam nota 4.
+- **Cenas 1 a 5 e 7 a 9 preservadas:** refeitas com o código da revisão 2 da cena 6, saíram idênticas às que receberam nota 4.
 - **Cena 1 preservada:** refiz o clipe com o código novo e saiu idêntico ao que recebeu a nota, inclusive o MP4.
 - Suíte completa: PASS, 2.224 testes e 183 subtestes, Linux, Python 3.13.
 - Vi amostras de todo o clipe, tiradas do MP4 final, também a 390 px.
 - CI até `9ac7be0`, com o código da revisão 3: PASS nos quatro checks.
 
-**NOT_RUN:** notas das cenas 5 e 6, celular real, Windows, voz, som, revisão independente. O CI não desenha a cena; confere só os dados.
+**NOT_RUN:** nota da revisão 2 da cena 6, celular real, Windows, voz, som, revisão independente. O CI não desenha a cena; confere só os dados.
 
 ## 11. Mudanças
 
@@ -474,4 +505,4 @@ Rollback: reverter a PR.
 
 Nenhum bloqueio técnico. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder assiste às cenas 5 e 6 e dá uma nota a cada uma.
+**Próxima ação única:** o Founder assiste à revisão 2 da cena 6 e dá a nota.

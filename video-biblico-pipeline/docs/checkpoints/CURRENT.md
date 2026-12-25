@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 08: cena 5 com nota 4; cena 6 na revisão 2, PARTIAL
+
+[Relatório](../mvp3/sessions/SESSION-08-VIDEO.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Notas do owner: cena 5, 4; cena 6, 3,8 ("personagens anda de lado"). Revisão 2 da cena 6: vista de três quartos, como na cena 7, descendo de Harã na diagonal. 48,2 s de 55,0 s aprovados. Roteiro, manifesto e `vbp/` não mudaram. As outras oito cenas foram refeitas e saíram idênticas. Suíte completa PASS, 2.224 testes. NOT_RUN: nota da revisão 2, celular real, voz, som, Windows. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner dar a nota da revisão 2 da cena 6.
+
 ## 2026-12-25 — MVP3 sessão 08: lote 4, cenas 5 e 6, PARTIAL
 
 [Relatório](../mvp3/sessions/SESSION-08-VIDEO.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Cena 5 (8,1 s): contornos de famílias iguais, sem cor, riscados em volta de Abrão até as bordas. Cena 6 (6,8 s): Abrão, Sarai e Ló partem de Harã. As nove cenas estão feitas e somam 55,0 s; 40,1 s já têm nota 4. Roteiro, manifesto e `vbp/` não mudaram. Medido: 31 a 36 s de render por cena e mapa com pico de 1,24 GB. Cenas 1 a 4 e 7 a 9 refeitas, idênticas às aprovadas. Suíte completa PASS, 2.224 testes. NOT_RUN: notas das cenas 5 e 6, celular real, voz, som, Windows. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner assistir às cenas 5 e 6 e dar uma nota a cada uma.

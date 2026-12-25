@@ -422,12 +422,13 @@ def march(scene: dict, view: View) -> list[dict]:
     way = Path_(scene, plan["trilha"])
     for figure in scene["figuras"]:
         tall = scene["altura"] * figure["desenho"]["altura"]
-        pace = 4 * STEP * tall
+        reach = STEP * tall * plan.get("passada", 1)  # de frente, a passada mais curta mantém o manto sobre as pernas
+        pace = 4 * reach
         gone = plan["sai_de"][figure["id"]] + plan["graus_por_s"] * second
         cycle, feet, tilts = gone / pace + plan["ciclo"][figure["id"]], [], []
         for side in (0, .5):
             ahead, lift, tilt = tread(cycle + side)
-            place = gone + ahead * STEP * tall
+            place = gone + ahead * reach
             feet.append((*view.at(*way.at(place)), lift, place))
             tilts.append(tilt)
         lon, lat = way.at(gone)
@@ -1378,6 +1379,7 @@ class Atlas:
         # pé 0 é o do lado de trás (x negativo), mais perto de quem assiste
         feet = [((fx - p["x"]) / size * look + side * .052 * p.get("base", 1), (fy - p["y"]) / size - side * .016 - lift)
                 for (fx, fy, lift, _), side in zip(p["pes"], (-1, 1))]
+        tilts = p.get("inclina_pe", (0, 0)) if self.scene["passo"] == 2 else (0, 0)
         stride = math.cos(turn) * (1 - still)  # 1 = pé 0 à frente
         bob = (.012 * math.cos(2 * turn) + .004) * (1 - still) + still * .004 * math.sin(second * 1.9 + p["atraso"] * 60)
         sway = -.011 * math.sin(turn) * (1 - still) + still * .004 * math.sin(second * 1.1 + p["atraso"] * 30)
@@ -1394,6 +1396,11 @@ class Atlas:
             c.move_to((-.045 if n == 0 else .050) + sway + (bend(-.30, pose["inclina"], pose["abaixa"])[0] if pose else 0), bend(-.30, 0, pose["abaixa"])[1] if pose else -.30)
             c.line_to(fx, fy - .045)
             c.stroke()
+            c.save()
+            if tilts[n]:  # calcanhar e ponta, menos que de perfil: de frente o pé aparece encurtado
+                c.translate(fx + .024, fy - .012)
+                c.rotate(tilts[n] * .6)
+                c.translate(-fx - .024, .012 - fy)
             c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
             c.set_line_width(.050)
             c.move_to(fx - .004, fy - .030)
@@ -1409,6 +1416,7 @@ class Atlas:
             c.move_to(fx - .006, fy - .014)
             c.line_to(fx + .034, fy - .030)
             c.stroke()
+            c.restore()
         c.translate(sway, bob)
         plain = c
         if pose:  # o tronco se curva a partir do quadril; os pés não saem do lugar

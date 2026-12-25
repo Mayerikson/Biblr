@@ -340,10 +340,11 @@ def test_scene_6_marches_where_it_faces_with_the_full_step():
         for a, b in zip(before, now):
             assert b["gone"] > a["gone"] and any(p[2] == 0 for p in b["pes"])
             assert all(abs(p[3] - q[3]) < 1e-9 for p, q in zip(a["pes"], b["pes"]) if p[2] == q[2] == 0)
-    way = atlas.Path_(scene, scene["marcha"]["trilha"])
-    for w in rows[0] + rows[-1]:
-        (x0, y0), (x1, y1) = way.at(w["gone"] - .1), way.at(w["gone"] + .1)
-        assert x1 < x0 and abs(y1 - y0) < .5 * abs(x1 - x0)  # para a esquerda, para onde olham, sem descer de lado
+    assert scene["vista"] == "tres_quartos"  # o perfil foi recusado: "personagens anda de lado"
+    for before, now in zip(rows, rows[1:]):
+        for a, b in zip(before, now):  # no papel do mapa, sempre para baixo e para a esquerda, para onde olham
+            (x0, y0), (x1, y1) = (atlas.View(scene, 3).at(*path.at(w["gone"])) for w in (a, b))
+            assert x1 < x0 and .7 < (y1 - y0) / (x0 - x1) < 1.6
 
 
 def _crowded(a): a["familias"]["espaco_graus"] = .5
