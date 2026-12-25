@@ -1,0 +1,76 @@
+{
+  "artifact": "roteiro.json",
+  "generated_at": "2026-12-25T10:51:42-03:00",
+  "etapa": "ROTEIRO",
+  "run_id": "20261225-104828-52a8a6",
+  "tentativas": [
+    {
+      "tentativa": 1,
+      "proveniencia": {
+        "provider": "local",
+        "model": "gemma4:12b",
+        "cache": false,
+        "key": "***",
+        "tokens_est": "***",
+        "cost_brl_est": 0.0,
+        "attempts": 1
+      },
+      "erros": [],
+      "texto": {
+        "frases": [
+          {
+            "fato": "F1",
+            "texto": "Tera sai de Ur dos caldeus rumo a Canaã."
+          },
+          {
+            "fato": "F1",
+            "texto": "Abrão, Sarai e Ló acompanham a viagem."
+          },
+          {
+            "fato": "F2",
+            "texto": "Eles chegam a Harã e moram ali."
+          },
+          {
+            "fato": "F3",
+            "texto": "Tera morre em Harã."
+          },
+          {
+            "fato": "F4",
+            "texto": "Deus manda Abrão deixar sua terra, parentes e a casa do pai."
+          },
+          {
+            "fato": "F4",
+            "texto": "Ele deve ir à terra que Deus mostrará."
+          },
+          {
+            "fato": "F5",
+            "texto": "Deus promete fazer dele uma grande nação."
+          },
+          {
+            "fato": "F5",
+            "texto": "Ele abençoará nele todas as famílias da terra."
+          },
+          {
+            "fato": "F6",
+            "texto": "Aos setenta e cinco anos, Abrão parte de Harã com Sarai e Ló."
+          },
+          {
+            "fato": "F7",
+            "texto": "Ele atravessa Canaã até Siquém, junto ao carvalho de Moré."
+          },
+          {
+            "fato": "F8",
+            "texto": "O Senhor aparece a Abrão e promete dar aquela terra à sua descendência."
+          },
+          {
+            "fato": "F9",
+            "texto": "Abrão constrói ali um altar ao Senhor."
+          }
+        ]
+      }
+    }
+  ],
+  "feedback_humano": null,
+  "conferencia": "biblr.story-facts.v1",
+  "palavras": 105
+}

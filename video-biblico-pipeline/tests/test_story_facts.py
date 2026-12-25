@@ -223,3 +223,19 @@ def test_a_bible_episode_uses_the_same_path(tmp_path, make_pipeline, cfg):
 def test_a_broken_list_stops_before_the_model(tmp_path, make_pipeline):
     stage, prompts, _ = run(tmp_path, make_pipeline, [], {**GARRAFA, "fatos": []})
     assert stage["status"] == "BLOCKED" and not prompts
+
+
+# ---- respostas reais do Gemma 4 12B, execução 51794685726
+
+def test_the_generated_script_still_matches_facts_and_verses():
+    saved = read(S05 / "gemma4-12b" / "abraao" / "roteiro.json")
+    assert facts.check(saved, ABRAAO) == [] and facts.check_names(saved, ABRAAO, VERSES) == []
+    assert len(facts.words(script_mod.full_text(saved))) == 105
+
+
+def test_the_real_bottle_answers_keep_the_story_but_not_the_word_rule():
+    """Sem omissão, invenção de fato ou troca de ordem; a recusa vem só de verbo neutro. Registra o limite conhecido."""
+    for attempt in read(S05 / "gemma4-12b" / "garrafa" / "roteiro.rejeitado.json"):
+        errors = facts.check(attempt["texto"], GARRAFA)
+        assert errors == attempt["erros"] and errors
+        assert all(e.startswith("G4 traz palavra") and e.split(": ")[1] in {"coloca", "fica", "serve"} for e in errors)

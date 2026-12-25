@@ -2,21 +2,49 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: BLOCKED. O roteiro ainda não existe.** O Gemma 4 12B não rodou nesta sessão: a rede daqui não alcança o modelo, e usar o GitHub Actions espera autorização do Founder (seção 9). Não escrevi um roteiro à mão nem troquei de modelo. A correção do motor e a conferência bíblica dos fatos estão prontas.
+**Status: PARTIAL.** O roteiro de Abraão existe, passou na conferência por código e espera a leitura do Founder. A história da garrafa, com o modelo real, foi recusada nas duas tentativas: o Gemma contou os fatos certos, e a regra de palavras do motor foi rígida demais. Parei ali, como combinado.
 
 | Item | Valor |
 |---|---|
 | SHA inicial | `d1cc304` (`main`, com a PR #361 integrada) |
 | SHA final | O do merge, se o Founder integrar |
 | Gasto | R$ 0 |
-| Chamadas ao modelo | 0 de 2 |
+| Chamadas ao modelo | Abraão: 1 de 2. Garrafa: 2 de 2 |
+| Execução | [51794685726](https://github.com/Mayerikson/Biblr/actions/runs/51794685726), Gemma 4 12B (`6114515d63c1`), 9 min no total |
 | Independência | `independent: false`: o Claude escreveu o código, as listas de fatos, os testes e este relatório |
 
 ## 1. Roteiro
 
-**NOT_RUN.** Contagem e duração dependem dele. O comando da seção 9 mostra as duas, em 140, 120 e 110 palavras por minuto.
+Texto do Gemma 4 12B, primeira tentativa, sem edição. **Aprovação do Founder pendente.**
 
-Referência já calculada: no teto de 105 palavras, a estimativa é de 45 s, 52 s e 57 s. A duração real da Charon só sai na sessão 09.
+**Título:** A viagem de Abraão começou com o pai dele. **Capa:** PAROU EM HARÃ.
+
+| Fato | Narração |
+|---|---|
+| F1 | Tera sai de Ur dos caldeus rumo a Canaã. Abrão, Sarai e Ló acompanham a viagem. |
+| F2 | Eles chegam a Harã e moram ali. |
+| F3 | Tera morre em Harã. |
+| F4 | Deus manda Abrão deixar sua terra, parentes e a casa do pai. Ele deve ir à terra que Deus mostrará. |
+| F5 | Deus promete fazer dele uma grande nação. Ele abençoará nele todas as famílias da terra. |
+| F6 | Aos setenta e cinco anos, Abrão parte de Harã com Sarai e Ló. |
+| F7 | Ele atravessa Canaã até Siquém, junto ao carvalho de Moré. |
+| F8 | O Senhor aparece a Abrão e promete dar aquela terra à sua descendência. |
+| F9 | Abrão constrói ali um altar ao Senhor. |
+
+**Avisos na tela:** "Em Gênesis 11 e 12, Abraão ainda se chama Abrão." e "Local de Ur e caminho aproximados."
+
+| Palavras | 140 por minuto | 120 por minuto | 110 por minuto |
+|---:|---:|---:|---:|
+| 105 | 45 s | 52 s | 57 s |
+
+A duração real da Charon só sai na sessão 09. O texto está no teto de palavras: com pausas longas, pode passar de 60 s.
+
+**Minha leitura**
+
+- Não achei fato errado, contradição nem item proibido.
+- **Uma frase soa mal:** "Ele abençoará nele todas as famílias da terra". Proposta para F5: "Deus promete fazer dele uma grande nação e abençoar nele todas as famílias da terra." Passa na conferência e baixa para 104 palavras. Não apliquei.
+- **O texto é fiel, mas seco.** 7 das 12 frases repetem a lista de fatos, escrita por mim a partir do brief. A regra que impede invenção também limita o estilo.
+- Nenhuma sequência de seis palavras é igual às duas traduções consultadas. Outras traduções não foram comparadas.
 
 ## 2. Verificação dos fatos na Bíblia
 
@@ -77,7 +105,16 @@ Todos reproduzidos no código da `main` antes da correção. Os testes guardam a
 | O motor mandava inventar mesmo com história pronta | `prompts/ficcao_ideia.md` pede três obstáculos e um sacrifício | Com `fatos.json`, essa etapa não é chamada |
 | Segredo contado no meio | Execução 51512673016, registrada no encerramento do MVP 2 | O que pertence a um fato não pode aparecer antes dele |
 
-**Limite da prova da garrafa.** O teste usa uma reconstrução das falhas descritas no encerramento do MVP 2. O texto original está nos artefatos do GitHub, que não consegui baixar. Falta também o Gemma contar a garrafa com o motor corrigido: NOT_RUN.
+**Limite da prova da garrafa.** O teste usa uma reconstrução das falhas descritas no encerramento do MVP 2. O texto original está nos artefatos do GitHub, que não consegui baixar.
+
+**Garrafa com o modelo real: recusada, 2 de 2.** Nas duas respostas, o Gemma contou os seis fatos na ordem, sem omitir nem inventar. Os erros foram só estes:
+
+| Tentativa | Erro do motor | Frase |
+|---|---|---|
+| 1 | G4 traz palavra que não vem dos fatos: coloca; fica | "Ele coloca a única lanterna do barco como sinal. A lanterna fica no fim do cais." |
+| 2 | G4 traz palavra que não vem dos fatos: serve | "A única lanterna do barco serve como sinal no fim do cais." |
+
+É recusa indevida: "coloca", "fica" e "serve" são verbos neutros. **Não mudei a regra depois do resultado nem rodei de novo.** A correção seria uma lista fixa de verbos neutros, com nova execução, se o Founder autorizar.
 
 **Não corrigido, por não estar provado:** o caminho antigo, sem `fatos.json`, continua igual.
 
@@ -107,8 +144,8 @@ As proibições do pedido estão na lista: destino ignorado, morte do pai ligada
 - `vbp/story_facts.py`: pedido, conferência do roteiro e dos versículos.
 - `vbp/pipeline.py`: usa a lista quando ela existe.
 - `prompts/roteiro_fatos.md` e `scripts/story_facts.py`.
-- `tests/test_story_facts.py`: 31 testes, sem rede.
-- `docs/mvp3/evidence/s05-roteiro/`: fatos de Abraão, fatos da garrafa e versículos.
+- `tests/test_story_facts.py`: 33 testes, sem rede.
+- `docs/mvp3/evidence/s05-roteiro/`: fatos de Abraão, fatos da garrafa, versículos e respostas do modelo.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 
 Rollback: reverter a PR.
@@ -116,26 +153,27 @@ Rollback: reverter a PR.
 ## 8. Verificação
 
 - Suíte completa antes da mudança: PASS, 2.133 testes e 183 subtestes.
-- Suíte completa depois: PASS, 2.164 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa depois: PASS, 2.166 testes e 183 subtestes, Linux, Python 3.13.
 - Comandos da seção 9 ensaiados com um servidor falso no lugar do Ollama: PASS. Prova o encaixe, não a qualidade do texto.
 - CI: ver os checks da PR.
 
-**NOT_RUN:** Gemma 4 12B, roteiro de Abraão, garrafa com modelo real, nova conferência do título com o roteiro, Charon, Windows, revisão teológica independente.
+- Título conferido de novo com o roteiro: PASS nos seis critérios; a promessa aparece em 2 de 4 termos.
+
+**NOT_RUN:** leitura do Founder, comparação com outras traduções, Charon, Windows, revisão teológica independente.
 
 **Contraevidências e limites**
 
 - O código não entende contradição. "Abrão não parte" passaria. A leitura do Founder continua obrigatória.
 - A comparação de palavras é por semelhança: "terror" passaria por parecer "terra".
-- A regra é rígida. O modelo pode falhar nas duas tentativas por usar um sinônimo correto.
+- A regra é rígida: recusou a garrafa por três verbos neutros.
+- Um caso aprovado é pouco para dizer que o motor é confiável.
 - O motor não aprova esse formato bíblico curto na aprovação técnica automática, que ainda exige seções e convite. Não afeta a revisão humana.
 
-## 9. Custos, riscos e bloqueio
+## 9. Custos, repetição e riscos
 
-R$ 0. Nenhuma chamada a modelo e nenhum serviço ativado além da API pública. O tempo do Founder não foi medido.
+R$ 0. O modelo rodou em máquina gratuita do GitHub, com autorização do Founder, na branch `lab/mvp3-s05-script`, que não deve ser integrada. O tempo do Founder não foi medido.
 
-**Bloqueio.** A sessão 01 rodou o Gemma em máquina gratuita do GitHub, por uma branch de laboratório. Tentei criar uma parecida para recuperar os roteiros antigos da garrafa. A trava de segurança da sessão do Claude recusou, e eu não contornei. Rodar o modelo por esse caminho precisa de autorização do Founder.
-
-Os mesmos comandos servem em um PC com Ollama e `gemma4:12b`, a partir da pasta `video-biblico-pipeline`:
+Para repetir: os comandos abaixo servem em um PC com Ollama e `gemma4:12b`, a partir da pasta `video-biblico-pipeline`:
 
 ```
 cp config/pipeline.studio.example.toml config/pipeline.toml
@@ -151,7 +189,8 @@ Se já houver um `config/pipeline.toml` no PC, guarde uma cópia antes.
 
 | Risco | Tratamento |
 |---|---|
-| O Gemma falhar nas duas tentativas | Parar e mostrar os erros; sem outro modelo |
+| Regra de palavras recusar texto correto | Lista fixa de verbos neutros, com autorização e nova prova |
+| Narração passar de 60 s | Cortar palavras antes da Charon, ou medir na sessão 09 |
 | Texto correto, mas seco | Decisão artística do Founder, na leitura |
 | Licença informada pela API estar errada | O texto só serve à conferência; conferir na origem antes de qualquer outro uso |
 
@@ -159,4 +198,4 @@ Se já houver um `config/pipeline.toml` no PC, guarde uma cópia antes.
 
 **PENDENTE.** A sessão 06 não foi iniciada.
 
-**Próxima ação única:** o Founder autoriza, ou não, rodar o Gemma 4 12B em uma branch de laboratório no GitHub Actions para gerar o roteiro.
+**Próxima ação única:** o Founder lê o roteiro da seção 1 e diz se aprova, com ou sem a troca da frase de F5.
