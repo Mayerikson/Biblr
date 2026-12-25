@@ -1,0 +1,50 @@
+name: Lab MVP3 S01 texto
+# Só existe na branch de laboratório. Modelos locais, sem chave, R$ 0. Não gera mídia nem publica.
+on:
+  push:
+    branches: ["lab/mvp3-s01-text"]
+    paths: [".github/workflows/lab-mvp3-s01.yml", "video-biblico-pipeline/docs/mvp3/evidence/s01-roteamento/**.py", "video-biblico-pipeline/docs/mvp3/evidence/s01-roteamento/casos.json"]
+permissions:
+  contents: read
+concurrency: {group: lab-mvp3-s01, cancel-in-progress: true}
+jobs:
+  modelo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ["gemma4:e2b", "gemma4:e4b", "gemma4:12b"]
+    defaults: {run: {shell: bash, working-directory: video-biblico-pipeline}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - env: {STUDIO_LLM: "${{ matrix.tag }}"}
+        run: |
+          pip install -q tzdata
+          bash scripts/studio-setup.sh llm
+          mkdir -p /tmp/r
+          ollama list | tee /tmp/r/modelos.txt; ollama --version; nproc; free -g | head -2
+          nome="$(echo "${{ matrix.tag }}" | tr ':' '-')"
+          python docs/mvp3/evidence/s01-roteamento/texto.py --modelo "${{ matrix.tag }}" --saida "/tmp/r/texto-$nome.json"
+          awk 'NR==2{print $1,$2}' /tmp/r/modelos.txt > "/tmp/r/texto-$nome.id"; rm /tmp/r/modelos.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "r-${{ strategy.job-index }}", path: /tmp/r}
+  guardar:
+    needs: modelo
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: {pattern: "r-*", path: /tmp/r, merge-multiple: true}
+      - run: |
+          cp /tmp/r/* video-biblico-pipeline/docs/mvp3/evidence/s01-roteamento/
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add video-biblico-pipeline/docs/mvp3/evidence/s01-roteamento
+          git commit -m "lab(mvp3): resultados do teste de texto da sessao 01"; git push
