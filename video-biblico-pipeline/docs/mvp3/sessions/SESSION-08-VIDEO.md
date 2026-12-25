@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: BLOCKED.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. No lote 3, a cena 4 recebeu **3,5** e, depois da correção, **3,9**: são duas notas abaixo de 4, e parei, pela regra do AVP. A revisão 2 da cena 2 e a cena 3 ainda não têm nota. As cenas 5 e 6 não foram feitas.
+**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. No lote 3, a cena 4 recebeu **3,5** e, depois da correção, **3,9**. Parei, pela regra do AVP, e o Founder autorizou mais uma correção. A revisão 3 da cena 4, a revisão 2 da cena 2 e a cena 3 esperam nota. As cenas 5 e 6 não foram feitas.
 
 | Item | Valor |
 |---|---|
@@ -12,6 +12,24 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 | Independência | `independent: false`: o Claude escreveu o código, conferiu e fez este relatório |
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
+
+## Cena 4, revisão 3: correção autorizada
+
+Em 25/12/2026, depois da parada, o Founder escolheu a **opção A**: giro com volume, só na cena 4.
+
+| Parte | Como gira agora |
+|---|---|
+| Ombros e braços | O braço de lá some atrás do tronco; o de cá passa à frente |
+| Manto | 14 dobras em volta do corpo: entram por um lado e saem pelo outro. A barra ondula junto |
+| Véu | A aba de trás cresce e a da frente fecha na borda do rosto |
+| Rosto e barba | Presos em volta da cabeça; o nariz avança para o lado do giro |
+| Luz | Não gira: fica sempre do mesmo lado da tela |
+| Pés | Um por vez, sem se cruzar |
+
+- Abrão, Sarai e Ló usam o mesmo desenho novo nesta cena. Cores, véus, barbas, faixas e bolsa são os mesmos.
+- **As outras cenas não mudaram:** 1, 2, 3, 7, 8 e 9, refeitas, saíram idênticas.
+- A borda creme e a sombra, do estilo Atlas, continuam.
+- O corpo gira até cerca de 60 graus para cada lado. Não há desenho de costas.
 
 ## Cena 4: segunda nota e parada
 
@@ -23,7 +41,7 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 
 **Causa:** o corpo não gira de verdade. Só mudam o rosto, a ponta da faixa e os pés, e a figura estreita até 11%. Ombros, braços, véu e dobras do manto ficam sempre de frente. A borda creme e a sombra, que são do estilo Atlas, reforçam a impressão.
 
-| Opção, ainda não feita | O que muda | Consequência |
+| Opção apresentada | O que muda | Consequência |
 |---|---|---|
 | **A. Giro com volume (recomendada)** | Ombros, braços, véu, dobras e luz mudam com o ângulo; um braço passa à frente e o outro some atrás | Só a cena 4. É desenho novo e pode exigir ajuste |
 | B. Sem giro na tela | Abrão já aparece voltado para o terreno aberto; só cabeça, olhar e tecido se movem | Mais simples, mas a cena fica mais parada, e o manifesto pede que ele se vire |
@@ -74,16 +92,16 @@ As posições em Harã mudaram um pouco, por causa da rota; por isso refiz tamb�
 | Medida | Cena 2 | Cena 3 | Cena 4 |
 |---|---:|---:|---:|
 | Duração | 3,5 s | 3,2 s | 9,7 s |
-| Render, em duas execuções | 19 e 17 s | 25 e 24 s | 55 e 54 s |
-| Memória no render, Python e FFmpeg | 223 e 287 MB | 403 e 284 MB | 217 e 285 MB |
-| Arquivo | 4,0 MB | 2,6 MB | 5,5 MB |
-| Se aprovada, render por segundo aceito, com repetições e versões anteriores | 21 s | 31 s | 23 s |
+| Render, em duas execuções | 19 e 17 s | 25 e 24 s | 45 e 47 s |
+| Memória no render, Python e FFmpeg | 223 e 287 MB | 403 e 284 MB | 218 e 286 MB |
+| Arquivo | 4,0 MB | 2,6 MB | 5,7 MB |
+| Se aprovada, render por segundo aceito, com repetições e versões anteriores | 21 s | 31 s | 51 s |
 
 **Mapa de Harã:** pico medido de **1,07 GB**, contra 1,4 GB estimados na sessão 06. Gasto: R$ 0. Quadros idênticos nas duas execuções.
 
 **Contraevidências do lote 3**
 
-- **Cena 4:** são 9,7 s sem ninguém andar, e o giro de Abrão é discreto. É a que mais pode parecer parada.
+- **Cena 4:** são 9,7 s sem ninguém andar. É a que mais pode parecer parada. O desenho das figuras é novo e difere um pouco do das cenas 7 a 9: mais dobras no manto e na manga.
 - **Cena 3:** só Terá muda. Depois que ele some, resta 0,7 s com pouca ação.
 - **Cena 2:** a passada é nova e a cena 1 mantém a antiga, com o pé reto. A diferença se vê de perto.
 - De perfil na cena 3 e de frente na cena 4: a mudança acontece no corte.
@@ -212,7 +230,7 @@ Pela regra do AVP, esta era a única correção.
 |---|---|---|---:|---:|---:|---|
 | 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **Aprovado, nota 4 na revisão 3** |
 | 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | **Aprovado: 4 na cena 8 e 4 na cena 9, revisão 2** |
-| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Feito; cena 4 com 3,5 e 3,9, não aprovada; cenas 2 e 3 aguardam nota** |
+| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Feito; cena 4 com 3,5 e 3,9, revisão 3 aguarda nota; cenas 2 e 3 aguardam nota** |
 | 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Não iniciado |
 
 O lote 1 vem primeiro porque o mapa e o carvalho servem também às cenas 8 e 9. Cada lote espera a nota do anterior.
@@ -226,7 +244,7 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | 1 | 7,4 s | **4**, dada em 25/12/2026, na sessão 07 | Clipe de 10,4 s, anexo da sessão 07. Não foi alterado |
 | 2 | 3,5 s | **3,5** na revisão 1; revisão 2 pendente | `cena-2.mp4`, anexo da conversa da sessão 08 |
 | 3 | 3,2 s | **Pendente** | `cena-3.mp4`, anexo da conversa da sessão 08 |
-| 4 | 9,7 s | **3,5** na revisão 1; **3,9** na revisão 2 | `cena-4.mp4`, anexo da conversa da sessão 08 |
+| 4 | 9,7 s | **3,5** na revisão 1; **3,9** na revisão 2; revisão 3 pendente | `cena-4.mp4`, anexo da conversa da sessão 08 |
 | 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2; **4** na revisão 3 | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
 | 8 | 6,6 s | **4** | `cena-8.mp4`, anexo da conversa da sessão 08 |
@@ -238,7 +256,7 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 - `cena-9.mp4`: `eded5dce68362e20f92df5b0279ffde6a2e489ff5f9281adcafb7aa4d345089d`.
 - `cena-2.mp4`: `7a9a241c11dc8e024ec59a829bb91acf637052371a79b6ff96e5cd0416aa887d`.
 - `cena-3.mp4`: `7451debec9d73c8888b05ae18e627073bf5c489baf63aaa8613bda4168802032`.
-- `cena-4.mp4`: `402a05697cefd08a882fd958ba403efdb45d6a1cc561577e376076c61bfc58e5`.
+- `cena-4.mp4`: `38f644b52fe163a70312c788ce712d29adcabfb16c4825ca9fa8a97236d375e7`.
 - **Soma:** 40,1 s de 55,0 s, dos quais 23,7 s aprovados. Cada cena tem exatamente os quadros do manifesto.
 - A cena 1 ainda precisa ser cortada em 7,4 s na montagem; os 3 s finais eram só do teste.
 
@@ -329,7 +347,7 @@ Reaproveitei o leitor de dados e o desenho de `scripts/mvp3_atlas.py`, as contas
 | Nenhum objeto tinha desenho | O carvalho, com copa em tufos que balançam |
 | O mapa era sempre o largo | Mapa escolhido pela cena, com um arquivo de paisagem para as cenas 7, 8 e 9 |
 | Não havia luz, vento variável nem altar | Claridade igual no quadro, força do vento por tempo, e pedras com as mãos de quem as leva |
-| Não havia cidade, giro do corpo nem figura que some | Símbolo de cidade, corpo que vira com passos no lugar e perda de cor até sumir |
+| Não havia cidade, giro do corpo nem figura que some | Símbolo de cidade, corpo com volume que gira e perda de cor até sumir |
 | Num mapa sem mar, a busca de lugar para ondas não terminava | Busca com limite; os mapas com mar não mudam |
 | O mapa salvo não percebia mudança nos dados | O nome do arquivo agora depende dos dados |
 
@@ -352,7 +370,7 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 - Dez versões estragadas de propósito: todas recusadas.
 - **Cenas 7, 8 e 9 preservadas:** refeitas com o código do lote 3, saíram idênticas às que receberam nota 4.
 - **Cena 1 preservada:** refiz o clipe com o código novo e saiu idêntico ao que recebeu a nota, inclusive o MP4.
-- Suíte completa: PASS, 2.220 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa: PASS, 2.221 testes e 183 subtestes, Linux, Python 3.13.
 - Vi amostras de todo o clipe, tiradas do MP4 final, também a 390 px.
 - CI até `9ac7be0`, com o código da revisão 3: PASS nos quatro checks.
 
@@ -360,7 +378,7 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 
 ## 11. Mudanças
 
-- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 26 testes novos.
+- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 27 testes novos.
 - `docs/mvp3/evidence/s08-video/`: dados da cena, do mapa, medições e folha de imagens.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 
@@ -375,6 +393,6 @@ Rollback: reverter a PR.
 | Com a voz real, o tempo da cena muda | A chegada está em segundos; reajustar e conferir na sessão 09 |
 | Aviso do nome atravessa o corte da cena 1 para a 2 | Conferido por teste; conferir de novo com a voz real |
 
-**Bloqueio:** a cena 4 não alcançou a nota 4. A sessão 09 não foi iniciada.
+Nenhum bloqueio técnico. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder decide a opção da cena 4 e dá a nota das cenas 2 e 3.
+**Próxima ação única:** o Founder dá a nota das cenas 2, 3 e 4.

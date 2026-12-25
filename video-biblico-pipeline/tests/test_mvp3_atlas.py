@@ -308,3 +308,10 @@ def test_scene_2_walks_at_the_pace_of_scene_1():
     for figure in scene["figuras"]:
         way = atlas.Arrival(scene, path, figure)
         assert .8 < (way.end - way.begin) / way.pace / (way.stop - way.brake / 2) < .95  # a cena 1 tem 0,86; a revisão 1 tinha 1,3
+
+
+def test_a_turning_body_is_drawn_round_and_only_in_scene_4():
+    for number in (2, 3, 7, 8, 9):
+        assert '"corpo":' not in (S08 / f"cena-{number}.json").read_text(encoding="utf-8")  # as outras cenas não usam o corpo que gira
+    scene = atlas.load(S08 / "cena-4.json")
+    assert all("corpo" in f["lugar"] for f in scene["figuras"])

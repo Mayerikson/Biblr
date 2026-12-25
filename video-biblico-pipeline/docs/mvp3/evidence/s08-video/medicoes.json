@@ -180,24 +180,41 @@
   "sha256": "9912320c1c511c91bc181b95b966c42b8f1a53e128d93aeba417b15b63b92535"
  },
  "cena_4": {
-  "revisao": 2,
-  "nota_do_founder": 3.9,
-  "motivo": "quando os personagens viram, parecem pedaço de papel recortado",
+  "revisao": 3,
+  "nota_do_founder": null,
   "quadros": 291,
   "duracao_s": 9.7,
+  "render_s": [
+   44.8,
+   47.1
+  ],
+  "pico_mb_python": 218,
+  "pico_mb_ffmpeg": 286,
+  "bytes": 5691794,
+  "sha256": "38f644b52fe163a70312c788ce712d29adcabfb16c4825ca9fa8a97236d375e7",
+  "sha256_dos_quadros": "959a5695f8f9fabc7556b2950bcfa93ae4fb88fa1ad585b1f7047c00a2606c7f",
+  "versao_390px": {
+   "bytes": 308458,
+   "sha256": "a840318c84c6dde40c9385d925f696fefdf40c04a30cf6db524a40e2d3be00d0"
+  }
+ },
+ "cena_4_revisao_2": {
+  "nota_do_founder": 3.9,
+  "motivo": "quando os personagens viram, parecem pedaço de papel recortado",
   "render_s": [
    54.7,
    54.4
   ],
-  "pico_mb_python": 217,
-  "pico_mb_ffmpeg": 285,
-  "bytes": 5520234,
-  "sha256": "402a05697cefd08a882fd958ba403efdb45d6a1cc561577e376076c61bfc58e5",
-  "sha256_dos_quadros": "ed75a3448ad59caeb5b9356b3729ba5c40aae35446aee211945ff59e2935fc65",
-  "versao_390px": {
-   "bytes": 301925,
-   "sha256": "4c5c7f6556d8151902170617468a647e0e677d2cf9b277e203a87a191e5b9fc0"
-  }
+  "sha256": "402a05697cefd08a882fd958ba403efdb45d6a1cc561577e376076c61bfc58e5"
+ },
+ "cena_4_descartadas_antes_de_enviar": {
+  "motivo": "acertos na borda da testa",
+  "render_s": [
+   45.3,
+   46.2,
+   45.9,
+   48.8
+  ]
  },
  "cena_4_revisao_1": {
   "nota_do_founder": 3.5,
