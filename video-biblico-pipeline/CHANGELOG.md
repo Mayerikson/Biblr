@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 08: nove cenas com nota 4, PASS
+
+[Relatório](docs/mvp3/sessions/SESSION-08-VIDEO.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. O owner deu nota 4 à revisão 2 da cena 6. As nove cenas somam 55,0 s, todas com nota 4, sem som. Roteiro, manifesto e `vbp/` não mudaram; as diferenças das cenas 2 a 9 serão propostas em PR separada. NOT_RUN: celular real, voz, som, montagem final, Windows. `independent: false`. Rollback: reverter o PR. Sessão 09 não iniciada. Próxima ação única: owner integrar as PRs dos lotes 3 e 4, nessa ordem.
+
 ## 2026-12-25 — MVP3 sessão 08: cena 5 com nota 4; cena 6 na revisão 2, PARTIAL
 
 [Relatório](docs/mvp3/sessions/SESSION-08-VIDEO.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Notas do owner: cena 5, 4; cena 6, 3,8 ("personagens anda de lado"). Revisão 2 da cena 6: vista de três quartos, como na cena 7, descendo de Harã na diagonal. 48,2 s de 55,0 s aprovados. Roteiro, manifesto e `vbp/` não mudaram. As outras oito cenas foram refeitas e saíram idênticas. Suíte completa PASS, 2.224 testes. NOT_RUN: nota da revisão 2, celular real, voz, som, Windows. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner dar a nota da revisão 2 da cena 6.
