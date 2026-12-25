@@ -1,0 +1,49 @@
+{
+ "ambiente": "Linux, 2 núcleos, Python 3.13, sem GPU, 25/12/2026",
+ "legenda": {
+  "por_cena": {
+   "trocas": 5,
+   "erro_medio_s": 0.28,
+   "erro_maximo_s": 0.48
+  },
+  "episodio_inteiro": {
+   "trocas": 9,
+   "erro_medio_s": 0.47,
+   "erro_maximo_s": 0.96
+  }
+ },
+ "atlas": {
+  "s_por_quadro_por_cena": [
+   0.19,
+   0.2,
+   0.198,
+   0.205,
+   0.259,
+   0.327
+  ],
+  "s_por_quadro": 0.244,
+  "mesmos_pixels_ao_repetir": true,
+  "pico_mb": 505,
+  "estimativa_60s_min": 7.3
+ },
+ "montagem": {
+  "montagem_s": 8.6,
+  "sha256": "b9fa90cc2974b8dbcee251d851180490e9bbf7e6f05018fbc8b960859d5a9853",
+  "fluxos": [
+   {
+    "codec_name": "h264",
+    "width": 1920,
+    "height": 1080,
+    "nb_frames": "132",
+    "duration": "4.400000"
+   },
+   {
+    "codec_name": "aac",
+    "width": null,
+    "height": null,
+    "nb_frames": "208",
+    "duration": "4.400000"
+   }
+  ]
+ }
+}

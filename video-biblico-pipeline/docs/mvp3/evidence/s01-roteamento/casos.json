@@ -1,0 +1,42 @@
+{
+ "versao": "s01-texto-v1",
+ "nota": "Fatos parafraseados à mão a partir da passagem indicada. 'chaves': cada grupo precisa ter ao menos um radical na frase do fato; '=' pede a palavra inteira.",
+ "lugares": {"mar_vermelho": ["mar vermelho"], "egito": ["egito"], "jope": ["jope"], "ninive": ["nínive"], "tarsis": ["társis"], "mar_grande": ["mar grande"], "ur": ["ur"], "hara": ["harã"], "canaa": ["canaã"], "siquem": ["siquém"]},
+ "casos": [
+  {"id": "exodo14", "tema": "A travessia do mar", "referencia": "Êxodo 14:9-28",
+   "fatos": [
+    {"id": "F1", "texto": "O exército do Egito alcança Israel acampado junto ao mar.", "chaves": [["exército", "egípci", "egito", "faraó"], ["=mar"]]},
+    {"id": "F2", "texto": "O povo sente muito medo.", "chaves": [["medo", "teme", "temor", "terror", "pavor", "apavor", "assust"]]},
+    {"id": "F3", "texto": "Moisés estende a mão sobre o mar.", "chaves": [["moisés"], ["=mão"]]},
+    {"id": "F4", "texto": "O Senhor faz soprar um forte vento do leste durante toda a noite.", "chaves": [["vento"], ["noite"]]},
+    {"id": "F5", "texto": "As águas se dividem.", "chaves": [["água", "=mar"], ["divid", "abre", "abri", "separ", "part"]]},
+    {"id": "F6", "texto": "Israel atravessa pelo meio do mar em terra seca.", "chaves": [["sec", "enxut"]]},
+    {"id": "F7", "texto": "De manhã as águas voltam e cobrem o exército do Egito.", "chaves": [["volt", "retorn", "fech"], ["cobr", "engol", "exército", "egípci"]]}],
+   "narracao": ["O exército do Egito alcança Israel à beira do mar.", "O povo treme de medo.", "Moisés estende a mão sobre as águas.", "Um forte vento do leste sopra a noite inteira.", "O Mar Vermelho se abre.", "Israel atravessa em terra seca.", "De manhã, as águas voltam e cobrem o exército."],
+   "lugares_por_frase": {"1": "egito", "5": "mar_vermelho"}},
+  {"id": "jonas1", "tema": "A fuga de Jonas", "referencia": "Jonas 1:1-17",
+   "fatos": [
+    {"id": "F1", "texto": "Deus manda Jonas ir a Nínive.", "chaves": [["jonas"], ["nínive"]]},
+    {"id": "F2", "texto": "Jonas foge para Társis.", "chaves": [["társis"]]},
+    {"id": "F3", "texto": "Ele desce a Jope e embarca em um navio.", "chaves": [["jope"], ["navio", "barco", "embarc"]]},
+    {"id": "F4", "texto": "Deus envia um grande vento, e a tempestade ameaça partir o navio.", "chaves": [["vento", "tempestade"]]},
+    {"id": "F5", "texto": "Os marinheiros jogam a carga ao mar.", "chaves": [["marinheiro", "tripula"], ["carga"]]},
+    {"id": "F6", "texto": "Jonas pede que o lancem ao mar, e eles o lançam.", "chaves": [["lanç", "jog", "atir"]]},
+    {"id": "F7", "texto": "O mar se acalma.", "chaves": [["acalm", "calm", "aquiet", "seren", "cess"]]},
+    {"id": "F8", "texto": "Um grande peixe engole Jonas, que fica ali três dias e três noites.", "chaves": [["peixe"], ["três"]]}],
+   "narracao": ["Deus manda Jonas ir a Nínive.", "Jonas foge para Társis, no rumo oposto.", "Em Jope, ele embarca em um navio.", "Um grande vento levanta a tempestade.", "Os marinheiros jogam a carga ao mar.", "Jonas pede que o lancem nas águas, e o mar se acalma.", "Um grande peixe engole Jonas por três dias e três noites."],
+   "lugares_por_frase": {"1": "ninive", "2": "tarsis", "3": "jope"}},
+  {"id": "genesis12", "tema": "A viagem de Abrão", "referencia": "Gênesis 11:31 a 12:7",
+   "fatos": [
+    {"id": "F1", "texto": "Tera sai de Ur dos caldeus com Abrão, Sarai e Ló, rumo a Canaã.", "chaves": [["=tera"], ["=ur"]]},
+    {"id": "F2", "texto": "Eles param em Harã e moram ali.", "chaves": [["harã"]]},
+    {"id": "F3", "texto": "Tera morre em Harã.", "chaves": [["morr", "falec"]]},
+    {"id": "F4", "texto": "Deus manda Abrão deixar sua terra e seus parentes e ir para a terra que ele mostraria.", "chaves": [["abrão"], ["terra"]]},
+    {"id": "F5", "texto": "Abrão parte aos setenta e cinco anos.", "chaves": [["setenta e cinco", "75"]]},
+    {"id": "F6", "texto": "Ele chega a Canaã e atravessa a terra até Siquém.", "chaves": [["canaã", "siquém"]]},
+    {"id": "F7", "texto": "Deus promete dar aquela terra à descendência de Abrão.", "chaves": [["promet", "promess"], ["descend", "filho"]]},
+    {"id": "F8", "texto": "Abrão constrói ali um altar.", "chaves": [["altar"]]}],
+   "narracao": ["Tera deixa Ur com Abrão, Sarai e Ló.", "A família para em Harã, e ali Tera morre.", "Deus manda Abrão deixar sua terra e seus parentes.", "Abrão parte aos setenta e cinco anos.", "Ele entra em Canaã e segue até Siquém.", "Deus promete aquela terra à sua descendência.", "Abrão constrói ali um altar."],
+   "lugares_por_frase": {"1": "ur", "2": "hara", "5": "siquem"}}
+ ]
+}

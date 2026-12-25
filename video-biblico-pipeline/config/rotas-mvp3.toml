@@ -1,0 +1,348 @@
+# Registros de qualificação do MVP3, sessão 01. Leitura: docs/mvp3/sessions/SESSION-01-HYBRID-ENGINE.md
+# Só metadados: não liga provedor, não guarda chave e não é lido pelo pipeline ainda.
+# quality_score vai de 0 a 1. base_da_nota diz de onde veio; 0.0 com base "sem nota" não é nota zero, é ausência de prova.
+# Preço e termos vencem de propósito. Vencido, o roteador bloqueia até alguém conferir de novo.
+
+[orcamento]                       # por episódio
+max_custo_brl = 0.0
+max_chamadas_llm = 2
+max_tokens_estimados = 6000
+max_tentativas_por_etapa = 2
+
+[[tarefas]]
+id = "fatos"
+capacidade = "text"
+operacao = "extrair_fatos"
+qualidade_minima = 0.8
+estado = "NAO_QUALIFICADA"
+limite = "Os fatos do teste foram escritos à mão. Falta provar a passagem do tema aos fatos."
+se_falhar = "parar: o Founder confirma a lista de fatos do episodio (sessao 05)"
+tokens_por_chamada = 3000
+chamadas_maximas = 0
+
+[[tarefas]]
+id = "roteiro"
+capacidade = "text"
+operacao = "escrever_roteiro"
+qualidade_minima = 0.8
+estado = "QUALIFICADA_COM_LIMITE"
+limite = "Três casos. A conferência por código não percebe contradição: a leitura do Founder continua obrigatória."
+se_falhar = "repetir uma vez com os erros; depois parar"
+tokens_por_chamada = 3000
+chamadas_maximas = 2
+
+[[tarefas]]
+id = "plano_cenas"
+capacidade = "text"
+operacao = "planejar_cenas"
+qualidade_minima = 0.8
+estado = "QUALIFICADA_COM_LIMITE"
+limite = "Regras escritas sobre os mesmos três casos. Falta testar com frases novas."
+se_falhar = "parar e mostrar a frase sem regra"
+tokens_por_chamada = 3000
+chamadas_maximas = 0
+
+[[tarefas]]
+id = "cena_animada"
+capacidade = "video_production"
+operacao = "animar_cena"
+qualidade_minima = 0.8
+estado = "QUALIFICADA_COM_LIMITE"
+limite = "Nota 4 dada a seis cenas dirigidas à mão, só do Mar Vermelho. O código ainda não aceita outro lugar."
+se_falhar = "parar; nunca trocar por imagem parada"
+
+[[tarefas]]
+id = "voz"
+capacidade = "voice"
+operacao = "narrar"
+qualidade_minima = 0.8
+estado = "QUALIFICADA_COM_LIMITE"
+limite = "Um episódio original de até 60 s, com autorização para os textos exatos. Direito comercial pendente."
+se_falhar = "esperar a cota ou parar; nunca trocar de voz sozinho"
+exige_autorizacao = true
+
+[[tarefas]]
+id = "legenda"
+capacidade = "video_production"
+operacao = "temporizar_legenda"
+qualidade_minima = 0.8
+estado = "QUALIFICADA"
+limite = "Vale com uma gravação por cena, como o motor já faz."
+se_falhar = "uma frase por cena"
+
+[[tarefas]]
+id = "som"
+capacidade = "audio"
+operacao = "ambientar"
+qualidade_minima = 0.8
+estado = "QUALIFICADA_COM_LIMITE"
+limite = "Passou só na parte técnica. A trilha do teste foi sincronizada à mão e não está no motor."
+se_falhar = "seguir so com a voz e avisar no relatorio"
+
+[[tarefas]]
+id = "montagem"
+capacidade = "video_production"
+operacao = "montar_episodio"
+qualidade_minima = 0.8
+estado = "QUALIFICADA"
+limite = "Dois clipes Atlas montados pelo render atual, com narração silenciosa."
+se_falhar = "parar e guardar os clipes prontos"
+
+# --- opções: roteiro
+[multimodal.providers.gemma-12b]
+tipo = "LLM"
+model_id = "gemma4:12b"
+enabled = true
+capabilities = ["text"]
+operations = ["escrever_roteiro"]
+quality_score = 1.0
+base_da_nota = "3 de 3 casos aceitos em até duas tentativas, regra v2"
+commercial_use = true
+commercial_terms_source = "https://ollama.com/library/gemma4"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.gemma-e4b]
+tipo = "SLM"
+model_id = "gemma4:e4b"
+enabled = true
+capabilities = ["text"]
+operations = ["escrever_roteiro"]
+quality_score = 0.67
+base_da_nota = "2 de 3; em Jonas escreveu que ele obedece, mas foge"
+commercial_use = true
+commercial_terms_source = "https://ollama.com/library/gemma4"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.gemma-e2b]
+tipo = "SLM"
+model_id = "gemma4:e2b"
+enabled = true
+capabilities = ["text"]
+operations = ["escrever_roteiro"]
+quality_score = 0.67
+base_da_nota = "2 de 3; em Gênesis tirou Tera da saída de Ur"
+commercial_use = true
+commercial_terms_source = "https://ollama.com/library/gemma4"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+# --- opções: plano de cenas
+[multimodal.providers.regras-cenas]
+tipo = "codigo"
+model_id = "regras-s01"
+enabled = true
+capabilities = ["text"]
+operations = ["planejar_cenas"]
+quality_score = 1.0
+base_da_nota = "3 de 3 na forma e na leitura; mesmos casos usados para escrever as regras"
+commercial_use = true
+commercial_terms_source = "codigo do proprio repositorio"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.gemma-12b-cenas]
+tipo = "LLM"
+model_id = "gemma4:12b"
+enabled = true
+capabilities = ["text"]
+operations = ["planejar_cenas"]
+quality_score = 0.33
+base_da_nota = "3 de 3 na forma; 1 de 3 na leitura"
+commercial_use = true
+commercial_terms_source = "https://ollama.com/library/gemma4"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.gemma-e4b-cenas]
+tipo = "SLM"
+model_id = "gemma4:e4b"
+enabled = true
+capabilities = ["text"]
+operations = ["planejar_cenas"]
+quality_score = 0.33
+base_da_nota = "3 de 3 na forma; 1 de 3 na leitura"
+commercial_use = true
+commercial_terms_source = "https://ollama.com/library/gemma4"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.gemma-e2b-cenas]
+tipo = "SLM"
+model_id = "gemma4:e2b"
+enabled = true
+capabilities = ["text"]
+operations = ["planejar_cenas"]
+quality_score = 0.0
+base_da_nota = "0 de 3 na forma"
+commercial_use = true
+commercial_terms_source = "https://ollama.com/library/gemma4"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+# --- opções: cena animada
+[multimodal.providers.atlas]
+tipo = "codigo"
+model_id = "g0-prototipo"
+enabled = true
+capabilities = ["video_production"]
+operations = ["animar_cena"]
+quality_score = 0.8
+base_da_nota = "Founder, 4 de 5 (G0)"
+commercial_use = true
+commercial_terms_source = "codigo proprio; Natural Earth em dominio publico; fontes OFL"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.pintura]
+tipo = "codigo"
+model_id = "g0-prototipo-pintura"
+enabled = true
+capabilities = ["video_production"]
+operations = ["animar_cena"]
+quality_score = 0.6
+base_da_nota = "Founder, 3 de 5 (G0)"
+commercial_use = true
+commercial_terms_source = "codigo do proprio repositorio"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.ltx-2b]
+tipo = "especializada"
+model_id = "ltx-2b-0.9.8"
+enabled = true
+capabilities = ["video_production"]
+operations = ["animar_cena"]
+quality_score = 0.0
+base_da_nota = "sem nota do Founder"
+commercial_use = false
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "GPU gratuita do Colab; cota nao garantida", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.wan-2-2]
+tipo = "especializada"
+model_id = "wan2.2-ti2v-5b-q6"
+enabled = true
+capabilities = ["video_production"]
+operations = ["animar_cena"]
+quality_score = 0.0
+base_da_nota = "sem nota do Founder"
+commercial_use = false
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "GPU gratuita do Colab; cota nao garantida", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.minimax-h3]
+tipo = "especializada"
+model_id = "minimax-h3"
+enabled = false
+capabilities = ["video_production"]
+operations = ["animar_cena"]
+quality_score = 0.0
+base_da_nota = "sem nota; licença exclui EUA, UE, Reino Unido e Coreia do Sul"
+commercial_use = false
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "GPU gratuita do Colab; cota nao garantida", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+# --- opções: voz. O preço vence antes da virada de tabela que o Google anuncia para 01/01/2027.
+[multimodal.providers.charon]
+tipo = "especializada"
+model_id = "gemini-3.8-flash-tts"
+enabled = true
+capabilities = ["voice"]
+operations = ["narrar"]
+quality_score = 0.8
+base_da_nota = "Founder, 4 de 5 (Voice Lab)"
+commercial_use = false
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "https://ai.google.dev/gemini-api/docs/pricing", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2026-12-31T23:59:59-03:00" }
+
+[multimodal.providers.kokoro]
+tipo = "especializada"
+model_id = "kokoro-v1.0"
+enabled = true
+capabilities = ["voice"]
+operations = ["narrar"]
+quality_score = 0.6
+base_da_nota = "Founder, 3 de 5"
+commercial_use = true
+commercial_terms_source = "https://huggingface.co/hexgrad/Kokoro-82M"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+# --- opções: legenda, som e montagem
+[multimodal.providers.legenda-por-cena]
+tipo = "codigo"
+model_id = "vbp.captions"
+enabled = true
+capabilities = ["video_production"]
+operations = ["temporizar_legenda"]
+quality_score = 1.0
+base_da_nota = "erro médio de 0,28 s e máximo de 0,48 s; teto 0,5 s"
+commercial_use = true
+commercial_terms_source = "codigo do proprio repositorio"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.legenda-episodio]
+tipo = "codigo"
+model_id = "proporcional-episodio"
+enabled = true
+capabilities = ["video_production"]
+operations = ["temporizar_legenda"]
+quality_score = 0.0
+base_da_nota = "erro máximo de 0,96 s; acima do teto"
+commercial_use = true
+commercial_terms_source = "codigo do proprio repositorio"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.som-ambiente]
+tipo = "codigo"
+model_id = "vbp.sound_bed"
+enabled = true
+capabilities = ["audio"]
+operations = ["ambientar"]
+quality_score = 1.0
+base_da_nota = "só técnica; sem nota artística"
+commercial_use = true
+commercial_terms_source = "codigo do proprio repositorio"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.trilha-g0]
+tipo = "codigo"
+model_id = "g0-som"
+enabled = true
+capabilities = ["audio"]
+operations = ["ambientar"]
+quality_score = 0.0
+base_da_nota = "tempos marcados à mão; não automatizada"
+commercial_use = true
+commercial_terms_source = "codigo do proprio repositorio"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }
+
+[multimodal.providers.ffmpeg]
+tipo = "codigo"
+model_id = "vbp.renderers.ffmpeg"
+enabled = true
+capabilities = ["video_production"]
+operations = ["montar_episodio"]
+quality_score = 1.0
+base_da_nota = "só técnica; clipes Atlas montados e decodificados"
+commercial_use = true
+commercial_terms_source = "codigo do proprio repositorio"
+commercial_terms_verified_at = "2026-12-25T00:00:00-03:00"
+commercial_terms_valid_until = "2027-01-24T23:59:59-03:00"
+price = { estimated_cost = "0", currency = "BRL", unit = "episodio", source = "execucao local; sem cobranca", verified_at = "2026-12-25T00:00:00-03:00", valid_until = "2027-01-24T23:59:59-03:00" }

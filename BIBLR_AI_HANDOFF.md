@@ -1,5 +1,7 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
+> **25/12/2026 — entrega ativa BIBLR-MVP3-ENGINE-001 (AVP).** Sessão 01 aguardando revisão do owner: [relatório](video-biblico-pipeline/docs/mvp3/sessions/SESSION-01-HYBRID-ENGINE.md). O registro abaixo sobre o MVP 2 é histórico.
+
 > **24/12/2026 — MVP 2 encerrado por decisão do owner.** Leia primeiro o [registro de encerramento](video-biblico-pipeline/docs/checkpoints/MVP2-CLOSURE-2026-12-24.md). Nenhum desenvolvimento autorizado.
 
 > **24/12/2026 — entrega ativa BIBLR-ENGINE-HOMOLOGATION-001 (AVP #73).** Homologar o motor existente. B1: licença e relatório bloqueiam o envio LIVE. B2: legenda visível e enquadramento, desligados por padrão. B3: rota gratuita da Charon para um episódio, desligada por padrão. B4: Estúdio vertical com parada no roteiro. B5: narração longa demais é cortada por frases inteiras. Estado em [CURRENT](video-biblico-pipeline/docs/checkpoints/CURRENT.md). Os registros abaixo são históricos.

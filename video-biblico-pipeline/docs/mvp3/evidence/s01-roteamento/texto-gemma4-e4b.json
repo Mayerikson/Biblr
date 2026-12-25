@@ -1,0 +1,580 @@
+{
+ "casos": "s01-texto-v1",
+ "modelo": "gemma4:e4b",
+ "orcamento": {
+  "limits": {
+   "llm_calls": 12,
+   "tokens_est": 60000,
+   "cost_brl": 0.0,
+   "retries_per_stage": 0,
+   "scenes": 120,
+   "seconds": 2400
+  },
+  "used": {
+   "llm_calls": 8,
+   "tokens_est": 18751,
+   "cost_brl": 0.0
+  },
+  "elapsed_s": 277.81
+ },
+ "linhas": [
+  {
+   "tarefa": "roteiro",
+   "caso": "exodo14",
+   "passou": true,
+   "tentativas": [
+    {
+     "segundos": 37.5,
+     "erros": [],
+     "saida": {
+      "frases": [
+       {
+        "fato": "F1",
+        "texto": "O exército do Egito alcança Israel. Eles estão acampados junto ao mar."
+       },
+       {
+        "fato": "F2",
+        "texto": "O povo sente um medo profundo. O pavor toma conta de todos."
+       },
+       {
+        "fato": "F3",
+        "texto": "Moisés estende a mão sobre o mar. Um sinal de poder se manifesta."
+       },
+       {
+        "fato": "F4",
+        "texto": "O Senhor faz soprar um forte vento do leste. Este vento sopra durante toda a noite."
+       },
+       {
+        "fato": "F5",
+        "texto": "As águas se dividem. O mar se abre diante deles."
+       },
+       {
+        "fato": "F6",
+        "texto": "Israel atravessa pelo meio do mar. Eles caminham em terra seca."
+       },
+       {
+        "fato": "F7",
+        "texto": "De manhã, as águas voltam. Elas cobrem o exército do Egito."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "tarefa": "roteiro",
+   "caso": "jonas1",
+   "passou": false,
+   "tentativas": [
+    {
+     "segundos": 34.0,
+     "erros": [
+      "84 palavras; o total deve ficar entre 85 e 125"
+     ],
+     "saida": {
+      "frases": [
+       {
+        "fato": "F1",
+        "texto": "Deus ordena a Jonas ir a Nínive. Ele obedece, mas foge."
+       },
+       {
+        "fato": "F2",
+        "texto": "Jonas foge para Társis. Ele busca um caminho distante."
+       },
+       {
+        "fato": "F3",
+        "texto": "Ele desce a Jope. Ali, embarca em um navio."
+       },
+       {
+        "fato": "F4",
+        "texto": "Deus envia um grande vento. A tempestade ameaça partir o navio."
+       },
+       {
+        "fato": "F5",
+        "texto": "Os marinheiros jogam a carga ao mar. O caos se instala."
+       },
+       {
+        "fato": "F6",
+        "texto": "Jonas pede que o lancem ao mar. Eles o lançam nas águas."
+       },
+       {
+        "fato": "F7",
+        "texto": "O mar se acalma subitamente. A fúria cessa."
+       },
+       {
+        "fato": "F8",
+        "texto": "Um grande peixe engole Jonas. Ele permanece ali três dias e três noites."
+       }
+      ]
+     }
+    },
+    {
+     "segundos": 27.7,
+     "erros": [
+      "F3 não foi contado: Ele desce a Jope e embarca em um navio.",
+      "82 palavras; o total deve ficar entre 85 e 125"
+     ],
+     "saida": {
+      "frases": [
+       {
+        "fato": "F1",
+        "texto": "Deus comanda Jonas a ir a Nínive."
+       },
+       {
+        "fato": "ligacao",
+        "texto": "Contudo, Jonas desobedece ao chamado divino."
+       },
+       {
+        "fato": "F2",
+        "texto": "Ele foge, buscando o porto de Társis."
+       },
+       {
+        "fato": "ligacao",
+        "texto": "Posteriormente, ele desce a Jope."
+       },
+       {
+        "fato": "F3",
+        "texto": "Jonas embarca em um navio que zarpa."
+       },
+       {
+        "fato": "F4",
+        "texto": "Deus envia um vento forte. A tempestade ameaça destruir o navio."
+       },
+       {
+        "fato": "F5",
+        "texto": "Os marinheiros jogam a carga ao mar."
+       },
+       {
+        "fato": "F6",
+        "texto": "Jonas pede que o lancem ao mar. Eles obedecem e o lançam."
+       },
+       {
+        "fato": "F7",
+        "texto": "Imediatamente, o mar se acalma completamente."
+       },
+       {
+        "fato": "F8",
+        "texto": "Um grande peixe engole Jonas. Ele permanece ali por três dias e três noites."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "tarefa": "roteiro",
+   "caso": "genesis12",
+   "passou": true,
+   "tentativas": [
+    {
+     "segundos": 36.8,
+     "erros": [],
+     "saida": {
+      "frases": [
+       {
+        "fato": "F1",
+        "texto": "Tera parte de Ur dos caldeus. Abrão, Sarai e Ló seguem para Canaã."
+       },
+       {
+        "fato": "F2",
+        "texto": "Eles param em Harã. Ali, eles moram por um tempo."
+       },
+       {
+        "fato": "F3",
+        "texto": "Tera morre em Harã. A jornada continua para Abrão."
+       },
+       {
+        "fato": "F4",
+        "texto": "Deus manda Abrão deixar sua terra. Ele deve ir para a terra que Deus mostrará."
+       },
+       {
+        "fato": "F5",
+        "texto": "Abrão parte aos setenta e cinco anos. Ele inicia sua grande peregrinação."
+       },
+       {
+        "fato": "F6",
+        "texto": "Ele chega a Canaã. Abrão atravessa a terra até Siquém."
+       },
+       {
+        "fato": "F7",
+        "texto": "Deus promete dar aquela terra. A promessa é para a descendência de Abrão."
+       },
+       {
+        "fato": "F8",
+        "texto": "Abrão constrói ali um altar. Ele estabelece seu lugar de adoração."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "tarefa": "cenas",
+   "caso": "exodo14",
+   "passou": true,
+   "tentativas": [
+    {
+     "segundos": 39.1,
+     "erros": [],
+     "saida": {
+      "cenas": [
+       {
+        "frases": [
+         1
+        ],
+        "camera": "deslizar",
+        "lugares": [
+         "egito",
+         "mar_vermelho"
+        ],
+        "elementos": [
+         "exercito",
+         "povo"
+        ]
+       },
+       {
+        "frases": [
+         2
+        ],
+        "camera": "aproximar",
+        "lugares": [
+         "mar_vermelho"
+        ],
+        "elementos": [
+         "povo"
+        ]
+       },
+       {
+        "frases": [
+         3
+        ],
+        "camera": "seguir_rota",
+        "lugares": [
+         "mar_vermelho"
+        ],
+        "elementos": [
+         "personagem",
+         "mar_abre"
+        ]
+       },
+       {
+        "frases": [
+         4
+        ],
+        "camera": "afastar",
+        "lugares": [
+         "mar_vermelho"
+        ],
+        "elementos": [
+         "vento"
+        ]
+       },
+       {
+        "frases": [
+         5,
+         6
+        ],
+        "camera": "deslizar",
+        "lugares": [
+         "mar_vermelho"
+        ],
+        "elementos": [
+         "mar_abre",
+         "rota"
+        ]
+       },
+       {
+        "frases": [
+         7
+        ],
+        "camera": "aproximar",
+        "lugares": [
+         "mar_vermelho"
+        ],
+        "elementos": [
+         "mar_fecha",
+         "exercito"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "tarefa": "cenas",
+   "caso": "jonas1",
+   "passou": true,
+   "tentativas": [
+    {
+     "segundos": 46.6,
+     "erros": [
+      "cada frase deve aparecer uma vez, na ordem"
+     ],
+     "saida": {
+      "cenas": [
+       {
+        "frases": [
+         "1. Deus manda Jonas ir a Nínive."
+        ],
+        "camera": "deslizar",
+        "lugares": [
+         "ninive"
+        ],
+        "elementos": [
+         "personagem",
+         "rota"
+        ]
+       },
+       {
+        "frases": [
+         "2. Jonas foge para Társis, no rumo oposto."
+        ],
+        "camera": "seguir_rota",
+        "lugares": [
+         "tarsis"
+        ],
+        "elementos": [
+         "personagem",
+         "rota"
+        ]
+       },
+       {
+        "frases": [
+         "3. Em Jope, ele embarca em um navio."
+        ],
+        "camera": "aproximar",
+        "lugares": [
+         "jope"
+        ],
+        "elementos": [
+         "navio",
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         "4. Um grande vento levanta a tempestade.",
+         "5. Os marinheiros jogam a carga ao mar."
+        ],
+        "camera": "afastar",
+        "lugares": [
+         "mar_grande"
+        ],
+        "elementos": [
+         "vento",
+         "ondas",
+         "navio"
+        ]
+       },
+       {
+        "frases": [
+         "6. Jonas pede que o lancem nas águas, e o mar se acalma."
+        ],
+        "camera": "deslizar",
+        "lugares": [
+         "mar_grande"
+        ],
+        "elementos": [
+         "ondas",
+         "mar_fecha"
+        ]
+       },
+       {
+        "frases": [
+         "7. Um grande peixe engole Jonas por três dias e três noites."
+        ],
+        "camera": "aproximar",
+        "lugares": [
+         "mar_grande"
+        ],
+        "elementos": [
+         "peixe",
+         "personagem"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "segundos": 20.1,
+     "erros": [],
+     "saida": {
+      "cenas": [
+       {
+        "frases": [
+         1
+        ],
+        "camera": "deslizar",
+        "lugares": [
+         "ninive"
+        ],
+        "elementos": [
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         2
+        ],
+        "camera": "seguir_rota",
+        "lugares": [
+         "tarsis"
+        ],
+        "elementos": [
+         "rota"
+        ]
+       },
+       {
+        "frases": [
+         3
+        ],
+        "camera": "aproximar",
+        "lugares": [
+         "jope"
+        ],
+        "elementos": [
+         "navio"
+        ]
+       },
+       {
+        "frases": [
+         4
+        ],
+        "camera": "afastar",
+        "lugares": [
+         "mar_grande"
+        ],
+        "elementos": [
+         "vento",
+         "ondas"
+        ]
+       },
+       {
+        "frases": [
+         5
+        ],
+        "camera": "deslizar",
+        "lugares": [
+         "mar_grande"
+        ],
+        "elementos": [
+         "ondas"
+        ]
+       },
+       {
+        "frases": [
+         6
+        ],
+        "camera": "seguir_rota",
+        "lugares": [
+         "mar_grande"
+        ],
+        "elementos": [
+         "mar_fecha"
+        ]
+       },
+       {
+        "frases": [
+         7
+        ],
+        "camera": "aproximar",
+        "lugares": [
+         "mar_grande"
+        ],
+        "elementos": [
+         "peixe"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "tarefa": "cenas",
+   "caso": "genesis12",
+   "passou": true,
+   "tentativas": [
+    {
+     "segundos": 35.8,
+     "erros": [],
+     "saida": {
+      "cenas": [
+       {
+        "frases": [
+         1
+        ],
+        "camera": "deslizar",
+        "lugares": [
+         "ur"
+        ],
+        "elementos": [
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         2
+        ],
+        "camera": "afastar",
+        "lugares": [
+         "hara"
+        ],
+        "elementos": [
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         3
+        ],
+        "camera": "seguir_rota",
+        "lugares": [],
+        "elementos": [
+         "rota"
+        ]
+       },
+       {
+        "frases": [
+         4
+        ],
+        "camera": "aproximar",
+        "lugares": [],
+        "elementos": [
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         5,
+         6
+        ],
+        "camera": "deslizar",
+        "lugares": [
+         "canaa",
+         "siquem"
+        ],
+        "elementos": [
+         "rota"
+        ]
+       },
+       {
+        "frases": [
+         7
+        ],
+        "camera": "seguir_rota",
+        "lugares": [
+         "siquem"
+        ],
+        "elementos": [
+         "altar"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

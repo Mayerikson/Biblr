@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 01: rotas qualificadas
+
+[Relatório](../mvp3/sessions/SESSION-01-HYBRID-ENGINE.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. O motor atual montou dois clipes Atlas com legenda e som, com narração silenciosa. Tarefas qualificadas em `config/rotas-mvp3.toml`; demonstração em `scripts/mvp3_routes.py`. Roteiro: Gemma 4 12B, com leitura obrigatória do Founder. Cenas, mapa, legenda, som e montagem: código. Tema para fatos: não qualificado. Voz Charon: aguarda autorização. Próxima ação única: owner revisar o PR da sessão 01.
+
 ## 2026-12-24 — Encerramento do MVP 2
 
 [Registro completo](MVP2-CLOSURE-2026-12-24.md). Decisão do owner, efetiva ao integrar esta PR: o MVP 2 termina sem o resultado desejado, porque entrega imagens com movimento de câmera e não vídeo. O roteiro fiel à história aprovada fica como defeito documentado, sem correção agora. Nenhum desenvolvimento autorizado. Uma próxima fase só deveria começar depois de o owner dar nota 4 ou mais a um clipe com movimento real. `independent: false`. Próxima ação única: owner decidir a próxima entrega no AVP.

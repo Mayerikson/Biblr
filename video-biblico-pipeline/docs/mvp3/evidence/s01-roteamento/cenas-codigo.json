@@ -1,0 +1,294 @@
+{
+ "casos": "s01-texto-v1",
+ "modelo": "codigo",
+ "linhas": [
+  {
+   "tarefa": "cenas",
+   "caso": "exodo14",
+   "passou": true,
+   "tentativas": [
+    {
+     "erros": [],
+     "saida": {
+      "cenas": [
+       {
+        "frases": [
+         1
+        ],
+        "camera": "aproximar",
+        "lugares": [
+         "egito"
+        ],
+        "elementos": [
+         "exercito",
+         "povo",
+         "ondas"
+        ]
+       },
+       {
+        "frases": [
+         2
+        ],
+        "camera": "afastar",
+        "lugares": [],
+        "elementos": [
+         "povo"
+        ]
+       },
+       {
+        "frases": [
+         3
+        ],
+        "camera": "deslizar",
+        "lugares": [],
+        "elementos": [
+         "ondas",
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         4
+        ],
+        "camera": "aproximar",
+        "lugares": [],
+        "elementos": [
+         "vento"
+        ]
+       },
+       {
+        "frases": [
+         5
+        ],
+        "camera": "afastar",
+        "lugares": [
+         "mar_vermelho"
+        ],
+        "elementos": [
+         "mar_abre",
+         "ondas"
+        ]
+       },
+       {
+        "frases": [
+         6
+        ],
+        "camera": "deslizar",
+        "lugares": [],
+        "elementos": [
+         "povo",
+         "rota"
+        ]
+       },
+       {
+        "frases": [
+         7
+        ],
+        "camera": "aproximar",
+        "lugares": [],
+        "elementos": [
+         "mar_fecha",
+         "exercito",
+         "ondas"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "tarefa": "cenas",
+   "caso": "jonas1",
+   "passou": true,
+   "tentativas": [
+    {
+     "erros": [],
+     "saida": {
+      "cenas": [
+       {
+        "frases": [
+         1
+        ],
+        "camera": "seguir_rota",
+        "lugares": [
+         "ninive"
+        ],
+        "elementos": [
+         "rota",
+         "luz",
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         2
+        ],
+        "camera": "seguir_rota",
+        "lugares": [
+         "tarsis"
+        ],
+        "elementos": [
+         "rota",
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         3
+        ],
+        "camera": "deslizar",
+        "lugares": [
+         "jope"
+        ],
+        "elementos": [
+         "navio"
+        ]
+       },
+       {
+        "frases": [
+         4
+        ],
+        "camera": "aproximar",
+        "lugares": [],
+        "elementos": [
+         "vento"
+        ]
+       },
+       {
+        "frases": [
+         5
+        ],
+        "camera": "afastar",
+        "lugares": [],
+        "elementos": [
+         "navio",
+         "ondas"
+        ]
+       },
+       {
+        "frases": [
+         6
+        ],
+        "camera": "deslizar",
+        "lugares": [],
+        "elementos": [
+         "ondas",
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         7
+        ],
+        "camera": "aproximar",
+        "lugares": [],
+        "elementos": [
+         "peixe",
+         "personagem"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "tarefa": "cenas",
+   "caso": "genesis12",
+   "passou": true,
+   "tentativas": [
+    {
+     "erros": [],
+     "saida": {
+      "cenas": [
+       {
+        "frases": [
+         1
+        ],
+        "camera": "seguir_rota",
+        "lugares": [
+         "ur"
+        ],
+        "elementos": [
+         "rota",
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         2
+        ],
+        "camera": "afastar",
+        "lugares": [
+         "hara"
+        ],
+        "elementos": [
+         "povo",
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         3
+        ],
+        "camera": "deslizar",
+        "lugares": [],
+        "elementos": [
+         "rota",
+         "luz",
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         4
+        ],
+        "camera": "aproximar",
+        "lugares": [],
+        "elementos": [
+         "rota",
+         "personagem"
+        ]
+       },
+       {
+        "frases": [
+         5
+        ],
+        "camera": "seguir_rota",
+        "lugares": [
+         "canaa",
+         "siquem"
+        ],
+        "elementos": [
+         "rota"
+        ]
+       },
+       {
+        "frases": [
+         6
+        ],
+        "camera": "deslizar",
+        "lugares": [],
+        "elementos": [
+         "luz"
+        ]
+       },
+       {
+        "frases": [
+         7
+        ],
+        "camera": "aproximar",
+        "lugares": [],
+        "elementos": [
+         "altar",
+         "personagem"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
