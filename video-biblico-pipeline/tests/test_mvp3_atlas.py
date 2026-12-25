@@ -314,3 +314,44 @@ def test_scene_2_walks_at_the_pace_of_scene_1():
     for figure in scene["figuras"]:
         way = atlas.Arrival(scene, path, figure)
         assert .8 < (way.end - way.begin) / way.pace / (way.stop - way.brake / 2) < .95  # a cena 1 tem 0,86; a revisão 1 tinha 1,3
+
+
+def test_scene_5_draws_equal_families_everywhere_and_then_leaves_them_still():
+    scene = atlas.load(S08 / "cena-5.json")
+    assert atlas.check(scene) == [] and scene["quadros"] == 243
+    assert scene["rota_oculta"] and scene["rotulos"] == [] and [f["id"] for f in scene["figuras"]] == ["abrao"]
+    crowd, plan = atlas.families(scene), scene["familias"]
+    assert crowd == atlas.families(scene) and len(crowd) > 80  # sempre as mesmas
+    assert all(set(q) == {"lon", "lat", "longe", "comeca_s"} for q in crowd)  # nenhuma tem tamanho, cor ou nome próprio
+    lon0, lat0 = plan["a_partir_de"]
+    assert all(sum((q["lon"] > lon0) == east and (q["lat"] > lat0) == north for q in crowd) >= 8 for east in (0, 1) for north in (0, 1))  # em todas as direções
+    last = atlas.View(scene, 8.0)
+    spots = [last.at(q["lon"], q["lat"]) for q in crowd]
+    assert any(x < 40 for x, _ in spots) and any(x > 1880 for x, _ in spots) and any(y > 1040 for _, y in spots)  # saem pelas bordas
+
+
+def test_scene_6_marches_where_it_faces_with_the_full_step():
+    scene = atlas.load(S08 / "cena-6.json")
+    assert atlas.check(scene) == [] and scene["quadros"] == 204
+    assert [f["id"] for f in scene["figuras"]] == ["abrao", "sarai", "lo"]
+    path = atlas.Path_(scene)
+    rows = [atlas.walkers(scene, path, atlas.View(scene, n / 30)) for n in range(204)]
+    for before, now in zip(rows, rows[1:]):
+        for a, b in zip(before, now):
+            assert b["gone"] > a["gone"] and any(p[2] == 0 for p in b["pes"])
+            assert all(abs(p[3] - q[3]) < 1e-9 for p, q in zip(a["pes"], b["pes"]) if p[2] == q[2] == 0)
+    way = atlas.Path_(scene, scene["marcha"]["trilha"])
+    for w in rows[0] + rows[-1]:
+        (x0, y0), (x1, y1) = way.at(w["gone"] - .1), way.at(w["gone"] + .1)
+        assert x1 < x0 and abs(y1 - y0) < .5 * abs(x1 - x0)  # para a esquerda, para onde olham, sem descer de lado
+
+
+def _crowded(a): a["familias"]["espaco_graus"] = .5
+def _slow_families(a): a["familias"]["termina_s"] = 7.6
+
+
+@pytest.mark.parametrize("change,reason", [(_crowded, "umas sobre as outras"), (_slow_families, "não terminam")])
+def test_bad_families_are_refused(change, reason):
+    data, test = lote(5)
+    change(test["ajustes"])
+    assert any(reason in error for error in atlas.check(atlas.join(data, test)))

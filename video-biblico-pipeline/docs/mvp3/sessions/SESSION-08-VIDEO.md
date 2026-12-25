@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. O lote 3 também: **nota 4** para as cenas 2, 3 e 4, depois de correções nas cenas 2 e 4. As cenas 5 e 6 não foram feitas.
+**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. O lote 3 também: **nota 4** para as cenas 2, 3 e 4, depois de correções nas cenas 2 e 4. O lote 4, com as cenas 5 e 6, está pronto e espera as notas. Com ele, as nove cenas estão feitas.
 
 | Item | Valor |
 |---|---|
@@ -12,6 +12,49 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 | Independência | `independent: false`: o Claude escreveu o código, conferiu e fez este relatório |
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
+
+## Lote 4: cenas 5 e 6
+
+![Seis momentos da cena 5](../evidence/s08-video/folha-cena-5.jpg)
+
+![Seis momentos da cena 6](../evidence/s08-video/folha-cena-6.jpg)
+
+**Cena 5.** Abrão, com cor, está sozinho no mapa. Contornos de famílias são riscados em volta dele e se espalham em todas as direções, até sair pelas bordas. A câmera se afasta. Depois de riscado, cada contorno fica parado.
+
+- **Formas iguais, sem cor e simples:** três mantos com capuz, dois grandes e um pequeno. Mesmo traço e mesmo tamanho para todas.
+- **Sem fronteira nem povo:** a malha é torta, cobre terra e mar do mesmo jeito e não usa dado geográfico.
+- O estilo foi mantido; não precisei da alternativa, que era só Abrão e o mapa.
+
+**Cena 6.** A linha volta a andar a partir de Harã. Abrão vai na frente, com Sarai e Ló, com a passada aprovada na cena 2. A linha segue adiante deles e vira para o sul.
+
+| Diferença do manifesto | Motivo |
+|---|---|
+| Mapa com 400 pontos por grau, num recorte menor | A câmera destas cenas chega perto; com 300, o desenho ficaria borrado |
+| Câmera da cena 5, de 3,6 a 7,9 graus de largura | Começa mais perto, e o afastamento fica mais claro |
+| **O começo da rota da cena 6 segue mais para oeste** | As figuras andam para onde olham. No manifesto, elas desceriam de lado |
+| As figuras param antes da curva para o sul | Quem mostra o rumo sul é a linha |
+| Símbolo da cidade na cena 6 | Continuidade com as cenas 2 a 4 |
+
+| Medida | Cena 5 | Cena 6 |
+|---|---:|---:|
+| Duração | 8,1 s | 6,8 s |
+| Render, em duas execuções | 36 e 35 s | 32 e 31 s |
+| Memória no render, Python e FFmpeg | 218 e 285 MB | 224 e 285 MB |
+| Arquivo | 12.7 MB | 5.7 MB |
+| Se aprovada, render por segundo aceito, com a repetição | 9 s | 9 s |
+
+**Mapa das cenas 5 e 6:** pico de 1,24 GB. Gasto: R$ 0. Quadros idênticos nas duas execuções.
+
+**As nove cenas em sequência:** 1.650 quadros, 55,0 s, como no manifesto. A soma do render das versões atuais é de cerca de 287 s. A emenda serve só para ver a continuidade; a montagem é da sessão 10.
+
+**Contraevidências do lote 4**
+
+- **Cena 5:** os mantos com capuz podem lembrar presépio ou freiras. São genéricos de propósito, mas a leitura é do Founder.
+- **Cena 5:** o quadro final fica cheio. Os contornos passam por trás da legenda e sobre rios e montes.
+- **Cena 5:** a primeira legenda termina com um "e" solto, pela regra de divisão do motor.
+- **Cena 6:** as figuras são pequenas, e os pés quase não se notam no celular em pé.
+- **Cena 6 para a 7:** as figuras saem andando para oeste e reaparecem chegando pelo nordeste. A linha liga os dois trechos.
+- No celular em pé, os contornos viram um padrão: lê-se "muita gente", não cada família.
 
 ## Lote 3 aprovado
 
@@ -262,7 +305,7 @@ Pela regra do AVP, esta era a única correção.
 | 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **Aprovado, nota 4 na revisão 3** |
 | 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | **Aprovado: 4 na cena 8 e 4 na cena 9, revisão 2** |
 | 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Aprovado: 4 nas cenas 2, 3 e 4** |
-| 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Não iniciado |
+| 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | **Feito, sem nota** |
 
 O lote 1 vem primeiro porque o mapa e o carvalho servem também às cenas 8 e 9. Cada lote espera a nota do anterior.
 
@@ -276,6 +319,8 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | 2 | 3,5 s | **3,5** na revisão 1; **4** na revisão 2 | `cena-2.mp4`, anexo da conversa da sessão 08 |
 | 3 | 3,2 s | **4** | `cena-3.mp4`, anexo da conversa da sessão 08 |
 | 4 | 9,7 s | **3,5** na revisão 1; **3,9** na revisão 2; revisão 3 recusada em comentário; **4** na revisão 4 | `cena-4.mp4`, anexo da conversa da sessão 08 |
+| 5 | 8,1 s | **Pendente** | `cena-5.mp4`, anexo da conversa da sessão 08 |
+| 6 | 6,8 s | **Pendente** | `cena-6.mp4`, anexo da conversa da sessão 08 |
 | 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2; **4** na revisão 3 | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
 | 8 | 6,6 s | **4** | `cena-8.mp4`, anexo da conversa da sessão 08 |
@@ -288,7 +333,9 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 - `cena-2.mp4`: `7a9a241c11dc8e024ec59a829bb91acf637052371a79b6ff96e5cd0416aa887d`.
 - `cena-3.mp4`: `7451debec9d73c8888b05ae18e627073bf5c489baf63aaa8613bda4168802032`.
 - `cena-4.mp4`: `d1b644519bcda322df9e7156f166d55da02a0c759e63c1f2c276b00ebf88fe3f`.
-- **Soma:** 40,1 s de 55,0 s, todos aprovados. Cada cena tem exatamente os quadros do manifesto.
+- `cena-5.mp4`: `da71feec9b6f3645e5d043ca6f4cc0ad17e9482d1f7be52763a85305b3e51e47`.
+- `cena-6.mp4`: `658db9d209e2d992f9cd61d6e9a394b4aa634a7ce0312da1454383306cfdb99c`.
+- **Soma:** 55,0 s de 55,0 s, dos quais 40,1 s aprovados. Cada cena tem exatamente os quadros do manifesto.
 - A cena 1 ainda precisa ser cortada em 7,4 s na montagem; os 3 s finais eram só do teste.
 
 ## 3. O que mudou, ponto por ponto
@@ -302,7 +349,7 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | Avisos | Nenhum nesta cena: o manifesto põe os dois nas cenas 1 e 2 |
 | Etiquetas | Nenhuma: os nomes foram citados primeiro na cena 1 |
 
-As cenas 2, 3, 4, 8 e 9 têm seções próprias. O ponto sobre a cena 5 fica para o lote 4.
+As cenas 2, 3, 4, 8 e 9 têm seções próprias. As cenas 5 e 6 também.
 
 ## 4. Diferenças em relação ao manifesto
 
@@ -379,6 +426,7 @@ Reaproveitei o leitor de dados e o desenho de `scripts/mvp3_atlas.py`, as contas
 | O mapa era sempre o largo | Mapa escolhido pela cena, com um arquivo de paisagem para as cenas 7, 8 e 9 |
 | Não havia luz, vento variável nem altar | Claridade igual no quadro, força do vento por tempo, e pedras com as mãos de quem as leva |
 | Não havia cidade, corte dentro da cena nem figura que some | Símbolo de cidade, corte entre planos na mesma cena e perda de cor até sumir |
+| Não havia contorno de família nem caminhada contínua com a passada nova | Contornos riscados a traço e marcha por uma trilha junto da rota |
 | Num mapa sem mar, a busca de lugar para ondas não terminava | Busca com limite; os mapas com mar não mudam |
 | O mapa salvo não percebia mudança nos dados | O nome do arquivo agora depende dos dados |
 
@@ -397,19 +445,19 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 
 ## 10. Verificação
 
-- `conferir` nas cenas 2, 3, 4, 7, 8 e 9: PASS em todos os quadros. Confere câmera, nomes, figuras, árvore, ponto e zona da legenda.
-- Dez versões estragadas de propósito: todas recusadas.
-- **Cenas 7, 8 e 9 preservadas:** refeitas com o código do lote 3, saíram idênticas às que receberam nota 4.
+- `conferir` nas nove cenas: PASS em todos os quadros. Confere câmera, nomes, figuras, árvore, ponto e zona da legenda.
+- Doze versões estragadas de propósito: todas recusadas.
+- **Cenas 2, 3, 4, 7, 8 e 9 preservadas:** refeitas com o código do lote 4, saíram idênticas às que receberam nota 4.
 - **Cena 1 preservada:** refiz o clipe com o código novo e saiu idêntico ao que recebeu a nota, inclusive o MP4.
-- Suíte completa: PASS, 2.220 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa: PASS, 2.224 testes e 183 subtestes, Linux, Python 3.13.
 - Vi amostras de todo o clipe, tiradas do MP4 final, também a 390 px.
 - CI até `9ac7be0`, com o código da revisão 3: PASS nos quatro checks.
 
-**NOT_RUN:** celular real, Windows, voz, som, cenas 5 e 6, revisão independente. O CI não desenha a cena; confere só os dados.
+**NOT_RUN:** notas das cenas 5 e 6, celular real, Windows, voz, som, revisão independente. O CI não desenha a cena; confere só os dados.
 
 ## 11. Mudanças
 
-- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 26 testes novos.
+- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 30 testes novos.
 - `docs/mvp3/evidence/s08-video/`: dados da cena, do mapa, medições e folha de imagens.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 
@@ -426,4 +474,4 @@ Rollback: reverter a PR.
 
 Nenhum bloqueio técnico. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder integra a PR do lote 3.
+**Próxima ação única:** o Founder assiste às cenas 5 e 6 e dá uma nota a cada uma.
