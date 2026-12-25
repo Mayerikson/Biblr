@@ -14,12 +14,12 @@
  "cena_7_revisao_1": {"nota_do_founder": 3.5, "motivo": "os personagens andam de lado", "render_s": [22.8, 23.7], "sha256": "2ec5aec42d37362840759ffefea483285b64266fafd1ea37cde2c696865273d1"},
  "cena_7_primeira_versao_descartada": {"motivo": "o carvalho estava a 0,16 grau do ponto, mais longe que os 0,15 do manifesto", "render_s": [25.0, 24.9], "sha256": "28551eaa413ef8feebb89925591a23ede5fd6d1bcaa61befdde888fed7c6a1d2"},
  "cena_8": {
-  "nota_do_founder": null, "quadros": 198, "duracao_s": 6.6, "render_s": [42.6, 45.5], "pico_mb_python": 219, "pico_mb_ffmpeg": 293, "bytes": 6023582,
+  "nota_do_founder": 4, "quadros": 198, "duracao_s": 6.6, "render_s": [42.6, 45.5], "pico_mb_python": 219, "pico_mb_ffmpeg": 293, "bytes": 6023582,
   "sha256": "1056efb56a05a606a0ee279daa9a62f151f77b7c8aeced48635e397d46dc99ab", "sha256_dos_quadros": "7e1bbb8d06a0b24cbf9bfa5b5672cb086be82dce1281da57e7012eef8e893866",
   "versao_390px": {"bytes": 291423, "sha256": "e685d0db67ae3c53acf26166bd49702fc4e7a71a88726ccb2b82926138eeab46"}
  },
  "cena_9": {
-  "revisao": 2, "nota_do_founder": null, "quadros": 147, "duracao_s": 4.9, "render_s": [37.4, 36.9], "pico_mb_python": 235, "pico_mb_ffmpeg": 285, "bytes": 3519111, "maior_passo_da_mao_por_quadro_em_alturas": 0.058,
+  "revisao": 2, "nota_do_founder": 4, "quadros": 147, "duracao_s": 4.9, "render_s": [37.4, 36.9], "pico_mb_python": 235, "pico_mb_ffmpeg": 285, "bytes": 3519111, "maior_passo_da_mao_por_quadro_em_alturas": 0.058,
   "sha256": "eded5dce68362e20f92df5b0279ffde6a2e489ff5f9281adcafb7aa4d345089d", "sha256_dos_quadros": "20ab9e97e990498ce50865d1e1ab9cf12ccf7706f4724388613f8e52c5674972",
   "versao_390px": {"bytes": 217403, "sha256": "c5625e0f88b8e9646b1ae48ea689bcbb84863d31d81e3ce0a2a2e94a43ad8675"}
  },
@@ -31,5 +31,5 @@
   "codigo_depois": "8c9a87c1f6c8b163a092ad1705cd81c3ec681fd39e7bb43dfffca7f5406bafe2",
   "resultado": "quadros e MP4 idênticos aos registrados na sessão 07"
  },
- "custo_por_segundo_aceito": {"cena_7": {"segundos_aceitos": 4.8, "reais": 0, "render_s_por_segundo_so_a_versao_aceita": 5.2, "render_s_por_segundo_com_versoes_recusadas": 41}}
+ "custo_por_segundo_aceito": {"cena_7": {"segundos_aceitos": 4.8, "reais": 0, "render_s_por_segundo_so_a_versao_aceita": 5.2, "render_s_por_segundo_com_versoes_recusadas": 41}, "cena_8": {"segundos_aceitos": 6.6, "reais": 0, "render_s_por_segundo_com_repeticao": 13}, "cena_9": {"segundos_aceitos": 4.9, "reais": 0, "render_s_por_segundo_com_versoes_recusadas": 45}}
 }

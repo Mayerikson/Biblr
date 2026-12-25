@@ -1,7 +1,7 @@
 {
  "schema": "biblr.atlas-teste.v1",
- "estado": "REVISÃO 2, AGUARDA NOTA (revisão 1: 3,8)",
- "aprovacao": "PENDENTE: Founder",
+ "estado": "NOTA 4 na revisão 2 (revisão 1: 3,8)",
+ "aprovacao": "Founder, 25/12/2026, cena 9",
  "manifesto": {
   "arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json",
   "sha256": "efc245ab5c0118f72c2de0d791fd8d77cfb174cdea03e9ba8dfd54dd4b427acb"

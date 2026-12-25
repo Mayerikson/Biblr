@@ -1,7 +1,7 @@
 {
  "schema": "biblr.atlas-teste.v1",
- "estado": "AGUARDA NOTA",
- "aprovacao": "PENDENTE: Founder",
+ "estado": "NOTA 4",
+ "aprovacao": "Founder, 25/12/2026, cena 8",
  "manifesto": {
   "arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json",
   "sha256": "efc245ab5c0118f72c2de0d791fd8d77cfb174cdea03e9ba8dfd54dd4b427acb"
