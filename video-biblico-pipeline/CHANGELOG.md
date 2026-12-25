@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 01: rotas qualificadas
+
+[Relatório](docs/mvp3/sessions/SESSION-01-HYBRID-ENGINE.md). O motor atual montou dois clipes Atlas com legenda e som, com narração silenciosa. Tarefas qualificadas em `config/rotas-mvp3.toml`; demonstração em `scripts/mvp3_routes.py`. Roteiro: Gemma 4 12B, com leitura obrigatória do Founder. Cenas, mapa, legenda, som e montagem: código. Tema para fatos: não qualificado. Voz Charon: aguarda autorização.
+
 ## 2026-12-25 — MVP3 G0: estilo Atlas com nota 4
 
 [Decisão](docs/mvp3/G0-DECISION-2026-12-25.md). O Founder deu nota 4 ao Atlas, animado por código, e 3 à pintura. Voz preferida: Charon. Protótipo guardado como evidência; nada foi ligado ao motor. R$0.
