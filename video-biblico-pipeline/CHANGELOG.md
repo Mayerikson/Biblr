@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 04: brief editorial
+
+[Relatório](docs/mvp3/sessions/SESSION-04-EDITORIAL.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Tema do owner: Abraão, de Ur a Siquém (Gênesis 11:31 a 12:7). Brief com quatro títulos, três capas descritas, gancho, fatos com passagem, pontos de divergência entre igrejas e teto de 105 palavras em até 60 s. Embalagem é hipótese, sem teste com público. O Atlas ainda não tem mapa para Ur, Harã e Siquém. Só documentos mudaram.
+
 ## 2026-12-25 — MVP3 sessão 03: decisão de oportunidade, PARTIAL
 
 [Relatório](docs/mvp3/sessions/SESSION-03-OPPORTUNITIES.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Dois modos com a mesma regra em `scripts/theme_opportunities.py`: recomendar temas e avaliar um tema do owner. Reusa `editorial_opportunity.py` e os sinais guardados, sem nova coleta. Proposta: testar Paulo de Tarso; depois Moisés e Abraão, empatados. Temas do owner: Jó, não no Atlas; Apocalipse e Neemias, sem dado válido. Demanda por vídeo e público não medidos: nota geral não calculada e nenhum "produzir". YouTube lido por título, em quadro separado, fora do Git.
