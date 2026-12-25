@@ -217,14 +217,15 @@ def tags(scene: dict, view: View, people: list[dict], second: float) -> list[dic
     """Etiqueta de cada figura: surge quando o nome é dito, some antes da faixa e não cobre a vizinha da frente."""
     size, rows = scene["etiquetas"]["corpo_px"], []
     for w in people:
-        wide, tall = len(w["nome"]) * size * .52 + 34, size * 1.12
+        wide, tall = len(w["nome"]) * size * .52 + 28, size * 1.02
         x, y = w["x"] + (40 if rows else 0), w["y"] - w["px"] * 1.10 - 10  # y é a base
         if rows:
             ahead = rows[-1]
             cross = max(0, ahead["x"] + ahead["largura"] / 2 + 6 - (x - wide / 2))
-            x += cross * story.ease((tall + 7 - (y - ahead["y"])) / 14) * min(1, ahead["visivel"])
+            x += cross * story.ease((tall + 26 - (y - ahead["y"])) / 28)  # vale também com a da frente apagada: não salta quando ela volta
         seen = story.ease((second - w["dita_s"] + .05) / .3) * story.ease((y - tall - view.top - 2) / 26)
-        rows.append({"id": w["id"], "nome": w["nome"], "x": x, "y": y, "largura": wide, "altura": tall, "visivel": seen, "cor": w["desenho"]["cor"]})
+        rows.append({"id": w["id"], "nome": w["nome"], "x": x, "y": y, "largura": wide, "altura": tall, "visivel": seen, "cor": w["desenho"]["cor"],
+                     "cabeca": (w["x"], w["y"] - w["px"] * .99)})
     return rows
 
 
@@ -836,6 +837,13 @@ class Atlas:
         if seen <= 0:
             return
         x, y = t["x"], t["y"] + 12 * (1 - seen)
+        root = max(x - wide / 2 + 14, min(x + wide / 2 - 14, t["cabeca"][0]))
+        for thick, colour in ((9, (.98, .94, .82, seen)), (4, (*(min(1, v * 1.8) for v in t["cor"]), seen))):
+            c.move_to(root, y - 4)  # fio até a cabeça: diz de quem é a etiqueta quando ela é empurrada
+            c.line_to(*t["cabeca"])
+            c.set_source_rgba(*colour)
+            c.set_line_width(thick)
+            c.stroke()
         for dx, dy, colour in ((4, 6, (.1, .05, .02, .35 * seen)), (0, 0, (.98, .94, .82, seen))):
             c.rectangle(x - wide / 2 + dx, y - tall + dy, wide, tall)
             c.set_source_rgba(*colour)
@@ -844,7 +852,7 @@ class Atlas:
         c.set_source_rgba(*(min(1, v * 1.8) for v in t["cor"]), seen)
         c.set_line_width(3)
         c.stroke()
-        self.g0.text(c, t["nome"], x, y - tall * .27, self.sc, self.scene["etiquetas"]["corpo_px"], self.g0.INK + (seen,), 0, 0, .5)
+        self.g0.text(c, t["nome"], x, y - tall * .25, self.sc, self.scene["etiquetas"]["corpo_px"], self.g0.INK + (seen,), 0, 0, .5)
 
     # faixa de aviso e legenda -------------------------------
 

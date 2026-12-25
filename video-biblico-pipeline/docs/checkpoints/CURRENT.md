@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 07, revisão 2: etiquetas maiores
+
+[Relatório](../mvp3/sessions/SESSION-07-VISUAL.md). O owner integrou a PR #365 e pediu etiquetas maiores para o celular; depois de receber a revisão 2, deu **nota 4** à cena 1. Letra das etiquetas de 46 para 66 px, com um fio até a figura; nada mais mudou na cena. Áudio, citado como ponto fraco, fica para a sessão 09. Suíte completa PASS, 2.193 testes. A nota não vale para altar, carvalho, contornos nem mapas de perto. NOT_RUN: celular real, voz, som. R$0. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner integrar a PR #366 e decidir a PR do manifesto.
+
 ## 2026-12-25 — MVP3 sessão 07: cena de teste do Atlas, PARTIAL
 
 [Relatório](../mvp3/sessions/SESSION-07-VISUAL.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Clipe da cena 1 (Ur rumo a Harã): 10,4 s, 1920x1080, sem áudio, desenhado a partir de dados por `scripts/mvp3_atlas.py`. As quatro figuras dão passos, com o pé apoiado preso ao mapa; o aviso do nome entra junto com "Abrão" na legenda; "Ur" não é mais cortado. Roteiro e manifesto não mudaram; os ajustes ficam em `docs/mvp3/evidence/s07-visual/cena-1.json`, e as etiquetas com nome de pessoa dependem do owner. Medido: 39 a 41 s de render; mapa largo com pico de 1,28 GB, contra 1,72 GB no código do G0. Nada em `vbp/` mudou. Suíte completa PASS, 2.192 testes. NOT_RUN: nota artística, celular real, voz, som, outras cenas, Windows. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner assistir ao clipe e dar a nota.
