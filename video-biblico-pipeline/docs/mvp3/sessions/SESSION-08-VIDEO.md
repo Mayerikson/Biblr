@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. No lote 3, a cena 4 recebeu **3,5** e, depois da correção, **3,9**. Parei, pela regra do AVP, e o Founder autorizou mais uma correção. A revisão 3 não agradou, e ele autorizou trocar o giro por um corte. A revisão 4 da cena 4, a revisão 2 da cena 2 e a cena 3 esperam nota. As cenas 5 e 6 não foram feitas.
+**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2 também: **nota 4** para a cena 8 e para a revisão 2 da cena 9, que antes tinha 3,8. O lote 3 também: **nota 4** para as cenas 2, 3 e 4, depois de correções nas cenas 2 e 4. As cenas 5 e 6 não foram feitas.
 
 | Item | Valor |
 |---|---|
@@ -12,6 +12,10 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 | Independência | `independent: false`: o Claude escreveu o código, conferiu e fez este relatório |
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
+
+## Lote 3 aprovado
+
+**Nota 4 do Founder para as cenas 2, 3 e 4, em 25/12/2026**, cada uma citada por ele.
 
 ## Cena 4, revisão 4: corte no lugar do giro
 
@@ -122,7 +126,7 @@ As posições em Harã mudaram um pouco, por causa da rota; por isso refiz tamb�
 | Render, em duas execuções | 19 e 17 s | 25 e 24 s | 33 e 33 s |
 | Memória no render, Python e FFmpeg | 223 e 287 MB | 403 e 284 MB | 223 e 286 MB |
 | Arquivo | 4,0 MB | 2,6 MB | 6,3 MB |
-| Se aprovada, render por segundo aceito, com repetições e versões anteriores | 21 s | 31 s | 65 s |
+| Render por segundo aceito, com repetições e versões anteriores | 21 s | 31 s | 65 s |
 
 **Mapa de Harã:** pico medido de **1,07 GB**, contra 1,4 GB estimados na sessão 06. Gasto: R$ 0. Quadros idênticos nas duas execuções.
 
@@ -257,7 +261,7 @@ Pela regra do AVP, esta era a única correção.
 |---|---|---|---:|---:|---:|---|
 | 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **Aprovado, nota 4 na revisão 3** |
 | 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | **Aprovado: 4 na cena 8 e 4 na cena 9, revisão 2** |
-| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Feito; cena 4 na revisão 4; cenas 2, 3 e 4 aguardam nota** |
+| 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | **Aprovado: 4 nas cenas 2, 3 e 4** |
 | 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Não iniciado |
 
 O lote 1 vem primeiro porque o mapa e o carvalho servem também às cenas 8 e 9. Cada lote espera a nota do anterior.
@@ -269,9 +273,9 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | Cena | Duração | Nota do Founder | Onde baixar |
 |---|---:|---|---|
 | 1 | 7,4 s | **4**, dada em 25/12/2026, na sessão 07 | Clipe de 10,4 s, anexo da sessão 07. Não foi alterado |
-| 2 | 3,5 s | **3,5** na revisão 1; revisão 2 pendente | `cena-2.mp4`, anexo da conversa da sessão 08 |
-| 3 | 3,2 s | **Pendente** | `cena-3.mp4`, anexo da conversa da sessão 08 |
-| 4 | 9,7 s | **3,5** na revisão 1; **3,9** na revisão 2; revisão 3 recusada em comentário; revisão 4 pendente | `cena-4.mp4`, anexo da conversa da sessão 08 |
+| 2 | 3,5 s | **3,5** na revisão 1; **4** na revisão 2 | `cena-2.mp4`, anexo da conversa da sessão 08 |
+| 3 | 3,2 s | **4** | `cena-3.mp4`, anexo da conversa da sessão 08 |
+| 4 | 9,7 s | **3,5** na revisão 1; **3,9** na revisão 2; revisão 3 recusada em comentário; **4** na revisão 4 | `cena-4.mp4`, anexo da conversa da sessão 08 |
 | 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2; **4** na revisão 3 | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
 | 8 | 6,6 s | **4** | `cena-8.mp4`, anexo da conversa da sessão 08 |
@@ -284,7 +288,7 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 - `cena-2.mp4`: `7a9a241c11dc8e024ec59a829bb91acf637052371a79b6ff96e5cd0416aa887d`.
 - `cena-3.mp4`: `7451debec9d73c8888b05ae18e627073bf5c489baf63aaa8613bda4168802032`.
 - `cena-4.mp4`: `d1b644519bcda322df9e7156f166d55da02a0c759e63c1f2c276b00ebf88fe3f`.
-- **Soma:** 40,1 s de 55,0 s, dos quais 23,7 s aprovados. Cada cena tem exatamente os quadros do manifesto.
+- **Soma:** 40,1 s de 55,0 s, todos aprovados. Cada cena tem exatamente os quadros do manifesto.
 - A cena 1 ainda precisa ser cortada em 7,4 s na montagem; os 3 s finais eram só do teste.
 
 ## 3. O que mudou, ponto por ponto
@@ -401,7 +405,7 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 - Vi amostras de todo o clipe, tiradas do MP4 final, também a 390 px.
 - CI até `9ac7be0`, com o código da revisão 3: PASS nos quatro checks.
 
-**NOT_RUN:** notas das cenas 2, 3 e 4, celular real, Windows, voz, som, cenas 5 e 6, revisão independente. O CI não desenha a cena; confere só os dados.
+**NOT_RUN:** celular real, Windows, voz, som, cenas 5 e 6, revisão independente. O CI não desenha a cena; confere só os dados.
 
 ## 11. Mudanças
 
@@ -422,4 +426,4 @@ Rollback: reverter a PR.
 
 Nenhum bloqueio técnico. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder dá a nota das cenas 2, 3 e 4.
+**Próxima ação única:** o Founder integra a PR do lote 3.

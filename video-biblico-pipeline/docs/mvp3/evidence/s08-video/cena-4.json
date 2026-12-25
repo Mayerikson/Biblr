@@ -1,7 +1,7 @@
 {
  "schema": "biblr.atlas-teste.v1",
- "estado": "REVISÃO 4, AGUARDA NOTA (revisão 1: 3,5; revisão 2: 3,9; revisão 3: recusada em comentário, sem número)",
- "aprovacao": "PENDENTE: Founder. Ele autorizou esta versão, com corte no lugar do giro",
+ "estado": "NOTA 4 na revisão 4 (revisão 1: 3,5; revisão 2: 3,9; revisão 3: recusada em comentário, sem número)",
+ "aprovacao": "Founder, 25/12/2026, cena 4. Ele autorizou o corte no lugar do giro",
  "manifesto": {
   "arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json",
   "sha256": "efc245ab5c0118f72c2de0d791fd8d77cfb174cdea03e9ba8dfd54dd4b427acb"

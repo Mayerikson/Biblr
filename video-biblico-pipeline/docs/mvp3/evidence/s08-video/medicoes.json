@@ -115,7 +115,7 @@
  },
  "cena_2": {
   "revisao": 2,
-  "nota_do_founder": null,
+  "nota_do_founder": 4,
   "quadros": 105,
   "duracao_s": 3.5,
   "render_s": [
@@ -154,7 +154,7 @@
  },
  "cena_3": {
   "revisao": 2,
-  "nota_do_founder": null,
+  "nota_do_founder": 4,
   "quadros": 96,
   "duracao_s": 3.2,
   "render_s": [
@@ -181,7 +181,7 @@
  },
  "cena_4": {
   "revisao": 4,
-  "nota_do_founder": null,
+  "nota_do_founder": 4,
   "quadros": 291,
   "duracao_s": 9.7,
   "render_s": [
@@ -293,6 +293,21 @@
    "segundos_aceitos": 4.9,
    "reais": 0,
    "render_s_por_segundo_com_versoes_recusadas": 45
+  },
+  "cena_2": {
+   "segundos_aceitos": 3.5,
+   "reais": 0,
+   "render_s_por_segundo_com_versoes_recusadas": 21
+  },
+  "cena_3": {
+   "segundos_aceitos": 3.2,
+   "reais": 0,
+   "render_s_por_segundo_com_versoes_recusadas": 31
+  },
+  "cena_4": {
+   "segundos_aceitos": 9.7,
+   "reais": 0,
+   "render_s_por_segundo_com_versoes_recusadas": 65
   }
  }
 }
