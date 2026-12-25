@@ -1,0 +1,50 @@
+{
+ "consulta": "2026-12-25",
+ "nota": "Cópia mínima, só para conferência; não é texto de narração. A API devolveu cada intervalo em um bloco único; a divisão por versículo foi feita à mão.",
+ "traducoes": {
+  "BLIVRE": {
+   "nome": "Bíblia Livre",
+   "licenca": "Creative Commons Atribuição 4.0. © 2018 Diego Santos, Mario Sérgio e Marco Teles; atualizada a partir de Almeida 1819. http://sites.google.com/site/biblialivre/",
+   "fonte": [
+    "https://api.midvash.com/almeida-livre/genesis/11/26-32",
+    "https://api.midvash.com/almeida-livre/genesis/12/1-9",
+    "https://api.midvash.com/almeida-livre/acts/7/2-4"
+   ],
+   "versiculos": {
+    "Gênesis 11:26": "E viveu Terá setenta anos, e gerou a Abrão, e a Naor, e a Harã.",
+    "Gênesis 11:31": "E tomou Terá a Abrão seu filho, e a Ló filho de Harã, filho de seu filho, e a Sarai sua nora, mulher de Abrão seu filho: e saiu com eles de Ur dos caldeus, para ir à terra de Canaã: e vieram até Harã, e assentaram ali.",
+    "Gênesis 11:32": "E foram os dias de Terá duzentos e cinco anos; e morreu Terá em Harã.",
+    "Gênesis 12:1": "O SENHOR disse a Abrão: “Sai da tua terra, e da tua parentela, e da casa de teu pai, para terra que eu te mostrarei.",
+    "Gênesis 12:2": "E farei de ti uma grande nação, e te abençoarei, e engrandecerei o teu nome, e tu serás uma bênção.",
+    "Gênesis 12:3": "E abençoarei os que te abençoarem, e amaldiçoarei os que te amaldiçoarem; e em ti todas as famílias da terra serão benditas.”",
+    "Gênesis 12:4": "Assim se foi Abrão, como o SENHOR lhe dissera; e Ló foi com ele. Abrão tinha setenta e cinco anos de idade quando saiu de Harã.",
+    "Gênesis 12:5": "E Abrão tomou a Sarai, sua mulher, e a Ló, filho de seu irmão, e todos os seus pertences que haviam ganhado, e as pessoas que eles haviam adquirido em Harã, e saíram para ir à terra de Canaã; e à terra de Canaã chegaram.",
+    "Gênesis 12:6": "E passou Abrão por aquela terra até o lugar de Siquém, até o carvalho de Moré; e os cananeus estavam então na terra.",
+    "Gênesis 12:7": "E o SENHOR apareceu a Abrão, e lhe disse: À tua descendência darei esta terra. E ele edificou ali um altar ao SENHOR, que lhe havia aparecido.",
+    "Atos 7:2-4": "E ele disse: Homens irmãos e pais, ouvi: o Deus da glória apareceu a nosso pai Abraão, estando ele na Mesopotâmia, antes de habitar em Harã; E disse-lhe: Sai de tua terra, e de tua parentela, e vem a terra que eu te mostrarei. Então ele saiu da terra dos caldeus, [e] habitou em Harã. E dali, depois que morreu seu pai, ele partiu para esta terra, em que agora vós habitais."
+   }
+  },
+  "BPM": {
+   "nome": "Bíblia Portuguesa Mundial",
+   "licenca": "Domínio público, segundo a API; eBible.org",
+   "fonte": [
+    "https://api.midvash.com/bpm/genesis/11/26-32",
+    "https://api.midvash.com/bpm/genesis/12/1-9",
+    "https://api.midvash.com/bpm/acts/7/2-4"
+   ],
+   "versiculos": {
+    "Gênesis 11:26": "Terá viveu setenta anos, e gerou a Abrão, a Naor e a Harã.",
+    "Gênesis 11:31": "Terá tomou seu filho Abrão, seu neto Ló, filho de Harã, e sua nora Sarai, esposa de seu filho Abrão. Eles saíram de Ur dos Caldeus para ir à terra de Canaã. Chegaram a Harã e habitaram ali.",
+    "Gênesis 11:32": "Os dias de Terá foram duzentos e cinco anos. Terá morreu em Harã.",
+    "Gênesis 12:1": "Ora, o SENHOR disse a Abrão: “Saia da sua terra, dos seus parentes e da casa do seu pai, e vá para a terra que eu lhe mostrarei.",
+    "Gênesis 12:2": "Farei de você uma grande nação. Eu o abençoarei e engrandecerei o seu nome. Você será uma bênção.",
+    "Gênesis 12:3": "Abençoarei os que o abençoarem, e amaldiçoarei aquele que o tratar com desprezo. Todas as famílias da terra serão abençoadas por meio de você.”",
+    "Gênesis 12:4": "Então Abrão foi, como o SENHOR lhe havia dito. Ló foi com ele. Abrão tinha setenta e cinco anos de idade quando partiu de Harã.",
+    "Gênesis 12:5": "Abrão levou Sarai, sua mulher, Ló, o filho de seu irmão, todos os bens que haviam acumulado e as pessoas que haviam adquirido em Harã, e partiram para ir à terra de Canaã. Eles entraram na terra de Canaã.",
+    "Gênesis 12:6": "Abrão atravessou a terra até o lugar de Siquém, até o carvalho de Moré. Naquele tempo, os cananeus estavam na terra.",
+    "Gênesis 12:7": "O SENHOR apareceu a Abrão e disse: “Darei esta terra à sua descendência.” Ele edificou ali um altar ao SENHOR, que lhe havia aparecido.",
+    "Atos 7:2-4": "Ele disse: “Irmãos e pais, ouçam. O Deus da glória apareceu a nosso pai Abraão quando ele estava na Mesopotâmia, antes de morar em Harã, e lhe disse: ‘Saia da sua terra e do meio dos seus parentes, e vá para uma terra que eu lhe mostrarei.’ Então ele saiu da terra dos caldeus e morou em Harã. Dali, depois que seu pai morreu, Deus o trouxe para esta terra onde vocês agora vivem."
+   }
+  }
+ }
+}

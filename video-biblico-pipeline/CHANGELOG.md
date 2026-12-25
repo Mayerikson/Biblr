@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 05: roteiro de Abraão gerado, PARTIAL
+
+[Relatório](docs/mvp3/sessions/SESSION-05-SCRIPT.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Com um `fatos.json` no episódio, o motor passa a exigir todos os fatos, na ordem, e recusa o que não vem da lista (`vbp/story_facts.py`). Provados e corrigidos: frase de ligação sem exame, fato pela metade, volta a fato já contado e a história da garrafa aprovada com omissões e invenções. F1 a F9 de Abraão conferem com Gênesis em duas traduções de uso livre, guardadas para teste sem rede. Roteiro de Abraão pelo Gemma 4 12B na primeira tentativa: 105 palavras, sem divergência; aprovação do owner pendente. Garrafa com o modelo real recusada 2 de 2 por três verbos neutros, sem omissão nem invenção; regra mantida. Suíte completa PASS, 2.166 testes. NOT_RUN: Charon, revisão teológica independente. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner ler o roteiro e dizer se aprova.
+
 ## 2026-12-25 — MVP3 sessão 04: brief editorial
 
 [Relatório](docs/mvp3/sessions/SESSION-04-EDITORIAL.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Tema do owner: Abraão, de Ur a Siquém (Gênesis 11:31 a 12:7). Brief com quatro títulos, três capas descritas, gancho, fatos com passagem, pontos de divergência entre igrejas e teto de 105 palavras em até 60 s. Embalagem é hipótese, sem teste com público. O Atlas ainda não tem mapa para Ur, Harã e Siquém. Só documentos mudaram.

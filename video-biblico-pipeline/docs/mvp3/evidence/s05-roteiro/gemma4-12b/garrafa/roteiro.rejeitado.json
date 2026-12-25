@@ -1,0 +1,109 @@
+[
+  {
+    "tentativa": 1,
+    "proveniencia": {
+      "provider": "local",
+      "model": "gemma4:12b",
+      "cache": false,
+      "key": "03ed95bb4b1e6a4c84efe8b9966006bda5200385b19a7ce185ee85c8c72d54c6",
+      "tokens_est": 2574,
+      "cost_brl_est": 0.0,
+      "attempts": 1
+    },
+    "erros": [
+      "G4 traz palavra que não vem dos fatos: coloca",
+      "G4 traz palavra que não vem dos fatos: fica"
+    ],
+    "texto": {
+      "frases": [
+        {
+          "fato": "G1",
+          "texto": "Um pescador solitário encontra uma garrafa na rede."
+        },
+        {
+          "fato": "G1",
+          "texto": "Há um bilhete dentro da garrafa."
+        },
+        {
+          "fato": "G2",
+          "texto": "O bilhete pergunta se ainda existe alguém naquela praia."
+        },
+        {
+          "fato": "G3",
+          "texto": "O homem desenha o próprio cais no verso do bilhete."
+        },
+        {
+          "fato": "G4",
+          "texto": "Ele coloca a única lanterna do barco como sinal."
+        },
+        {
+          "fato": "G4",
+          "texto": "A lanterna fica no fim do cais."
+        },
+        {
+          "fato": "G5",
+          "texto": "O pescador devolve a garrafa ao mar."
+        },
+        {
+          "fato": "G6",
+          "texto": "Uma mulher desembarca no cais iluminado."
+        },
+        {
+          "fato": "G6",
+          "texto": "Ela segura a garrafa na mão."
+        },
+        {
+          "fato": "G6",
+          "texto": "A resposta encontra o pescador."
+        }
+      ]
+    }
+  },
+  {
+    "tentativa": 2,
+    "proveniencia": {
+      "provider": "local",
+      "model": "gemma4:12b",
+      "cache": false,
+      "key": "122597c1e36692ea8549495726be7024f001e53338f14201bcfa17c72b2b355c",
+      "tokens_est": 2864,
+      "cost_brl_est": 0.0,
+      "attempts": 1
+    },
+    "erros": [
+      "G4 traz palavra que não vem dos fatos: serve"
+    ],
+    "texto": {
+      "frases": [
+        {
+          "fato": "G1",
+          "texto": "Um pescador solitário acha na rede uma garrafa com um bilhete dentro."
+        },
+        {
+          "fato": "G2",
+          "texto": "O bilhete pergunta se ainda existe alguém naquela praia."
+        },
+        {
+          "fato": "G3",
+          "texto": "Ele responde desenhando o próprio cais no verso do bilhete."
+        },
+        {
+          "fato": "G4",
+          "texto": "A única lanterna do barco serve como sinal no fim do cais."
+        },
+        {
+          "fato": "G5",
+          "texto": "Ele devolve a garrafa ao mar."
+        },
+        {
+          "fato": "G6",
+          "texto": "Uma mulher desembarca no cais iluminado com a garrafa na mão."
+        },
+        {
+          "fato": "G6",
+          "texto": "A resposta encontrou o pescador."
+        }
+      ]
+    }
+  }
+]

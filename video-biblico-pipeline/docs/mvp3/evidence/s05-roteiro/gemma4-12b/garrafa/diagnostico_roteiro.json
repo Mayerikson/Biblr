@@ -1,0 +1,31 @@
+{
+  "run_id": "20261225-105142-cfd79f",
+  "etapa": "ROTEIRO",
+  "motivo": "o roteiro não bate com os fatos: G4 traz palavra que não vem dos fatos: serve",
+  "orcamento": {
+    "limits": {
+      "llm_calls": 30,
+      "tokens_est": 200000,
+      "cost_brl": 0.0,
+      "retries_per_stage": 2,
+      "scenes": 120,
+      "seconds": 18000
+    },
+    "used": {
+      "llm_calls": 2,
+      "tokens_est": 5438,
+      "cost_brl": 0.0
+    },
+    "elapsed_s": 276.89
+  },
+  "metricas": {
+    "llm_calls": 2,
+    "llm_cache_hits": 0,
+    "llm_failures": 0,
+    "tokens_est": 5438,
+    "cost_brl_est": 0.0,
+    "retries": 1,
+    "fallbacks": 0
+  },
+  "proximo_passo": "leia o motivo, ajuste config/prompt/arquivos e rode de novo; etapas prontas serão puladas"
+}

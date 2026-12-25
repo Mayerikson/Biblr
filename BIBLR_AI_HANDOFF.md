@@ -1,6 +1,6 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
-> **25/12/2026 — entrega ativa BIBLR-MVP3-ENGINE-001 (AVP).** Sessão 01 integrada (#357). Sessão 02 PARTIAL, integrada (#358): [relatório](video-biblico-pipeline/docs/mvp3/sessions/SESSION-02-MARKET.md). [Complemento YouTube](video-biblico-pipeline/docs/mvp3/sessions/SESSION-02-YOUTUBE.md) integrado (#359). [Sessão 03](video-biblico-pipeline/docs/mvp3/sessions/SESSION-03-OPPORTUNITIES.md) PARTIAL, integrada (#360). [Sessão 04](video-biblico-pipeline/docs/mvp3/sessions/SESSION-04-EDITORIAL.md): brief de Abraão, aguardando revisão do owner. O registro abaixo sobre o MVP 2 é histórico.
+> **25/12/2026 — entrega ativa BIBLR-MVP3-ENGINE-001 (AVP).** Sessão 01 integrada (#357). Sessão 02 PARTIAL, integrada (#358): [relatório](video-biblico-pipeline/docs/mvp3/sessions/SESSION-02-MARKET.md). [Complemento YouTube](video-biblico-pipeline/docs/mvp3/sessions/SESSION-02-YOUTUBE.md) integrado (#359). [Sessão 03](video-biblico-pipeline/docs/mvp3/sessions/SESSION-03-OPPORTUNITIES.md) PARTIAL, integrada (#360). [Sessão 04](video-biblico-pipeline/docs/mvp3/sessions/SESSION-04-EDITORIAL.md): brief de Abraão, integrado (#361). [Sessão 05](video-biblico-pipeline/docs/mvp3/sessions/SESSION-05-SCRIPT.md) PARTIAL: roteiro de Abraão gerado, aguardando aprovação do owner. O registro abaixo sobre o MVP 2 é histórico.
 
 > **24/12/2026 — MVP 2 encerrado por decisão do owner.** Leia primeiro o [registro de encerramento](video-biblico-pipeline/docs/checkpoints/MVP2-CLOSURE-2026-12-24.md). Nenhum desenvolvimento autorizado.
 

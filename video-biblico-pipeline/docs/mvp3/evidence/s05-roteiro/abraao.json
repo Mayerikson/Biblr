@@ -1,0 +1,469 @@
+{
+ "schema": "biblr.story-facts.v1",
+ "nota": "Fatos F1 a F9 do brief aprovado na PR #361 (SESSION-04-EDITORIAL.md, seção 2.5). 'chaves': cada grupo precisa de um radical na narração do fato; '=' pede a palavra inteira. 'biblia': o mesmo, no versículo, sem acento. 'reserva': não pode aparecer antes do fato. F5 inclui 12:1 porque é ali que se diz quem fala.",
+ "tema": "A viagem de Abrão, de Ur a Siquém (Gênesis 11:31 a 12:7)",
+ "titulo": "A viagem de Abraão começou com o pai dele",
+ "texto_thumbnail": "PAROU EM HARÃ",
+ "descricao": "A viagem de Abraão, de Ur a Siquém, como Gênesis 11:31 a 12:7 a conta. Em Gênesis, nesse trecho, ele ainda se chama Abrão. Local de Ur e caminho aproximados.",
+ "aviso_tela": [
+  "Em Gênesis 11 e 12, Abraão ainda se chama Abrão.",
+  "Local de Ur e caminho aproximados."
+ ],
+ "max_palavras": 105,
+ "abertura": [
+  [
+   "=tera"
+  ],
+  [
+   "=ur"
+  ],
+  [
+   "canaã"
+  ]
+ ],
+ "abertura_pedido": "A primeira frase já mostra a viagem em movimento: Tera sai de Ur em direção a Canaã. A segunda diz quem vai com ele.",
+ "vocabulario": [
+  "viagem viaja viajam caminho segue seguem rumo direção destino pai filho família sai sair saem deixa deixam parte partem chega chegam entra para param parada fica ficam mora moram vive vivem habitam leva levam acompanha acompanham ordena fala dá dar deu ergue levanta pedras lugar nova idade passa cruza percorre"
+ ],
+ "fatos": [
+  {
+   "id": "F1",
+   "texto": "Tera sai de Ur dos caldeus rumo a Canaã. Com ele vão Abrão, Sarai e Ló.",
+   "chaves": [
+    [
+     "=tera"
+    ],
+    [
+     "=ur"
+    ],
+    [
+     "canaã"
+    ],
+    [
+     "abrão"
+    ],
+    [
+     "sarai"
+    ],
+    [
+     "=ló"
+    ]
+   ],
+   "versiculos": [
+    "Gênesis 11:31"
+   ],
+   "biblia": [
+    [
+     "=tera"
+    ],
+    [
+     "=ur"
+    ],
+    [
+     "caldeus"
+    ],
+    [
+     "canaa"
+    ],
+    [
+     "abrao"
+    ],
+    [
+     "sarai"
+    ],
+    [
+     "=lo"
+    ],
+    [
+     "sairam",
+     "saiu"
+    ]
+   ]
+  },
+  {
+   "id": "F2",
+   "texto": "Eles chegam a Harã e moram ali.",
+   "chaves": [
+    [
+     "harã"
+    ],
+    [
+     "mora",
+     "fica",
+     "habita"
+    ]
+   ],
+   "versiculos": [
+    "Gênesis 11:31"
+   ],
+   "biblia": [
+    [
+     "=hara"
+    ],
+    [
+     "assentaram",
+     "habitaram"
+    ]
+   ]
+  },
+  {
+   "id": "F3",
+   "texto": "Tera morre em Harã.",
+   "chaves": [
+    [
+     "=tera"
+    ],
+    [
+     "morre"
+    ],
+    [
+     "harã",
+     "=ali"
+    ]
+   ],
+   "versiculos": [
+    "Gênesis 11:32"
+   ],
+   "biblia": [
+    [
+     "=tera"
+    ],
+    [
+     "morreu"
+    ],
+    [
+     "=hara"
+    ]
+   ]
+  },
+  {
+   "id": "F4",
+   "texto": "Deus manda Abrão deixar sua terra, parentes e a casa do pai. Deve ir à terra que Deus mostrará.",
+   "chaves": [
+    [
+     "=deus",
+     "senhor"
+    ],
+    [
+     "mand",
+     "orden"
+    ],
+    [
+     "abrão"
+    ],
+    [
+     "terra"
+    ],
+    [
+     "parent"
+    ],
+    [
+     "=casa"
+    ],
+    [
+     "mostr"
+    ]
+   ],
+   "versiculos": [
+    "Gênesis 12:1"
+   ],
+   "biblia": [
+    [
+     "senhor"
+    ],
+    [
+     "abrao"
+    ],
+    [
+     "terra"
+    ],
+    [
+     "parent"
+    ],
+    [
+     "casa"
+    ],
+    [
+     "=pai"
+    ],
+    [
+     "mostrarei"
+    ]
+   ]
+  },
+  {
+   "id": "F5",
+   "texto": "Deus promete fazer dele uma grande nação e abençoar nele todas as famílias da terra.",
+   "chaves": [
+    [
+     "promet",
+     "promess"
+    ],
+    [
+     "grande"
+    ],
+    [
+     "nação"
+    ],
+    [
+     "abenço",
+     "bênção"
+    ],
+    [
+     "todas"
+    ],
+    [
+     "famílias"
+    ],
+    [
+     "terra"
+    ]
+   ],
+   "versiculos": [
+    "Gênesis 12:1",
+    "Gênesis 12:2",
+    "Gênesis 12:3"
+   ],
+   "biblia": [
+    [
+     "grande nacao"
+    ],
+    [
+     "benditas",
+     "abencoadas"
+    ],
+    [
+     "todas as familias da terra"
+    ]
+   ],
+   "reserva": [
+    "nação",
+    "famílias"
+   ]
+  },
+  {
+   "id": "F6",
+   "texto": "Aos setenta e cinco anos, Abrão parte de Harã com Sarai e Ló.",
+   "chaves": [
+    [
+     "abrão"
+    ],
+    [
+     "setenta e cinco anos"
+    ],
+    [
+     "part",
+     "sai",
+     "deix"
+    ],
+    [
+     "harã"
+    ],
+    [
+     "sarai"
+    ],
+    [
+     "=ló"
+    ]
+   ],
+   "versiculos": [
+    "Gênesis 12:4",
+    "Gênesis 12:5"
+   ],
+   "biblia": [
+    [
+     "abrao"
+    ],
+    [
+     "setenta e cinco anos"
+    ],
+    [
+     "saiu",
+     "partiu"
+    ],
+    [
+     "=hara"
+    ],
+    [
+     "sarai"
+    ],
+    [
+     "=lo"
+    ]
+   ],
+   "reserva": [
+    "setenta"
+   ]
+  },
+  {
+   "id": "F7",
+   "texto": "Ele atravessa Canaã até Siquém, junto ao carvalho de Moré.",
+   "chaves": [
+    [
+     "atravess",
+     "cruza",
+     "percorre"
+    ],
+    [
+     "canaã"
+    ],
+    [
+     "siquém"
+    ],
+    [
+     "carvalho"
+    ],
+    [
+     "moré"
+    ]
+   ],
+   "versiculos": [
+    "Gênesis 12:5",
+    "Gênesis 12:6"
+   ],
+   "biblia": [
+    [
+     "passou",
+     "atravessou"
+    ],
+    [
+     "canaa"
+    ],
+    [
+     "siquem"
+    ],
+    [
+     "carvalho"
+    ],
+    [
+     "=more"
+    ]
+   ],
+   "reserva": [
+    "siquém",
+    "carvalho"
+   ]
+  },
+  {
+   "id": "F8",
+   "texto": "Ali o Senhor aparece a Abrão e promete dar aquela terra à sua descendência.",
+   "chaves": [
+    [
+     "senhor",
+     "=deus"
+    ],
+    [
+     "aparec"
+    ],
+    [
+     "promet",
+     "promess"
+    ],
+    [
+     "terra"
+    ],
+    [
+     "descend"
+    ]
+   ],
+   "versiculos": [
+    "Gênesis 12:7"
+   ],
+   "biblia": [
+    [
+     "senhor"
+    ],
+    [
+     "apareceu"
+    ],
+    [
+     "abrao"
+    ],
+    [
+     "terra"
+    ],
+    [
+     "descendencia"
+    ]
+   ],
+   "reserva": [
+    "aparec",
+    "descend"
+   ]
+  },
+  {
+   "id": "F9",
+   "texto": "Abrão constrói ali um altar ao Senhor.",
+   "chaves": [
+    [
+     "constr",
+     "ergue",
+     "levanta"
+    ],
+    [
+     "altar"
+    ],
+    [
+     "senhor",
+     "=deus"
+    ]
+   ],
+   "versiculos": [
+    "Gênesis 12:7"
+   ],
+   "biblia": [
+    [
+     "edificou"
+    ],
+    [
+     "altar"
+    ],
+    [
+     "senhor"
+    ]
+   ],
+   "reserva": [
+    "altar"
+   ]
+  }
+ ],
+ "proibido": [
+  {
+   "padrao": "\\b(Abraão|Sara)\\b",
+   "motivo": "Use os nomes Abrão e Sarai; os outros nomes só vêm depois, em Gênesis."
+  },
+  {
+   "padrao": "sem saber|não sabe|desconhecid",
+   "motivo": "Não diga que ele partiu sem saber o destino."
+  },
+  {
+   "padrao": "primeira vez",
+   "motivo": "Não diga que foi a primeira vez."
+  },
+  {
+   "padrao": "(depois|após|quando|com|diante|desde|então)[^.]*\\b(morte|morre|morto|falec)",
+   "motivo": "Não ligue a morte de Tera ao que vem depois."
+  },
+  {
+   "padrao": "\\bHarã\\b|\\bali\\b|\\blá\\b|\\bmorte\\b|\\bmorre",
+   "fato": "F4",
+   "motivo": "Não diga onde Deus deu a ordem, nem fale da morte de Tera ao contar a ordem."
+  },
+  {
+   "padrao": "duzentos|cento e|\\b205\\b|\\b145\\b",
+   "motivo": "Não cite a idade de Tera."
+  },
+  {
+   "padrao": "\\b(dias|meses|semanas|muito tempo|longa|longo)\\b",
+   "motivo": "Não diga quanto tempo a viagem levou."
+  },
+  {
+   "padrao": "jornada de fé|promessa divina",
+   "motivo": "Não use frase de efeito sobre fé."
+  },
+  {
+   "padrao": "por que|porque|motivo",
+   "motivo": "Não explique nem pergunte o motivo da parada em Harã."
+  }
+ ]
+}
