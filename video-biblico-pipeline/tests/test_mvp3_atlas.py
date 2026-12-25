@@ -118,7 +118,7 @@ def test_scene_7_follows_the_manifest_time_and_the_cast_of_scene_1():
     assert atlas.check(scene) == []
     assert scene["quadros"] == 144 and scene["avisos"] == [] and scene["etiquetas"] is None
     assert [f["nome"] for f in scene["figuras"]] == ["Abrão", "Sarai", "Ló"]
-    assert all(f["desenho"] == first[f["id"]] for f in scene["figuras"])  # mesma roupa, cor e altura
+    assert all({k: v for k, v in f["desenho"].items() if k != "rosto"} == first[f["id"]] for f in scene["figuras"])  # mesma roupa, cor e altura
 
 
 def test_who_arrives_stops_with_both_feet_down_and_never_slides():
@@ -163,6 +163,13 @@ def test_who_walks_down_the_map_is_drawn_facing_the_way():
     assert atlas.join(data, test)["vista"] == "tres_quartos" and atlas.load()["vista"] == "perfil"
     test["ajustes"]["figuras"]["vista"] = "costas"
     with pytest.raises(ValueError, match="vista sem desenho"):
+        atlas.join(data, test)
+
+
+def test_a_blank_face_is_refused_from_the_front():
+    data, test = lote()
+    del test["desenho"]["acrescenta"]["sarai"]
+    with pytest.raises(ValueError, match="precisa de rosto"):
         atlas.join(data, test)
 
 

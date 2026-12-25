@@ -71,6 +71,8 @@ def join(data: dict, test: dict) -> dict:
         raise ValueError(f"cena {scene['id']}: vista sem desenho")
     if change["figuras"].get("vista") == "tres_quartos" and any(people[f["id"]]["desenho"]["cajado"] for f in scene["figuras"]):
         raise ValueError(f"cena {scene['id']}: o cajado ainda não tem desenho de três quartos")
+    if change["figuras"].get("vista") == "tres_quartos" and any("rosto" not in _looks(test)[f["id"]] for f in scene["figuras"]):
+        raise ValueError(f"cena {scene['id']}: de frente, a figura precisa de rosto: o oval liso foi recusado pelo Founder")
     tail = data["teste"]["cauda_s"] if data["teste"]["cena"] == scene["id"] else 0
     stops, notices = change["figuras"].get("percurso", {}), change.get("avisos", {"itens": [], "recolhe_s": 1, "altura_uma_linha": 0})
     if any(("parar" in f["acao"]) != (f["id"] in stops) for f in scene["figuras"]):
@@ -97,7 +99,8 @@ def join(data: dict, test: dict) -> dict:
 def _looks(test: dict) -> dict:
     """Aparência das figuras: a da cena 1, que recebeu a nota. As outras cenas apontam para ela, sem copiar."""
     if "arquivo" in test["desenho"]:
-        return json.loads((ROOT / test["desenho"]["arquivo"]).read_text(encoding="utf-8"))["desenho"]
+        base = json.loads((ROOT / test["desenho"]["arquivo"]).read_text(encoding="utf-8"))["desenho"]
+        return {who: {**look, **test["desenho"].get("acrescenta", {}).get(who, {})} for who, look in base.items()}
     return test["desenho"]
 
 
@@ -1097,57 +1100,138 @@ class Atlas:
             c.set_line_width(.010)
             c.stroke()
             c.restore()
-        # cabeça: véu por trás, rosto liso, barba e as duas abas do véu na frente
-        long = d.get("veu_longo")
-        fall = .40 if long else .17
+        self._face(c, d, wind)
+        c.restore()
+
+    def _face(self, c, d, wind):
+        """Cabeça de três quartos: traços simples, barba que nasce das têmporas e véu de uma peça só."""
+        skin, veil, face = (.56, .37, .23), d["veu"], d["rosto"]
+        fall = .40 if d.get("veu_longo") else .17
+
+        def tone(colour, k, a=1.0):
+            return tuple(min(1, v * k) for v in colour) + (a,)
+
         c.save()
         c.translate(.012, -.910)
-        c.move_to(0, -.090)
-        c.curve_to(-.085, -.090, -.100, -.02, -.100, .05)
-        c.curve_to(-.105, .10, -.125, .12, -.120, .15)
-        c.line_to(.120, .15)
-        c.curve_to(.125, .12, .108, .10, .102, .05)
-        c.curve_to(.104, -.02, .085, -.090, 0, -.090)
+        c.move_to(-.085, -.02)  # avesso do véu, na sombra, atrás do rosto e do pescoço
+        c.line_to(.088, -.02)
+        c.line_to(.105, .150)
+        c.curve_to(.05, .172, -.05, .172, -.105, .150)
         c.close_path()
-        c.set_source_rgba(*tone(veil, .62 if d["barba"] else .84))
+        c.set_source_rgba(*tone(veil, .60 if d["barba"] else .80))
         c.fill()
-        c.save()
-        c.translate(.016, .010)
-        c.scale(.056, .068)
-        c.arc(0, 0, 1, 0, 7)
-        c.restore()
-        self._blend(c, -.045, 0, .075, 0, (0, *tone(skin, .74)), (.6, *tone(skin, 1.15)), (1, *tone(skin, 1.0)))
+        c.move_to(-.022, .04)  # pescoço
+        c.line_to(.040, .04)
+        c.line_to(.044, .112)
+        c.curve_to(.02, .130, -.005, .130, -.026, .112)
+        c.close_path()
+        c.set_source_rgba(*tone(skin, .74))
         c.fill()
-        if d["barba"]:
-            tall = d["barba_tamanho"]
-            c.move_to(-.040, .012)
-            c.curve_to(-.044, .055, -.030, .06 + tall * .55, .016 + wind(7, .005), .058 + tall)
-            c.curve_to(.060, .06 + tall * .55, .076, .055, .072, .012)
-            c.curve_to(.058, .040, .040, .036, .018, .036)
-            c.curve_to(-.004, .036, -.024, .040, -.040, .012)
-            c.close_path()
-            c.set_source_rgba(*tone(d["barba"], 1))
-            c.fill_preserve()
-            c.set_source_rgba(.1, .06, .04, .35)
-            c.set_line_width(.006)
-            c.stroke()
-        for side, light in ((1, .90), (-1, 1.10)):  # abas, uma de cada lado do rosto
-            edge = .070 if side > 0 else -.040
-            c.move_to(.012, -.094)
-            c.curve_to(side * .060 + .01, -.096, side * .098, -.055, side * .100, .02)
-            c.curve_to(side * .102, .08, side * .128, .10, side * .122 + wind(5 + side, .008), .10 + fall)
-            c.curve_to(side * .095, .125 + fall, side * .075, .115 + fall, side * .058 + wind(6 + side, .010), .10 + fall * .92)
-            c.curve_to(side * .060, .10, edge, .07, edge, .01)
-            c.curve_to(edge, -.030, side * .022 + .014, -.052, .012, -.054)
-            c.close_path()
-            self._blend(c, side * .13, 0, edge, 0, (0, *tone(veil, .74 * light)), (1, *tone(veil, 1.08 * light)))
+        c.move_to(-.050, -.050)  # rosto com maçãs e queixo, um pouco virado para x positivo
+        c.curve_to(-.054, .000, -.050, .030, -.036, .050)
+        c.curve_to(-.022, .070, -.004, .080, .012, .080)
+        c.curve_to(.030, .080, .046, .068, .056, .046)
+        c.curve_to(.066, .026, .068, .000, .064, -.050)
+        c.curve_to(.040, -.080, -.028, -.080, -.050, -.050)
+        c.close_path()
+        self._blend(c, -.054, 0, .068, 0, (0, *tone(skin, .84)), (.55, *tone(skin, 1.28)), (1, *tone(skin, 1.12)))
+        c.fill()
+        dark = (.13, .07, .04)
+        for x, wide in ((-.011, .0125), (.037, .0110)):  # olhos: pálpebra, íris e sombra leve
+            c.save()
+            c.translate(x, -.002)
+            c.scale(wide * 1.25, .0115)
+            c.arc(0, -.15, 1, 0, 7)
+            c.restore()
+            c.set_source_rgba(*tone(skin, .74, .55))
             c.fill()
-        c.set_source_rgba(*d["faixa"], 1)
-        c.set_line_width(.017)
-        c.move_to(-.088, -.030)
-        c.curve_to(-.045, -.060, .055, -.062, .092, -.034)
+            c.save()
+            c.translate(x, .000)
+            c.scale(wide, .0066)
+            c.arc(0, 0, 1, 0, 7)
+            c.restore()
+            c.set_source_rgba(.93, .88, .80, 1)
+            c.fill()
+            c.arc(x + .002, -.0002, .0060, 0, 7)
+            c.set_source_rgba(*dark, 1)
+            c.fill()
+            c.set_source_rgba(*dark, .95)
+            c.set_line_width(.0046)
+            c.move_to(x - wide, .0005)
+            c.curve_to(x - wide * .5, -.0085, x + wide * .5, -.0085, x + wide, .0005)
+            c.stroke()
+            c.set_source_rgba(*face["sobrancelha"], .95)
+            c.set_line_width(face["grossura"])
+            c.move_to(x - wide * 1.2, -.0185)
+            c.curve_to(x - wide * .4, -.0255, x + wide * .5, -.0255, x + wide * 1.2, -.0195)
+            c.stroke()
+        c.set_source_rgba(*tone(skin, .62, .85))  # nariz: um lado e a base
+        c.set_line_width(.0050)
+        c.move_to(.020, -.004)
+        c.curve_to(.025, .012, .031, .020, .0285, .0275)
+        c.curve_to(.024, .032, .016, .032, .011, .0285)
         c.stroke()
-        c.restore()
+        if d["barba"]:
+            tall, hair = d["barba_tamanho"], d["barba"]
+            c.move_to(-.053, -.012)  # nasce sob o véu, na altura dos olhos, e contorna o rosto
+            c.curve_to(-.056, .040, -.050, .062 + tall * .35, -.024, .070 + tall * .72)
+            c.curve_to(-.008, .078 + tall * .98, .006 + wind(7, .005), .082 + tall, .018 + wind(7, .005), .080 + tall)
+            c.curve_to(.036, .076 + tall * .95, .060, .062 + tall * .55, .068, .040)
+            c.curve_to(.070, .020, .070, .004, .067, -.012)
+            c.curve_to(.062, .014, .056, .028, .046, .036)
+            c.curve_to(.038, .034, .028, .034, .020, .0385)  # bigode sob o nariz
+            c.curve_to(.010, .034, -.002, .034, -.012, .037)
+            c.curve_to(-.030, .032, -.044, .016, -.053, -.012)
+            c.close_path()
+            self._blend(c, -.05, 0, .07, 0, (0, *tone(hair, .72)), (.55, *tone(hair, 1.12)), (1, *tone(hair, .95)))
+            c.fill()
+            c.set_source_rgba(*tone(skin, .60))  # boca
+            c.set_line_width(.0050)
+            c.move_to(.006, .0545)
+            c.curve_to(.014, .0570, .026, .0570, .034, .0540)
+            c.stroke()
+            c.set_source_rgba(*tone(hair, .55, .7))
+            c.set_line_width(.0036)
+            for k in range(6):
+                x = -.030 + .017 * k
+                c.move_to(x, .072)
+                c.curve_to(x + .002, .074 + tall * .25, .014 + (x - .014) * .75, .070 + tall * .5, .016 + (x - .014) * .45, .070 + tall * (.80 - abs(k - 2.6) * .12))
+                c.stroke()
+        else:
+            c.set_source_rgba(.50, .20, .17, .95)
+            c.set_line_width(.0062)
+            c.move_to(.008, .0500)
+            c.curve_to(.015, .0530, .025, .0530, .032, .0495)
+            c.stroke()
+        tip = [wind(4 + n, .008) for n in range(4)]
+        c.move_to(-.122 + tip[0], .10 + fall)  # véu inteiro: sobe por fora, passa a cabeça, desce e volta contornando o rosto
+        c.curve_to(-.128, .10, -.102, .07, -.098, .010)
+        c.curve_to(-.098, -.060, -.058, -.098, .004, -.098)
+        c.curve_to(.066, -.098, .104, -.060, .104, .010)
+        c.curve_to(.108, .07, .130, .10, .124 + tip[1], .10 + fall)
+        c.curve_to(.105, .122 + fall, .082, .118 + fall, .062 + tip[2], .10 + fall * .92)
+        c.curve_to(.066, .13, .074, .08, .068, .020)
+        c.curve_to(.066, -.026, .046, -.052, .008, -.052)
+        c.curve_to(-.032, -.052, -.052, -.026, -.053, .020)
+        c.curve_to(-.056, .08, -.056, .13, -.058 + tip[3], .10 + fall * .92)
+        c.curve_to(-.080, .118 + fall, -.105, .122 + fall, -.122 + tip[0], .10 + fall)
+        c.close_path()
+        self._blend(c, -.12, 0, .12, 0, (0, *tone(veil, .80)), (.35, *tone(veil, 1.10)), (.62, *tone(veil, 1.06)), (1, *tone(veil, .74)))
+        c.fill_preserve()
+        c.set_source_rgba(*tone(veil, .45, .55))
+        c.set_line_width(.0045)
+        c.stroke()
+        c.set_source_rgba(*tone(veil, .58, .6))  # dobras
+        c.set_line_width(.0050)
+        for x0, x1 in ((-.078, -.092), (.086, .098)):
+            c.move_to(x0, .03)
+            c.curve_to(x0, .08, x1, .11, x1, .08 + fall * .85)
+            c.stroke()
+        c.set_source_rgba(*d["faixa"], 1)
+        c.set_line_width(.016)
+        c.move_to(-.092, -.034)
+        c.curve_to(-.055, -.070, .060, -.070, .098, -.034)
+        c.stroke()
         c.restore()
 
     def _oak(self, c, p, second):

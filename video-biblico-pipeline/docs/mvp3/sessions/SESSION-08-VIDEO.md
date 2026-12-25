@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: BLOCKED.** A cena 7 recebeu **3,5** e, depois da correção, **3,8** do Founder. São duas notas abaixo de 4: parei, pela regra do AVP. Uma nova correção depende da autorização dele. As cenas 2 a 6, 8 e 9 não foram feitas.
+**Status: PARTIAL.** A cena 7 recebeu **3,5** e **3,8** do Founder. Parei, pela regra do AVP, e ele autorizou mais uma correção. A revisão 3 espera a nota. As cenas 2 a 6, 8 e 9 não foram feitas.
 
 | Item | Valor |
 |---|---|
@@ -13,6 +13,22 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
 
+## Revisão 3: correção autorizada
+
+Em 25/12/2026, depois da parada, o Founder escolheu a **opção A**: traços simples no rosto, com mudança na ficha de Abrão, Sarai e Ló.
+
+| O que mudou | Detalhe |
+|---|---|
+| Rosto | Olhos, sobrancelhas e nariz; formato com maçãs e queixo |
+| Boca | Um traço discreto. **Não estava na opção A**: acrescentei para o rosto não parecer incompleto |
+| Barba de Abrão e de Ló | Nasce sob o véu e contorna o rosto, com bigode e fios |
+| Véu | Uma peça só, sem emenda, com dobras |
+
+- **Só as cabeças mudaram.** Comparei os 144 quadros com a revisão 2: corpo, passos, mapa, árvore, câmera e nomes são os mesmos.
+- **Ficha:** os traços estão em `cena-7.json`. O manifesto ainda diz "sem traços de rosto"; a mudança entra nele em PR separada, se a nota for 4 ou mais.
+- **Sem rosto, sem cena:** de frente, o código agora recusa figura com o oval liso.
+- A cena 1 continua de perfil e sem traços.
+
 ## Segunda nota e parada
 
 | Campo | Registro |
@@ -22,7 +38,7 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 
 **Causa:** a ficha aprovada na sessão 06 pede figuras "sem traços de rosto". De perfil, isso passa. De frente, o rosto vira um oval liso. Em Abrão e Ló, a barba tem o topo reto e parece uma máscara. O véu tem ainda uma emenda visível no alto da cabeça.
 
-| Opção, ainda não feita | O que muda | Depende de |
+| Opção apresentada | O que muda | Depende de |
 |---|---|---|
 | **A. Traços simples (recomendada)** | Olhos, sobrancelhas e nariz discretos; barba que sobe até o véu; véu sem emenda | Mudar a ficha dos personagens. A cena 1 continuaria sem traços |
 | B. Sem traços | Cabeça um pouco virada, contorno de nariz e sombra do véu; mesmos acertos na barba e no véu | Só a autorização para mais uma correção |
@@ -49,7 +65,7 @@ Pela regra do AVP, esta era a única correção.
 
 | Lote | Cenas | Risco novo | Duração | Render previsto | Gasto | Estado |
 |---|---|---|---:|---:|---:|---|
-| 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **3,5 e 3,8; não aprovado** |
+| 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **3,5 e 3,8; revisão 3 aguarda nota** |
 | 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | Não iniciado |
 | 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | Não iniciado |
 | 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Não iniciado |
@@ -63,9 +79,9 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | Cena | Duração | Nota do Founder | Onde baixar |
 |---|---:|---|---|
 | 1 | 7,4 s | **4**, dada em 25/12/2026, na sessão 07 | Clipe de 10,4 s, anexo da sessão 07. Não foi alterado |
-| 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2 | `cena-7.mp4`, anexo da conversa da sessão 08 |
+| 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2; revisão 3 pendente | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
-- SHA-256 de `cena-7.mp4`: `c55383560ceda17479950e3d2379923190bbd64f7b2f94f207c18622f59e8c90`.
+- SHA-256 de `cena-7.mp4`: `0afb14a3f7bd3d843f0ccf748f7a608cba242697b2b8fbde3b37b33b58a11268`.
 - O repositório não versiona MP4. O código refaz o clipe.
 - **Soma:** 12,2 s de 55,0 s. A cena 7 tem exatamente os 144 quadros do manifesto.
 - A cena 1 ainda precisa ser cortada em 7,4 s na montagem; os 3 s finais eram só do teste.
@@ -105,13 +121,13 @@ O manifesto e o roteiro não mudaram. Os ajustes estão em [`cena-7.json`](../ev
 |---|---:|---:|
 | Render | 24 e 25 s, em duas execuções | 54 s |
 | Por quadro | 0,17 s | 0,17 s |
-| Memória no render | 220 MB no Python e 284 MB no FFmpeg, picos separados | 230 e 287 MB |
+| Memória no render | 218 MB no Python e 284 MB no FFmpeg, picos separados | 230 e 287 MB |
 | Arquivo | 6,4 MB | 14,8 MB |
 | Repetição | Quadros idênticos nas duas execuções | Idênticos |
 
 **Memória do mapa de Siquém: a estimativa de 1,6 GB estava alta.** Medi **1,24 GB** em três execuções, com 4554 x 3600 pontos e cerca de 4 s cada. É o código da sessão 07, na área do manifesto.
 
-**Custo por segundo aceito: indefinido.** Nenhum segundo da cena 7 foi aceito. Se esta versão tivesse sido aprovada, serão 4,8 s a R$ 0, com 5,2 s de render por segundo aceito. Contando as versões não aceitas e as repetições, foram 146 s de render, ou 30 s por segundo aceito. A conta não inclui amostras, desenvolvimento nem o tempo do Founder, que não foi medido.
+**Custo por segundo aceito: indefinido até a nota.** Se a revisão 3 for aprovada, serão 4,8 s a R$ 0, com 5,2 s de render por segundo aceito. Contando as versões não aceitas e as repetições, foram 195 s de render, ou 41 s por segundo aceito. A conta não inclui amostras, desenvolvimento nem o tempo do Founder, que não foi medido.
 
 **Ressalva:** o código pede compressão "medium, crf 18", mas este ambiente trocou por "veryfast, crf 15". Em outra máquina, tempo e tamanho mudam.
 
@@ -131,7 +147,10 @@ Fiz `cena-7-celular-390.mp4`, com 390 px de largura, que simula o celular em pé
 
 ## 7. Contraevidências
 
-- **O rosto de frente ficou estranho**, segundo o Founder. Eu não tinha apontado isso ao entregar a revisão 2.
+- Na revisão 2, o rosto liso ficou estranho, e eu não apontei isso na entrega.
+- Os traços são pequenos: lê-se o rosto em tela cheia, mas no celular em pé eles quase somem.
+- Os olhos não piscam e a expressão não muda.
+- A cena 1 não tem traços de rosto e esta tem.
 - **O passo é mais rápido que na cena 1.** Abrão faz 1,0 ciclo por segundo, Sarai 1,2 e Ló 1,3, contra 0,86.
 - A travessia ficou mais curta que a do manifesto. A cena já abre ao lado do mar da Galileia.
 - O nome Siquém cruza o traço do Jordão.
@@ -173,15 +192,15 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 - `conferir` na cena 7: PASS nos 144 quadros. Confere câmera, nomes, figuras, árvore, ponto e zona da legenda.
 - Cinco versões estragadas de propósito: todas recusadas.
 - **Cena 1 preservada:** refiz o clipe com o código novo e saiu idêntico ao que recebeu a nota, inclusive o MP4.
-- Suíte completa: PASS, 2.204 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa: PASS, 2.205 testes e 183 subtestes, Linux, Python 3.13.
 - Vi amostras de todo o clipe, tiradas do MP4 final, também a 390 px.
-- CI da revisão 1 (`7d0aece`): PASS nos quatro checks. Revisão 2: ver os checks do commit.
+- CI até `7a49931`: PASS nos quatro checks. Revisão 3: ver os checks do commit.
 
-**NOT_RUN:** celular real, Windows, voz, som, cenas 2 a 6, 8 e 9, mapa de Harã, revisão independente. O CI não desenha a cena; confere só os dados.
+**NOT_RUN:** nota do Founder para a revisão 3, celular real, Windows, voz, som, cenas 2 a 6, 8 e 9, mapa de Harã, revisão independente. O CI não desenha a cena; confere só os dados.
 
 ## 11. Mudanças
 
-- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 10 testes novos.
+- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 11 testes novos.
 - `docs/mvp3/evidence/s08-video/`: dados da cena, do mapa, medições e folha de imagens.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 
@@ -193,10 +212,10 @@ Rollback: reverter a PR.
 
 | Risco | Tratamento |
 |---|---|
-| Segunda nota abaixo de 4 | **Ocorreu.** Parado até a decisão do Founder |
+| Revisão 3 abaixo de 4 | Parar de novo; só o Founder decide se continua |
 | Com a voz real, o tempo da cena muda | A chegada está em segundos; reajustar e conferir na sessão 09 |
 | Aviso do nome termina na cena 2 | O lote 3 precisa continuar a faixa sem salto |
 
-**Bloqueio:** a cena 7 não alcançou a nota 4. A sessão 09 não foi iniciada.
+Nenhum bloqueio técnico. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder decide entre as opções A, B e C.
+**Próxima ação única:** o Founder assiste à revisão 3 de `cena-7.mp4` e dá a nota.

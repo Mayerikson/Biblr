@@ -1,15 +1,16 @@
 {
  "ambiente": "Linux, 2 núcleos, 8 GB, Python 3.13, sem GPU, 25/12/2026. Render local; GitHub Actions não foi usado.",
  "cena_7": {
-  "revisao": 2, "nota_do_founder": 3.8, "motivo": "o rosto está estranho",
+  "revisao": 3, "nota_do_founder": null,
   "quadros": 144, "duracao_s": 4.8, "tamanho": [1920, 1080], "fps": 30, "audio": "nenhum",
-  "render_s": [24.4, 24.8], "pico_mb_python": 220, "pico_mb_ffmpeg": 284, "bytes": 6424259,
-  "sha256": "c55383560ceda17479950e3d2379923190bbd64f7b2f94f207c18622f59e8c90",
-  "sha256_dos_quadros": "c942ef51732b3a0a8bc2a5ccc0baa54b0dc7f4d3a79b49a1d070f0e6952eeadf",
-  "versao_390px": {"bytes": 330826, "sha256": "1c53b247ff4d27f5404f33b37d10c37304903c1059da271551c5356522288379"},
+  "render_s": [24.5, 25.0], "pico_mb_python": 218, "pico_mb_ffmpeg": 284, "bytes": 6443405,
+  "sha256": "0afb14a3f7bd3d843f0ccf748f7a608cba242697b2b8fbde3b37b33b58a11268",
+  "sha256_dos_quadros": "1dd3af8beb2407f7cda24240e86d0eb91a4ca88dafcab3b2710d10f4fbafc5d4",
+  "versao_390px": {"bytes": 329448, "sha256": "ba9f27149d1b658e366aaaa0fc8ddd6a0c1cf0ac68aae68be673406b7a3202a3"},
   "passos_por_segundo_em_ciclos": {"abrao": 0.99, "sarai": 1.18, "lo": 1.26, "cena_1": 0.86},
   "ressalva": "O código pede x264 medium, crf 18. O ambiente trocou por veryfast, crf 15. Em outra máquina o tamanho, o tempo e o sha256 do MP4 mudam."
  },
+ "cena_7_revisao_2": {"nota_do_founder": 3.8, "motivo": "o rosto está estranho", "render_s": [24.4, 24.8], "sha256": "c55383560ceda17479950e3d2379923190bbd64f7b2f94f207c18622f59e8c90"},
  "cena_7_revisao_1": {"nota_do_founder": 3.5, "motivo": "os personagens andam de lado", "render_s": [22.8, 23.7], "sha256": "2ec5aec42d37362840759ffefea483285b64266fafd1ea37cde2c696865273d1"},
  "cena_7_primeira_versao_descartada": {"motivo": "o carvalho estava a 0,16 grau do ponto, mais longe que os 0,15 do manifesto", "render_s": [25.0, 24.9], "sha256": "28551eaa413ef8feebb89925591a23ede5fd6d1bcaa61befdde888fed7c6a1d2"},
  "mapa_siquem": {"pixels": [4554, 3600], "mp": 16.4, "segundos": [3.7, 4.1, 4.3], "pico_mb": [1238, 1239, 1238], "estimado_na_sessao_06_mb": 1600},
@@ -18,5 +19,5 @@
   "codigo_depois": "8c9a87c1f6c8b163a092ad1705cd81c3ec681fd39e7bb43dfffca7f5406bafe2",
   "resultado": "quadros e MP4 idênticos aos registrados na sessão 07"
  },
- "custo_por_segundo_aceito": "indefinido: a cena 7 recebeu 3,5 e 3,8, abaixo de 4; nenhum segundo aceito"
+ "custo_por_segundo_aceito": "indefinido: a cena 7 recebeu 3,5 e 3,8; a revisão 3 aguarda nota"
 }
