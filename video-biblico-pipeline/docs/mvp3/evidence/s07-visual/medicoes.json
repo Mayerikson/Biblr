@@ -1,0 +1,24 @@
+{
+ "ambiente": "Linux, 2 núcleos, 8 GB, Python 3.13, sem GPU, 25/12/2026. GitHub Actions não foi usado para renderizar.",
+ "clipe": {
+  "quadros": 312, "duracao_s": 10.4, "tamanho": [1920, 1080], "fps": 30, "audio": "nenhum",
+  "render_s": [40.9, 39.3, 40.8], "pico_mb_python": 231, "pico_mb_ffmpeg": 289, "bytes": 14534791,
+  "sha256": "db773edc07baa14f1686a57a19787ceacf1ddb1e305a965646e6e86e8d139615",
+  "sha256_dos_quadros": "7bacfd9a317d1ce8490fa72bbecf1f6d9a592d1c3bc1c1856815fb8561cd6ad0",
+  "ressalva": "O código pede x264 medium, crf 18. O ambiente trocou por veryfast, crf 15. Em outra máquina o tamanho, o tempo e o sha256 do MP4 mudam."
+ },
+ "mapa_largo": {
+  "codigo_do_g0_na_area_do_manifesto": {"pixels": [4468, 3390], "mp": 15.1, "segundos": 3.3, "pico_mb": 1718},
+  "codigo_novo_na_area_do_teste": {"pixels": [4775, 3780], "mp": 18.0, "segundos": [4.0, 3.7, 3.7], "pico_mb": 1280},
+  "estimado_na_sessao_06_mb": 1500
+ },
+ "entradas_sha256": {
+  "origem": "Natural Earth v5.1.2 (repositório nvkelso/natural-earth-vector); Google Fonts, ramo main, OFL",
+  "ne_10m_land": "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416",
+  "ne_10m_lakes": "2d036f53dedec578001c5c30c2959ee7d4eebc1306900fa4367c49929ec8f2d9",
+  "ne_10m_rivers_lake_centerlines": "bb854a900ecbd3b408df46d5e16e3e0f974ba55993f9d8b5c26e855273c0905a",
+  "fellsc.ttf": "102324fb5434bb5da7963533426b0ad44c85bbc9e7755067535c9d11464a176b",
+  "fellit.ttf": "47cd75dce54b1f2e0831359d22d5e688f519d68ae45706b664fd310fd0e3ccf7",
+  "ale.ttf": "3861f08a77d5c1b3b311055913443b07337a4b7abaff21a8cdb51fc0ae980b9e"
+ }
+}
