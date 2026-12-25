@@ -1,0 +1,950 @@
+"""Sessão 07 do MVP3: desenha uma cena do estilo Atlas a partir de dados. Sem voz e sem som.
+
+    python scripts/mvp3_atlas.py conferir                       # confere a cena de teste, sem desenhar
+    python scripts/mvp3_atlas.py mapa     PASTA                 # desenha o mapa e mede memória e tempo
+    python scripts/mvp3_atlas.py amostra  PASTA 0 2.5 4.8       # folha com os segundos pedidos
+    python scripts/mvp3_atlas.py clipe    PASTA                 # grava PASTA/out/cena-1.mp4
+
+PASTA é preparada como em docs/mvp3/evidence/g0-atlas/README.md: geo/ (Natural Earth) e f/ (fontes OFL).
+Precisa de numpy, opencv-python, cairocffi e ffmpeg só para desenhar; `conferir` usa apenas Python.
+O código confere números, posições e tempos. A nota da cena é do Founder.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import importlib.util
+import json
+import math
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import mvp3_storyboard as story  # noqa: E402
+from vbp import captions  # noqa: E402
+
+TEST = ROOT / "docs/mvp3/evidence/s07-visual/cena-1.json"
+G0 = ROOT / "docs/mvp3/evidence/g0-atlas/base.py"
+STEP = .165          # meia passada, em alturas do corpo
+STYLE = 1.32         # traço do mapa: mantém na tela a espessura do mapa largo do G0
+ACTIONS = {"andar"}  # o que este arquivo sabe desenhar; o resto é recusado, nunca trocado por outra coisa
+
+
+# ---------------------------------------------------------------- dados da cena
+
+def load(path: Path = TEST) -> dict:
+    """Junta o manifesto aprovado com os ajustes do teste, sem gravar no manifesto."""
+    test = json.loads(Path(path).read_text(encoding="utf-8"))
+    source = ROOT / test["manifesto"]["arquivo"]
+    if hashlib.sha256(source.read_bytes()).hexdigest() != test["manifesto"]["sha256"]:
+        raise ValueError("o manifesto mudou depois do teste")
+    data = story.load(source)
+    return join(data, test)
+
+
+def join(data: dict, test: dict) -> dict:
+    scene = copy.deepcopy(next(s for s in data["cenas"] if s["id"] == test["cena"]))
+    change, fps = test["ajustes"], data["video"]["fps"]
+    row = next(r for r in story.timeline(data, data["ritmo"]["nominal_ppm"]) if r["id"] == scene["id"])
+    frames = row["fim"] - row["inicio"]
+    people = {p["entity_id"]: p for p in data["personagens"]}
+    unknown = [f["acao"] for f in scene["figuras"] if f["acao"] not in ACTIONS]
+    if unknown or scene["objetos"]:
+        raise ValueError(f"cena {scene['id']}: ainda sem desenho para {', '.join(unknown + [o['id'] for o in scene['objetos']])}")
+    leg = next(r for r in scene["rota"] if r["id"] == change["rota"]["id"])
+    area = {**data["mapas"][scene["camera"]["mapa"]], "limites": change["mapa"]["limites"]}
+    cues = captions.split_cues([(0, round(frames / fps * 1000), scene["texto"])], captions.layout(1920, 1080)["words"])
+    return {
+        "video": data["video"], "texto": scene["texto"], "cena_s": frames / fps, "cenas": data["cenas"],
+        "quadros": frames + round(data["teste"]["cauda_s"] * fps), "mapa": area, "geografia": data["geografia"],
+        "lugares": data["lugares"], "camera": change["camera"]["quadros"], "rota": data["rotas"][leg["id"]]["pontos"],
+        "rota_do_manifesto": leg, "linha": change["rota"]["linha"], "avanco": change["rota"]["figuras"], "legenda": cues, "faixa": data["faixa_aviso"],
+        "avisos": _notices(data, change["avisos"], cues), "recolhe_s": change["avisos"]["recolhe_s"],
+        "faixa_uma_linha": change["avisos"]["altura_uma_linha"],
+        "rotulos": change["rotulos"]["itens"], "paisagem": test["paisagem"],
+        "etiquetas": change["etiquetas"] if change["etiquetas"]["ligadas"] else None,
+        "altura": change["figuras"]["altura_graus"], "olhar": -1 if change["figuras"]["olhar"] == "esquerda" else 1,
+        "figuras": [{"id": f["id"], "nome": people[f["id"]]["nome"], "atraso": change["figuras"]["atraso"][f["id"]],
+                     "dita_s": _spoken(cues, people[f["id"]]["nome"]),
+                     "desenho": {**people[f["id"]]["desenho"], **test["desenho"][f["id"]]}} for f in scene["figuras"]]}
+
+
+def _spoken(cues: list, word: str) -> float:
+    """Segundo em que a palavra é dita, pela divisão da legenda: tempo igual para cada palavra do bloco."""
+    for start, end, text in cues:
+        words = [w.strip(".,") for w in text.split()]
+        if word in words:
+            return (start + (end - start) * words.index(word) / len(words)) / 1000
+    raise ValueError(f"'{word}' não está na narração")
+
+
+def _notices(data: dict, change: dict, cues: list) -> list[dict]:
+    texts, rows = {a["id"]: a["linhas"] for a in data["avisos"]}, []
+    for item in change["itens"]:
+        if "entra_com_palavra" in item:  # entra com o bloco de legenda que traz a palavra
+            begin = next(s for s, _, t in cues if item["entra_com_palavra"] in [w.strip(".,") for w in t.split()]) / 1000
+        else:
+            begin = item["entra_s"]
+        rows.append({"id": item["id"], "linhas": texts[item["id"]], "entra": begin, "sai": begin + item.get("dura_s", 0)})
+    for item, row in zip(change["itens"], rows):
+        if "sai_com" in item:
+            row["sai"] = next(r["entra"] for r in rows if r["id"] == item["sai_com"])
+    return rows
+
+
+# ---------------------------------------------------------------- contas, sem bibliotecas de imagem
+
+def glide(keys: list, x: float) -> float:
+    """Curva suave e sem passar do ponto por (t, valor). Não para nos quadros-chave: a cena acaba em movimento."""
+    xs, ys = [k[0] for k in keys], [k[1] for k in keys]
+    if x <= xs[0]:
+        return ys[0]
+    if x >= xs[-1]:
+        return ys[-1]
+    rise = [(b - a) / (d - c) for a, b, c, d in zip(ys, ys[1:], xs, xs[1:])]
+    slope = [rise[0]] + [0 if a * b <= 0 else 2 * a * b / (a + b) for a, b in zip(rise, rise[1:])] + [rise[-1]]
+    i = max(j for j in range(len(xs) - 1) if x >= xs[j])
+    h = xs[i + 1] - xs[i]
+    u = (x - xs[i]) / h
+    return ((2 * u**3 - 3 * u**2 + 1) * ys[i] + (u**3 - 2 * u**2 + u) * h * slope[i]
+            + (-2 * u**3 + 3 * u**2) * ys[i + 1] + (u**3 - u**2) * h * slope[i + 1])
+
+
+def curve(points: list, each: int = 24) -> list:
+    """Rota sem quinas (Catmull-Rom), a mesma conta do G0."""
+    p, out = [points[0], *points, points[-1]], []
+    for i in range(1, len(p) - 2):
+        a, b, c, d = p[i - 1:i + 3]
+        for n in range(each):
+            u = n / each
+            out.append([.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u
+                              + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u**3) for k in (0, 1)])
+    return out + [list(points[-1])]
+
+
+def shift_at(scene: dict, second: float) -> float:
+    """Altura visível da faixa de aviso. O mapa começa logo abaixo dela."""
+    tall = [scene["faixa"]["altura"] if len(n["linhas"]) > 1 else scene["faixa_uma_linha"] for n in scene["avisos"]]
+    height = tall[0]
+    for notice, a, b in zip(scene["avisos"][1:], tall, tall[1:]):
+        height += (b - a) * story.ease((second - notice["entra"] + .1) / .5)
+    return height * (1 - story.ease((second - scene["avisos"][-1]["sai"]) / scene["recolhe_s"]))
+
+
+class View:
+    """Câmera de um instante. Mesma conta de mvp3_storyboard.project, com o centro na área livre abaixo da faixa."""
+
+    def __init__(self, scene: dict, second: float):
+        self.size = (scene["video"]["largura"], scene["video"]["altura"])
+        self.u, self.ref, self.top = second / scene["cena_s"], scene["mapa"]["lat_ref"], shift_at(scene, second)
+        keys = scene["camera"]
+        self.cam = {k: glide([(q["t"], q[k]) for q in keys], self.u) for k in keys[0] if k != "t"}
+        self.cam["alvo_y"] = (self.top + (self.size[1] - self.top) * self.cam["alvo_y"]) / self.size[1]
+
+    def at(self, lon: float, lat: float) -> tuple[float, float]:
+        return story.project(self.cam, self.ref, lon, lat, self.size)
+
+    def scale(self, lon: float, lat: float) -> float:
+        """Pontos da tela por grau de altura, naquele lugar."""
+        y = (self.cam["lat"] - lat) / self.cam["largura"]
+        return self.size[0] / self.cam["largura"] * story.DEPTH / (story.DEPTH - math.sin(self.cam["inclinacao"]) * y)
+
+    def corners(self) -> list:
+        return story.footprint(self.cam, self.ref, self.size)
+
+
+class Path_:
+    """Rota medida em graus de latitude, para o passo ter o mesmo tamanho em qualquer direção."""
+
+    def __init__(self, scene: dict):
+        self.points, c = curve(scene["rota"]), math.cos(math.radians(scene["mapa"]["lat_ref"]))
+        self.sum = [0.0]
+        for a, b in zip(self.points, self.points[1:]):
+            self.sum.append(self.sum[-1] + math.hypot((b[0] - a[0]) * c, b[1] - a[1]))
+        self.length = self.sum[-1]
+
+    def at(self, distance: float) -> tuple[float, float]:
+        d = min(self.length, max(0.0, distance))
+        lo, hi = 0, len(self.sum) - 1
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            lo, hi = (mid, hi) if self.sum[mid] <= d else (lo, mid)
+        q, (a, b) = (d - self.sum[lo]) / (self.sum[hi] - self.sum[lo]), (self.points[lo], self.points[hi])
+        return a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q
+
+
+def foot(cycle: float) -> tuple[float, float]:
+    """(quanto o pé está à frente do corpo, quanto está erguido), em meias passadas e em alturas do corpo.
+
+    Na primeira metade do ciclo o pé fica preso ao chão: recua exatamente o que o corpo avança.
+    """
+    c = cycle % 1
+    if c < .5:
+        return 1 - 4 * c, 0.0
+    q = (c - .5) * 2
+    return -1 + 2 * story.ease(q), .05 * math.sin(math.pi * q)
+
+
+def walkers(scene: dict, path: Path_, view: View) -> list[dict]:
+    """Onde está cada figura e cada pé, em pontos da tela. Quem ainda não saiu de Ur não aparece."""
+    head, rows = min(glide(scene[k], view.u) for k in ("linha", "avanco")) * path.length, []
+    for i, figure in enumerate(scene["figuras"]):
+        gone = head - figure["atraso"] * path.length
+        if gone < 0:
+            continue
+        lon, lat = path.at(gone)
+        tall = scene["altura"] * figure["desenho"]["altura"]
+        cycle = gone / (4 * STEP * tall) + i * .27
+        feet = []
+        for side in (0, .5):
+            ahead, lift = foot(cycle + side)
+            place = gone + ahead * STEP * tall
+            lo, la = path.at(place)
+            feet.append((*view.at(lo, la), lift, place))
+        x, y = view.at(lon, lat)
+        rows.append({**figure, "x": x, "y": y, "px": tall * view.scale(lon, lat), "pes": feet, "ciclo": cycle,
+                     "surge": story.ease(gone / (.045 * path.length)) if i else 1.0})
+    return rows
+
+
+def tags(scene: dict, view: View, people: list[dict], second: float) -> list[dict]:
+    """Etiqueta de cada figura: surge quando o nome é dito, some antes da faixa e não cobre a vizinha da frente."""
+    size, rows = scene["etiquetas"]["corpo_px"], []
+    for w in people:
+        wide, tall = len(w["nome"]) * size * .52 + 34, size * 1.12
+        x, y = w["x"] + (40 if rows else 0), w["y"] - w["px"] * 1.10 - 10  # y é a base
+        if rows:
+            ahead = rows[-1]
+            cross = max(0, ahead["x"] + ahead["largura"] / 2 + 6 - (x - wide / 2))
+            x += cross * story.ease((tall + 7 - (y - ahead["y"])) / 14) * min(1, ahead["visivel"])
+        seen = story.ease((second - w["dita_s"] + .05) / .3) * story.ease((y - tall - view.top - 2) / 26)
+        rows.append({"id": w["id"], "nome": w["nome"], "x": x, "y": y, "largura": wide, "altura": tall, "visivel": seen, "cor": w["desenho"]["cor"]})
+    return rows
+
+
+def check(scene: dict) -> list[str]:
+    """Erros de tempo e posição, quadro a quadro. Vazio não quer dizer cena bonita."""
+    errors, path, fps = [], Path_(scene), scene["video"]["fps"]
+    west, east, south, north = scene["mapa"]["limites"]
+    zone, band = captions.layout(*(scene["video"][k] for k in ("largura", "altura"))), scene["faixa"]
+    caption_top, caption_end = zone["bottom"] - round(zone["size"] * 1.35), scene["legenda"][-1][1] / 1000
+    if len(scene["legenda"]) and any(len(t.split()) > zone["words"] for _, _, t in scene["legenda"]):
+        errors.append("legenda com palavras demais")
+    if any(abs(glide(scene[who], t) - scene["rota_do_manifesto"][end]) > 1e-9
+           for who in ("linha", "avanco") for t, end in ((0, "de"), (1, "ate"))):
+        errors.append("a rota difere do manifesto dentro da cena")
+    for a, b in zip(scene["avisos"], scene["avisos"][1:]):
+        if b["entra"] < a["sai"]:
+            errors.append("dois avisos ao mesmo tempo")
+    for notice in scene["avisos"]:
+        rate = len(" ".join(notice["linhas"])) / (notice["sai"] - notice["entra"] - band["transicao_s"])
+        if rate > 15:
+            errors.append(f"aviso {notice['id']} rápido demais: {rate:.1f} caracteres por segundo")
+    named = next((f["dita_s"] for f in scene["figuras"] if f["id"] == "abrao"), None)
+    if named is not None and scene["avisos"][-1]["entra"] > named + 1 / fps:
+        errors.append("o aviso do nome entra depois da primeira menção")
+    for n in range(scene["quadros"]):
+        view = View(scene, n / fps)
+        if any(not (west < lo < east and south < la < north) for lo, la in view.corners()):
+            errors.append(f"a câmera sai do mapa em {n / fps:.2f} s")
+            break
+        floor = caption_top if n / fps < caption_end else view.size[1]
+        for label in scene["rotulos"]:
+            if view.u < label["entra_t"]:
+                continue
+            x, y = view.at(label["lon"], label["lat"])
+            y += label.get("desce_px", 0)
+            name, size = scene["lugares"][label["lugar"]]["nome"], label["corpo_px"]
+            wide = len(name) * (size * .62 + label.get("espaco_px", 2))  # folga: nenhuma letra passa disso
+            left, right = {"direita": (x - 16, x + 26 + wide), "esquerda": (x - 26 - wide, x + 16)}.get(
+                label.get("lado"), (x - wide / 2, x + wide / 2))
+            if left < 24 or right > view.size[0] - 24 or y - size < view.top or y + size * .4 > floor:
+                errors.append(f"nome {name} cortado ou coberto em {n / fps:.2f} s ({x:.0f}, {y:.0f})")
+        for w in walkers(scene, path, view):
+            if w["x"] - .3 * w["px"] < 0 or w["x"] + .3 * w["px"] > view.size[0] or w["y"] - 1.06 * w["px"] < view.top or w["y"] > floor:
+                errors.append(f"{w['nome']} fora da área livre em {n / fps:.2f} s ({w['x']:.0f}, {w['y']:.0f})")
+    if scene["etiquetas"]:
+        shown = []
+        for n in range(scene["quadros"]):
+            view = View(scene, n / fps)
+            people = walkers(scene, path, view)
+            shown.append([t for t in tags(scene, view, people, n / fps) if t["visivel"] > .5])
+            for t, w in ((t, w) for t in shown[-1] for w in people):
+                face = w["x"] + .05 * w["px"] * scene["olhar"], w["y"] - .91 * w["px"]
+                if abs(face[0] - t["x"]) < t["largura"] / 2 + .05 * w["px"] and t["y"] - t["altura"] < face[1] < t["y"] + .04 * w["px"]:
+                    errors.append(f"etiqueta de {t['nome']} cobre o rosto de {w['nome']} em {n / fps:.2f} s")
+            for a, b in zip(shown[-1], shown[-1][1:]):
+                across = a["x"] + a["largura"] / 2 - (b["x"] - b["largura"] / 2)
+                if across > 6 and a["altura"] - abs(b["y"] - a["y"]) > 6:
+                    errors.append(f"etiquetas de {a['nome']} e {b['nome']} se cobrem em {n / fps:.2f} s")
+        for figure in scene["figuras"]:
+            best = run = 0
+            for row in shown:
+                run = run + 1 if any(t["id"] == figure["id"] for t in row) else 0
+                best = max(best, run)
+            if best < 2 * fps:
+                errors.append(f"etiqueta de {figure['nome']} visível por só {best / fps:.1f} s")
+    first, second = (walkers(scene, path, View(scene, n / fps)) for n in (0, 1))
+    if not first or first[0]["x"] == second[0]["x"]:
+        errors.append("a cena não se move no primeiro quadro")
+    return list(dict.fromkeys(errors))
+
+
+# ---------------------------------------------------------------- desenho
+
+class Atlas:
+    """Mapa e figuras no estilo do G0. Reaproveita base.py: ruído de papel, letras, camadas e leitura do mapa."""
+
+    def __init__(self, scene: dict, folder: Path):
+        import cairocffi
+        import cv2
+        import numpy as np
+        spec = importlib.util.spec_from_file_location("g0_base", G0)
+        self.g0 = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.g0)
+        self.np, self.cv, self.cr, self.scene, self.folder = np, cv2, cairocffi, scene, folder
+        self.sc, self.it, self.sans = (str(folder / "f" / n) for n in ("fellsc.ttf", "fellit.ttf", "ale.ttf"))
+        self.w, self.h = scene["video"]["largura"], scene["video"]["altura"]
+        self.k = scene["mapa"]["px_por_grau"]
+        self.mw, self.mh = story.map_size(scene["mapa"])
+        self.path, self.cache = Path_(scene), {}
+        yy, xx = np.mgrid[0:self.h, 0:self.w].astype(np.float32)
+        shade = 1 - .62 * np.clip(((xx / self.w - .5)**2 * 1.1 + (yy / self.h - .5)**2) * 1.7, 0, 1)**1.25
+        self.vignette = (shade * 256).astype(np.uint16)[..., None]
+        self.stripes = [self._notice(n["linhas"]) for n in scene["avisos"]]
+        zone = captions.layout(self.w, self.h)
+        self.caption_y = zone["bottom"] - zone["band"]
+        self.caps = [(a / 1000, b / 1000, self._caption(t, zone)) for a, b, t in scene["legenda"]]
+
+    # mapa -------------------------------------------------
+
+    def px(self, lon, lat):
+        west, _, _, north = self.scene["mapa"]["limites"]
+        return (lon - west) * math.cos(math.radians(self.scene["mapa"]["lat_ref"])) * self.k, (north - lat) * self.k
+
+    def _layer(self, name):
+        return json.loads((self.folder / "geo" / f"ne_10m_{name}.json").read_text(encoding="utf-8"))["features"]
+
+    def _pixels(self, points):
+        a = self.np.array([p[:2] for p in points], float)
+        x, y = self.px(a[:, 0], a[:, 1])
+        return self.np.stack([x, y], 1)
+
+    def build(self) -> None:
+        """Mapa antigo do G0, com área, rios, lagos e paisagem vindos dos dados."""
+        np, cv, g0, w, h, k = self.np, self.cv, self.g0, self.mw, self.mh, STYLE
+        geo, west, east, south, north = self.scene["geografia"], *self.scene["mapa"]["limites"]
+        grain = k * 1.125  # o G0 media o ruído em pontos do mapa de 800 por grau
+        land = np.zeros((h, w), np.uint8)
+        for f in self._layer("land"):
+            for ring in g0.rings(f["geometry"]):
+                a = self._pixels(ring)
+                if a[:, 0].max() > -99 and a[:, 0].min() < w + 99 and a[:, 1].max() > -99 and a[:, 1].min() < h + 99:
+                    cv.fillPoly(land, [np.clip(a, -30000, 30000).astype(np.int32)], 255)
+        for f in self._layer("lakes"):
+            if f["properties"].get("name") in geo["lagos_naturais"]:
+                for ring in g0.rings(f["geometry"]):
+                    cv.fillPoly(land, [np.clip(self._pixels(ring), -30000, 30000).astype(np.int32)], 0)
+        land = cv.GaussianBlur(land, (0, 0), 2.6 * k)
+        rough = (g0.noise(h, w, 46 * k, 4, 3) - .5) * 70
+        land = ((land.astype(np.float32) + rough * ((land > 12) & (land < 243))) > 127).astype(np.uint8)
+        del rough
+        rivers = {}
+        for f in self._layer("rivers_lake_centerlines"):
+            name, g = f["properties"].get("name"), f["geometry"]
+            if g and name in geo["rios"]:
+                for part in ([g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]):
+                    rivers.setdefault(name, []).append(self._pixels(part))
+        wet = np.full((h // 4 + 1, w // 4 + 1), 255, np.uint8)
+        for name in self.scene["paisagem"]["verde_dos_rios"]:
+            for a in rivers.get(name, []):
+                cv.polylines(wet, [(a / 4).astype(np.int32)], False, 0, 3)
+        far = cv.resize(cv.distanceTransform(wet, 2, 5), (w, h), interpolation=cv.INTER_LINEAR) * 4 / k
+        big, fine = g0.noise(h, w, 420 * grain, 1, 6)[..., None], g0.noise(h, w, 9 * grain, 2, 2)[..., None]
+        dl = cv.distanceTransform(land, 2, 5) / k
+        ground = np.array([226, 200, 150], np.float32) * (.86 + .22 * big) * (.965 + .07 * fine)
+        ground -= np.exp(-dl / 16)[..., None] * np.array([26, 42, 52], np.float32)
+        ground -= np.exp(-(far / 46)**2)[..., None] * np.array([58, 26, 40], np.float32) * (.75 + .5 * big)
+        ds = cv.distanceTransform(1 - land, 2, 5) / k
+        wob = ds + (g0.noise(h, w, 60 * k, 9, 3) - .5) * 5
+        water = np.array([38, 92, 104], np.float32) * (.80 + .42 * big) * (.96 + .08 * fine)
+        water += np.exp(-ds / 22)[..., None] * np.array([74, 84, 62], np.float32)
+        band = np.abs(((wob / (6 + wob * .055)) % 1) - .5)
+        line = (np.clip((band - .36) * 9, 0, 1) * np.clip(1 - wob / 170, 0, 1) * (wob > 3))[..., None]
+        del band, wob, ds, big, fine
+        water = water * (1 - .55 * line) + np.array([206, 214, 186], np.float32) * .55 * line
+        del line
+        full = np.clip(np.where(land[..., None] > 0, ground, water), 0, 255).astype(np.uint8)
+        del ground, water
+        _, c, ink = g0.surf(w, h)
+        self._rivers(c, rivers, k)
+        self._landscape(c, land, dl, far, k)
+        self._coast(c, land, k)
+        full = g0.over(full, ink)
+        flow = [a.tolist() for n in ("Firat", "Al Furat", "Euphrates") for a in rivers.get(n, [])]
+        np.savez(self.folder / "geo" / "largo.npz", a=full, l=land)
+        (self.folder / "geo" / "largo-rio.json").write_text(json.dumps(flow))
+
+    def _rivers(self, c, rivers, k):
+        c.set_line_cap(1)
+        c.set_line_join(1)
+        for name, parts in sorted(rivers.items()):
+            size = 1.45 if name in ("Firat", "Al Furat", "Euphrates", "Shatt al Arab") else .85
+            for wide, colour in ((13 * k, self.g0.INK + (.8,)), (9 * k, (.20, .42, .45, 1)), (2 * k, (.75, .82, .72, .7))):
+                for part in parts:
+                    c.new_path()
+                    for x, y in part:
+                        c.line_to(x, y)
+                    c.set_source_rgba(*colour)
+                    c.set_line_width(wide * size)
+                    c.stroke()
+
+    def _coast(self, c, land, k):
+        found, _ = self.cv.findContours(land, self.cv.RETR_LIST, self.cv.CHAIN_APPROX_NONE)
+        for q in found:
+            if len(q) < 60:
+                continue
+            pen = False
+            c.new_path()
+            for x, y in self.np.vstack([q[::3, 0], q[:1, 0]]):
+                inside = 6 < x < self.mw - 7 and 6 < y < self.mh - 7
+                if inside:
+                    (c.line_to if pen else c.move_to)(x, y)
+                pen = inside
+            c.set_source_rgba(*self.g0.INK, 1)
+            c.set_line_width(4.2 * k)
+            c.stroke()
+
+    def _landscape(self, c, land, dl, far, k):
+        """Montes, dunas e palmeiras do G0, nas zonas dos dados, longe da rota, dos rios e dos nomes."""
+        import random
+        view, rnd, marks = self.scene["paisagem"], random.Random(self.scene["paisagem"]["semente"]), []
+        route = [self.px(*p) for p in self.path.points]
+        names = [(*self.px(q["lon"], q["lat"]), len(self.scene["lugares"][q["lugar"]]["nome"]) * q["corpo_px"] * .62 + 40, q.get("lado"))
+                 for q in self.scene["rotulos"]]
+        for zone in view["zonas"]:
+            (w0, w1), (s0, s1) = zone["lon"], zone["lat"]
+            size = zone["corpo"] * k
+            for _ in range(zone["n"]):
+                lat = rnd.uniform(s0, s1)
+                x, y = self.px(rnd.uniform(w0, w1) + zone.get("puxa", 0) * (lat - s0), lat)
+                s = size * rnd.uniform(.7, 1.25)
+                if not (0 <= x < self.mw and 0 <= y < self.mh) or not land[int(y), int(x)] or dl[int(y), int(x)] < 34:
+                    continue
+                if far[int(y), int(x)] < (20 if zone["tipo"] == "palmeira" else 44):
+                    continue
+                if min(math.hypot(x - a, y - b) for a, b in route) < view["livre_da_rota_graus"] * self.k * (.8 if zone["tipo"] == "palmeira" else 1.3):
+                    continue
+                if any((x - a) > (-wide * (1 if side == "esquerda" else .5 if side is None else .1)) * 1.9
+                       and (x - a) < (wide * (1 if side == "direita" else .5 if side is None else .1)) * 1.9 and abs(y - b) < 95 * k
+                       for a, b, wide, side in names):
+                    continue
+                if zone["tipo"] == "monte" and any(q[2] == "monte" and abs(q[1] - x) < s * 1.25 and abs(q[0] - y) < s * .55 for q in marks):
+                    continue
+                marks.append((y, x, zone["tipo"], s))
+        for y, x, kind, s in sorted(marks):
+            {"monte": self._hill, "duna": self._dune, "palmeira": self._palm}[kind](c, x, y, s, k, rnd)
+
+    def _hill(self, c, x, y, s, k, rnd):
+        j, w, ink = [rnd.uniform(-.09, .09) for _ in range(8)], s * 1.25, self.g0.INK
+        ridge = [(-1, 0), (-.72, -.26 + j[0]), (-.55, -.30 + j[1]), (-.34, -.72 + j[2]), (-.20, -.66 + j[3]), (-.02, -1 + j[4]),
+                 (.14, -.80 + j[5]), (.27, -.84 + j[6]), (.50, -.42 + j[7]), (.66, -.40), (1.05, 0)]
+        q = [(x + u * w, y + v * s * .95) for u, v in ridge]
+        c.move_to(*q[0])
+        for a, b in zip(q, q[1:]):
+            c.curve_to(a[0] + (b[0] - a[0]) * .5, a[1] + (b[1] - a[1]) * .25, a[0] + (b[0] - a[0]) * .6, a[1] + (b[1] - a[1]) * .85, *b)
+        c.curve_to(x + w * .4, y + s * .1, x - w * .4, y + s * .1, *q[0])
+        c.close_path()
+        c.set_source_rgba(.73, .60, .42, 1)
+        c.fill_preserve()
+        c.set_source_rgba(*ink, .9)
+        c.set_line_width(2.2 * k)
+        c.stroke()
+        for (u0, v0), size in ((ridge[3], .5), (ridge[5], .85), (ridge[7], .6)):
+            for n in range(6):
+                u = n / 6
+                a, b = x + (u0 + u * .26) * w, y + (v0 + u * .42 + .04) * s * .95
+                c.set_source_rgba(.33, .20, .14, .75)
+                c.set_line_width(1.9 * k)
+                c.move_to(a, b)
+                c.curve_to(a + w * .02, b + s * size * .2, a + w * .05, b + s * size * .3, a + w * .07, min(y, b + s * size * (.62 - u * .4)))
+                c.stroke()
+
+    def _dune(self, c, x, y, s, k, rnd):
+        c.set_source_rgba(*self.g0.INK, .45)
+        c.set_line_width(1.8 * k)
+        c.move_to(x - s, y)
+        c.curve_to(x - s * .4, y - s * .42, x + s * .2, y - s * .42, x + s, y)
+        c.stroke()
+        for q in range(5):
+            c.arc(x + (q - 2) * s * .3, y + s * .16, 1.2 * k, 0, 7)
+            c.fill()
+
+    def _palm(self, c, x, y, s, k, rnd):
+        c.set_source_rgba(.20, .25, .12, .85)
+        c.set_line_width(2 * k)
+        c.move_to(x, y)
+        c.curve_to(x + s * .1, y - s * .5, x, y - s * .9, x + s * .1, y - s * 1.4)
+        c.stroke()
+        for q in range(6):
+            a = math.pi * (1 + q / 5)
+            u, v = math.cos(a) * s, math.sin(a) * s
+            c.move_to(x + s * .1, y - s * 1.4)
+            c.curve_to(x + s * .1 + u * .4, y - s * 1.4 + v * .5, x + s * .1 + u * .7, y - s * 1.4 + v * .35, x + s * .1 + u * .85, y - s * 1.1 + v * .1)
+            c.stroke()
+
+    def ready(self) -> None:
+        if "a" in self.cache:
+            return
+        target = self.folder / "geo" / "largo.npz"
+        if not target.exists():
+            self.build()
+        with self.np.load(target) as z:
+            self.cache["a"], self.cache["l"] = z["a"], z["l"]
+        self.cache["rio"] = [self.np.array(a) for a in json.loads((self.folder / "geo" / "largo-rio.json").read_text())]
+        rg, sea, spots = self.np.random.default_rng(8), self.cache["l"], []
+        while len(spots) < 520:  # ondas só onde há água larga
+            x, y = rg.uniform(0, self.mw - 1), rg.uniform(0, self.mh - 1)
+            near = sea[max(0, int(y) - 30):int(y) + 31, max(0, int(x) - 45):int(x) + 46]
+            if not near.any():
+                spots.append((x, y, rg.random()))
+        self.cache["ondas"] = spots
+
+    # quadro -----------------------------------------------
+
+    def matrix(self, view: View):
+        """Ponto do mapa para ponto da tela; mesma conta de View.at."""
+        np, cam = self.np, view.cam
+        w, (cx, cy) = cam["largura"] * self.k, self.px(cam["lon"], cam["lat"])
+        ct, st, cr, sr = math.cos(cam["inclinacao"]), math.sin(cam["inclinacao"]), math.cos(cam["giro"]), math.sin(cam["giro"])
+        f, yc = story.DEPTH * self.w, self.h * cam["alvo_y"]
+        a = np.array([[cr / w, -sr / w, -(cr * cx - sr * cy) / w], [sr / w, cr / w, -(sr * cx + cr * cy) / w], [0, 0, 1]])
+        return np.array([[f, -self.w / 2 * st, self.w / 2 * story.DEPTH], [0, f * ct - yc * st, yc * story.DEPTH], [0, -st, story.DEPTH]]) @ a
+
+    def frame(self, second: float):
+        self.ready()
+        np, cv, g0, w, h = self.np, self.cv, self.g0, self.w, self.h
+        view = View(self.scene, second)
+        m = self.matrix(view)
+        image = cv.resize(cv.warpPerspective(self.cache["a"], np.diag([2., 2, 1]) @ m, (2 * w, 2 * h), flags=cv.INTER_LINEAR,
+                                             borderMode=cv.BORDER_REFLECT), (w, h), interpolation=cv.INTER_AREA)
+        _, c, layer = g0.surf(w, h)
+        self._water(c, m, second)
+        self._route(c, view)
+        self._names(c, view)
+        image = g0.over(image, layer)
+        people = walkers(self.scene, self.path, view)
+        _, c, layer = g0.surf(w, h)
+        for p in sorted(people, key=lambda q: q["y"]):
+            self._figure(c, p, second)
+        image = self._cutout(image, layer, 5)
+        image = ((image.astype(np.uint16) * self.vignette) >> 8).astype(np.uint8)
+        if self.scene["etiquetas"]:
+            _, c, layer = g0.surf(w, h)
+            for t in tags(self.scene, view, people, second):
+                self._tag(c, t)
+            image = g0.over(image, layer)
+        return self._screen_text(image, second, view.top)
+
+    def _water(self, c, m, second):
+        def to(x, y):
+            q = m @ self.np.array([x, y, 1.])
+            return q[0] / q[2], q[1] / q[2], story.DEPTH / q[2]
+        c.set_line_cap(1)
+        for x, y, phase in self.cache["ondas"]:
+            p = (phase + second * .42) % 1
+            a, b, z = to(x - (p - .5) * 34, y)
+            if not (-50 < a < self.w + 50 and -50 < b < self.h + 50):
+                continue
+            q = 13 * z
+            c.set_source_rgba(.95, .93, .80, math.sin(p * math.pi) * .75)
+            c.set_line_width(3)
+            c.move_to(a - q, b)
+            c.curve_to(a - q * .6, b - q * .42, a - q * .3, b - q * .34, a, b)
+            c.curve_to(a + q * .3, b + q * .3, a + q * .6, b + q * .16, a + q, b - q * .16)
+            c.stroke()
+        c.set_source_rgba(.93, .96, .86, .85)  # brilho que desce o Eufrates
+        c.set_line_width(2.8)
+        c.set_dash([16, 46], -second * 42)
+        for part in self.cache["rio"]:
+            c.new_path()
+            for x, y in part:
+                c.line_to(*to(x, y)[:2])
+            c.stroke()
+        c.set_dash([])
+
+    def _route(self, c, view):
+        end, n = glide(self.scene["linha"], view.u) * self.path.length, 160
+        dots = [view.at(*self.path.at(end * i / n)) for i in range(n + 1)]
+        c.set_line_cap(1)
+        c.set_line_join(1)
+        for wide, colour in ((22, (.98, .93, .80, .88)), (11.5, (.80, .44, .06, 1))):
+            c.new_path()
+            for x, y in dots:
+                c.line_to(x, y)
+            c.set_source_rgba(*colour)
+            c.set_line_width(wide)
+            c.set_dash([24, 26] if wide < 20 else [])
+            c.stroke()
+        c.set_dash([])
+
+    def _names(self, c, view):
+        for q in self.scene["rotulos"]:
+            seen = story.ease((view.u - q["entra_t"]) / .06) if q["entra_t"] else 1
+            if seen <= 0:
+                continue
+            place, (x, y) = self.scene["lugares"][q["lugar"]], view.at(q["lon"], q["lat"])
+            halo, ink = (.96, .88, .70, .88 * seen), self.g0.INK + (seen,)
+            font, space = self.it if q.get("italico") else self.sc, q.get("espaco_px", 2)
+            if place["tipo"] == "ponto":
+                for r, colour in ((19, (.98, .93, .80, seen)), (12, (.66, .16, .10, seen))):
+                    c.arc(x, y, r, 0, 7)
+                    c.set_source_rgba(*colour)
+                    c.fill()
+                side = 1 if q["lado"] == "direita" else -1
+                self.g0.text(c, place["nome"], x + 30 * side, y + q.get("desce_px", 0) + q["corpo_px"] * .32, font, q["corpo_px"], ink, space, 0, 0 if side > 0 else 1, halo)
+            else:
+                self.g0.text(c, place["nome"], x, y + q["corpo_px"] * .3, font, q["corpo_px"], ink, space, q.get("giro", 0), .5, halo)
+
+    def _cutout(self, image, layer, edge):
+        """Recorte de papel do G0: borda creme e sombra macia."""
+        np, cv = self.np, self.cv
+        alpha = layer[..., 3]
+        ys, xs = np.where(alpha[::4, ::4] > 0)
+        if not len(ys):
+            return image
+        y0, y1 = max(0, ys.min() * 4 - 60), min(self.h, ys.max() * 4 + 70)
+        x0, x1 = max(0, xs.min() * 4 - 60), min(self.w, xs.max() * 4 + 80)
+        a = alpha[y0:y1, x0:x1]
+        paper = cv.GaussianBlur(cv.dilate(a, cv.getStructuringElement(cv.MORPH_ELLIPSE, (2 * edge + 1,) * 2)), (0, 0), 1.0)
+        shade = cv.warpAffine(paper, np.float32([[1, 0, 14], [0, 1, 15]]), (a.shape[1], a.shape[0]))
+        shade = cv.GaussianBlur(shade, (0, 0), 9)[..., None].astype(np.float32) / 255 * .55
+        d = paper[..., None].astype(np.float32) / 255
+        part = image[y0:y1, x0:x1].astype(np.float32) * (1 - shade) * (1 - d) + np.array([247, 236, 208], np.float32) * d
+        image = image.copy()
+        image[y0:y1, x0:x1] = self.g0.over(part.astype(np.uint8), layer[y0:y1, x0:x1])
+        return image
+
+    # figuras ----------------------------------------------
+
+    def _blend(self, c, x0, y0, x1, y1, *stops):
+        g = self.cr.LinearGradient(x0, y0, x1, y1)
+        for s in stops:
+            g.add_color_stop_rgba(*s)
+        c.set_source(g)
+
+    def _figure(self, c, p, second):
+        """Pessoa andando de lado. O desenho olha para a direita (x positivo) e é espelhado; o chão é y=0."""
+        look, d, size = self.scene["olhar"], p["desenho"], p["px"]
+
+        def tone(colour, k, a=1.0):
+            return tuple(min(1, v * k) for v in colour) + (a,)
+
+        def fold(x0, y0, x1, y1, wide, bend=0.0):
+            c.move_to(x0, y0)
+            c.curve_to(x0 + bend, y0 + (y1 - y0) * .35, x1 - bend * .5, y0 + (y1 - y0) * .7, x1 + wide, y1)
+            c.line_to(x1 - wide, y1)
+            c.curve_to(x1 - wide - bend * .5, y0 + (y1 - y0) * .7, x0 + bend, y0 + (y1 - y0) * .35, x0, y0)
+            c.fill()
+
+        feet = [((fx - p["x"]) / size * look, (fy - p["y"]) / size - lift) for fx, fy, lift, _ in p["pes"]]
+        turn = 2 * math.pi * p["ciclo"]
+        bob = .013 * math.cos(2 * turn) + .004
+        wind = lambda n, a: a * math.sin(second * 3.1 + n + p["atraso"] * 40)  # noqa: E731
+        coat, skin, lean = d["cor"], (.56, .37, .23), d["curvado"]
+        (back, back_y), (front, front_y) = min(feet), max(feet)
+        c.save()
+        c.translate(p["x"], p["y"])
+        c.scale(size * look, size * max(.02, p["surge"]))
+        c.set_line_cap(1)
+        c.set_line_join(1)
+        for n, (fx, fy) in enumerate(feet):  # pernas e sandálias; a de trás mais escura
+            dark = .62 if n else 1
+            c.set_source_rgba(*tone(skin, dark))
+            c.set_line_width(.05)
+            c.move_to(fx * .45, -.30)
+            c.line_to(fx - .012, fy - .035)
+            c.stroke()
+            c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
+            c.set_line_width(.036)
+            c.move_to(fx - .035, fy - .014)
+            c.line_to(fx + .055, fy - .014)
+            c.stroke()
+            c.set_line_width(.014)
+            c.move_to(fx - .03, fy - .06)
+            c.line_to(fx + .015, fy - .055)
+            c.stroke()
+        c.translate(0, bob)
+        swing = .42 * math.sin(turn)
+
+        def arm(angle, dark):
+            x, y = lean * .6 - .01, -.735
+            a, b = angle, angle + .35
+            ex, ey = x + math.sin(a) * .16, y + math.cos(a) * .16
+            hx, hy = ex + math.sin(b) * .15, ey + math.cos(b) * .15
+            c.set_source_rgba(*tone(skin, dark))
+            c.arc(hx, hy, .024, 0, 7)
+            c.fill()
+            c.set_source_rgba(*tone(coat, 1.32 * dark))
+            c.set_line_width(.074)
+            c.move_to(x, y)
+            c.line_to(ex, ey)
+            c.line_to(hx - math.sin(b) * .03, hy - math.cos(b) * .03)
+            c.stroke()
+            return hx, hy
+
+        arm(-swing, .55)
+
+        def robe(colour, hem, room, light):
+            """Manto preso nos ombros; a barra acompanha o pé da frente e o de trás."""
+            b, f = back * room - .075, front * room + .07
+            c.move_to(lean + .035, -.845)
+            c.curve_to(lean - .06, -.835, lean - .115, -.80, lean * .8 - .115, -.72)
+            c.curve_to(-.13, -.58, -.105, -.48, -.115, -.42)
+            hb, hf = hem + min(0, back_y) * .9, hem + front_y * .9  # a barra sobe com o terreno e com o pé
+            c.curve_to(-.14, -.30, b, -.22, b + wind(1, .008), hb + .012)
+            c.curve_to(b * .4, hb + .035, f * .4, hf + .03, f + wind(2, .005), hf - .004)
+            c.curve_to(f, -.22, .115, -.32, .10, -.44)
+            c.curve_to(.095, -.55, lean + .125, -.66, lean + .095, -.76)
+            c.curve_to(lean + .09, -.81, lean + .07, -.84, lean + .035, -.845)
+            c.close_path()
+            self._blend(c, -.16, 0, .15, 0, (0, *tone(colour, light * .62)), (.45, *tone(colour, light)), (.8, *tone(colour, light * 1.18)), (1, *tone(colour, light * 1.6)))
+            c.fill_preserve()
+            self._blend(c, 0, -.6, 0, 0, (0, 0, 0, 0, 0), (1, .02, .01, .03, .38))
+            c.fill()
+            c.set_source_rgba(.03, .01, .03, .42)
+            fold(-.045, -.43, b * .72, hb, .017, .01)
+            fold(.0, -.42, (b + f) * .32, (hb + hf) / 2 + .01, .016, -.02)
+            fold(.05, -.43, f * .62, hf, .015, .015)
+            fold(lean - .03, -.78, -.03, -.47, .012, .03)
+            c.set_source_rgba(*tone(colour, light * 2.0, .5))
+            fold(.03, -.42, f * .82, hf, .010, .01)
+            fold(-.02, -.42, b * .40, hb, .009, .01)
+
+        if d.get("tunica"):  # Ló: túnica clara, com o manto por cima até o joelho
+            robe(d["tunica"], -.105, .86, 1.0)
+            robe(coat, -.33, .55, 1.6)
+        else:
+            robe(coat, -.10, .92, 1.42)
+        c.set_source_rgba(*d["faixa"], 1)
+        c.set_line_width(.034)
+        c.move_to(-.108, -.462)
+        c.curve_to(-.04, -.445, .04, -.445, .096, -.468)
+        c.stroke()
+        c.set_line_width(.018)
+        c.move_to(.055, -.455)
+        c.curve_to(.06, -.40, .05 + wind(3, .01), -.37, .055 + wind(4, .014), -.31)
+        c.stroke()
+        if d.get("bolsa"):
+            c.set_source_rgba(.30, .17, .08, 1)
+            c.set_line_width(.017)
+            c.move_to(lean + .07, -.80)
+            c.line_to(-.09, -.43)
+            c.stroke()
+            c.save()
+            c.translate(-.10, -.40)
+            c.rotate(.25 * math.sin(turn))
+            c.move_to(-.065, -.045)
+            c.curve_to(-.085, .06, .065, .07, .06, -.045)
+            c.close_path()
+            c.set_source_rgba(.52, .32, .15, 1)
+            c.fill_preserve()
+            c.set_source_rgba(.17, .09, .04, 1)
+            c.set_line_width(.010)
+            c.stroke()
+            c.restore()
+        # cabeça: véu por trás, rosto liso, barba e véu por cima
+        hx, hy = lean + .035, -.915
+        c.save()
+        c.translate(hx, hy)
+        veil = d["veu"]
+        fall = .46 if d.get("veu_longo") else .20
+        c.move_to(.045, -.062)
+        c.curve_to(.0, -.105, -.085, -.09, -.088, -.01)
+        c.curve_to(-.10, .06, -.13, .12, -.145 + wind(5, .012), .12 + fall * .55)
+        c.curve_to(-.15 + wind(5.5, .018), .12 + fall * .8, -.13 + wind(6, .02), .10 + fall, -.075 + wind(6, .02), .11 + fall)
+        c.curve_to(-.03, .10 + fall * .7, .01, .17, .045, .105)
+        c.close_path()
+        self._blend(c, -.14, 0, .06, 0, (0, *tone(veil, .62)), (.55, *tone(veil, .92)), (1, *tone(veil, 1.08)))
+        c.fill()
+        c.save()  # rosto sem traços
+        c.translate(.018, .008)
+        c.scale(.047, .063)
+        c.arc(0, 0, 1, 0, 7)
+        c.restore()
+        self._blend(c, -.03, 0, .07, 0, (0, *tone(skin, .72)), (1, *tone(skin, 1.22)))
+        c.fill()
+        if d["barba"]:
+            size_ = d["barba_tamanho"]
+            c.move_to(-.022, .015)
+            c.curve_to(-.03, .05, -.022, .06 + size_ * .5, .012 + wind(7, .006), .055 + size_)
+            c.curve_to(.055, .05 + size_ * .7, .072, .055, .062, .025)
+            c.curve_to(.045, .042, .01, .042, -.022, .015)
+            c.close_path()
+            c.set_source_rgba(*tone(d["barba"], 1))
+            c.fill_preserve()
+            c.set_source_rgba(.1, .06, .04, .35)
+            c.set_line_width(.006)
+            c.stroke()
+        c.move_to(.056, -.040)
+        c.curve_to(.045, -.085, -.02, -.10, -.065, -.062)
+        c.curve_to(-.10, -.02, -.085, .05, -.07, .10)
+        c.curve_to(-.04, .10, -.022, .07, -.020, .03)
+        c.curve_to(-.020, -.01, .005, -.035, .056, -.040)
+        c.close_path()
+        self._blend(c, -.09, -.05, .05, 0, (0, *tone(veil, .8)), (1, *tone(veil, 1.18)))
+        c.fill()
+        c.set_source_rgba(*d["faixa"], 1)
+        c.set_line_width(.016)
+        c.move_to(.052, -.044)
+        c.curve_to(.01, -.045, -.04, -.035, -.082, -.012)
+        c.stroke()
+        c.restore()
+        if d["cajado"]:  # a ponta toca o chão no ritmo do passo
+            tip, lift = foot(p["ciclo"] + .5)
+            tx, ty = .17 + tip * STEP * .55, -lift * .7 - bob
+            gx, gy = .185, -.60
+            up = 1.72
+            c.set_source_rgba(.27, .15, .07, 1)
+            c.set_line_width(.024)
+            c.move_to(tx, ty)
+            c.line_to(tx + (gx - tx) * up, ty + (gy - ty) * up)
+            c.stroke()
+            sx, sy = lean * .6 - .01, -.735
+            c.set_source_rgba(*tone(coat, 1.6))
+            c.set_line_width(.076)
+            c.move_to(sx, sy)
+            c.line_to(.075, -.60)
+            c.line_to(gx - .035, gy + .005)
+            c.stroke()
+            c.set_source_rgba(*tone(skin, 1.1))
+            c.arc(gx, gy, .027, 0, 7)
+            c.fill()
+        else:
+            arm(swing, 1.2)
+        c.restore()
+
+    def _tag(self, c, t):
+        """Etiqueta de papel com o nome, na cor do manto da pessoa."""
+        seen, wide, tall = t["visivel"], t["largura"], t["altura"]
+        if seen <= 0:
+            return
+        x, y = t["x"], t["y"] + 12 * (1 - seen)
+        for dx, dy, colour in ((4, 6, (.1, .05, .02, .35 * seen)), (0, 0, (.98, .94, .82, seen))):
+            c.rectangle(x - wide / 2 + dx, y - tall + dy, wide, tall)
+            c.set_source_rgba(*colour)
+            c.fill()
+        c.rectangle(x - wide / 2 + 3, y - tall + 3, wide - 6, tall - 6)
+        c.set_source_rgba(*(min(1, v * 1.8) for v in t["cor"]), seen)
+        c.set_line_width(3)
+        c.stroke()
+        self.g0.text(c, t["nome"], x, y - tall * .27, self.sc, self.scene["etiquetas"]["corpo_px"], self.g0.INK + (seen,), 0, 0, .5)
+
+    # faixa de aviso e legenda -------------------------------
+
+    def _notice(self, lines):
+        band = self.scene["faixa"]
+        _, c, layer = self.g0.surf(self.w, band["altura"])
+        for i, line in enumerate(lines):
+            y = band["altura"] / 2 + (i - (len(lines) - 1) / 2) * band["entrelinha_px"] + band["corpo_px"] * .32
+            self.g0.text(c, line, self.w / 2, y, self.sans, band["corpo_px"], tuple(v / 255 for v in band["texto"]) + (1,))
+        return layer.copy()
+
+    def _caption(self, text, zone):
+        """Texto, tempo e zona do motor; letra e contorno da legenda aprovada no G0."""
+        _, c, layer = self.g0.surf(self.w, zone["band"])
+        self.g0.text(c, text, self.w / 2, zone["band"] - 18, self.sans, 72, (1, .98, .92, 1), 0, 0, .5, (.06, .04, .05, .88))
+        return layer.copy()
+
+    def _screen_text(self, image, second, top):
+        np, band, image = self.np, self.scene["faixa"], image.copy()
+        rows = round(top)
+        if rows > 0:
+            full = max(rows, self.scene["faixa_uma_linha"])  # ao recolher, a faixa sobe inteira com o texto
+            strip, cut = np.full((full, self.w, 3), band["fundo"], np.uint8), (band["altura"] - full) // 2
+            strip[-6:] = (196, 150, 84)
+            for i, (notice, layer) in enumerate(zip(self.scene["avisos"], self.stripes)):
+                half = band["transicao_s"] / 2
+                show = (1 if notice["entra"] == 0 else story.ease((second - notice["entra"] + half) / half))
+                if i + 1 < len(self.stripes):
+                    show *= 1 - story.ease((second - notice["sai"] + 2 * half) / half)
+                if show > 0:
+                    strip = self.g0.over(strip, (layer[cut:cut + full] * show).astype(np.uint8))
+            image[:rows] = strip[full - rows:]
+        for begin, end, layer in self.caps:
+            if begin <= second < end:
+                part = image[self.caption_y:self.caption_y + layer.shape[0]]
+                part[:] = self.g0.over(part, layer)
+        return image
+
+
+# ---------------------------------------------------------------- comandos
+
+def _peak_mb(who: str = "SELF") -> float:
+    import resource  # só Linux e macOS; no Linux o valor vem em KB
+    return resource.getrusage(getattr(resource, f"RUSAGE_{who}")).ru_maxrss / 1024
+
+
+def clip(atlas: Atlas, target: Path) -> dict:
+    video, begin = atlas.scene["video"], time.time()
+    atlas.ready()
+    part = target.with_suffix(".part.mp4")
+    pipe = subprocess.Popen(
+        ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{atlas.w}x{atlas.h}", "-r", str(video["fps"]), "-i", "-",
+         "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+         "-color_trc", "bt709", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-movflags", "+faststart", str(part)], stdin=subprocess.PIPE)
+    digest = hashlib.sha256()
+    for n in range(atlas.scene["quadros"]):
+        raw = atlas.frame(n / video["fps"]).tobytes()
+        digest.update(raw)
+        pipe.stdin.write(raw)
+    pipe.stdin.close()
+    if pipe.wait():
+        raise RuntimeError("ffmpeg falhou")
+    part.replace(target)
+    return {"arquivo": target.name, "quadros": atlas.scene["quadros"], "segundos_de_render": round(time.time() - begin, 1),
+            "pico_mb_python": round(_peak_mb()), "pico_mb_ffmpeg": round(_peak_mb("CHILDREN")), "bytes": target.stat().st_size,
+            "sha256": hashlib.sha256(target.read_bytes()).hexdigest(), "sha256_dos_quadros": digest.hexdigest()}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("acao", choices=("conferir", "mapa", "amostra", "clipe"))
+    parser.add_argument("pasta", type=Path, nargs="?")
+    parser.add_argument("segundos", type=float, nargs="*")
+    parser.add_argument("--cena", type=Path, default=TEST)
+    args = parser.parse_args()
+    scene = load(args.cena)
+    errors = check(scene)
+    for n in scene["avisos"]:
+        print(f"aviso {n['id']}: {n['entra']:.2f} a {n['sai']:.2f} s")
+    print("\n".join(["REPROVADO", *errors]) if errors else "CONFERE: tempos e posições. A nota é do Founder.")
+    if args.acao == "conferir" or (errors and args.acao == "clipe"):
+        return 1 if errors else 0
+    if not args.pasta:
+        parser.error("falta a PASTA")
+    atlas = Atlas(scene, args.pasta.resolve())
+    (atlas.folder / "out").mkdir(exist_ok=True)
+    if args.acao == "mapa":
+        begin = time.time()
+        atlas.build()
+        print(json.dumps({"pontos": [atlas.mw, atlas.mh], "mp": round(atlas.mw * atlas.mh / 1e6, 1),
+                          "segundos": round(time.time() - begin, 1), "pico_mb": round(_peak_mb())}))
+    elif args.acao == "amostra":
+        views = [atlas.cv.resize(atlas.frame(s), (960, 540), interpolation=atlas.cv.INTER_AREA) for s in args.segundos]
+        views += [views[0] * 0] * (len(views) % 2)
+        sheet = atlas.np.vstack([atlas.np.hstack(views[i:i + 2]) for i in range(0, len(views), 2)])
+        atlas.cv.imwrite(str(atlas.folder / "out" / "amostra.jpg"), sheet[..., ::-1])
+    else:
+        print(json.dumps(clip(atlas, atlas.folder / "out" / f"cena-{json.loads(args.cena.read_text(encoding='utf-8'))['cena']}.mp4"), ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

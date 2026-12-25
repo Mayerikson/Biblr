@@ -1,0 +1,79 @@
+{
+ "schema": "biblr.atlas-teste.v1",
+ "estado": "PROPOSTO",
+ "aprovacao": "PENDENTE: Founder",
+ "manifesto": {"arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json", "sha256": "21e87f95c0c76569313dbacadd3058254532b57cced30fcdb61b88c49d09ac78"},
+ "cena": 1,
+ "nota": "O manifesto não foi alterado. Tudo em 'ajustes' vale só para este teste e troca o valor de mesmo nome.",
+ "ajustes": {
+  "mapa": {
+   "motivo": "Área um pouco maior, para Ur e Harã caberem juntos no fim sem a câmera sair do mapa.",
+   "limites": [31.2, 50.4, 27.4, 40.0]
+  },
+  "camera": {
+   "motivo": "O nome Ur ficava sob a legenda e perto da borda. t passa de 1 no trecho extra do teste.",
+   "quadros": [
+    {"t": 0, "lon": 41.3, "lat": 32.1, "largura": 12.8, "inclinacao": 0.40, "giro": 0, "alvo_y": 0.5},
+    {"t": 1, "lon": 41.3, "lat": 32.80, "largura": 13.9, "inclinacao": 0.40, "giro": 0, "alvo_y": 0.5},
+    {"t": 1.4054, "lon": 41.5, "lat": 33.75, "largura": 13.0, "inclinacao": 0.36, "giro": 0, "alvo_y": 0.5}
+   ]
+  },
+  "rota": {
+   "motivo": "Até t=1 segue o manifesto. Nos 3 s extras a linha chega a Harã, como pede a sessão 07; as figuras seguem atrás, porque a chegada é da cena 2.",
+   "id": "ur_hara",
+   "linha": [[0, 0.03], [1, 0.66], [1.4054, 1.0]],
+   "figuras": [[0, 0.03], [1, 0.66], [1.4054, 0.795]]
+  },
+  "figuras": {
+   "motivo": "Mais espaço entre elas, para o passo e a cor de cada uma aparecerem.",
+   "atraso": {"tera": 0.015, "abrao": 0.098, "sarai": 0.182, "lo": 0.266},
+   "altura_graus": 1.32,
+   "olhar": "esquerda"
+  },
+  "avisos": {
+   "motivo": "O aviso do nome entra com 'Abrão' na legenda. O de Ur começa no primeiro quadro e fica mais curto. Com uma linha só, a faixa baixa de 184 para 112 px; a letra não muda.",
+   "itens": [
+    {"id": "ur_debatida", "entra_s": 0, "sai_com": "nome_abrao"},
+    {"id": "nome_abrao", "entra_com_palavra": "Abrão", "dura_s": 4.3}
+   ],
+   "altura_uma_linha": 112,
+   "recolhe_s": 0.7
+  },
+  "rotulos": {
+   "motivo": "Ur à esquerda do ponto, longe do rio; Eufrates deitado ao longo do rio; Harã entra só no trecho extra.",
+   "itens": [
+    {"lugar": "ur", "lon": 46.106, "lat": 30.961, "lado": "esquerda", "desce_px": 30, "corpo_px": 70, "entra_t": 0},
+    {"lugar": "eufrates", "lon": 41.75, "lat": 33.3, "corpo_px": 50, "giro": 0.36, "italico": true, "entra_t": 0},
+    {"lugar": "canaa", "lon": 35.6, "lat": 32.1, "corpo_px": 66, "espaco_px": 5, "entra_t": 0},
+    {"lugar": "hara", "lon": 39.031, "lat": 36.863, "lado": "esquerda", "corpo_px": 62, "entra_t": 1.27}
+   ]
+  },
+  "etiquetas": {
+   "motivo": "Nome da pessoa quando a legenda a cita. Exceção à regra 'só nome de lugar, legenda ou aviso' do manifesto; depende da aprovação do Founder.",
+   "ligadas": true,
+   "corpo_px": 46
+  }
+ },
+ "desenho": {
+  "tera": {"veu": [0.80, 0.72, 0.55], "faixa": [0.16, 0.09, 0.05], "barba": [0.90, 0.87, 0.80], "barba_tamanho": 0.20, "curvado": 0.055},
+  "abrao": {"veu": [0.74, 0.62, 0.42], "faixa": [0.72, 0.46, 0.14], "barba": [0.50, 0.47, 0.44], "barba_tamanho": 0.115, "curvado": 0.02},
+  "sarai": {"veu": [0.86, 0.62, 0.62], "faixa": [0.55, 0.24, 0.26], "barba": null, "barba_tamanho": 0, "curvado": 0.02, "veu_longo": true},
+  "lo": {"veu": [0.52, 0.50, 0.34], "faixa": [0.20, 0.13, 0.07], "barba": [0.12, 0.08, 0.06], "barba_tamanho": 0.06, "curvado": 0.02, "tunica": [0.74, 0.66, 0.50], "bolsa": true}
+ },
+ "paisagem": {
+  "nota": "Desenho ilustrativo. Posições aproximadas, escolhidas à mão; não são dado geográfico.",
+  "semente": 12,
+  "livre_da_rota_graus": 0.42,
+  "verde_dos_rios": ["Firat", "Al Furat", "Euphrates", "Tigris", "Dicle", "Jordan", "Shatt al Arab"],
+  "zonas": [
+   {"tipo": "monte", "nome": "Tauro", "n": 105, "lon": [32.4, 44.5], "lat": [37.5, 39.9], "corpo": 44},
+   {"tipo": "monte", "nome": "Zagros", "n": 170, "lon": [48.7, 51.4], "lat": [31.4, 38.6], "puxa": -0.80, "corpo": 46},
+   {"tipo": "monte", "nome": "Líbano", "n": 20, "lon": [35.75, 36.35], "lat": [33.2, 34.6], "puxa": 0.30, "corpo": 28},
+   {"tipo": "monte", "nome": "Edom e Midiã", "n": 42, "lon": [35.4, 37.2], "lat": [27.5, 30.6], "corpo": 34},
+   {"tipo": "monte", "nome": "Sinai", "n": 26, "lon": [33.3, 34.6], "lat": [27.9, 29.4], "corpo": 32},
+   {"tipo": "duna", "nome": "Deserto da Síria e da Arábia", "n": 150, "lon": [37.2, 45.6], "lat": [27.6, 33.4], "corpo": 30},
+   {"tipo": "palmeira", "nome": "Baixo Eufrates e Tigre", "n": 95, "lon": [44.0, 47.6], "lat": [30.7, 33.6], "corpo": 17},
+   {"tipo": "palmeira", "nome": "Médio Eufrates", "n": 34, "lon": [40.2, 43.8], "lat": [33.2, 35.4], "corpo": 16}
+  ]
+ }
+}
