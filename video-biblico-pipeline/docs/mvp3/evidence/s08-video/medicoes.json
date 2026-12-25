@@ -1,5 +1,87 @@
 {
  "ambiente": "Linux, 2 núcleos, 8 GB, Python 3.13, sem GPU, 25/12/2026. Render local; GitHub Actions não foi usado.",
+ "cena_5": {
+  "nota_do_founder": 4,
+  "quadros": 243,
+  "duracao_s": 8.1,
+  "render_s": [
+   35.6,
+   34.8
+  ],
+  "pico_mb_python": 218,
+  "pico_mb_ffmpeg": 285,
+  "bytes": 12698127,
+  "sha256": "da71feec9b6f3645e5d043ca6f4cc0ad17e9482d1f7be52763a85305b3e51e47",
+  "sha256_dos_quadros": "d80e7bf597a530cb40ca9e8921824f3b8604c1f394c4b716151b5c16d18019b0",
+  "versao_390px": {
+   "bytes": 826052,
+   "sha256": "c7f5d2474f61c565294ac865ff5f2cfceadf55dde7e1936dbacdcdff1fbc0f96"
+  }
+ },
+ "cena_6": {
+  "nota_do_founder": 4,
+  "revisao": 2,
+  "quadros": 204,
+  "duracao_s": 6.8,
+  "render_s": [
+   36.1,
+   36.6
+  ],
+  "pico_mb_python": 225,
+  "pico_mb_ffmpeg": 285,
+  "bytes": 4922745,
+  "sha256": "d39b8c0b7563f704b613d5dd9bed8fed9b6dd4e4db54c532d75578fb8c17993d",
+  "sha256_dos_quadros": "e0f21e751c4c508515500431d22d8c483a3e7e3d6f5838e357f9b423c75c212c",
+  "versao_390px": {
+   "bytes": 242934,
+   "sha256": "0f5b49f98165c6b0fd4d5352688059996a81036946dee9274ac4591ec0c10be7"
+  },
+  "revisao_1": {
+   "nota_do_founder": 3.8,
+   "quadros": 204,
+   "duracao_s": 6.8,
+   "render_s": [
+    31.7,
+    31.4
+   ],
+   "pico_mb_python": 224,
+   "pico_mb_ffmpeg": 285,
+   "bytes": 5684952,
+   "sha256": "658db9d209e2d992f9cd61d6e9a394b4aa634a7ce0312da1454383306cfdb99c",
+   "sha256_dos_quadros": "f6b591879bb99fcd1289149bbe8b8ac91f5b66dc44a2f89176dfbe2cfefd1a47",
+   "versao_390px": {
+    "bytes": 315450,
+    "sha256": "51d9b73efd8faf5488cf8be175fc70a73917d15dbe029bc0330d2a51ed265fe0"
+   },
+   "comentario": "personagens anda de lado"
+  }
+ },
+ "nove_cenas_em_sequencia": {
+  "quadros": 1650,
+  "duracao_s": 55.0,
+  "bytes": 56483535,
+  "sha256": "6b83314cfdab99cd4cc6a45a6224b71452a7fb8541a23322d1f663ec04bfaecc",
+  "render_das_nove_versoes_atuais_s": 291,
+  "nota": "Emenda sem nova compressao, com a cena 1 cortada em 222 quadros. So para ver a continuidade; nao e a montagem da sessao 10."
+ },
+ "mapa_largo_cenas_5_e_6": {
+  "pixels": [
+   4742,
+   3440
+  ],
+  "mp": 16.3,
+  "segundos": [
+   3.7,
+   3.3,
+   3.4
+  ],
+  "pico_mb": [
+   1237,
+   1239,
+   1238
+  ],
+  "estimado_na_sessao_06_mb": 1500
+ },
  "cena_7": {
   "revisao": 3,
   "nota_do_founder": 4,

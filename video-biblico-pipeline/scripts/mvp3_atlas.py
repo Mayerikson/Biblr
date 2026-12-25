@@ -82,7 +82,7 @@ def _join(data: dict, test: dict) -> dict:
     frames = row["fim"] - row["inicio"]
     people = {p["entity_id"]: p for p in data["personagens"]}
     unknown = [f["acao"] for f in scene["figuras"] if f["acao"] not in ACTIONS] + [o["id"] for o in scene["objetos"] if o["id"] not in OBJECTS]
-    unknown += ["contornos de famílias" for e in scene["elementos"] if "contornos" in e]
+    unknown += ["contornos de famílias" for e in scene["elementos"] if "contornos" in e and "familias" not in change]
     if unknown:
         raise ValueError(f"cena {scene['id']}: ainda sem desenho para {', '.join(unknown)}")
     land = test["paisagem"]
@@ -116,7 +116,8 @@ def _join(data: dict, test: dict) -> dict:
         "faixa_uma_linha": notices["altura_uma_linha"],
         "rotulos": change["rotulos"]["itens"], "paisagem": land, "objetos": drawn,
         "luz": change.get("luz"), "vento": change.get("vento", {}).get("quadros"), "folhas_soltas": change.get("vento", {}).get("folhas_soltas", 0),
-        "obra": change.get("obra"), "poeira": change.get("poeira"),
+        "obra": change.get("obra"), "poeira": change.get("poeira"), "familias": change.get("familias"),
+        "marcha": change["figuras"].get("marcha"),
         "etiquetas": change["etiquetas"] if change["etiquetas"]["ligadas"] else None,
         "altura": change["figuras"]["altura_graus"], "olhar": -1 if change["figuras"]["olhar"] == "esquerda" else 1,
         "vista": change["figuras"].get("vista", "perfil"), "passo": change["figuras"].get("passo", 1),
@@ -415,6 +416,47 @@ class Bent:
 PILE = [(-.04, -.440, .30, .36), (-.21, 0, .31, .30), (.12, .012, .32, .29)]
 
 
+def march(scene: dict, view: View) -> list[dict]:
+    """Quem segue viagem: anda do primeiro ao último quadro, com a passada inteira, por uma trilha junto da rota."""
+    plan, second, rows = scene["marcha"], view.u * scene["cena_s"], []
+    way = Path_(scene, plan["trilha"])
+    for figure in scene["figuras"]:
+        tall = scene["altura"] * figure["desenho"]["altura"]
+        reach = STEP * tall * plan.get("passada", 1)  # de frente, a passada mais curta mantém o manto sobre as pernas
+        pace = 4 * reach
+        gone = plan["sai_de"][figure["id"]] + plan["graus_por_s"] * second
+        cycle, feet, tilts = gone / pace + plan["ciclo"][figure["id"]], [], []
+        for side in (0, .5):
+            ahead, lift, tilt = tread(cycle + side)
+            place = gone + ahead * reach
+            feet.append((*view.at(*way.at(place)), lift, place))
+            tilts.append(tilt)
+        lon, lat = way.at(gone)
+        x, y = view.at(lon, lat)
+        rows.append({**figure, "x": x, "y": y, "px": tall * view.scale(lon, lat), "pes": feet, "ciclo": cycle, "surge": 1.0, "inclina_pe": tilts, "gone": gone})
+    return rows
+
+
+def families(scene: dict) -> list[dict]:
+    """Onde fica cada família e quando é desenhada. Uma malha torta por todo o mapa: não segue terra, mar, rio nem fronteira."""
+    import random
+    plan, rows = scene["familias"], []
+    rnd, (lon0, lat0) = random.Random(plan["semente"]), plan["a_partir_de"]
+    c = math.cos(math.radians(scene["mapa"]["lat_ref"]))
+    (w0, w1), (s0, s1), step = plan["lon"], plan["lat"], plan["espaco_graus"]
+    for j in range(int((s1 - s0) / (step * .92)) + 1):
+        for i in range(int((w1 - w0) * c / step) + 1):
+            lon = w0 + (i + .5 * (j % 2) + rnd.uniform(-.13, .13)) * step / c
+            lat = s0 + (j + rnd.uniform(-.10, .10)) * step * .92
+            far = math.hypot((lon - lon0) * c, lat - lat0)
+            if far > plan["livre_graus"]:
+                rows.append({"lon": lon, "lat": lat, "longe": far})
+    rows.sort(key=lambda q: q["longe"])
+    reach = plan["longe_graus"]
+    return [{**q, "comeca_s": plan["comeca_s"] + (plan["termina_s"] - plan["comeca_s"]) * min(1, (q["longe"] - plan["livre_graus"]) / (reach - plan["livre_graus"]))**.8}
+            for q in rows]
+
+
 def things(scene: dict, view: View) -> list[dict]:
     """Objetos do mapa, em pontos da tela. (x, y) é o pé do objeto."""
     rows = []
@@ -445,6 +487,8 @@ def tread(cycle: float) -> tuple[float, float, float]:
 
 def walkers(scene: dict, path: Path_, view: View) -> list[dict]:
     """Onde está cada figura e cada pé, em pontos da tela. Quem ainda não saiu de Ur não aparece."""
+    if scene["marcha"]:
+        return march(scene, view)
     if scene["figuras"][0]["lugar"]:
         return standing(scene, view)
     if scene["figuras"][0]["percurso"]:
@@ -528,7 +572,8 @@ def check(scene: dict) -> list[str]:
             y += label.get("desce_px", 0)
             name, size = scene["lugares"][label["lugar"]]["nome"], label["corpo_px"]
             wide = len(name) * (size * .62 + label.get("espaco_px", 2))  # folga: nenhuma letra passa disso
-            left, right = {"direita": (x - 16, x + 26 + wide), "esquerda": (x - 26 - wide, x + 16)}.get(
+            away = label.get("afasta_px", 30)
+            left, right = {"direita": (x - 16 if away == 30 else x + away - 4, x + away - 4 + wide), "esquerda": (x - away + 4 - wide, x + 16)}.get(
                 label.get("lado"), (x - wide / 2, x + wide / 2))
             if left < 24 or right > view.size[0] - 24 or y - size < view.top or y + size * .4 > floor:
                 errors.append(f"nome {name} cortado ou coberto em {n / fps:.2f} s ({x:.0f}, {y:.0f})")
@@ -566,6 +611,12 @@ def check(scene: dict) -> list[str]:
                 best = max(best, run)
             if best < 2 * fps:
                 errors.append(f"etiqueta de {figure['nome']} visível por só {best / fps:.1f} s")
+    if scene["familias"]:
+        crowd = families(scene)
+        if any(math.hypot((a["lon"] - b["lon"]) * .83, a["lat"] - b["lat"]) < scene["familias"]["altura_graus"] * 1.05 for i, a in enumerate(crowd) for b in crowd[:i]):
+            errors.append("famílias umas sobre as outras")
+        if crowd[-1]["comeca_s"] + scene["familias"]["traco_s"] > scene["cena_s"] - .3:
+            errors.append("as famílias não terminam de ser desenhadas dentro da cena")
     for item in scene["objetos"]:
         place = scene["lugares"][item["junto_de"]]
         gap = math.hypot((item["lon"] - place["lon"]) * math.cos(math.radians(scene["mapa"]["lat_ref"])), item["lat"] - place["lat"])
@@ -851,6 +902,8 @@ class Atlas:
         if not self.scene["rota_oculta"]:
             self._route(c, view)
         self._names(c, view)
+        if self.scene["familias"]:
+            self._families(c, view, second)
         image = g0.over(image, layer)
         people = walkers(self.scene, self.path, view)
         objects = things(self.scene, view)
@@ -984,7 +1037,7 @@ class Atlas:
                 if q.get("sem_nome"):
                     continue
                 side = 1 if q["lado"] == "direita" else -1
-                self.g0.text(c, place["nome"], x + 30 * side, y + q.get("desce_px", 0) + q["corpo_px"] * .32, font, q["corpo_px"], ink, space, 0, 0 if side > 0 else 1, halo)
+                self.g0.text(c, place["nome"], x + q.get("afasta_px", 30) * side, y + q.get("desce_px", 0) + q["corpo_px"] * .32, font, q["corpo_px"], ink, space, 0, 0 if side > 0 else 1, halo)
             else:
                 self.g0.text(c, place["nome"], x, y + q["corpo_px"] * .3, font, q["corpo_px"], ink, space, q.get("giro", 0), .5, halo)
 
@@ -1326,6 +1379,7 @@ class Atlas:
         # pé 0 é o do lado de trás (x negativo), mais perto de quem assiste
         feet = [((fx - p["x"]) / size * look + side * .052 * p.get("base", 1), (fy - p["y"]) / size - side * .016 - lift)
                 for (fx, fy, lift, _), side in zip(p["pes"], (-1, 1))]
+        tilts = p.get("inclina_pe", (0, 0)) if self.scene["passo"] == 2 else (0, 0)
         stride = math.cos(turn) * (1 - still)  # 1 = pé 0 à frente
         bob = (.012 * math.cos(2 * turn) + .004) * (1 - still) + still * .004 * math.sin(second * 1.9 + p["atraso"] * 60)
         sway = -.011 * math.sin(turn) * (1 - still) + still * .004 * math.sin(second * 1.1 + p["atraso"] * 30)
@@ -1342,6 +1396,11 @@ class Atlas:
             c.move_to((-.045 if n == 0 else .050) + sway + (bend(-.30, pose["inclina"], pose["abaixa"])[0] if pose else 0), bend(-.30, 0, pose["abaixa"])[1] if pose else -.30)
             c.line_to(fx, fy - .045)
             c.stroke()
+            c.save()
+            if tilts[n]:  # calcanhar e ponta, menos que de perfil: de frente o pé aparece encurtado
+                c.translate(fx + .024, fy - .012)
+                c.rotate(tilts[n] * .6)
+                c.translate(-fx - .024, .012 - fy)
             c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
             c.set_line_width(.050)
             c.move_to(fx - .004, fy - .030)
@@ -1357,6 +1416,7 @@ class Atlas:
             c.move_to(fx - .006, fy - .014)
             c.line_to(fx + .034, fy - .030)
             c.stroke()
+            c.restore()
         c.translate(sway, bob)
         plain = c
         if pose:  # o tronco se curva a partir do quadril; os pés não saem do lugar
@@ -1699,6 +1759,51 @@ class Atlas:
             c.rectangle(x - .025, y - .05, .05, .10)
             c.fill()
         c.restore()
+
+    def _families(self, c, view, second):
+        """Contornos de famílias, só a traço: todos com a mesma forma, o mesmo tamanho e a mesma cor de tinta do mapa.
+
+        Três mantos com capuz, dois grandes e um pequeno, sem rosto, roupa típica ou cor. Cada traço é riscado uma vez e depois fica parado.
+        """
+        plan = self.scene["familias"]
+        shapes = []  # (contorno, comprimento) na altura da família, chão em y=0
+        half = [(-.185, .004), (-.150, -.22), (-.128, -.46), (-.142, -.66), (-.122, -.765), (-.084, -.815), (-.090, -.90), (-.062, -.975)]
+        cloak = [*half, (0, -1.0), *[(-u, v) for u, v in reversed(half)], (.09, .020), (0, .024), (-.09, .020), half[0]]
+        face = [(.044 * math.sin(a), -.885 + .058 * math.cos(a)) for a in [2 * math.pi * k / 14 for k in range(15)]]
+        for x, tall in ((-.25, 1.0), (.25, .95), (0, .58)):  # manto com capuz, abertura do rosto e faixa: sem idade, sexo ou povo
+            shapes += [[(x + u * tall, v * tall) for u, v in q] for q in (cloak, face, [(-.127, -.455), (0, -.435), (.127, -.455)])]
+        long = [sum(math.dist(a, b) for a, b in zip(q, q[1:])) for q in shapes]
+        total = sum(long)
+        c.set_line_cap(1)
+        c.set_line_join(1)
+        for q in self.cache.setdefault("familias", families(self.scene)):
+            done = story.ease((second - q["comeca_s"]) / plan["traco_s"]) * total
+            if done <= 0:
+                continue
+            x, y = view.at(q["lon"], q["lat"])
+            size = plan["altura_graus"] * view.scale(q["lon"], q["lat"])
+            if not (-size < x < self.w + size and -size < y < self.h + 2 * size):
+                continue
+            c.save()
+            c.translate(x, y)
+            c.scale(size, size)
+            for wide, colour in ((.070, (.97, .92, .77, .80)), (.028, self.g0.INK + (.95,))):  # fundo creme: lê-se na terra e no mar
+                left = done
+                for points, size_ in zip(shapes, long):
+                    if left <= 0:
+                        break
+                    c.move_to(*points[0])
+                    for a, b in zip(points, points[1:]):
+                        part = math.dist(a, b)
+                        u = min(1, left / part) if part else 1
+                        c.line_to(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
+                        left -= part
+                        if left <= 0:
+                            break
+                    c.set_source_rgba(*colour)
+                    c.set_line_width(wide)
+                    c.stroke()
+            c.restore()
 
     def _drift(self, c, view, second):
         """Poeira baixa que o vento leva pelo terreno, em riscos longos e claros."""

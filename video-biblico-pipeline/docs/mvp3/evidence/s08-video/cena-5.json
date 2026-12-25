@@ -1,0 +1,243 @@
+{
+ "schema": "biblr.atlas-teste.v1",
+ "estado": "NOTA 4",
+ "aprovacao": "Founder, 25/12/2026, cena 5",
+ "manifesto": {
+  "arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json",
+  "sha256": "efc245ab5c0118f72c2de0d791fd8d77cfb174cdea03e9ba8dfd54dd4b427acb"
+ },
+ "cena": 5,
+ "nota": "Lote 4 da sessão 08. Só o que muda em relação ao manifesto, que continua igual.",
+ "ajustes": {
+  "mapa": {
+   "motivo": "Recorte do mapa largo, com 400 pontos por grau em vez de 300: a câmera destas cenas chega mais perto que a da cena 1.",
+   "limites": [
+    31.2,
+    45.5,
+    31.4,
+    40.0
+   ],
+   "px_por_grau": 400
+  },
+  "camera": {
+   "motivo": "Começa mais perto de Abrão e se afasta sem parar.",
+   "quadros": [
+    {
+     "t": 0,
+     "lon": 38.95,
+     "lat": 36.9,
+     "largura": 3.6,
+     "inclinacao": 0.5,
+     "giro": 0,
+     "alvo_y": 0.5
+    },
+    {
+     "t": 1,
+     "lon": 38.45,
+     "lat": 36.1,
+     "largura": 7.9,
+     "inclinacao": 0.44,
+     "giro": 0,
+     "alvo_y": 0.5
+    }
+   ]
+  },
+  "rota": {
+   "id": "hara_siquem",
+   "motivo": "Sem linha na tela, como no manifesto.",
+   "pontos": [
+    [
+     39.031,
+     36.863
+    ],
+    [
+     38.8,
+     36.52
+    ],
+    [
+     38.35,
+     36.31
+    ],
+    [
+     37.7,
+     36.14
+    ],
+    [
+     37.05,
+     35.98
+    ],
+    [
+     36.74,
+     35.45
+    ],
+    [
+     36.72,
+     34.75
+    ],
+    [
+     36.75,
+     34.3
+    ],
+    [
+     36.3,
+     33.5
+    ],
+    [
+     35.75,
+     32.9
+    ],
+    [
+     35.45,
+     32.5
+    ],
+    [
+     35.283,
+     32.214
+    ]
+   ],
+   "linha": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "figuras": {
+   "motivo": "Abrão no lugar de Harã, com cor, parado.",
+   "altura_graus": 0.5,
+   "olhar": "esquerda",
+   "vista": "tres_quartos",
+   "lugar": {
+    "abrao": {
+     "onde": [
+      39.031,
+      36.72
+     ],
+     "rumo": [
+      -0.1,
+      -0.04
+     ],
+     "olha": [
+      [
+       0,
+       1
+      ],
+      [
+       2.5,
+       0.4
+      ],
+      [
+       5,
+       -0.6
+      ],
+      [
+       8.1,
+       -0.6
+      ]
+     ],
+     "ergue": [
+      [
+       0,
+       0.4
+      ],
+      [
+       2,
+       0.9
+      ],
+      [
+       8.1,
+       1
+      ]
+     ]
+    }
+   }
+  },
+  "vento": {
+   "motivo": "O mesmo vento.",
+   "quadros": [
+    [
+     0,
+     1.4
+    ],
+    [
+     8.1,
+     1.4
+    ]
+   ]
+  },
+  "familias": {
+   "motivo": "Contornos iguais, sem cor, estáticos e simples. A malha é torta e cobre terra e mar: não segue fronteira nem povo.",
+   "semente": 5,
+   "a_partir_de": [
+    39.031,
+    36.86
+   ],
+   "lon": [
+    31.4,
+    45.4
+   ],
+   "lat": [
+    32.6,
+    39.8
+   ],
+   "espaco_graus": 0.8,
+   "altura_graus": 0.42,
+   "livre_graus": 0.72,
+   "longe_graus": 5.2,
+   "comeca_s": 0.9,
+   "termina_s": 6.4,
+   "traco_s": 0.9
+  },
+  "rotulos": {
+   "motivo": "Nenhum nome, como no manifesto.",
+   "itens": []
+  },
+  "etiquetas": {
+   "motivo": "Nenhuma nesta cena.",
+   "ligadas": false
+  }
+ },
+ "desenho": {
+  "arquivo": "docs/mvp3/evidence/s07-visual/cena-1.json",
+  "motivo": "Opção A, autorizada pelo Founder em 25/12/2026: traços simples no rosto, porque o oval liso ficou estranho de frente. A ficha do manifesto ainda diz 'sem traços de rosto'.",
+  "acrescenta": {
+   "abrao": {
+    "rosto": {
+     "sobrancelha": [
+      0.4,
+      0.36,
+      0.33
+     ],
+     "grossura": 0.0075
+    }
+   },
+   "sarai": {
+    "rosto": {
+     "sobrancelha": [
+      0.16,
+      0.09,
+      0.05
+     ],
+     "grossura": 0.0045
+    }
+   },
+   "lo": {
+    "rosto": {
+     "sobrancelha": [
+      0.11,
+      0.07,
+      0.05
+     ],
+     "grossura": 0.0072
+    }
+   }
+  }
+ },
+ "paisagem": {
+  "arquivo": "docs/mvp3/evidence/s08-video/mapa-largo.json"
+ }
+}

@@ -1,0 +1,242 @@
+{
+ "schema": "biblr.atlas-teste.v1",
+ "estado": "NOTA 4 na revisão 2 (revisão 1: 3,8)",
+ "aprovacao": "Founder, 25/12/2026, cena 6",
+ "manifesto": {
+  "arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json",
+  "sha256": "efc245ab5c0118f72c2de0d791fd8d77cfb174cdea03e9ba8dfd54dd4b427acb"
+ },
+ "cena": 6,
+ "nota": "Lote 4 da sessão 08. Só o que muda em relação ao manifesto, que continua igual.",
+ "ajustes": {
+  "mapa": {
+   "motivo": "Recorte do mapa largo, com 400 pontos por grau em vez de 300: a câmera destas cenas chega mais perto que a da cena 1.",
+   "limites": [
+    31.2,
+    45.5,
+    31.4,
+    40.0
+   ],
+   "px_por_grau": 400
+  },
+  "camera": {
+   "motivo": "Segue Abrão; todos cabem na tela.",
+   "quadros": [
+    {
+     "t": 0,
+     "lon": 38.4,
+     "lat": 36.06,
+     "largura": 4.0,
+     "inclinacao": 0.52,
+     "giro": 0,
+     "alvo_y": 0.5
+    },
+    {
+     "t": 1,
+     "lon": 37.95,
+     "lat": 35.66,
+     "largura": 4.5,
+     "inclinacao": 0.52,
+     "giro": 0,
+     "alvo_y": 0.5
+    }
+   ]
+  },
+  "rota": {
+   "id": "hara_siquem",
+   "motivo": "Revisão 2: a rota desce de Harã na diagonal, para as figuras virem de três quartos, como na cena 7. O trecho perto de Harã passa a leste do que está no manifesto; depois volta para ele.",
+   "pontos": [
+    [
+     39.031,
+     36.863
+    ],
+    [
+     38.55,
+     36.2
+    ],
+    [
+     38.07,
+     35.53
+    ],
+    [
+     37.58,
+     34.88
+    ],
+    [
+     37.1,
+     34.33
+    ],
+    [
+     36.68,
+     33.9
+    ],
+    [
+     36.3,
+     33.5
+    ],
+    [
+     35.75,
+     32.9
+    ],
+    [
+     35.45,
+     32.5
+    ],
+    [
+     35.283,
+     32.214
+    ]
+   ],
+   "linha": [
+    [
+     0,
+     0.12
+    ],
+    [
+     1,
+     0.58
+    ]
+   ],
+   "substitui": {
+    "de": 0.12
+   }
+  },
+  "figuras": {
+   "motivo": "Revisão 2: três quartos, de frente para quem assiste, como na cena 7, com a passada da cena 2. O perfil foi recusado pelo Founder ('personagens anda de lado').",
+   "altura_graus": 0.45,
+   "olhar": "esquerda",
+   "passo": 2,
+   "atraso": {
+    "abrao": 0,
+    "sarai": 0.02,
+    "lo": 0.04
+   },
+   "marcha": {
+    "trilha": [
+     [
+      39.031,
+      36.863
+     ],
+     [
+      38.55,
+      36.2
+     ],
+     [
+      38.07,
+      35.53
+     ],
+     [
+      37.58,
+      34.88
+     ],
+     [
+      37.1,
+      34.33
+     ],
+     [
+      36.68,
+      33.9
+     ]
+    ],
+    "graus_por_s": 0.165,
+    "sai_de": {
+     "abrao": 1.37,
+     "sarai": 1.045,
+     "lo": 0.72
+    },
+    "ciclo": {
+     "abrao": 0,
+     "sarai": 0.35,
+     "lo": 0.7
+    },
+    "passada": 0.7
+   },
+   "vista": "tres_quartos"
+  },
+  "poeira": {
+   "motivo": "Poeira baixa, como nas cenas de Harã.",
+   "n": 14,
+   "lon": [
+    36.6,
+    40.4
+   ],
+   "lat": [
+    35.4,
+    36.1
+   ]
+  },
+  "objetos": {
+   "motivo": "A cidade das cenas 2 a 4, menor, acima do ponto.",
+   "itens": [
+    {
+     "id": "cidade",
+     "junto_de": "hara",
+     "longe_ate": 0.1,
+     "lon": 39.031,
+     "lat": 36.92,
+     "altura_graus": 0.27,
+     "largura": 1.4,
+     "atras_das_figuras": true
+    }
+   ]
+  },
+  "rotulos": {
+   "motivo": "Harã ao lado da cidade, acima das figuras.",
+   "itens": [
+    {
+     "lugar": "hara",
+     "lon": 39.031,
+     "lat": 36.863,
+     "lado": "direita",
+     "afasta_px": 92,
+     "desce_px": -52,
+     "corpo_px": 66,
+     "entra_t": 0
+    }
+   ]
+  },
+  "etiquetas": {
+   "motivo": "Nenhuma nesta cena.",
+   "ligadas": false
+  }
+ },
+ "desenho": {
+  "arquivo": "docs/mvp3/evidence/s07-visual/cena-1.json",
+  "motivo": "Opção A, autorizada pelo Founder em 25/12/2026: traços simples no rosto, porque o oval liso ficou estranho de frente. A ficha do manifesto ainda diz 'sem traços de rosto'.",
+  "acrescenta": {
+   "abrao": {
+    "rosto": {
+     "sobrancelha": [
+      0.4,
+      0.36,
+      0.33
+     ],
+     "grossura": 0.0075
+    }
+   },
+   "sarai": {
+    "rosto": {
+     "sobrancelha": [
+      0.16,
+      0.09,
+      0.05
+     ],
+     "grossura": 0.0045
+    }
+   },
+   "lo": {
+    "rosto": {
+     "sobrancelha": [
+      0.11,
+      0.07,
+      0.05
+     ],
+     "grossura": 0.0072
+    }
+   }
+  }
+ },
+ "paisagem": {
+  "arquivo": "docs/mvp3/evidence/s08-video/mapa-largo.json"
+ }
+}

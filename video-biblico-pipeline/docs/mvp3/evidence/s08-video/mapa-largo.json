@@ -1,0 +1,123 @@
+{
+ "nota": "Mapa largo das cenas 5 e 6: a mesma paisagem da cena 1, num recorte menor e com mais pontos por grau, porque a câmera chega mais perto. Desenho ilustrativo; não é dado geográfico.",
+ "semente": 12,
+ "traco": 1.32,
+ "livre_da_rota_graus": 0.4,
+ "verde_dos_rios": [
+  "Firat",
+  "Al Furat",
+  "Euphrates",
+  "Tigris",
+  "Dicle",
+  "Jordan",
+  "Shatt al Arab"
+ ],
+ "nomes": [
+  {
+   "lugar": "hara",
+   "lon": 39.031,
+   "lat": 36.863,
+   "lado": "direita",
+   "corpo_px": 66
+  }
+ ],
+ "livres": [
+  [
+   39.03,
+   36.75,
+   0.85
+  ],
+  [
+   37.8,
+   36.2,
+   0.55
+  ]
+ ],
+ "zonas": [
+  {
+   "tipo": "monte",
+   "nome": "Tauro",
+   "n": 80,
+   "lon": [
+    32.4,
+    44.5
+   ],
+   "lat": [
+    37.5,
+    39.9
+   ],
+   "corpo": 44
+  },
+  {
+   "tipo": "monte",
+   "nome": "Líbano",
+   "n": 20,
+   "lon": [
+    35.75,
+    36.35
+   ],
+   "lat": [
+    33.2,
+    34.6
+   ],
+   "puxa": 0.3,
+   "corpo": 28
+  },
+  {
+   "tipo": "duna",
+   "nome": "Deserto da Síria e da Arábia",
+   "n": 90,
+   "lon": [
+    37.2,
+    45.6
+   ],
+   "lat": [
+    31.6,
+    34.6
+   ],
+   "corpo": 30
+  },
+  {
+   "tipo": "palmeira",
+   "nome": "Médio Eufrates",
+   "n": 34,
+   "lon": [
+    40.2,
+    43.8
+   ],
+   "lat": [
+    33.2,
+    35.4
+   ],
+   "corpo": 16
+  },
+  {
+   "tipo": "monte",
+   "nome": "Amano",
+   "n": 14,
+   "lon": [
+    36.2,
+    36.6
+   ],
+   "lat": [
+    36.2,
+    37.1
+   ],
+   "corpo": 30
+  },
+  {
+   "tipo": "duna",
+   "nome": "Estepe do norte da Síria",
+   "n": 40,
+   "lon": [
+    37.6,
+    41.8
+   ],
+   "lat": [
+    34.9,
+    35.9
+   ],
+   "corpo": 28
+  }
+ ]
+}
