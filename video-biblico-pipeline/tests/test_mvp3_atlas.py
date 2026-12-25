@@ -269,15 +269,21 @@ def test_scene_3_only_changes_tera():
     assert {k: v for k, v in second["camera"][-1].items() if k != "t"} == {k: v for k, v in scene["camera"][0].items() if k != "t"}
 
 
-def test_scene_4_turns_abram_without_walking_and_without_a_line():
+def test_scene_4_cuts_instead_of_turning():
     scene = atlas.load(S08 / "cena-4.json")
     assert atlas.check(scene) == [] and scene["quadros"] == 291
-    assert scene["rota_oculta"] and scene["rotulos"] == [] and "tera" not in [f["id"] for f in scene["figuras"]]
-    path = atlas.Path_(scene)
-    rows = [atlas.walkers(scene, path, atlas.View(scene, n / 30))[0] for n in range(291)]
-    yaw = [w["corpo"] for w in rows]
-    assert min(yaw) < -.99 and max(yaw) > .99 and max(abs(b - a) for a, b in zip(yaw, yaw[1:])) < .12
-    assert all(min(q[1] for q in w["giro"]) < 1e-9 for w in rows)  # um pé de cada vez
+    first, second = scene["planos"]
+    assert first["trecho"][1] == second["trecho"][0] and (first["trecho"][0], second["trecho"][1]) == (0, 291)
+    assert abs(first["trecho"][1] / 30 - scene["legenda"][2][0] / 1000) <= 1 / 30  # o corte entra com a segunda frase
+    sides = []
+    for shot in (first, second):
+        assert shot["rota_oculta"] and shot["rotulos"] == [] and "tera" not in [f["id"] for f in shot["figuras"]]
+        path = atlas.Path_(shot)
+        rows = [atlas.walkers(shot, path, atlas.View(shot, n / 30))[0] for n in range(*shot["trecho"])]
+        assert len({w.get("lado", shot["olhar"]) for w in rows}) == 1  # ninguém muda de lado dentro do plano
+        sides.append(rows[0].get("lado", shot["olhar"]))
+    assert sides == [1, -1]
+    assert [f["lugar"]["onde"] for f in first["figuras"]] == [f["lugar"]["onde"] for f in second["figuras"]]
 
 
 def _hidden_city(a): a["figuras"]["percurso"]["tera"]["fim"] = [39.10, 36.80]
@@ -308,10 +314,3 @@ def test_scene_2_walks_at_the_pace_of_scene_1():
     for figure in scene["figuras"]:
         way = atlas.Arrival(scene, path, figure)
         assert .8 < (way.end - way.begin) / way.pace / (way.stop - way.brake / 2) < .95  # a cena 1 tem 0,86; a revisão 1 tinha 1,3
-
-
-def test_a_turning_body_is_drawn_round_and_only_in_scene_4():
-    for number in (2, 3, 7, 8, 9):
-        assert '"corpo":' not in (S08 / f"cena-{number}.json").read_text(encoding="utf-8")  # as outras cenas não usam o corpo que gira
-    scene = atlas.load(S08 / "cena-4.json")
-    assert all("corpo" in f["lugar"] for f in scene["figuras"])

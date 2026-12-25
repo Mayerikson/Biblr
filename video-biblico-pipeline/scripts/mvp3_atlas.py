@@ -59,6 +59,23 @@ def load(path: Path = TEST) -> dict:
 
 
 def join(data: dict, test: dict) -> dict:
+    """Uma cena, ou os planos dela. Cada plano tem câmera e figuras próprias; o tempo é o da cena inteira."""
+    cuts = test["ajustes"].get("planos")
+    if not cuts:
+        return _join(data, test)
+    shots, begin = [], 0
+    for cut in cuts["itens"]:
+        part = {**test, "ajustes": {**test["ajustes"], **{k: v for k, v in cut.items() if k != "ate_s"}}}
+        shot = _join(data, part)
+        end = min(shot["quadros"], round(cut["ate_s"] * shot["video"]["fps"]))
+        shots.append({**shot, "trecho": (begin, end)})
+        begin = end
+    if begin != shots[0]["quadros"]:
+        raise ValueError("os planos não cobrem a cena inteira")
+    return {**shots[0], "planos": shots}
+
+
+def _join(data: dict, test: dict) -> dict:
     scene = copy.deepcopy(next(s for s in data["cenas"] if s["id"] == test["cena"]))
     change, fps = test["ajustes"], data["video"]["fps"]
     row = next(r for r in story.timeline(data, data["ritmo"]["nominal_ppm"]) if r["id"] == scene["id"])
@@ -235,24 +252,8 @@ def foot(cycle: float) -> tuple[float, float]:
 
 
 def moods(plan: dict, second: float) -> dict:
-    """Rosto, corpo e presença ao longo do tempo.
-
-    `corpo` vai de 1 (virado para onde a pessoa olha) a -1. Ao girar, um pé e depois o outro se erguem e pousam no novo rumo.
-    """
-    now = {name: glide(plan[name], second) for name in ("olha", "ergue", "some") if name in plan}
-    if "corpo" in plan:
-        keys, feet = plan["corpo"], [[plan["corpo"][0][1], 0.0], [plan["corpo"][0][1], 0.0]]
-        for (t0, a), (t1, b) in zip(keys, keys[1:]):
-            half = (t1 - t0) / 2
-            for foot_, begin in enumerate((t0, t0 + half)):  # um pé na primeira metade do giro, o outro na segunda
-                u = min(1.0, max(0.0, (second - begin) / half))
-                if u > 0:
-                    feet[foot_] = [a + (b - a) * story.ease(u), min(.030, .030 * abs(b - a)) * math.sin(math.pi * u)**1.3]
-        now.update(corpo=glide(keys, second), giro=feet)
-    return now
-
-
-BODY_TURN, HEAD_TURN = 58, 35  # graus de giro do corpo e da cabeça quando o valor é 1
+    """Rosto e presença ao longo do tempo: para onde olha, quanto ergue e quanto já sumiu."""
+    return {name: glide(plan[name], second) for name in ("olha", "ergue", "some") if name in plan}
 
 
 class Arrival:
@@ -313,6 +314,7 @@ def standing(scene: dict, view: View) -> list[dict]:
         (x, y), step = view.at(lon, lat), view.at(lon + dx * k, lat + dy * k)
         rows.append({**figure, "x": x, "y": y, "px": tall * view.scale(lon, lat), "pes": [(x, y, 0.0, 0.0), (*step, 0.0, 0.0)],
                      "ciclo": .25, "surge": 1.0, "para": 1.0, "base": figure["lugar"].get("base", 1.0),
+                     **({"lado": -1 if figure["lugar"]["lado"] == "esquerda" else 1} if "lado" in figure["lugar"] else {}),
                      **moods(figure["lugar"], second)})
     return rows
 
@@ -485,6 +487,9 @@ def tags(scene: dict, view: View, people: list[dict], second: float) -> list[dic
 
 def check(scene: dict) -> list[str]:
     """Erros de tempo e posição, quadro a quadro. Vazio não quer dizer cena bonita."""
+    if "planos" in scene:
+        return [error for shot in scene["planos"] for error in check(shot)]
+    span = range(*scene.get("trecho", (0, scene["quadros"])))
     errors, path, fps = [], Path_(scene), scene["video"]["fps"]
     west, east, south, north = scene["mapa"]["limites"]
     zone, band = captions.layout(*(scene["video"][k] for k in ("largura", "altura"))), scene["faixa"]
@@ -505,7 +510,7 @@ def check(scene: dict) -> list[str]:
     if scene["avisos"] and named is not None and scene["avisos"][-1]["entra"] > named + 1 / fps:
         errors.append("o aviso do nome entra depois da primeira menção")
     zone_top = zone["bottom"] - zone["band"]
-    for n in range(scene["quadros"]):
+    for n in span:
         view = View(scene, n / fps)
         cast, objects = walkers(scene, path, view), things(scene, view)
         for item in objects:
@@ -542,7 +547,7 @@ def check(scene: dict) -> list[str]:
                 errors.append(f"{w['nome']} fora da área livre em {n / fps:.2f} s ({w['x']:.0f}, {w['y']:.0f})")
     if scene["etiquetas"]:
         shown = []
-        for n in range(scene["quadros"]):
+        for n in span:
             view = View(scene, n / fps)
             people = walkers(scene, path, view)
             shown.append([t for t in tags(scene, view, people, n / fps) if t["visivel"] > .5])
@@ -578,7 +583,7 @@ def check(scene: dict) -> list[str]:
         spoken = scene["cena_s"] - scene["obra"]["pausa_s"]
         if not spoken - .4 <= done <= spoken:
             errors.append(f"o altar fica pronto em {done:.2f} s, longe da última palavra ({spoken:.2f} s)")
-    first, second = (walkers(scene, path, View(scene, n / fps)) for n in (0, 1))
+    first, second = (walkers(scene, path, View(scene, n / fps)) for n in span[:2])
     if not first or (first[0]["x"], first[0]["px"]) == (second[0]["x"], second[0]["px"]):
         errors.append("a cena não se move no primeiro quadro")
     return list(dict.fromkeys(errors))
@@ -601,7 +606,7 @@ class Atlas:
         self.w, self.h = scene["video"]["largura"], scene["video"]["altura"]
         self.k = scene["mapa"]["px_por_grau"]
         self.mw, self.mh = story.map_size(scene["mapa"])
-        self.path, self.cache = Path_(scene), {}
+        self.path, self.cache, self.shots = Path_(scene), {}, ()
         yy, xx = np.mgrid[0:self.h, 0:self.w].astype(np.float32)
         shade = 1 - .62 * np.clip(((xx / self.w - .5)**2 * 1.1 + (yy / self.h - .5)**2) * 1.7, 0, 1)**1.25
         self.vignette = (shade * 256).astype(np.uint16)[..., None]
@@ -828,6 +833,10 @@ class Atlas:
         return np.array([[f, -self.w / 2 * st, self.w / 2 * story.DEPTH], [0, f * ct - yc * st, yc * story.DEPTH], [0, -st, story.DEPTH]]) @ a
 
     def frame(self, second: float):
+        for shot in self.scene.get("planos", ()) or self.shots:
+            if shot["trecho"][0] <= round(second * shot["video"]["fps"], 3) < shot["trecho"][1]:
+                self.shots, self.scene = self.shots or self.scene["planos"], shot
+                break
         self.ready()
         np, cv, g0, w, h = self.np, self.cv, self.g0, self.w, self.h
         view = View(self.scene, second)
@@ -864,7 +873,7 @@ class Atlas:
                     if kind == "pessoa":
                         if self.scene["obra"]:
                             p["gesto"]["pedra"] = in_hand(self.scene, stones)
-                        (self._figure_round if "corpo" in p else self._figure if self.scene["vista"] == "perfil" else self._figure_front)(c, p, second)
+                        (self._figure if self.scene["vista"] == "perfil" else self._figure_front)(c, p, second)
                     elif kind == "carvalho":
                         self._oak(c, p, second)
                     else:
@@ -936,7 +945,11 @@ class Atlas:
         for part in self.cache["rio"]:
             c.new_path()
             for x, y in part:
-                c.line_to(*to(x, y)[:2])
+                a, b, near = to(x, y)
+                if near <= 0:  # além do horizonte: a conta devolveria o ponto do lado errado da tela
+                    c.new_sub_path()
+                    continue
+                c.line_to(a, b)
             c.stroke()
         c.set_dash([])
 
@@ -1004,7 +1017,7 @@ class Atlas:
 
     def _figure(self, c, p, second):
         """Pessoa andando de lado. O desenho olha para a direita (x positivo) e é espelhado; o chão é y=0."""
-        look, d, size = self.scene["olhar"], p["desenho"], p["px"]
+        look, d, size = p.get("lado", self.scene["olhar"]), p["desenho"], p["px"]
 
         def tone(colour, k, a=1.0):
             return tuple(min(1, v * k) for v in colour) + (a,)
@@ -1136,6 +1149,10 @@ class Atlas:
         hx, hy = lean + .035, -.915
         c.save()
         c.translate(hx, hy)
+        if "ergue" in p:  # a cabeça se ergue ou se abaixa a partir do pescoço
+            c.translate(-.01, .07)
+            c.rotate(-.20 * p["ergue"])
+            c.translate(.01, -.07)
         veil = d["veu"]
         fall = .46 if d.get("veu_longo") else .20
         c.move_to(.045, -.062)
@@ -1703,356 +1720,6 @@ class Atlas:
                 c.move_to(u - size * .6, v)
                 c.curve_to(u - size * .2, v - size * .16, u + size * .25, v + size * .10, u + size * .7, v - size * .05)
                 c.stroke()
-
-    def _figure_round(self, c, p, second):
-        """A pessoa como um corpo com volume, para quem se vira. A mesma roupa e o mesmo rosto da vista de frente.
-
-        Cada parte é um ponto em volta do corpo: ângulo 0 é a frente do peito. Ao girar, o que vai para trás some atrás
-        do que está na frente. A luz não gira: fica sempre do mesmo lado da tela.
-        """
-        look, d, size = self.scene["olhar"], p["desenho"], p["px"]
-        coat, skin, veil, ink = d["cor"], (.56, .37, .23), d["veu"], self.g0.INK
-        body, head, lift = math.radians(BODY_TURN * p["corpo"]), math.radians(HEAD_TURN * p.get("olha", 0)), p.get("ergue", 0)
-        blow, late = p.get("vento", 1), p["atraso"]
-        wind = lambda n, a: a * blow * math.sin(second * 3.1 + n + late * 40) + a * (blow - 1) * 4 * look  # noqa: E731
-        sin, cos, half = math.sin, math.cos, math.pi / 2
-
-        def tone(colour, k, a=1.0):
-            return tuple(min(1, v * k) for v in colour) + (a,)
-
-        def turned(x, z, yaw):
-            """(onde aparece na tela, quanto está à frente do eixo do corpo)."""
-            return x * cos(yaw) + z * sin(yaw), z * cos(yaw) - x * sin(yaw)
-
-        def flow(points, close=False):
-            """Curva macia pelos pontos."""
-            c.move_to(*points[0])
-            for a, b in zip(points[1:], points[2:]):
-                c.curve_to(*c.get_current_point(), *a, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            c.line_to(*points[-1])
-            if close:
-                c.close_path()
-
-        c.save()
-        c.translate(p["x"], p["y"])
-        c.scale(size * look, size)
-        c.set_line_cap(1)
-        c.set_line_join(1)
-        # pés: cada um no seu lugar em volta do eixo; só muda enquanto está no ar
-        feet = []
-        for side, (aim, up) in zip((-1, 1), p["giro"]):
-            yaw = math.radians(BODY_TURN * aim)
-            x, front = side * .056 * (.55 + .45 * cos(yaw)) + .008 * sin(yaw), -side * .056 * sin(yaw)  # nunca se cruzam
-            feet.append((front, x, front * .42 - up, yaw))
-        for front, x, y, yaw in sorted(feet):
-            dark = .82 + .18 * min(1, max(0, front / .05 + .5))
-            c.set_source_rgba(*tone(skin, dark))
-            c.set_line_width(.050)
-            c.move_to(x * .9, -.28)
-            c.line_to(x, y - .040)
-            c.stroke()
-            c.save()
-            c.translate(x, y - .024)
-            c.rotate(math.atan2(.60 * cos(yaw), sin(yaw)))
-            reach = math.hypot(.60 * cos(yaw), sin(yaw))  # de frente, o pé aparece mais curto
-            for long, wide, colour in ((.044, .0225, (.20 * dark, .11 * dark, .06 * dark)), (.035, .0155, tone(skin, 1.12 * dark)[:3])):
-                c.save()
-                c.translate(.016 * reach, 0)
-                c.scale(.012 + long * reach * .80, wide)
-                c.arc(0, 0, 1, 0, 7)
-                c.restore()
-                c.set_source_rgba(*colour, 1)
-                c.fill()
-            c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
-            c.set_line_width(.012)
-            c.move_to(.020 * reach, -.018)
-            c.curve_to(.028 * reach, -.007, .028 * reach, .007, .020 * reach, .018)
-            c.stroke()
-            c.restore()
-        c.translate(.004 * sin(second * 1.1 + late * 30), .004 * sin(second * 1.9 + late * 60))
-
-        def arm(side, shown):
-            """Braço solto ao lado do corpo. `shown` de 0 a 1: quanto dele passa por cima do tronco."""
-            if shown <= 0:
-                return
-            swing = .010 * sin(second * 1.5 + late * 50 + side)
-            (x0, z0), (x1, _), (x2, _) = turned(side * .128, 0, body), turned(side * .160, -.006, body), turned(side * .152, .046 + swing, body)
-            dark = .80 + .30 * min(1, max(0, z0 / .13 * .5 + .5)) + .10 * (x0 / .13)
-            if shown < 1:
-                c.push_group()
-            c.set_source_rgba(*tone(skin, 1.05 * dark))
-            c.arc(x2, -.440, .024, 0, 7)
-            c.fill()
-            for wide, light in ((.086, .55), (.074, 1.42)):
-                c.set_source_rgba(*tone(coat, light * dark))
-                c.set_line_width(wide)
-                c.move_to(x0, -.752)
-                c.curve_to(x0 + (x1 - x0) * .6, -.70, x1, -.65, x1, -.595)
-                c.line_to(x2, -.478)
-                c.stroke()
-            c.set_source_rgba(*tone(coat, .62 * dark, .8))  # dobras da manga
-            c.set_line_width(.007)
-            for y in (-.63, -.575):
-                c.move_to(x1 - .022, y)
-                c.curve_to(x1 - .006, y + .016, x1 + .010, y + .012, x1 + .022, y - .004)
-                c.stroke()
-            if shown < 1:
-                c.pop_group_to_source()
-                c.paint_with_alpha(shown)
-
-        near = {side: turned(side * .128, 0, body)[1] for side in (1, -1)}
-        for side in sorted(near, key=near.get):
-            arm(side, 1)
-
-        def robe(colour, hem, light, rings):
-            """Manto em volta do corpo. rings: (altura, meia largura de frente, meia largura de lado)."""
-            wide = [(y, math.hypot(a * cos(body), b * sin(body)), a, b) for y, a, b in rings]
-            low, w_low, a_low, b_low = wide[-1]
-            left = [(-w, y) for y, w, _, _ in wide]
-            right = [(w, y) for y, w, _, _ in wide]
-            edge = []
-            for n in range(25):  # a barra é um aro visto um pouco de cima, com ondas que giram junto
-                b_ = -half + math.pi * n / 24
-                edge.append((w_low * sin(b_) + wind(1 + n * .05, .007), hem + .026 * cos(b_) + .0065 * cos(7 * (b_ - body)) * cos(b_)))
-            flow([(-.045, -.845), *left[:-1], edge[0]])
-            for q in edge[1:]:
-                c.line_to(*q)
-            back = [edge[-1], *reversed(right[:-1]), (.045, -.845)]
-            for a, b in zip(back[1:], back[2:]):
-                c.curve_to(*c.get_current_point(), *a, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            c.line_to(.045, -.845)
-            c.close_path()
-            self._blend(c, -.16, 0, .16, 0, (0, *tone(colour, light * .60)), (.42, *tone(colour, light)), (.72, *tone(colour, light * 1.32)), (1, *tone(colour, light * .86)))
-            c.fill_preserve()
-            self._blend(c, 0, -.6, 0, 0, (0, 0, 0, 0, 0), (1, .02, .01, .03, .34))
-            c.fill_preserve()
-            c.save()
-            c.clip()
-            for n in range(14):  # dobras em volta do corpo todo: entram por um lado e saem pelo outro
-                at = 2 * math.pi * n / 14 + .16
-                spots = []
-                for y, _, a, b in [q for q in wide if q[0] >= -.47]:
-                    x, front = turned(a * sin(at + .10 * (y + .46)), b * cos(at + .10 * (y + .46)), body)
-                    spots.append((x, y, front / max(a, b)))
-                seen = min(q[2] for q in spots)
-                if seen < .04:
-                    continue
-                thick = (.017 if n % 2 else .011) * min(1, seen * 1.5)
-                c.move_to(*spots[0][:2])
-                for x, y, _ in spots[1:-1]:
-                    c.line_to(x - thick * .55, y)
-                x, y, _ = spots[-1]
-                c.line_to(x - thick, y + .03)
-                c.line_to(x + thick, y + .03)
-                for x, y, _ in reversed(spots[1:-1]):
-                    c.line_to(x + thick * .55, y)
-                c.close_path()
-                c.set_source_rgba(*((.03, .01, .03, .40 * min(1, seen * 2.5)) if n % 2 else tone(colour, light * 2.0, .46 * min(1, seen * 2.5))))
-                c.fill()
-            for at, dark in ((-.55, .34), (.55, .34), (0, .22), (math.pi, .3), (2.3, .25), (-2.3, .25)):  # pregas do peito e das costas
-                x0, f0 = turned(.10 * sin(at), .075 * cos(at), body)
-                x1, f1 = turned(.045 * sin(at), .078 * cos(at), body)
-                if min(f0, f1) <= .004:
-                    continue
-                c.move_to(x0, -.80)
-                c.curve_to(x0 * .9, -.68, x1, -.58, x1, -.47)
-                c.set_source_rgba(.03, .01, .03, dark * min(1, min(f0, f1) / .03))
-                c.set_line_width(.012)
-                c.stroke()
-            c.restore()
-
-        full = [(-.815, .118, .066), (-.755, .146, .084), (-.62, .132, .088), (-.46, .108, .080), (-.33, .122, .104), (-.20, .136, .122)]
-        if d.get("tunica"):
-            robe(d["tunica"], -.088, 1.0, [*full, (-.088, .142, .130)])
-            robe(coat, -.325, 1.6, [*full[:4], (-.325, .136, .118)])
-        else:
-            robe(coat, -.080, 1.42, [*full, (-.080, .150, .136)])
-        band = math.hypot(.110 * cos(body), .082 * sin(body))
-        c.set_source_rgba(*d["faixa"], 1)
-        c.set_line_width(.036)
-        c.move_to(-band, -.470)
-        c.curve_to(-band * .5, -.442, band * .5, -.442, band, -.470)
-        c.stroke()
-        kx, kf = turned(.030, .080, body)
-        if kf > 0:
-            c.set_line_width(.018)
-            for n in (0, 1):
-                c.move_to(kx, -.450)
-                fall = kx + (n * .020 - .006) * cos(body)
-                c.curve_to(fall, -.40, fall + wind(3 + n, .010), -.36, fall + wind(4 + n, .014), -.30 - .03 * n)
-                c.stroke()
-        if d.get("bolsa"):  # alça na frente do peito e bolsa no quadril
-            points = [turned(.10 * sin(a) * k, .086 * cos(a), body) for a, k in ((1.0, .9), (.4, 1), (-.4, 1), (-1.15, 1.1))]
-            c.set_source_rgba(.30, .17, .08, 1)
-            c.set_line_width(.016)
-            for (x0, f0), (x1, f1), y0, y1 in zip(points, points[1:], (-.80, -.68, -.57), (-.68, -.57, -.455)):
-                if f0 > 0 and f1 > 0:
-                    c.move_to(x0, y0)
-                    c.line_to(x1, y1)
-                    c.stroke()
-        for side in sorted(near, key=near.get):
-            arm(side, story.ease(near[side] / .040 + .5))
-        if d.get("bolsa"):
-            x, front = turned(-.140, .030, body)
-            shown = story.ease(front / .05 + .6)
-            if shown > 0:
-                c.save()
-                c.translate(x, -.405)
-                c.scale(.55 + .45 * abs(cos(body)), 1)
-                c.move_to(-.060, -.045)
-                c.curve_to(-.080, .06, .065, .07, .058, -.045)
-                c.close_path()
-                c.set_source_rgba(.52, .32, .15, shown)
-                c.fill_preserve()
-                c.set_source_rgba(.17, .09, .04, shown)
-                c.set_line_width(.010)
-                c.stroke()
-                c.restore()
-        self._head_round(c, d, wind, head, lift, tone, flow)
-        c.restore()
-
-    def _head_round(self, c, d, wind, yaw, lift, tone, flow):
-        """Cabeça redonda: rosto, barba e véu presos em volta dela. O que passa da borda some atrás."""
-        skin, veil, face, sin, cos, half = (.56, .37, .23), d["veu"], d["rosto"], math.sin, math.cos, math.pi / 2
-        fall, tip = .40 if d.get("veu_longo") else .17, [wind(4 + n, .008) for n in range(4)]
-        up = -.010 * lift
-
-        def on(angle, radius):
-            """Ponto na volta da cabeça; além da borda, fica na borda."""
-            return radius * sin(max(-half, min(half, angle + yaw)))
-
-        def seen(angle):
-            return cos(angle + yaw)
-
-        c.save()
-        c.translate(.004, -.910)
-        c.move_to(-.076 - .016 * sin(yaw), -.066)  # avesso do véu, atrás do rosto
-        c.line_to(.076 - .016 * sin(yaw), -.066)
-        c.line_to(.092, -.02)
-        c.line_to(.105, .150)
-        c.curve_to(.05, .172, -.05, .172, -.105, .150)
-        c.line_to(-.092, -.02)
-        c.close_path()
-        c.set_source_rgba(*tone(veil, .60 if d["barba"] else .80))
-        c.fill()
-        neck = .012 * sin(yaw)
-        c.move_to(neck - .034, .04)
-        c.line_to(neck + .034, .04)
-        c.line_to(neck + .038, .112)
-        c.curve_to(neck + .015, .130, neck - .015, .130, neck - .038, .112)
-        c.close_path()
-        c.set_source_rgba(*tone(skin, .74))
-        c.fill()
-        ring = [(-.72, -.050), (-.80, -.010), (-.70, .028), (-.44, .056), (-.16, .079), (.16, .079), (.44, .056), (.70, .028), (.80, -.010), (.72, -.050), (.40, -.074), (-.40, -.074)]
-        flow([(on(a, .080 if y > -.03 else .068), y) for a, y in [*ring, ring[0]]], True)
-        self._blend(c, -.07, 0, .08, 0, (0, *tone(skin, .80)), (.55, *tone(skin, 1.24)), (1, *tone(skin, 1.10)))
-        c.fill()
-        dark = (.13, .07, .04)
-        for angle in (-.33, .33):
-            open_ = seen(angle)
-            if open_ < .16:
-                continue
-            x, wide, show = on(angle, .080), .0128 * open_, min(1, (open_ - .16) / .16)
-            for dx, dy, rx, ry, colour in ((0, up - .004, wide * 1.25, .0112, tone(skin, .74, .55 * show)), (0, up, wide, .0066, (.93, .88, .80, show))):
-                c.save()
-                c.translate(x + dx, dy)
-                c.scale(rx, ry)
-                c.arc(0, 0, 1, 0, 7)
-                c.restore()
-                c.set_source_rgba(*colour)
-                c.fill()
-            c.save()
-            c.translate(x + .0045 * sin(yaw) * open_, up - .0002 - .0028 * lift)
-            c.scale(.0060 * (.45 + .55 * open_), .0060)
-            c.arc(0, 0, 1, 0, 7)
-            c.restore()
-            c.set_source_rgba(*dark, show)
-            c.fill()
-            c.set_source_rgba(*dark, .95 * show)
-            c.set_line_width(.0046)
-            c.move_to(x - wide, up + .0005)
-            c.curve_to(x - wide * .5, up - .0085, x + wide * .5, up - .0085, x + wide, up + .0005)
-            c.stroke()
-            c.set_source_rgba(*face["sobrancelha"], .95 * show)
-            c.set_line_width(face["grossura"])
-            c.move_to(x - wide * 1.25, up - .0190)
-            c.curve_to(x - wide * .4, up - .0258, x + wide * .4, up - .0258, x + wide * 1.25, up - .0190)
-            c.stroke()
-        # nariz: sai do rosto; de lado, passa da borda
-        root, point, base = .080 * sin(yaw), .104 * sin(yaw), .0085 * (.45 + .55 * cos(yaw))
-        c.move_to(root, up - .010)
-        c.curve_to(root + (point - root) * .4, up + .004, point, up + .014, point, up + .021)
-        c.curve_to(point, up + .031, root + base, up + .031, root + base * .9, up + .028)
-        c.line_to(root - base * .9, up + .028)
-        c.close_path()
-        c.set_source_rgba(*tone(skin, 1.20))
-        c.fill()
-        c.set_source_rgba(*tone(skin, .60, .85))
-        c.set_line_width(.0048)
-        c.move_to(root + .35 * (point - root), up + .002)
-        c.curve_to(point, up + .010, point + base * .5, up + .020, point + base * .35, up + .026)
-        c.curve_to(point, up + .0325, root - base * .3, up + .0325, root - base, up + .0275)
-        c.stroke()
-        low = -.007 * lift
-        if d["barba"]:
-            tall, hair = d["barba_tamanho"], d["barba"]
-            rim = [(-.80, -.012), (-.84, .034), (-.62, .066 + tall * .42), (-.30, .076 + tall * .82), (0, .082 + tall * 1.02), (.30, .076 + tall * .82),
-                   (.62, .066 + tall * .42), (.84, .034), (.80, -.012), (.66, .020), (.40, .035), (.14, .034), (0, .038), (-.14, .034), (-.40, .035), (-.66, .020)]
-            flow([(on(a, .084) + (wind(7, .005) if y > .1 else 0), y + low) for a, y in [*rim, rim[0]]], True)
-            self._blend(c, -.07, 0, .08, 0, (0, *tone(hair, .72)), (.55, *tone(hair, 1.12)), (1, *tone(hair, .95)))
-            c.fill()
-            c.set_source_rgba(*tone(hair, .55, .7))
-            c.set_line_width(.0036)
-            for k in range(-4, 5):  # fios em volta do queixo
-                a = k * .17
-                if seen(a) < .12:
-                    continue
-                c.move_to(on(a, .083), .070 + low)
-                c.curve_to(on(a, .084), .072 + tall * .3 + low, on(a * .8, .080), .072 + tall * .5 + low, on(a * .5, .076), .070 + tall * (.82 - abs(k) * .09) + low)
-                c.stroke()
-        if seen(0) > .1:
-            c.set_source_rgba(*(tone(skin, .60) if d["barba"] else (.50, .20, .17, .95)))
-            c.set_line_width(.0052 if d["barba"] else .0062)
-            y = (.0545 if d["barba"] else .0500) + low
-            c.move_to(on(-.17, .083), y)
-            c.curve_to(on(-.06, .084), y + .003, on(.06, .084), y + .003, on(.17, .083), y - .0005)
-            c.stroke()
-        # véu: contorno de fora menos a abertura do rosto; a aba que vai para trás fecha na borda
-        back = -.016 * sin(yaw)
-        full = 1 + .05 * abs(sin(yaw))
-        outer = [(-.122 * full + back + tip[0], .10 + fall), (-.112 * full + back, .085), (-.101 * full + back, .010), (-.092 * full + back, -.052), (-.052 + back, -.094),
-                 (back, -.101), (.052 + back, -.094), (.092 * full + back, -.052), (.101 * full + back, .010), (.112 * full + back, .085), (.122 * full + back + tip[1], .10 + fall)]
-        inner = [(.62, .10 + fall * .92, .104), (.74, .12, .096), (.80, .020, .084), (.74, -.030, .080), (.40, -.055, .074), (0, -.060, .074),
-                 (-.40, -.055, .074), (-.74, -.030, .080), (-.80, .020, .084), (-.74, .12, .096), (-.62, .10 + fall * .92, .104)]
-        inside = [(max(outer[0][0], min(outer[-1][0], on(a, k) + (tip[2] if n == 0 else tip[3] if n == 10 else 0))), y) for n, (a, y, k) in enumerate(inner)]
-        flow(outer)
-        c.curve_to(outer[-1][0] - .012, .122 + fall, inside[0][0] + .012, .118 + fall, *inside[0])
-        for a, b in zip(inside[1:], inside[2:]):
-            c.curve_to(*c.get_current_point(), *a, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        c.line_to(*inside[-1])
-        c.curve_to(inside[-1][0] - .012, .118 + fall, outer[0][0] + .012, .122 + fall, *outer[0])
-        c.close_path()
-        self._blend(c, -.12, 0, .12, 0, (0, *tone(veil, .78)), (.35, *tone(veil, 1.08)), (.62, *tone(veil, 1.08)), (1, *tone(veil, .76)))
-        c.fill_preserve()
-        c.set_source_rgba(*tone(veil, .45, .55))
-        c.set_line_width(.0045)
-        c.stroke()
-        c.set_source_rgba(*tone(veil, .58, .6))
-        c.set_line_width(.0050)
-        for a in (-1.9, -1.5, -1.12, 1.12, 1.5, 1.9):  # dobras do véu, em volta da cabeça
-            if seen(a) < .10:
-                continue
-            x0, x1 = on(a, .096) + back, on(a, .114) + back
-            c.move_to(x0, .025)
-            c.curve_to(x0, .08, x1, .11, x1 + tip[0 if a < 0 else 1] * .6, .08 + fall * .85)
-            c.stroke()
-        c.set_source_rgba(*d["faixa"], 1)
-        c.set_line_width(.016)
-        top = .030 * sin(yaw)
-        c.move_to(-.097 * full + back, -.034)
-        c.curve_to(-.055 + top, -.071, .055 + top, -.071, .097 * full + back, -.034)
-        c.stroke()
-        c.restore()
 
     def _oak(self, c, p, second):
         """Carvalho grande: tronco nodoso e copa em tufos. Cada tufo balança no seu tempo. O chão é y=0 e a altura é 1."""

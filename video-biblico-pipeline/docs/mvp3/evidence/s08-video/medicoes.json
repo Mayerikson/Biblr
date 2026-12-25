@@ -180,24 +180,32 @@
   "sha256": "9912320c1c511c91bc181b95b966c42b8f1a53e128d93aeba417b15b63b92535"
  },
  "cena_4": {
-  "revisao": 3,
+  "revisao": 4,
   "nota_do_founder": null,
   "quadros": 291,
   "duracao_s": 9.7,
   "render_s": [
+   32.8,
+   33.2
+  ],
+  "pico_mb_python": 223,
+  "pico_mb_ffmpeg": 286,
+  "bytes": 6256907,
+  "sha256": "d1b644519bcda322df9e7156f166d55da02a0c759e63c1f2c276b00ebf88fe3f",
+  "sha256_dos_quadros": "903a6b92812fc4c58e8fd4f84e888fdfc4415427a1316919e5156e4ebf63d2f7",
+  "versao_390px": {
+   "bytes": 256741,
+   "sha256": "80375041a92e6db3e533ca5b41bfd8687f6665a4053b6e492bbfb29b2b5f1c47"
+  }
+ },
+ "cena_4_revisao_3": {
+  "nota_do_founder": null,
+  "comentario_do_founder": "está parecendo um boneco de Olinda girando",
+  "render_s": [
    44.8,
    47.1
   ],
-  "pico_mb_python": 218,
-  "pico_mb_ffmpeg": 286,
-  "bytes": 5691794,
-  "sha256": "38f644b52fe163a70312c788ce712d29adcabfb16c4825ca9fa8a97236d375e7",
-  "sha256_dos_quadros": "959a5695f8f9fabc7556b2950bcfa93ae4fb88fa1ad585b1f7047c00a2606c7f",
-  "versao_390px": {
-   "bytes": 308458,
-   "sha256": "a840318c84c6dde40c9385d925f696fefdf40c04a30cf6db524a40e2d3be00d0"
-  },
-  "comentario_do_founder": "está parecendo um boneco de Olinda girando"
+  "sha256": "38f644b52fe163a70312c788ce712d29adcabfb16c4825ca9fa8a97236d375e7"
  },
  "cena_4_revisao_2": {
   "nota_do_founder": 3.9,
@@ -209,12 +217,14 @@
   "sha256": "402a05697cefd08a882fd958ba403efdb45d6a1cc561577e376076c61bfc58e5"
  },
  "cena_4_descartadas_antes_de_enviar": {
-  "motivo": "acertos na borda da testa",
+  "motivo": "acertos na borda da testa; tracinho solto do brilho do rio",
   "render_s": [
    45.3,
    46.2,
    45.9,
-   48.8
+   48.8,
+   33.9,
+   34.6
   ]
  },
  "cena_4_revisao_1": {
