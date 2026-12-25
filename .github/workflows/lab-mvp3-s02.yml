@@ -1,0 +1,23 @@
+name: Lab MVP3 S02 sinais
+# Exceção única autorizada pelo Founder em 25/12/2026. Uma rodada, sem chave, sem agenda, R$ 0. Não integrar.
+on:
+  push:
+    branches: ["lab/mvp3-s02-market"]
+    paths: [".github/workflows/lab-mvp3-s02.yml"]
+permissions: {contents: write}
+concurrency: {group: lab-mvp3-s02, cancel-in-progress: false}
+jobs:
+  coletar:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - working-directory: video-biblico-pipeline
+        run: |
+          pip install -q tzdata
+          python scripts/market_signals.py coletar --mercado br-youtube-horizontal --confirm-network || echo "saída $?"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/mercados && git commit -m "lab(mvp3): respostas da coleta unica da sessao 02" && git push
