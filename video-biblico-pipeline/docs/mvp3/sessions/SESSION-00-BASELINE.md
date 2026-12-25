@@ -2,12 +2,12 @@
 
 Data: 25/12/2026. Marco: M0. Revisão 2. Versão pública: relatórios privados foram consultados, e o conteúdo deles não foi reproduzido aqui.
 
-**Status: PASS proposto, com ressalvas.** O escopo da sessão foi cumprido: SHA fixado, auditorias e Oi reconciliados, requisitos mapeados e plano mínimo pronto. Só vale como PASS aprovado quando o Founder integrar esta PR. As ressalvas estão na seção 9.
+**Status: PASS proposto, com ressalvas.** O escopo da sessão foi cumprido: SHA fixado, auditorias e Oi reconciliados, requisitos mapeados e plano mínimo pronto. A revisão 1, com status PARTIAL, foi integrada pelo Founder na PR #354. Esta revisão 2 só vale como PASS aprovado quando o Founder a integrar. As ressalvas estão na seção 9.
 
 | Item | Valor |
 |---|---|
 | SHA inicial do Biblr | `087f4dfa680b2377d53474a0fe654692a300b37b` |
-| SHA final | O do merge desta PR, se o Founder integrar |
+| SHA final | Revisão 1: `f9e8772`. Revisão 2: o do merge, se o Founder integrar |
 | SHA do AVP lido | `d6f476a` (`portfolio/active-delivery.yml`) |
 | SHA do Oi lido | `ce16c98f3d3586bea90ddbfb312056511f21848e`, branch `feat/modeljutsu-lab`; não integrada |
 | Entrega ativa | ICS-AFFILIATE-001, ACTIVE |
@@ -190,6 +190,6 @@ Mudanças: este relatório e o quadro `MVP3-EXECUTION-BOARD.md`. Nenhum código,
 | Localização do Oi | Informada; reconciliado |
 | Relatórios privados | Fornecidos; reconciliados em suplemento privado |
 
-Aprovação final: **PENDENTE**, até o Founder integrar esta PR.
+Aprovação final: **PENDENTE**, até o Founder integrar a revisão 2.
 
-**Próxima ação única:** o Founder revisa e, se concordar, integra a PR #354. A nota G0 vem depois. A sessão 01 não foi iniciada e continua bloqueada enquanto o ICS ocupar o WIP.
+**Próxima ação única:** o Founder revisa e, se concordar, integra a revisão 2. A nota G0 vem depois. A sessão 01 não foi iniciada e continua bloqueada enquanto o ICS ocupar o WIP.
