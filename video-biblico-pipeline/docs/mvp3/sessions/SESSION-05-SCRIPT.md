@@ -7,7 +7,9 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 | Item | Valor |
 |---|---|
 | SHA inicial | `d1cc304` (`main`, com a PR #361 integrada) |
-| SHA final | O do merge, se o Founder integrar |
+| Primeira parte | PR #362, integrada pelo Founder às 11:04 (`48b22d4`), com o texto do Gemma sem ajustes |
+| Ajustes | Na PR seguinte, com esta versão do relatório |
+| SHA final | O do merge da PR dos ajustes, se o Founder integrar |
 | Gasto | R$ 0 |
 | Chamadas ao modelo | Abraão: 1 de 2. Garrafa: 2 de 2 |
 | Execução | [51794685726](https://github.com/Mayerikson/Biblr/actions/runs/51794685726), Gemma 4 12B (`6114515d63c1`), 9 min no total |
@@ -205,4 +207,4 @@ Se já houver um `config/pipeline.toml` no PC, guarde uma cópia antes.
 
 **Roteiro aprovado pelo Founder em 25/12/2026, com os três ajustes da seção 1.** A redação final dos cortes é minha; ele a confirma ao integrar a PR. A sessão 06 não foi iniciada.
 
-**Próxima ação única:** o Founder lê a versão final da seção 1 e, se concordar, integra a PR #362.
+**Próxima ação única:** o Founder lê a versão final da seção 1 e, se concordar, integra a PR dos ajustes. Até lá, a `main` tem o texto antigo.
