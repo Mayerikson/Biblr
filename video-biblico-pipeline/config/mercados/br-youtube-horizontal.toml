@@ -1,0 +1,184 @@
+# Perfil de coleta de um mercado. Para acrescentar outro, copie este arquivo com outro id: o código não muda.
+# Os temas são uma lista inicial escrita pelo Claude, em ordem alfabética. Não é ranking nem recomendação.
+versao = 1
+id = "br-youtube-horizontal"
+aprovado_por = "Founder"
+aprovado_em = "2026-12-25"
+
+[mercado]
+plataforma = "YouTube"
+formato = "horizontal"
+pais = "BR"
+idioma = "pt-BR"
+publico = "evangélicos adultos"
+publico_medido = false            # nenhuma das fontes separa religião ou idade
+
+[coleta]
+max_pedidos = 90                  # teto da rodada inteira, contado antes de cada pedido
+wikipedia = "pt.wikipedia"
+dias_wikipedia = 90
+dias_pais = 28
+dias_noticias = 28
+idioma_noticias = "en"            # o índice da GDELT é traduzido; a consulta é em inglês
+vocabulario = ["bíblia", "bíblic", "jesus", "cristo", "cristã", "cristian", "evangel", "evangélic", "natal", "deus", "apóstol", "profeta", "salmo", "gênesis", "êxodo", "apocalipse", "páscoa", "igreja", "maria", "nazaré", "belém", "messias"]
+
+[[temas]]
+id = "abraao"
+nome = "Abraão"
+artigos = ["Abraão"]
+noticias = 'Abraham Bible'
+
+[[temas]]
+id = "apocalipse"
+nome = "Livro do Apocalipse"
+artigos = ["Livro do Apocalipse"]     # em 25/12/2026 a coleta usou "Apocalipse", o conceito geral
+
+[[temas]]
+id = "arca-alianca"
+nome = "Arca da Aliança"
+artigos = ["Arca da Aliança"]
+
+[[temas]]
+id = "arca-noe"
+nome = "Arca de Noé"
+artigos = ["Arca de Noé"]
+noticias = "\"Noah's Ark\""
+
+[[temas]]
+id = "crucificacao"
+nome = "Crucificação de Jesus"
+artigos = ["Crucificação de Jesus"]
+
+[[temas]]
+id = "daniel"
+nome = "Daniel"
+artigos = ["Daniel (profeta)", "Livro de Daniel"]
+
+[[temas]]
+id = "davi"
+nome = "Rei Davi"
+artigos = ["Davi", "David"]
+noticias = '"King David"'
+
+[[temas]]
+id = "dez-mandamentos"
+nome = "Dez Mandamentos"
+artigos = ["Dez Mandamentos"]
+noticias = '"Ten Commandments"'
+
+[[temas]]
+id = "dez-pragas"
+nome = "Dez pragas do Egito"
+artigos = ["Dez pragas do Egito", "Pragas do Egito"]
+
+[[temas]]
+id = "elias"
+nome = "Profeta Elias"
+artigos = ["Elias", "Elias (profeta)"]
+
+[[temas]]
+id = "ester"
+nome = "Ester"
+artigos = ["Ester (Bíblia)", "Livro de Ester"]
+
+[[temas]]
+id = "exodo"
+nome = "Êxodo do Egito"
+artigos = ["O Êxodo", "Êxodo"]
+
+[[temas]]
+id = "golias"
+nome = "Davi e Golias"
+artigos = ["Golias"]
+noticias = '"David and Goliath"'
+
+[[temas]]
+id = "jerico"
+nome = "Jericó"
+artigos = ["Jericó"]
+
+[[temas]]
+id = "jo"
+nome = "Jó"
+artigos = ["Jó (Bíblia)", "Livro de Jó"]
+
+[[temas]]
+id = "jonas"
+nome = "Jonas"
+artigos = ["Jonas (profeta)", "Livro de Jonas"]
+
+[[temas]]
+id = "jose-egito"
+nome = "José do Egito"
+artigos = ["José (filho de Jacó)", "José do Egito"]
+
+[[temas]]
+id = "mar-vermelho"
+nome = "Travessia do Mar Vermelho"
+artigos = ["Travessia do Mar Vermelho"]
+noticias = '"Red Sea" Moses'
+
+[[temas]]
+id = "moises"
+nome = "Moisés"
+artigos = ["Moisés"]
+noticias = '"Moses" Bible'
+
+[[temas]]
+id = "nascimento-jesus"
+nome = "Nascimento de Jesus"
+artigos = ["Nascimento de Jesus"]
+noticias = '"birth of Jesus"'
+
+[[temas]]
+id = "paulo"
+nome = "Paulo de Tarso"
+artigos = ["Paulo de Tarso"]
+noticias = '"Apostle Paul"'
+
+[[temas]]
+id = "reis-magos"
+nome = "Reis Magos"
+artigos = ["Reis Magos", "Três Reis Magos"]
+noticias = '"Three Wise Men"'
+
+[[temas]]
+id = "ressurreicao"
+nome = "Ressurreição de Jesus"
+artigos = ["Ressurreição de Jesus"]
+
+[[temas]]
+id = "rute"
+nome = "Rute"
+artigos = ["Livro de Rute", "Rute (Bíblia)"]
+
+[[temas]]
+id = "salomao"
+nome = "Rei Salomão"
+artigos = ["Salomão"]
+
+[[temas]]
+id = "sansao"
+nome = "Sansão"
+artigos = ["Sansão"]
+
+[[temas]]
+id = "sodoma"
+nome = "Sodoma e Gomorra"
+artigos = ["Sodoma e Gomorra"]
+
+[[temas]]
+id = "templo-salomao"
+nome = "Templo de Salomão"
+artigos = ["Templo de Salomão"]
+
+[[temas]]
+id = "torre-babel"
+nome = "Torre de Babel"
+artigos = ["Torre de Babel"]
+noticias = '"Tower of Babel"'
+
+[[temas]]
+id = "ultima-ceia"
+nome = "Última Ceia"
+artigos = ["Última Ceia"]

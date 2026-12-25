@@ -1,0 +1,970 @@
+{
+ "versao": 1,
+ "mercado": "br-youtube-horizontal",
+ "perfil": {
+  "plataforma": "YouTube",
+  "formato": "horizontal",
+  "pais": "BR",
+  "idioma": "pt-BR",
+  "publico": "evangélicos adultos",
+  "publico_medido": false
+ },
+ "coletado_em": "2026-12-25T12:21:39+00:00",
+ "aviso": "Fatos por tema, em ordem alfabética. Não é ranking, recomendação nem prova de demanda por vídeo.",
+ "cobertura": {
+  "wikimedia.pageviews": {
+   "mede": "visualizações diárias de um artigo da Wikipédia em português, por pessoas",
+   "nao_mede": "país, religião, idade, busca, nem interesse por vídeo",
+   "termos": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html",
+   "pedidos_previstos": 30,
+   "respostas_ok": 30,
+   "falhas": []
+  },
+  "wikimedia.country_top": {
+   "mede": "artigos mais vistos por quem acessa do país, com visualizações arredondadas para cima",
+   "nao_mede": "artigos fora da lista (ausência não é zero), religião, idade, busca, nem vídeo",
+   "termos": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html",
+   "pedidos_previstos": 28,
+   "respostas_ok": 28,
+   "falhas": []
+  },
+  "gdelt.events": {
+   "mede": "notícias de veículos do país que citam a consulta",
+   "nao_mede": "procura do público; o filtro é o país do veículo, não do leitor",
+   "termos": "https://www.gdeltproject.org/about.html#termsofuse",
+   "pedidos_previstos": 11,
+   "respostas_ok": 0,
+   "falhas": [
+    "ERRO: HTTP 429 Too Many Requests",
+    "NAO_PEDIDO: fonte parada"
+   ]
+  },
+  "trends.rss": {
+   "mede": "buscas em alta no Google no país, no momento da coleta",
+   "nao_mede": "volume exato, buscas estáveis, nem buscas dentro do YouTube",
+   "termos": "https://support.google.com/trends/answer/4365538",
+   "pedidos_previstos": 1,
+   "respostas_ok": 1,
+   "falhas": []
+  }
+ },
+ "temas_sem_artigo": [],
+ "temas": [
+  {
+   "id": "abraao",
+   "nome": "Abraão",
+   "artigo": "Abraão",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 138.0,
+    "pico": {
+     "dia": "2026-11-08",
+     "visualizacoes": 321
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 146,
+     "2026-10": 131,
+     "2026-11": 140.0,
+     "2026-12": 130.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "apocalipse",
+   "nome": "Livro do Apocalipse",
+   "artigo": "Apocalipse",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 29.5,
+    "pico": {
+     "dia": "2026-11-09",
+     "visualizacoes": 59
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 30,
+     "2026-10": 30,
+     "2026-11": 34.5,
+     "2026-12": 24.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "arca-alianca",
+   "nome": "Arca da Aliança",
+   "artigo": "Arca da Aliança",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 65.0,
+    "pico": {
+     "dia": "2026-09-28",
+     "visualizacoes": 182
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 126,
+     "2026-10": 78,
+     "2026-11": 61.0,
+     "2026-12": 57.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "arca-noe",
+   "nome": "Arca de Noé",
+   "artigo": "Arca de Noé",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 61.0,
+    "pico": {
+     "dia": "2026-09-29",
+     "visualizacoes": 1863
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 1332,
+     "2026-10": 97,
+     "2026-11": 59.0,
+     "2026-12": 39.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "crucificacao",
+   "nome": "Crucificação de Jesus",
+   "artigo": "Crucificação de Jesus",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 81.5,
+    "pico": {
+     "dia": "2026-12-06",
+     "visualizacoes": 165
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 65,
+     "2026-10": 71,
+     "2026-11": 82.0,
+     "2026-12": 101.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "daniel",
+   "nome": "Daniel",
+   "artigo": "Daniel",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 62.5,
+    "pico": {
+     "dia": "2026-12-17",
+     "visualizacoes": 140
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 95,
+     "2026-10": 71,
+     "2026-11": 58.5,
+     "2026-12": 50.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "davi",
+   "nome": "Rei Davi",
+   "artigo": "David",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 161.0,
+    "pico": {
+     "dia": "2026-11-30",
+     "visualizacoes": 231
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 174,
+     "2026-10": 154,
+     "2026-11": 170.0,
+     "2026-12": 152.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "dez-mandamentos",
+   "nome": "Dez Mandamentos",
+   "artigo": "Dez Mandamentos",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 108.0,
+    "pico": {
+     "dia": "2026-10-06",
+     "visualizacoes": 166
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 122,
+     "2026-10": 127,
+     "2026-11": 98.0,
+     "2026-12": 61.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "dez-pragas",
+   "nome": "Dez pragas do Egito",
+   "artigo": "Dez pragas do Egito",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 23.0,
+    "pico": {
+     "dia": "2026-10-28",
+     "visualizacoes": 48
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 30,
+     "2026-10": 23,
+     "2026-11": 22.0,
+     "2026-12": 18.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "elias",
+   "nome": "Profeta Elias",
+   "artigo": "Elias",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 53.0,
+    "pico": {
+     "dia": "2026-10-02",
+     "visualizacoes": 84
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 53,
+     "2026-10": 54,
+     "2026-11": 54.5,
+     "2026-12": 52.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "ester",
+   "nome": "Ester",
+   "artigo": "Livro de Ester",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 19.0,
+    "pico": {
+     "dia": "2026-10-12",
+     "visualizacoes": 69
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 29,
+     "2026-10": 23,
+     "2026-11": 19.0,
+     "2026-12": 15.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "exodo",
+   "nome": "Êxodo do Egito",
+   "artigo": "Êxodo",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 14.0,
+    "pico": {
+     "dia": "2026-10-27",
+     "visualizacoes": 25
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 14,
+     "2026-10": 14,
+     "2026-11": 14.0,
+     "2026-12": 13.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "golias",
+   "nome": "Davi e Golias",
+   "artigo": "Golias",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 44.0,
+    "pico": {
+     "dia": "2026-09-30",
+     "visualizacoes": 67
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 57,
+     "2026-10": 50,
+     "2026-11": 45.0,
+     "2026-12": 23.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "jerico",
+   "nome": "Jericó",
+   "artigo": "Jericó",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 74.5,
+    "pico": {
+     "dia": "2026-10-21",
+     "visualizacoes": 170
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 98,
+     "2026-10": 85,
+     "2026-11": 73.5,
+     "2026-12": 61.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "jo",
+   "nome": "Jó",
+   "artigo": "Livro de Jó",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 34.0,
+    "pico": {
+     "dia": "2026-10-01",
+     "visualizacoes": 75
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 45,
+     "2026-10": 37,
+     "2026-11": 34.0,
+     "2026-12": 28.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "jonas",
+   "nome": "Jonas",
+   "artigo": "Jonas",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 34.0,
+    "pico": {
+     "dia": "2026-10-11",
+     "visualizacoes": 70
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 44,
+     "2026-10": 40,
+     "2026-11": 31.0,
+     "2026-12": 24.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "jose-egito",
+   "nome": "José do Egito",
+   "artigo": "José (filho de Jacob)",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 66.0,
+    "pico": {
+     "dia": "2026-09-27",
+     "visualizacoes": 128
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 76,
+     "2026-10": 70,
+     "2026-11": 59.5,
+     "2026-12": 64.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "mar-vermelho",
+   "nome": "Travessia do Mar Vermelho",
+   "artigo": "Travessia do Mar Vermelho",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 18.0,
+    "pico": {
+     "dia": "2026-10-08",
+     "visualizacoes": 46
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 38,
+     "2026-10": 21,
+     "2026-11": 17.0,
+     "2026-12": 15.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "moises",
+   "nome": "Moisés",
+   "artigo": "Moisés",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 134.5,
+    "pico": {
+     "dia": "2026-11-08",
+     "visualizacoes": 187
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 155,
+     "2026-10": 138,
+     "2026-11": 134.5,
+     "2026-12": 124.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "nascimento-jesus",
+   "nome": "Nascimento de Jesus",
+   "artigo": "Nascimento de Jesus",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 59.5,
+    "pico": {
+     "dia": "2026-12-24",
+     "visualizacoes": 1193
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 36,
+     "2026-10": 36,
+     "2026-11": 63.0,
+     "2026-12": 148.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "paulo",
+   "nome": "Paulo de Tarso",
+   "artigo": "Paulo de Tarso",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 295.5,
+    "pico": {
+     "dia": "2026-11-08",
+     "visualizacoes": 431
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 362,
+     "2026-10": 299,
+     "2026-11": 296.5,
+     "2026-12": 255.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "reis-magos",
+   "nome": "Reis Magos",
+   "artigo": "Três Reis Magos",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 116.5,
+    "pico": {
+     "dia": "2026-12-24",
+     "visualizacoes": 819
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 62,
+     "2026-10": 64,
+     "2026-11": 134.5,
+     "2026-12": 320.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "ressurreicao",
+   "nome": "Ressurreição de Jesus",
+   "artigo": "Ressurreição de Jesus",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 26.0,
+    "pico": {
+     "dia": "2026-09-27",
+     "visualizacoes": 42
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 27,
+     "2026-10": 25,
+     "2026-11": 27.0,
+     "2026-12": 29.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "rute",
+   "nome": "Rute",
+   "artigo": "Livro de Rute",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 22.0,
+    "pico": {
+     "dia": "2026-10-22",
+     "visualizacoes": 43
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 34,
+     "2026-10": 24,
+     "2026-11": 20.0,
+     "2026-12": 18.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "salomao",
+   "nome": "Rei Salomão",
+   "artigo": "Salomão",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 218.0,
+    "pico": {
+     "dia": "2026-10-11",
+     "visualizacoes": 302
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 262,
+     "2026-10": 223,
+     "2026-11": 228.0,
+     "2026-12": 188.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "sansao",
+   "nome": "Sansão",
+   "artigo": "Sansão",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 64.0,
+    "pico": {
+     "dia": "2026-09-27",
+     "visualizacoes": 135
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 70,
+     "2026-10": 62,
+     "2026-11": 67.5,
+     "2026-12": 62.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "sodoma",
+   "nome": "Sodoma e Gomorra",
+   "artigo": "Sodoma e Gomorra",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 111.0,
+    "pico": {
+     "dia": "2026-10-26",
+     "visualizacoes": 377
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 137,
+     "2026-10": 139,
+     "2026-11": 108.5,
+     "2026-12": 80.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "templo-salomao",
+   "nome": "Templo de Salomão",
+   "artigo": "Templo de Salomão",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 56.5,
+    "pico": {
+     "dia": "2026-09-27",
+     "visualizacoes": 86
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 67,
+     "2026-10": 60,
+     "2026-11": 56.0,
+     "2026-12": 47.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "torre-babel",
+   "nome": "Torre de Babel",
+   "artigo": "Torre de Babel",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 100.5,
+    "pico": {
+     "dia": "2026-10-17",
+     "visualizacoes": 185
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 127,
+     "2026-10": 107,
+     "2026-11": 104.5,
+     "2026-12": 78.5
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  },
+  {
+   "id": "ultima-ceia",
+   "nome": "Última Ceia",
+   "artigo": "Última Ceia",
+   "wikipedia": {
+    "dias_com_dado": 90,
+    "dias_pedidos": 90,
+    "mediana_diaria": 41.0,
+    "pico": {
+     "dia": "2026-11-08",
+     "visualizacoes": 85
+    },
+    "mediana_diaria_por_mes": {
+     "2026-09": 53,
+     "2026-10": 43,
+     "2026-11": 41.5,
+     "2026-12": 36.0
+    }
+   },
+   "lista_do_pais": {
+    "dias_na_lista": 0,
+    "dias_coletados": 28,
+    "melhor_posicao": null,
+    "maior_teto_diario": null
+   },
+   "noticias": null
+  }
+ ],
+ "descobertos_na_lista_do_pais": [
+  {
+   "artigo": "Carlos Alberto Gomes de Jesus",
+   "dias_na_lista": 1,
+   "melhor_posicao": 16,
+   "maior_teto_diario": 4200
+  },
+  {
+   "artigo": "Cristian Pavón",
+   "dias_na_lista": 1,
+   "melhor_posicao": 171,
+   "maior_teto_diario": 1400
+  },
+  {
+   "artigo": "Cristiano Ronaldo",
+   "dias_na_lista": 4,
+   "melhor_posicao": 14,
+   "maior_teto_diario": 4500
+  },
+  {
+   "artigo": "Gabriel Jesus",
+   "dias_na_lista": 2,
+   "melhor_posicao": 101,
+   "maior_teto_diario": 1400
+  },
+  {
+   "artigo": "Lucas Evangelista (futebolista)",
+   "dias_na_lista": 6,
+   "melhor_posicao": 71,
+   "maior_teto_diario": 2400
+  },
+  {
+   "artigo": "Natal",
+   "dias_na_lista": 1,
+   "melhor_posicao": 13,
+   "maior_teto_diario": 5100
+  },
+  {
+   "artigo": "Natal (Rio Grande do Norte)",
+   "dias_na_lista": 1,
+   "melhor_posicao": 24,
+   "maior_teto_diario": 3400
+  }
+ ],
+ "buscas_em_alta": [
+  {
+   "termo": "cybercab",
+   "faixa": "200+",
+   "publicado": "Fri, 25 Dec 2026 04:00:00 -0800",
+   "no_vocabulario": false
+  },
+  {
+   "termo": "uol carros",
+   "faixa": "100+",
+   "publicado": "Fri, 25 Dec 2026 04:00:00 -0800",
+   "no_vocabulario": false
+  },
+  {
+   "termo": "joão fonseca",
+   "faixa": "100+",
+   "publicado": "Fri, 25 Dec 2026 04:00:00 -0800",
+   "no_vocabulario": false
+  },
+  {
+   "termo": "beto carrero",
+   "faixa": "100+",
+   "publicado": "Fri, 25 Dec 2026 03:50:00 -0800",
+   "no_vocabulario": false
+  },
+  {
+   "termo": "o que abre dia 25 de dezembro",
+   "faixa": "200+",
+   "publicado": "Fri, 25 Dec 2026 03:40:00 -0800",
+   "no_vocabulario": false
+  },
+  {
+   "termo": "situação de inundação próxima ao rio quaraí",
+   "faixa": "100+",
+   "publicado": "Fri, 25 Dec 2026 03:40:00 -0800",
+   "no_vocabulario": false
+  },
+  {
+   "termo": "frente fria",
+   "faixa": "1000+",
+   "publicado": "Fri, 25 Dec 2026 03:30:00 -0800",
+   "no_vocabulario": false
+  },
+  {
+   "termo": "bom dia 25 de dezembro",
+   "faixa": "100+",
+   "publicado": "Fri, 25 Dec 2026 03:20:00 -0800",
+   "no_vocabulario": false
+  },
+  {
+   "termo": "gabriely miranda",
+   "faixa": "500+",
+   "publicado": "Fri, 25 Dec 2026 03:20:00 -0800",
+   "no_vocabulario": false
+  },
+  {
+   "termo": "afogamento",
+   "faixa": "500+",
+   "publicado": "Fri, 25 Dec 2026 02:50:00 -0800",
+   "no_vocabulario": false
+  }
+ ]
+}
