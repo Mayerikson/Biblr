@@ -2,6 +2,7 @@ import copy
 import importlib.util
 import itertools
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -201,7 +202,7 @@ def test_scene_9_finishes_the_altar_on_the_last_word_with_feet_still():
         now = atlas.work(scene, n / 30, by["altar"], by["pedras_soltas"], person)
         held.append(now["pedra"])
         assert all(p[2] == 0 for p in person["pes"])  # os dois pés no chão
-    assert [k for k, _ in itertools.groupby(held)] == [8, None, 9, None, 10, None]  # uma pedra por vez, em ordem
+    assert [k for k, _ in itertools.groupby(held)] == [9, None, 10, None]  # uma pedra por vez, em ordem
 
 
 def test_scenes_7_8_and_9_share_the_place():
@@ -225,3 +226,24 @@ def test_a_broken_light_or_altar_is_refused(number, change, reason):
     data, test = lote(number)
     change(test["ajustes"])
     assert any(reason in error for error in atlas.check(atlas.join(data, test)))
+
+
+def test_the_stone_is_carried_without_a_jump():
+    scene = atlas.load(S08 / "cena-9.json")
+    path, last = atlas.Path_(scene), None
+    for n in range(147):
+        view = atlas.View(scene, n / 30)
+        by = {o["id"]: o for o in atlas.things(scene, view)}
+        now = atlas.work(scene, n / 30, by["altar"], by["pedras_soltas"], atlas.walkers(scene, path, view)[0])
+        if last:
+            assert math.dist(now["mao"], last["mao"]) < .07, n  # a versão com nota 3,8 chegava a 0,23 da altura do corpo por quadro
+        if now["troca"]:  # parada enquanto muda de camada
+            assert not last or not last["troca"] or math.dist(now["mao"], last["mao"]) < .005, n
+        last = now
+
+
+def test_the_body_bends_from_the_hip_with_the_feet_in_place():
+    assert atlas.bend(0, .3, .2) == (0, 0)
+    hip, shoulder = atlas.bend(-.46, .3, 0)[0], atlas.bend(-.755, .3, 0)[0]
+    assert hip < shoulder * .4
+    assert atlas.bend(-.755, 0, .2)[1] - atlas.bend(-.46, 0, .2)[1] == pytest.approx(-.295)  # quem encurta são as pernas

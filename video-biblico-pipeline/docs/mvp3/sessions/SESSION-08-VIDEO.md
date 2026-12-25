@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2, com as cenas 8 e 9, está pronto e espera as notas. As cenas 2 a 6 não foram feitas.
+**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. No lote 2, a cena 9 recebeu **3,8**, foi corrigida e espera a segunda nota; a cena 8 ainda não tem nota. As cenas 2 a 6 não foram feitas.
 
 | Item | Valor |
 |---|---|
@@ -12,6 +12,24 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 | Independência | `independent: false`: o Claude escreveu o código, conferiu e fez este relatório |
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
+
+## Cena 9, revisão 2: resposta do Founder
+
+| Campo | Registro |
+|---|---|
+| Nota | **3,8**, dada pelo Founder em 25/12/2026. Ele não disse a cena; registrei na 9, porque só nela há pedra |
+| Motivo, nas palavras dele | "o problema é a transição quando pega e coloca a pedra, fica estranho" (erros de digitação corrigidos) |
+| Cena 8 | Sem nota nessa resposta |
+
+| Causa, medida quadro a quadro | Correção |
+|---|---|
+| A pedra ia do peito ao altar em 4 quadros. A mão andava até 0,23 da altura do corpo por quadro | No máximo 0,06 por quadro. Agora ele pega, segura, ergue junto ao peito, vira e baixa |
+| Três pedras em 3,35 s | Duas pedras. A cena abre com 9 assentadas, e não 8 |
+| Os cotovelos invertiam de uma vez | Pendem sempre para baixo |
+| O corpo inclinava inteiro, como uma tábua | O tronco se curva a partir do quadril; ao abaixar, quem dobra são as pernas |
+| A borda e a sombra da pedra mudavam num só quadro | Passam aos poucos, em 0,2 s, com a pedra parada |
+
+Mapa, árvore, altar, câmera, luz e legenda não mudaram. É a primeira correção da cena 9. Se a próxima nota ficar abaixo de 4, paro, pela regra do AVP.
 
 ## Lote 2: cenas 8 e 9
 
@@ -24,14 +42,14 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 - **Sem forma nem fonte de luz:** a claridade é um número só por quadro. Todo ponto da imagem passa pela mesma conta, e a sombra das bordas some junto.
 - Sem raio, terra destacada, multidão ou símbolo.
 
-**Cena 9.** Abrão assenta uma pedra que já tem nas mãos, abaixa-se, pega outra, carrega e assenta, e repete. A última fica no lugar aos 3,35 s; a fala estimada acaba aos 3,5 s. A câmera para, e o vento continua até o último quadro.
+**Cena 9.** Abrão assenta uma pedra que já tem nas mãos, abaixa-se, pega outra, carrega e assenta. A última fica no lugar aos 3,35 s; a fala estimada acaba aos 3,5 s. A câmera para, e o vento continua até o último quadro.
 
 - **Altar:** 11 pedras brutas, com 60% da altura de Abrão, como propôs a sessão 07. Tem 251 px de altura no fim, ou 51 px no celular em pé.
 - Sem animal, fogo, sangue ou inscrição.
 
 | Diferença do manifesto | Motivo |
 |---|---|
-| **A cena 9 abre com 8 pedras assentadas**; Abrão coloca 3 | Em 3,5 s não cabem 11 pedras num ritmo crível |
+| **A cena 9 abre com 9 pedras assentadas**; Abrão coloca 2 | Em 3,5 s não cabem 11 pedras num ritmo crível |
 | **Pedras soltas ao lado dele** | Não estão no manifesto; são de onde ele tira as pedras |
 | **Altar a leste do ponto** | A árvore ficou a oeste, na cena 7 |
 | Câmera da cena 9 | De 1,34 a 1,48 grau, e não de 1,3 a 1,7, para o altar continuar grande |
@@ -43,19 +61,20 @@ O aviso, as etiquetas e os nomes de lugar não aparecem nas cenas 8 e 9, como no
 | Medida | Cena 8 | Cena 9 |
 |---|---:|---:|
 | Duração | 6,6 s | 4,9 s |
-| Render, em duas execuções | 43 e 46 s | 34 e 37 s |
-| Memória no render | 219 e 293 MB | 215 e 287 MB |
-| Arquivo | 6,0 MB | 3,6 MB |
-| Se aprovada, render por segundo aceito, com a repetição | 13 s | 14 s |
+| Render, em duas execuções | 43 e 46 s | 37 e 37 s |
+| Memória no render | 219 e 293 MB | 235 e 285 MB |
+| Arquivo | 6,0 MB | 3,5 MB |
+| Se aprovada, render por segundo aceito, com repetições e versões recusadas | 13 s | 45 s |
 
 Gasto: R$ 0. Quadros idênticos nas duas execuções. O mapa é o mesmo da cena 7.
 
 **Contraevidências do lote 2**
 
 - **Abrão não anda na cena 8.** O movimento é vento, folhas, rosto, luz e câmera. É a cena com mais risco de parecer parada.
-- Na cena 9, uma pedra a cada 1,35 s é um ritmo rápido para pedras desse tamanho.
+- Na cena 9, só uma pedra é pega do chão. O altar é visto sendo terminado, não construído desde o início.
+- Pegar, carregar e assentar leva 1,55 s: ainda é ágil para uma pedra desse tamanho.
 - A legenda da cena 8 se divide em "O Senhor aparece a Abrão e". O "e" sobra no fim da linha. É a regra do motor, que não mudei.
-- Do corte da cena 8 para a 9, o altar já surge com duas fiadas.
+- Do corte da cena 8 para a 9, o altar já surge com duas fiadas e uma pedra da terceira.
 - Os braços, ao carregar, parecem tubos lisos, sem dobra de tecido.
 - No celular em pé, o altar e o gesto são claros. O rosto e as folhas soltas quase somem.
 
@@ -114,7 +133,7 @@ Pela regra do AVP, esta era a única correção.
 | Lote | Cenas | Risco novo | Duração | Render previsto | Gasto | Estado |
 |---|---|---|---:|---:|---:|---|
 | 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **Aprovado, nota 4 na revisão 3** |
-| 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | **Feito, sem nota** |
+| 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | **Feito; cena 9 com 3,8, corrigida; cena 8 sem nota** |
 | 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | Não iniciado |
 | 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Não iniciado |
 
@@ -130,12 +149,12 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2; **4** na revisão 3 | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
 | 8 | 6,6 s | **Pendente** | `cena-8.mp4`, anexo da conversa da sessão 08 |
-| 9 | 4,9 s | **Pendente** | `cena-9.mp4`, anexo da conversa da sessão 08 |
+| 9 | 4,9 s | **3,8** na revisão 1; revisão 2 pendente | `cena-9.mp4`, anexo da conversa da sessão 08 |
 
 - SHA-256 de `cena-7.mp4`: `0afb14a3f7bd3d843f0ccf748f7a608cba242697b2b8fbde3b37b33b58a11268`.
 - O repositório não versiona MP4. O código refaz o clipe.
 - `cena-8.mp4`: `1056efb56a05a606a0ee279daa9a62f151f77b7c8aeced48635e397d46dc99ab`.
-- `cena-9.mp4`: `2bbfb442c08781c9aab41a218cc065c31aab5eddac901a3f454ab1e51228435c`.
+- `cena-9.mp4`: `eded5dce68362e20f92df5b0279ffde6a2e489ff5f9281adcafb7aa4d345089d`.
 - **Soma:** 23,7 s de 55,0 s, dos quais 12,2 s aprovados. Cada cena tem exatamente os quadros do manifesto.
 - A cena 1 ainda precisa ser cortada em 7,4 s na montagem; os 3 s finais eram só do teste.
 
@@ -247,7 +266,7 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 - Nove versões estragadas de propósito: todas recusadas.
 - **Cena 7 preservada:** refeita com o código do lote 2, saiu idêntica à que recebeu nota 4.
 - **Cena 1 preservada:** refiz o clipe com o código novo e saiu idêntico ao que recebeu a nota, inclusive o MP4.
-- Suíte completa: PASS, 2.212 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa: PASS, 2.214 testes e 183 subtestes, Linux, Python 3.13.
 - Vi amostras de todo o clipe, tiradas do MP4 final, também a 390 px.
 - CI até `9ac7be0`, com o código da revisão 3: PASS nos quatro checks.
 
@@ -255,7 +274,7 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 
 ## 11. Mudanças
 
-- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 18 testes novos.
+- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 20 testes novos.
 - `docs/mvp3/evidence/s08-video/`: dados da cena, do mapa, medições e folha de imagens.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 
@@ -272,4 +291,4 @@ Rollback: reverter a PR.
 
 Nenhum bloqueio técnico. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder assiste às cenas 8 e 9 e dá uma nota a cada uma.
+**Próxima ação única:** o Founder dá a nota da cena 8 e a segunda nota da cena 9.

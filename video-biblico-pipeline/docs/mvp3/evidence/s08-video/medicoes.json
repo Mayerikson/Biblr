@@ -19,10 +19,12 @@
   "versao_390px": {"bytes": 291423, "sha256": "e685d0db67ae3c53acf26166bd49702fc4e7a71a88726ccb2b82926138eeab46"}
  },
  "cena_9": {
-  "nota_do_founder": null, "quadros": 147, "duracao_s": 4.9, "render_s": [34.4, 36.5], "pico_mb_python": 215, "pico_mb_ffmpeg": 287, "bytes": 3568178,
-  "sha256": "2bbfb442c08781c9aab41a218cc065c31aab5eddac901a3f454ab1e51228435c", "sha256_dos_quadros": "ff9bf050e80d36cc03afcfbcda3691f12955c927ec6301e9fecfbb61fc627a60",
-  "versao_390px": {"bytes": 221022, "sha256": "f01ca064f007f35ebd2a3dfd040772594577dd7c369829ed4e9c8df9055a9d7c"}
+  "revisao": 2, "nota_do_founder": null, "quadros": 147, "duracao_s": 4.9, "render_s": [37.4, 36.9], "pico_mb_python": 235, "pico_mb_ffmpeg": 285, "bytes": 3519111, "maior_passo_da_mao_por_quadro_em_alturas": 0.058,
+  "sha256": "eded5dce68362e20f92df5b0279ffde6a2e489ff5f9281adcafb7aa4d345089d", "sha256_dos_quadros": "20ab9e97e990498ce50865d1e1ab9cf12ccf7706f4724388613f8e52c5674972",
+  "versao_390px": {"bytes": 217403, "sha256": "c5625e0f88b8e9646b1ae48ea689bcbb84863d31d81e3ce0a2a2e94a43ad8675"}
  },
+ "cena_9_revisao_1": {"nota_do_founder": 3.8, "motivo": "a transição quando pega e coloca a pedra fica estranha", "render_s": [34.4, 36.5], "maior_passo_da_mao_por_quadro_em_alturas": 0.23, "sha256": "2bbfb442c08781c9aab41a218cc065c31aab5eddac901a3f454ab1e51228435c"},
+ "cena_9_descartada_antes_de_enviar": {"motivo": "a pedra ainda descia ao trocar de camada", "render_s": [35.1, 38.3]},
  "mapa_siquem": {"pixels": [4554, 3600], "mp": 16.4, "segundos": [3.7, 4.1, 4.3], "pico_mb": [1238, 1239, 1238], "estimado_na_sessao_06_mb": 1600},
  "cena_1_refeita_so_para_conferir": {
   "codigo_antes": "8c9a87c1f6c8b163a092ad1705cd81c3ec681fd39e7bb43dfffca7f5406bafe2",

@@ -1,6 +1,6 @@
 {
  "schema": "biblr.atlas-teste.v1",
- "estado": "AGUARDA NOTA",
+ "estado": "REVISÃO 2, AGUARDA NOTA (revisão 1: 3,8)",
  "aprovacao": "PENDENTE: Founder",
  "manifesto": {
   "arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json",
@@ -75,23 +75,18 @@
    }
   },
   "obra": {
-   "motivo": "Em 3,5 s não cabem 11 pedras. A cena abre com 8 assentadas e Abrão coloca as 3 últimas.",
+   "motivo": "Em 3,5 s não cabem 11 pedras. A cena abre com 9 assentadas e Abrão coloca as 2 últimas, com tempo para pegar, erguer, virar e baixar.",
    "pausa_s": 1.4,
    "pedras": [
     {
      "pega_s": null,
-     "assenta_s": 0.65,
+     "assenta_s": 0.7,
      "monte": null
     },
     {
-     "pega_s": 1.2,
-     "assenta_s": 2.0,
-     "monte": 0
-    },
-    {
-     "pega_s": 2.55,
+     "pega_s": 1.8,
      "assenta_s": 3.35,
-     "monte": 1
+     "monte": 0
     }
    ]
   },
@@ -110,7 +105,7 @@
    "folhas_soltas": 4
   },
   "objetos": {
-   "motivo": "Altar a leste, porque a árvore ficou a oeste. Tem 60% da altura de Abrão. As pedras soltas não estão no manifesto: são de onde ele tira as três.",
+   "motivo": "Altar a leste, porque a árvore ficou a oeste. Tem 60% da altura de Abrão. As pedras soltas não estão no manifesto: são de onde ele tira a última.",
    "itens": [
     {
      "id": "carvalho",

@@ -308,8 +308,14 @@ STONES = [(-.415, 0, .31, .35), (-.125, .010, .29, .33), (.150, 0, .28, .36), (.
           (-.285, -.635, .32, .33), (.010, -.640, .30, .36), (.290, -.630, .29, .32)]
 
 
+SWAP = .10  # metade do tempo, em segundos, em que a pedra passa de uma camada de papel a outra
+
+
 def work(scene: dict, second: float, altar: dict, pile: dict, person: dict) -> dict:
-    """Mãos, corpo e pedra de quem monta o altar. Tudo na altura do corpo, com o chão em y=0 e o altar em x positivo."""
+    """Mãos, corpo e pedra de quem monta o altar. Tudo na altura do corpo, com o chão em y=0 e o altar em x positivo.
+
+    Cada gesto tem o seu tempo: chegar, segurar, erguer, virar com a pedra junto ao peito, baixar e soltar.
+    """
     plan, look = scene["obra"], scene["olhar"]
 
     def near(item, x, y):
@@ -318,27 +324,68 @@ def work(scene: dict, second: float, altar: dict, pile: dict, person: dict) -> d
     first, keys = len(STONES) - len(plan["pedras"]), []  # (t, x, y, abertura das mãos, inclina, abaixa, olha)
     for n, stone in enumerate(plan["pedras"]):
         cx, base, wide, tall = STONES[first + n]
-        slot = near(altar, cx, base - tall / 2)
+        slot, done = near(altar, cx, base - tall / 2), stone["assenta_s"]
         grip = wide * altar["px"] / person["px"] / 2 - .012
-        if stone["pega_s"] is None:  # a cena abre com esta pedra já nas mãos
-            keys.append((0, .02, -.47, grip, -.01, .03, .2))
+        lean = .12 + max(0, slot[0] - .36) * .9
+        if stone["pega_s"] is None:  # a cena abre com esta pedra já nas mãos, a caminho do altar
+            keys.append((0, .13, -.52, grip, .05, .02, .6))
         else:
-            take = near(pile, *PILE[stone["monte"]][:2])
-            t = stone["pega_s"]
-            low = .20 + max(0, take[1] + .28) * .95  # pedra mais baixa, corpo mais abaixado
-            keys += [(t - .06, *take, grip, -.25, low, -1), (t + .10, *take, grip, -.25, low, -1), (t + .46, -.02, -.47, grip, -.02, .05, -.1)]
-        lean = .10 + max(0, slot[0] - .42) * 1.1
-        keys += [(stone["assenta_s"] - .20, slot[0], slot[1] - .055, grip, lean, .03, 1), (stone["assenta_s"], *slot, grip, lean + .02, .06, 1),
-                 (stone["assenta_s"] + .08, *slot, grip + .010, lean + .02, .06, 1)]
-    end = plan["pedras"][-1]["assenta_s"]
-    keys += [(end + .75, .0, -.432, .146, 0, 0, 1), (end + 9, .0, -.432, .146, 0, 0, 1)]
+            take, t = near(pile, *PILE[stone["monte"]][:2]), stone["pega_s"]
+            low = .10 + max(0, take[1] + .34) * 1.1
+            keys += [(t - .16, *take, grip, -.24, low, -1), (t + .16, *take, grip, -.24, low, -1),
+                     (t + .62, -.10, -.47, grip, -.07, .03, -.5), (t + .88, .10, -.53, grip, .03, .01, .4)]
+        keys += [(done - .26, slot[0] - .02, slot[1] - .075, grip, lean * .92, .01, 1), (done, *slot, grip, lean, .03, 1), (done + .20, *slot, grip + .006, lean, .03, 1)]
+        if n + 1 < len(plan["pedras"]):
+            keys.append(((done + .20 + plan["pedras"][n + 1]["pega_s"] - .16) / 2, .02, -.47, .115, 0, .01, 0))
+    end = plan["pedras"][-1]["assenta_s"] + .20
+    keys += [(end + .85, .0, -.432, .146, 0, 0, 1), (end + 9, .0, -.432, .146, 0, 0, 1)]
     now = [glide([(k[0], k[i]) for k in keys], second) for i in range(1, 7)]
-    held = next((first + n for n, q in enumerate(plan["pedras"]) if (q["pega_s"] or 0) <= second < q["assenta_s"]), None)
-    return {"mao": now[:2], "abre": now[2], "inclina": now[3], "abaixa": now[4], "olha": now[5], "pedra": held}
+    # (instante da troca, começo da passagem): só enquanto a mão segura a pedra parada
+    events = [(q["pega_s"], q["pega_s"] - SWAP) for q in plan["pedras"] if q["pega_s"] is not None] + [(q["assenta_s"], q["assenta_s"]) for q in plan["pedras"]]
+    swap = next(((e, begin) for e, begin in events if begin <= second < begin + 2 * SWAP), None)
+    return {"mao": now[:2], "abre": now[2], "inclina": now[3], "abaixa": now[4], "olha": now[5], "pedra": in_hand(scene, second),
+            "troca": None if swap is None else (swap[0], story.ease((second - swap[1]) / (2 * SWAP)))}
 
 
-# monte de onde saem as pedras: mesmas medidas, na altura do altar; as duas primeiras são levadas
-PILE = [(-.02, -.445, .30, .36), (.10, -.170, .29, .32), (-.21, 0, .31, .30), (.12, .012, .32, .29)]
+def in_hand(scene: dict, second: float) -> int | None:
+    """Qual pedra está nas mãos."""
+    plan = scene["obra"]["pedras"]
+    return next((len(STONES) - len(plan) + n for n, q in enumerate(plan) if (q["pega_s"] or 0) <= second < q["assenta_s"]), None)
+
+
+def bend(y: float, lean: float, low: float) -> tuple[float, float]:
+    """Para onde vai um ponto do corpo na altura y: (desvio para o lado, nova altura).
+
+    Os pés ficam; o quadril quase não sai do lugar; o tronco se curva a partir dele. Ao abaixar, quem encurta são as pernas.
+    """
+    h = max(0.0, -y)
+    knee = min(1.0, h / .46)
+    return lean * (1.30 * h * h - .15 * h), y + low * .755 * knee * knee * (3 - 2 * knee)
+
+
+class Bent:
+    """Contexto de desenho que curva cada ponto do corpo. Todo o resto passa direto."""
+
+    def __init__(self, c, lean: float, low: float):
+        self._c, self._lean, self._low = c, lean, low
+
+    def __getattr__(self, name):
+        return getattr(self._c, name)
+
+    def _to(self, *flat):
+        out = []
+        for x, y in zip(flat[::2], flat[1::2]):
+            side, tall = bend(y, self._lean, self._low)
+            out += [x + side, tall]
+        return out
+
+    def move_to(self, *q): self._c.move_to(*self._to(*q))
+    def line_to(self, *q): self._c.line_to(*self._to(*q))
+    def curve_to(self, *q): self._c.curve_to(*self._to(*q))
+
+
+# monte de onde saem as pedras: (centro x, meio y da que é levada ou base das outras, largura, altura), na altura do altar
+PILE = [(-.04, -.440, .30, .36), (-.21, 0, .31, .30), (.12, .012, .32, .29)]
 
 
 def things(scene: dict, view: View) -> list[dict]:
@@ -753,11 +800,28 @@ class Atlas:
                 p["gesto"] = {**work(self.scene, second, by["altar"], by["pedras_soltas"], p), "altar_px": by["altar"]["px"], "corpo_px": p["px"]}
         cast = sorted([(p["y"], "pessoa", p) for p in people] + [(0 if o.get("atras_das_figuras") else o["y"], o["id"], o) for o in objects], key=lambda q: q[0])
         alone = self.scene["vista"] != "perfil"  # de frente, os braços se encostam: cada pessoa com a sua borda
-        for (kind, _), group in itertools.groupby(cast, key=lambda q: (q[1], alone and q[2]["id"])):  # borda de papel por grupo
-            _, c, layer = g0.surf(w, h)
-            for _, _, p in group:
-                {"pessoa": self._figure if self.scene["vista"] == "perfil" else self._figure_front, "carvalho": self._oak, "altar": self._altar, "pedras_soltas": self._pile}[kind](c, p, second)
-            image = self._cutout(image, layer, 5)
+
+        def paint(image, stones):
+            """Desenha todos. `stones` é o instante que vale para saber onde está cada pedra."""
+            for (kind, _), group in itertools.groupby(cast, key=lambda q: (q[1], alone and q[2]["id"])):  # borda de papel por grupo
+                _, c, layer = g0.surf(w, h)
+                for _, _, p in group:
+                    if kind == "pessoa":
+                        if self.scene["obra"]:
+                            p["gesto"]["pedra"] = in_hand(self.scene, stones)
+                        (self._figure if self.scene["vista"] == "perfil" else self._figure_front)(c, p, second)
+                    elif kind == "carvalho":
+                        self._oak(c, p, second)
+                    else:
+                        {"altar": self._altar, "pedras_soltas": self._pile}[kind](c, p, stones)
+                image = self._cutout(image, layer, 5)
+            return image
+
+        swap = next((p["gesto"]["troca"] for p in people if p.get("gesto")), None)
+        if swap:  # a pedra está parada: só a borda e a sombra mudam de camada, sem estalo
+            image = cv.addWeighted(paint(image, swap[0] - 1e-6), 1 - swap[1], paint(image, swap[0] + 1e-6), swap[1], 0)
+        else:
+            image = paint(image, second)
         if self.scene["obra"] or self.scene["folhas_soltas"]:
             _, c, layer = g0.surf(w, h)
             for o in objects:
@@ -1092,7 +1156,7 @@ class Atlas:
             dark = 1 if n == 0 else .8
             c.set_source_rgba(*tone(skin, dark))
             c.set_line_width(.052)
-            c.move_to((-.045 if n == 0 else .050) + sway + (pose["inclina"] * .30 if pose else 0), -.30 * (1 - pose["abaixa"] if pose else 1))
+            c.move_to((-.045 if n == 0 else .050) + sway + (bend(-.30, pose["inclina"], pose["abaixa"])[0] if pose else 0), bend(-.30, 0, pose["abaixa"])[1] if pose else -.30)
             c.line_to(fx, fy - .045)
             c.stroke()
             c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
@@ -1111,9 +1175,9 @@ class Atlas:
             c.line_to(fx + .034, fy - .030)
             c.stroke()
         c.translate(sway, bob)
-        if pose:  # o tronco se inclina e abaixa a partir do chão; os pés não saem do lugar
-            c.save()
-            c.transform(self.cr.Matrix(1, 0, -pose["inclina"], 1 - pose["abaixa"], 0, 0))
+        plain = c
+        if pose:  # o tronco se curva a partir do quadril; os pés não saem do lugar
+            c = Bent(plain, pose["inclina"], pose["abaixa"])
 
         def arm(side, push, dark):
             """Braço ao lado do corpo; push > 0 leva a mão para a frente, isto é, para baixo e para x positivo."""
@@ -1214,12 +1278,12 @@ class Atlas:
             c.set_line_width(.010)
             c.stroke()
             c.restore()
+        c = plain
         if pose:
-            c.restore()
+            side, tall = bend(-.82, pose["inclina"], pose["abaixa"])
             c.save()
-            c.translate(pose["inclina"] * .82, .82 * pose["abaixa"])
-            c.translate(0, -.82)
-            c.rotate(pose["inclina"] * .55)
+            c.translate(side, tall)
+            c.rotate(pose["inclina"] * .85)
             c.translate(0, .82)
         self._face(c, d, wind, pose["olha"] if pose else 1, -.9 * min(1, pose["abaixa"] * 6 + .3) if pose else p.get("ergue", 0))
         if pose:
@@ -1235,15 +1299,18 @@ class Atlas:
             k = pose["altar_px"] / pose["corpo_px"]
             self._stone(c, hx, hy + tall * k / 2, wide * k, tall * k, pose["pedra"])
         for side, dark in ((1, .86), (-1, 1.0)):
-            x, y = side * .118 + lean * .755, -.755 * (1 - low)
+            shift, y = bend(-.755, lean, low)
+            x = side * .118 + shift
             tx, ty = hx + side * pose["abre"], hy
             reach = math.hypot(tx - x, ty - y)
             half = max(.166, reach / 2 + .002)
             out = math.sqrt(max(0, half**2 - (reach / 2)**2))
-            nx, ny = -(ty - y) / reach, (tx - x) / reach
-            if nx * side < 0:
-                nx, ny = -nx, -ny
-            ex, ey = (x + tx) / 2 + nx * out, (y + ty) / 2 + ny * out
+            ux, uy = (tx - x) / reach, (ty - y) / reach
+            px, py = side * .45, 1.0  # o cotovelo pende para baixo e um pouco para fora, nunca vira de repente
+            along = px * ux + py * uy
+            px, py = px - along * ux, py - along * uy
+            size = math.hypot(px, py) + .12
+            ex, ey = (x + tx) / 2 + px / size * out, (y + ty) / 2 + py / size * out
             for wide, light in ((.084, .55), (.072, 1.42)):
                 c.set_source_rgba(*tone(coat, light * dark))
                 c.set_line_width(wide)
