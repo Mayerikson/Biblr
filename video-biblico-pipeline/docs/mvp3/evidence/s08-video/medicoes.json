@@ -1,6 +1,7 @@
 {
  "ambiente": "Linux, 2 núcleos, 8 GB, Python 3.13, sem GPU, 25/12/2026. Render local; GitHub Actions não foi usado.",
  "cena_7": {
+  "revisao": 2, "nota_do_founder": 3.8, "motivo": "o rosto está estranho",
   "quadros": 144, "duracao_s": 4.8, "tamanho": [1920, 1080], "fps": 30, "audio": "nenhum",
   "render_s": [24.4, 24.8], "pico_mb_python": 220, "pico_mb_ffmpeg": 284, "bytes": 6424259,
   "sha256": "c55383560ceda17479950e3d2379923190bbd64f7b2f94f207c18622f59e8c90",
@@ -17,5 +18,5 @@
   "codigo_depois": "8c9a87c1f6c8b163a092ad1705cd81c3ec681fd39e7bb43dfffca7f5406bafe2",
   "resultado": "quadros e MP4 idênticos aos registrados na sessão 07"
  },
- "custo_por_segundo_aceito": "indefinido: a cena 7 recebeu 3,5 na revisão 1 e a revisão 2 ainda não tem nota"
+ "custo_por_segundo_aceito": "indefinido: a cena 7 recebeu 3,5 e 3,8, abaixo de 4; nenhum segundo aceito"
 }
