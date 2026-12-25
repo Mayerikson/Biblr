@@ -6,15 +6,31 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 
 | Item | Valor |
 |---|---|
-| SHA inicial | `ef38a97` (`main`, com a PR #364 integrada) |
+| SHA inicial | `ef38a97` (`main`, com a PR #364 integrada); revisão 2: `3a7bdcd`, com a PR #365 |
 | SHA final | O do merge, se o Founder integrar |
-| Clipe | `cena-1.mp4`: 10,4 s, 1920x1080, 30 quadros por segundo, sem áudio, 14,5 MB |
-| SHA-256 do clipe | `db773edc07baa14f1686a57a19787ceacf1ddb1e305a965646e6e86e8d139615` |
+| Clipe | `cena-1.mp4`: 10,4 s, 1920x1080, 30 quadros por segundo, sem áudio, 14,8 MB. Revisão 2 |
+| SHA-256 do clipe | `61d810d24e0290646c2b7db3b3df3d6fabac04bd923653878b657f972df1b422` |
 | Onde baixar | Anexo da conversa da sessão 07. O repositório não versiona MP4; o código o refaz |
 | Gasto | R$ 0 |
 | Independência | `independent: false`: o Claude escreveu o código, conferiu e fez este relatório |
 
 ![Seis momentos do clipe](../evidence/s07-visual/folha.jpg)
+
+## Revisão 2: resposta do Founder
+
+O Founder integrou a PR #365 e respondeu em 25/12/2026. Registro só o que veio preenchido:
+
+| Campo | Resposta |
+|---|---|
+| Nota | **Não preenchida.** Veio como "[1 a 5]" |
+| Pontos fortes | Imagens e animação |
+| Pontos fracos | Não tem áudio |
+| Etiquetas | Opção não marcada, com o pedido de tamanho maior para o celular |
+| Formato | Opção não marcada. Segue 16:9, já registrado |
+
+**O que mudou:** a letra das etiquetas passou de 46 para 66 px. No celular em pé, vai de 9 para 13 px, igual aos avisos. Um fio na cor do manto liga cada etiqueta à sua figura. A de Terá fica escondida de 6,4 a 9,5 s, um pouco mais que antes. Mapa, rota, câmera, figuras e avisos não mudaram.
+
+**Áudio:** não entrou. O teste foi pedido sem voz, e som e voz são da sessão 09 no guia. O som previsto no manifesto para esta cena é um vento baixo.
 
 ## 1. Guia e formato
 
@@ -61,7 +77,7 @@ O roteiro e o manifesto não mudaram. Os ajustes estão em [`cena-1.json`](../ev
 | Distância entre figuras | 0,05 da rota | Cerca de 0,084 |
 | Área do mapa largo | 32,3 a 49,5 L; 27,4 a 38,7 N | 31,2 a 50,4 L; 27,4 a 40,0 N |
 
-A etiqueta surge quando o nome é dito, e não quando a figura aparece. Se surgisse antes, "Abrão" estaria na tela sem o aviso. A de Terá some entre 7,1 e 9,4 s, porque encostaria na faixa.
+A etiqueta surge quando o nome é dito, e não quando a figura aparece. Se surgisse antes, "Abrão" estaria na tela sem o aviso. A de Terá some entre 6,4 e 9,5 s, porque encostaria na faixa.
 
 A legenda usa a letra aprovada no G0. A do motor é outra e depende das fontes da máquina; isso precisa ser igualado até a sessão 10.
 
@@ -103,11 +119,11 @@ Arquivo novo: `scripts/mvp3_atlas.py`. Nada em `vbp/` mudou.
 
 | Medida | Resultado |
 |---|---|
-| Render do clipe | 39 a 41 s, em três execuções; 0,13 s por quadro |
-| Memória no render | 231 MB no Python e 289 MB no FFmpeg, picos separados |
+| Render do clipe | 54 s, em duas execuções; 0,17 s por quadro. Na revisão 1, de 39 a 41 s |
+| Memória no render | 230 MB no Python e 287 MB no FFmpeg, picos separados |
 | Desenho do mapa | 4 s, pico de 1,28 GB |
-| Tamanho do arquivo | 14,5 MB |
-| Repetição | Os 312 quadros saíram idênticos nas três execuções |
+| Tamanho do arquivo | 14,8 MB |
+| Repetição | Os 312 quadros saíram idênticos nas duas execuções |
 
 **A estimativa de memória.** O número de 1,6 GB era do mapa de perto de Siquém, que não foi desenhado e segue sem confirmação. Para o mapa largo, desta cena, a sessão 06 estimou 1,5 GB:
 
@@ -150,7 +166,7 @@ Nada disto foi feito.
 
 - `python scripts/mvp3_atlas.py conferir`: PASS nos 312 quadros. Nomes, figuras, etiquetas, avisos, legenda e área do mapa.
 - Seis cenas estragadas de propósito: todas recusadas.
-- Suíte completa: PASS, 2.192 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa: PASS, 2.193 testes e 183 subtestes, Linux, Python 3.13.
 - Vi amostras de todo o clipe, tiradas do MP4 final, também com 390 px de largura.
 - CI: ver os checks da PR.
 
@@ -158,7 +174,7 @@ Nada disto foi feito.
 
 **Contraevidências**
 
-- **Celular em pé:** os avisos ficam com cerca de 13 px e a legenda com 15 px. As etiquetas e "Rio Eufrates" ficam com 9 a 10 px, difíceis de ler.
+- **Celular em pé:** os avisos ficam com cerca de 13 px e a legenda com 15 px. As etiquetas agora têm 13 px. "Rio Eufrates" fica com 10 px, difícil de ler.
 - As figuras têm de 166 a 202 px de altura. No celular em pé, ficam com cerca de 35 px, e os passos quase não se notam.
 - "Canaã" passa por cima do Jordão, porque a região é estreita nesta escala.
 - Harã fica na tela por só 1 s.
@@ -178,7 +194,7 @@ Pela regra do AVP, há uma correção e nova nota. Se ficar abaixo de 4 de novo,
 
 ## 12. Mudanças
 
-- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 10 testes.
+- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 11 testes.
 - `docs/mvp3/evidence/s07-visual/`: dados da cena, medições e folha de imagens.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 

@@ -1,15 +1,61 @@
 {
  "ambiente": "Linux, 2 núcleos, 8 GB, Python 3.13, sem GPU, 25/12/2026. GitHub Actions não foi usado para renderizar.",
+ "revisao": "2: etiquetas maiores",
  "clipe": {
-  "quadros": 312, "duracao_s": 10.4, "tamanho": [1920, 1080], "fps": 30, "audio": "nenhum",
-  "render_s": [40.9, 39.3, 40.8], "pico_mb_python": 231, "pico_mb_ffmpeg": 289, "bytes": 14534791,
-  "sha256": "db773edc07baa14f1686a57a19787ceacf1ddb1e305a965646e6e86e8d139615",
-  "sha256_dos_quadros": "7bacfd9a317d1ce8490fa72bbecf1f6d9a592d1c3bc1c1856815fb8561cd6ad0",
+  "quadros": 312,
+  "duracao_s": 10.4,
+  "tamanho": [
+   1920,
+   1080
+  ],
+  "fps": 30,
+  "audio": "nenhum",
+  "render_s": [
+   54.3,
+   54.1
+  ],
+  "pico_mb_python": 230,
+  "pico_mb_ffmpeg": 287,
+  "bytes": 14788989,
+  "sha256": "61d810d24e0290646c2b7db3b3df3d6fabac04bd923653878b657f972df1b422",
+  "sha256_dos_quadros": "8c9a87c1f6c8b163a092ad1705cd81c3ec681fd39e7bb43dfffca7f5406bafe2",
   "ressalva": "O código pede x264 medium, crf 18. O ambiente trocou por veryfast, crf 15. Em outra máquina o tamanho, o tempo e o sha256 do MP4 mudam."
  },
+ "clipe_revisao_1": {
+  "render_s": [
+   40.9,
+   39.3,
+   40.8
+  ],
+  "pico_mb_python": 231,
+  "pico_mb_ffmpeg": 289,
+  "bytes": 14534791,
+  "sha256": "db773edc07baa14f1686a57a19787ceacf1ddb1e305a965646e6e86e8d139615",
+  "sha256_dos_quadros": "7bacfd9a317d1ce8490fa72bbecf1f6d9a592d1c3bc1c1856815fb8561cd6ad0"
+ },
  "mapa_largo": {
-  "codigo_do_g0_na_area_do_manifesto": {"pixels": [4468, 3390], "mp": 15.1, "segundos": 3.3, "pico_mb": 1718},
-  "codigo_novo_na_area_do_teste": {"pixels": [4775, 3780], "mp": 18.0, "segundos": [4.0, 3.7, 3.7], "pico_mb": 1280},
+  "codigo_do_g0_na_area_do_manifesto": {
+   "pixels": [
+    4468,
+    3390
+   ],
+   "mp": 15.1,
+   "segundos": 3.3,
+   "pico_mb": 1718
+  },
+  "codigo_novo_na_area_do_teste": {
+   "pixels": [
+    4775,
+    3780
+   ],
+   "mp": 18.0,
+   "segundos": [
+    4.0,
+    3.7,
+    3.7
+   ],
+   "pico_mb": 1280
+  },
   "estimado_na_sessao_06_mb": 1500
  },
  "entradas_sha256": {

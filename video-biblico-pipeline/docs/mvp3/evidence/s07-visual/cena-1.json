@@ -51,7 +51,7 @@
   "etiquetas": {
    "motivo": "Nome da pessoa quando a legenda a cita. Exceção à regra 'só nome de lugar, legenda ou aviso' do manifesto; depende da aprovação do Founder.",
    "ligadas": true,
-   "corpo_px": 46
+   "corpo_px": 66
   }
  },
  "desenho": {

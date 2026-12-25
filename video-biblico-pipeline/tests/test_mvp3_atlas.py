@@ -76,3 +76,14 @@ def test_the_foot_on_the_ground_stays_at_the_same_place_of_the_map():
         assert any(p[2] == 0 for p in now["pes"])  # nunca os dois pés no ar
         before = now
     assert held > 100 and moves > 100 and tall > 0
+
+
+def test_name_tags_are_large_enough_for_a_phone_and_never_jump():
+    scene = atlas.load()
+    assert scene["etiquetas"]["corpo_px"] * 390 / 1920 >= 13  # celular em pé, como os avisos
+    path, last = atlas.Path_(scene), {}
+    for n in range(scene["quadros"]):
+        view = atlas.View(scene, n / 30)
+        now = {t["id"]: t["x"] for t in atlas.tags(scene, view, atlas.walkers(scene, path, view), n / 30) if t["visivel"] > .1}
+        assert all(abs(x - last[k]) < 12 for k, x in now.items() if k in last), n
+        last = now
