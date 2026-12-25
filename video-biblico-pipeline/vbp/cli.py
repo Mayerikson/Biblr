@@ -538,23 +538,116 @@ def cmd_voice(cfg, args) -> int:
                                          max_calls=args.max_calls, dry_run=not args.live)
         _print(result)
         return 0
+    if args.action == "piper-synthesize":
+        from . import local_piper_voice, piper_voice_registry
+        try:
+            registry_path = cfg.voice_library / "piper-registry.json"
+            profile = piper_voice_registry._load(registry_path)["profiles"].get(args.profile)
+            if not profile:
+                raise ValueError("perfil Piper não cadastrado; execute voice bind --provider piper primeiro")
+            if local_piper_voice.inspect_model(profile["model"]["model_path"]).as_dict() != profile["model"]:
+                raise RuntimeError("modelo mudou; execute voice bind novamente")
+            receipt = args.output.with_suffix(args.output.suffix + ".receipt.json")
+            if receipt.exists() or receipt.is_symlink():
+                raise FileExistsError("recibo Piper já existe; não será sobrescrito")
+            result = local_piper_voice.synthesize_sample(
+                profile["model"]["model_path"], args.text, args.output, timeout_seconds=args.timeout
+            )
+            payload = (json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+            if hasattr(os, "O_NOFOLLOW"):
+                flags |= os.O_NOFOLLOW
+            fd = os.open(receipt, flags, 0o600)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(payload)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            except Exception:
+                receipt.unlink(missing_ok=True)
+                raise
+            _print({"synthesis": result, "receipt": str(receipt)})
+            return 0
+        except (OSError, ValueError, RuntimeError) as exc:
+            print(f"piper-synthesize: {exc}", file=sys.stderr)
+            return 1
     if args.action == "bind":
-        result = voices.bind_provider_voice(
-            cfg.voice_library, args.profile, args.provider,
-            voice_id=args.voice_id or "", voice_name=args.voice_name or "",
-        )
+        if args.provider == "piper":
+            from . import piper_voice_registry
+            if not args.model_path:
+                raise ValueError("Piper exige --model-path apontando para o ONNX local")
+            result = piper_voice_registry.bind_profile(
+                cfg.voice_library / "piper-registry.json", args.profile, args.model_path
+            )
+        else:
+            result = voices.bind_provider_voice(
+                cfg.voice_library, args.profile, args.provider,
+                voice_id=args.voice_id or "", voice_name=args.voice_name or "",
+            )
         _print(result)
         return 0
     if args.action == "score":
-        result = voices.score_sample(
-            cfg.voice_library, args.profile, args.provider,
-            naturalness=args.naturalness, emotion=args.emotion,
-            style_match=args.style_match, cleanliness=args.cleanliness,
-            reviewer=args.auditor, notes=args.notes or "", source_path=args.source,
-        )
+        if args.provider == "piper":
+            from . import piper_voice_registry
+            if not args.source:
+                raise ValueError("Piper exige --source com o WAV gerado localmente")
+            scores = (args.naturalness, args.emotion, args.style_match, args.cleanliness)
+            if any(isinstance(score, bool) or not 1 <= score <= 5 for score in scores):
+                raise ValueError("cada dimensão do score Piper deve ser um inteiro entre 1 e 5")
+            receipt_path = args.source.with_suffix(args.source.suffix + ".receipt.json")
+            if receipt_path.is_symlink() or not receipt_path.is_file() or receipt_path.stat().st_size > 65_536:
+                raise ValueError("recibo Piper ausente, não regular ou maior que 64 KiB")
+            try:
+                receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                raise ValueError("recibo Piper ilegível ou inválido") from exc
+            if not isinstance(receipt, dict):
+                raise ValueError("recibo Piper deve ser um objeto JSON")
+            registry_path = cfg.voice_library / "piper-registry.json"
+            piper_voice_registry.record_sample(registry_path, args.profile, args.source, receipt)
+            average = round((args.naturalness + args.emotion + args.style_match + args.cleanliness) / 4)
+            notes = json.dumps({
+                "naturalness": args.naturalness, "emotion": args.emotion,
+                "style_match": args.style_match, "cleanliness": args.cleanliness,
+                "notes": args.notes or "",
+            }, ensure_ascii=False)
+            result = piper_voice_registry.record_human_review(
+                registry_path, args.profile, score=average, reviewer=args.auditor, notes=notes
+            )
+        else:
+            result = voices.score_sample(
+                cfg.voice_library, args.profile, args.provider,
+                naturalness=args.naturalness, emotion=args.emotion,
+                style_match=args.style_match, cleanliness=args.cleanliness,
+                reviewer=args.auditor, notes=args.notes or "", source_path=args.source,
+            )
         _print(result)
         return 0
     if args.action == "select":
+        if args.provider == "piper":
+            from . import piper_voice_registry
+            if not args.confirm_rights:
+                raise ValueError("Piper exige --confirm-rights após conferir a licença e a evidência")
+            if not args.rights_evidence.strip():
+                raise ValueError("Piper exige --rights-evidence com referência verificável")
+            registry_path = cfg.voice_library / "piper-registry.json"
+            current_profile = piper_voice_registry._load(registry_path)["profiles"].get(args.profile)
+            if not current_profile:
+                raise ValueError("perfil Piper não cadastrado")
+            current_evidence = current_profile.get("rights", {}).get("evidence_ref")
+            if current_evidence != args.rights_evidence.strip():
+                piper_voice_registry.record_rights_evidence(
+                    registry_path, args.profile, rights_confirmed=True, evidence_ref=args.rights_evidence
+                )
+                raise ValueError(
+                    "evidência de direitos registrada ou alterada; a avaliação foi invalidada. "
+                    "Escute e execute voice score novamente antes de selecionar"
+                )
+            result = piper_voice_registry.select_profile(
+                registry_path, args.profile, approved_by=args.reviewer
+            )
+            _print(result)
+            return 0
         target = voices.select_reference(cfg.voice_library, args.profile, args.provider,
                                          args.rights_evidence, args.reviewer, args.source)
         print(f"referência selecionada: {target}")
@@ -1252,19 +1345,26 @@ def main(argv: list[str] | None = None) -> int:
     vg.add_argument("--max-cost-usd", type=float, default=5.0)
     vg.add_argument("--max-calls", type=int, default=30)
     vg.add_argument("--live", action="store_true", help="solicita LIVE; o transporte remoto permanece bloqueado")
+    piper_choices = tuple(voices.PROVIDERS) + ("piper",)
     vbind = voice_sub.add_parser("bind", help="associa uma voz/modelo específico ao perfil")
     vbind.add_argument("--profile", required=True)
-    vbind.add_argument("--provider", required=True, choices=tuple(voices.PROVIDERS))
+    vbind.add_argument("--provider", required=True, choices=piper_choices)
     vbind.add_argument("--voice-id"); vbind.add_argument("--voice-name")
+    vbind.add_argument("--model-path", type=Path, help="modelo ONNX local obrigatório para Piper")
     vscore = voice_sub.add_parser("score", help="registra auditoria auditiva de uma amostra")
-    vscore.add_argument("--profile", required=True); vscore.add_argument("--provider", required=True, choices=tuple(voices.PROVIDERS))
+    vscore.add_argument("--profile", required=True); vscore.add_argument("--provider", required=True, choices=piper_choices)
     vscore.add_argument("--naturalness", type=int, required=True); vscore.add_argument("--emotion", type=int, required=True)
     vscore.add_argument("--style-match", type=int, required=True); vscore.add_argument("--cleanliness", type=int, required=True)
     vscore.add_argument("--auditor", required=True); vscore.add_argument("--notes")
-    vscore.add_argument("--source", type=Path, help="referencia.wav original, obrigatório para Charon, Fish e Google Cloud")
+    vscore.add_argument("--source", type=Path, help="WAV de amostra; obrigatório para Piper, Charon, Fish e Google Cloud")
     vs = voice_sub.add_parser("select", help="seleciona amostra como referência após auditoria e revisão de direitos")
-    vs.add_argument("--profile", required=True); vs.add_argument("--provider", required=True, choices=tuple(voices.PROVIDERS))
+    vs.add_argument("--profile", required=True); vs.add_argument("--provider", required=True, choices=piper_choices)
     vs.add_argument("--reviewer", required=True); vs.add_argument("--rights-evidence", default=""); vs.add_argument("--source", default=None, help="arquivo WAV/MP3 específico para selecionar")
+    vs.add_argument("--confirm-rights", action="store_true", help="confirmação humana explícita dos direitos; obrigatório para Piper")
+    ps = voice_sub.add_parser("piper-synthesize", help="gera amostra Piper local sem rede ou custo de API")
+    ps.add_argument("--profile", required=True); ps.add_argument("--text", required=True)
+    ps.add_argument("--output", type=Path, required=True)
+    ps.add_argument("--timeout", type=int, default=300)
 
 
     research = sub.add_parser("research", help="pesquisa documental, evidências e Knowledge Engine")
