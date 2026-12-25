@@ -1,6 +1,8 @@
 import copy
 import importlib.util
+import itertools
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -37,8 +39,8 @@ def test_a_changed_manifest_is_refused(tmp_path):
 
 def test_an_action_without_a_drawing_is_refused():
     data, test = parts()
-    test["cena"] = 9  # altar e carvalho ainda não têm desenho
-    with pytest.raises(ValueError, match="ainda sem desenho.*altar"):
+    test["cena"] = 3  # Terá que some ainda não tem desenho
+    with pytest.raises(ValueError, match="ainda sem desenho.*sumir"):
         atlas.join(data, test)
 
 
@@ -178,3 +180,70 @@ def test_the_staff_has_no_front_drawing_yet():
     test["ajustes"]["figuras"]["vista"] = "tres_quartos"
     with pytest.raises(ValueError, match="cajado"):
         atlas.join(data, test)
+
+
+def test_scene_8_brightens_the_whole_frame_and_comes_back():
+    scene = atlas.load(S08 / "cena-8.json")
+    assert atlas.check(scene) == [] and scene["quadros"] == 198
+    light = [atlas.light_at(scene, n / 30) for n in range(198)]
+    assert light[0] == 0 and max(light) > .99 and light[-1] < .02
+    assert [f["nome"] for f in scene["figuras"]] == ["Abrão"] and [o["id"] for o in scene["objetos"]] == ["carvalho"]
+
+
+def test_scene_9_finishes_the_altar_on_the_last_word_with_feet_still():
+    scene = atlas.load(S08 / "cena-9.json")
+    assert atlas.check(scene) == [] and scene["quadros"] == 147
+    path = atlas.Path_(scene)
+    held = []
+    for n in range(147):
+        view = atlas.View(scene, n / 30)
+        person = atlas.walkers(scene, path, view)[0]
+        by = {o["id"]: o for o in atlas.things(scene, view)}
+        now = atlas.work(scene, n / 30, by["altar"], by["pedras_soltas"], person)
+        held.append(now["pedra"])
+        assert all(p[2] == 0 for p in person["pes"])  # os dois pés no chão
+    assert [k for k, _ in itertools.groupby(held)] == [9, None, 10, None]  # uma pedra por vez, em ordem
+
+
+def test_scenes_7_8_and_9_share_the_place():
+    seven, eight, nine = (atlas.load(S08 / f"cena-{n}.json") for n in (7, 8, 9))
+    oak = [next(o for o in s["objetos"] if o["id"] == "carvalho") for s in (seven, eight, nine)]
+    assert oak[0] == oak[1] == oak[2] and seven["paisagem"] == eight["paisagem"] == nine["paisagem"]
+    stop = seven["figuras"][0]["percurso"]["fim"]
+    assert stop == eight["figuras"][0]["lugar"]["onde"] == nine["figuras"][0]["lugar"]["onde"]
+    assert {k: v for k, v in eight["camera"][-1].items() if k != "t"} == {k: v for k, v in nine["camera"][0].items() if k != "t"}
+
+
+def _flash(a): a["luz"]["quadros"] = [[0, 0], [1, 0], [1.1, 1], [6.5, 0]]
+def _stays_bright(a): a["luz"]["quadros"] = [[0, 0], [3, 1], [7, 1]]
+def _late_altar(a): a["obra"]["pedras"][-1]["assenta_s"] = 4.4
+def _far_altar(a): a["objetos"]["itens"][1]["lon"] = 35.6
+
+
+@pytest.mark.parametrize("number,change,reason", [
+    (8, _flash, "claridade"), (8, _stays_bright, "claridade"), (9, _late_altar, "última palavra"), (9, _far_altar, "altar longe")])
+def test_a_broken_light_or_altar_is_refused(number, change, reason):
+    data, test = lote(number)
+    change(test["ajustes"])
+    assert any(reason in error for error in atlas.check(atlas.join(data, test)))
+
+
+def test_the_stone_is_carried_without_a_jump():
+    scene = atlas.load(S08 / "cena-9.json")
+    path, last = atlas.Path_(scene), None
+    for n in range(147):
+        view = atlas.View(scene, n / 30)
+        by = {o["id"]: o for o in atlas.things(scene, view)}
+        now = atlas.work(scene, n / 30, by["altar"], by["pedras_soltas"], atlas.walkers(scene, path, view)[0])
+        if last:
+            assert math.dist(now["mao"], last["mao"]) < .07, n  # a versão com nota 3,8 chegava a 0,23 da altura do corpo por quadro
+        if now["troca"]:  # parada enquanto muda de camada
+            assert not last or not last["troca"] or math.dist(now["mao"], last["mao"]) < .005, n
+        last = now
+
+
+def test_the_body_bends_from_the_hip_with_the_feet_in_place():
+    assert atlas.bend(0, .3, .2) == (0, 0)
+    hip, shoulder = atlas.bend(-.46, .3, 0)[0], atlas.bend(-.755, .3, 0)[0]
+    assert hip < shoulder * .4
+    assert atlas.bend(-.755, 0, .2)[1] - atlas.bend(-.46, 0, .2)[1] == pytest.approx(-.295)  # quem encurta são as pernas
