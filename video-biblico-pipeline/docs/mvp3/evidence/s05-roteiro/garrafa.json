@@ -1,0 +1,125 @@
+{
+ "schema": "biblr.story-facts.v1",
+ "nota": "Regressão. Fatos tirados, à mão, do tema que o owner escolheu e que está em .github/workflows/studio.yml da branch lab/studio-garrafa-3.",
+ "tema": "A garrafa que voltou",
+ "titulo": "A garrafa que voltou",
+ "texto_thumbnail": "O SINAL",
+ "descricao": "História de ficção criada com IA.",
+ "max_palavras": 134,
+ "vocabulario": [
+  "homem papel vidro puxa abre lê escreve pendura lança deixa luz acende chega traz segura pé"
+ ],
+ "fatos": [
+  {
+   "id": "G1",
+   "texto": "Um pescador solitário acha na rede uma garrafa com um bilhete dentro.",
+   "chaves": [
+    [
+     "pescador"
+    ],
+    [
+     "rede"
+    ],
+    [
+     "garrafa"
+    ],
+    [
+     "bilhete"
+    ]
+   ]
+  },
+  {
+   "id": "G2",
+   "texto": "O bilhete pergunta se ainda existe alguém naquela praia.",
+   "chaves": [
+    [
+     "pergunt"
+    ],
+    [
+     "alguém"
+    ],
+    [
+     "praia"
+    ]
+   ]
+  },
+  {
+   "id": "G3",
+   "texto": "Ele responde desenhando o próprio cais no verso do bilhete.",
+   "chaves": [
+    [
+     "desenh"
+    ],
+    [
+     "=cais"
+    ],
+    [
+     "verso"
+    ]
+   ]
+  },
+  {
+   "id": "G4",
+   "texto": "Ele põe a única lanterna do barco como sinal no fim do cais.",
+   "chaves": [
+    [
+     "lanterna"
+    ],
+    [
+     "barco"
+    ],
+    [
+     "=cais"
+    ]
+   ],
+   "reserva": [
+    "lanterna"
+   ]
+  },
+  {
+   "id": "G5",
+   "texto": "Ele devolve a garrafa ao mar.",
+   "chaves": [
+    [
+     "devolv",
+     "lanç"
+    ],
+    [
+     "garrafa"
+    ],
+    [
+     "=mar"
+    ]
+   ],
+   "reserva": [
+    "devolv"
+   ]
+  },
+  {
+   "id": "G6",
+   "texto": "Uma mulher desembarca no cais iluminado com a garrafa na mão. A resposta encontrou o pescador.",
+   "chaves": [
+    [
+     "mulher"
+    ],
+    [
+     "desembarc"
+    ],
+    [
+     "=cais"
+    ],
+    [
+     "garrafa"
+    ],
+    [
+     "=mão"
+    ]
+   ],
+   "reserva": [
+    "mulher",
+    "desembarc",
+    "ilumin"
+   ]
+  }
+ ]
+}

@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 05: motor corrigido, roteiro pendente (BLOCKED)
+
+[Relatório](docs/mvp3/sessions/SESSION-05-SCRIPT.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Com um `fatos.json` no episódio, o motor passa a exigir todos os fatos, na ordem, e recusa o que não vem da lista (`vbp/story_facts.py`). Provados e corrigidos: frase de ligação sem exame, fato pela metade, volta a fato já contado e a história da garrafa aprovada com omissões e invenções. F1 a F9 de Abraão conferem com Gênesis em duas traduções de uso livre, guardadas para teste sem rede. Suíte completa PASS, 2.164 testes. NOT_RUN: Gemma 4 12B, roteiro final, garrafa com modelo real, Charon, Windows. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner autorizar, ou não, rodar o Gemma em branch de laboratório no GitHub Actions.
+
 ## 2026-12-25 — MVP3 sessão 04: brief editorial
 
 [Relatório](docs/mvp3/sessions/SESSION-04-EDITORIAL.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Tema do owner: Abraão, de Ur a Siquém (Gênesis 11:31 a 12:7). Brief com quatro títulos, três capas descritas, gancho, fatos com passagem, pontos de divergência entre igrejas e teto de 105 palavras em até 60 s. Embalagem é hipótese, sem teste com público. O Atlas ainda não tem mapa para Ur, Harã e Siquém. Só documentos mudaram. Suíte completa PASS. NOT_RUN: roteiro final, imagem, voz, vídeo, originalidade dos títulos, revisão teológica independente, Windows. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner revisar o PR da sessão 04.

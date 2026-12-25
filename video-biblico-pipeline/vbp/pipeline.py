@@ -12,11 +12,12 @@ from __future__ import annotations
 
 import errno
 import json
+import re
 import tempfile
 from contextlib import ExitStack
 from pathlib import Path
 
-from . import approval, autonomy, media, packaging, publish, script as script_mod, storyboard as sb_mod
+from . import approval, autonomy, media, packaging, publish, script as script_mod, story_facts, storyboard as sb_mod
 from .budget import Budget, BudgetExceeded
 from .config import ROOT, Config
 from .ptbr import unknown_words
@@ -380,6 +381,10 @@ class Pipeline:
             research_profile_id, research_hash,
             "segmented-script-v3-research-grounding",
         )
+        facts_path = d / story_facts.FILE
+        if facts_path.is_file():  # a story that already has its facts: the engine tells it, never completes it
+            in_hash = sha256_text(in_hash, facts_path.read_text(encoding="utf-8"),
+                                  self._prompt_files_hash("roteiro_fatos.md"), story_facts.SCHEMA)
         feedback = ""
         human = False
         last = self.state.latest_approval(ep["id"])
@@ -388,6 +393,10 @@ class Pipeline:
             human = True
         elif self.state.is_fresh(ep["id"], "ROTEIRO", in_hash):
             raise StageResult("SKIPPED", "roteiro já existe para as mesmas entradas")
+
+        if facts_path.is_file():
+            self._stage_script_facts(ep, in_hash, feedback, human)
+            return
 
         # The legacy single-shot path remains available for controlled rollback.
         # Short original stories are also written whole, so the arc stays in one piece.
@@ -628,6 +637,46 @@ class Pipeline:
         })
         # The checkpoint is removed only after the complete artifact is durable.
         progress_path.unlink(missing_ok=True)
+
+    def _stage_script_facts(self, ep: dict, in_hash: str, feedback: str, human: bool) -> None:
+        """One call per attempt against the episode's fact list; what does not match is refused, not repaired."""
+        d = self.ep_dir(ep["id"])
+        try:
+            spec = story_facts.load(d / story_facts.FILE)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, re.error) as exc:
+            raise StageResult("BLOCKED", f"{story_facts.FILE} inválido: {exc}") from exc
+        attempts, asked = [], feedback
+        max_try = max(1, self.budget.max_retries_per_stage)
+        for attempt in range(1, max_try + 1):
+            try:
+                data, prov = self.llm.json(
+                    story_facts.build_prompt(spec, feedback), temperature=0.3,  # as qualified in MVP3 session 01
+                    stage="ROTEIRO", episode=ep["id"], use_cache=not (human and attempt == 1))
+            except LLMError as exc:
+                raise StageResult("BLOCKED", f"LLM indisponível: {exc}") from exc
+            errors = story_facts.check(data, spec)
+            attempts.append({"tentativa": attempt, "proveniencia": prov, "erros": errors, "texto": data})
+            if not errors:
+                script = story_facts.to_script(data, spec)
+                path = script_mod.save_script(d, script)
+                (d / "roteiro.rejeitado.json").unlink(missing_ok=True)
+                self.state.save_artifact(ep["id"], "ROTEIRO", path, in_hash)
+                self.state.set_status(ep["id"], "ROTEIRO")
+                Observer.explain(path, {"etapa": "ROTEIRO", "run_id": self.obs.run_id, "tentativas": attempts,
+                                        "feedback_humano": asked or None, "conferencia": story_facts.SCHEMA,
+                                        "palavras": len(story_facts.words(script_mod.full_text(script)))})
+                return
+            if prov.get("key"):
+                self.state.cache_delete(prov["key"])
+            feedback = "\n".join([*([asked] if asked else []), *(f"- {e}" for e in errors),
+                                  "Resposta recusada:", json.dumps(data, ensure_ascii=False)])
+            if attempt < max_try:
+                self.obs.count("retries")
+                self.obs.event("script_retry", episode=ep["id"], stage="ROTEIRO", status="FAIL",
+                               tentativa=attempt, falhas=errors)
+        (d / "roteiro.rejeitado.json").write_text(json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8")
+        self._diagnose(ep["id"], "ROTEIRO", "o roteiro não bate com os fatos: " + "; ".join(attempts[-1]["erros"]))
+        raise StageResult("BLOCKED", f"roteiro não bate com os fatos após {max_try} tentativas")
 
     def _stage_script_legacy(self, ep: dict, in_hash: str, feedback: str, human: bool) -> None:
         """Rollback path: original single-call generator."""
