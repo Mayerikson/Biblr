@@ -1,6 +1,6 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
-> **25/12/2026 — entrega ativa BIBLR-MVP3-ENGINE-001 (AVP).** Sessão 01 integrada (#357). Sessão 02 PARTIAL, aguardando revisão do owner: [relatório](video-biblico-pipeline/docs/mvp3/sessions/SESSION-02-MARKET.md). O registro abaixo sobre o MVP 2 é histórico.
+> **25/12/2026 — entrega ativa BIBLR-MVP3-ENGINE-001 (AVP).** Sessão 01 integrada (#357). Sessão 02 PARTIAL, integrada (#358): [relatório](video-biblico-pipeline/docs/mvp3/sessions/SESSION-02-MARKET.md). [Complemento YouTube](video-biblico-pipeline/docs/mvp3/sessions/SESSION-02-YOUTUBE.md) aguardando revisão do owner. O registro abaixo sobre o MVP 2 é histórico.
 
 > **24/12/2026 — MVP 2 encerrado por decisão do owner.** Leia primeiro o [registro de encerramento](video-biblico-pipeline/docs/checkpoints/MVP2-CLOSURE-2026-12-24.md). Nenhum desenvolvimento autorizado.
 
