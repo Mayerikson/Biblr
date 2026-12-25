@@ -1,7 +1,7 @@
 {
  "ambiente": "Linux, 2 núcleos, 8 GB, Python 3.13, sem GPU, 25/12/2026. Render local; GitHub Actions não foi usado.",
  "cena_7": {
-  "revisao": 3, "nota_do_founder": null,
+  "revisao": 3, "nota_do_founder": 4,
   "quadros": 144, "duracao_s": 4.8, "tamanho": [1920, 1080], "fps": 30, "audio": "nenhum",
   "render_s": [24.5, 25.0], "pico_mb_python": 218, "pico_mb_ffmpeg": 284, "bytes": 6443405,
   "sha256": "0afb14a3f7bd3d843f0ccf748f7a608cba242697b2b8fbde3b37b33b58a11268",
@@ -19,5 +19,5 @@
   "codigo_depois": "8c9a87c1f6c8b163a092ad1705cd81c3ec681fd39e7bb43dfffca7f5406bafe2",
   "resultado": "quadros e MP4 idênticos aos registrados na sessão 07"
  },
- "custo_por_segundo_aceito": "indefinido: a cena 7 recebeu 3,5 e 3,8; a revisão 3 aguarda nota"
+ "custo_por_segundo_aceito": {"cena_7": {"segundos_aceitos": 4.8, "reais": 0, "render_s_por_segundo_so_a_versao_aceita": 5.2, "render_s_por_segundo_com_versoes_recusadas": 41}}
 }
