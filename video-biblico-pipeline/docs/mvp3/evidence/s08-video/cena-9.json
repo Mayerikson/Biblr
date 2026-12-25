@@ -1,0 +1,205 @@
+{
+ "schema": "biblr.atlas-teste.v1",
+ "estado": "AGUARDA NOTA",
+ "aprovacao": "PENDENTE: Founder",
+ "manifesto": {
+  "arquivo": "docs/mvp3/evidence/s06-storyboard/manifesto.json",
+  "sha256": "efc245ab5c0118f72c2de0d791fd8d77cfb174cdea03e9ba8dfd54dd4b427acb"
+ },
+ "cena": 9,
+ "nota": "Lote 2 da sessão 08. Só o que muda em relação ao manifesto, que continua igual.",
+ "ajustes": {
+  "camera": {
+   "motivo": "Começa onde a cena 8 termina e se afasta menos, para o altar continuar grande.",
+   "quadros": [
+    {
+     "t": 0,
+     "lon": 35.27,
+     "lat": 32.398,
+     "largura": 1.34,
+     "inclinacao": 0.62,
+     "giro": 0,
+     "alvo_y": 0.5
+    },
+    {
+     "t": 0.7143,
+     "lon": 35.3,
+     "lat": 32.412,
+     "largura": 1.48,
+     "inclinacao": 0.6,
+     "giro": 0,
+     "alvo_y": 0.5
+    },
+    {
+     "t": 1,
+     "lon": 35.3,
+     "lat": 32.412,
+     "largura": 1.48,
+     "inclinacao": 0.6,
+     "giro": 0,
+     "alvo_y": 0.5
+    }
+   ]
+  },
+  "rota": {
+   "id": "hara_siquem",
+   "linha": [
+    [
+     0,
+     1.0
+    ],
+    [
+     1,
+     1.0
+    ]
+   ],
+   "motivo": "A linha já terminou em Siquém."
+  },
+  "figuras": {
+   "motivo": "Abrão no mesmo ponto, virado para o altar.",
+   "altura_graus": 0.31,
+   "olhar": "direita",
+   "vista": "tres_quartos",
+   "lugar": {
+    "abrao": {
+     "onde": [
+      35.228,
+      32.228
+     ],
+     "rumo": [
+      0.1,
+      -0.03
+     ],
+     "base": 1.5
+    }
+   }
+  },
+  "obra": {
+   "motivo": "Em 3,5 s não cabem 11 pedras. A cena abre com 8 assentadas e Abrão coloca as 3 últimas.",
+   "pausa_s": 1.4,
+   "pedras": [
+    {
+     "pega_s": null,
+     "assenta_s": 0.65,
+     "monte": null
+    },
+    {
+     "pega_s": 1.2,
+     "assenta_s": 2.0,
+     "monte": 0
+    },
+    {
+     "pega_s": 2.55,
+     "assenta_s": 3.35,
+     "monte": 1
+    }
+   ]
+  },
+  "vento": {
+   "motivo": "O vento das outras cenas, com poucas folhas.",
+   "quadros": [
+    [
+     0,
+     1.1
+    ],
+    [
+     4.9,
+     1.0
+    ]
+   ],
+   "folhas_soltas": 4
+  },
+  "objetos": {
+   "motivo": "Altar a leste, porque a árvore ficou a oeste. Tem 60% da altura de Abrão. As pedras soltas não estão no manifesto: são de onde ele tira as três.",
+   "itens": [
+    {
+     "id": "carvalho",
+     "junto_de": "siquem",
+     "lon": 35.15,
+     "lat": 32.245,
+     "altura_graus": 0.48,
+     "largura": 0.94,
+     "semente": 7,
+     "atras_das_figuras": true
+    },
+    {
+     "id": "altar",
+     "junto_de": "siquem",
+     "longe_ate": 0.13,
+     "lon": 35.408,
+     "lat": 32.232,
+     "altura_graus": 0.186,
+     "largura": 1.15,
+     "atras_das_figuras": true
+    },
+    {
+     "id": "pedras_soltas",
+     "junto_de": "siquem",
+     "longe_ate": 0.15,
+     "lon": 35.115,
+     "lat": 32.212,
+     "altura_graus": 0.186,
+     "largura": 0.75,
+     "atras_das_figuras": true
+    }
+   ]
+  },
+  "rotulos": {
+   "motivo": "Só o ponto, sem nome, como no manifesto.",
+   "itens": [
+    {
+     "lugar": "siquem",
+     "lon": 35.283,
+     "lat": 32.214,
+     "lado": "direita",
+     "corpo_px": 70,
+     "entra_t": 0,
+     "sem_nome": true
+    }
+   ]
+  },
+  "etiquetas": {
+   "motivo": "Nenhuma nesta cena.",
+   "ligadas": false
+  }
+ },
+ "desenho": {
+  "arquivo": "docs/mvp3/evidence/s07-visual/cena-1.json",
+  "motivo": "Opção A, autorizada pelo Founder em 25/12/2026: traços simples no rosto, porque o oval liso ficou estranho de frente. A ficha do manifesto ainda diz 'sem traços de rosto'.",
+  "acrescenta": {
+   "abrao": {
+    "rosto": {
+     "sobrancelha": [
+      0.4,
+      0.36,
+      0.33
+     ],
+     "grossura": 0.0075
+    }
+   },
+   "sarai": {
+    "rosto": {
+     "sobrancelha": [
+      0.16,
+      0.09,
+      0.05
+     ],
+     "grossura": 0.0045
+    }
+   },
+   "lo": {
+    "rosto": {
+     "sobrancelha": [
+      0.11,
+      0.07,
+      0.05
+     ],
+     "grossura": 0.0072
+    }
+   }
+  }
+ },
+ "paisagem": {
+  "arquivo": "docs/mvp3/evidence/s08-video/mapa-siquem.json"
+ }
+}
