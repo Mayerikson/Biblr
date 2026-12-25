@@ -73,15 +73,15 @@ def test_a_fact_told_twice_or_out_of_order_is_refused():
     back["frases"].insert(5, {"fato": "F1", "texto": "Tera sai de Ur dos caldeus."})
     assert module.conferir_roteiro(back, case, v2=True) == []
     data = literal(ABRAAO)
-    data["frases"].insert(5, {"fato": "F1", "texto": "Tera sai de Ur dos caldeus."})
+    data["frases"].insert(5, {"fato": "F1", "texto": "Terá sai de Ur dos caldeus."})
     assert "cada fato aparece uma vez" in facts.check(data, ABRAAO)[0]
 
 
 @pytest.mark.parametrize("old, text, new, gap", [("F6", "Ele chega a Canaã.", "F7", "siquém"),
-                                                 ("F1", "Tera sai de Ur dos caldeus rumo a Canaã.", "F1", "sarai")])
+                                                 ("F1", "Terá sai de Ur dos caldeus rumo a Canaã.", "F1", "sarai")])
 def test_a_half_told_fact_is_refused(old, text, new, gap):
     module, case, answer = session_01()
-    half = {"frases": [{**x, "texto": text} if x["fato"] == old else x for x in answer["frases"]]}
+    half = {"frases": [{**x, "texto": text.replace("Terá", "Tera")} if x["fato"] == old else x for x in answer["frases"]]}
     assert module.conferir_roteiro(half, case, v2=True) == []
     assert any(e.startswith(f"{new} incompleto") and gap in e for e in facts.check(swap(literal(ABRAAO), new, text), ABRAAO))
 
@@ -90,10 +90,10 @@ def test_a_half_told_fact_is_refused(old, text, new, gap):
 
 @pytest.mark.parametrize("fact, text, reason", [
     ("F6", "Aos setenta e cinco anos, Abrão parte de Harã sem saber o destino, com Sarai e Ló.", "sem saber"),
-    ("F4", "Depois que o pai morre, Deus manda Abrão deixar a terra, os parentes e a casa do pai que mostrará.", "morte de Tera"),
+    ("F4", "Depois que o pai morre, Deus manda Abrão deixar a terra, os parentes e a casa do pai que mostrará.", "morte de Terá"),
     ("F4", "Em Harã, Deus manda Abrão deixar a terra, os parentes e a casa do pai para a terra que mostrará.", "onde Deus deu a ordem"),
     ("F4", "Pela primeira vez, Deus manda Abrão deixar a terra, os parentes e a casa do pai que mostrará.", "primeira vez"),
-    ("F3", "Tera morre em Harã aos duzentos e cinco anos.", "idade de Tera"),
+    ("F3", "Terá morre em Harã aos duzentos e cinco anos.", "idade de Terá"),
     ("F9", "Abraão constrói ali um altar ao Senhor.", "Abrão e Sarai"),
     ("F2", "Eles chegam a Harã e moram ali. Por que pararam?", "sem pergunta"),
     ("F2", "Eles chegam a Harã com medo e moram ali.", "medo"),
@@ -133,6 +133,15 @@ def test_every_fact_matches_two_translations_in_order():
     assert facts.check_order(ABRAAO) and facts.check_names(literal(ABRAAO), ABRAAO, VERSES) == []
 
 
+def test_sources_need_robots_read_first_and_an_open_route():
+    assert facts.check_sources(VERSES) == []
+    closed, unread = copy.deepcopy(VERSES), copy.deepcopy(VERSES)
+    closed["traducoes"]["BPM"]["fonte"].append("https://api.midvash.com/v1/versions")
+    unread.pop("robots")
+    assert len(facts.check_sources(closed)) == 1 and "rota fechada" in facts.check_sources(closed)[0]
+    assert facts.check_sources(unread) and all("não registrado" in e for e in facts.check_sources(unread))
+
+
 def test_missing_verse_is_never_taken_as_right():
     def result(change):
         source = copy.deepcopy(VERSES)
@@ -146,9 +155,9 @@ def test_missing_verse_is_never_taken_as_right():
 
 
 def test_a_name_or_number_from_another_verse_is_flagged():
-    data = swap(literal(ABRAAO), "F3", "Tera morre em Harã com cinco filhos.")
+    data = swap(literal(ABRAAO), "F3", "Terá morre em Harã com cinco filhos.")
     assert {e.split(" não")[0] for e in facts.check_names(data, ABRAAO, VERSES)} == set()  # "cinco" está em 11:32
-    data = swap(literal(ABRAAO), "F3", "Tera e Sarai morrem em Harã.")
+    data = swap(literal(ABRAAO), "F3", "Terá e Sarai morrem em Harã.")
     assert all("F3: Sarai" in e for e in facts.check_names(data, ABRAAO, VERSES)) and facts.check_names(data, ABRAAO, VERSES)
 
 
@@ -227,10 +236,19 @@ def test_a_broken_list_stops_before_the_model(tmp_path, make_pipeline):
 
 # ---- respostas reais do Gemma 4 12B, execução 51794685726
 
-def test_the_generated_script_still_matches_facts_and_verses():
-    saved = read(S05 / "gemma4-12b" / "abraao" / "roteiro.json")
-    assert facts.check(saved, ABRAAO) == [] and facts.check_names(saved, ABRAAO, VERSES) == []
-    assert len(facts.words(script_mod.full_text(saved))) == 105
+def test_the_generated_answer_differs_from_the_approved_rules_only_in_the_name():
+    """O modelo escreveu "Tera", como estava no brief; o Founder escolheu "Terá" depois."""
+    text = (S05 / "gemma4-12b" / "abraao" / "roteiro.json").read_text(encoding="utf-8")
+    assert any("Terá, com acento" in e for e in facts.check(json.loads(text), ABRAAO))
+    assert facts.check(json.loads(text.replace("Tera ", "Terá ")), ABRAAO) == []
+
+
+def test_the_final_script_keeps_every_fact_inside_the_requested_length():
+    final = read(S05 / "roteiro-final.json")
+    assert facts.check(final, ABRAAO) == [] and facts.check_names(final, ABRAAO, VERSES) == []
+    assert 95 <= len(facts.words(script_mod.full_text(final))) <= 100
+    assert "Deus promete fazer dele uma grande nação e abençoar nele todas as famílias da terra." in script_mod.full_text(final)
+    assert facts.to_script(final, ABRAAO) == final
 
 
 def test_the_real_bottle_answers_keep_the_story_but_not_the_word_rule():

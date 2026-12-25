@@ -1,6 +1,6 @@
 {
  "schema": "biblr.story-facts.v1",
- "nota": "Fatos F1 a F9 do brief aprovado na PR #361 (SESSION-04-EDITORIAL.md, seção 2.5). 'chaves': cada grupo precisa de um radical na narração do fato; '=' pede a palavra inteira. 'biblia': o mesmo, no versículo, sem acento. 'reserva': não pode aparecer antes do fato. F5 inclui 12:1 porque é ali que se diz quem fala.",
+ "nota": "Fatos F1 a F9 do brief aprovado na PR #361 (SESSION-04-EDITORIAL.md, seção 2.5). 'chaves': cada grupo precisa de um radical na narração do fato; '=' pede a palavra inteira. 'biblia': o mesmo, no versículo, sem acento. 'reserva': não pode aparecer antes do fato. F5 inclui 12:1 porque é ali que se diz quem fala. Em 25/12/2026 o Founder escolheu a grafia 'Terá', com acento, como nas duas traduções; o brief trazia 'Tera'.",
  "tema": "A viagem de Abrão, de Ur a Siquém (Gênesis 11:31 a 12:7)",
  "titulo": "A viagem de Abraão começou com o pai dele",
  "texto_thumbnail": "PAROU EM HARÃ",
@@ -12,7 +12,7 @@
  "max_palavras": 105,
  "abertura": [
   [
-   "=tera"
+   "=terá"
   ],
   [
    "=ur"
@@ -21,17 +21,17 @@
    "canaã"
   ]
  ],
- "abertura_pedido": "A primeira frase já mostra a viagem em movimento: Tera sai de Ur em direção a Canaã. A segunda diz quem vai com ele.",
+ "abertura_pedido": "A primeira frase já mostra a viagem em movimento: Terá sai de Ur em direção a Canaã. A segunda diz quem vai com ele.",
  "vocabulario": [
   "viagem viaja viajam caminho segue seguem rumo direção destino pai filho família sai sair saem deixa deixam parte partem chega chegam entra para param parada fica ficam mora moram vive vivem habitam leva levam acompanha acompanham ordena fala dá dar deu ergue levanta pedras lugar nova idade passa cruza percorre"
  ],
  "fatos": [
   {
    "id": "F1",
-   "texto": "Tera sai de Ur dos caldeus rumo a Canaã. Com ele vão Abrão, Sarai e Ló.",
+   "texto": "Terá sai de Ur dos caldeus rumo a Canaã. Com ele vão Abrão, Sarai e Ló.",
    "chaves": [
     [
-     "=tera"
+     "=terá"
     ],
     [
      "=ur"
@@ -108,10 +108,10 @@
   },
   {
    "id": "F3",
-   "texto": "Tera morre em Harã.",
+   "texto": "Terá morre em Harã.",
    "chaves": [
     [
-     "=tera"
+     "=terá"
     ],
     [
      "morre"
@@ -442,16 +442,16 @@
   },
   {
    "padrao": "(depois|após|quando|com|diante|desde|então)[^.]*\\b(morte|morre|morto|falec)",
-   "motivo": "Não ligue a morte de Tera ao que vem depois."
+   "motivo": "Não ligue a morte de Terá ao que vem depois."
   },
   {
    "padrao": "\\bHarã\\b|\\bali\\b|\\blá\\b|\\bmorte\\b|\\bmorre",
    "fato": "F4",
-   "motivo": "Não diga onde Deus deu a ordem, nem fale da morte de Tera ao contar a ordem."
+   "motivo": "Não diga onde Deus deu a ordem, nem fale da morte de Terá ao contar a ordem."
   },
   {
    "padrao": "duzentos|cento e|\\b205\\b|\\b145\\b",
-   "motivo": "Não cite a idade de Tera."
+   "motivo": "Não cite a idade de Terá."
   },
   {
    "padrao": "\\b(dias|meses|semanas|muito tempo|longa|longo)\\b",
@@ -464,6 +464,10 @@
   {
    "padrao": "por que|porque|motivo",
    "motivo": "Não explique nem pergunte o motivo da parada em Harã."
+  },
+  {
+   "padrao": "\\bTera\\b",
+   "motivo": "Escreva Terá, com acento."
   }
  ]
 }

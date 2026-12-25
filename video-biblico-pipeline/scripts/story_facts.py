@@ -25,6 +25,9 @@ def report(spec: dict, source: dict | None, script: dict | None) -> tuple[list[s
             gaps = "; ".join(f"{k}: {', '.join(v)}" for k, v in row["falta"].items() if v)
             out.append(f"{row['fato']} | {', '.join(row['versiculos'])} | {' e '.join(row['falta'])} | "
                        f"{source.get('consulta')} | {row['resultado']}{' | ' + gaps if gaps else ''}")
+        blocked = facts.check_sources(source)
+        ok &= not blocked
+        out.append("rotas consultadas: " + ("permitidas pelo robots.txt" if not blocked else "; ".join(blocked)))
         ordered = facts.check_order(spec)
         ok &= ordered
         out.append(f"ordem dos versículos: {'CONFERE' if ordered else 'NAO_CONFERE'}")
