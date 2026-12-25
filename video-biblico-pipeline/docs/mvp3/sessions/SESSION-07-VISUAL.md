@@ -81,12 +81,16 @@ A etiqueta surge quando o nome é dito, e não quando a figura aparece. Se surgi
 
 A legenda usa a letra aprovada no G0. A do motor é outra e depende das fontes da máquina; isso precisa ser igualado até a sessão 10.
 
+**Depois da nota 4:** estes ajustes foram propostos no manifesto, em PR separada. Integrar aquela PR aprova a tabela, com as etiquetas. O clipe refeito com o manifesto novo saiu idêntico ao avaliado. O roteiro não mudou. O trecho extra de 3 s, com Harã, continua só no teste.
+
+O aviso de Ur agora cede lugar quando "Abrão" chega na legenda, com limite de 15 caracteres por segundo. Se a voz for rápida, o aviso do nome pode atrasar até 0,2 s para manter esse limite.
+
 ## 5. Formato de dados
 
 O manifesto continua sendo a fonte. O arquivo do teste aponta para ele, com o hash, e só traz o que muda:
 
 ```json
-{"manifesto": {"arquivo": ".../manifesto.json", "sha256": "21e87f95..."}, "cena": 1,
+{"manifesto": {"arquivo": ".../manifesto.json", "sha256": "..."}, "cena": 1,
  "ajustes": {"camera": {"quadros": [{"t": 0, "lon": 41.3, "lat": 32.1, "largura": 12.8}]},
              "rota": {"id": "ur_hara", "linha": [[0, 0.03], [1, 0.66], [1.4054, 1.0]]},
              "figuras": {"atraso": {"tera": 0.015, "abrao": 0.098}, "altura_graus": 1.32}},

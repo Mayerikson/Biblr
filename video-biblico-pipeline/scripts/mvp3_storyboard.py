@@ -62,6 +62,18 @@ def project(cam: dict, lat_ref: float, lon: float, lat: float, size: tuple[int, 
     return w / 2 + DEPTH * w * x / z, h * cam["alvo_y"] + DEPTH * w * math.cos(cam["inclinacao"]) * y / z
 
 
+def centred(cam: dict, shift: float, size: tuple[int, int]) -> dict:
+    """Câmera com o centro na área livre abaixo da faixa de aviso, como no desenho da sessão 07."""
+    return {**cam, "alvo_y": (shift + (size[1] - shift) * cam["alvo_y"]) / size[1]}
+
+
+def band_height(data: dict, notice: dict | None) -> int:
+    if not notice:
+        return 0
+    lines = next(a["linhas"] for a in data["avisos"] if a["id"] == notice["id"])
+    return data["faixa_aviso"]["altura" if len(lines) > 1 else "altura_uma_linha"]
+
+
 def footprint(cam: dict, lat_ref: float, size: tuple[int, int]) -> list[tuple[float, float]]:
     """Os quatro cantos da tela em longitude e latitude."""
     w, h = size
@@ -110,21 +122,25 @@ def timeline(data: dict, pace: float) -> list[dict]:
 
 
 def notices(data: dict, pace: float) -> list[dict]:
-    """Quadros de cada aviso. O segundo espera a palavra e também o fim do primeiro."""
+    """Quadros de cada aviso. O primeiro cede ao segundo quando a legenda traz a palavra, mas nunca abaixo do limite de leitura."""
     fps, band, rows, free = data["video"]["fps"], data["faixa_aviso"], timeline(data, pace), 0.0
     result = []
     for notice in data["avisos"]:
         anchor, scene = notice["ancora"], next(s for s in data["cenas"] if s["id"] == notice["ancora"]["cena"])
         row = next(r for r in rows if r["id"] == anchor["cena"])
         begin = row["inicio"] / fps
-        if "palavra" in anchor:
-            spoken = [w.strip(".,") for w in scene["texto"].split()]
-            begin += row["fala_s"] * spoken.index(anchor["palavra"]) / len(spoken)
+        if "legenda_com" in anchor:
+            cues = captions.split_cues([(0, round((row["fim"] - row["inicio"]) / fps * 1000), scene["texto"])],
+                                       captions.layout(data["video"]["largura"], data["video"]["altura"])["words"])
+            begin += next(s for s, _, t in cues if anchor["legenda_com"] in [w.strip(".,") for w in t.split()]) / 1000
         else:
             begin += anchor["segundo"]
-        reading = len(" ".join(notice["linhas"])) / band["caracteres_por_s"]
+        rate = band["caracteres_por_s_limite" if "cede_para" in notice else "caracteres_por_s"]
+        reading = len(" ".join(notice["linhas"])) / rate
         first = math.ceil(max(begin, free) * fps - 1e-6)
-        last = first + math.ceil((reading + 2 * band["transicao_s"]) * fps)
+        if result and data["avisos"][len(result) - 1].get("cede_para") == notice["id"]:
+            result[-1]["sai"] = first  # sem intervalo: um aviso troca pelo outro
+        last = first + math.ceil(max(reading + band["transicao_s"], notice.get("dura_s", 0)) * fps - 1e-6)
         free = last / fps
         result.append({"id": notice["id"], "entra": first, "sai": last, "leitura_s": round(reading, 2)})
     return result
@@ -182,10 +198,14 @@ def check(data: dict) -> list[str]:
         for scene, row in zip(scenes, rows):
             area = data["mapas"][scene["camera"]["mapa"]]
             west, east, south, north = area["limites"]
+            cues = captions.split_cues([(0, 1000, scene["texto"])], zone["words"])
+            single = all(len(t) <= 42 for _, _, t in cues)  # cabe em uma linha: a legenda ocupa menos altura
+            floor = zone["bottom"] - round(zone["size"] * 1.35) if single else caption_top
             for step in range(21):
                 u = step / 20
-                cam, frame = camera_at(scene["camera"], u), row["inicio"] + u * (row["fim"] - row["inicio"])
-                shift = band["altura"] if any(n["entra"] <= frame < n["sai"] for n in shown) else 0
+                frame = row["inicio"] + u * (row["fim"] - row["inicio"])
+                shift = band_height(data, next((n for n in shown if n["entra"] <= frame < n["sai"]), None))
+                cam = centred(camera_at(scene["camera"], u), shift, size)
                 if any(not (west < lo < east and south < la < north) for lo, la in footprint(cam, area["lat_ref"], size)):
                     errors.append(f"cena {scene['id']}: câmera sai do mapa {scene['camera']['mapa']} em t={u:.2f}")
                     break
@@ -195,8 +215,8 @@ def check(data: dict) -> list[str]:
                 spots += [(o["id"], *figure_at(data, scene, o, u), 150) for o in scene["objetos"] if u == 1]
                 for name, lon, lat, head in spots:
                     x, y = project(cam, area["lat_ref"], lon, lat, size)
-                    if not (60 <= x <= size[0] - 60 and head <= y and y + shift <= caption_top):
-                        errors.append(f"cena {scene['id']}: {name} fora da área livre em t={u:.2f} ({x:.0f}, {y + shift:.0f})")
+                    if not (60 <= x <= size[0] - 60 and shift + head <= y <= floor):
+                        errors.append(f"cena {scene['id']}: {name} fora da área livre em t={u:.2f} ({x:.0f}, {y:.0f})")
 
     for scene in scenes:
         cast = {f["id"] for f in scene["figuras"]}
@@ -264,10 +284,11 @@ def sketch(data: dict, geo: Path, target: Path) -> None:
     for scene, row in zip(data["cenas"], rows):
         area = data["mapas"][scene["camera"]["mapa"]]
         for u in (0.04, 1.0):
-            cam, frame = camera_at(scene["camera"], u), row["inicio"] + u * (row["fim"] - row["inicio"] - 1)
+            frame = row["inicio"] + u * (row["fim"] - row["inicio"] - 1)
             notice = next((n for n in shown if n["entra"] <= frame < n["sai"]), None)
-            shift = band["altura"] if notice else 0
-            to = lambda lo, la: tuple(round(v + d) for v, d in zip(project(cam, area["lat_ref"], lo, la, size), (0, shift)))  # noqa: E731
+            shift = band_height(data, notice)
+            cam = centred(camera_at(scene["camera"], u), shift, size)
+            to = lambda lo, la: tuple(round(v) for v in project(cam, area["lat_ref"], lo, la, size))  # noqa: E731
             image = np.full((size[1], size[0], 3), 244, np.uint8)
             west, east, south, north = area["limites"]
             for kind, points in lines:
@@ -309,10 +330,10 @@ def sketch(data: dict, geo: Path, target: Path) -> None:
             pen.rectangle((0, zone["bottom"] - zone["band"], size[0], zone["bottom"]), outline=(150, 150, 150), width=4)
             pen.text((size[0] / 2, zone["bottom"] - 50), "zona da legenda", font=_font(44), fill=(130, 130, 130), anchor="mm")
             if notice:
-                pen.rectangle((0, 0, size[0], band["altura"]), fill=tuple(band["fundo"]))
+                pen.rectangle((0, 0, size[0], shift), fill=tuple(band["fundo"]))
                 text = next(a["linhas"] for a in data["avisos"] if a["id"] == notice["id"])
                 for i, line in enumerate(text):
-                    y = band["altura"] / 2 + (i - (len(text) - 1) / 2) * band["entrelinha_px"]
+                    y = shift / 2 + (i - (len(text) - 1) / 2) * band["entrelinha_px"]
                     pen.text((size[0] / 2, y), line, font=_font(band["corpo_px"]), fill=tuple(band["texto"]), anchor="mm")
             pen.text((40, size[1] - 66), f"cena {scene['id']}, {'início' if u < .5 else 'fim'}", font=_font(48), fill=(0, 0, 0))
             pen.rectangle((0, 0, size[0] - 1, size[1] - 1), outline=(0, 0, 0), width=5)

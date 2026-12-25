@@ -87,3 +87,17 @@ def test_name_tags_are_large_enough_for_a_phone_and_never_jump():
         now = {t["id"]: t["x"] for t in atlas.tags(scene, view, atlas.walkers(scene, path, view), n / 30) if t["visivel"] > .1}
         assert all(abs(x - last[k]) < 12 for k, x in now.items() if k in last), n
         last = now
+
+
+def test_the_manifest_carries_the_scene_that_was_scored():
+    data, test = parts()
+    change, first = test["ajustes"], data["cenas"][0]
+    assert data["mapas"]["largo"]["limites"] == change["mapa"]["limites"]
+    assert first["camera"]["quadros"] == change["camera"]["quadros"][:2]
+    assert {f["id"]: f["onde"]["atraso"] for f in first["figuras"]} == change["figuras"]["atraso"]
+    assert first["altura_graus"] == change["figuras"]["altura_graus"]
+    assert first["etiquetas"]["corpo_px"] == change["etiquetas"]["corpo_px"]
+    assert data["faixa_aviso"]["altura_uma_linha"] == change["avisos"]["altura_uma_linha"]
+    shown = atlas.load()["avisos"]
+    for plan, drawn in zip(atlas.story.notices(data, 120), shown):
+        assert abs(plan["entra"] / 30 - drawn["entra"]) < 1 / 30 and abs(plan["sai"] / 30 - drawn["sai"]) < 1 / 30

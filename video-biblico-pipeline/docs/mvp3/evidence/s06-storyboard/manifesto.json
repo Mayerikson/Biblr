@@ -7,7 +7,7 @@
  "video": {"largura": 1920, "altura": 1080, "fps": 30, "taxa_audio": 48000},
  "ritmo": {"nominal_ppm": 120, "lento_ppm": 110, "rapido_ppm": 140, "limite_s": 60},
  "mapas": {
-  "largo": {"limites": [32.3, 49.5, 27.4, 38.7], "lat_ref": 34, "px_por_grau": 300, "cenas": [1, 5, 6]},
+  "largo": {"limites": [31.2, 50.4, 27.4, 40.0], "lat_ref": 34, "px_por_grau": 300, "cenas": [1, 5, 6]},
   "perto_hara": {"limites": [37.1, 41.7, 35.3, 37.9], "lat_ref": 36.9, "px_por_grau": 1200, "cenas": [2, 3, 4]},
   "perto_siquem": {"limites": [33.5, 38.0, 31.4, 34.4], "lat_ref": 32.5, "px_por_grau": 1200, "cenas": [7, 8, 9]}
  },
@@ -40,13 +40,13 @@
   }
  },
  "rotulos": {
-  "ur": {"lugar": "ur", "lon": 46.106, "lat": 30.961},
+  "ur": {"lugar": "ur", "lon": 46.106, "lat": 30.961, "lado": "esquerda", "desce_px": 30},
   "hara": {"lugar": "hara", "lon": 39.031, "lat": 36.863, "lado": "esquerda"},
   "hara_partida": {"lugar": "hara", "lon": 39.031, "lat": 36.863, "lado": "direita"},
   "siquem": {"lugar": "siquem", "lon": 35.283, "lat": 32.214, "lado": "esquerda"},
   "canaa_largo": {"lugar": "canaa", "lon": 35.6, "lat": 32.1},
   "canaa_perto": {"lugar": "canaa", "lon": 35.2, "lat": 32.62},
-  "eufrates": {"lugar": "eufrates", "lon": 41.3, "lat": 33.15}
+  "eufrates": {"lugar": "eufrates", "lon": 41.75, "lat": 33.3, "giro": 0.36}
  },
  "rotas": {
   "ur_hara": {
@@ -108,21 +108,24 @@
   }
  ],
  "avisos": [
-  {"id": "ur_debatida", "linhas": ["Local de Ur e caminho aproximados.", "O local de Ur é debatido."], "ancora": {"cena": 1, "segundo": 0.2}},
-  {"id": "nome_abrao", "linhas": ["Em Gênesis 11 e 12, Abraão ainda se chama Abrão."], "ancora": {"cena": 1, "palavra": "Abrão"}}
+  {"id": "ur_debatida", "linhas": ["Local de Ur e caminho aproximados.", "O local de Ur é debatido."], "ancora": {"cena": 1, "segundo": 0}, "cede_para": "nome_abrao"},
+  {"id": "nome_abrao", "linhas": ["Em Gênesis 11 e 12, Abraão ainda se chama Abrão."], "ancora": {"cena": 1, "legenda_com": "Abrão"}, "dura_s": 4.3}
  ],
  "faixa_aviso": {
   "x": 0,
   "y": 0,
   "largura": 1920,
   "altura": 184,
+  "altura_uma_linha": 112,
   "fundo": [61, 33, 20],
   "texto": [250, 240, 204],
   "fonte": "Alegreya Sans ExtraBold, OFL",
   "corpo_px": 64,
   "entrelinha_px": 74,
   "caracteres_por_s": 12,
+  "caracteres_por_s_limite": 15,
   "transicao_s": 0.25,
+  "recolhe_s": 0.7,
   "regra": "A faixa é opaca e o mapa desce junto com ela: nada do mapa fica por baixo."
  },
  "nao_mostra_em_nenhuma_cena": [
@@ -131,7 +134,7 @@
   "mapa político, seta de conquista ou ligação com conflitos de hoje",
   "represa ou lago artificial",
   "rosto, mão ou silhueta de Deus",
-  "fala em balão ou texto que não seja nome de lugar, legenda ou aviso aprovado"
+  "fala em balão ou texto que não seja nome de lugar, legenda, aviso aprovado ou etiqueta com o nome da pessoa"
  ],
  "cenas": [
   {
@@ -148,17 +151,19 @@
     "mapa": "largo",
     "suavizacao": "smoothstep",
     "quadros": [
-     {"t": 0, "lon": 40.9, "lat": 31.3, "largura": 12.6, "inclinacao": 0.42, "giro": 0, "alvo_y": 0.5},
-     {"t": 1, "lon": 41.0, "lat": 32.5, "largura": 11.0, "inclinacao": 0.44, "giro": 0, "alvo_y": 0.5}
+     {"t": 0, "lon": 41.3, "lat": 32.1, "largura": 12.8, "inclinacao": 0.40, "giro": 0, "alvo_y": 0.5},
+     {"t": 1, "lon": 41.3, "lat": 32.8, "largura": 13.9, "inclinacao": 0.40, "giro": 0, "alvo_y": 0.5}
     ]
    },
    "rota": [{"id": "ur_hara", "de": 0.03, "ate": 0.66}],
    "figuras": [
-    {"id": "tera", "onde": {"rota": "ur_hara", "atraso": 0}, "acao": "andar"},
-    {"id": "abrao", "onde": {"rota": "ur_hara", "atraso": 0.05}, "acao": "andar"},
-    {"id": "sarai", "onde": {"rota": "ur_hara", "atraso": 0.1}, "acao": "andar"},
-    {"id": "lo", "onde": {"rota": "ur_hara", "atraso": 0.15}, "acao": "andar"}
+    {"id": "tera", "onde": {"rota": "ur_hara", "atraso": 0.015}, "acao": "andar"},
+    {"id": "abrao", "onde": {"rota": "ur_hara", "atraso": 0.098}, "acao": "andar"},
+    {"id": "sarai", "onde": {"rota": "ur_hara", "atraso": 0.182}, "acao": "andar"},
+    {"id": "lo", "onde": {"rota": "ur_hara", "atraso": 0.266}, "acao": "andar"}
    ],
+   "altura_graus": 1.32,
+   "etiquetas": {"corpo_px": 66, "quando": "o nome é dito pela primeira vez"},
    "objetos": [],
    "elementos": ["linha de rota", "ondas no mar", "nome Canaã ao longe, sem linha até lá"],
    "acao": "A linha sai de Ur já no primeiro quadro. As quatro figuras andam atrás da ponta, Terá na frente.",
