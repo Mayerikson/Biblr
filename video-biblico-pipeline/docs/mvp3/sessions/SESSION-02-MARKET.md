@@ -17,6 +17,8 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 
 O perfil chegou com os campos no formato "ex.:". O Founder confirmou os três valores acima em 25/12/2026.
 
+> **Complemento de 25/12/2026:** o Founder autorizou depois a API do YouTube. Ver [SESSION-02-YOUTUBE](SESSION-02-YOUTUBE.md). O texto abaixo é o da coleta original.
+
 ## 1. Conclusão
 
 1. **A base está pronta para a sessão 03, mas é fraca.** Ela mostra leitura de artigos da Wikipédia em português. Não mostra procura por vídeos.

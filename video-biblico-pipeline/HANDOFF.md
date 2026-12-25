@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3 sessão 02: complemento YouTube
+
+[Relatório](docs/mvp3/sessions/SESSION-02-YOUTUBE.md). Leitura pública autorizada pelo owner: 60 de 60 buscas, 794 vídeos, R$ 0. Dados isolados, sem alteração, fora do Git e temporários (até 19/01/2027), pela política da API. Não entram em nota calculada. Pertinência dos vídeos NOT_RUN. A sessão 02 segue PARTIAL. Suíte completa PASS. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner revisar o PR do complemento.
+
 ## 2026-12-25 — MVP3 sessão 02: sinais do mercado, PARTIAL
 
 [Relatório](docs/mvp3/sessions/SESSION-02-MARKET.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. Mercado aprovado: YouTube horizontal, Brasil, pt-BR, evangélicos adultos. Sinais reais da Wikimedia e do Google Trends guardados em `data/mercados/`, reutilizáveis sem rede por `scripts/market_signals.py`. GDELT recusou (HTTP 429); YouTube fora por exigir chave; público não medido. Corrigida a leitura da lista por país com dados reais. Coleta pelo GitHub Actions: exceção única do owner, já usada. Suíte completa PASS. NOT_RUN: GDELT, YouTube, Windows. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner revisar o PR da sessão 02.
