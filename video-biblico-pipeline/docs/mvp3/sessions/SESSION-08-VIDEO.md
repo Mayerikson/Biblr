@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. Antes, ela tinha recebido 3,5 e 3,8. As cenas 2 a 6, 8 e 9 não foram feitas.
+**Status: PARTIAL.** O lote 1, com a cena 7, foi aprovado com **nota 4** do Founder na revisão 3. O lote 2, com as cenas 8 e 9, está pronto e espera as notas. As cenas 2 a 6 não foram feitas.
 
 | Item | Valor |
 |---|---|
@@ -12,6 +12,52 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 | Independência | `independent: false`: o Claude escreveu o código, conferiu e fez este relatório |
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
+
+## Lote 2: cenas 8 e 9
+
+![Seis momentos da cena 8](../evidence/s08-video/folha-cena-8.jpg)
+
+![Seis momentos da cena 9](../evidence/s08-video/folha-cena-9.jpg)
+
+**Cena 8.** Abrão está no ponto onde parou na cena 7, agora sozinho. O quadro inteiro clareia e volta ao normal na pausa. O vento cresce junto: véu, faixa, manto e copa respondem, e folhas se soltam. Ele ergue um pouco o rosto. A câmera se aproxima devagar.
+
+- **Sem forma nem fonte de luz:** a claridade é um número só por quadro. Todo ponto da imagem passa pela mesma conta, e a sombra das bordas some junto.
+- Sem raio, terra destacada, multidão ou símbolo.
+
+**Cena 9.** Abrão assenta uma pedra que já tem nas mãos, abaixa-se, pega outra, carrega e assenta, e repete. A última fica no lugar aos 3,35 s; a fala estimada acaba aos 3,5 s. A câmera para, e o vento continua até o último quadro.
+
+- **Altar:** 11 pedras brutas, com 60% da altura de Abrão, como propôs a sessão 07. Tem 251 px de altura no fim, ou 51 px no celular em pé.
+- Sem animal, fogo, sangue ou inscrição.
+
+| Diferença do manifesto | Motivo |
+|---|---|
+| **A cena 9 abre com 8 pedras assentadas**; Abrão coloca 3 | Em 3,5 s não cabem 11 pedras num ritmo crível |
+| **Pedras soltas ao lado dele** | Não estão no manifesto; são de onde ele tira as pedras |
+| **Altar a leste do ponto** | A árvore ficou a oeste, na cena 7 |
+| Câmera da cena 9 | De 1,34 a 1,48 grau, e não de 1,3 a 1,7, para o altar continuar grande |
+| Câmera da cena 8 | Um pouco mais aberta, para a copa caber inteira |
+| Folhas que se soltam | Acrescentadas, para dar movimento à cena quase parada |
+
+O aviso, as etiquetas e os nomes de lugar não aparecem nas cenas 8 e 9, como no manifesto. O ponto de Siquém fica, sem nome.
+
+| Medida | Cena 8 | Cena 9 |
+|---|---:|---:|
+| Duração | 6,6 s | 4,9 s |
+| Render, em duas execuções | 43 e 46 s | 34 e 37 s |
+| Memória no render | 219 e 293 MB | 215 e 287 MB |
+| Arquivo | 6,0 MB | 3,6 MB |
+| Se aprovada, render por segundo aceito, com a repetição | 13 s | 14 s |
+
+Gasto: R$ 0. Quadros idênticos nas duas execuções. O mapa é o mesmo da cena 7.
+
+**Contraevidências do lote 2**
+
+- **Abrão não anda na cena 8.** O movimento é vento, folhas, rosto, luz e câmera. É a cena com mais risco de parecer parada.
+- Na cena 9, uma pedra a cada 1,35 s é um ritmo rápido para pedras desse tamanho.
+- A legenda da cena 8 se divide em "O Senhor aparece a Abrão e". O "e" sobra no fim da linha. É a regra do motor, que não mudei.
+- Do corte da cena 8 para a 9, o altar já surge com duas fiadas.
+- Os braços, ao carregar, parecem tubos lisos, sem dobra de tecido.
+- No celular em pé, o altar e o gesto são claros. O rosto e as folhas soltas quase somem.
 
 ## Revisão 3: correção autorizada, nota 4
 
@@ -68,7 +114,7 @@ Pela regra do AVP, esta era a única correção.
 | Lote | Cenas | Risco novo | Duração | Render previsto | Gasto | Estado |
 |---|---|---|---:|---:|---:|---|
 | 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **Aprovado, nota 4 na revisão 3** |
-| 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | Não iniciado |
+| 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | **Feito, sem nota** |
 | 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | Não iniciado |
 | 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Não iniciado |
 
@@ -83,9 +129,14 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | 1 | 7,4 s | **4**, dada em 25/12/2026, na sessão 07 | Clipe de 10,4 s, anexo da sessão 07. Não foi alterado |
 | 7 | 4,8 s | **3,5** na revisão 1; **3,8** na revisão 2; **4** na revisão 3 | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
+| 8 | 6,6 s | **Pendente** | `cena-8.mp4`, anexo da conversa da sessão 08 |
+| 9 | 4,9 s | **Pendente** | `cena-9.mp4`, anexo da conversa da sessão 08 |
+
 - SHA-256 de `cena-7.mp4`: `0afb14a3f7bd3d843f0ccf748f7a608cba242697b2b8fbde3b37b33b58a11268`.
 - O repositório não versiona MP4. O código refaz o clipe.
-- **Soma:** 12,2 s de 55,0 s. A cena 7 tem exatamente os 144 quadros do manifesto.
+- `cena-8.mp4`: `1056efb56a05a606a0ee279daa9a62f151f77b7c8aeced48635e397d46dc99ab`.
+- `cena-9.mp4`: `2bbfb442c08781c9aab41a218cc065c31aab5eddac901a3f454ab1e51228435c`.
+- **Soma:** 23,7 s de 55,0 s, dos quais 12,2 s aprovados. Cada cena tem exatamente os quadros do manifesto.
 - A cena 1 ainda precisa ser cortada em 7,4 s na montagem; os 3 s finais eram só do teste.
 
 ## 3. O que mudou, ponto por ponto
@@ -99,7 +150,7 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | Avisos | Nenhum nesta cena: o manifesto põe os dois nas cenas 1 e 2 |
 | Etiquetas | Nenhuma: os nomes foram citados primeiro na cena 1 |
 
-Os pontos sobre as cenas 4, 5, 8 e 9 ficam para os próximos lotes.
+As cenas 8 e 9 estão na seção do lote 2. Os pontos sobre as cenas 4 e 5 ficam para os próximos lotes.
 
 ## 4. Diferenças em relação ao manifesto
 
@@ -174,6 +225,7 @@ Reaproveitei o leitor de dados e o desenho de `scripts/mvp3_atlas.py`, as contas
 | Só havia figura de perfil | A mesma pessoa em três quartos, com os mesmos dados de cor e roupa |
 | Nenhum objeto tinha desenho | O carvalho, com copa em tufos que balançam |
 | O mapa era sempre o largo | Mapa escolhido pela cena, com um arquivo de paisagem para as cenas 7, 8 e 9 |
+| Não havia luz, vento variável nem altar | Claridade igual no quadro, força do vento por tempo, e pedras com as mãos de quem as leva |
 | O mapa salvo não percebia mudança nos dados | O nome do arquivo agora depende dos dados |
 
 Nenhum programa novo. Nada em `vbp/` mudou.
@@ -191,18 +243,19 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 
 ## 10. Verificação
 
-- `conferir` na cena 7: PASS nos 144 quadros. Confere câmera, nomes, figuras, árvore, ponto e zona da legenda.
-- Cinco versões estragadas de propósito: todas recusadas.
+- `conferir` nas cenas 7, 8 e 9: PASS em todos os quadros. Confere câmera, nomes, figuras, árvore, ponto e zona da legenda.
+- Nove versões estragadas de propósito: todas recusadas.
+- **Cena 7 preservada:** refeita com o código do lote 2, saiu idêntica à que recebeu nota 4.
 - **Cena 1 preservada:** refiz o clipe com o código novo e saiu idêntico ao que recebeu a nota, inclusive o MP4.
-- Suíte completa: PASS, 2.205 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa: PASS, 2.212 testes e 183 subtestes, Linux, Python 3.13.
 - Vi amostras de todo o clipe, tiradas do MP4 final, também a 390 px.
 - CI até `9ac7be0`, com o código da revisão 3: PASS nos quatro checks.
 
-**NOT_RUN:** celular real, Windows, voz, som, cenas 2 a 6, 8 e 9, mapa de Harã, revisão independente. O CI não desenha a cena; confere só os dados.
+**NOT_RUN:** notas das cenas 8 e 9, celular real, Windows, voz, som, cenas 2 a 6, mapa de Harã, revisão independente. O CI não desenha a cena; confere só os dados.
 
 ## 11. Mudanças
 
-- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 11 testes novos.
+- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 18 testes novos.
 - `docs/mvp3/evidence/s08-video/`: dados da cena, do mapa, medições e folha de imagens.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 
@@ -219,4 +272,4 @@ Rollback: reverter a PR.
 
 Nenhum bloqueio técnico. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder integra a PR do lote 1.
+**Próxima ação única:** o Founder assiste às cenas 8 e 9 e dá uma nota a cada uma.
