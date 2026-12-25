@@ -2,7 +2,7 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O lote 1, com a cena 7, está pronto e espera a nota do Founder. As cenas 2 a 6, 8 e 9 não foram feitas.
+**Status: PARTIAL.** O lote 1, com a cena 7, recebeu **nota 3,5** do Founder. A correção está pronta e espera a segunda nota. As cenas 2 a 6, 8 e 9 não foram feitas.
 
 | Item | Valor |
 |---|---|
@@ -13,11 +13,26 @@ Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`
 
 ![Seis momentos da cena 7](../evidence/s08-video/folha-cena-7.jpg)
 
+## Revisão 2: resposta do Founder
+
+| Campo | Registro |
+|---|---|
+| Nota da revisão 1 | **3,5**, dada pelo Founder em 25/12/2026. Abaixo de 4: não aprovada |
+| Motivo, nas palavras dele | "o problema é que os personagens andam de lado" (erros de digitação corrigidos) |
+
+**Causa:** a rota desce no mapa, mas as figuras estavam de perfil. Elas iam para baixo olhando para a esquerda.
+
+**Correção:** Abrão, Sarai e Ló têm agora um desenho de três quartos, de frente para quem assiste e no rumo da rota. Os pés avançam para baixo, e braços, joelhos e barra do manto acompanham o passo. Cores, véus, barbas, faixas e bolsa são os mesmos. Mapa, rota, câmera, árvore, tempos e pontos de parada não mudaram.
+
+**Limite:** o cajado de Terá não tem esse desenho, e o código recusa a cena se ele for pedido. A cena 6 também desce o mapa e deve usar esta vista. A cena 1 segue de perfil, como foi aprovada.
+
+Pela regra do AVP, esta é a única correção. Se a segunda nota ficar abaixo de 4, paro.
+
 ## 1. Plano de lotes
 
 | Lote | Cenas | Risco novo | Duração | Render previsto | Gasto | Estado |
 |---|---|---|---:|---:|---:|---|
-| 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **Feito, sem nota** |
+| 1 | 7 | Mapa de Siquém, carvalho, figuras que chegam e param | 4,8 s | 24 a 48 s | R$ 0 | **3,5; corrigido, aguarda nota** |
 | 2 | 8 e 9 | Luz no quadro inteiro, altar pedra a pedra | 6,6 + 4,9 s | 59 a 114 s | R$ 0 | Não iniciado |
 | 3 | 2, 3 e 4 | Mapa de Harã, Terá some, Abrão se vira | 3,5 + 3,2 + 9,7 s | 83 a 163 s | R$ 0 | Não iniciado |
 | 4 | 5 e 6 | Formas de família, saída de Harã | 8,1 + 6,8 s | 76 a 147 s | R$ 0 | Não iniciado |
@@ -31,9 +46,9 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | Cena | Duração | Nota do Founder | Onde baixar |
 |---|---:|---|---|
 | 1 | 7,4 s | **4**, dada em 25/12/2026, na sessão 07 | Clipe de 10,4 s, anexo da sessão 07. Não foi alterado |
-| 7 | 4,8 s | **Pendente** | `cena-7.mp4`, anexo da conversa da sessão 08 |
+| 7 | 4,8 s | **3,5** na revisão 1; revisão 2 pendente | `cena-7.mp4`, anexo da conversa da sessão 08 |
 
-- SHA-256 de `cena-7.mp4`: `2ec5aec42d37362840759ffefea483285b64266fafd1ea37cde2c696865273d1`.
+- SHA-256 de `cena-7.mp4`: `c55383560ceda17479950e3d2379923190bbd64f7b2f94f207c18622f59e8c90`.
 - O repositório não versiona MP4. O código refaz o clipe.
 - **Soma:** 12,2 s de 55,0 s. A cena 7 tem exatamente os 144 quadros do manifesto.
 - A cena 1 ainda precisa ser cortada em 7,4 s na montagem; os 3 s finais eram só do teste.
@@ -43,7 +58,7 @@ O plano foi enviado ao Founder na conversa antes do clipe. Ele tinha indicado a 
 | Ponto pedido | Na cena 7 |
 |---|---|
 | Movimento real | As três figuras andam com passos, freiam e param. O pé apoiado não sai do lugar no mapa, conferido em todos os quadros. As folhas, o manto e a água se movem até o fim |
-| Continuidade | Abrão, Sarai e Ló usam o mesmo desenho da cena 1, lido do mesmo arquivo. Mesma letra, rota, legenda e ordem de marcha |
+| Continuidade | Abrão, Sarai e Ló usam as cores e a aparência da cena 1, lidas do mesmo arquivo, agora em três quartos. Mesma letra, rota, legenda e ordem de marcha |
 | Carvalho junto de Siquém | A 0,12 grau do ponto, com a copa por cima dele. No manifesto, eram 0,15 grau, do outro lado |
 | Fora da zona da legenda | A zona começa em 788 px. O ponto fica no máximo em 765 px e o pé da árvore em 746 px |
 | Avisos | Nenhum nesta cena: o manifesto põe os dois nas cenas 1 e 2 |
@@ -71,15 +86,15 @@ O manifesto e o roteiro não mudaram. Os ajustes estão em [`cena-7.json`](../ev
 
 | Medida | Cena 7 | Cena 1 (sessão 07) |
 |---|---:|---:|
-| Render | 23 e 24 s, em duas execuções | 54 s |
-| Por quadro | 0,16 s | 0,17 s |
-| Memória no render | 213 MB no Python e 287 MB no FFmpeg, picos separados | 230 e 287 MB |
+| Render | 24 e 25 s, em duas execuções | 54 s |
+| Por quadro | 0,17 s | 0,17 s |
+| Memória no render | 220 MB no Python e 284 MB no FFmpeg, picos separados | 230 e 287 MB |
 | Arquivo | 6,4 MB | 14,8 MB |
 | Repetição | Quadros idênticos nas duas execuções | Idênticos |
 
 **Memória do mapa de Siquém: a estimativa de 1,6 GB estava alta.** Medi **1,24 GB** em três execuções, com 4554 x 3600 pontos e cerca de 4 s cada. É o código da sessão 07, na área do manifesto.
 
-**Custo por segundo aceito: indefinido até a nota.** Se a cena 7 for aprovada, serão 4,8 s a R$ 0, com 4,9 s de render por segundo aceito. Contando a primeira versão, descartada, e as repetições, foram 96 s de render, ou 20 s por segundo aceito. A conta não inclui amostras, desenvolvimento nem o tempo do Founder, que não foi medido.
+**Custo por segundo aceito: indefinido até a nota.** Se a cena 7 for aprovada, serão 4,8 s a R$ 0, com 5,2 s de render por segundo aceito. Contando as versões não aceitas e as repetições, foram 146 s de render, ou 30 s por segundo aceito. A conta não inclui amostras, desenvolvimento nem o tempo do Founder, que não foi medido.
 
 **Ressalva:** o código pede compressão "medium, crf 18", mas este ambiente trocou por "veryfast, crf 15". Em outra máquina, tempo e tamanho mudam.
 
@@ -104,6 +119,8 @@ Fiz `cena-7-celular-390.mp4`, com 390 px de largura, que simula o celular em pé
 - O nome Siquém cruza o traço do Jordão.
 - A direita do quadro fica quase vazia, só com dunas.
 - Depois que Ló para, sobra 0,5 s com pouca ação: vento, folhas e água.
+- De frente, as figuras ficam mais largas e se encostam: Abrão cobre parte de Sarai, e Sarai cobre parte de Ló.
+- As figuras mudam de perfil, na cena 1, para três quartos aqui.
 - A copa cobre um trecho do litoral, e Abrão, ao parar, cobre parte do tronco.
 - Descartei uma primeira versão, já enviada na conversa: nela o carvalho estava a 0,16 grau do ponto, mais longe que no manifesto.
 - A nota desta cena não valerá para o altar, a luz da cena 8 nem as formas da cena 5.
@@ -115,6 +132,7 @@ Reaproveitei o leitor de dados e o desenho de `scripts/mvp3_atlas.py`, as contas
 | Lacuna comprovada | O que entrou |
 |---|---|
 | O código só sabia "andar" | Chegar, frear e parar com os dois pés no chão |
+| Só havia figura de perfil | A mesma pessoa em três quartos, com os mesmos dados de cor e roupa |
 | Nenhum objeto tinha desenho | O carvalho, com copa em tufos que balançam |
 | O mapa era sempre o largo | Mapa escolhido pela cena, com um arquivo de paisagem para as cenas 7, 8 e 9 |
 | O mapa salvo não percebia mudança nos dados | O nome do arquivo agora depende dos dados |
@@ -137,15 +155,15 @@ O SHA-256 de cada mapa e fonte é o mesmo da sessão 07. O crédito à Pleiades 
 - `conferir` na cena 7: PASS nos 144 quadros. Confere câmera, nomes, figuras, árvore, ponto e zona da legenda.
 - Cinco versões estragadas de propósito: todas recusadas.
 - **Cena 1 preservada:** refiz o clipe com o código novo e saiu idêntico ao que recebeu a nota, inclusive o MP4.
-- Suíte completa: PASS, 2.202 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa: PASS, 2.204 testes e 183 subtestes, Linux, Python 3.13.
 - Vi amostras de todo o clipe, tiradas do MP4 final, também a 390 px.
-- CI: ver os checks da PR.
+- CI da revisão 1 (`7d0aece`): PASS nos quatro checks. Revisão 2: ver os checks do commit.
 
-**NOT_RUN:** nota do Founder para a cena 7, celular real, Windows, voz, som, cenas 2 a 6, 8 e 9, mapa de Harã, revisão independente. O CI não desenha a cena; confere só os dados.
+**NOT_RUN:** nota do Founder para a revisão 2 da cena 7, celular real, Windows, voz, som, cenas 2 a 6, 8 e 9, mapa de Harã, revisão independente. O CI não desenha a cena; confere só os dados.
 
 ## 11. Mudanças
 
-- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 8 testes novos.
+- `scripts/mvp3_atlas.py` e `tests/test_mvp3_atlas.py`, com 10 testes novos.
 - `docs/mvp3/evidence/s08-video/`: dados da cena, do mapa, medições e folha de imagens.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 
@@ -157,10 +175,10 @@ Rollback: reverter a PR.
 
 | Risco | Tratamento |
 |---|---|
-| Nota abaixo de 4 | Uma correção e nova nota. Abaixo de 4 de novo: parar, pela regra do AVP |
+| Segunda nota abaixo de 4 | Parar, pela regra do AVP. A correção permitida já foi usada |
 | Com a voz real, o tempo da cena muda | A chegada está em segundos; reajustar e conferir na sessão 09 |
 | Aviso do nome termina na cena 2 | O lote 3 precisa continuar a faixa sem salto |
 
 Nenhum bloqueio. A sessão 09 não foi iniciada.
 
-**Próxima ação única:** o Founder assiste a `cena-7.mp4` e dá a nota.
+**Próxima ação única:** o Founder assiste à revisão 2 de `cena-7.mp4` e dá a segunda nota.

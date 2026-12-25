@@ -39,6 +39,7 @@ STAND = .35          # parado: quanto um pé fica à frente do outro, em meias p
 # o que este arquivo sabe desenhar; o resto é recusado, nunca trocado por outra coisa
 ACTIONS = {"andar", "andar e parar", "andar e parar junto à árvore"}
 OBJECTS = {"carvalho"}
+VIEWS = {"perfil", "tres_quartos"}  # perfil para rota deitada na tela; três quartos para quem desce o mapa
 EUPHRATES = ["Firat", "Al Furat", "Euphrates"]
 
 
@@ -66,6 +67,10 @@ def join(data: dict, test: dict) -> dict:
     land = test["paisagem"]
     if "arquivo" in land:  # mapa de perto: um só arquivo para as cenas que dividem o lugar
         land = json.loads((ROOT / land["arquivo"]).read_text(encoding="utf-8"))
+    if change["figuras"].get("vista", "perfil") not in VIEWS:
+        raise ValueError(f"cena {scene['id']}: vista sem desenho")
+    if change["figuras"].get("vista") == "tres_quartos" and any(people[f["id"]]["desenho"]["cajado"] for f in scene["figuras"]):
+        raise ValueError(f"cena {scene['id']}: o cajado ainda não tem desenho de três quartos")
     tail = data["teste"]["cauda_s"] if data["teste"]["cena"] == scene["id"] else 0
     stops, notices = change["figuras"].get("percurso", {}), change.get("avisos", {"itens": [], "recolhe_s": 1, "altura_uma_linha": 0})
     if any(("parar" in f["acao"]) != (f["id"] in stops) for f in scene["figuras"]):
@@ -83,6 +88,7 @@ def join(data: dict, test: dict) -> dict:
         "rotulos": change["rotulos"]["itens"], "paisagem": land, "objetos": change.get("objetos", {}).get("itens", []),
         "etiquetas": change["etiquetas"] if change["etiquetas"]["ligadas"] else None,
         "altura": change["figuras"]["altura_graus"], "olhar": -1 if change["figuras"]["olhar"] == "esquerda" else 1,
+        "vista": change["figuras"].get("vista", "perfil"),
         "figuras": [{"id": f["id"], "nome": people[f["id"]]["nome"], "atraso": change["figuras"]["atraso"][f["id"]],
                      "dita_s": _spoken(cues, people[f["id"]]["nome"]) if change["etiquetas"]["ligadas"] else None, "percurso": stops.get(f["id"]),
                      "desenho": {**people[f["id"]]["desenho"], **_looks(test)[f["id"]]}} for f in scene["figuras"]]}
@@ -652,10 +658,11 @@ class Atlas:
         image = g0.over(image, layer)
         people = walkers(self.scene, self.path, view)
         cast = sorted([(p["y"], "pessoa", p) for p in people] + [(0 if o.get("atras_das_figuras") else o["y"], o["id"], o) for o in things(self.scene, view)], key=lambda q: q[0])
-        for kind, group in itertools.groupby(cast, key=lambda q: q[1]):  # cada grupo tem a própria borda de papel
+        alone = self.scene["vista"] != "perfil"  # de frente, os braços se encostam: cada pessoa com a sua borda
+        for (kind, _), group in itertools.groupby(cast, key=lambda q: (q[1], alone and q[2]["id"])):  # borda de papel por grupo
             _, c, layer = g0.surf(w, h)
             for _, _, p in group:
-                {"pessoa": self._figure, "carvalho": self._oak}[kind](c, p, second)
+                {"pessoa": self._figure if self.scene["vista"] == "perfil" else self._figure_front, "carvalho": self._oak}[kind](c, p, second)
             image = self._cutout(image, layer, 5)
         image = ((image.astype(np.uint16) * self.vignette) >> 8).astype(np.uint8)
         if self.scene["etiquetas"]:
@@ -942,6 +949,205 @@ class Atlas:
             c.fill()
         else:
             arm(swing, 1.2)
+        c.restore()
+
+    def _figure_front(self, c, p, second):
+        """A mesma pessoa vista de três quartos, de frente para quem assiste: para quem desce o mapa.
+
+        x positivo é o lado para onde ela anda. Os pés vêm da mesma conta do perfil, com um afastamento fixo entre eles.
+        """
+        look, d, size = self.scene["olhar"], p["desenho"], p["px"]
+        still, turn = p.get("para", 0), 2 * math.pi * p["ciclo"]
+        coat, skin, veil = d["cor"], (.56, .37, .23), d["veu"]
+        wind = lambda n, a: a * math.sin(second * 3.1 + n + p["atraso"] * 40)  # noqa: E731
+
+        def tone(colour, k, a=1.0):
+            return tuple(min(1, v * k) for v in colour) + (a,)
+
+        # pé 0 é o do lado de trás (x negativo), mais perto de quem assiste
+        feet = [((fx - p["x"]) / size * look + side * .052, (fy - p["y"]) / size - side * .016 - lift)
+                for (fx, fy, lift, _), side in zip(p["pes"], (-1, 1))]
+        stride = math.cos(turn) * (1 - still)  # 1 = pé 0 à frente
+        bob = (.012 * math.cos(2 * turn) + .004) * (1 - still) + still * .004 * math.sin(second * 1.9 + p["atraso"] * 60)
+        sway = -.011 * math.sin(turn) * (1 - still) + still * .004 * math.sin(second * 1.1 + p["atraso"] * 30)
+        c.save()
+        c.translate(p["x"], p["y"])
+        c.scale(size * look, size)
+        c.set_line_cap(1)
+        c.set_line_join(1)
+        for n in sorted((0, 1), key=lambda i: feet[i][1]):  # pernas e sandálias, a de trás primeiro
+            fx, fy = feet[n]
+            dark = 1 if n == 0 else .8
+            c.set_source_rgba(*tone(skin, dark))
+            c.set_line_width(.052)
+            c.move_to((-.045 if n == 0 else .050) + sway, -.30)
+            c.line_to(fx, fy - .045)
+            c.stroke()
+            c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
+            c.set_line_width(.050)
+            c.move_to(fx - .004, fy - .030)
+            c.line_to(fx + .022, fy - .012)
+            c.stroke()
+            c.set_source_rgba(*tone(skin, 1.12 * dark))
+            c.set_line_width(.026)
+            c.move_to(fx + .006, fy - .030)
+            c.line_to(fx + .024, fy - .016)
+            c.stroke()
+            c.set_source_rgba(.20 * dark, .11 * dark, .06 * dark, 1)
+            c.set_line_width(.012)
+            c.move_to(fx - .006, fy - .014)
+            c.line_to(fx + .034, fy - .030)
+            c.stroke()
+        c.translate(sway, bob)
+
+        def arm(side, push, dark):
+            """Braço ao lado do corpo; push > 0 leva a mão para a frente, isto é, para baixo e para x positivo."""
+            x, y = side * .118 + .004, -.755
+            ex, ey = x + side * .030 + push * .020, y + .165
+            hx, hy = ex - side * .012 + push * .055, ey + .140 - max(0, push) * .035
+            c.set_source_rgba(*tone(skin, 1.1 * dark))
+            c.arc(hx, hy + .012, .024, 0, 7)
+            c.fill()
+            for wide, light in ((.084, .55), (.072, 1.42)):
+                c.set_source_rgba(*tone(coat, light * dark))
+                c.set_line_width(wide)
+                c.move_to(x, y)
+                c.curve_to(x + side * .012, y + .06, ex, ey - .05, ex, ey)
+                c.line_to(hx, hy - .022)
+                c.stroke()
+
+        # os pés se cruzam na passada: a barra troca de pé aos poucos, sem salto
+        part = story.ease((feet[1][0] - feet[0][0]) / .24 + .5)
+        ax, bx = sorted(f[0] for f in feet)
+        ay, by = (feet[i][1] * part + feet[1 - i][1] * (1 - part) for i in (0, 1))
+        ahead = [max(0, stride * k) for k in (1, -1)]
+        arm(1, stride, .80)
+
+        def robe(colour, hem, room, light):
+            """Manto de frente: ombros largos, cintura marcada e barra que sobe e desce com cada pé."""
+            lo, hi = min(ax, -.05) * room - .066, max(bx, .05) * room + .066
+            hl, hr = hem + ay * .85, hem + by * .85
+            c.move_to(-.045, -.845)
+            c.curve_to(-.10, -.835, -.145, -.815, -.150, -.745)
+            c.curve_to(-.145, -.62, -.112, -.55, -.112, -.455)
+            c.curve_to(-.125, -.34, lo, -.24, lo + wind(1, .008), hl)
+            c.curve_to(lo * .55, hl + .036, ax * .3, hl + .030, (ax + bx) / 2 * room, (hl + hr) / 2 + .012)
+            c.curve_to(bx * .5, hr + .034, hi * .7, hr + .030, hi + wind(2, .006), hr)
+            c.curve_to(hi, -.24, .122, -.34, .110, -.455)
+            c.curve_to(.112, -.55, .142, -.62, .142, -.745)
+            c.curve_to(.138, -.815, .10, -.835, .055, -.845)
+            c.close_path()
+            self._blend(c, -.16, 0, .16, 0, (0, *tone(colour, light * .66)), (.42, *tone(colour, light)), (.72, *tone(colour, light * 1.30)), (1, *tone(colour, light * .92)))
+            c.fill_preserve()
+            self._blend(c, 0, -.6, 0, 0, (0, 0, 0, 0, 0), (1, .02, .01, .03, .34))
+            c.fill_preserve()
+            c.save()
+            c.clip()  # nenhuma dobra passa da barra
+
+            def fold(x0, y0, x1, y1, wide, bend, shade):
+                c.move_to(x0, y0)
+                c.curve_to(x0 + bend, y0 + (y1 - y0) * .35, x1 - bend * .5, y0 + (y1 - y0) * .7, x1 + wide, y1)
+                c.line_to(x1 - wide, y1)
+                c.curve_to(x1 - wide - bend * .5, y0 + (y1 - y0) * .7, x0 + bend, y0 + (y1 - y0) * .35, x0, y0)
+                c.set_source_rgba(*shade)
+                c.fill()
+
+            deep, shine = (.03, .01, .03, .42), tone(colour, light * 2.0, .5)
+            fold(-.060, -.43, lo * .72, hl, .015, .01, deep)
+            fold(.004, -.42, (ax + bx) / 2 * room, (hl + hr) / 2, .020, 0, deep)
+            fold(.062, -.43, hi * .74, hr, .015, -.01, deep)
+            for x, y, k in ((ax * room, hl, ahead[0] * part + ahead[1] * (1 - part)), (bx * room, hr, ahead[1] * part + ahead[0] * (1 - part))):  # o joelho da frente empurra o pano
+                fold(x * .5, -.42, x, y, .012 + .016 * k, .006, shine)
+            fold(-.030, -.80, -.012, -.47, .011, .02, deep)
+            fold(.050, -.80, .020, -.47, .010, -.02, deep)
+            c.restore()
+
+        if d.get("tunica"):
+            robe(d["tunica"], -.085, .92, 1.0)
+            robe(coat, -.32, .62, 1.6)
+        else:
+            robe(coat, -.075, .95, 1.42)
+        c.set_source_rgba(*d["faixa"], 1)
+        c.set_line_width(.036)
+        c.move_to(-.108, -.468)
+        c.curve_to(-.05, -.440, .05, -.440, .106, -.466)
+        c.stroke()
+        c.set_line_width(.018)
+        for n, x in enumerate((.030, .050)):
+            c.move_to(.036, -.450)
+            c.curve_to(x, -.40, x + wind(3 + n, .010), -.36, x + wind(4 + n, .014), -.30 - .03 * n)
+            c.stroke()
+        if d.get("bolsa"):
+            c.set_source_rgba(.30, .17, .08, 1)
+            c.set_line_width(.017)
+            c.move_to(.085, -.815)
+            c.line_to(-.125, -.44)
+            c.stroke()
+        arm(-1, -stride, 1.0)
+        if d.get("bolsa"):
+            c.save()
+            c.translate(-.135, -.41)
+            c.rotate(.16 * math.sin(turn) * (1 - still))
+            c.move_to(-.060, -.045)
+            c.curve_to(-.080, .06, .065, .07, .058, -.045)
+            c.close_path()
+            c.set_source_rgba(.52, .32, .15, 1)
+            c.fill_preserve()
+            c.set_source_rgba(.17, .09, .04, 1)
+            c.set_line_width(.010)
+            c.stroke()
+            c.restore()
+        # cabeça: véu por trás, rosto liso, barba e as duas abas do véu na frente
+        long = d.get("veu_longo")
+        fall = .40 if long else .17
+        c.save()
+        c.translate(.012, -.910)
+        c.move_to(0, -.090)
+        c.curve_to(-.085, -.090, -.100, -.02, -.100, .05)
+        c.curve_to(-.105, .10, -.125, .12, -.120, .15)
+        c.line_to(.120, .15)
+        c.curve_to(.125, .12, .108, .10, .102, .05)
+        c.curve_to(.104, -.02, .085, -.090, 0, -.090)
+        c.close_path()
+        c.set_source_rgba(*tone(veil, .62 if d["barba"] else .84))
+        c.fill()
+        c.save()
+        c.translate(.016, .010)
+        c.scale(.056, .068)
+        c.arc(0, 0, 1, 0, 7)
+        c.restore()
+        self._blend(c, -.045, 0, .075, 0, (0, *tone(skin, .74)), (.6, *tone(skin, 1.15)), (1, *tone(skin, 1.0)))
+        c.fill()
+        if d["barba"]:
+            tall = d["barba_tamanho"]
+            c.move_to(-.040, .012)
+            c.curve_to(-.044, .055, -.030, .06 + tall * .55, .016 + wind(7, .005), .058 + tall)
+            c.curve_to(.060, .06 + tall * .55, .076, .055, .072, .012)
+            c.curve_to(.058, .040, .040, .036, .018, .036)
+            c.curve_to(-.004, .036, -.024, .040, -.040, .012)
+            c.close_path()
+            c.set_source_rgba(*tone(d["barba"], 1))
+            c.fill_preserve()
+            c.set_source_rgba(.1, .06, .04, .35)
+            c.set_line_width(.006)
+            c.stroke()
+        for side, light in ((1, .90), (-1, 1.10)):  # abas, uma de cada lado do rosto
+            edge = .070 if side > 0 else -.040
+            c.move_to(.012, -.094)
+            c.curve_to(side * .060 + .01, -.096, side * .098, -.055, side * .100, .02)
+            c.curve_to(side * .102, .08, side * .128, .10, side * .122 + wind(5 + side, .008), .10 + fall)
+            c.curve_to(side * .095, .125 + fall, side * .075, .115 + fall, side * .058 + wind(6 + side, .010), .10 + fall * .92)
+            c.curve_to(side * .060, .10, edge, .07, edge, .01)
+            c.curve_to(edge, -.030, side * .022 + .014, -.052, .012, -.054)
+            c.close_path()
+            self._blend(c, side * .13, 0, edge, 0, (0, *tone(veil, .74 * light)), (1, *tone(veil, 1.08 * light)))
+            c.fill()
+        c.set_source_rgba(*d["faixa"], 1)
+        c.set_line_width(.017)
+        c.move_to(-.088, -.030)
+        c.curve_to(-.045, -.060, .055, -.062, .092, -.034)
+        c.stroke()
+        c.restore()
         c.restore()
 
     def _oak(self, c, p, second):

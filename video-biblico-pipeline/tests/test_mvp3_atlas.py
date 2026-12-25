@@ -156,3 +156,18 @@ def test_who_stops_needs_a_place_to_stop():
     del test["ajustes"]["figuras"]["percurso"]["lo"]
     with pytest.raises(ValueError, match="precisa de percurso"):
         atlas.join(data, test)
+
+
+def test_who_walks_down_the_map_is_drawn_facing_the_way():
+    data, test = lote()
+    assert atlas.join(data, test)["vista"] == "tres_quartos" and atlas.load()["vista"] == "perfil"
+    test["ajustes"]["figuras"]["vista"] = "costas"
+    with pytest.raises(ValueError, match="vista sem desenho"):
+        atlas.join(data, test)
+
+
+def test_the_staff_has_no_front_drawing_yet():
+    data, test = parts()
+    test["ajustes"]["figuras"]["vista"] = "tres_quartos"
+    with pytest.raises(ValueError, match="cajado"):
+        atlas.join(data, test)
