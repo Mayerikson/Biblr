@@ -2,49 +2,57 @@
 
 Data: 25/12/2026. Entrega ativa: BIBLR-MVP3-ENGINE-001, ACTIVE no AVP (`e781eba`). Classificação: IN-SCOPE.
 
-**Status: PARTIAL.** O roteiro de Abraão existe, passou na conferência por código e espera a leitura do Founder. A história da garrafa, com o modelo real, foi recusada nas duas tentativas: o Gemma contou os fatos certos, e a regra de palavras do motor foi rígida demais. Parei ali, como combinado.
+**Status: PASS proposto, com uma pendência.** O Founder aprovou o roteiro de Abraão em 25/12/2026, com três ajustes já aplicados. Vale quando ele integrar a PR. A pendência é a regra de palavras que recusou a garrafa com o modelo real; por decisão dele, fica para depois.
 
 | Item | Valor |
 |---|---|
 | SHA inicial | `d1cc304` (`main`, com a PR #361 integrada) |
-| SHA final | O do merge, se o Founder integrar |
+| Primeira parte | PR #362, integrada pelo Founder às 11:04 (`48b22d4`), com o texto do Gemma sem ajustes |
+| Ajustes | Na PR seguinte, com esta versão do relatório |
+| SHA final | O do merge da PR dos ajustes, se o Founder integrar |
 | Gasto | R$ 0 |
 | Chamadas ao modelo | Abraão: 1 de 2. Garrafa: 2 de 2 |
 | Execução | [51794685726](https://github.com/Mayerikson/Biblr/actions/runs/51794685726), Gemma 4 12B (`6114515d63c1`), 9 min no total |
 | Independência | `independent: false`: o Claude escreveu o código, as listas de fatos, os testes e este relatório |
 
-## 1. Roteiro
+## 1. Roteiro final
 
-Texto do Gemma 4 12B, primeira tentativa, sem edição. **Aprovação do Founder pendente.**
+Arquivo: [`roteiro-final.json`](../evidence/s05-roteiro/roteiro-final.json).
 
 **Título:** A viagem de Abraão começou com o pai dele. **Capa:** PAROU EM HARÃ.
 
 | Fato | Narração |
 |---|---|
-| F1 | Tera sai de Ur dos caldeus rumo a Canaã. Abrão, Sarai e Ló acompanham a viagem. |
-| F2 | Eles chegam a Harã e moram ali. |
-| F3 | Tera morre em Harã. |
-| F4 | Deus manda Abrão deixar sua terra, parentes e a casa do pai. Ele deve ir à terra que Deus mostrará. |
-| F5 | Deus promete fazer dele uma grande nação. Ele abençoará nele todas as famílias da terra. |
+| F1 | Terá sai de Ur dos caldeus rumo a Canaã, com Abrão, Sarai e Ló. |
+| F2 | Chegam a Harã e moram ali. |
+| F3 | Terá morre em Harã. |
+| F4 | Deus manda Abrão deixar terra, parentes e a casa do pai. Deve ir à terra que Deus mostrará. |
+| F5 | Deus promete fazer dele uma grande nação e abençoar nele todas as famílias da terra. |
 | F6 | Aos setenta e cinco anos, Abrão parte de Harã com Sarai e Ló. |
-| F7 | Ele atravessa Canaã até Siquém, junto ao carvalho de Moré. |
-| F8 | O Senhor aparece a Abrão e promete dar aquela terra à sua descendência. |
+| F7 | Atravessa Canaã até Siquém, junto ao carvalho de Moré. |
+| F8 | O Senhor aparece a Abrão e promete aquela terra à sua descendência. |
 | F9 | Abrão constrói ali um altar ao Senhor. |
 
 **Avisos na tela:** "Em Gênesis 11 e 12, Abraão ainda se chama Abrão." e "Local de Ur e caminho aproximados."
 
-| Palavras | 140 por minuto | 120 por minuto | 110 por minuto |
-|---:|---:|---:|---:|
-| 105 | 45 s | 52 s | 57 s |
+| Versão | Palavras | 140 por minuto | 120 por minuto | 110 por minuto |
+|---|---:|---:|---:|---:|
+| Gemma, sem edição | 105 | 45 s | 52 s | 57 s |
+| **Final** | **98** | **42 s** | **49 s** | **53 s** |
 
-A duração real da Charon só sai na sessão 09. O texto está no teto de palavras: com pausas longas, pode passar de 60 s.
+A duração real da Charon só sai na sessão 09.
 
-**Minha leitura**
+**De onde veio o texto.** O Gemma 4 12B escreveu a base na primeira tentativa. O Claude aplicou à mão os ajustes pedidos pelo Founder:
 
-- Não achei fato errado, contradição nem item proibido.
-- **Uma frase soa mal:** "Ele abençoará nele todas as famílias da terra". Proposta para F5: "Deus promete fazer dele uma grande nação e abençoar nele todas as famílias da terra." Passa na conferência e mantém 105 palavras. Não apliquei.
-- **O texto é fiel, mas seco.** 7 das 12 frases repetem a lista de fatos, escrita por mim a partir do brief. A regra que impede invenção também limita o estilo.
-- Nenhuma sequência de seis palavras é igual às duas traduções consultadas. Outras traduções não foram comparadas.
+1. F5 em uma frase, com o texto que o Founder aprovou.
+2. "Terá" com acento, na narração e nos fatos. A conferência agora recusa "Tera".
+3. Sete palavras a menos, em F1, F2, F4, F7 e F8. Nenhum fato saiu.
+
+A resposta original está guardada em `evidence/s05-roteiro/gemma4-12b/`.
+
+**Título:** passa em cinco dos seis critérios. "Promessa no roteiro" virou aviso, porque a palavra "viagem" saiu no corte. O critério só compara palavras; a promessa continua sustentada por F1.
+
+Nenhuma sequência de seis palavras é igual às duas traduções consultadas. Outras traduções não foram comparadas.
 
 ## 2. Verificação dos fatos na Bíblia
 
@@ -59,7 +67,7 @@ Consulta em 25/12/2026, pela API `api.midvash.com`, sem chave. Comparação feit
 |---|---|---|---|---|
 | F1 Saída de Ur, com Abrão, Sarai e Ló, rumo a Canaã | Gn 11:31 | BLIVRE e BPM | 25/12/2026 | CONFERE |
 | F2 Chegam a Harã e moram ali | Gn 11:31 | BLIVRE e BPM | 25/12/2026 | CONFERE |
-| F3 Tera morre em Harã | Gn 11:32 | BLIVRE e BPM | 25/12/2026 | CONFERE |
+| F3 Terá morre em Harã | Gn 11:32 | BLIVRE e BPM | 25/12/2026 | CONFERE |
 | F4 A ordem de Deus | Gn 12:1 | BLIVRE e BPM | 25/12/2026 | CONFERE |
 | F5 A promessa | Gn 12:1-3 | BLIVRE e BPM | 25/12/2026 | CONFERE; ver divergência de redação na seção 3 |
 | F6 Parte de Harã aos 75 anos, com Sarai e Ló | Gn 12:4-5 | BLIVRE e BPM | 25/12/2026 | CONFERE |
@@ -74,7 +82,8 @@ Consulta em 25/12/2026, pela API `api.midvash.com`, sem chave. Comparação feit
 
 - A rede da sessão bloqueia a API no terminal. Li as respostas pelo navegador e copiei para o repositório.
 - A API devolve cada intervalo em um bloco só. Dividi por versículo à mão.
-- O `robots.txt` do site fecha `/v1/` para robôs. Abri uma vez a lista de versões por essa rota, antes de ler a regra. Os versículos vieram das rotas que ele permite.
+- **Desvio:** abri uma vez a lista de versões por `/v1/`, rota que o `robots.txt` do site fecha para robôs, antes de ler essa regra. Os versículos e as licenças da tabela vieram de rotas permitidas.
+- **Regra nova, a pedido do Founder:** ler o `robots.txt` antes de qualquer consulta e usar só rotas abertas. O verificador guarda o que foi lido e reprova fonte sem esse registro ou em rota fechada. Nesta rodada não houve nova consulta à API.
 - **Almeida Revista e Corrigida não foi usada.** A Midvash não a mostrou na parte da lista que li. A bolls.life tem a edição de 2009, sem informar licença.
 
 ## 3. Pontos de interpretação, sem decidir
@@ -85,12 +94,12 @@ São os pontos para o Founder rever à mão.
 |---|---|---|
 | Quando Deus chamou Abraão | Gn 12:1 traz a ordem depois de Harã. BLIVRE: "disse"; BPM: "disse" | At 7:2-3 fala de uma aparição na Mesopotâmia, antes de ele morar em Harã |
 | Partida e morte do pai | Gn 11:32 conta a morte antes da ordem, sem ligar as duas coisas | At 7:4 põe a mudança depois da morte do pai |
-| Idade de Tera | Gn 11:26: 70 anos quando gerou os filhos. Gn 11:32: 205 anos | Gn 12:4: Abrão sai com 75. Se nasceu quando Tera tinha 70, Tera teria 145 na partida |
+| Idade de Terá | Gn 11:26: 70 anos quando gerou os filhos. Gn 11:32: 205 anos | Gn 12:4: Abrão sai com 75. Se nasceu quando Terá tinha 70, Terá teria 145 na partida |
 | Descendência e terra, 12:7 | BLIVRE e BPM: a terra é prometida à descendência de Abrão | As leituras sobre quem é essa descendência estão no brief, seção 2.6 |
 | "Todas as famílias da terra", 12:3 | BLIVRE: benditas "em ti" | BPM: abençoadas "por meio de você" |
 
-- **F5 segue a primeira forma:** o brief diz "abençoar nele". Se preferir "por meio dele", mude a lista antes de gerar.
-- **Nome do pai:** as duas traduções escrevem "Terá", com acento. O brief usa "Tera". Isso muda a pronúncia e precisa de decisão antes da sessão 09.
+- **F5, decidido:** o Founder aprovou "abençoar nele", como no brief.
+- **Nome do pai, decidido:** "Terá", com acento, como nas duas traduções. O brief da sessão 04 traz "Tera" e não foi alterado.
 
 ## 4. Defeitos tratados
 
@@ -114,7 +123,7 @@ Todos reproduzidos no código da `main` antes da correção. Os testes guardam a
 | 1 | G4 traz palavra que não vem dos fatos: coloca; fica | "Ele coloca a única lanterna do barco como sinal. A lanterna fica no fim do cais." |
 | 2 | G4 traz palavra que não vem dos fatos: serve | "A única lanterna do barco serve como sinal no fim do cais." |
 
-É recusa indevida: "coloca", "fica" e "serve" são verbos neutros. **Não mudei a regra depois do resultado nem rodei de novo.** A correção seria uma lista fixa de verbos neutros, com nova execução, se o Founder autorizar.
+É recusa indevida: "coloca", "fica" e "serve" são verbos neutros. **Não mudei a regra depois do resultado nem rodei de novo.** **PENDENTE por decisão do Founder:** lista fixa de verbos neutros, com nova execução.
 
 **Não corrigido, por não estar provado:** o caminho antigo, sem `fatos.json`, continua igual.
 
@@ -125,7 +134,7 @@ Todos reproduzidos no código da `main` antes da correção. Os testes guardam a
 3. Se falhar, para e guarda as respostas e os erros em `roteiro.rejeitado.json`.
 4. Título, capa e avisos na tela vêm do brief, não do modelo.
 
-As proibições do pedido estão na lista: destino ignorado, morte do pai ligada à ordem, "pela primeira vez", "em Harã" na ordem, idade de Tera, tempo de viagem, motivo da parada, pergunta e a frase final da sessão 01.
+As proibições do pedido estão na lista: destino ignorado, morte do pai ligada à ordem, "pela primeira vez", "em Harã" na ordem, idade de Terá, tempo de viagem, motivo da parada, pergunta e a frase final da sessão 01.
 
 **Avisos na tela:** "Em Gênesis 11 e 12, Abraão ainda se chama Abrão." e "Local de Ur e caminho aproximados."
 
@@ -144,7 +153,7 @@ As proibições do pedido estão na lista: destino ignorado, morte do pai ligada
 - `vbp/story_facts.py`: pedido, conferência do roteiro e dos versículos.
 - `vbp/pipeline.py`: usa a lista quando ela existe.
 - `prompts/roteiro_fatos.md` e `scripts/story_facts.py`.
-- `tests/test_story_facts.py`: 33 testes, sem rede.
+- `tests/test_story_facts.py`: 35 testes, sem rede.
 - `docs/mvp3/evidence/s05-roteiro/`: fatos de Abraão, fatos da garrafa, versículos e respostas do modelo.
 - Quadro, `HANDOFF.md`, `CURRENT.md`, `CHANGELOG.md` e `BIBLR_AI_HANDOFF.md`.
 
@@ -153,13 +162,14 @@ Rollback: reverter a PR.
 ## 8. Verificação
 
 - Suíte completa antes da mudança: PASS, 2.133 testes e 183 subtestes.
-- Suíte completa depois: PASS, 2.166 testes e 183 subtestes, Linux, Python 3.13.
+- Suíte completa depois: PASS, 2.168 testes e 183 subtestes, Linux, Python 3.13.
 - Comandos da seção 9 ensaiados com um servidor falso no lugar do Ollama: PASS. Prova o encaixe, não a qualidade do texto.
 - CI: ver os checks da PR.
 
-- Título conferido de novo com o roteiro: PASS nos seis critérios; a promessa aparece em 2 de 4 termos.
+- Roteiro final: sem divergência com F1 a F9, ordem mantida, 98 palavras.
+- Título: cinco critérios em PASS e um aviso (seção 1).
 
-**NOT_RUN:** leitura do Founder, comparação com outras traduções, Charon, Windows, revisão teológica independente.
+**NOT_RUN:** comparação com outras traduções, Charon, Windows, revisão teológica independente.
 
 **Contraevidências e limites**
 
@@ -189,13 +199,12 @@ Se já houver um `config/pipeline.toml` no PC, guarde uma cópia antes.
 
 | Risco | Tratamento |
 |---|---|
-| Regra de palavras recusar texto correto | Lista fixa de verbos neutros, com autorização e nova prova |
-| Narração passar de 60 s | Cortar palavras antes da Charon, ou medir na sessão 09 |
-| Texto correto, mas seco | Decisão artística do Founder, na leitura |
+| Regra de palavras recusar texto correto | PENDENTE: lista fixa de verbos neutros, com autorização e nova prova |
+| Narração passar de 60 s | Reduzido para 98 palavras; medir na sessão 09 |
 | Licença informada pela API estar errada | O texto só serve à conferência; conferir na origem antes de qualquer outro uso |
 
 ## 10. Aprovação
 
-**PENDENTE.** A sessão 06 não foi iniciada.
+**Roteiro aprovado pelo Founder em 25/12/2026, com os três ajustes da seção 1.** A redação final dos cortes é minha; ele a confirma ao integrar a PR. A sessão 06 não foi iniciada.
 
-**Próxima ação única:** o Founder lê o roteiro da seção 1 e diz se aprova, com ou sem a troca da frase de F5.
+**Próxima ação única:** o Founder lê a versão final da seção 1 e, se concordar, integra a PR dos ajustes. Até lá, a `main` tem o texto antigo.

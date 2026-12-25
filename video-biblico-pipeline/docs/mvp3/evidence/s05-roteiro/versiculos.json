@@ -1,6 +1,17 @@
 {
  "consulta": "2026-12-25",
  "nota": "Cópia mínima, só para conferência; não é texto de narração. A API devolveu cada intervalo em um bloco único; a divisão por versículo foi feita à mão.",
+ "robots": {
+  "api.midvash.com": {
+   "lido_em": "2026-12-25",
+   "fechadas": [
+    "/v1/",
+    "/versions",
+    "/books",
+    "/votd"
+   ]
+  }
+ },
  "traducoes": {
   "BLIVRE": {
    "nome": "Bíblia Livre",
