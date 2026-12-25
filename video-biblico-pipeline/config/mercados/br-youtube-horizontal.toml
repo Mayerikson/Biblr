@@ -22,6 +22,14 @@ dias_noticias = 28
 idioma_noticias = "en"            # o índice da GDELT é traduzido; a consulta é em inglês
 vocabulario = ["bíblia", "bíblic", "jesus", "cristo", "cristã", "cristian", "evangel", "evangélic", "natal", "deus", "apóstol", "profeta", "salmo", "gênesis", "êxodo", "apocalipse", "páscoa", "igreja", "maria", "nazaré", "belém", "messias"]
 
+[youtube]                         # só dados públicos, por chave; ver docs/mvp3/sessions/SESSION-02-YOUTUBE.md
+complemento = "bíblia"            # vai junto do nome do tema, para evitar homônimos
+videos_por_busca = 15
+dias_recentes = 365               # segunda busca: publicados neste prazo, na ordem de visualizações do YouTube
+max_buscas = 70                   # de 100 por dia
+max_unidades = 200                # de 10.000 por dia
+dias_de_guarda = 25               # a política permite no máximo 30
+
 [[temas]]
 id = "abraao"
 nome = "Abraão"
