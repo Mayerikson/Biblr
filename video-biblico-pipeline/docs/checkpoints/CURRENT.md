@@ -1,3 +1,7 @@
+## 2026-12-25 — MVP3: checkpoint do fim da sessão 08
+
+[Checkpoint](../mvp3/sessions/CHECKPOINT-SESSAO-08.md), com prompt de retomada. Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. #370 e #371 integradas; `main` em `ae67599`. Os vídeos não estão no GitHub. Só documentos mudaram. NOT_RUN: render, voz, som, celular real. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner integrar esta PR; depois, em conversa nova, atualizar o manifesto antes da sessão 09.
+
 ## 2026-12-25 — MVP3 sessão 08: nove cenas com nota 4, PASS
 
 [Relatório](../mvp3/sessions/SESSION-08-VIDEO.md). Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. O owner deu nota 4 à revisão 2 da cena 6. As nove cenas somam 55,0 s, todas com nota 4, sem som. Roteiro, manifesto e `vbp/` não mudaram; as diferenças das cenas 2 a 9 serão propostas em PR separada. NOT_RUN: celular real, voz, som, montagem final, Windows. `independent: false`. Rollback: reverter o PR. Sessão 09 não iniciada. Próxima ação única: owner integrar as PRs dos lotes 3 e 4, nessa ordem.
