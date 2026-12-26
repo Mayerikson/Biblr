@@ -1,3 +1,7 @@
+## 2026-12-26 — MVP4 M4-01: inventário documental para revisão
+
+Entrega canônica BIBLR-MVP4-GENERATIVE-001 ACTIVE (AVP FD-017); histórico MVP3 abaixo está pausado para Claude, não é instrução ativa. [Inventário M4-01](../mvp4/M4-01-INVENTORY.md) e manifesto: 126 blobs conferidos, 35 ADAPT, 45 REFERENCE, 46 BLOCK; nenhum ativo autorizado para cópia/execução. R$0, sem runtime, GPU, publicação ou migração; G0 não aprovado. CI desta PR a confirmar. Próxima ação única: Founder revisar e integrar a PR documental antes de M4-02.
+
 ## 2026-12-25 — MVP3: checkpoint do fim da sessão 08
 
 [Checkpoint](../mvp3/sessions/CHECKPOINT-SESSAO-08.md), com prompt de retomada. Entrega ativa: BIBLR-MVP3-ENGINE-001, IN-SCOPE, R$0. #370 e #371 integradas; `main` em `ae67599`. Os vídeos não estão no GitHub. Só documentos mudaram. NOT_RUN: render, voz, som, celular real. `independent: false`. Rollback: reverter o PR. Próxima ação única: owner integrar esta PR; depois, em conversa nova, atualizar o manifesto antes da sessão 09.
