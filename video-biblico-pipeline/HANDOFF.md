@@ -1,3 +1,7 @@
+## 2026-12-26 — MVP4 M4-03 · lote 2 em revisão
+
+BIBLR-MVP4-GENERATIVE-001 · [Referências de personagens e evidência](docs/mvp4/M4-03-CHARACTERS.md). #378 integrado. FD-017, saldo e direitos confirmados na sessão. 11 testes locais passaram. G0 pendente. Próxima ação — Founder revisar o lote após CI.
+
 ## 2026-12-26 — MVP4 M4-03 · lote 1 em revisão
 
 BIBLR-MVP4-GENERATIVE-001 · [Planejador de cenas, evidência e retomada](docs/mvp4/M4-03-SCENES.md). #377 integrado. Founder confirmou direitos, adaptação pública e saldo FD-017. Cinco testes locais passaram. G0 pendente. Próxima ação — Founder revisar o lote após CI.
@@ -369,6 +373,8 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 **Não é:** gerador de "slop", bot de isca emocional, nem sistema que publica sem uma pessoa revisar.
 
 ## 4. Estado do desenvolvimento (honesto)
+
+MVP4 — [Lote 2 em revisão](docs/mvp4/M4-03-CHARACTERS.md), sem ativação do runtime.
 
 ### M2-01 — manifesto versionado e preflight (19/12/2026)
 
