@@ -1,0 +1,1295 @@
+{
+  "schema_version": "1.0",
+  "status": "INVENTORY_REVIEW_REQUIRED",
+  "delivery_id": "BIBLR-MVP4-GENERATIVE-001",
+  "date": "2026-12-26",
+  "source": {
+    "repository": "Mayerikson/oi",
+    "commit": "e833ecc36ae0ed3384c4a8ba6b4d36f42569c1b4",
+    "tree": "149cc337a46fda5bbef3b4f604055be1a1196625",
+    "file_count": 126,
+    "total_bytes": 323843
+  },
+  "destination": {
+    "repository": "Mayerikson/Biblr",
+    "commit": "372550aef7b6ae54c1df32de7dac180b966b17d0",
+    "base_path": "video-biblico-pipeline/",
+    "proposed_paths_are_not_authority": true
+  },
+  "summary": {
+    "BLOCK": 46,
+    "REFERENCE": 45,
+    "ADAPT": 35
+  },
+  "validation": {
+    "git_blob_sha1_recomputed": 126,
+    "byte_sizes_matched": 126,
+    "tree_truncated": false,
+    "nonempty_exact_blob_overlap": 0,
+    "source_copy_performed": false,
+    "migration_approved": false,
+    "independent": false
+  },
+  "files": [
+    {
+      "source_path": ".github/workflows/kaggle-auth.yml",
+      "source_blob_sha": "87daa81a43c76d87951ece2ccb4da39ec66897fd",
+      "bytes": 1079,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-deps-smoke.yml",
+      "source_blob_sha": "e0ac731ca916d74057630099ce2836f4e052f0bf",
+      "bytes": 1596,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-install-smoke.yml",
+      "source_blob_sha": "3df13430c7bb368cbb0b95984dc6c477a86e663b",
+      "bytes": 3547,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-preflight.yml",
+      "source_blob_sha": "73e6e74e4dd82d5421213652960401782632f0f8",
+      "bytes": 1272,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-results.yml",
+      "source_blob_sha": "4da69d6ab0d6aed88f049b59a118159dbecb8b63",
+      "bytes": 1372,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-scratch-probe.yml",
+      "source_blob_sha": "41dd6f1bd506035bfb5c91b511adef086d79af8d",
+      "bytes": 1780,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-storage.yml",
+      "source_blob_sha": "105a317fd909d050e1608aa14da683a284363378",
+      "bytes": 1700,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-wan-benchmark.yml",
+      "source_blob_sha": "3b87c029e2e4c4e44430446af3ae50fee199146e",
+      "bytes": 11960,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-wan-metadata.yml",
+      "source_blob_sha": "5bc9e91494d520b3fd3d661c65631fb4fd33b277",
+      "bytes": 1744,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-wan-notices.yml",
+      "source_blob_sha": "e2ea60ba1164fcb595b90380b06cfb633acb4064",
+      "bytes": 1736,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-wan-runtime-smoke.yml",
+      "source_blob_sha": "69fd99cabb6cd0b4cc8374caa1ead52f0b968a6d",
+      "bytes": 3755,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-wan-runtime.yml",
+      "source_blob_sha": "2eb4ab69be7f04b9c4741d45ac6b0e9e50f03194",
+      "bytes": 1764,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-wan-schema-v2.yml",
+      "source_blob_sha": "047244b68513ec3db5f64b7974241d499319ab6c",
+      "bytes": 1853,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/kaggle-wan-schema.yml",
+      "source_blob_sha": "c62748c93a1d4cb7ac6da89504f85406222e6bbe",
+      "bytes": 1728,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": ".github/workflows/modeljutsu-lab.yml",
+      "source_blob_sha": "4a5534539704e7d11de4c9517d2fe72d63b5a98c",
+      "bytes": 686,
+      "decision": "BLOCK",
+      "proposed_destination": "docs/mvp4/evidence/oi/workflows/",
+      "review_basis": "Não instalar em .github/workflows. Revisar gatilhos, credenciais, permissões, ações e chamadas externas.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "CHECKPOINT-ORGANIZADOR-MVP4-2026-12-25.md",
+      "source_blob_sha": "116bd646daa9cd309db47e9e2e591a610a873f45",
+      "bytes": 7052,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "README.md",
+      "source_blob_sha": "da67efc6121937e8eeaba1d3e0c6215c3575bbaa",
+      "bytes": 44660,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/INTEGRACAO.md",
+      "source_blob_sha": "12f388b0cef33a465e04dc61af6c609d1e391f40",
+      "bytes": 1782,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/README.md",
+      "source_blob_sha": "15f049ca2890ac95afbe47a28c5d7fcd3d620c2f",
+      "bytes": 1055,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/audiovisual_quality/__init__.py",
+      "source_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/audiovisual_quality/__main__.py",
+      "source_blob_sha": "b03600a4779479e10aa2cc0ce2c05c6c2236c851",
+      "bytes": 470,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/audiovisual_quality/casco.py",
+      "source_blob_sha": "ee35526b25993091ca9b0d5128236664e317ff57",
+      "bytes": 1544,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/audiovisual_quality/motion.py",
+      "source_blob_sha": "d9a754744da5a4f2af981b19193c3db1a72f0f92",
+      "bytes": 1486,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/audiovisual_quality/temporal.py",
+      "source_blob_sha": "4b0e3a055cbaa2e1efbf4707d959df4733169b01",
+      "bytes": 1189,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/audiovisual_quality/teste004.py",
+      "source_blob_sha": "eb784a8268bdc43b27c9ada22f751118956e286e",
+      "bytes": 1229,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/audiovisual_quality/teste31.py",
+      "source_blob_sha": "3c5bb16ce1434aa91a9054b3521bcc6c344ae842",
+      "bytes": 274,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/audiovisual_quality/testeMotion.py",
+      "source_blob_sha": "bc4a8042bb45d70c856417af3a089d17e18fb871",
+      "bytes": 289,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/audiovisual_quality/teste_v3.py",
+      "source_blob_sha": "8c92d5f259fb3180a9f7a9be2b05ecd49ed6b8da",
+      "bytes": 281,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/audiovisual_quality/validar004_v2.py",
+      "source_blob_sha": "25b194e709e5f38df0e5d70fdcde78c891924a0e",
+      "bytes": 2536,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/requirements.txt",
+      "source_blob_sha": "cb3738c2299fbaa9ad35f3cf60f50a284a883e99",
+      "bytes": 20,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "labs/quality/verificar.py",
+      "source_blob_sha": "dd347aca24dbb4077ac3fc2a6b00b2882a928abf",
+      "bytes": 480,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/quality/",
+      "review_basis": "Reconciliar FFprobe e métricas com vbp/audiovisual_quality.py; manter testes experimentais fora do runtime.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/ALTERNATIVE-RENDERER-DECISION.md",
+      "source_blob_sha": "5ee7172c9e6e6f063c4442296af71287b96a79d6",
+      "bytes": 940,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-001-DIAGNOSIS.md",
+      "source_blob_sha": "205301bcc1718a8fbe3c7171fc4c2a0f1753d486",
+      "bytes": 918,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-001-FAILURE.md",
+      "source_blob_sha": "e4725ed1cb44157dbb4eb3bdffc7588e8861a74b",
+      "bytes": 997,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-002-HUMAN-REVIEW.md",
+      "source_blob_sha": "2706d8139771f33b12c8978a39dc65bf886230d0",
+      "bytes": 772,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-002-MEDIA-QC.md",
+      "source_blob_sha": "3bbb61565683b874343145d88cfd7b1935f77b89",
+      "bytes": 775,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-002-PLAN.md",
+      "source_blob_sha": "e10a997fe0f9efbcb2434d22ecaae17864e3ecd7",
+      "bytes": 793,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-002-PROGRESS.md",
+      "source_blob_sha": "da3f10115f1032fac954cab23cfcf35a780695a0",
+      "bytes": 800,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-002-SAMPLING-COMPLETE.md",
+      "source_blob_sha": "3d5c658cc17ed5eb9d6d718ab0284b126fc72059",
+      "bytes": 680,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-002-SAMPLING.md",
+      "source_blob_sha": "ed07dc71bb1249a9e96a6aec5c7286779791e883",
+      "bytes": 762,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-002-SUCCESS.md",
+      "source_blob_sha": "f0c5a30ef5e4d7eebb9eadbb92d3fc5bdff85f64",
+      "bytes": 1355,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-003-HUMAN-REVIEW.md",
+      "source_blob_sha": "3d83937971f4103859edb35e90c1ef7ab7f9843d",
+      "bytes": 983,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-003-PROMPT.txt",
+      "source_blob_sha": "1d7ac533bf823bfe693669a36a65a81021dccd7d",
+      "bytes": 2317,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK-003-SUCCESS.md",
+      "source_blob_sha": "cedd5540301b002ee3e22c5010157b0eb0d5b198",
+      "bytes": 1120,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BENCHMARK.md",
+      "source_blob_sha": "ff3af7dcf8ecda184f9c44d8f87d4c5a57322c53",
+      "bytes": 1482,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/BIBLR-INTEGRATION-ROADMAP.md",
+      "source_blob_sha": "707345033e0df461cfc3052e915b9b1d8345e45b",
+      "bytes": 4409,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/CHECKPOINT-2026-12-24.md",
+      "source_blob_sha": "55bba2f3dae69dd09d7956eb82473c80abd3d9ef",
+      "bytes": 2079,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/COLAB-BENCHMARK-CHECKPOINT.md",
+      "source_blob_sha": "42c931888b5db705f5f2605158fcdbf8af1421c5",
+      "bytes": 2620,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/COLAB-PREFLIGHT.md",
+      "source_blob_sha": "74efbe8d5c473774f231148953cac1d3d7f9dce1",
+      "bytes": 723,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/GPU-READINESS.md",
+      "source_blob_sha": "ab5307d7ad1babef9f3e2a0c4c1f8f6e40749824",
+      "bytes": 1446,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/H3-PROMPT-CONTRACT.md",
+      "source_blob_sha": "322ef6d20933a3a98b9c6553797529fd33901c3b",
+      "bytes": 956,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/H3-PROMPT-INSPECTION.md",
+      "source_blob_sha": "420d31259c6370dccd35c8ea59fba047d89e818f",
+      "bytes": 919,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/KAGGLE-ACCOUNT-QUOTA-EVIDENCE.md",
+      "source_blob_sha": "0f39f1bab0d59e40b9584f45c9ec3aa53bc8ac82",
+      "bytes": 781,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/KAGGLE-DEPS-SMOKE-RESULT.md",
+      "source_blob_sha": "5ca589195dee02f2b13d55415ca0e6c2927a4661",
+      "bytes": 787,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/KAGGLE-INSTALL-SMOKE-RESULT.md",
+      "source_blob_sha": "d499b5de57fbb3ba92b68ee1e2e53f99c4a50e87",
+      "bytes": 762,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/KAGGLE-PREFLIGHT-RESULT.md",
+      "source_blob_sha": "023277b6c1ddbd27870dce0247eb97e6354bb95b",
+      "bytes": 1259,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/KAGGLE-SCRATCH-POLICY.md",
+      "source_blob_sha": "afc50bf907040dc1c68ab90e37eff3786fda3b8f",
+      "bytes": 736,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/KAGGLE-SCRATCH-PROBE-RESULT.md",
+      "source_blob_sha": "fa907cd9aab95d0b8771fe66903da1bfacc6d113",
+      "bytes": 519,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/KAGGLE-STORAGE-RESULT.md",
+      "source_blob_sha": "446336a1fd7fdc5ad5bf6ce97829e4193119f4f1",
+      "bytes": 1121,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/MODEL-LICENSE-GATE.md",
+      "source_blob_sha": "961af168051e92fe6a841bbc0f4f49274ea0ac6c",
+      "bytes": 1255,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/README.md",
+      "source_blob_sha": "ad0507efe11b3d2591fcfe2d637ccb9ec7bf130b",
+      "bytes": 2105,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/START-HERE.md",
+      "source_blob_sha": "79c947ba9505c72abbcfadc7ad6f5b40d1a417bd",
+      "bytes": 10354,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/WAN-DOWNLOAD-TEST-RESULT.md",
+      "source_blob_sha": "601be050dfae8e3ccfe6e81501479b7154442b51",
+      "bytes": 676,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/WAN-LICENSE-REVIEW.md",
+      "source_blob_sha": "89cdf8d6d3977f9bebe144c895488547bb388609",
+      "bytes": 1376,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/WAN-NOTICES-RESULT.md",
+      "source_blob_sha": "cbf134010f545a491bfc11dbd2d76b47b7114250",
+      "bytes": 614,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/WAN-RUNTIME-PLAN-RESULT.md",
+      "source_blob_sha": "32571542dd5136e4a85f77cce07382f2c5cffbf6",
+      "bytes": 885,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/WAN-RUNTIME-SMOKE-RESULT.md",
+      "source_blob_sha": "247caf8864ee3cd33ebdaa72a470d525fc6e6a6e",
+      "bytes": 884,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/WAN-SCHEMA-RESULT.md",
+      "source_blob_sha": "64784ca48013303c28bc151f376040a8eef186c6",
+      "bytes": 565,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/WAN-STORAGE-GATE.md",
+      "source_blob_sha": "2098e459cf619c0596142c45491c2d9726fa9bd2",
+      "bytes": 1553,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/bootstrap_runtime.py",
+      "source_blob_sha": "0b28d4087c0a309bb7424f7d8afd747203e84eda",
+      "bytes": 2654,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Pode instalar, baixar, consultar serviço ou consumir crédito; revisão de autorização e dependências.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/characters.py",
+      "source_blob_sha": "f0bde68e3b8a664dc83378f11f6e8d71a11f2fb5",
+      "bytes": 1245,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Reconciliar interfaces, dependências, testes e segurança antes de incorporar; manter isolado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/check_models.py",
+      "source_blob_sha": "8ff62d5be28f5e2944a997de0e6308a9d2a2d58b",
+      "bytes": 1124,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Reconciliar interfaces, dependências, testes e segurança antes de incorporar; manter isolado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/cloud_benchmark.ipynb",
+      "source_blob_sha": "ea077c50e45eb0b5b6b7ca4dc5601d3e81e0b7f5",
+      "bytes": 5073,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/download_models.py",
+      "source_blob_sha": "392c9a7e6b031bb0a76e323114e8a25f7ebadd01",
+      "bytes": 3432,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Pode instalar, baixar, consultar serviço ou consumir crédito; revisão de autorização e dependências.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-deps-smoke/install.ipynb",
+      "source_blob_sha": "fc24eceb420a1e5e37353cf08f2a92fbfea2e03f",
+      "bytes": 6584,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-deps-smoke/kernel-metadata.json",
+      "source_blob_sha": "f1e7c6d9982ac678bf8b8aeafdf37b55f4fc1180",
+      "bytes": 332,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-install-smoke/install.ipynb",
+      "source_blob_sha": "761049fa4eea77ede371b96e420209d4c93e3db2",
+      "bytes": 6750,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-install-smoke/kernel-metadata.json",
+      "source_blob_sha": "5e6ec2c127b08333bf6aab6ab93e39290acaaaaf",
+      "bytes": 334,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-scratch-probe/kernel-metadata.json",
+      "source_blob_sha": "700c8d218db22b2abb2c838f16e3c3066da2230c",
+      "bytes": 290,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-scratch-probe/scratch.ipynb",
+      "source_blob_sha": "c6a0d5339f62b7bb3bd47eb9711d62161ba0f652",
+      "bytes": 918,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-storage/kernel-metadata.json",
+      "source_blob_sha": "990d7db6627a5ee1f7cff688a2d69116010edd9a",
+      "bytes": 324,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-storage/storage.ipynb",
+      "source_blob_sha": "8f036c4003580ba90e2d6b822b1133d33d7b7822",
+      "bytes": 911,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-acquisition/acquisition.ipynb",
+      "source_blob_sha": "f7b37700ffccebff17f20d7b5f2c0a9f81aedba0",
+      "bytes": 10912,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-benchmark/benchmark.ipynb",
+      "source_blob_sha": "c9f3bc6da25d255b311744aa94ae95437c53bfbe",
+      "bytes": 25048,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-benchmark/kernel-metadata.json",
+      "source_blob_sha": "4a19ad7f8b23c436bb28bd7382ce99d453fc8a6f",
+      "bytes": 322,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-metadata/kernel-metadata.json",
+      "source_blob_sha": "6b7fa15dd05a878961bbd032e8ffef07cb07602b",
+      "bytes": 267,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-metadata/metadata.ipynb",
+      "source_blob_sha": "53bcfdbaf6c740cd9f76ec2fd91cd4075f0ee763",
+      "bytes": 1243,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-notices/kernel-metadata.json",
+      "source_blob_sha": "1ab6ae2a1f5945cba0f8d7380cbe6c3c3de1c751",
+      "bytes": 264,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-notices/notices.ipynb",
+      "source_blob_sha": "933dc8ec14b2c79720311130147523b8bfeeba66",
+      "bytes": 1403,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-runtime-smoke/kernel-metadata.json",
+      "source_blob_sha": "0458633ceb56713cafed3bb1b17f8e8eb9a0a380",
+      "bytes": 320,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-runtime-smoke/runtime.ipynb",
+      "source_blob_sha": "363f211774699940f97ac701d88a7aafcd9fb065",
+      "bytes": 9588,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-runtime/kernel-metadata.json",
+      "source_blob_sha": "140984cfb844e0634a6741a7bba7a10e6e055b06",
+      "bytes": 325,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-runtime/runtime-plan.ipynb",
+      "source_blob_sha": "342e336bd3260be503ed518c51bd5a8a250d3467",
+      "bytes": 12208,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-schema-v2/kernel-metadata.json",
+      "source_blob_sha": "4da602e6e67745fc3ce2f66dc6683b527936d829",
+      "bytes": 266,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-schema-v2/schema.ipynb",
+      "source_blob_sha": "e1e5deee221c8fbfc94f42210615997abfb065cd",
+      "bytes": 10401,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-schema/kernel-metadata.json",
+      "source_blob_sha": "a8c42b6027c2c61e242dc5d0f296cff9891dbae8",
+      "bytes": 260,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle-wan-schema/schema.ipynb",
+      "source_blob_sha": "b7672c4acaddf0e966359e1f9e5436585d6cb085",
+      "bytes": 10323,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle/kernel-metadata.json",
+      "source_blob_sha": "1e0e4b19a9566d9809686f23b98c41f3b472575e",
+      "bytes": 329,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle/preflight.ipynb",
+      "source_blob_sha": "67ea67ae3bb23a0fa489bcfbb673dd081b49c067",
+      "bytes": 1515,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Execução bloqueada; revisar cópias de scripts incorporadas, instalação, GPU, contas, rede e metadados.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle_install.py",
+      "source_blob_sha": "ccbaae6774da53ac78491c8f5b0e8cc01cb77186",
+      "bytes": 1796,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Pode instalar, baixar, consultar serviço ou consumir crédito; revisão de autorização e dependências.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/kaggle_scratch.py",
+      "source_blob_sha": "36f58d5a7f80744878b45ef5a92ed030726649a4",
+      "bytes": 1124,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Reconciliar interfaces, dependências, testes e segurança antes de incorporar; manter isolado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/media_qc.py",
+      "source_blob_sha": "b0256ce8f6305a7381d28a9e2acd4b75c40d1200",
+      "bytes": 2173,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Comparar probe/QA do Biblr e métricas do lab; evitar duplicação.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/models.json",
+      "source_blob_sha": "668f497b42011cbdc3ad1a69275d3736b13ec241",
+      "bytes": 2206,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Metadados/hashes de modelos, não pesos; licenças e gates pendentes.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/orchestrator.py",
+      "source_blob_sha": "10f4b53408e960b7004340e703560574c04e39e9",
+      "bytes": 2378,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Comparar contratos do renderer e dispatcher existentes; nenhum job externo autorizado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/prepare_workflow.py",
+      "source_blob_sha": "1b270683a82d1f4bfa3e5bf78c22471cc9b8374d",
+      "bytes": 1590,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Reconciliar interfaces, dependências, testes e segurança antes de incorporar; manter isolado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/prompt_provider.py",
+      "source_blob_sha": "08eeca1367ab99b1000d647fadd7fd37e3ad301d",
+      "bytes": 2011,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Pode instalar, baixar, consultar serviço ou consumir crédito; revisão de autorização e dependências.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/recover_runtime.py",
+      "source_blob_sha": "9477c9cca4a294dc7d21e364f41eb69fe82122df",
+      "bytes": 2058,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Comparar contratos do renderer e dispatcher existentes; nenhum job externo autorizado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/runner.py",
+      "source_blob_sha": "641407a6cb88d2f50ab1ff4e8b0a373cf4b14846",
+      "bytes": 2766,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Comparar contratos do renderer e dispatcher existentes; nenhum job externo autorizado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/scenes.py",
+      "source_blob_sha": "eb11d7b8d601156a4c2203af4129d1c28f2e8dc7",
+      "bytes": 1662,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Reconciliar interfaces, dependências, testes e segurança antes de incorporar; manter isolado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/test_components.py",
+      "source_blob_sha": "d841612ca0aad9b0f6053ee6faf06b20ebbbd6ed",
+      "bytes": 1118,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Reconciliar interfaces, dependências, testes e segurança antes de incorporar; manter isolado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/test_download_models.py",
+      "source_blob_sha": "061461bf4e6d6ff5c2479dc9446db1923f22e4e3",
+      "bytes": 1159,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/tests/",
+      "review_basis": "Teste candidato; confirmar isolamento e mocks antes da regressão.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/test_orchestrator.py",
+      "source_blob_sha": "58f0d7db09087b5f92d0a4e3003340df7da8a1e2",
+      "bytes": 697,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Comparar contratos do renderer e dispatcher existentes; nenhum job externo autorizado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/test_recover_runtime.py",
+      "source_blob_sha": "563e317a3efc50607da90b48afe91d8ad088d99b",
+      "bytes": 1578,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Comparar contratos do renderer e dispatcher existentes; nenhum job externo autorizado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/test_runner.py",
+      "source_blob_sha": "91fe1b40472720570ef20a2ce7ae74be4a9b5cae",
+      "bytes": 507,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Comparar contratos do renderer e dispatcher existentes; nenhum job externo autorizado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/test_scenes.py",
+      "source_blob_sha": "fcc7a4e38166ee9d0eba3edd05ee34e48fe45179",
+      "bytes": 544,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Reconciliar interfaces, dependências, testes e segurança antes de incorporar; manter isolado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/test_wan_download.py",
+      "source_blob_sha": "2e13a70746a0f8896a0bc20d8137721c76b607ad",
+      "bytes": 2526,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/tests/",
+      "review_basis": "Teste candidato; confirmar isolamento e mocks antes da regressão.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/test_wan_inference.py",
+      "source_blob_sha": "c24b9f35934b9a72284f77f362cf0b54548a9db2",
+      "bytes": 1859,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Comparar contratos do renderer e dispatcher existentes; nenhum job externo autorizado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/test_wan_server.py",
+      "source_blob_sha": "214dfb5052def14b297201b34635fdae8346f8df",
+      "bytes": 2029,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Comparar contratos do renderer e dispatcher existentes; nenhum job externo autorizado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/test_wan_storage.py",
+      "source_blob_sha": "cdc51c9a222d4c2d8f51e3ee749807a94bd832a9",
+      "bytes": 872,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Reconciliar interfaces, dependências, testes e segurança antes de incorporar; manter isolado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/wan-models.json",
+      "source_blob_sha": "5e3cd3a40c120308d0e27e0afca46c41d6701228",
+      "bytes": 3164,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Metadados/hashes de modelos, não pesos; licenças e gates pendentes.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/wan-workflow-candidate.json",
+      "source_blob_sha": "6cb5e0559133e60d0bb86d5ee35b0f42ee8e90f6",
+      "bytes": 2112,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Grafo candidato; revisar schema/compatibilidade e fixar licenças antes de execução.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/wan_download.py",
+      "source_blob_sha": "71cf737eae876959b5f59ba75ba540d845961101",
+      "bytes": 3223,
+      "decision": "BLOCK",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Pode instalar, baixar, consultar serviço ou consumir crédito; revisão de autorização e dependências.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/wan_inference.py",
+      "source_blob_sha": "6b9a95fb7d3e2fe12713af53d5438c968dfc120b",
+      "bytes": 2206,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Comparar contratos do renderer e dispatcher existentes; nenhum job externo autorizado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/wan_server.py",
+      "source_blob_sha": "4fd911e5826f474ec70f26ba51236afe650775d8",
+      "bytes": 1727,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Comparar contratos do renderer e dispatcher existentes; nenhum job externo autorizado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "modeljutsu-lab/wan_storage.py",
+      "source_blob_sha": "d6f0fc04897e282072a2dfaf0a07958c44be7a13",
+      "bytes": 1147,
+      "decision": "ADAPT",
+      "proposed_destination": "labs/mvp4/oi/",
+      "review_basis": "Reconciliar interfaces, dependências, testes e segurança antes de incorporar; manter isolado.",
+      "copy_approved": false,
+      "execution_approved": false
+    },
+    {
+      "source_path": "prompt.me",
+      "source_blob_sha": "de96abc15a376335ecf9253586e699c27caf908b",
+      "bytes": 6649,
+      "decision": "REFERENCE",
+      "proposed_destination": "docs/mvp4/evidence/oi/",
+      "review_basis": "Preservar contexto, histórico, limitações e resultados negativos; não usar prompt antigo como autorização.",
+      "copy_approved": false,
+      "execution_approved": false
+    }
+  ]
+}
