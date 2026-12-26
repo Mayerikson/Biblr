@@ -1,3 +1,7 @@
+## 2026-12-26 — MVP4 M4-03 · lote 1 em revisão
+
+BIBLR-MVP4-GENERATIVE-001 · [Planejador de cenas, evidência e retomada](../mvp4/M4-03-SCENES.md). #377 integrado. Founder confirmou direitos, adaptação pública e saldo FD-017. Cinco testes locais passaram. G0 pendente. Próxima ação — Founder revisar o lote após CI.
+
 ## 2026-12-26 — MVP4 M4-02 em revisão
 
 BIBLR-MVP4-GENERATIVE-001 · [Roadmap v1.2 reconstruído e matriz transversal](../mvp4/M4-02-ROADMAP-v1.2.md). M4-01 integrado. G0 pendente, horas UNKNOWN, sem migração ou alteração do MVP3. Próxima ação do Founder após CI — revisar M4-02 e confirmar saldo FD-017.
