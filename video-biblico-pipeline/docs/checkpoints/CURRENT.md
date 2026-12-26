@@ -1,3 +1,7 @@
+## 2026-12-26 — MVP4 M4-02 em revisão
+
+BIBLR-MVP4-GENERATIVE-001 · [Roadmap v1.2 reconstruído e matriz transversal](../mvp4/M4-02-ROADMAP-v1.2.md). M4-01 integrado. G0 pendente, horas UNKNOWN, sem migração ou alteração do MVP3. Próxima ação do Founder após CI — revisar M4-02 e confirmar saldo FD-017.
+
 ## 2026-12-26 — MVP4 M4-01: inventário documental para revisão
 
 Entrega canônica BIBLR-MVP4-GENERATIVE-001 ACTIVE (AVP FD-017); histórico MVP3 abaixo está pausado para Claude, não é instrução ativa. [Inventário M4-01](../mvp4/M4-01-INVENTORY.md) e manifesto: 126 blobs conferidos, 35 ADAPT, 45 REFERENCE, 46 BLOCK; nenhum ativo autorizado para cópia/execução. R$0, sem runtime, GPU, publicação ou migração; G0 não aprovado. CI desta PR a confirmar. Próxima ação única: Founder revisar e integrar a PR documental antes de M4-02.

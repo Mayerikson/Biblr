@@ -1,0 +1,68 @@
+# Biblr MVP4 — M4-02 · Roadmap v1.2
+
+26/12/2026 · Proposta reconstruída para revisão do Founder · G0 pendente
+
+## Base e alcance
+
+A entrega BIBLR-MVP4-GENERATIVE-001 é a única frente ativa segundo FD-017 ([registro AVP](https://github.com/Mayerikson/ai-venture-powerhouse/blob/7795857c5ffb4efdf58c1ccb43527dddf1307698/portfolio/active-delivery.yml)). P0, WIP 1, R$0 incremental. A janela termina em 30/12/2026 ou ao atingir cinco horas do Founder, o que ocorrer primeiro. Horas consumidas e cotas UNKNOWN. Confirmar saldo antes de avançar. A sessão documental não reinicia a janela. MVP1/2 congelados e MVP3 reservado ao Claude, sem retomada automática.
+
+Base Biblr 76334bf, [PR 376](https://github.com/Mayerikson/Biblr/pull/376) integrado e [CI da main](https://github.com/Mayerikson/Biblr/actions/runs/52015877483) verde. Aplicam-se [kickoff](BIBLR-MVP4-KICKOFF.md), [escopo](MVP4-PRODUCT-SCOPE.md) e [inventário M4-01](M4-01-INVENTORY.md).
+
+O [roadmap geral v1.1](../ROADMAP-MVP.md) descreve Biblr 0.3.0. O plano de integração do laboratório OI cobre H3. A consulta às árvores principais, nomes de branches e buscas por roadmap nos commits e PRs de ambos não identificou uma v1.1 exclusiva do MVP4. Esta proposta preserva os dois antecedentes. Se surgir o original, comparar requisito por requisito e registrar divergências antes de ratificar.
+
+Da seção 6 geral, manter 1–7 como entradas e referência de produção 16:9 (pauta, fontes, roteiro, storyboard, aprovação, voz e ativos), 10 para legendas e 13–15 para recuperação, testes e documentação. Adiar 8–9 e 11–12 (Shorts, embalagem e distribuição). A antiga meta de 8–15 minutos e a estimativa de 80 horas não definem o orçamento desta janela.
+
+## Matriz transversal
+
+Decisões sobre contratos e conhecimento. As referências por SHA e interfaces estão em M4-01. Nenhuma linha libera execução ou transferência de código.
+
+| Origem | Decisão | Aplicação e evidência exigida |
+|---|---|---|
+| Biblr MVP1/2 | REUSE conceitual | Conservar registry, router, dispatcher e hashes request/result. Comparar uma requisição fictícia e sua retomada sem duplicar saída. |
+| MVP3 | REFERENCE | Consumir apenas contrato aprovado de roteiro, storyboard, quadros e áudio. Conferir duração e versão sem editar runtime. |
+| OI e833ecc · identidade e cenas | ADAPT | Mapear para asset_registry e shot_timeline. Rejeitar autorização sem licença, hash divergente e corte fora do intervalo. |
+| OI · grafos e execução | BLOCK para ativação | Distinguir grafo de UI de API. Exigir classes permitidas, links válidos, dependências fixadas e revisão de segurança antes de considerar RenderRequest. |
+| OI · evidências de movimento | REFERENCE | Preservar falhas e condições do ensaio. Verificar deslocamento do sujeito separadamente da câmera e dos artefatos. |
+| Biblr · Blender, Atlas, voz e montagem | REFERENCE | Comparar capacidades existentes com a mesma cena e voz autorizada. Registrar lacuna antes de propor extensão. |
+| AVP · protocolo e 13 lotes Portfolio Innovation 2027 | REUSE de processo | Registrar origem, alternativa, evidência negativa e decisão por ativo. Ideias do portfólio não ampliam WIP. |
+| ICS ADR-011 | REFERENCE | Separar ingestão, revisão e aceite. Preservar hash da evidência e revisão humana sem acoplar Store. |
+| PIA / Enterprise360 | REFERENCE | Separar relato de artefato verificável. Exigir reprodução e parecer de risco no primeiro vídeo. |
+| Repositórios inativos, Sandeco e SAMDSON | BLOCK para incorporação | Cobertura individual e permissões UNKNOWN. Exigir origem, licença, finalidade e autorização por item. |
+
+[Lista por arquivo](M4-01-INVENTORY.json) · 126 = 35 ADAPT + 45 REFERENCE + 46 BLOCK + 0 REUSE direto. Nenhum aprovado para cópia ou execução. A matriz sintetiza interfaces e não substitui a classificação individual.
+
+## Sequência e critérios de saída
+
+| Etapa | Dependência | Saída verificável |
+|---|---|---|
+| M4-00 | Escopo | Kickoff e limites registrados |
+| M4-01 | 00 | Inventário integrado, equivalência ainda aberta |
+| M4-02 | 01 | Esta matriz e roadmap, pendentes de revisão e integração |
+| M4-03 | 02 aceito, janela válida e bloqueios do lote resolvidos | PR isolado com origem, destino, direitos, segurança, hashes, diff sem colisão, testes de equivalência e reversão por item |
+| M4-04 · G0 | 03 e CI | Comparar saídas e regressão com baseline, registrar exclusões e obter aceite do Founder. Arquivo OI exige decisão específica posterior. |
+| M4-05 | G0 e autorização experimental | Fixar protocolo, hipóteses, recursos e limites antes de executar |
+| M4-06 | 05 | Avaliar cenas de 3–10 s e sequência de 30 s, preservar rejeições |
+| M4-07 · G1 | 06 e interfaces aprovadas | 1 min híbrido completo, demonstrar retomada após interrupção |
+| M4-08 · G2 | G1 aceito | 5 min, verificar identidade e sincronismo entre cenas |
+| M4-09 · G3 | G2 aceito | 10 min, medir deriva e custo de refazer uma cena |
+| M4-10 · G4 | G3 aceito | 15 min, reprodução completa, aceite e simulação de 30–120 min |
+| M4-11 | G4 aceito | Consolidar evidências, falhas, custos e handoff MVP5 |
+
+Reestimar após G0 e G1. MVP5 prevê engenharia cinematográfica e 30–45 min, MVP6 produção profissional de 60–120 min, MVP7 industrialização e MVP8 autonomia delimitada internacional. Nenhuma dessas etapas futuras está ativa.
+
+## Protocolo proposto para ratificação em M4-05
+
+Wan004 histórico teve 3/3 sucessos técnicos e 0/3 em movimento integral. H3 002/003 teve condições de cache diferentes. Sem reprodução independente. Hipótese a testar futuramente — reservar geração às cenas em que melhore o resultado frente à base programática.
+
+1. Fixar cenas de diálogo, movimento e transição, referências autorizadas, roteiro, duração, idioma, voz e enquadramento. Comparar programático, generativo e híbrido. Registrar versões, parâmetros, seeds, ambiente, cache e hashes. Propor três repetições por condição. Antes do ensaio aprovar limites de tempo, VRAM, cotas, tolerância de sincronismo e ganho mínimo relevante. Sem limites, suspender.
+2. Pontuar de 1 a 5 identidade, continuidade, movimento intencional, composição e ausência de artefatos. 1 indica falha impeditiva, 3 requer retrabalho, 5 atende integralmente. Proposta de média mínima 4/5 com revisão humana, melhoria relevante sobre a base e zero defeito crítico técnico, de direitos ou segurança. Registrar rejeições e divergências. Métricas automáticas são auxiliares.
+3. Em cada G1–G4 entregar MP4 completo reproduzível, áudio e legendas sincronizados, manifesto, ambiente, relatório de QA, teste de recuperação e aceite explícito do Founder. Se falhar, manter o último gate aceito, isolar a cena, corrigir e repetir sob autorização.
+4. Registrar tempo total, horas CPU/GPU, pico VRAM, tokens, cotas, intervenção humana, reutilização, aprovados/tentativas e retrabalho. Dividir tempo e custos totais, incluindo rejeições, pelos minutos aprovados. Com denominador zero registrar indisponível. Separar caixa de custo econômico. Simular escala variando fração gerada e taxa de rejeição. CTR, retenção, RPM e ROI dependem de dados futuros.
+
+## Checkpoint e retomada
+
+PASS documental para reconciliação de fontes e contagem. PARTIAL para proveniência, direitos, cobertura externa e equivalência. NOT_RUN para runtime, regressão de migração, geração e GPU. Sem Benchmark005, provedor, publicação, deploy, alteração de governança ou novo pipeline. Reversão por descarte ou revert deste PR documental.
+
+**Próxima ação única** — Founder revisar M4-02 após checks e confirmar saldo da janela. Sem integração automática.
+
+Prompt portátil — Leia COMECE POR AQUI no AVP, valide FD-017, entrega, horas e prazo. Confira main, CI, aceite de M4-02 e inventário. Se válidos, delimite o primeiro lote de M4-03 e comprove direitos, segurança e ausência de colisões antes de qualquer cópia. Se faltar evidência, registre UNKNOWN e mantenha o item bloqueado. Preserve MVP3, WIP 1 e R$0. Não arquive OI.
