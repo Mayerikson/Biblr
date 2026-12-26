@@ -1,3 +1,7 @@
+## 2026-12-26 — MVP4 M4-03 · lote 2 em revisão
+
+BIBLR-MVP4-GENERATIVE-001 · [Referências de personagens e evidência](docs/mvp4/M4-03-CHARACTERS.md). #378 integrado. FD-017, saldo e direitos confirmados na sessão. 11 testes locais passaram. G0 pendente. Próxima ação — Founder revisar o lote após CI.
+
 ## 2026-12-26 — MVP4 M4-03 · lote 1 em revisão
 
 BIBLR-MVP4-GENERATIVE-001 · [Planejador de cenas, evidência e retomada](docs/mvp4/M4-03-SCENES.md). #377 integrado. Founder confirmou direitos, adaptação pública e saldo FD-017. Cinco testes locais passaram. G0 pendente. Próxima ação — Founder revisar o lote após CI.
