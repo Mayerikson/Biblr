@@ -1,5 +1,9 @@
 # Biblr MVP4 — M4-02 · Roadmap v1.2
 
+## 27/12/2026 · Matriz de resiliência e recuperação de contratos
+
+Founder aceitou consolidar a [matriz M4-05/M4-06](M4-05-PROVIDER-RESILIENCE-AND-REUSE.md): selecionar por modalidade e evidência, reutilizar LLMClient/Budget/roteiro/storyboard/direção MVP2, recuperar AVP #117, Gemini preflight após reconciliação, alternativas diretas elegíveis, composição JSON2Video apenas se lacuna em M4-06. Sem novo gateway ou pipeline. Sequência, aceites, duração G1–G4, WIP e limites originais preservados; 5/12 por contagem, 0/4 integrais, M4-05 aberto. A matriz não autoriza chamada, render ou novo gasto.
+
 26/12/2026 · Proposta reconstruída para revisão do Founder · G0 pendente
 
 ## Adendo de alinhamento — 27/12/2026
