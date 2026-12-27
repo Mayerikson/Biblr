@@ -1,5 +1,7 @@
 # M4-05 · Prova offline de planejamento de dois briefings
 
+> **Atualização de continuidade (27/12/2026):** [prova real de roteiro, falhas OpenRouter e preflight Gemini](M4-05-REAL-SCRIPT-PROVIDER-CHECKPOINT.md). A #396 está integrada e verde; duas tentativas textuais individuais falharam antes de entregar roteiro. A nova referência registra resultados negativos e condições de retomada; sem nova execução autorizada por este documento. O registro abaixo permanece histórico.
+
 27/12/2026 BRT · FD-017 · BIBLR-MVP4-GENERATIVE-001 ACTIVE/P0 · IN-SCOPE. O Founder confirmou saldo de 40% das cinco horas originais (2 h declaradas) e autorizou explicitamente a prova offline de integração proposta no [alinhamento #395](M4-05-ALIGNMENT-AND-NEXT-SESSION.md), sem novos renders, GPU ou gastos. Teto desta sessão: 30 min de trabalho delimitado, testes puros locais até 5 min, R$0 incremental, CPU. Saldo informe do Founder, consumo cumulativo posterior e créditos UNKNOWN. Prazo original até 30/12/2026 ou cinco horas cumulativas (primeiro limite). OI, MVP1–3, demais projetos, WIP=1 e código legado preservados.
 
 ## 1. Preflight e decisão
