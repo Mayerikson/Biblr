@@ -1,5 +1,7 @@
 # MVP4 — revisão de ideias e evidências por marco
 
+> **Recuperação corrente, lote 6 (26/12/2026):** #384 integrada, [revisão estática de grafo Wan](M4-03-WORKFLOW-REVIEW.md) em PR isolada. AVP #104/#105 consultadas, sem novo delta relevante; D08 e B14/B07 REUSE, E21/infra HOLD. 4/4 falsos aceites estruturais do verificador OI recusados pelo novo perfil; benefício de custo/tempo e qualidade NÃO MEDIDO. G0 pendente, 21/35 candidatos ADAPT ainda não abordados após integração deste lote (25 antes do merge). O restante deste arquivo documenta a consolidação anterior; estado corrente em CURRENT e evidência do lote.
+
 26/12/2026 · FD-017 · BIBLR-MVP4-GENERATIVE-001 · CAPTURE-ONLY para ideias, IN-SCOPE para esta documentação explicitamente autorizada pelo Founder. Base Biblr `96dfc10a7db02b03a5429e15a7bdb484cc085065` (#381 integrada, CI 52023778849 SUCCESS). Base AVP `17bb7f327abdb05295e582b5c9c54fdf0f5bca88` (PR #104 integrada, CI 52024617681 SUCCESS).
 
 ## Consolidação de 26/12/2026 — Biblr #382/#383 e AVP #104/#105
