@@ -59,6 +59,10 @@ Wan004 histórico teve 3/3 sucessos técnicos e 0/3 em movimento integral. H3 00
 3. Em cada G1–G4 entregar MP4 completo reproduzível, áudio e legendas sincronizados, manifesto, ambiente, relatório de QA, teste de recuperação e aceite explícito do Founder. Se falhar, manter o último gate aceito, isolar a cena, corrigir e repetir sob autorização.
 4. Registrar tempo total, horas CPU/GPU, pico VRAM, tokens, cotas, intervenção humana, reutilização, aprovados/tentativas e retrabalho. Dividir tempo e custos totais, incluindo rejeições, pelos minutos aprovados. Com denominador zero registrar indisponível. Separar caixa de custo econômico. Simular escala variando fração gerada e taxa de rejeição. CTR, retenção, RPM e ROI dependem de dados futuros.
 
+## Recuperação de ideias por marco
+
+Consultar [recorte documental da PR AVP #104 — ideias e evidências do MVP4](M4-03-REUSO-E-EVIDENCIAS.md) em cada sessão e antes da revisão dos marcos pertinentes, inclusive M4-11. Aplicar critérios e autorizações existentes; registrar mudanças materiais, rejeições e aprendizados para MVP5, sem promover ideias nem alterar os gates.
+
 ## Checkpoint e retomada
 
 PASS documental para reconciliação de fontes e contagem. PARTIAL para proveniência, direitos, cobertura externa e equivalência. NOT_RUN para runtime, regressão de migração, geração e GPU. Sem Benchmark005, provedor, publicação, deploy, alteração de governança ou novo pipeline. Reversão por descarte ou revert deste PR documental.
