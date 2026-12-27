@@ -1,5 +1,7 @@
 # M4-05/M4-06 · Matriz de resiliência de provedores e reutilização cinematográfica
 
+**Atualização vigente — R3 e contingência:** [checkpoint sanitizado](M4-05-REAL-SCRIPT-PROVIDER-CHECKPOINT.md) registra preflight Gemini PASS e R3 HTTP 503; as três tentativas individuais foram consumidas, geração real permanece BLOCKED. Founder autorizou apenas preflight Cloudflare de metadados, não inferência. Avaliar elegibilidade do modelo @cf/openai/gpt-oss-20b, plano/cota/termos e limite de saída JSON do adaptador existente; sem presumir custo zero, sem nova arquitetura e sem modificar o legado. A matriz abaixo permanece referência e a próxima etapa exige CI/integração, reconciliação AVP e autorização delimitada.
+
 27/12/2026 BRT · FD-017 · BIBLR-MVP4-GENERATIVE-001 ACTIVE/P0 · IN-SCOPE documental. Founder aceitou a recomendação de consolidar a auditoria no Biblr e AVP, preservar o motor existente e prosseguir por etapas, declarando saldo atual de 100% quando consultado. Registro da declaração, não medição independente, não reset/renovação da janela cumulativa nem aumento das cinco horas originais. Consumo acumulado efetivo UNKNOWN (declaração anterior de 22% preservada no histórico). Stop no primeiro de cinco horas acumuladas ou 30/12/2026, R$0 incremental, WIP=1; parar se não houver saldo verificável para a ação delimitada. Nenhuma chamada, geração, render, instalação, credencial nova, GPU, mídia, ativação, gasto ou alteração de MVP1–3 nesta PR. Não autoriza merge nem operação futura.
 
 ## 1. Evidências e autoridade
