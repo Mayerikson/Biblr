@@ -1,5 +1,7 @@
 # M4-05 · Prova real de roteiro: bloqueio dos provedores e retomada
 
+**Adendo de continuidade:** o Founder aceitou a [matriz de resiliência e reuso M4-05/M4-06](M4-05-PROVIDER-RESILIENCE-AND-REUSE.md). A nova declaração de saldo e a integração de #397/#117 constam ali; preserve R1/R2 e os limites históricos abaixo. A retomada exige reconciliação AVP e preflight antes de inferência, não nova tentativa automática.
+
 27/12/2026 BRT · FD-017 · BIBLR-MVP4-GENERATIVE-001 ACTIVE/P0 · IN-SCOPE registro documental sanitizado dos resultados fornecidos pelo Founder. WIP=1, teto original de cinco horas ou 30/12/2026, primeiro limite; 22% de saldo declarado na reconciliação #116, saldo posteriormente confirmado sem quantificação após a primeira tentativa, consumo cumulativo atual UNKNOWN. Não reiniciar prazo, aumentar orçamento, mudar prioridade, alterar produção ou MVP1–3/OI/ICS/PIA. Este registro não autoriza execução ou merge.
 
 ## Baseline e contexto
