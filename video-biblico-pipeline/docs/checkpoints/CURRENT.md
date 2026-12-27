@@ -1,3 +1,7 @@
+## 2026-12-26 — MVP4 · recuperação de ideias por marco (documental)
+
+BIBLR-MVP4-GENERATIVE-001 · [Matriz de reutilização e evidências](../mvp4/M4-03-REUSO-E-EVIDENCIAS.md) · [AVP #104](https://github.com/Mayerikson/ai-venture-powerhouse/pull/104) integrada. #381 integrada, CI 52023778849 verde; G0 pendente. Ler o recorte na retomada e antes de fechar o marco pertinente, consultar deltas AVP, conservar contraprovas e transferir aprendizado a MVP5. Sem alteração do runtime, escopo ou WIP. Próxima ação — Founder revisar esta PR documental e seus checks. Prompt e limites no recorte.
+
 ## 2026-12-26 — MVP4 M4-03 · lote 4 em revisão
 
 BIBLR-MVP4-GENERATIVE-001 · [Diagnóstico temporal e evidência](../mvp4/M4-03-MOTION.md). #380 integrado. FD-017, saldo e direitos confirmados na sessão. 22 testes locais passaram. G0 pendente. Próxima ação — Founder revisar o lote após CI.
