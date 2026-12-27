@@ -2,6 +2,27 @@
 
 26/12/2026 · Proposta reconstruída para revisão do Founder · G0 pendente
 
+## Adendo documental — 26/12/2026: tema e sincronização das ideias AVP
+
+O briefing aprovado fornece o tema; o MVP4 não está restrito à Bíblia. Preservar a fidelidade editorial nas narrativas bíblicas e as regras de segurança/direitos/revisão existentes em todos os casos. O nome histórico do diretório e o legado MVP1–3 não mudam. Trata-se de esclarecimento do [kickoff](BIBLR-MVP4-KICKOFF.md) e do [contrato](MVP4-PRODUCT-SCOPE.md), sem revisar a sequência, critérios de saída ou duração de v1.2.
+
+| Marco (ordem inalterada) | Ponto de recuperação das PRs #382, AVP #104 e #105 |
+|---|---|
+| M4-00/01/02 | Referências históricas concluídas documentalmente; não reabrir por novidade. |
+| M4-03 · corrente | D08/Wan004, direitos, equivalência, Budget, router e observabilidade. Revisar candidatos restantes por lote, priorizando dependências e recuperação segura; não ativar workflow. |
+| M4-04 · G0 | Conferir baseline, contraprovas, classificação, exclusões, regressão e aceite humano. Integridade técnica não equivale a ação correta. |
+| M4-05 | Fixar hipótese, rubrica, originalidade, linguagem cinematográfica, comparação dos três métodos no mesmo briefing e FinOps; conceitos Prompty/OpenInference, candidatos externos só se lacuna e autorização. |
+| M4-06 | Identidade/ação/câmera, referências, composição/timeline, prévias, recuperação, curvas, narração quando pertinente e custo por trecho aceito. Nenhum fornecedor obrigatório. |
+| M4-07 · G1 (1 min) | Áudio/voz elegível, legendas, sincronismo, continuidade, retomada e direitos. |
+| M4-08 · G2 (5 min) | Continuidade inter-cenas, identidade, sincronismo, reuso e retrabalho. |
+| M4-09 · G3 (10 min) | Deriva em escala, recuperação, correção localizada e custo total. |
+| M4-10 · G4 (15 min) | MP4 integral, autoria, direitos, qualidade, custo por minuto aceito e simulação 30–120 min. |
+| M4-11 | Consolidar aceitos, rejeitados, fontes, versões, evidência e custos para revisão na entrada MVP5–8. |
+
+O [recorte de recuperação](M4-03-REUSO-E-EVIDENCIAS.md) é o detalhe operacional dessas referências. Consultá-lo e revisar deltas do registro central AVP por marco e sessão; documentar decisão/falha, benefício e custo observados ou UNKNOWN, autorização e gatilho, inclusive para HOLD/REJECT. Não antecipar etapas.
+
+**Reconciliação do estado de referência:** main Biblr `14be8f82794e4f3b831ca6412cc2fe53a3b52c75`, #383 integrada, [CI 52041023384 SUCCESS](https://github.com/Mayerikson/Biblr/actions/runs/52041023384); AVP `838f81310b2e1e4473f9dc628e9482e765006470`, #105 integrada, [CI 52041627913 SUCCESS](https://github.com/Mayerikson/ai-venture-powerhouse/actions/runs/52041627913). M4-00/01/02 integrados; M4-03 parcial, 25/35 candidatos ADAPT originalmente classificados ainda não abordados (10 abordados, não 10 adaptações concluídas). M4-04/G0 pendente, nenhuma produção completa MVP4. Não iniciar M4-05 prematuramente. Os checkpoints/propostas anteriores abaixo continuam históricos. Próxima ação única deste adendo: Founder revisar esta PR documental e checks antes do merge; depois retomar M4-03 sob FD-017, saldo e prazo válidos.
+
 ## Base e alcance
 
 A entrega BIBLR-MVP4-GENERATIVE-001 é a única frente ativa segundo FD-017 ([registro AVP](https://github.com/Mayerikson/ai-venture-powerhouse/blob/7795857c5ffb4efdf58c1ccb43527dddf1307698/portfolio/active-delivery.yml)). P0, WIP 1, R$0 incremental. A janela termina em 30/12/2026 ou ao atingir cinco horas do Founder, o que ocorrer primeiro. Horas consumidas e cotas UNKNOWN. Confirmar saldo antes de avançar. A sessão documental não reinicia a janela. MVP1/2 congelados e MVP3 reservado ao Claude, sem retomada automática.

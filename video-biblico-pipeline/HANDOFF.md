@@ -1,3 +1,11 @@
+## 2026-12-26 — MVP4 · esclarecimento temático e recuperação AVP por fase (documental)
+
+FD-017 · BIBLR-MVP4-GENERATIVE-001 ACTIVE · IN-SCOPE documental explícito do Founder, CAPTURE-ONLY para ideias. Motor audiovisual híbrido independente de tema; Bíblia é caso histórico opcional, fidelidade quando aplicável. Legado MVP1–3 intacto. [Kickoff](docs/mvp4/BIBLR-MVP4-KICKOFF.md), [escopo](docs/mvp4/MVP4-PRODUCT-SCOPE.md), [roadmap v1.2](docs/mvp4/M4-02-ROADMAP-v1.2.md) e [matriz por marco e prompt vigente](docs/mvp4/M4-03-REUSO-E-EVIDENCIAS.md) vinculam [Biblr #382](https://github.com/Mayerikson/Biblr/pull/382), [AVP #104](https://github.com/Mayerikson/ai-venture-powerhouse/pull/104) e [#105](https://github.com/Mayerikson/ai-venture-powerhouse/pull/105) ao ciclo existente, com gatilhos, contraprovas, direitos e HOLD/REJECT; AVP continua registro central. Ler matriz e deltas a cada sessão e antes de fechar cada marco; M4-11 transfere aprendizado aos MVPs futuros. Sem tarefa, provedor, gate ou expansão automática.
+
+Estado confirmado: Biblr #383 integrada em `14be8f82794e4f3b831ca6412cc2fe53a3b52c75`, [CI 52041023384 SUCCESS](https://github.com/Mayerikson/Biblr/actions/runs/52041023384); AVP #105 em `838f81310b2e1e4473f9dc628e9482e765006470`, [CI 52041627913 SUCCESS](https://github.com/Mayerikson/ai-venture-powerhouse/actions/runs/52041627913). M4-00/01/02 integrados (3/12 etapas, não esforço); M4-03 parcial, 25 de 35 candidatos ADAPT originais não abordados. #383 reportou 29 testes locais e paridade sintética; mídia real NOT_RUN na sessão do lote 5, Wan004 histórico 3/3 técnicos, 0/3 movimento integral. G0 pendente; sem vídeo integral MVP4 homologado. WIP=1, R$0, até 30/12/2026 ou cinco horas cumulativas; saldo e direitos sobre código OI confirmados anteriormente, consumo exato UNKNOWN. Sem geração, instalação, testes de runtime novos, ativação externa, gasto, arquivamento OI ou merge automático. Revisão documental própria; CI desta PR a conferir.
+
+**Próxima ação única:** Founder revisar esta PR documental e seus checks antes de decidir merge. Depois da integração, revalidar autoridade/janela e retomar M4-03 com triagem de candidatos restantes e evidências/direitos/segurança antes de G0. As entradas abaixo são históricas; este registro reconcilia seus estados anteriores.
+
 ## 2026-12-26 — MVP4 · recuperação de ideias por marco (documental)
 
 BIBLR-MVP4-GENERATIVE-001 · [Matriz de reutilização e evidências](docs/mvp4/M4-03-REUSO-E-EVIDENCIAS.md) · [AVP #104](https://github.com/Mayerikson/ai-venture-powerhouse/pull/104) integrada. #381 integrada, CI 52023778849 verde; G0 pendente. Ler o recorte na retomada e antes de fechar o marco pertinente, consultar deltas AVP, conservar contraprovas e transferir aprendizado a MVP5. Sem alteração do runtime, escopo ou WIP. Próxima ação — Founder revisar esta PR documental e seus checks. Prompt e limites no recorte.
@@ -389,6 +397,8 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 **Não é:** gerador de "slop", bot de isca emocional, nem sistema que publica sem uma pessoa revisar.
 
 ## 4. Estado do desenvolvimento (honesto)
+
+**Estado reconciliado em 26/12/2026:** [lote 5](docs/mvp4/M4-03-WAN004-EVIDENCE.md) integrado via #383; G0 pendente, M4-03 parcial. Conferir o adendo e a [matriz de recuperação](docs/mvp4/M4-03-REUSO-E-EVIDENCIAS.md) no topo deste handoff. Os registros de lotes em revisão a seguir são históricos.
 
 MVP4 — [Lote 5 em revisão](docs/mvp4/M4-03-WAN004-EVIDENCE.md). Lote 4 integrado via #381.
 
