@@ -1,6 +1,10 @@
 # BIBLR MVP4 — Product scope and acceptance contract
 Version 1.1 proposed for Founder ratification. 2026-12-25.
 Authority: AVP FD-017, integrated PR #103, BIBLR-MVP4-GENERATIVE-001. OI checkpoint integrated PR #3. Roadmap v1.1 section 6 recovered from Founder library; v1.2 consolidation pending. This document defines eventual MVP4 product, not expansion of the current authorized migration tranche.
+## Founder confirmation — 2026-12-27: hybrid and versatile engine
+
+The Founder reaffirmed the original theme-independent hybrid product, not a fixed animation style or a hard-coded scene renderer. See the [alignment and proposed next session](M4-05-ALIGNMENT-AND-NEXT-SESSION.md) for the verified P1/P2 limits, existing-contract recovery, phase-linked AVP #108/#110/#111/#113 references, and proposed offline two-briefing planning proof. The prototype outputs do not demonstrate arbitrary theme input or production integration. No artistic acceptance, new rendering, provider selection, change of gates, extra scope, budget or priority is implied. The following historical descriptions remain unchanged.
+
 ## Product
 One integrated Biblr hybrid audiovisual engine, using existing CLI/contracts where feasible: input theme, duration, language, audience, style, budget and format; output complete original horizontal MP4 with narration, captions, synchronized audio, scene manifest, quality, execution, costs and rights evidence. Progressive target 1, 5, 10, 15 minutes. Founder approves script and final video; record actual intervention and failures. No new UI required. Internal customer Founder; external demand and commercial rights not established.
 ## Documentary clarification — Founder, 2026-12-26: thematic independence
