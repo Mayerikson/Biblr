@@ -2,6 +2,10 @@
 
 26/12/2026 · Proposta reconstruída para revisão do Founder · G0 pendente
 
+## Adendo de alinhamento — 27/12/2026
+
+O Founder confirmou o motor audiovisual híbrido e versátil por tema livre. O [handoff de alinhamento e proposta da próxima sessão](M4-05-ALIGNMENT-AND-NEXT-SESSION.md) distingue piloto P1/P2 de integração ponta a ponta, reconcilia o estado (G0 restrito aceito; 5/12; protocolo ratificado, comparação M4-05 pendente; 0/4 vídeos), vincula AVP #108/#110/#111/#113 por fase e propõe a prova offline de planejamento por dois temas, sem render. Não altera a ordem M4-00→11, duração ou aceite G1–G4, nem autoriza execução. Os estados de referência abaixo são históricos.
+
 ## Adendo documental — 26/12/2026: tema e sincronização das ideias AVP
 
 O briefing aprovado fornece o tema; o MVP4 não está restrito à Bíblia. Preservar a fidelidade editorial nas narrativas bíblicas e as regras de segurança/direitos/revisão existentes em todos os casos. O nome histórico do diretório e o legado MVP1–3 não mudam. Trata-se de esclarecimento do [kickoff](BIBLR-MVP4-KICKOFF.md) e do [contrato](MVP4-PRODUCT-SCOPE.md), sem revisar a sequência, critérios de saída ou duração de v1.2.
