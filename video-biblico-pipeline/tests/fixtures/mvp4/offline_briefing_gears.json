@@ -1,0 +1,30 @@
+{
+  "id": "toy-workshop",
+  "theme": "A oficina das três engrenagens",
+  "language": "pt-BR",
+  "audience": "público geral interessado em brinquedos imaginários",
+  "style": "gráficos educativos coloridos e cenário de oficina fictícia",
+  "duration_s": 30,
+  "fps": 24,
+  "format": "16:9",
+  "budget_brl": 0,
+  "profile": "ficcao",
+  "script_source": "MANUAL_ORIGINAL_FIXTURE",
+  "script": {
+    "titulo": "A oficina das três engrenagens",
+    "gancho": "Téo apresenta três engrenagens coloridas paradas na oficina de brinquedos inventada.",
+    "secoes": [{"texto": "Téo move a alavanca imaginária e as três engrenagens coloridas giram no brinquedo."}],
+    "conclusao": "Téo para as três engrenagens coloridas e aponta as posições no painel da oficina."
+  },
+  "references": [
+    {"id": "teo", "kind": "character", "name": "Téo", "description": "Artífice fictício com avental violeta e óculos redondos.", "rights": "ORIGINAL_FIXTURE_ONLY"},
+    {"id": "gears", "kind": "prop", "name": "três engrenagens", "description": "Três rodas de brinquedo originais coloridas, não modelo técnico factual.", "rights": "ORIGINAL_FIXTURE_ONLY", "initial_state": "stopped"},
+    {"id": "workshop", "kind": "place", "name": "oficina de brinquedos", "description": "Oficina imaginária com painel e bancada amarela.", "rights": "ORIGINAL_FIXTURE_ONLY"}
+  ],
+  "beats": [
+    {"scene": 1, "intent": "diagram", "action": "Téo apresenta as rodas paradas.", "refs": ["teo", "gears", "workshop"], "before": {"gears": "stopped"}, "after": {"gears": "stopped"}},
+    {"scene": 2, "intent": "action", "action": "Téo move a alavanca fictícia e ativa as rodas.", "refs": ["teo", "gears", "workshop"], "before": {"gears": "stopped"}, "after": {"gears": "turning"}},
+    {"scene": 3, "intent": "diagram", "action": "Téo detém as rodas e aponta as posições.", "refs": ["teo", "gears", "workshop"], "before": {"gears": "turning"}, "after": {"gears": "stopped"}}
+  ],
+  "clock": {"sample_rate": 24000, "cuts": [0, 240000, 480000, 720000], "total_samples": 720000}
+}

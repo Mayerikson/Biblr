@@ -1,0 +1,31 @@
+{
+  "id": "seed-garden",
+  "theme": "A semente luminosa",
+  "language": "pt-BR",
+  "audience": "público geral",
+  "style": "ilustração cinematográfica de fantasia original",
+  "duration_s": 30,
+  "fps": 24,
+  "format": "16:9",
+  "budget_brl": 0,
+  "profile": "ficcao",
+  "script_source": "MANUAL_ORIGINAL_FIXTURE",
+  "script": {
+    "titulo": "A semente luminosa",
+    "gancho": "Íris entra no Jardim da Aurora e observa uma semente luminosa no chão.",
+    "secoes": [{"texto": "Íris recolhe a semente luminosa com cuidado e a segura na palma da mão."}],
+    "conclusao": "Íris diz a Nilo que a semente está segura e coloca a semente luminosa no pedestal do jardim."
+  },
+  "references": [
+    {"id": "iris", "kind": "character", "name": "Íris", "description": "Exploradora fictícia com casaco azul e mochila ocre.", "rights": "ORIGINAL_FIXTURE_ONLY"},
+    {"id": "nilo", "kind": "character", "name": "Nilo", "description": "Explorador fictício com colete verde e lenço claro.", "rights": "ORIGINAL_FIXTURE_ONLY"},
+    {"id": "seed", "kind": "prop", "name": "semente luminosa", "description": "Semente fictícia oval iluminada em dourado.", "rights": "ORIGINAL_FIXTURE_ONLY", "initial_state": "on_ground"},
+    {"id": "garden", "kind": "place", "name": "Jardim da Aurora", "description": "Jardim inventado com pedestal de pedra azul.", "rights": "ORIGINAL_FIXTURE_ONLY"}
+  ],
+  "beats": [
+    {"scene": 1, "intent": "atmosphere", "action": "Íris observa a semente sem tocá-la.", "refs": ["iris", "seed", "garden"], "before": {"seed": "on_ground"}, "after": {"seed": "on_ground"}},
+    {"scene": 2, "intent": "action", "action": "Íris pega e segura a semente.", "refs": ["iris", "seed", "garden"], "before": {"seed": "on_ground"}, "after": {"seed": "held"}},
+    {"scene": 3, "intent": "dialogue", "action": "Íris fala a Nilo e deposita a semente.", "refs": ["iris", "nilo", "seed", "garden"], "before": {"seed": "held"}, "after": {"seed": "on_pedestal"}}
+  ],
+  "clock": {"sample_rate": 24000, "cuts": [0, 240000, 480000, 720000], "total_samples": 720000}
+}

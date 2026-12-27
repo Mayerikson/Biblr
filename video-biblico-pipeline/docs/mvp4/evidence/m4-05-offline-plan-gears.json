@@ -1,0 +1,330 @@
+{
+  "briefing_id": "toy-workshop",
+  "clock_source": "SYNTHETIC_SAMPLE_CLOCK_NO_AUDIO",
+  "execution_eligible": false,
+  "incremental_cash_brl": 0,
+  "input_sha256": "91d586a6c28d77050f1d554d701f7c91d2befd9d2e605e00d760c6347a2ab71a",
+  "media": "NOT_RUN",
+  "planned_frames": 720,
+  "profile": "ficcao",
+  "publication_eligible": false,
+  "render_contract_estimate": {
+    "cost": "local_cpu_gpu_usage_not_priced",
+    "duration_seconds": null,
+    "fps": 24,
+    "height": 720,
+    "scene_count": 3,
+    "width": 1280
+  },
+  "scene_decisions": [
+    {
+      "action": "Téo apresenta as rodas paradas.",
+      "after": {
+        "gears": "stopped"
+      },
+      "before": {
+        "gears": "stopped"
+      },
+      "candidate": "P",
+      "candidate_reason": "Diagram candidate: deterministic graphics and explicit positions.",
+      "candidate_status": "PLANNED_ONLY",
+      "dispatch_eligible": false,
+      "intent": "diagram",
+      "provider": null,
+      "refs": [
+        "teo",
+        "gears",
+        "workshop"
+      ],
+      "render_eligible": false,
+      "request_capability": "video_production",
+      "request_operation": "render",
+      "router_reason": "no_provider_satisfies_capability_policy",
+      "router_status": "BLOCKED",
+      "scene": 1,
+      "shot_id": 1
+    },
+    {
+      "action": "Téo move a alavanca fictícia e ativa as rodas.",
+      "after": {
+        "gears": "turning"
+      },
+      "before": {
+        "gears": "stopped"
+      },
+      "candidate": "H",
+      "candidate_reason": "Action candidate: explicit state/layout with possible generated appearance.",
+      "candidate_status": "PLANNED_ONLY",
+      "dispatch_eligible": false,
+      "intent": "action",
+      "provider": null,
+      "refs": [
+        "teo",
+        "gears",
+        "workshop"
+      ],
+      "render_eligible": false,
+      "request_capability": "video_production",
+      "request_operation": "render",
+      "router_reason": "no_provider_satisfies_capability_policy",
+      "router_status": "BLOCKED",
+      "scene": 2,
+      "shot_id": 2
+    },
+    {
+      "action": "Téo detém as rodas e aponta as posições.",
+      "after": {
+        "gears": "stopped"
+      },
+      "before": {
+        "gears": "turning"
+      },
+      "candidate": "P",
+      "candidate_reason": "Diagram candidate: deterministic graphics and explicit positions.",
+      "candidate_status": "PLANNED_ONLY",
+      "dispatch_eligible": false,
+      "intent": "diagram",
+      "provider": null,
+      "refs": [
+        "teo",
+        "gears",
+        "workshop"
+      ],
+      "render_eligible": false,
+      "request_capability": "video_production",
+      "request_operation": "render",
+      "router_reason": "no_provider_satisfies_capability_policy",
+      "router_status": "BLOCKED",
+      "scene": 3,
+      "shot_id": 3
+    }
+  ],
+  "schema": "m4-05-offline-briefing-plan-v1",
+  "script_generation": "NOT_RUN",
+  "script_source": "MANUAL_ORIGINAL_FIXTURE",
+  "storyboard": {
+    "cenas": [
+      {
+        "cvi": {
+          "decision": "ilustracao_narrativa",
+          "description_fallback": true,
+          "description_origin": "deterministic",
+          "evidence": [],
+          "reason": "classificação determinística inicial",
+          "resolver_version": "cvi-v1.2",
+          "rule_confidence": 1.0,
+          "rule_margin": 1,
+          "rule_scores": {
+            "ilustracao_narrativa": 1
+          },
+          "rule_type": "ilustracao_narrativa",
+          "semantic_accepted": false,
+          "semantic_confidence": 0.0,
+          "semantic_enabled": false,
+          "semantic_type": null
+        },
+        "descricao": "Téo apresenta três engrenagens coloridas paradas na oficina de brinquedos inventada.",
+        "id": 1,
+        "movimento": "zoom_in_slow",
+        "origem": "gancho",
+        "personagens": [
+          {
+            "descricao": "Artífice fictício com avental violeta e óculos redondos.",
+            "id": "teo",
+            "seed": 9267691
+          }
+        ],
+        "plano": "medium",
+        "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: ilustração narrativa específica ao acontecimento descrito; composição concreta, sem elementos genéricos ou anacrônicos. AÇÃO/COMPOSIÇÃO: Téo apresenta três engrenagens coloridas paradas na oficina de brinquedos inventada.. PERSONAGENS: teo: Artífice fictício com avental violeta e óculos redondos.. ESTILO: gráficos educativos coloridos e cenário de oficina fictícia. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica",
+        "referencias": [],
+        "seed": 9267691,
+        "texto": "Téo apresenta três engrenagens coloridas paradas na oficina de brinquedos inventada.",
+        "tipo_visual": "ilustracao_narrativa"
+      },
+      {
+        "cvi": {
+          "decision": "ilustracao_narrativa",
+          "description_fallback": true,
+          "description_origin": "deterministic",
+          "evidence": [],
+          "reason": "classificação determinística inicial",
+          "resolver_version": "cvi-v1.2",
+          "rule_confidence": 1.0,
+          "rule_margin": 1,
+          "rule_scores": {
+            "ilustracao_narrativa": 1
+          },
+          "rule_type": "ilustracao_narrativa",
+          "semantic_accepted": false,
+          "semantic_confidence": 0.0,
+          "semantic_enabled": false,
+          "semantic_type": null
+        },
+        "descricao": "Téo move a alavanca imaginária e as três engrenagens coloridas giram no brinquedo.",
+        "id": 2,
+        "movimento": "zoom_in_slow",
+        "origem": "secao_1",
+        "personagens": [
+          {
+            "descricao": "Artífice fictício com avental violeta e óculos redondos.",
+            "id": "teo",
+            "seed": 9267691
+          }
+        ],
+        "plano": "medium",
+        "prompt_imagem": "DIREÇÃO VISUAL: plano médio com composição definida pelo sujeito principal da cena. CATEGORIA: ilustração narrativa específica ao acontecimento descrito; composição concreta, sem elementos genéricos ou anacrônicos. AÇÃO/COMPOSIÇÃO: Téo move a alavanca imaginária e as três engrenagens coloridas giram no brinquedo.. PERSONAGENS: teo: Artífice fictício com avental violeta e óculos redondos.. ESTILO: gráficos educativos coloridos e cenário de oficina fictícia. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica",
+        "referencias": [],
+        "seed": 9267691,
+        "texto": "Téo move a alavanca imaginária e as três engrenagens coloridas giram no brinquedo.",
+        "tipo_visual": "ilustracao_narrativa"
+      },
+      {
+        "cvi": {
+          "decision": "ilustracao_narrativa",
+          "description_fallback": true,
+          "description_origin": "deterministic",
+          "evidence": [],
+          "reason": "classificação determinística inicial",
+          "resolver_version": "cvi-v1.2",
+          "rule_confidence": 1.0,
+          "rule_margin": 1,
+          "rule_scores": {
+            "ilustracao_narrativa": 1
+          },
+          "rule_type": "ilustracao_narrativa",
+          "semantic_accepted": false,
+          "semantic_confidence": 0.0,
+          "semantic_enabled": false,
+          "semantic_type": null
+        },
+        "descricao": "Téo para as três engrenagens coloridas e aponta as posições no painel da oficina.",
+        "id": 3,
+        "movimento": "pan_right",
+        "origem": "conclusao",
+        "personagens": [
+          {
+            "descricao": "Artífice fictício com avental violeta e óculos redondos.",
+            "id": "teo",
+            "seed": 9267691
+          }
+        ],
+        "plano": "wide",
+        "prompt_imagem": "DIREÇÃO VISUAL: plano aberto de ambientação, mostrando a geografia e os elementos relevantes sem exigir personagens. CATEGORIA: ilustração narrativa específica ao acontecimento descrito; composição concreta, sem elementos genéricos ou anacrônicos. AÇÃO/COMPOSIÇÃO: Téo para as três engrenagens coloridas e aponta as posições no painel da oficina.. PERSONAGENS: teo: Artífice fictício com avental violeta e óculos redondos.. ESTILO: gráficos educativos coloridos e cenário de oficina fictícia. RESTRIÇÕES: sem texto, legendas, marcas d'água ou inscrições inventadas; não transformar ilustração em falsa fotografia histórica",
+        "referencias": [],
+        "seed": 9267691,
+        "texto": "Téo para as três engrenagens coloridas e aponta as posições no painel da oficina.",
+        "tipo_visual": "ilustracao_narrativa"
+      }
+    ],
+    "estilo": "gráficos educativos coloridos e cenário de oficina fictícia",
+    "texto_thumbnail": null,
+    "titulo": "A oficina das três engrenagens",
+    "tom": "intimo"
+  },
+  "storyboard_explanation": {
+    "decisoes": [
+      {
+        "cena": 1,
+        "cvi": {
+          "confidence": 1.0,
+          "evidence": [],
+          "margin": 1
+        },
+        "gatilho": null,
+        "personagens": [
+          "teo"
+        ],
+        "plano": "medium",
+        "regra": "padrão (nenhum gatilho)",
+        "tipo_visual": "ilustracao_narrativa"
+      },
+      {
+        "cena": 2,
+        "cvi": {
+          "confidence": 1.0,
+          "evidence": [],
+          "margin": 1
+        },
+        "gatilho": null,
+        "personagens": [
+          "teo"
+        ],
+        "plano": "medium",
+        "regra": "padrão (nenhum gatilho)",
+        "tipo_visual": "ilustracao_narrativa"
+      },
+      {
+        "cena": 3,
+        "cvi": {
+          "confidence": 1.0,
+          "evidence": [],
+          "margin": 1
+        },
+        "gatilho": null,
+        "personagens": [
+          "teo"
+        ],
+        "plano": "wide",
+        "regra": "variedade (evitar 3 planos iguais seguidos)",
+        "tipo_visual": "ilustracao_narrativa"
+      }
+    ],
+    "distribuicao_planos": {
+      "medium": 2,
+      "wide": 1
+    },
+    "metodo": "regras determinísticas + CVI (classificação visual auditável)",
+    "total_cenas": 3
+  },
+  "symbolic_references": [
+    {
+      "description": "Artífice fictício com avental violeta e óculos redondos.",
+      "id": "teo",
+      "kind": "character",
+      "name": "Téo",
+      "rights": "ORIGINAL_FIXTURE_ONLY"
+    },
+    {
+      "description": "Três rodas de brinquedo originais coloridas, não modelo técnico factual.",
+      "id": "gears",
+      "initial_state": "stopped",
+      "kind": "prop",
+      "name": "três engrenagens",
+      "rights": "ORIGINAL_FIXTURE_ONLY"
+    },
+    {
+      "description": "Oficina imaginária com painel e bancada amarela.",
+      "id": "workshop",
+      "kind": "place",
+      "name": "oficina de brinquedos",
+      "rights": "ORIGINAL_FIXTURE_ONLY"
+    }
+  ],
+  "theme": "A oficina das três engrenagens",
+  "timeline": [
+    {
+      "end_frame": 240,
+      "end_sample": 240000,
+      "frames": 240,
+      "shot_id": 1,
+      "start_frame": 0,
+      "start_sample": 0
+    },
+    {
+      "end_frame": 480,
+      "end_sample": 480000,
+      "frames": 240,
+      "shot_id": 2,
+      "start_frame": 240,
+      "start_sample": 240000
+    },
+    {
+      "end_frame": 720,
+      "end_sample": 720000,
+      "frames": 240,
+      "shot_id": 3,
+      "start_frame": 480,
+      "start_sample": 480000
+    }
+  ]
+}
