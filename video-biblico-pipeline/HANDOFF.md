@@ -1,3 +1,7 @@
+## 2026-12-26 — MVP4 M4-03 · lote 7: revisão offline de recuperação (em revisão)
+
+FD-017 · BIBLR-MVP4-GENERATIVE-001 ACTIVE, IN-SCOPE. #385 integrada em `2adec2b7551ace042cd337b97efcafd2d2bda0b8`, [CI do head 52043583331 SUCCESS](https://github.com/Mayerikson/Biblr/actions/runs/52043583331). [Evidências, origem, contraprovas e limites](docs/mvp4/M4-03-RECOVERY-REVIEW.md), [matriz de recuperação](docs/mvp4/M4-03-REUSO-E-EVIDENCIAS.md), AVP #104/#105 consultados. Reconciliação offline de checkpoint/receipt/fila/histórico; ausência ou conflito não permite retry/reuso. 3/3 equivalências e 4/4 contraprovas de falso sucesso tratadas; 17 testes novos, 58 focados PASS local com helpers reduzidos; pytest BLOCKED, CI desta PR a conferir. 14/35 candidatos ADAPT abordados na main, 18/35 após este merge (17 restantes); G0 pendente. WIP=1, R$0, janela cumulativa preservada; sem rede/runtime novo, GPU, instalação, modelo, novo benchmark ou publicação. Próxima ação única: Founder revisar lote e CI e decidir merge. Após integração e revalidação FD-017, retomar M4-03 por evidências de armazenamento/capacidade/modelos offline. Histórico abaixo preservado.
+
 ## 2026-12-26 — MVP4 M4-03 · lote 6: revisão estática de grafo Wan (em revisão)
 
 FD-017 · BIBLR-MVP4-GENERATIVE-001 ACTIVE, IN-SCOPE. #384 integrada em `2c7a51c0e84aae6af6b3f7a2a746131a9cd70792`, CI [52042939522 SUCCESS](https://github.com/Mayerikson/Biblr/actions/runs/52042939522). [Evidências, origem, contraprovas e limites](docs/mvp4/M4-03-WORKFLOW-REVIEW.md), [matriz de recuperação](docs/mvp4/M4-03-REUSO-E-EVIDENCIAS.md) e AVP #104/#105 consultados. Verificador isolado de perfil histórico API: 11 nós/12 links, sem acesso a runtime/pesos; 4/4 mutações que o original aceitava foram recusadas; 12 novos testes, 41 focados PASS local com helpers reduzidos. pytest local BLOCKED, CI desta PR a conferir. Após integração, 14/35 candidatos ADAPT originais abordados (incluindo referências), 21 ainda não abordados; até merge, 10/35 na main. G0 pendente. WIP=1, R$0, janela cumulativa preservada; MVP1–3 intactos, sem modelo, instalação, ativação, GPU, novo benchmark ou publicação. Próxima ação única: Founder revisar o lote e CI e decidir merge. Depois integrar sob autorização vigente, retomar análise de recuperação offline de execução. Histórico abaixo preservado.
@@ -401,6 +405,8 @@ movimento de câmera, legendas e thumbnail → publicação no YouTube (privado/
 **Não é:** gerador de "slop", bot de isca emocional, nem sistema que publica sem uma pessoa revisar.
 
 ## 4. Estado do desenvolvimento (honesto)
+
+MVP4 — [Lote 7 em revisão](docs/mvp4/M4-03-RECOVERY-REVIEW.md); #385 lote 6 integrado. M4-03 parcial, G0 pendente. O registro corrente está no topo; entradas abaixo são históricas.
 
 MVP4 — [Lote 6 em revisão](docs/mvp4/M4-03-WORKFLOW-REVIEW.md); #384 documental integrada, #383 lote 5 integrado. M4-03 parcial e G0 pendente. Ver registro no topo; os registros abaixo são históricos.
 
