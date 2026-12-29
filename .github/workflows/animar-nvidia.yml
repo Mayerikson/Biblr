@@ -1,7 +1,6 @@
 name: Animar cena na NVIDIA
 
-# Teste autorizado: a mesma imagem do LTX, no endpoint de teste gratuito da NVIDIA (secret GITNVIDIA).
-# Roda só quando este arquivo muda, em uma branch lab/animar-*. Um clipe por execução. Nada é publicado.
+# Diagnóstico sem geração: a chave é aceita? A rota de vídeo responde? Corpo vazio nunca gera vídeo.
 
 on:
   push:
@@ -11,42 +10,29 @@ on:
 permissions:
   contents: read
 
-concurrency: {group: animar-nvidia, cancel-in-progress: false}
-
-env:
-  CENA: farol-001
-
 jobs:
-  animar:
+  diagnostico:
     if: github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    defaults: {run: {working-directory: video-biblico-pipeline}}
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
-        with: {persist-credentials: false}
-      - uses: actions/setup-python@v6
-        with: {python-version: "3.12"}
-      - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q requests
-      - name: Gerar um clipe
-        env: {NVIDIA_API_KEY: "${{ secrets.GITNVIDIA }}"}
-        run: python -m labs.mvp4.animate_nvidia "labs/mvp4/animate/$CENA.json" ../saida
-      - uses: actions/upload-artifact@v4
-        with: {name: cenas, path: saida, if-no-files-found: error, retention-days: 30}
-
-  rascunho:
-    needs: animar
-    if: github.run_attempt == 1
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write   # só para criar o release em rascunho
-    steps:
-      - uses: actions/download-artifact@v5
-        with: {name: cenas, path: cenas}
-      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+      - env: {NVIDIA_API_KEY: "${{ secrets.GITNVIDIA }}"}
         run: |
-          gh release create "animar-nvidia-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" \
-            --title "Rascunho NVIDIA" --notes "Teste de movimento. Aguarda nota do Founder." cenas/*
+          A="Authorization: Bearer $NVIDIA_API_KEY"; J="Content-Type: application/json"
+          B=https://ai.api.nvidia.com/v1
+          echo "tamanho da chave: ${#NVIDIA_API_KEY}; prefixo nvapi: $([[ $NVIDIA_API_KEY == nvapi-* ]] && echo sim || echo nao)"
+          for u in $B/cosmos/nvidia/cosmos3-nano $B/cosmos/nvidia/cosmos3-nano/v1/infer $B/infer/nvidia/cosmos3-nano $B/genai/nvidia/cosmos3-nano; do
+            echo "== POST vazio $u"; curl -sS -m 60 -D - -X POST "$u" -H "$A" -H "$J" -d '{}' | grep -viE '^(set-cookie|date|strict|vary)' | head -c 700; echo
+          done
+          echo "== sem chave"; curl -sS -m 60 -o /dev/null -w '%{http_code}\n' -X POST $B/cosmos/nvidia/cosmos3-nano -H "$J" -d '{}'
+          echo "== conta aceita a chave?"
+          curl -sS -m 60 -o /tmp/f.json -w '%{http_code}\n' https://api.nvcf.nvidia.com/v2/nvcf/functions -H "$A"
+          python3 - <<'P'
+          import json
+          d = json.load(open('/tmp/f.json'))
+          fs = d.get('functions', [])
+          print(len(fs), 'funcoes')
+          for f in fs:
+              if any(w in json.dumps(f).lower() for w in ('cosmos', 'video', 'wan', 'ltx')):
+                  print(f.get('name'), f.get('status'), f.get('id'), f.get('inferenceUrl', ''))
+          P
