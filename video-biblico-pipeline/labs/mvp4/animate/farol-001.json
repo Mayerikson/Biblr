@@ -1,0 +1,10 @@
+{
+ "id": "farol-001",
+ "image": "farol-001.png",
+ "image_sha256": "dca5b32a23709d5c3aa46884b7a18de49215f1380f309dcf38292a86b6b1ec02",
+ "prompt": "A middle-aged woman in a gray wool coat and beige scarf stands by a window at dusk, holding a glass jar with a lit candle. She slowly turns her head away from the window and looks down at the candle. Her eyes follow the movement, she blinks naturally, and her shoulders rise and fall with a deep breath. Then she raises her eyes and looks out at the lighthouse again. The candle flame flickers and its warm light moves softly across her face. Outside, the lighthouse beam glows over the moving sea. The camera is completely still. Realistic, natural human motion, continuous single shot, quiet room, soft wind and distant waves.",
+ "width": 1024,
+ "height": 576,
+ "duration_s": 5,
+ "seed": 42
+}

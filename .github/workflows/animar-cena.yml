@@ -1,0 +1,52 @@
+name: Animar cena
+
+# Anima uma imagem aprovada no Space público do LTX-2.5, com a cota gratuita da conta (HF_TOKEN).
+# Roda só quando um arquivo de cena muda em uma branch lab/animar-*. Um arquivo, uma geração.
+# O resultado fica em um release em rascunho, para revisão. Nada é publicado.
+
+on:
+  push:
+    branches: ["lab/animar-**"]
+    paths: ["video-biblico-pipeline/labs/mvp4/animate/*.json"]
+
+permissions:
+  contents: read
+
+concurrency: {group: animar-cena, cancel-in-progress: false}
+
+env:
+  CENA: farol-001
+
+jobs:
+  animar:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults: {run: {working-directory: video-biblico-pipeline}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q gradio_client==2.7.2
+      - name: Gerar uma vez
+        env: {HF_TOKEN: "${{ secrets.HF_TOKEN }}"}
+        run: python -m labs.mvp4.animate_scene "labs/mvp4/animate/$CENA.json" ../saida
+      - uses: actions/upload-artifact@v4
+        with: {name: cena, path: saida, if-no-files-found: error, retention-days: 30}
+
+  rascunho:
+    needs: animar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # só para criar o release em rascunho
+    steps:
+      - uses: actions/download-artifact@v5
+        with: {name: cena, path: cena}
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          gh release create "animar-$CENA-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" \
+            --title "Rascunho $CENA" --notes "Teste de movimento. Aguarda nota do Founder." cena/*
