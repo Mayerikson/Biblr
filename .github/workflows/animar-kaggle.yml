@@ -15,7 +15,7 @@ permissions:
 concurrency: {group: animar-kaggle, cancel-in-progress: false}
 
 env:
-  CENA: farol-001
+  CENA: farol-001   # tentativa 2: modelo dividido entre as duas GPUs
 
 jobs:
   animar:

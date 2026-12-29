@@ -3,9 +3,11 @@
 animate_kaggle fills SCENE_JSON. The latents are saved before decoding, so a decoding
 failure does not throw the GPU time away. No key is used or needed in here.
 """
+import gc
 import hashlib
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -29,8 +31,9 @@ def log(message):
 
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "diffusers==0.44.0", "ftfy"], check=True)
 
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 import torch  # noqa: E402
-from diffusers import AutoencoderKLWan, WanImageToVideoPipeline  # noqa: E402
+from diffusers import AutoencoderKLWan, WanImageToVideoPipeline, WanTransformer3DModel  # noqa: E402
 from huggingface_hub import snapshot_download  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -68,8 +71,11 @@ log("prompt encoded")
 snapshot_download(MODEL, local_dir=CACHE, allow_patterns=["transformer/*", "vae/*"])
 log("video model downloaded")
 vae = AutoencoderKLWan.from_pretrained(CACHE / "vae", torch_dtype=torch.float32)
-pipe = WanImageToVideoPipeline.from_pretrained(CACHE, vae=vae, text_encoder=None, torch_dtype=torch.float16)
-pipe.enable_model_cpu_offload(gpu_id=0)
+# At 720p one T4 runs out of memory, so the transformer is split between the two.
+transformer = WanTransformer3DModel.from_pretrained(
+    CACHE / "transformer", torch_dtype=torch.float16, device_map="auto", max_memory={0: "4GiB", 1: "9GiB"})
+pipe = WanImageToVideoPipeline.from_pretrained(
+    CACHE, vae=vae.to("cuda:0"), transformer=transformer, text_encoder=None, torch_dtype=torch.float16)
 pipe.vae.enable_tiling()
 frames_wanted = int(SCENE["duration_s"] * FPS) // 4 * 4 + 1
 
@@ -87,9 +93,11 @@ latents = pipe(
 if not torch.isfinite(latents).all():
     raise SystemExit("the model returned invalid numbers")
 torch.save(latents.cpu(), OUT / "latents.pt")
-log(f"denoised; peak_gb={torch.cuda.max_memory_allocated(0) / 1e9:.1f}")
+log(f"denoised; peak_gb={[round(torch.cuda.max_memory_allocated(i) / 1e9, 1) for i in (0, 1)]}")
 
 pipe.transformer = None
+del transformer
+gc.collect()
 torch.cuda.empty_cache()
 vae = pipe.vae.to("cuda:0")
 shape = (1, vae.config.z_dim, 1, 1, 1)
