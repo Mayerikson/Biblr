@@ -1,0 +1,28 @@
+name: Andamento no Kaggle
+
+# Só leitura: mostra em que passo está a geração. Não envia nada e não gasta GPU.
+# Consulta: 1
+
+on:
+  push:
+    branches: ["lab/animar-**"]
+    paths: [".github/workflows/kaggle-andamento.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  ver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install -q kaggle==2.2.6
+      - env: {KAGGLE_API_TOKEN: "${{ secrets.KAGGLE_API_TOKEN }}"}
+        run: |
+          K=mayerikson/biblr-animar-farol-001
+          for i in 1 2 3; do kaggle kernels status $K && break; sleep 15; done
+          kaggle quota || true
+          timeout 60 kaggle kernels logs $K > /tmp/l.txt 2>&1 || true
+          grep -aoE '\[ *[0-9]+s\] [^"\\]*' /tmp/l.txt | tail -40; echo "--- fim"; tail -c 600 /tmp/l.txt
