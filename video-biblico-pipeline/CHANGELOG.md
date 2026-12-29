@@ -1,3 +1,7 @@
+## 2026-12-29 — M4-05 phase and occlusion observation QA (in review)
+
+- Added optional offline phase-aware wrapper around the unchanged v1 observation gate, with exact pairing and explicit transition witness; checks declared projected descent, premature absence and reappearance. 94 focused tests PASS (24 new + 70 baseline); no media, pixel/physics inference, runtime changes, artistic acceptance or milestone advance. See [checkpoint](docs/mvp4/M4-05-CINEMATIC-CONTROL-CHECKPOINT-2026-12-28.md).
+
 ## 2026-12-29 — M4-05 grounded roll previs (in review)
 
 - Added opt-in offline circular/elliptical ground support constraints, matching travel and rotation, synthetic numerical contact/slip audit and counterexamples. Reuses the existing cinematic plan and trajectory. H5 rejected artistically (3.8); R5 remains approved editorially. 70 focused tests PASS, no actual media, runtime change or milestone advance. See [checkpoint](docs/mvp4/M4-05-CINEMATIC-CONTROL-CHECKPOINT-2026-12-28.md).
