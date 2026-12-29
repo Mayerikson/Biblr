@@ -1,3 +1,7 @@
+## 2026-12-29 — M4-05 grounded roll previs (in review)
+
+- Added opt-in offline circular/elliptical ground support constraints, matching travel and rotation, synthetic numerical contact/slip audit and counterexamples. Reuses the existing cinematic plan and trajectory. H5 rejected artistically (3.8); R5 remains approved editorially. 70 focused tests PASS, no actual media, runtime change or milestone advance. See [checkpoint](docs/mvp4/M4-05-CINEMATIC-CONTROL-CHECKPOINT-2026-12-28.md).
+
 ## 2026-12-29 — M4-05 observed action gate (in review)
 
 - Added opt-in offline annotated evidence checks paired with #407 trajectory/anchors; rejects duplicate objects, observed focus failure and incomplete evidence. No actual pixel detector, new provider, render or automatic artistic approval. 47 focused tests PASS; retrospective contact sheet BLOCKED; see [checkpoint](docs/mvp4/M4-05-CINEMATIC-CONTROL-CHECKPOINT-2026-12-28.md). No milestone advance.
