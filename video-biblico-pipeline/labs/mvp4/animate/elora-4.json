@@ -1,0 +1,10 @@
+{
+ "id": "elora-4",
+ "image": "elora-4.png",
+ "image_sha256": "43b5cfa40d78bbdb23edb00b0bba6d7b2fc09496ea2131a19f0ec31a4c141c22",
+ "prompt": "By a window at night, a middle-aged woman in a gray wool coat and scarf holds two old family photographs above an open wooden box with a small candle inside. She looks at the faces in the photographs, her eyes grow wet, she swallows and slowly closes her eyes, lowering her head with grief. Then she opens her eyes again and looks at the candle flame with determination. The candlelight moves softly over her face and the paper. The camera is completely still. Sharp focus, rich contrast, realistic natural motion, continuous single shot. Quiet room, distant storm.",
+ "width": 1024,
+ "height": 576,
+ "duration_s": 5,
+ "seed": 42
+}

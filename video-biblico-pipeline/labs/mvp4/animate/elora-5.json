@@ -1,0 +1,10 @@
+{
+ "id": "elora-5",
+ "image": "elora-5.png",
+ "image_sha256": "f6b77205d4fdf360bd995e44c35e69ae505645d402bfc7db14fe227188a16689",
+ "prompt": "Night at the coast. The lighthouse lamp suddenly grows very bright and its powerful white beam sweeps slowly across the dark sea from left to right, cutting through the mist and lighting the waves. The water glitters and rolls below the tower, grass near the old wooden hut bends in the wind, and thin rain crosses the light. The camera is completely still. Sharp focus, rich contrast, realistic light and water motion, continuous single shot. Deep wind and waves.",
+ "width": 1024,
+ "height": 576,
+ "duration_s": 5,
+ "seed": 42
+}

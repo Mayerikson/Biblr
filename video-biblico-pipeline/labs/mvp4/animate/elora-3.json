@@ -1,0 +1,10 @@
+{
+ "id": "elora-3",
+ "image": "elora-3.png",
+ "image_sha256": "4f3823d0fb44d882e6699f85bc08ce82de7a7063347f428efe66b3da39c6a9b0",
+ "prompt": "At night, a middle-aged woman in a gray wool coat and a silk scarf stands at an old wooden door, her hand on the rusty iron ring. She pulls hard, leaning her whole body backward, her shoulders straining and her jaw tight, but the swollen door only shakes and does not open. She stops, breathes out heavily, then turns her head and looks back toward the window. Her coat and scarf move with her body. The camera is completely still. Sharp focus, rich contrast, realistic natural motion, continuous single shot. Creaking wood, rattling metal and wind.",
+ "width": 1024,
+ "height": 576,
+ "duration_s": 5,
+ "seed": 42
+}

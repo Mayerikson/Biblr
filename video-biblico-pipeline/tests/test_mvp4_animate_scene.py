@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from labs.mvp4 import animate_scene as anim
+from labs.mvp4 import assemble_sequence as seq
 
 SCENE = Path(__file__).resolve().parents[1] / "labs/mvp4/animate/farol-001.json"
 QUOTA = "You have exceeded your free ZeroGPU quota (172s requested vs. 45s left). Try again in 0:10:24."
@@ -21,8 +22,9 @@ class FakeClient:
         return answer
 
 
-def test_committed_scene_is_valid():
-    scene = anim.load_scene(SCENE)
+@pytest.mark.parametrize("path", sorted(SCENE.parent.glob("*.json")), ids=lambda p: p.stem)
+def test_committed_scenes_are_valid(path):
+    scene = anim.load_scene(path)
     assert scene["width"] * 9 == scene["height"] * 16
 
 
@@ -56,3 +58,17 @@ def test_missing_token_blocks(monkeypatch, tmp_path, capsys):
     monkeypatch.delenv("HF_TOKEN", raising=False)
     assert anim.main([str(SCENE), str(tmp_path)]) == 2
     assert "BLOCKED" in capsys.readouterr().out
+
+
+def test_sequence_command_keeps_order_and_length(tmp_path):
+    clips = [tmp_path / f"{i}.mp4" for i in range(6)]
+    command = seq.command(clips, tmp_path / "a.ass", tmp_path / "out.mp4")
+    assert [command[i + 1] for i, part in enumerate(command) if part == "-i"] == [str(c) for c in clips]
+    assert "concat=n=6:v=1:a=1" in " ".join(command)
+
+
+def test_captions_fit_the_sequence():
+    lines = seq.captions(["Um.", "Dois."], 5.0)
+    assert lines.count("Dialogue:") == 2 and "0:00:05.25" in lines and "0:00:09.65" in lines
+    with pytest.raises(ValueError):
+        seq.captions(["{\\b1}x"], 5.0)

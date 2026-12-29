@@ -1,0 +1,10 @@
+{
+ "id": "elora-2",
+ "image": "elora-2.png",
+ "image_sha256": "c925e74bae02e96366b3b5f11c4da5bff5d0917ea60e9ba9bf98f1a69be35f43",
+ "prompt": "A wooden fishing ship fights a violent storm at sea near sharp black rocks. Big green waves lift the bow high and drop it hard, the hull rolls from side to side, the mast swings and white spray explodes over the deck. Waves crash against the rocks in the foreground. On the cliff, the lighthouse lamp blinks weakly. Dark clouds move fast. The camera is completely still. Sharp focus, rich contrast, realistic water motion, continuous single shot. Roaring waves and wind.",
+ "width": 1024,
+ "height": 576,
+ "duration_s": 5,
+ "seed": 42
+}

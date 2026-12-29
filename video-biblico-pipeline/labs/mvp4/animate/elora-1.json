@@ -1,0 +1,10 @@
+{
+ "id": "elora-1",
+ "image": "elora-1.png",
+ "image_sha256": "c954f9596961248253a20d80b1741bf1e9bb6ab8ff6a9349a19b2cf7becbaf3e",
+ "prompt": "At night in a lighthouse room, a middle-aged woman in a gray wool coat and a silk scarf holds a small glass jar with a burning wick in one hand and the end of her scarf in the other. The flame shakes in the draft and almost goes out. She squeezes the silk tightly between her fingers, draws a tense breath, frowns and lifts her worried eyes from the flame toward the dark window. The warm light trembles on her face. Outside, the lighthouse lamp flickers weakly. The camera is completely still. Sharp focus, rich contrast, realistic natural motion, continuous single shot. Howling wind and rattling glass.",
+ "width": 1024,
+ "height": 576,
+ "duration_s": 5,
+ "seed": 42
+}
