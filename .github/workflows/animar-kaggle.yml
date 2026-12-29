@@ -1,0 +1,27 @@
+name: Animar cena no Kaggle
+
+# Conferência sem GPU: a chave é aceita? Qual é a cota? Nada é gerado.
+
+on:
+  push:
+    branches: ["lab/animar-**"]
+    paths: [".github/workflows/animar-kaggle.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install -q kaggle && pip list 2>/dev/null | grep -i kaggle
+      - env: {KAGGLE_API_TOKEN: "${{ secrets.KAGGLE_API_TOKEN }}"}
+        run: |
+          echo "tamanho da chave: ${#KAGGLE_API_TOKEN}"
+          kaggle kernels list --mine --page-size 20 || true
+          echo "== ajuda"; kaggle --help | head -40; kaggle kernels push --help || true
+          echo "== cota"; kaggle quota || true
