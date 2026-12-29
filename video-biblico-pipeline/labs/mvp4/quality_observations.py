@@ -146,3 +146,182 @@ def audit_observations(evidence_bytes, evidence_digest, frame_count, frame_size,
         "artistic_acceptance": "PENDING", "execution_eligible": False,
         "publication_eligible": False, "incremental_cash_brl": 0,
     }
+
+
+PHASE_SCHEMA = "m4-05-occlusion-phase-plan-v1"
+PHASE_AUDIT_SCHEMA = "m4-05-phased-observation-gate-v1"
+
+
+def _json_sha256(value):
+    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
+                             allow_nan=False).encode()).hexdigest()
+
+
+def _phase_box(box, width, height):
+    _require(isinstance(box, list) and len(box) == 4
+             and all(_numeric(v, 0, bound)
+                     for v, bound in zip(box, (width, height, width, height)))
+             and box[0] < box[2] and box[1] < box[3], "invalid phase box")
+    return box
+
+
+def _in_box(point, box):
+    return (point is not None and box[0] <= point[0] <= box[2]
+            and box[1] <= point[1] <= box[3])
+
+
+def _occluder_id(value):
+    return isinstance(value, str) and re.fullmatch(r"[a-z][a-z0-9_-]{0,47}", value) is not None
+
+
+def audit_phased_observations(evidence_bytes, evidence_digest, frame_count,
+                              frame_size, rows, *, evidence_kind, plan, scene,
+                              tolerance_px, phase_contract, phase_digest):
+    """Opt-in fixed-view QA for one visible approach, descent and final occlusion.
+
+    Keep the v1 always-visible gate unchanged. A separately digest-bound
+    declaration specifies the expected phases and screen-space edge; only
+    paired observations with a witnessed partial-to-full occlusion transition
+    may explain a missing visible object. All labels and centers are supplied
+    by the observer (a partial view's center must be the estimated *whole*
+    object center, or None if uncertain). No pixel/physics/rights inference.
+
+    This bounded profile assumes a downward projected descent (screen y grows)
+    and no return after full occlusion. Bounces, camera changes, actual depth
+    or other phase sequences need a different, explicitly reviewed contract.
+    """
+    _require(isinstance(phase_contract, dict) and set(phase_contract) == {
+        "schema", "plan_sha256", "scene", "entry_frame", "descent_frame",
+        "occluded_frame", "entry_box", "occlusion_box", "occluder_id",
+        "upward_tolerance_px",
+    } and phase_contract["schema"] == PHASE_SCHEMA, "invalid phase contract")
+    _require(_digest(phase_digest) and _json_sha256(phase_contract) == phase_digest,
+             "phase contract digest mismatch")
+    _require(isinstance(plan, dict) and _digest(phase_contract["plan_sha256"])
+             and _json_sha256(plan) == phase_contract["plan_sha256"],
+             "phase requires exact paired plan")
+    _require(_integer(scene, 1, 3) and type(phase_contract["scene"]) is int
+             and phase_contract["scene"] == scene, "phase scene mismatch")
+    _require(_integer(frame_count, 4, 1440), "invalid phase frame count")
+    entry, descent, hidden = (phase_contract[k] for k in
+                              ("entry_frame", "descent_frame", "occluded_frame"))
+    _require(all(type(f) is int for f in (entry, descent, hidden))
+             and 0 < entry < descent < hidden < frame_count,
+             "invalid phase order")
+    edge = phase_contract["occluder_id"]
+    upward_tol = phase_contract["upward_tolerance_px"]
+    _require(_occluder_id(edge) and _numeric(upward_tol, 0, 5),
+             "invalid occluder or projected upward tolerance")
+    _require(isinstance(rows, list) and 0 < len(rows) <= frame_count,
+             "invalid phased sample count")
+
+    # Strip only the two optional phase labels; rely on v1 for evidence
+    # binding, bounds, ordering, count, focus, trajectory and anchor checks.
+    legacy_rows = []
+    for row in rows:
+        _require(isinstance(row, dict) and set(row) == {
+            "frame", "count", "center", "focus", "visibility", "occluder_id"
+        }, "invalid phased observation fields")
+        visibility, occluder = row["visibility"], row["occluder_id"]
+        _require(visibility in ("VISIBLE", "PARTIAL", "OCCLUDED", "MISSING", "UNKNOWN"),
+                 "invalid visibility label")
+        if visibility in ("PARTIAL", "OCCLUDED"):
+            _require(_occluder_id(occluder), "missing symbolic occluder")
+        else:
+            _require(occluder is None, "unexpected occluder label")
+        if visibility in ("VISIBLE", "PARTIAL"):
+            _require(_integer(row["count"], 1, 16), "inconsistent visible count")
+        elif visibility in ("OCCLUDED", "MISSING"):
+            _require(type(row["count"]) is int and row["count"] == 0,
+                     "inconsistent absent count")
+            if visibility == "OCCLUDED":
+                _require(row["focus"] == "UNKNOWN", "occluded focus cannot be observed")
+        legacy_rows.append({k: row[k] for k in ("frame", "count", "center", "focus")})
+    result = audit_observations(evidence_bytes, evidence_digest, frame_count,
+                                frame_size, legacy_rows, evidence_kind=evidence_kind,
+                                plan=plan, scene=scene, tolerance_px=tolerance_px)
+    _require(result["comparison"] == "FIXED_VIEW_PLAN", "phase requires pairing")
+    width, height = frame_size
+    entry_box = _phase_box(phase_contract["entry_box"], width, height)
+    occlusion_box = _phase_box(phase_contract["occlusion_box"], width, height)
+    shot = plan["shots"][scene - 1]
+    _require(shot.get("router_status") == "BLOCKED", "executable plan not permitted")
+    planned = [interpolate_transform(shot["keyframes"], frame_count, f)
+               for f in range(frame_count)]
+    def xy(f):
+        return [planned[f]["x"], planned[f]["y"]]
+    _require(_in_box(xy(entry), entry_box), "planned entry misses phase box")
+    _require(all(_in_box(xy(f), occlusion_box) for f in range(hidden - 1, frame_count)),
+             "planned positions leave occlusion box")
+    _require(all(planned[f]["y"] >= planned[f - 1]["y"] - 1e-8
+                 for f in range(descent + 1, hidden + 1)),
+             "planned descent reverses upward")
+
+    by_frame = {r["frame"]: r for r in rows}
+    before, boundary = by_frame.get(hidden - 1), by_frame.get(hidden)
+    # Zero count alone is not proof of occlusion. The witness must be
+    # adjacent, explicitly labeled, localized and associated with this edge.
+    witnessed = bool(before and boundary
+                     and before["visibility"] == "PARTIAL" and before["count"] == 1
+                     and before["occluder_id"] == edge
+                     and _in_box(before["center"], occlusion_box)
+                     and boundary["visibility"] == "OCCLUDED" and boundary["count"] == 0
+                     and boundary["occluder_id"] == edge)
+    explained, failures, unknown = set(), list(result["failures"]), list(result["unknown"])
+    if not witnessed:
+        unknown.append(dict(frame=hidden, reason="OCCLUSION_TRANSITION_UNVERIFIED"))
+    deepest = None
+    max_reversal = 0.0
+    for row in rows:
+        f, count, center, visibility, occluder = (row[k] for k in
+            ("frame", "count", "center", "visibility", "occluder_id"))
+        def fail(reason):
+            failures.append(dict(frame=f, reason=reason))
+        if visibility == "UNKNOWN":
+            unknown.append(dict(frame=f, reason="VISIBILITY"))
+        if visibility in ("PARTIAL", "OCCLUDED") and occluder != edge:
+            fail("OCCLUDER_MISMATCH")
+        if f < entry and visibility == "PARTIAL":
+            fail("PREMATURE_PARTIAL_OCCLUSION")
+        if f < hidden and visibility == "OCCLUDED":
+            fail("PREMATURE_FULL_OCCLUSION")
+        if f == entry and center is not None and not _in_box(center, entry_box):
+            fail("OBSERVED_ENTRY_MISSED")
+        if visibility == "PARTIAL" and center is not None and not _in_box(center, occlusion_box):
+            fail("PARTIAL_OUTSIDE_OCCLUSION_BOX")
+        if f >= hidden:
+            if count is not None and count > 0:
+                fail("VISIBLE_AFTER_DECLARED_OCCLUSION")
+            if witnessed and count == 0 and visibility == "OCCLUDED" and occluder == edge:
+                explained.add(f)
+        elif descent <= f and count == 1 and center is not None and visibility in ("VISIBLE", "PARTIAL"):
+            y = center[1]
+            deepest = y if deepest is None else max(deepest, y)
+            reversal = deepest - y
+            max_reversal = max(max_reversal, reversal)
+            if reversal > upward_tol:
+                fail("OBSERVED_DESCENT_REVERSAL")
+
+    # Reclassify only v1 missing-object and unavailable subject-focus labels
+    # at explicitly witnessed, expected hidden frames. All other v1
+    # blockers remain. A missing witness never produces an exemption.
+    failures = [r for r in failures if not
+                (r["frame"] in explained and r["reason"] == "MISSING_OBJECT")]
+    unknown = [r for r in unknown if not
+               (r["frame"] in explained and r["reason"] == "FOCUS")]
+    status = ("BLOCKED" if failures else "INSUFFICIENT_EVIDENCE"
+              if unknown or len(rows) != frame_count else "OBSERVED_CONSTRAINTS_CLEAR")
+    return dict(result, schema=PHASE_AUDIT_SCHEMA, status=status,
+                legacy_status=result["status"], legacy_missing_samples=result["missing_samples"],
+                legacy_annotations_sha256=result["annotations_sha256"],
+                annotations_sha256=_json_sha256(rows),
+                phase_sha256=phase_digest, paired_plan_sha256=phase_contract["plan_sha256"],
+                phase_boundaries=dict(entry=entry, descent=descent,
+                                      occluded=hidden, terminal=frame_count - 1),
+                occlusion_transition="OBSERVED_DECLARATION" if witnessed else "UNVERIFIED",
+                expected_occlusion_samples=len(explained),
+                missing_samples=result["missing_samples"] - len(explained),
+                max_observed_upward_reversal_px=round(max_reversal, 6),
+                failures=failures, unknown=unknown,
+                physical_interaction="NOT_ASSESSED", ground_contact="NOT_ASSESSED",
+                automatic_occlusion_detection=False)
