@@ -1,13 +1,13 @@
 name: Animar cena
 
-# Anima uma imagem aprovada no Space público do LTX-2.5, com a cota gratuita da conta (HF_TOKEN).
+# Anima uma imagem aprovada no Space público do LTX-2.5, com a cota gratuita da conta (secret HUGGING).
 # Roda só quando um arquivo de cena muda em uma branch lab/animar-*. Um arquivo, uma geração.
 # O resultado fica em um release em rascunho, para revisão. Nada é publicado.
 
 on:
   push:
     branches: ["lab/animar-**"]
-    paths: ["video-biblico-pipeline/labs/mvp4/animate/*.json"]
+    paths: ["video-biblico-pipeline/labs/mvp4/animate/*.json", ".github/workflows/animar-cena.yml"]
 
 permissions:
   contents: read
@@ -32,7 +32,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q gradio_client==2.7.2
       - name: Gerar uma vez
-        env: {HF_TOKEN: "${{ secrets.HF_TOKEN }}"}
+        env: {HF_TOKEN: "${{ secrets.HUGGING }}"}
         run: python -m labs.mvp4.animate_scene "labs/mvp4/animate/$CENA.json" ../saida
       - uses: actions/upload-artifact@v4
         with: {name: cena, path: saida, if-no-files-found: error, retention-days: 30}
