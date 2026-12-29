@@ -9,6 +9,14 @@ BIBLR-MVP4-GENERATIVE-001 · IN-SCOPE · R$0. O Founder autorizou uma geração 
 - **NOT_RUN:** escuta do som, voz e integração ao motor. `independent: false`.
 - **Próxima ação única:** gerar elora-5 depois da renovação da cota, em 30/12/2026 por volta das 18h55.
 
+## 2026-12-29 · MVP4 · Fontes gratuitas de vídeo
+
+- **NVIDIA, bloqueada pelo fornecedor.** A chave `GITNVIDIA` é aceita (HTTP 200, 128 funções na conta), mas a rota `cosmos3-nano` responde 404 com e sem chave, apesar de a página oficial ainda dizer "Free Endpoint". Nenhum clipe gerado. Execuções 52625180038 e 52625567087. `labs/mvp4/animate_nvidia.py` fica pronto; testar a rota com corpo vazio antes de tentar de novo.
+- `wan2.2-animate-2-14b` na NVIDIA é só para baixar e rodar em GPU própria. Não há endpoint gratuito.
+- **Candidatas, dependem de cadastro do Founder:** Kaggle (`KAGGLE_API_TOKEN`), Alibaba Model Studio em Singapura com "Free quota only" ligado (`DASHSCOPE_API_KEY`) e Gemini, só para a voz Charon (`GEMINI_API_KEY`).
+- **Ideia do Founder:** fila de fornecedores. Se a cota de um acabar, o próximo assume, mas só entra na fila quem passar na nota de qualidade. Não implementada.
+- `elora-5` passa a usar o decodificador `diffusion`, para testar a nitidez. NOT_RUN até a cota renovar em 30/12.
+
 ## 29/12/2026 — MVP4: primeira pessoa em movimento com nota 4 (branch de laboratório, sem merge)
 
 BIBLR-MVP4-GENERATIVE-001 ACTIVE/P0 · IN-SCOPE · R$0. O Founder liberou a GPU gratuita e até três tentativas; uma foi usada.

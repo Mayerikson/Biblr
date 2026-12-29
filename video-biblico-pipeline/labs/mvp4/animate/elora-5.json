@@ -6,5 +6,6 @@
  "width": 1024,
  "height": 576,
  "duration_s": 5,
- "seed": 42
+ "seed": 42,
+ "decoder": "diffusion"
 }

@@ -21,11 +21,13 @@ from pathlib import Path
 SPACE = "Lightricks/LTX-2.5"
 MAX_WAIT_S = 45 * 60
 FIELDS = {"id", "image", "image_sha256", "prompt", "width", "height", "duration_s", "seed"}
+DECODERS = ("conv", "diffusion")  # diffusion keeps more detail and costs more quota
 
 
 def load_scene(path: Path) -> dict:
     scene = json.loads(Path(path).read_text(encoding="utf-8"))
-    if set(scene) != FIELDS:
+    scene.setdefault("decoder", "conv")
+    if set(scene) != FIELDS | {"decoder"} or scene["decoder"] not in DECODERS:
         raise ValueError("scene fields do not match the contract")
     if not re.fullmatch(r"[a-z0-9-]{3,40}", scene["id"]):
         raise ValueError("invalid scene id")
@@ -61,7 +63,7 @@ def generate(client, image, scene: dict, sleep=time.sleep) -> tuple:
         try:
             return client.predict(
                 prompt=scene["prompt"], image_path=image, height=scene["height"], width=scene["width"],
-                duration_s=scene["duration_s"], seed=scene["seed"], decoder="conv", auto_len=False,
+                duration_s=scene["duration_s"], seed=scene["seed"], decoder=scene["decoder"], auto_len=False,
                 randomize_seed=False, do_enhance=False, api_name="/run"), waited
         except Exception as exc:  # the Space reports quota as a generic application error
             pause = quota_wait(str(exc))
@@ -99,7 +101,7 @@ def main(argv: list[str]) -> int:
     shutil.copyfile(source, video)
     report = {
         "schema": "biblr.animate.v1", "id": scene["id"], "space": SPACE, "operation": "image_to_video",
-        "seed": result[2], "quota_wait_s": waited, "elapsed_s": round(time.monotonic() - started - waited, 1),
+        "seed": result[2], "decoder": scene["decoder"], "quota_wait_s": waited, "elapsed_s": round(time.monotonic() - started - waited, 1),
         "video_sha256": hashlib.sha256(video.read_bytes()).hexdigest(), "image_sha256": scene["image_sha256"],
         "probe": probe(video), "cost_brl": 0, "artistic_status": "NOT_ASSESSED", "publication_eligible": False,
     }
