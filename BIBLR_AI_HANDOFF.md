@@ -1,5 +1,10 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
+## 29/12/2026 — M4-05 ground contact and rolling previs (code PR in review)
+
+FD-017 ACTIVE/P0 · IN-SCOPE · WIP=1 · R$0. R5 editorial APPROVED, H5 genuine local proof technically PASS but artistic 3.8/5 REJECTED (sliding/floating); AVP #136 merged and main CI SUCCESS, subsequent feedback preserved in its PR comment. New offline extension reuses the cinematic plan, native trajectory and transversal #110/#111 methods: circle/oval support, coupled roll and displacement, ground clearance, anchor/terminal checks and numerical slip counterexamples. 23 new + 47 existing focused unittest PASS; no new media, runtime, dependency, inference, GPU or spend. Fixture-only; no real pixel calibration, fall simulation, artistic approval or milestone advance. See [checkpoint](video-biblico-pipeline/docs/mvp4/M4-05-CINEMATIC-CONTROL-CHECKPOINT-2026-12-28.md). Next: exact-head CI and Founder merge; no automatic render or retry. Original limits unchanged.
+
+
 ## 29/12/2026 — M4-05 observation gate against cinematic plan (code PR in review)
 
 FD-017 ACTIVE/P0 · WIP=1 · R$0 · no runtime changes. [Evidence and resume](video-biblico-pipeline/docs/mvp4/M4-05-CINEMATIC-CONTROL-CHECKPOINT-2026-12-28.md). #407 integrated `fffea741434a914e95aad75c7360c907c93bad04`, PR/main CI SUCCESS. New offline gate: 15 new + 32 existing tests PASS; preserved real contact sheet manually annotated 18 duplicate samples / 26 reviewed, 2 uncertain; BLOCKED/UNPAIRED, no automated detection or artistic acceptance. R5 editorial pending, 5/12 (41.7%), zero full videos accepted. Next action: exact-head CI and Founder review/merge; no new media until existing explicit gates.
