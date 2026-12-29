@@ -1,7 +1,7 @@
 name: Andamento no Kaggle
 
 # Só leitura: mostra em que passo está a geração. Não envia nada e não gasta GPU.
-# Consulta: 1
+# Consulta: 2
 
 on:
   push:
@@ -24,5 +24,5 @@ jobs:
           K=mayerikson/biblr-animar-farol-001
           for i in 1 2 3; do kaggle kernels status $K && break; sleep 15; done
           kaggle quota || true
-          timeout 60 kaggle kernels logs $K > /tmp/l.txt 2>&1 || true
+          timeout 90 kaggle kernels logs $K -f > /tmp/l.txt 2>&1 || true
           grep -aoE '\[ *[0-9]+s\] [^"\\]*' /tmp/l.txt | tail -40; echo "--- fim"; tail -c 600 /tmp/l.txt
