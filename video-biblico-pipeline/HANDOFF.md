@@ -1,3 +1,13 @@
+## 29/12/2026 — MVP4: sequência "O Último Brilho", 4 de 5 cenas novas geradas (branch de laboratório, sem merge)
+
+BIBLR-MVP4-GENERATIVE-001 · IN-SCOPE · R$0. O Founder autorizou uma geração por cena, a prévia de 30 s, o MVP4 até 10/01/2027 com no máximo 10 horas dele e o MVP3 em pausa. **O YAML do AVP ainda não registra essa decisão.**
+
+- **Medido:** execução 52623052826; elora-1 a elora-4 PASS em 11,8 a 20,2 s cada; elora-5 NOT_RUN: a cota pediu 170 s e restavam 75 s, com renovação em 23h51. Capacidade observada: cinco clipes de 5 s por dia na conta gratuita.
+- **Montagem:** `labs/mvp4/assemble_sequence.py`, só FFmpeg. 20 testes focados PASS.
+- **Defeitos vistos:** elora-1 corta o topo da cabeça e a chama passa perto da seda; elora-2 a onda atravessa o casco; elora-3 a mão some atrás do batente; o rosto e o farol mudam entre as cenas.
+- **NOT_RUN:** nota do Founder, escuta do som, voz e integração ao motor. `independent: false`.
+- **Próxima ação única:** gerar elora-5 depois da renovação da cota, em 30/12/2026 por volta das 18h55.
+
 ## 29/12/2026 — MVP4: primeira pessoa em movimento com nota 4 (branch de laboratório, sem merge)
 
 BIBLR-MVP4-GENERATIVE-001 ACTIVE/P0 · IN-SCOPE · R$0. O Founder liberou a GPU gratuita e até três tentativas; uma foi usada.
