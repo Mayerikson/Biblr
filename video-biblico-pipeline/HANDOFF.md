@@ -1,3 +1,13 @@
+## 29/12/2026 — MVP4: primeira pessoa em movimento com nota 4 (branch de laboratório, sem merge)
+
+BIBLR-MVP4-GENERATIVE-001 ACTIVE/P0 · IN-SCOPE · R$0. O Founder liberou a GPU gratuita e até três tentativas; uma foi usada.
+
+- **O que mudou:** `labs/mvp4/animate_scene.py` e o fluxo `Animar cena` animam uma imagem do Estúdio (FAROL002, cena 11) no Space público do LTX-2.5, com o secret `HUGGING`. Um arquivo de cena, uma geração.
+- **Medido:** execução 52621533336 PASS; 121 quadros, 1024x576, 24 fps, 5,04 s; 121 s de espera pela cota e 20,2 s de geração; SHA-256 `cceadf4261137c874915d6b74e9ba0fdc5a5a5b6aaaa0f4b1942bb879391ab45`. Execução 52621161433 parou antes de gerar, por nome do secret. 13 testes novos PASS.
+- **Nota do Founder: 4/5.** Pontos a melhorar: mão que segura o pote, imagem um pouco fosca, farol sem nitidez.
+- **Limites:** `independent: false`. Um clipe só. Som, continuidade entre cenas, cota real por dia e integração ao motor: NOT_RUN. M4-05 continua aberto; nenhum vídeo completo aceito.
+- **Próxima ação única:** Founder decide sobre a sequência de 30 s com a mesma personagem. O prazo original vence em 30/12/2026 e precisa de decisão.
+
 ## 29/12/2026 — M4-05 optional phase and occlusion QA (code PR in review)
 
 FD-017 ACTIVE/P0 · IN-SCOPE · WIP=1 · R$0. Founder authorized one isolated offline QA increment in response to the prior explicit proposed phase/occlusion implementation; remaining original balance previously confirmed, actual cumulative time UNKNOWN, stop at five accumulated Founder hours or 30 Dec (first reached). AVP #137 main 83b4f973996fa274d134218d3068578abb35bfbc, CI 52531572932 SUCCESS; Biblr #409 main 2cb9b42ed378ccfdcb5c464225062ae0adbb5a25, CI 52457905561 SUCCESS. New opt-in phase-aware observation audit wraps existing v1 unchanged; binds exact plan/phase/evidence/annotations, rejects premature absence, unsupported occluder, reappearance and cumulative upward reversal during declared descent, and distinguishes witnessed expected occlusion from missing object. 24 new + 70 baseline focused unittest PASS; full local pytest NOT_RUN (unavailable). No media, runtime, provider, GPU, dependency, incremental spend, artistic acceptance, or milestone promotion; H6 retrospective evidence unpaired, original manifest/provenance/rights/authority/cost UNKNOWN. M4-05 OPEN, 5/12 formal milestones, 0/4 full videos. Founder review and exact-head CI before merge; no automatic retry or generation. [Evidence and portable prompt](docs/mvp4/M4-05-CINEMATIC-CONTROL-CHECKPOINT-2026-12-28.md).
