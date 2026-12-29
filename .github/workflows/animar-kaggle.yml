@@ -1,6 +1,8 @@
 name: Animar cena no Kaggle
 
-# Conferência sem GPU: a chave é aceita? Qual é a cota? Nada é gerado.
+# Anima uma imagem aprovada com o Wan 2.2 na cota gratuita do Kaggle (secret KAGGLE_API_TOKEN).
+# Roda só quando este arquivo muda, em uma branch lab/animar-*. Um clipe por execução, com limite de 3 horas
+# de GPU. O notebook é privado e o resultado vai para um release em rascunho. Nada é publicado.
 
 on:
   push:
@@ -10,18 +12,43 @@ on:
 permissions:
   contents: read
 
+concurrency: {group: animar-kaggle, cancel-in-progress: false}
+
+env:
+  CENA: farol-001
+
 jobs:
-  conferir:
+  animar:
     if: github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 340
+    defaults: {run: {working-directory: video-biblico-pipeline}}
     steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
-      - run: pip install -q kaggle && pip list 2>/dev/null | grep -i kaggle
-      - env: {KAGGLE_API_TOKEN: "${{ secrets.KAGGLE_API_TOKEN }}"}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q kaggle==2.2.6
+      - name: Gerar um clipe
+        env: {KAGGLE_API_TOKEN: "${{ secrets.KAGGLE_API_TOKEN }}"}
+        run: python -u -m labs.mvp4.animate_kaggle "labs/mvp4/animate/$CENA.json" ../saida
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: cenas, path: saida, if-no-files-found: warn, retention-days: 30}
+
+  rascunho:
+    needs: animar
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # só para criar o release em rascunho
+    steps:
+      - uses: actions/download-artifact@v5
+        with: {name: cenas, path: cenas}
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
         run: |
-          echo "tamanho da chave: ${#KAGGLE_API_TOKEN}"
-          kaggle kernels list --mine --page-size 20 || true
-          echo "== ajuda"; kaggle --help | head -40; kaggle kernels push --help || true
-          echo "== cota"; kaggle quota || true
+          gh release create "animar-kaggle-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" \
+            --title "Rascunho Kaggle" --notes "Teste de movimento. Aguarda nota do Founder." cenas/*.mp4 cenas/*.json
