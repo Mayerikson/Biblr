@@ -17,17 +17,17 @@ Complementa o [escopo do MVP 7](MVP7-PRODUCT-SCOPE.md).
 | Tratamento de som | Biblr #268 a #277 | Volume, ruído e revisão auditiva | 1 |
 | Embalagem antes da produção | Biblr #319 | Título e thumbnail aprovam ou eliminam o tema | 2 |
 | Critérios de thumbnail | Biblr #200, #319, #343 | Nota, teste em tela pequena e três opções | 2 |
-| Ganchos e formatos virais | Biblr #346 | Biblioteca de estruturas próprias | 2 |
+| Gancho, conflito, clímax e formatos virais | Biblr #346 | Estrutura de história, linha editorial e teste pela retenção; também Biblr #211 e 11º lote do AVP | 2 |
 | Short e vídeo horizontal | Biblr #350 | Seleção na tela | 3 |
 | Botão e revisão do roteiro | Biblr #345, #350 | Tela em Streamlit | 3 |
 | Pacote por plataforma | Biblr #37 | Título, texto, palavras-chave, capa e legenda | 4 |
-| Fila, dias e horários | Biblr #37; Antares | Agenda por canal e fuso | 4 |
+| Fila, dias e horários | Biblr #37; Antares | Dois horários iniciais por canal e ajuste pelos resultados | 4 |
 | CTR, retenção e aprendizado | Biblr #206, #212 | Diagnóstico e próxima ação | 4 |
 | Nota para escolher tema | Biblr #170, #206 | Pesos aprovados em 18/12 | 6 |
 | Tendências, alertas e temas | Biblr #94, #95, #97 | Fontes do modo automático | 6 |
 | Calendário de eventos | Biblr #322 | Produzir antes ou usar tema atemporal | 6 |
 | Países e idiomas | Biblr #98, #169 | Português, inglês, espanhol, russo e chinês, um por vez | 2 em diante |
-| Direitos e originalidade | AVP #132 | Bloqueio antes de publicar | Todas |
+| Direitos, originalidade e prova de autoria | AVP #132 | Bloqueio antes de publicar e dossiê de cada vídeo; também Biblr #156 | Todas |
 | Correção de uma cena | AVP #108 | Refazer só a parte com defeito | 2 e 3 |
 | Métodos do Antares | Livro; Biblr #66 | Estilo, demanda, som, fila, Reels e análise | 2 a 8 |
 
@@ -49,6 +49,8 @@ Complementa o [escopo do MVP 7](MVP7-PRODUCT-SCOPE.md).
 | Anúncios e vídeos para afiliados do ICS | Biblr #226 | Venda validada e contrato entre os projetos |
 | Central de modelos para todos os projetos | AVP #126 | Benchmark do Biblr provar que compensa |
 | Vender o sistema a terceiros | Auditoria do MVP 7 | Uso próprio repetido e cliente disposto a pagar |
+
+**Marca invisível e assinatura C2PA (Biblr #156):** testar depois das etapas 4 e 5, se não piorarem o som nem o vídeo.
 
 ## Fora
 

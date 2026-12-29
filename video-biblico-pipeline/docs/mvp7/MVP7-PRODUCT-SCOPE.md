@@ -296,6 +296,52 @@ O Biblr já tem 11 perfis: didático, documentário, emotivo, humor, infantil e 
 
 Cada voz recebe nota de naturalidade, emoção, pronúncia e limpeza do som. A pronúncia pode ser corrigida sem mudar a legenda. Nenhuma voz de pessoa real é clonada sem autorização.
 
+### Linha editorial do canal
+
+Cada canal tem uma ficha curta, aprovada por você, que todo roteiro precisa seguir:
+
+- Para quem é e o que a pessoa ganha ao assistir.
+- Assuntos aceitos, assuntos proibidos e fontes permitidas.
+- Tom, voz, estilo visual e estrutura preferida.
+- O que torna o vídeo diferente dos concorrentes.
+- Como cada vídeo leva ao próximo.
+
+### Como contar a história
+
+**Cada vídeo responde a uma pergunta principal.** O título faz a promessa, o gancho mostra que ela é real, o meio aumenta o interesse e o clímax entrega a resposta.
+
+| Parte | Vídeo de 10 minutos | Short de 45 segundos | Função |
+| --- | --- | --- | --- |
+| Gancho | 0 a 30 s | 0 a 3 s | Mostrar o fato mais intrigante, já em movimento |
+| Conflito | 30 s a 2 min | 3 a 12 s | Explicar o que está em jogo |
+| Progressão | 2 a 7 min | 12 a 32 s | Cada bloco traz uma descoberta e abre a próxima pergunta |
+| Clímax | 7 a 9 min | 32 a 40 s | Entregar a resposta ou virada principal |
+| Fechamento | 9 a 10 min | 40 a 45 s | Dar sentido e levar ao próximo vídeo |
+
+Os tempos são ponto de partida. A história manda, sem esticar o vídeo.
+
+**Regras do roteiro**
+
+1. Sem saudação, vinheta ou pedido de inscrição no começo.
+2. Todo gancho precisa ser respondido. Suspense falso ou fato inventado reprova.
+3. Cada cena acrescenta informação, emoção ou consequência. Repetição sai.
+4. Imagem, música e silêncio mudam junto com a história, não por enfeite.
+5. No longo, um pequeno resultado aparece antes dos dois minutos, para a pessoa não esperar até o fim.
+6. O pedido de ação vem depois da entrega, em uma frase.
+
+**Por que alguém mostraria para outra pessoa?** O roteiro precisa completar: “Eu mandaria este vídeo para \_\_\_ porque \_\_\_”. Vale surpresa, utilidade, identificação ou um bom assunto para conversar. Se não houver resposta, a ideia volta.
+
+Antes de produzir, o sistema verifica se o gancho tem resposta, onde está o clímax e quais blocos se repetem. Depois de publicar, compara o roteiro com a curva de retenção:
+
+| Na retenção | O que revisar |
+| --- | --- |
+| Queda até 30 s | Promessa e gancho |
+| Queda em um ponto | A cena exata, o ritmo ou uma explicação longa |
+| Pico | Trecho revisto ou compartilhado; candidato a corte e novo vídeo |
+| Queda antes do clímax | Demora para entregar |
+
+Isso reúne o que você já tinha registrado: atos e clímax (11º lote de ideias do AVP), classificação de ganchos (Biblr #211), formatos virais (#346) e o gancho aprovado do MVP 3.
+
 ### Título, thumbnail e palavras-chave
 
 **A embalagem vem antes da produção.** Se não houver um título e uma imagem que prometam algo claro e verdadeiro, o tema não é produzido.
@@ -327,6 +373,63 @@ Cada vídeo sai com um pacote pronto, adaptado ao idioma e à plataforma:
 - Data e horário no fuso do público. Não há um horário universal: o sistema começa com uma hipótese e ajusta com os dados.
 - Palavras-chave no título e no começo da descrição. As tags do YouTube são secundárias.
 - Fila com proteção para não publicar duas vezes.
+
+### Melhor dia e horário
+
+**O sistema descobre o horário por canal; você não precisa escolher todo dia.** No YouTube, o horário pode ajudar nas primeiras visualizações, mas [não há efeito conhecido no resultado de longo prazo](https://support.google.com/youtube/answer/141805?hl=en). Tema, capa e retenção vêm antes.
+
+Não existe uma tabela confiável por país. Os estudos discordam, então servem só como ponto de partida:
+
+| Plataforma | Primeiros horários para testar, no fuso do público | Base |
+| --- | --- | --- |
+| YouTube, vídeo longo | Domingo às 10h e dia útil às 15h | [Buffer](https://buffer.com/resources/best-time-to-post-on-youtube/?lang=en) e [SocialPilot](https://www.socialpilot.co/insights/best-time-to-post-on-youtube), que discordam |
+| YouTube Shorts | Sexta às 12h e às 18h | SocialPilot |
+| Instagram | Quinta às 9h e quarta às 18h | [Buffer](https://buffer.com/library/best-time-to-post-on-instagram) |
+| TikTok | Domingo às 9h e segunda às 13h | [Buffer](https://buffer.com/resources/best-time-to-post-on-tiktok/?product=service) |
+
+**Como o sistema aprende**
+
+1. Começa com dois horários por canal e formato.
+2. Alterna os horários entre vídeos parecidos, para o tema não enganar o teste.
+3. Depois de seis vídeos em cada um, compara as primeiras 48 horas com a mediana do canal.
+4. Troca o horário principal só se a vantagem passar de 20% e se repetir. Caso contrário, mantém.
+5. Usa 80% das postagens no melhor horário e 20% para testar outro.
+6. Quando houver público suficiente, cruza com o gráfico de quando os espectadores estão no YouTube.
+
+Os limites são uma proposta inicial. O sistema converte o fuso e o horário de verão. Exemplo de 18h no local, em janeiro:
+
+| Público | Horário em Brasília |
+| --- | --- |
+| Brasil | 18h |
+| Estados Unidos, costa leste | 20h |
+| México, região central | 21h |
+| Espanha | 14h |
+| Taiwan | 7h |
+
+### O que dá para publicar sozinho
+
+| Plataforma | Automático? | Decisão |
+| --- | --- | --- |
+| YouTube | Sim. Aceita envio e agendamento pela API oficial; a [trava para projetos sem auditoria acabou em 02/11/2026](https://developers.google.com/youtube/v3/revision_history) | Primeira integração, com teste privado |
+| Instagram | Sim, com conta profissional e permissão da Meta | Etapa 7 |
+| TikTok | Não com ferramenta só nossa: as [regras](https://developers.tiktok.com/doc/content-sharing-guidelines) não aceitam aplicativo feito apenas para as próprias contas | O sistema prepara tudo e você publica; serviço aprovado só se valer o custo |
+| Bilibili | Não confirmado | Teste manual |
+
+O piloto automático continua seguindo os três níveis e as travas deste escopo.
+
+### Como provar que o vídeo é seu
+
+A técnica que você registrou está na PR #156, ainda aberta: uma **marca invisível** no áudio ou no vídeo, ligada a um registro do original. Nenhuma técnica impede cópia ou prova autoria sozinha; por isso o escopo usa camadas.
+
+| Camada | Para que serve | Quando |
+| --- | --- | --- |
+| Dossiê do vídeo | Guardar roteiro, versões, projeto, fontes, licenças, datas e a identificação única do arquivo final | Desde a etapa 1 |
+| Identidade visível | Nome ou símbolo discreto do canal | Etapa 2 |
+| YouTube primeiro | A ferramenta de cópias procura reenvios completos feitos depois do seu; [canais no programa de parceiros têm acesso](https://transparencyreport.google.com/youtube-copyright/everyone-has-access) | Etapa 4 |
+| Assinatura digital C2PA | Registrar origem e uso de IA no arquivo; a rede social pode não mostrar | Teste depois da etapa 4 |
+| Marca invisível no áudio | Reconhecer uma cópia mesmo após alterações | Protótipo depois da etapa 5; só entra se resistir a cortes e compressão sem piorar o som |
+
+O sistema prepara as provas. A denúncia de uma cópia sempre passa por você.
 
 ### CTR, retenção e quando investir
 
@@ -519,7 +622,7 @@ Nessa cota, só gerar 10 minutos de vídeo por IA levaria 24 dias, sem contar er
 | Direitos das imagens e vídeos por IA | FLUX pela Cloudflare e LTX têm pendências registradas; o FLUX.2 klein 4B rodado localmente é Apache 2.0 | Resolver antes do uso comercial |
 | Repositório público | O material pago do Sandeco não pode ir para lá | Manter fora do Git |
 | Vídeos em série muito parecidos | O YouTube pode negar monetização | Pesquisa, roteiro e contribuição própria em cada vídeo |
-| Publicação automática | Projeto do Google sem auditoria pode deixar o vídeo privado | Começar com envio manual e pedir a auditoria |
+| Publicação automática | O YouTube retirou em 02/11/2026 a trava que deixava privado o envio de projeto sem auditoria; o nosso envio real ainda não foi testado | Testar primeiro com um vídeo privado e agendado |
 
 ### Decisões que só você pode tomar
 
