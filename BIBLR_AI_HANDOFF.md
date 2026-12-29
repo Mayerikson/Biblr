@@ -1,5 +1,10 @@
 # BIBLR --- AI HANDOFF / CONTEXTO DO PROJETO
 
+## 29/12/2026 — M4-05 observation gate against cinematic plan (code PR in review)
+
+FD-017 ACTIVE/P0 · WIP=1 · R$0 · no runtime changes. [Evidence and resume](video-biblico-pipeline/docs/mvp4/M4-05-CINEMATIC-CONTROL-CHECKPOINT-2026-12-28.md). #407 integrated `fffea741434a914e95aad75c7360c907c93bad04`, PR/main CI SUCCESS. New offline gate: 15 new + 32 existing tests PASS; preserved real contact sheet manually annotated 18 duplicate samples / 26 reviewed, 2 uncertain; BLOCKED/UNPAIRED, no automated detection or artistic acceptance. R5 editorial pending, 5/12 (41.7%), zero full videos accepted. Next action: exact-head CI and Founder review/merge; no new media until existing explicit gates.
+
+
 ## 29/12/2026 — M4-05 cinematic control preflight (code PR in review)
 
 FD-017 · ACTIVE/P0 · IN-SCOPE · WIP=1 · R$0. See [cinematic checkpoint](video-biblico-pipeline/docs/mvp4/M4-05-CINEMATIC-CONTROL-CHECKPOINT-2026-12-28.md). R5 original recovered privately, 76/94 words, technical PASS with exact-main validator; editorial PENDING. New isolated lab reuses storyboard, timeline and existing trajectory interpolation: 14 new + 18 baseline unittest PASS, 1,440 synthetic planned frames, no media/actual focus/physical acceptance, all routes BLOCKED. 4.4 rain subshot only; failed seed/transition tests preserved. 5/12 (41.7%), M4-05 OPEN, 0/4 complete videos. No new API/GPU/render, no runtime or prior MVP changes. Original five-hour/30 Dec stop rule unchanged, actual cumulative time UNKNOWN. Next action: review exact-head CI/diff and Founder decides merge; no generation or automatic advancement.
