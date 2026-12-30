@@ -9,9 +9,17 @@ BIBLR-MVP4-GENERATIVE-001 · IN-SCOPE · R$0. O Founder autorizou uma geração 
 - **NOT_RUN:** escuta do som, voz e integração ao motor. `independent: false`.
 - **Próxima ação única:** gerar elora-5 depois da renovação da cota, em 30/12/2026 por volta das 18h55.
 
+## 2026-12-29 · MVP4 · Renderizador, primeira versão
+
+- `labs/mvp4/renderer.py` e `renderizador.yml`: do rascunho do Estúdio (roteiro, imagens, voz) ao vídeo com movimento. Uma etapa por execução; o pedido fica em `labs/mvp4/producao/pedido.toml`. Cada etapa para em um release em rascunho.
+- **plano (PASS):** execução 52658792418, 11 cenas, 84 s, 23 clipes, cerca de 15 h de GPU grátis. O movimento foi escrito pela IA local (Gemma, sem chave). Rascunho `plano-estudio-FAROL002-51475702738-52658792418`.
+- **gerar e montar:** testados só com vídeos sintéticos. NOT_RUN no Kaggle. Cenas longas viram clipes em sequência, cada um a partir do último quadro do anterior; a qualidade dessa emenda ainda não foi vista.
+- **Conferência automática:** barra clipe fosco, parado ou incompleto. Aprovou os dois do Kaggle com nota 4 (0,34 e 0,38) e barrou três do LTX (0,11 a 0,17). Rosto, mãos e emoção continuam com o Founder.
+- **Falta:** fila de fornecedores, rosto fixo da personagem, botão com tema único (o Estúdio e o renderizador ainda são dois pedidos) e correção automática do que for barrado.
+
 ## 2026-12-29 · MVP4 · Segunda versão do farol no Kaggle
 
-- Execução 52647367444, `farol-002`, mesma imagem e semente, R$ 0. Rascunho `animar-kaggle-52647367444`. **Nota do Founder: pendente.**
+- Execução 52647367444, `farol-002`, mesma imagem e semente, R$ 0. Rascunho `animar-kaggle-52647367444`. **Nota do Founder: 4/5, aprovada.** Observação dele: a personagem quase não olha mais para o farol. Próximas cenas: a cabeça e o olhar vão até o objeto, com as mãos paradas.
 - Nos quadros vistos: pote parado, chama firme, rosto visível até o fim, câmera quase parada. Nitidez 101 a 115 (a primeira versão ia de 89 a 122).
 - Tempo total 3136 s; a decodificação rápida (meia precisão, blocos grandes) caiu de 21 para 3 minutos.
 - Regra para os próximos textos: dizer o que fica parado, mexer só uma coisa por vez e pedir o rosto visível.
