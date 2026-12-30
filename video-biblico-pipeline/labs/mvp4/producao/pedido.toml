@@ -4,7 +4,7 @@
 #   plano  : lê o rascunho do Estúdio e escreve o movimento de cada cena. Não usa GPU.
 #   gerar  : anima as cenas listadas no Kaggle, confere a qualidade e monta uma prévia com voz (até 5 clipes).
 #   montar : junta os clipes já gerados. Com cenas = [], usa todas.
-etapa = "imagem"
+etapa = "plano"
 estudio = "estudio-FAROL002-51475702738"   # rascunho aprovado: roteiro, imagens e voz
 voz_id = "fFEv7mTRDcA78Ib6HgXs"            # voz do ElevenLabs escolhida pelo Founder; vazio usa a Thiago (chave cadastrada em 30/12; narração pronta)
 voz = "voz-estudio-FAROL002-51475702738-52772039058"   # rascunho da voz, para plano, gerar e montar; vazio usa a do Estúdio
