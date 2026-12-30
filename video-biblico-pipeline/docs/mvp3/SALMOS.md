@@ -1,5 +1,7 @@
 # MVP 3: salmos desenhados
 
+> **Congelado em 30/12/2026 pela FD-040.** Não gerar vídeo novo. Ver o [relatório final](SALMOS-RELATORIO-FINAL-2026-12-30.md).
+
 **Reaberto em 30/12/2026** por decisão do fundador (FD-037 no AVP), só para os salmos. O MVP 7 fica reservado ao produto baseado no método do Sandeco (FD-038). As sessões 09 a 14 do MVP 3 antigo continuam no MVP 7.
 
 **Pronto quando:** três salmos feitos pelo motor, pelo menos dois com nota 4 ou mais; trilha que não incomoda; versículos com uso permitido. **Parar se:** dois salmos seguidos ficarem abaixo de 4.
