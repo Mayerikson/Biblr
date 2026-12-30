@@ -9,6 +9,13 @@ BIBLR-MVP4-GENERATIVE-001 · IN-SCOPE · R$0. O Founder autorizou uma geração 
 - **NOT_RUN:** escuta do som, voz e integração ao motor. `independent: false`.
 - **Próxima ação única:** gerar elora-5 depois da renovação da cota, em 30/12/2026 por volta das 18h55.
 
+## 2026-12-29 · MVP4 · Segunda versão do farol no Kaggle
+
+- Execução 52647367444, `farol-002`, mesma imagem e semente, R$ 0. Rascunho `animar-kaggle-52647367444`. **Nota do Founder: pendente.**
+- Nos quadros vistos: pote parado, chama firme, rosto visível até o fim, câmera quase parada. Nitidez 101 a 115 (a primeira versão ia de 89 a 122).
+- Tempo total 3136 s; a decodificação rápida (meia precisão, blocos grandes) caiu de 21 para 3 minutos.
+- Regra para os próximos textos: dizer o que fica parado, mexer só uma coisa por vez e pedir o rosto visível.
+
 ## 2026-12-29 · MVP4 · Primeiro clipe no Kaggle
 
 - Execução 52632700211: `farol-001` com Wan 2.2 TI2V-5B, 1280x704, 121 quadros, 30 passos, R$ 0. Clipe no rascunho `animar-kaggle-52632700211`. **Nota do Founder: 4/5.** Único reparo: o movimento da vela ficou estranho; com a vela melhor, daria 4,2 ou 4,3. Segunda versão: `farol-002`.
