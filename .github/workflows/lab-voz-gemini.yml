@@ -1,0 +1,16 @@
+name: Lab voz gemini
+# Autorizado pelo Founder em 30/12/2026, só no nível gratuito. Não integrar.
+on: {push: {branches: ["lab/voz-gemini"]}}
+jobs:
+  v:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - env: {GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}"}
+        run: python3 video-biblico-pipeline/lab/gemini_voz.py
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release create "gemini-$GITHUB_RUN_ID" --draft --title "Voz teste" --notes "Teste interno." saida/*
