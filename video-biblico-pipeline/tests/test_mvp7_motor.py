@@ -234,3 +234,38 @@ def test_acervo_ocupado_nao_vira_zero_filmagem(monkeypatch):
     replies[:] = [busy] * 20
     with pytest.raises(cenas.Busy):
         cenas.commons("flamingo", "video")
+
+
+@pytest.mark.parametrize("way", texto.JEITOS)
+def test_exemplo_de_cada_jeito_cumpre_as_regras(way):
+    steps, _ = texto.JEITOS[way]
+    data = {"titulo": " ".join(steps[0][3].split()[:4]), "trechos": [{"passo": name, "fala": example} for name, _, _, example in steps]}
+    assert {"pergunta", "resposta", "explica", "explica_2"} <= {name for name, *_ in steps}
+    assert all(len(example.split()) <= limit for _, limit, _, example in steps)
+    # O exemplo da Lua fala "quatro", número que os fatos de um vídeo real trariam.
+    assert texto.check_script(data, [{"fato": "4 centímetros", "trecho": "4 centimetres"}]) == []
+
+
+def test_jeito_e_angulo_chegam_ao_modelo_e_o_padrao_nao_muda(monkeypatch):
+    asked = []
+    monkeypatch.setattr(texto, "ask", lambda prompt, *a, **k: asked.append(prompt) or {"titulo": "T", "passos": {"gancho": "O mar é salgado."}})
+    old, new = texto.draft("x", ""), texto.draft("x", "", way="mito", angle="A natureza cuida em silêncio")
+    assert "sobre a Lua" in asked[0] and "olhar do autor" not in asked[0] and (old["jeito"], old["angulo"]) == ("misterio", "")
+    assert "sobre o avestruz" in asked[1] and "A natureza cuida em silêncio" in asked[1] and "crenca" in asked[1]
+    assert (new["jeito"], new["angulo"]) == ("mito", "A natureza cuida em silêncio")
+    monkeypatch.setattr(texto, "ask", lambda prompt, *a, **k: asked.append(prompt) or {"erros": []})
+    texto.doubts(script(GOOD), FACTS)
+    texto.doubts(script(GOOD) | {"angulo": "opinião minha"}, FACTS)
+    assert "opinião do autor" not in asked[2] and "opinião minha" in asked[3]
+
+
+def test_roteiro_final_guarda_jeito_e_angulo_e_o_relatorio_mostra(monkeypatch):
+    monkeypatch.setattr(texto, "draft", lambda theme, listed, extra, heat, way, angle: script(GOOD) | {"jeito": way, "angulo": angle})
+    monkeypatch.setattr(texto, "check_script", lambda data, facts: [])
+    monkeypatch.setattr(texto, "better", lambda theme, options: options[0])
+    monkeypatch.setattr(texto, "repair", lambda data, facts, listed: (data, []))
+    got = texto.write_script("polvo", FACTS, way="analogia", angle="minha visão")
+    assert (got["jeito"], got["angulo"]) == ("analogia", "minha visão")
+    page = cli.report(got | {"trechos": [], "fatos": []}, {"nome": "Thiago"}, [], {})
+    assert "analogia" in page and "minha visão" in page
+    assert "pode parecer genérico" in cli.report({"titulo": "T", "tema": "x", "trechos": [], "fatos": []}, {"nome": "Thiago"}, [], {})

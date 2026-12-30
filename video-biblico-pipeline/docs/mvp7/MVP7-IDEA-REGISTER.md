@@ -30,6 +30,10 @@ Complementa o [escopo do MVP 7](MVP7-PRODUCT-SCOPE.md).
 | Direitos, originalidade e prova de autoria | AVP #132 | Bloqueio antes de publicar e dossiê de cada vídeo; também Biblr #156 | Todas |
 | Correção de uma cena | AVP #108 | Refazer só a parte com defeito | 2 e 3 |
 | Métodos do Antares | Livro; Biblr #66 | Estilo, demanda, som, fila, Reels e análise | 2 a 8 |
+| Três jeitos de contar e ângulo do autor | Conversa com o Founder, 30/12 | No motor, com o jeito atual como padrão; falta testar com o modelo real | 2 |
+| Série com nome e três episódios planejados | Conversa com o Founder, 30/12 | Cada episódio com ângulo próprio; definir depois das notas da etapa 2 | 4 |
+| Comentários como pesquisa de dúvidas e dores | Conversa com o Founder, 30/12 | Leitura dos temas que se repetem, sem copiar frases nem guardar nomes | 6 |
+| Voz do Founder contra a voz Thiago | Conversa com o Founder, 30/12 | Um teste às cegas, com o mesmo roteiro, se o Founder quiser gravar | 2 |
 
 ## Depois do MVP 7
 
@@ -60,6 +64,8 @@ Complementa o [escopo do MVP 7](MVP7-PRODUCT-SCOPE.md).
 | Clonar voz sem autorização | Direito da pessoa |
 | Publicar oito vídeos por dia como meta fixa | Não há prova de retorno e aumenta a repetição |
 | Usar várias contas para contornar limites grátis | Viola as regras dos serviços |
+| Canal de cortes de terceiros | O YouTube trata como conteúdo reutilizado, mesmo com permissão do dono |
+| Publicar todo dia variando um template | É o padrão que o YouTube não monetiza |
 | Coletar dados por caminhos não autorizados | Bloqueio de conta e risco legal |
 | Prometer 80% do resultado pela thumbnail | Hipótese sem comprovação |
 

@@ -245,6 +245,40 @@ PASSOS = (
     ("fecho", 12, "frase final que lembra o gancho com outro sentido; não peça nada a quem assiste", "Se você puder ver um, veja. Eles não vão durar para sempre."),
 )
 
+# Todo erro comum tem de estar numa fonte: sem um fato que cite a crença, o checador recusa o roteiro.
+MITO = (
+    ("gancho", 9, "a verdade que contraria o que todo mundo pensa, dita seca", "O avestruz não enterra a cabeça na areia."),
+    ("crenca", 12, "o erro comum, SÓ se um fato da lista citar essa crença; nunca invente uma", "Muita gente jura que ele se esconde ali."),
+    ("crenca_2", 12, "um detalhe verdadeiro que faz o erro parecer certo", "De longe, a cabeça some mesmo."),
+    ("rachadura", 12, "o fato que derruba o erro, começando com 'Mas' ou 'Só que'", "Só que ele precisa de ar o tempo todo,"),
+    ("rachadura_2", 12, "completa a frase anterior", "e debaixo da areia não dá."),
+    ("de_verdade", 12, "o que acontece de verdade", "Quando vem perigo, ele corre ou deita no chão."),
+    ("pista", 10, "aumenta a dúvida com um fato, SEM entregar a resposta do tema", "Mesmo assim, o bico vive encostado na terra."),
+    ("pergunta", 10, "a pergunta do tema, como a pessoa faria agora, com ponto de interrogação", "Então, o que ele procura lá embaixo?"),
+    ("resposta", 7, "a resposta do tema, curta e inesperada; é a primeira vez que ela aparece", "Os ovos."),
+    ("explica", 12, "explica a resposta com um fato", "O ninho é um buraco raso no chão,"),
+    ("explica_2", 12, "completa a explicação", "e ele vira cada um com o bico."),
+    ("guardado", 12, "o último fato surpreendente, que você guardou para o fim", "O macho também choca, quase sempre à noite."),
+    ("fecho", 12, "frase final que troca o erro comum pela verdade; não peça nada a quem assiste", "Parecia medo. Era cuidado."),
+)
+ANALOGIA = (
+    ("gancho", 9, "a comparação com um objeto do dia a dia, dita seca", "A pele do polvo é uma tela."),
+    ("de_perto", 12, "o que se vê de perto, com um fato", "De perto, ela tem milhares de pontinhos coloridos."),
+    ("de_perto_2", 12, "mais um detalhe verdadeiro e fácil de imaginar", "Cada um é uma bolsinha cheia de tinta."),
+    ("funciona", 12, "como a coisa funciona, usando a comparação", "Fechada, a bolsinha quase some."),
+    ("funciona_2", 12, "completa a ideia anterior", "Aberta, vira uma mancha de cor."),
+    ("estranho", 12, "um fato que surpreende, começando com 'Mas' ou 'Só que'", "Só que tudo muda num piscar de olhos."),
+    ("pista", 10, "aumenta a dúvida com um fato, SEM entregar a resposta do tema", "E ninguém aperta botão nenhum."),
+    ("pergunta", 10, "a pergunta do tema, como a pessoa faria agora, com ponto de interrogação", "Então, quem acende cada pontinho?"),
+    ("resposta", 7, "a resposta do tema, curta e inesperada; é a primeira vez que ela aparece", "Músculos minúsculos."),
+    ("explica", 12, "explica a resposta com um fato", "Eles puxam a bolsinha por todos os lados,"),
+    ("explica_2", 12, "completa a explicação", "e a tinta se espalha."),
+    ("limite", 12, "onde a comparação falha, com um fato", "E tela nenhuma imita o relevo de uma pedra."),
+    ("fecho", 12, "frase final que volta à comparação com outro sentido; não peça nada a quem assiste", "O polvo imita. Ele some sem sair do lugar."),
+)
+# Três jeitos de contar, para os vídeos do canal não saírem todos do mesmo molde. (passos, assunto dos exemplos)
+JEITOS = {"misterio": (PASSOS, "a Lua"), "mito": (MITO, "o avestruz"), "analogia": (ANALOGIA, "a pele do polvo")}
+
 
 def retained(data: dict) -> list[str]:
     """Formato de retenção pedido pelo fundador (docs/mvp7/ROTEIRO-RETENCAO.md): a mesma conferência do Estúdio."""
@@ -259,22 +293,28 @@ def retained(data: dict) -> list[str]:
     return [c["detail"] for c in retention.check(script, Config({"video": {"palavras_por_minuto": 150}})) if c["status"] == "FAIL"]
 
 
-def draft(theme: str, listed: str, extra: str = "", temperature: float = .6) -> object:
-    slots = "\n".join(f"- {name} (até {limit} palavras): {ask_for}. Exemplo: \"{example}\"" for name, limit, ask_for, example in PASSOS)
+def outlook(angle: str) -> str:
+    """O olhar do autor entra no texto como opinião, nunca como fato."""
+    return f"- O olhar do autor do canal sobre o tema é: \"{angle}\". É opinião, não é fato: faça aparecer no fecho, sem número nem acontecimento novo.\n" if angle else ""
+
+
+def draft(theme: str, listed: str, extra: str = "", temperature: float = .6, way: str = "misterio", angle: str = "") -> object:
+    plan, sample = JEITOS[way]
+    slots = "\n".join(f"- {name} (até {limit} palavras): {ask_for}. Exemplo: \"{example}\"" for name, limit, ask_for, example in plan)
     answer = ask(f"Você escreve vídeos curtos de curiosidade que as pessoas assistem até o fim, em português do Brasil. Tema: \"{theme}\".\n\nUse somente estes fatos conferidos:\n{listed}\n\n"
-                 f"Preencha os passos da história. Os exemplos são de outro vídeo, sobre a Lua; siga o ritmo deles, não o assunto:\n{slots}\n\nRegras:\n{RULES}\n"
-                 "- Lidos em seguida, os passos formam um texto só, que flui. Nenhum passo repete a ideia de outro. Se faltar fato para um passo, deixe-o vazio (\"\"), no máximo três.\n" + extra +
-                 "\nResponda só JSON: {\"titulo\": \"título curto\", \"passos\": {" + ", ".join(f"\"{name}\": \"...\"" for name, *_ in PASSOS) + "}, \"palavras_fortes\": [uma palavra marcante de cada passo, na ordem]}", temperature)
+                 f"Preencha os passos da história. Os exemplos são de outro vídeo, sobre {sample}; siga o ritmo deles, não o assunto:\n{slots}\n\nRegras:\n{RULES}\n"
+                 "- Lidos em seguida, os passos formam um texto só, que flui. Nenhum passo repete a ideia de outro. Se faltar fato para um passo, deixe-o vazio (\"\"), no máximo três.\n" + outlook(angle) + extra +
+                 "\nResponda só JSON: {\"titulo\": \"título curto\", \"passos\": {" + ", ".join(f"\"{name}\": \"...\"" for name, *_ in plan) + "}, \"palavras_fortes\": [uma palavra marcante de cada passo, na ordem]}", temperature)
     steps = answer.get("passos") if isinstance(answer, dict) else None
     if not isinstance(steps, dict):
         return {}
     strong = {w for k in (answer.get("palavras_fortes") or []) for w in fold(str(k)).split() if len(w) > 2}
     parts = []
-    for name, *_ in PASSOS:
+    for name, *_ in plan:
         line = re.sub(r"\s+", " ", str(steps.get(name) or "")).strip()
         if line:
             parts.append({"passo": name, "fala": line, "destaque": next((w for w in reversed(line.split()) if fold(w) in strong), "")})
-    return {"titulo": str(answer.get("titulo") or theme).strip(), "trechos": parts}
+    return {"titulo": str(answer.get("titulo") or theme).strip(), "jeito": way, "angulo": angle, "trechos": parts}
 
 
 def better(theme: str, options: list[dict]) -> dict:
@@ -290,12 +330,12 @@ def better(theme: str, options: list[dict]) -> dict:
         return options[0]
 
 
-def write_script(theme: str, facts: list[dict], tries: int = 6) -> dict:
+def write_script(theme: str, facts: list[dict], tries: int = 6, way: str = "misterio", angle: str = "") -> dict:
     """Junta duas versões que cumprem as regras, fica com a melhor e conserta o que os fatos não sustentam."""
     listed = "\n".join(f"{f['id']}. {f['fato']}" for f in facts)
     good, extra, history = [], "", []
     for attempt in range(tries):
-        data = draft(theme, listed, extra, .6 + .1 * (attempt % 3))
+        data = draft(theme, listed, extra, .6 + .1 * (attempt % 3), way, angle)
         errors = check_script(data, facts)
         history.append({"tentativa": attempt + 1, "erros": errors})
         print("rascunho", attempt + 1, errors or "nas regras", flush=True)
@@ -313,7 +353,7 @@ def write_script(theme: str, facts: list[dict], tries: int = 6) -> dict:
         print("roteiro conferido", errors or "aceito", flush=True)
         history.append({"conferencia": errors})
         if not errors:
-            return {"titulo": fixed["titulo"], "tema": theme, "trechos": fixed["trechos"], "tentativas": history}
+            return {"titulo": fixed["titulo"], "tema": theme, "jeito": way, "angulo": angle, "trechos": fixed["trechos"], "tentativas": history}
     raise RuntimeError("o roteiro não passou nas regras: " + json.dumps(history[-1], ensure_ascii=False))
 
 
@@ -348,7 +388,8 @@ def doubts(data: dict, facts: list[dict]) -> dict[int, str]:
     proof = "\n".join(f"{f['id']}. {f['fato']} (fonte: \"{f['trecho'][:260]}\")" for f in facts)
     answer = ask("Você é checador de um canal de ciência para leigos. Compare a narração com os fatos.\n\nFatos:\n" + proof + "\n\nNarração, em trechos seguidos:\n" + lines +
                  "\n\nAponte só erro grave, que faria um professor corrigir o vídeo: contradiz um fato, inventa uma causa, traz número ou acontecimento que nenhum fato diz.\n"
-                 "NÃO aponte: palavra mais simples no lugar da técnica (grosso por viscoso, veias por vasos), resumo, ênfase, comparação, pergunta, frase de ligação ou detalhe omitido.\n"
+                 "NÃO aponte: palavra mais simples no lugar da técnica (grosso por viscoso, veias por vasos), resumo, ênfase, comparação, pergunta, frase de ligação ou detalhe omitido.\n" +
+                 (f"NÃO aponte a opinião do autor (\"{data['angulo']}\"), desde que ela não traga número nem acontecimento.\n" if data.get("angulo") else "") +
                  "Responda só JSON: {\"erros\": [{\"trecho\": número, \"motivo\": \"curto\", \"grave\": true ou false}]}", .1)
     found, out = answer.get("erros") if isinstance(answer, dict) else [], {}
     for item in found if isinstance(found, list) else []:
@@ -392,13 +433,13 @@ def direct(script: dict, tries: int = 3) -> dict:
     return script
 
 
-def make(theme: str) -> dict:
+def make(theme: str, way: str = "misterio", angle: str = "") -> dict:
     pages = research(theme)
     print("fontes:", [p["titulo"] for p in pages], flush=True)
     facts = find_facts(theme, pages)
     for fact in facts:
         print("fato", fact["id"], fact["fato"], "|", fact["fonte"], flush=True)
-    script = direct(write_script(theme, facts))
+    script = direct(write_script(theme, facts, way=way, angle=angle))
     script["fatos"] = facts
     script["fontes"] = [{"titulo": p["titulo"], "url": p["url"]} for p in pages if p["url"] in {f["url"] for f in facts}]
     return script
