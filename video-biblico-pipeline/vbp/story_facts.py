@@ -152,7 +152,8 @@ def to_script(data: dict, spec: dict) -> dict:
     return {"titulo": spec["titulo"], "texto_thumbnail": spec["texto_thumbnail"], "gancho": told[0],
             "secoes": [{"titulo": f"parte {i}", "texto": " ".join(p)} for i, p in enumerate((middle[:half], middle[half:]), 1) if p],
             "conclusao": told[-1], "descricao_youtube": spec["descricao"],
-            **({"aviso_tela": spec["aviso_tela"]} if spec.get("aviso_tela") else {}), "frases": lines}
+            **({"aviso_tela": spec["aviso_tela"]} if spec.get("aviso_tela") else {}),
+            **({"retencao": spec["retencao"]} if spec.get("retencao") else {}), "frases": lines}
 
 
 def check_verses(spec: dict, source: dict) -> list[dict]:

@@ -202,6 +202,9 @@ def validate_script(
     words, target = word_count(full_text(script)), target_words(cfg)
     lo, hi = word_limits(cfg)
     add("duracao_estimada", lo <= words <= hi, f"{words} palavras (alvo {target}, aceito {lo}–{hi})")
+    from . import retention
+    if retention.enabled(cfg):
+        checks += retention.check(script, cfg)
     return checks
 
 
@@ -245,6 +248,9 @@ def replace_words(script: dict, changes: object, allowed: list[str]) -> dict:
         for old, new in pairs.items():
             text = re.sub(rf"(?<!\w){re.escape(old)}(?!\w)", new, text)
         return text
+    plan = script.get("retencao")
+    if isinstance(plan, dict) and isinstance(plan.get("resposta"), str):  # stays a literal excerpt of the narration
+        script = {**script, "retencao": {**plan, "resposta": fix(plan["resposta"])}}
     return {**script, "gancho": fix(script["gancho"]), "conclusao": fix(script["conclusao"]),
             "secoes": [{**section, "texto": fix(section["texto"])} for section in script["secoes"]]}
 
@@ -297,6 +303,7 @@ def fiction_prompt(name: str, episode: dict, cfg, idea: object = None, script: o
 
 
 def build_prompt(episode: dict, cfg, feedback: str = "", idea: object = None) -> str:
+    from . import retention
     fiction = is_fiction(cfg)
     tpl = (ROOT / "prompts" / ("ficcao.md" if fiction else "roteiro.md")).read_text(encoding="utf-8")
     editorial = (ROOT / "prompts" / "editorial.md").read_text(encoding="utf-8")
@@ -313,7 +320,8 @@ def build_prompt(episode: dict, cfg, feedback: str = "", idea: object = None) ->
         "IDEIA": json.dumps(idea, ensure_ascii=False, indent=2) if idea else "(crie a partir dos dados)",
         "PALAVRAS_MIN": round(target * (1 - tolerance)), "PALAVRAS_MAX": round(target * (1 + tolerance)),
         "EDITORIAL": editorial, "DADOS": dados, "SECOES_MIN": cfg.get_path("roteiro.secoes_min", 6),
-        "SECOES_MAX": cfg.get_path("roteiro.secoes_max", 8), "FEEDBACK": fb,
+        "SECOES_MAX": cfg.get_path("roteiro.secoes_max", 8),
+        "FEEDBACK": retention.prompt_block(cfg) + fb,
     })
 
 
@@ -613,6 +621,7 @@ Não crie referências bibliográficas que não foram fornecidas.
 
 def build_metadata_prompt(episode: dict, cfg, plan: dict, sections: list[dict],
                           feedback: str = "", research_context: dict | None = None) -> str:
+    from . import retention
     compact = [{"titulo": item["titulo"], "texto": item["texto"]} for item in sections]
     research_notice = ""
     if research_context is not None:
@@ -633,7 +642,7 @@ Plano: {json.dumps(plan, ensure_ascii=False)}
 Seções já escritas: {json.dumps(compact, ensure_ascii=False)}
 Não acrescente fatos, fontes ou referências não presentes nas seções.
 O momento_pov deve ser literal e já existir no texto falado. O CTA deve ser literal da conclusão.
-{feedback}{research_notice}
+{retention.prompt_block(cfg)}{feedback}{research_notice}
 """
 
 
