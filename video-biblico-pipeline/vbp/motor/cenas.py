@@ -350,9 +350,9 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
                 print(f"trecho {n + 1} recusa {row['id'][:70]} corte no meio ou arquivo ruim", flush=True)
                 continue
             still = folder / f"t{n:02d}-{k}-olho.jpg"
-            if not frame(str(file), need / 2 if row["tipo"] == "video" else 0, still, 896):
+            if row["tipo"] == "video" and not frame(str(file), need / 2, still, 896):
                 raise ValueError("sem quadro")
-            view = approve(part, script["tema"], still)
+            view = approve(part, script["tema"], still if row["tipo"] == "video" else file)
             still.unlink(missing_ok=True)
         except Exception as exc:  # noqa: BLE001 - candidata ruim não para o vídeo
             seen.append({"id": row["id"], "recusa": f"{type(exc).__name__}: {exc}"[:160]})

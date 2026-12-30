@@ -47,6 +47,11 @@ def test_cena_real_baixada_e_vista_e_aceita(monkeypatch, tmp_path):
     data = {"tema": "x", "trechos": [{"fala": "a", "mostrar": "b"}]}
     got = cenas.pick(data, [[row]], 0, tmp_path / "cenas", 3.0)
     assert got["origem"] == "acervo" and (tmp_path / "cenas" / got["arquivo"]).stat().st_size > 20_000 and got["usado"][1] - got["usado"][0] == 3.0
+    from PIL import Image
+    Image.new("CMYK", (1600, 900), (90, 20, 10, 0)).save(tmp_path / "foto.jpg")
+    monkeypatch.setattr(cenas, "fetch", lambda url: (tmp_path / "foto.jpg").read_bytes())
+    photo = row | {"id": "commons:foto", "tipo": "image", "arquivo": "https://x/foto.jpg", "em": 0}
+    assert cenas.pick(data, [[photo]], 0, tmp_path / "cenas", 3.0)["arquivo"] == "trecho-00.jpg"
     assert cenas.pick(data, [[]], 0, tmp_path / "cenas", 3.0)["origem"] == "gerar"
 
 
