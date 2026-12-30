@@ -26,3 +26,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "vozes-${{ matrix.modelo }}", path: saida, retention-days: 14}
+  rascunho:
+    needs: voz
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {contents: write, actions: read}  # só este trabalho; rascunho visível a quem tem acesso, como no Estúdio
+    steps:
+      - uses: actions/download-artifact@v5
+        with: {pattern: "vozes-*", path: vozes, merge-multiple: true}
+      - uses: actions/download-artifact@v5
+        if: github.event.before != ''
+        continue-on-error: true
+        with: {pattern: "vozes-*", path: vozes, merge-multiple: true, run-id: "52643025753", github-token: "${{ github.token }}"}
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release create "vozes-mvp7-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" --title "Rascunho vozes MVP 7" --notes "Teste interno. Não publicar." vozes/*
