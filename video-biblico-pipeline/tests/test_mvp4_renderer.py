@@ -95,9 +95,9 @@ def test_block_is_checked_and_assembled_with_the_narration(studio, tmp_path):
     assert rd.generate(studio, plan, out, "1,2", send=send) == 0
     checks = {row["clipe"]: row for row in json.loads((out / "qualidade.json").read_text())}
     assert checks["cena-002-1"]["problemas"] == ["fosco", "parado"]  # a flat frozen clip is flagged
-    assert abs(rd.seconds(out / "previa.mp4") - 3.8) < 0.15
+    assert abs(rd.seconds(out / "previa.mp4") - 4.8) < 0.15
     rd.main(["montar", str(studio), str(_save(plan, tmp_path)), str(out), str(tmp_path / "um.mp4"), "2"])
-    assert abs(rd.seconds(tmp_path / "um.mp4") - 2.8) < 0.15
+    assert abs(rd.seconds(tmp_path / "um.mp4") - 3.8) < 0.15
 
 
 def _save(plan, folder):

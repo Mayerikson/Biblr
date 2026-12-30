@@ -28,6 +28,7 @@ from labs.mvp4.assemble_sequence import ass
 FPS = 24
 MAX_FRAMES = 121
 SLOWEST = 1.25         # a clip may be slowed this much to fit the voice; beyond that it needs a new clip
+TAIL = 1.0             # breath after the last word, so the closing fade does not cover it
 VOICE_BLOCK = 420      # characters per continuous take; long takes lose clarity
 PAUSE = 0.35           # seconds between takes
 MAX_CLIPS = 5          # about 4 h 30 of GPU: what one GitHub job can wait for
@@ -353,11 +354,13 @@ def assemble(studio: Path, scenes: list[dict], clips: Path, target: Path) -> Non
     for n, scene in enumerate(scenes):
         parts.append(f"[s{n}]atrim=start={scene['inicio']:.3f}:end={scene['fim']:.3f},asetpts=PTS-STARTPTS[a{n}]")
         joined += f"[v{n}][a{n}]"
-    parts.append(f"{joined}concat=n={len(scenes)}:v=1:a=1[v][a]")
+    parts.append(f"{joined}concat=n={len(scenes)}:v=1:a=1[vj][aj]")
+    parts.append(f"[vj]tpad=stop_mode=clone:stop_duration={TAIL}[v];[aj]apad=pad_dur={TAIL}[a]")
+    clock += TAIL
     subtitles = target.resolve().with_suffix(".ass")
     subtitles.write_text(ass(lines), encoding="utf-8")
     parts.append(f"[v]ass={subtitles.name},fade=t=in:d=0.4,fade=t=out:st={clock - .6:.3f}:d=0.6,format=yuv420p[vo]")
-    parts.append(f"[a]afade=t=out:st={clock - .6:.3f}:d=0.6,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[ao]")
+    parts.append(f"[a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[ao]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(parts), "-map", "[vo]", "-map", "[ao]",
                     "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-c:a", "aac", "-b:a", "160k",
                     "-movflags", "+faststart", str(target.resolve())], cwd=subtitles.parent, check=True, timeout=3000)
