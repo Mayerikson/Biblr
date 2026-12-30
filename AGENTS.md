@@ -30,6 +30,17 @@ Mandatory for every video of every MVP, channel, tool and agent, whether made by
 - Never commit Antares files. This repository is public. `.gitignore` covers its folders; do not force-add them.
 - Before any MVP7 task, read `video-biblico-pipeline/docs/mvp7/ORDEM-DE-EXECUCAO.md`. Work on one numbered task at a time, in order, and do not repeat its audit. After two attempts without improvement, stop and ask the Founder.
 
+## Instructions to the Founder
+
+- **Every instruction to the Founder is a work order he can follow alone, on the cheapest tool that does the job** (Founder request of 2026-12-30). In plain Portuguese, give:
+  1. **Onde abrir:** the exact place (folder, site, Claude, GPT, other tool) and whether an AI is needed at all.
+  2. **O que fazer:** numbered clicks. If he must type or decide something, say the exact word before he starts, for example "digite APROVO".
+  3. **Prompt pronto:** only when an AI is needed, one prompt per tool, written for that tool and self-contained, with the files to attach.
+  4. **Por que esta ferramenta:** choose in this order: a button or script without AI; a free tool; a smaller or included model; the strongest model only when the others fail the quality bar. Confirm that a free tool is free and works today before recommending it.
+  5. **Como sei que terminou:** what appears on screen and what to bring back.
+
+  Prefer a fresh chat with a short handoff over a long one: rereading the conversation is most of the usage measured so far. Record in "Uso da IA" which tool was used, so the savings can be compared.
+
 ## Required preflight and handoff
 
 At task start, report active delivery ID/status, classify the request as IN-SCOPE, CAPTURE-ONLY, URGENT-EXCEPTION or OWNER-REPRIORITIZATION, and name exactly one next action.
@@ -37,6 +48,10 @@ At task start, report active delivery ID/status, classify the request as IN-SCOP
 Capture future ideas centrally without implementation. Only the Founder can reprioritize. If the central state conflicts with local project documentation, preserve both and request reconciliation; do not silently rewrite the roadmap.
 
 Every cycle follows `video-biblico-pipeline/docs/DEVELOPMENT-CYCLE.md`, including transversal evidence, evaluation and decisions.
+
+## Close every task with the Founder's report
+
+Do it without waiting to be asked, in plain Portuguese, one line each: resultado com link; nota do Founder ou "sem nota" e o pior defeito; o que aprendemos; o que não funcionou e não repetir; uso da IA lido de uma ferramenta, com o retrabalho, ou "NÃO MEDIDO", sem estimar; onde reaproveitar; um próximo passo. Save it in the video `ficha.json`, the handoff or the pull request. Full rule: [AVP AGENTS.md](https://github.com/Mayerikson/ai-venture-powerhouse/blob/main/AGENTS.md).
 
 At session end, update the relevant Biblr handoff with changes, commits, tests, evidence, limitations, approvals and exactly one next action. Update the central YAML only when portfolio state actually changes and regenerate the central board.
 
