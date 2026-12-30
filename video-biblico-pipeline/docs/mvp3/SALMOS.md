@@ -44,7 +44,7 @@ Piano calmo, três notas e um respiro, em volume baixo (-20 LUFS). Escolhido em 
 ## Limites conhecidos
 
 - **O texto do salmo ainda não nasce sozinho.** Os três primeiros foram escritos com o Claude. Escrever com o modelo local exige antes uma Bíblia de uso livre como fonte, para nenhum versículo ser inventado.
-- **Sem voz por enquanto.** A voz do salmo ainda não foi aprovada. O vídeo sai com texto e trilha.
+- **Sem voz.** Reprovadas pelo fundador em 30/12: cinco vozes do VoxCPM2 criadas por descrição (agudas demais) e a voz masculina do VoxCPM2 engravada por código ("muito robótica"). Não repetir nenhuma das duas. Tom medido em Hz não garante voz humana. Os vídeos saem com texto e piano.
 - **Dois cenários.** Um salmo que peça outra imagem exige desenho novo, uma vez.
 - **Direitos do versículo:** os trechos são da Almeida Revista e Corrigida. Conferir a regra de citação da Sociedade Bíblica do Brasil antes de publicar, ou trocar por tradução livre.
 - **Gosto não é medido.** A nota é do fundador.
