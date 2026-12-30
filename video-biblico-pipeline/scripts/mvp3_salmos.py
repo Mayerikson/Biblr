@@ -37,7 +37,7 @@ def make(data: dict, folder: Path) -> dict:
     salmos.score(data, line).astype("<f4").tofile(raw)
     gain = salmos.VOLUME - loudness(["-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", str(raw)])   # um ganho só: o som não sobe e desce
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(image), "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", str(raw), "-map", "0:v", "-map", "1:a", "-af", f"volume={gain:.2f}dB,alimiter=limit=0.84:level=0",
-                    "-ar", str(RATE), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(video)], check=True)
+                    "-ar", str(RATE), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(video)], check=True)
     loud = loudness(["-i", str(video)])
     film = cv2.VideoCapture(str(video))
     size, count = (int(film.get(3)), int(film.get(4))), int(film.get(7))

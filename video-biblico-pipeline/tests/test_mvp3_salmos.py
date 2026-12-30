@@ -68,3 +68,22 @@ def test_trilha_calma(path):
     level = np.sqrt((sound[:len(sound) // step * step].reshape(-1, step) ** 2).mean(1))
     wave, f = np.abs(np.fft.rfft(level / level.mean() - 1)) / len(level), np.fft.rfftfreq(len(level), .05)
     assert np.sqrt((wave[(f > 1) & (f < 8)] ** 2).sum() * 2) < .1
+
+
+def test_montagem_nao_corta_o_fim(monkeypatch, tmp_path):
+    """Em 30/12 a junção de som e imagem perdeu 0,2 s no GitHub."""
+    import shutil
+    import subprocess
+    for name in ("cv2", "cairocffi", "PIL"):
+        pytest.importorskip(name)
+    if not shutil.which("ffmpeg"):
+        pytest.skip("precisa do FFmpeg")
+    from scripts import mvp3_salmos as cli
+
+    def quick(stage, target):
+        count = round(stage.line["total"] * salmos.FPS)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc2=s=1920x1080:r={salmos.FPS}", "-frames:v", str(count), "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(target)], check=True)
+        return count
+    monkeypatch.setattr(salmos, "render", quick)
+    assert cli.make(GOOD, tmp_path)["volume"].startswith("-")
+    assert (tmp_path / "relatorio.md").exists() and (tmp_path / "dossie.json").exists()
