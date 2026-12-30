@@ -364,7 +364,7 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
         if ok:
             final = folder / f"trecho-{n:02d}{file.suffix}"
             file.replace(final)
-            return {"trecho": n, "origem": "acervo", "arquivo": final.name, "sha256": hashlib.sha256(final.read_bytes()).hexdigest(), **row, "olhadas": seen}
+            return {**row, "baixado_de": row["arquivo"], "trecho": n, "origem": "acervo", "arquivo": final.name, "sha256": hashlib.sha256(final.read_bytes()).hexdigest(), "olhadas": seen}
         file.unlink(missing_ok=True)
     return {"trecho": n, "origem": "gerar", "olhadas": seen}
 
