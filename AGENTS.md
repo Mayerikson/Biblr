@@ -20,6 +20,7 @@ Urgent production incidents, data loss/corruption, security incidents or immedia
 
 - For every MVP7 video, record what `video-biblico-pipeline/docs/mvp7/MVP7-PRODUCT-SCOPE.md` asks for under "Registro por vídeo e relatório final". When MVP7 closes, write the final report described there without waiting for another request.
 - Never commit Antares files. This repository is public. `.gitignore` covers its folders; do not force-add them.
+- Before any MVP7 task, read `video-biblico-pipeline/docs/mvp7/ORDEM-DE-EXECUCAO.md`. Work on one numbered task at a time, in order, and do not repeat its audit. After two attempts without improvement, stop and ask the Founder.
 
 ## Required preflight and handoff
 
