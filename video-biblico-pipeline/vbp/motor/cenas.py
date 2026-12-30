@@ -18,6 +18,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from . import firme, revisor
 from .texto import AGENT, ask, get_json
 
 W, H = 1920, 1080
@@ -90,7 +91,11 @@ def commons(query: str, kind: str, limit: int = 40) -> list[dict]:
             busy = exc
     if not pages and busy:
         raise busy
-    pages = pages or commons_pages(base, prop, 50)   # sem o filtro da busca, a regra de licença abaixo decide sozinha
+    return commons_rows(pages or commons_pages(base, prop, 50), kind)   # sem o filtro da busca, a regra de licença abaixo decide sozinha
+
+
+def commons_rows(pages, kind: str) -> list[dict]:
+    """Só o que tem licença livre, título de filmagem e resolução boa."""
     out = []
     for page in pages:
         info = (page.get("videoinfo" if kind == "video" else "imageinfo") or [{}])[0]
@@ -106,7 +111,7 @@ def commons(query: str, kind: str, limit: int = 40) -> list[dict]:
             low = sorted((d for d in files if d["height"] <= 480), key=lambda d: -d["height"])
             if not fit or not 4 <= float(info.get("duration") or 0) <= 1500:
                 continue
-            row |= {"arquivo": fit[0]["src"], "leve": (low or fit)[0]["src"], "duracao": float(info["duration"])}
+            row |= {"arquivo": fit[0]["src"], "leve": (low or fit)[0]["src"], "minima": next((d["src"] for d in reversed(low) if d["height"] >= 240), (low or fit)[0]["src"]), "duracao": float(info["duration"])}
         else:
             row |= {"arquivo": re.sub(r"/960px-", "/3840px-", info["thumburl"]) if info["width"] > 3840 else info["url"]}
         out.append(row)
@@ -377,10 +382,14 @@ def value(row: dict, view: dict) -> float:
 
 def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: float) -> dict:
     """Olha as candidatas do trecho e fica com a melhor das que passam. Para antes se achar uma excelente."""
-    part, seen, best = script["trechos"][n], [], None
+    part, seen, best, wanted = script["trechos"][n], [], None, revisor.assunto(script)
     folder.mkdir(parents=True, exist_ok=True)
     for k, row in enumerate(options[n]):
         file, name = None, f"trecho {n + 1} {{}} {row['id'][:70]}"
+        if wrong := revisor.conferir_cena(wanted, row):   # nem baixa: o próprio arquivo diz que é outro animal
+            seen.append({"id": row["id"], "recusa": wrong})
+            print(name.format("recusa"), wrong, flush=True)
+            continue
         try:
             file = download(row, folder / f"t{n:02d}-{k}", need)
             if not file:
@@ -388,7 +397,16 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
             still = folder / f"t{n:02d}-{k}-olho.jpg"
             if row["tipo"] == "video" and not frame(str(file), need / 2, still, 896):
                 raise ValueError("sem quadro")
-            view = approve(part, script["tema"], still if row["tipo"] == "video" else file)
+            shown = still if row["tipo"] == "video" else file
+            view, blind = approve(part, script["tema"], shown), None
+            if accepted(view) and wanted:
+                blind = revisor.olhar_cego(shown, ask, picture)
+                if wrong := revisor.conferir_cena(wanted, row, view, blind):
+                    view["wrong_subject"], view["revisor"] = True, wrong
+            if accepted(view) and row["tipo"] == "video":
+                row["firmeza"] = firme.estabilizar(file)
+                if row["firmeza"]["depois"] > firme.MAX_TREMIDO:
+                    raise ValueError(f"tremida demais: {row['firmeza']['depois']}")
             still.unlink(missing_ok=True)
         except Exception as exc:  # noqa: BLE001 - candidata ruim não para o vídeo
             seen.append({"id": row["id"], "recusa": f"{type(exc).__name__}: {exc}"[:160]})
@@ -398,7 +416,7 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
             continue
         ok = accepted(view)
         print(name.format("serve" if ok else "recusa"), view, flush=True)
-        seen.append({"id": row["id"], "visto": view, "aceita": ok})
+        seen.append({"id": row["id"], "visto": view, "cego": blind, "aceita": ok})
         if ok and (best is None or value(row, view) > best[0]):
             if best:
                 best[2].unlink(missing_ok=True)
