@@ -1,0 +1,43 @@
+{
+  "schema": "biblr.mvp7.final.v1",
+  "titulo": "A viagem de Abraão começou com o pai dele",
+  "cenas_dir": "docs/mvp3/evidence",
+  "final_s": 1.4,
+  "voz": {
+    "modelo": "openbmb/VoxCPM2",
+    "licenca": "Apache-2.0",
+    "descricao": "homem maduro, cerca de 45 anos, grave, caloroso, narrador de documentário, português do Brasil",
+    "nota_do_founder": 4,
+    "referencia": "voz-narrador.wav",
+    "referencia_sha256": "d0bfd07b6b872279595281e6cd82248f57aec46f25ac77d27b2d02add83ed03f",
+    "semente": 100,
+    "tomadas": 2,
+    "escolhidas": {}
+  },
+  "cenas": [
+    {"id": 1, "clima": "marcha", "falas": [
+      {"em": 0.8, "texto": "Terá sai de Ur dos caldeus, rumo a Canaã,"},
+      {"em": 4.757, "texto": "com Abrão, Sarai e Ló."}],
+     "legenda": [["Terá sai de Ur dos caldeus rumo a Canaã,", 0, 0], ["com Abrão, Sarai e Ló.", 1, 1]]},
+    {"id": 2, "clima": "chegada", "falas": [{"em": 0.4, "texto": "Chegam a Harã e moram ali."}]},
+    {"id": 3, "clima": "luto", "falas": [{"em": 0.55, "texto": "Terá morre em Harã."}]},
+    {"id": 4, "clima": "chamado", "falas": [
+      {"em": 0.55, "texto": "Deus manda Abrão deixar terra,"},
+      {"apos": 0.2, "texto": "parentes, e a casa do pai."},
+      {"apos": 0.75, "texto": "Deve ir à terra que Deus mostrará."}],
+     "legenda": [["Deus manda Abrão deixar terra,", 0, 0], ["parentes e a casa do pai.", 1, 1], ["Deve ir à terra que Deus mostrará.", 2, 2]]},
+    {"id": 5, "clima": "promessa", "falas": [
+      {"em": 0.5, "texto": "Deus promete fazer dele uma grande nação,"},
+      {"apos": 0.2, "texto": "e abençoar nele todas as famílias da terra."}],
+     "legenda": [["Deus promete fazer dele uma grande nação", 0, 0], ["e abençoar nele todas as famílias da terra.", 1, 1]]},
+    {"id": 6, "clima": "marcha", "falas": [
+      {"em": 0.4, "texto": "Aos setenta e cinco anos,"},
+      {"apos": 0.25, "texto": "Abrão parte de Harã com Sarai e Ló."}]},
+    {"id": 7, "clima": "marcha", "falas": [{"em": 0.35, "texto": "Atravessa Canaã até Siquém, junto ao carvalho de Moré."}]},
+    {"id": 8, "clima": "promessa", "falas": [
+      {"em": 0.55, "texto": "O Senhor aparece a Abrão,"},
+      {"apos": 0.22, "texto": "e promete aquela terra à sua descendência."}],
+     "legenda": [["O Senhor aparece a Abrão", 0, 0], ["e promete aquela terra à sua descendência.", 1, 1]]},
+    {"id": 9, "clima": "altar", "pedras_s": [0.7, 3.35], "falas": [{"em": 0.55, "texto": "Abrão constrói ali um altar ao Senhor."}]}
+  ]
+}

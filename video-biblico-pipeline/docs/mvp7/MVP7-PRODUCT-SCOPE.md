@@ -183,6 +183,8 @@ Não existe uma IA melhor para tudo. Cada tarefa tem seu próprio teste, titular
 3. Os testes passam e você recebe uma demonstração.
 4. Você aceita ou pede ajuste. Só você integra na versão principal.
 
+**Auditoria transversal antes de corrigir.** Quando aparecer uma lacuna ou uma nota abaixo de 4, primeiro procurar no Biblr, ICS, PIA, AVP e no registro de ideias futuras o que já foi feito, recusado ou adiado. Só depois pesquisar fora ou criar algo novo. O resultado fica registrado junto da etapa.
+
 Para evitar excesso de documentação, o MVP 7 terá um escopo, um quadro de tarefas e um guia de uso. Cada PR deve apontar para uma etapa deste escopo.
 
 ### Histórias que definem o produto
@@ -290,8 +292,8 @@ O Biblr já tem 11 perfis: didático, documentário, emotivo, humor, infantil e 
 
 | Nível | Candidatas | Situação |
 | --- | --- | --- |
-| Grátis no computador | Kokoro, Piper e NeuTTS | Kokoro teve nota 3; as outras precisam de teste e revisão de licença |
-| Grátis com limite | Charon, pelo Gemini | Nota 4; uso comercial pendente |
+| Grátis, modelo aberto | VoxCPM2 e Qwen3-TTS | Em teste cego; licença Apache 2.0. Kokoro e Piper foram recusadas pela naturalidade |
+| Grátis com limite | Charon | Nota 4. Pelo Gemini, uso comercial pendente; pelo Google Cloud, 1 milhão de caracteres grátis por mês, com cobrança ativada na conta |
 | Paga | Google Cloud, Azure, ElevenLabs e Fish | Só se vencer o benchmark e houver teto aprovado |
 
 Cada voz recebe nota de naturalidade, emoção, pronúncia e limpeza do som. A pronúncia pode ser corrigida sem mudar a legenda. Nenhuma voz de pessoa real é clonada sem autorização.
