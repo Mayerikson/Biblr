@@ -382,7 +382,7 @@ PREVIA = {"o_que_e": "O polvo tem três corações. Dois mandam sangue para as b
 
 def test_previa_confere_gancho_numeros_e_tres_imagens():
     from vbp.motor import previa
-    facts = [{"fato": "O polvo tem três corações", "trecho": "three hearts; two branchial"}]
+    facts = [{"fato": "O polvo tem três corações, e dois servem às brânquias", "trecho": "three hearts"}]
     assert previa.conferir(PREVIA, facts) == []
     assert any("9 palavras" in e for e in previa.conferir(PREVIA | {"gancho": "uma frase comprida demais para abrir o vídeo de hoje aqui."}, facts))
     assert any("não estão nos fatos" in e for e in previa.conferir(PREVIA | {"o_que_e": "Ele tem nove cérebros."}, facts))
