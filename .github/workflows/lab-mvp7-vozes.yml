@@ -12,9 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {modelo: qwen, pacote: "qwen-tts==0.1.1 torch torchaudio"}
-          - {modelo: voxcpm, pacote: "voxcpm==2.0.3 torch torchaudio"}
-          - {modelo: chatterbox, pacote: "chatterbox-tts==0.1.7 torch==2.6.0 torchaudio==2.6.0"}
+          - {modelo: voxcpm, pacote: "voxcpm==2.0.3 torch==2.8.0 torchaudio==2.8.0 torchcodec==0.7.0"}
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
