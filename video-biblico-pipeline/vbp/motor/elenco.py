@@ -7,8 +7,8 @@ dos outros dois gatos; comparar foto com foto separou no máximo 29 de 47.
 from __future__ import annotations
 
 import time
+import urllib.error
 import urllib.parse
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import cenas
@@ -22,6 +22,7 @@ PELAGENS = {"gato": {
 MARGEM = .004       # distância mínima entre a pelagem mais provável e a segunda; abaixo disso o vídeo fica de fora
 MIN_VIDEOS = 5      # vídeos diferentes do mesmo animal
 MAX_VIDEOS = 90     # vídeos olhados por busca
+PAUSA = 1.2         # segundos entre downloads
 
 
 def api(**params) -> dict:
@@ -75,15 +76,35 @@ def pelagem(eyes, files: list[Path], kind: str) -> tuple[str, float]:
     return names[int(mean.argmax())], round(first - second, 4)
 
 
+def baixar(url: str, target: Path) -> bool:
+    """Um arquivo por vez, com espera quando o acervo pede. Muitos pedidos pequenos ao mesmo tempo são bloqueados."""
+    for wait in (*cenas.WAITS, None):
+        try:
+            target.write_bytes(cenas.fetch(url))
+            time.sleep(PAUSA)
+            return True
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (429, 503) or wait is None:
+                return False
+            time.sleep(int(exc.headers.get("Retry-After") or wait) if str(exc.headers.get("Retry-After") or wait).isdigit() else wait)
+        except (OSError, ValueError):
+            return False
+    return False
+
+
 def fatias(row: dict, folder: Path, n: int) -> list[dict]:
     """Um vídeo longo rende várias cenas: até oito momentos, com pelo menos 8 segundos entre eles."""
+    light = folder / f"e{n:04d}.video"
+    if not baixar(row.get("minima") or row["leve"], light):
+        return []
     length, count = row["duracao"], max(1, min(8, int(row["duracao"] // 8)))
     shots = []
     for k in range(count):
         at = round(length * (k + .5) / count, 2)
         target = folder / f"e{n:04d}-{k}.jpg"
-        if cenas.frame(row["leve"], at, target):
+        if cenas.frame(str(light), at, target):
             shots.append({"em": at, "arquivo": target.name})
+    light.unlink(missing_ok=True)
     return shots
 
 
@@ -113,8 +134,7 @@ def reunir(kind: str, needed: int, folder: Path, eyes) -> list[dict]:
     for row in rows:
         many[row["autor"]] = many.get(row["autor"], 0) + 1
     rows = sorted((r for r in rows if r["autor"] and many[r["autor"]] >= MIN_VIDEOS), key=lambda r: (-many[r["autor"]], r["titulo"]))[:MAX_VIDEOS]
-    with ThreadPoolExecutor(4) as pool:
-        shots = list(pool.map(lambda pair: fatias(pair[1], folder, pair[0]), enumerate(rows)))
+    shots = [fatias(row, folder, n) for n, row in enumerate(rows)]
     print(len(rows), "vídeos olhados,", sum(bool(s) for s in shots), "com quadros", flush=True)
     seen = []
     for row, found in zip(rows, shots):

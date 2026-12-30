@@ -111,7 +111,7 @@ def commons_rows(pages, kind: str) -> list[dict]:
             low = sorted((d for d in files if d["height"] <= 480), key=lambda d: -d["height"])
             if not fit or not 4 <= float(info.get("duration") or 0) <= 1500:
                 continue
-            row |= {"arquivo": fit[0]["src"], "leve": (low or fit)[0]["src"], "duracao": float(info["duration"])}
+            row |= {"arquivo": fit[0]["src"], "leve": (low or fit)[0]["src"], "minima": next((d["src"] for d in reversed(low) if d["height"] >= 240), (low or fit)[0]["src"]), "duracao": float(info["duration"])}
         else:
             row |= {"arquivo": re.sub(r"/960px-", "/3840px-", info["thumburl"]) if info["width"] > 3840 else info["url"]}
         out.append(row)
