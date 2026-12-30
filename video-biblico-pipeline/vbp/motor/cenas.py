@@ -288,12 +288,41 @@ def gather(script: dict, folder: Path) -> list[dict]:
     return rows
 
 
+def photos(script: dict, folder: Path, enough: int = 14) -> list[dict]:
+    """Busca curta, só de fotos: para cada imagem, para no primeiro acervo que trouxer o bastante. Serve à prévia, que tem pressa."""
+    patience["resta"], pool = min(patience["resta"], 20.0), {}
+    folder.mkdir(parents=True, exist_ok=True)
+    for n, part in enumerate(script["trechos"]):
+        mine = 0
+        for query in part["buscas"][:2]:
+            for source in (openverse, commons):
+                if mine >= enough:
+                    break
+                try:
+                    found = source(query, "image")
+                except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
+                    print("busca falhou:", query, source.__name__, repr(exc)[:120], flush=True)
+                    continue
+                for row in found[:enough]:
+                    mine += row["id"] not in pool
+                    pool.setdefault(row["id"], row | {"trechos": []})["trechos"].append(n)
+                print(f"{query}, {source.__name__}: {mine} para a imagem {n + 1}", flush=True)
+    rows = []
+    for n, row in enumerate(pool.values()):
+        try:
+            (folder / f"p{n:03d}.jpg").write_bytes(fetch(row["miniatura"], 8_000_000))
+        except Exception:  # noqa: BLE001 - miniatura fora do ar
+            continue
+        rows.append(row | {"quadros": [{"em": 0, "arquivo": f"p{n:03d}.jpg"}]})
+    return rows
+
+
 def rank(script: dict, rows: list[dict], folder: Path, eyes: Eyes | None = None, keep: int = 5, floor: float = .045) -> list[list[dict]]:
     """Para cada trecho, as melhores candidatas; nenhuma cena fica com dois trechos."""
     eyes = eyes or Eyes()
     wanted = eyes.texts([p["mostrar"] for p in script["trechos"]])
     against = eyes.texts(Eyes.NEGATIVE)
-    scored: list[tuple[float, int, int, float]] = []
+    scored: list[tuple[float, int, int, dict]] = []
     for r, row in enumerate(rows):
         try:
             seen = eyes.images([folder / q["arquivo"] for q in row["quadros"]])
@@ -303,7 +332,7 @@ def rank(script: dict, rows: list[dict], folder: Path, eyes: Eyes | None = None,
         for n in range(len(script["trechos"])):
             value = match[:, n] - .5 * poor.clamp(min=0)
             best = int(value.argmax())
-            scored.append((float(value[best]) + (.035 if row["tipo"] == "video" else 0) + (.005 if n in row["trechos"] else 0), n, r, row["quadros"][best]["em"]))
+            scored.append((float(value[best]) + (.035 if row["tipo"] == "video" else 0) + (.005 if n in row["trechos"] else 0), n, r, row["quadros"][best]))
     out: list[list[dict]] = [[] for _ in script["trechos"]]
     taken: set[int] = set()
 
@@ -312,8 +341,8 @@ def rank(script: dict, rows: list[dict], folder: Path, eyes: Eyes | None = None,
             if value < floor or r in taken or len(out[n]) >= limit:
                 continue
             taken.add(r)
-            out[n].append({k: v for k, v in rows[r].items() if k not in ("quadros", "trechos")} | {"semelhanca": round(value, 4), "em": at})
-    scored.sort(reverse=True)
+            out[n].append({k: v for k, v in rows[r].items() if k not in ("quadros", "trechos")} | {"semelhanca": round(value, 4), "em": at["em"], "quadro": at["arquivo"]})
+    scored.sort(key=lambda s: s[:3], reverse=True)
     top = {n: max((s[0] for s in scored if s[1] == n), default=0) for n in range(len(out))}
     # vídeo de verdade vem antes de foto, desde que combine quase tanto quanto a melhor candidata
     give([s for s in scored if rows[s[2]]["tipo"] == "video" and s[0] >= max(.08, top[s[1]] * .7)], 2)
@@ -394,6 +423,14 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
             file = download(row, folder / f"t{n:02d}-{k}", need)
             if not file:
                 raise ValueError("corte no meio ou arquivo pequeno")
+            if row.get("aprovada"):   # o Founder já viu e aprovou esta cena no storyboard: a IA não troca
+                if row["tipo"] == "video":
+                    row["firmeza"] = firme.estabilizar(file)
+                    if row["firmeza"]["depois"] > firme.MAX_TREMIDO:
+                        raise ValueError(f"tremida demais: {row['firmeza']['depois']}")
+                best = (0, row, file)
+                seen.append({"id": row["id"], "aceita": True, "por": "Founder, no storyboard"})
+                break
             still = folder / f"t{n:02d}-{k}-olho.jpg"
             if row["tipo"] == "video" and not frame(str(file), need / 2, still, 896):
                 raise ValueError("sem quadro")

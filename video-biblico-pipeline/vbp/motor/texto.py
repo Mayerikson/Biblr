@@ -8,7 +8,9 @@ from __future__ import annotations
 import itertools
 import json
 import re
+import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -34,6 +36,24 @@ def get_json(url: str) -> dict:
         return json.loads(reply.read(8_000_000))
 
 
+def patient(url: str) -> dict:
+    """A Wikipédia às vezes responde que está ocupada. Espera e tenta de novo antes de desistir do tema."""
+    for wait in (5, 15, 30, None):
+        try:
+            data = get_json(url)
+            if "query" in data:
+                return data
+            problem = str((data.get("error") or {}).get("code") or "resposta sem conteúdo")
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504):
+                raise
+            problem = f"HTTP {exc.code}"
+        if wait is not None:
+            print("Wikipédia ocupada:", problem, flush=True)
+            time.sleep(wait)
+    raise RuntimeError(f"a Wikipédia não respondeu: {problem}")
+
+
 def ask(prompt: str, temperature: float = .4, images: list[str] | None = None) -> object:
     """Pergunta ao modelo local e devolve o JSON da resposta. Tenta duas vezes se vier quebrado."""
     content = prompt if not images else [{"type": "text", "text": prompt}] + [{"type": "image_url", "image_url": {"url": i}} for i in images]
@@ -51,11 +71,11 @@ def ask(prompt: str, temperature: float = .4, images: list[str] | None = None) -
 # ---------------------------------------------------------------- fontes
 def wiki(lang: str, query: str, limit: int = 2) -> list[dict]:
     base = f"https://{lang}.wikipedia.org/w/api.php?format=json&action=query&"
-    hits = get_json(base + "list=search&srlimit=%d&srsearch=%s" % (limit, urllib.parse.quote(query)))["query"]["search"]
+    hits = patient(base + "list=search&srlimit=%d&srsearch=%s" % (limit, urllib.parse.quote(query)))["query"]["search"]
     pages = []
     for hit in hits:
         title = hit["title"]
-        data = get_json(base + "prop=extracts&explaintext=1&redirects=1&titles=" + urllib.parse.quote(title))["query"]["pages"]
+        data = patient(base + "prop=extracts&explaintext=1&redirects=1&titles=" + urllib.parse.quote(title))["query"]["pages"]
         text = next(iter(data.values())).get("extract", "")
         text = re.split(r"\n==+ *(?:Ver também|Referências|Notas|Bibliografia|Ligações externas|See also|References|Notes|External links|Further reading) *==+", text)[0]
         if len(text) > 400:
@@ -113,6 +133,7 @@ def order(pages: list[dict], keys: set[str], size: int = 2800) -> list[dict]:
     """Primeiro a página com o parágrafo que mais junta as palavras do tema; alterna os idiomas para não perder a fonte mais completa."""
     for page in pages:
         page["resumo"] = excerpt(page["texto"], keys, size)
+        page["curto"] = excerpt(page["texto"], keys, 1700)
         page["longo"] = excerpt(page["texto"], keys, size * 2)
         page["peso"] = max((weight(p, keys) for p in page["resumo"].split("\n")), default=0)
     pages.sort(key=lambda p: -p["peso"])
@@ -135,13 +156,15 @@ def grounded(facts: object, pages: list[dict]) -> list[dict]:
     return out
 
 
-def find_facts(theme: str, pages: list[dict]) -> list[dict]:
-    facts: list[dict] = []
+def find_facts(theme: str, pages: list[dict], brief: bool = False, known: list[dict] | None = None) -> list[dict]:
+    """`brief` lê menos de cada página, para a prévia. `known` são os fatos que a prévia já provou."""
+    pages_first, enough = (2, 4) if brief else (1, 10) if known else (3, 6)
+    facts: list[dict] = [{"fato": f["fato"], "trecho": f["trecho"], "fonte": {"titulo": f["fonte"], "url": f["url"]}} for f in known or []]
     for count, page in enumerate(pages):
-        if count >= 3 and len(facts) >= 6 and not numbers(theme) - proven(facts):
+        if count >= pages_first and len(facts) >= enough and not numbers(theme) - proven(facts):
             break   # já há prova suficiente, inclusive do número que está no tema
-        answer = ask(f"Tema do vídeo: \"{theme}\".\nFonte ({page['titulo']}):\n<<<\n{page.get('longo') if count == 0 and page.get('longo') else page['resumo']}\n>>>\n"
-                     f"Escolha até {8 if count == 0 else 5} fatos desta fonte que respondam ao tema ou expliquem a resposta: o que acontece, a causa, um número marcante, a consequência.\n"
+        answer = ask(f"Tema do vídeo: \"{theme}\".\nFonte ({page['titulo']}):\n<<<\n{page.get('curto') or page['resumo'] if brief else page.get('longo') if count == 0 and page.get('longo') else page['resumo']}\n>>>\n"
+                     f"Escolha até {8 if count == 0 and not brief else 5} fatos desta fonte que respondam ao tema ou expliquem a resposta: o que acontece, a causa, um número marcante, a consequência.\n"
                      "Ignore o que não ajuda a responder ao tema. Se nada servir, devolva a lista vazia.\n"
                      "Responda só JSON: {\"fatos\": [{\"fato\": \"o fato em português simples\", \"trecho\": \"a frase da fonte, copiada exatamente, no idioma dela\"}]}", .1)
         facts += [{"fato": f["fato"], "trecho": f["trecho"], "fonte": page} for f in grounded(answer.get("fatos") if isinstance(answer, dict) else [], [page])]
@@ -298,12 +321,17 @@ def outlook(angle: str) -> str:
     return f"- O olhar do autor do canal sobre o tema é: \"{angle}\". É opinião, não é fato: faça aparecer no fecho, sem número nem acontecimento novo.\n" if angle else ""
 
 
-def draft(theme: str, listed: str, extra: str = "", temperature: float = .6, way: str = "misterio", angle: str = "") -> object:
+def follow(plan: dict | None) -> str:
+    """O que o Founder aprovou na prévia vale para o roteiro."""
+    return f"- O gancho já foi aprovado; use exatamente: \"{plan['gancho']}\"\n- O caminho aprovado da história é: \"{plan['angulo']}\". Siga-o sem repetir esta frase.\n" if plan else ""
+
+
+def draft(theme: str, listed: str, extra: str = "", temperature: float = .6, way: str = "misterio", angle: str = "", plan_ok: dict | None = None) -> object:
     plan, sample = JEITOS[way]
     slots = "\n".join(f"- {name} (até {limit} palavras): {ask_for}. Exemplo: \"{example}\"" for name, limit, ask_for, example in plan)
     answer = ask(f"Você escreve vídeos curtos de curiosidade que as pessoas assistem até o fim, em português do Brasil. Tema: \"{theme}\".\n\nUse somente estes fatos conferidos:\n{listed}\n\n"
                  f"Preencha os passos da história. Os exemplos são de outro vídeo, sobre {sample}; siga o ritmo deles, não o assunto:\n{slots}\n\nRegras:\n{RULES}\n"
-                 "- Lidos em seguida, os passos formam um texto só, que flui. Nenhum passo repete a ideia de outro. Se faltar fato para um passo, deixe-o vazio (\"\"), no máximo três.\n" + outlook(angle) + extra +
+                 "- Lidos em seguida, os passos formam um texto só, que flui. Nenhum passo repete a ideia de outro. Se faltar fato para um passo, deixe-o vazio (\"\"), no máximo três.\n" + outlook(angle) + follow(plan_ok) + extra +
                  "\nResponda só JSON: {\"titulo\": \"título curto\", \"passos\": {" + ", ".join(f"\"{name}\": \"...\"" for name, *_ in plan) + "}, \"palavras_fortes\": [uma palavra marcante de cada passo, na ordem]}", temperature)
     steps = answer.get("passos") if isinstance(answer, dict) else None
     if not isinstance(steps, dict):
@@ -313,6 +341,8 @@ def draft(theme: str, listed: str, extra: str = "", temperature: float = .6, way
     for name, *_ in plan:
         line = re.sub(r"\s+", " ", str(steps.get(name) or "")).strip()
         if line:
+            if name == "gancho" and plan_ok:
+                line = plan_ok["gancho"]
             parts.append({"passo": name, "fala": line, "destaque": next((w for w in reversed(line.split()) if fold(w) in strong), "")})
     return {"titulo": str(answer.get("titulo") or theme).strip(), "jeito": way, "angulo": angle, "trechos": parts}
 
@@ -330,12 +360,12 @@ def better(theme: str, options: list[dict]) -> dict:
         return options[0]
 
 
-def write_script(theme: str, facts: list[dict], tries: int = 6, way: str = "misterio", angle: str = "") -> dict:
+def write_script(theme: str, facts: list[dict], tries: int = 6, way: str = "misterio", angle: str = "", plan: dict | None = None) -> dict:
     """Junta duas versões que cumprem as regras, fica com a melhor e conserta o que os fatos não sustentam."""
     listed = "\n".join(f"{f['id']}. {f['fato']}" for f in facts)
     good, extra, history = [], "", []
     for attempt in range(tries):
-        data = draft(theme, listed, extra, .6 + .1 * (attempt % 3), way, angle)
+        data = draft(theme, listed, extra, .6 + .1 * (attempt % 3), way, angle, plan)
         errors = check_script(data, facts)
         history.append({"tentativa": attempt + 1, "erros": errors})
         print("rascunho", attempt + 1, errors or "nas regras", flush=True)
@@ -433,13 +463,14 @@ def direct(script: dict, tries: int = 3) -> dict:
     return script
 
 
-def make(theme: str, way: str = "misterio", angle: str = "") -> dict:
-    pages = research(theme)
+def make(theme: str, way: str = "misterio", angle: str = "", preview: dict | None = None) -> dict:
+    """Com a prévia aprovada, não pesquisa de novo: usa as páginas, os fatos, o gancho e o ângulo dela."""
+    pages = preview["paginas"] if preview else research(theme)
     print("fontes:", [p["titulo"] for p in pages], flush=True)
-    facts = find_facts(theme, pages)
+    facts = find_facts(theme, [p for p in pages if p["url"] not in {f["url"] for f in preview["fatos"]}], known=preview["fatos"]) if preview else find_facts(theme, pages)
     for fact in facts:
         print("fato", fact["id"], fact["fato"], "|", fact["fonte"], flush=True)
-    script = direct(write_script(theme, facts, way=way, angle=angle))
+    script = direct(write_script(theme, facts, way=way, angle=angle, plan=preview))
     script["fatos"] = facts
     script["fontes"] = [{"titulo": p["titulo"], "url": p["url"]} for p in pages if p["url"] in {f["url"] for f in facts}]
     return script

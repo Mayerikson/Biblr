@@ -261,7 +261,7 @@ def test_jeito_e_angulo_chegam_ao_modelo_e_o_padrao_nao_muda(monkeypatch):
 
 
 def test_roteiro_final_guarda_jeito_e_angulo_e_o_relatorio_mostra(monkeypatch):
-    monkeypatch.setattr(texto, "draft", lambda theme, listed, extra, heat, way, angle: script(GOOD) | {"jeito": way, "angulo": angle})
+    monkeypatch.setattr(texto, "draft", lambda theme, listed, extra, heat, way, angle, plan: script(GOOD) | {"jeito": way, "angulo": angle})
     monkeypatch.setattr(texto, "check_script", lambda data, facts: [])
     monkeypatch.setattr(texto, "better", lambda theme, options: options[0])
     monkeypatch.setattr(texto, "repair", lambda data, facts, listed: (data, []))
@@ -373,3 +373,138 @@ def test_elenco_espera_quando_o_acervo_pede_e_corta_momentos_espacados(monkeypat
     monkeypatch.setattr(cenas, "frame", lambda source, at, target: True)
     shots = elenco.fatias({"leve": "u", "duracao": 33.0}, tmp_path, 0)
     assert slept == [7, elenco.PAUSA] and len(shots) == 4 and all(b["em"] - a["em"] >= 8 for a, b in zip(shots, shots[1:]))
+
+
+# ---------------------------------------------------------------- prévia, storyboard e aprovação
+PREVIA = {"o_que_e": "O polvo tem três corações. Dois mandam sangue para as brânquias.", "para_quem": "Quem gosta de bicho estranho.", "angulo": "Um corpo que precisa de ajuda para nadar.",
+          "gancho": "Nadar quase para um coração.", "imagens": [{"mostrar": f"octopus {n}", "buscas": ["octopus"], "legenda": f"polvo {n}"} for n in ("a", "b", "c")]}
+
+
+def test_previa_confere_gancho_numeros_e_tres_imagens():
+    from vbp.motor import previa
+    facts = [{"fato": "O polvo tem três corações, e dois servem às brânquias", "trecho": "three hearts"}]
+    assert previa.conferir(PREVIA, facts) == []
+    assert any("9 palavras" in e for e in previa.conferir(PREVIA | {"gancho": "uma frase comprida demais para abrir o vídeo de hoje aqui."}, facts))
+    assert any("não estão nos fatos" in e for e in previa.conferir(PREVIA | {"o_que_e": "Ele tem nove cérebros."}, facts))
+    assert any("faltam imagens" in e for e in previa.conferir(PREVIA | {"imagens": PREVIA["imagens"][:2]}, facts))
+    assert any("diferentes" in e for e in previa.conferir(PREVIA | {"imagens": [PREVIA["imagens"][0]] * 3}, facts))
+    assert previa.conferir({"gancho": "x"}, facts)
+
+
+def test_roteiro_usa_o_gancho_e_as_fontes_aprovadas_na_previa(monkeypatch):
+    asked = []
+    monkeypatch.setattr(texto, "research", lambda theme: pytest.fail("não pesquisa de novo"))
+    monkeypatch.setattr(texto, "find_facts", lambda theme, pages, known=None: asked.append([p["url"] for p in pages]) or [])
+    monkeypatch.setattr(texto, "write_script", lambda theme, facts, way, angle, plan: {"trechos": [], "plano": plan["gancho"]})
+    monkeypatch.setattr(texto, "direct", lambda data: data)
+    ready = PREVIA | {"paginas": [{"titulo": "A", "url": "a"}, {"titulo": "B", "url": "b"}], "fatos": [{"id": 1, "fato": "x", "trecho": "y", "fonte": "A", "url": "a"}]}
+    assert texto.make("polvo", preview=ready)["plano"] == PREVIA["gancho"] and asked == [["b"]]
+    monkeypatch.setattr(texto, "ask", lambda *a, **k: {"titulo": "t", "passos": {"gancho": "Outro gancho.", "resposta": "O mar."}})
+    assert texto.draft("polvo", "", plan_ok=ready)["trechos"][0]["fala"] == PREVIA["gancho"]
+
+
+def folha_pronta(tmp_path):
+    from PIL import Image
+    from vbp.motor import previa
+    (tmp_path / "miniaturas").mkdir()
+    for n in range(4):
+        Image.new("RGB", (448, 252), (40 * n, 90, 160)).save(tmp_path / "miniaturas" / f"q{n}.jpg")
+    row = lambda n, kind="video", title=None: {"id": f"c{n}", "tipo": kind, "titulo": title or f"Sky {'abcd'[n]}.webm", "autor": "Ana", "licenca": "CC0", "pagina": "https://c", "em": 3, "quadro": f"q{n}.jpg", "miniatura": "https://c/t.jpg"}
+    data = {"titulo": "Céu", "tema": "O céu vermelho", "trechos": [{"fala": f, "mostrar": "sky"} for f in ("O azul foi embora.", "Sobrou o vermelho.", "E ninguém viu.")]}
+    options = [[row(0), row(1)], [row(2, "image", "Sunset 12.jpg"), row(3, "image", "Sunset 13.jpg")], []]
+    views = {"q0.jpg": {"fit": 3, "beauty": 9}, "q1.jpg": {"fit": 8, "beauty": 8}, "q2.jpg": {"fit": 6, "beauty": 8}, "q3.jpg": {"fit": 2, "beauty": 2}}
+    board = previa.montar(data, options, tmp_path, lambda part, theme, image: views[image.name], hook="Outro gancho.")
+    for name, content in (("roteiro.json", data), ("candidatas.json", options), ("storyboard.json", board)):
+        (tmp_path / name).write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
+    return previa, board, options
+
+
+def test_storyboard_escolhe_avisa_e_desenha_a_folha(tmp_path):
+    previa, board, _ = folha_pronta(tmp_path)
+    first, second, third = board["cenas"]
+    assert first["escolhida"] == "c1" and not first["avisos"]
+    assert second["escolhida"] == "c2" and any("combina pouco" in a for a in second["avisos"]) and "Foto parada." in second["avisos"]
+    assert third["escolhida"] is None and "desenhar" in third["avisos"][0]
+    assert any("gancho mudou" in a for a in board["avisos"]) and any("imagem parada" in a for a in board["avisos"])
+    assert previa.folha_storyboard(board, tmp_path).stat().st_size > 5_000
+    page = previa.resumo(tmp_path, 4.2, "99")
+    assert "origem **99**" in page and "Sobrou o vermelho." in page and page.count("<img") == 2
+
+
+def test_parte_pesada_so_roda_com_aprovacao_do_mesmo_conteudo(tmp_path, monkeypatch):
+    previa, board, _ = folha_pronta(tmp_path)
+    monkeypatch.setattr("sys.argv", ["mvp7_motor.py", "voz", str(tmp_path)])
+    with pytest.raises(ValueError, match="sem aprovação"):
+        cli.main()
+    assert previa.aprovar(tmp_path, "Mayerikson")["por"] == "Mayerikson"
+    options = json.loads((tmp_path / "candidatas.json").read_text(encoding="utf-8"))
+    assert [r["id"] for r in options[0]] == ["c1", "c0"] and options[0][0]["aprovada"] and options[2] == []
+    previa.exigir(tmp_path)
+    script_ = json.loads((tmp_path / "roteiro.json").read_text(encoding="utf-8"))
+    script_["trechos"][0]["fala"] = "Outra frase."
+    (tmp_path / "roteiro.json").write_text(json.dumps(script_), encoding="utf-8")
+    with pytest.raises(ValueError, match="aprove de novo"):
+        previa.exigir(tmp_path)
+    with pytest.raises(ValueError, match="mudou depois do storyboard"):
+        previa.aprovar(tmp_path, "Mayerikson")
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="precisa do FFmpeg")
+def test_cena_aprovada_pelo_founder_nao_e_trocada_pela_ia(monkeypatch, tmp_path):
+    source = camera(tmp_path / "origem.mp4", 0, 240)
+    monkeypatch.setattr(cenas, "ask", lambda *a, **k: pytest.fail("a IA não opina em cena aprovada"))
+    row = {"id": "commons:x", "tipo": "video", "arquivo": str(source), "duracao": 8.0, "em": 4.0, "aprovada": True}
+    got = cenas.pick({"tema": "x", "trechos": [{"fala": "a", "mostrar": "b"}]}, [[row, row | {"id": "outra"}]], 0, tmp_path / "cenas", 3.0)
+    assert got["id"] == "commons:x" and got["olhadas"][0]["por"].startswith("Founder")
+
+
+def test_fluxo_para_em_cada_etapa():
+    flow = (cli.ROOT.parent / ".github/workflows/motor-mvp7.yml").read_text(encoding="utf-8")
+    assert "default: previa" in flow and "if: inputs.etapa == 'video'" in flow
+    heavy = flow[flow.index("  voz:\n"):flow.index("  cenas:\n")]
+    assert "needs: aprovacao" in heavy and "needs: voz" in flow
+
+
+def test_fotos_da_previa_param_no_primeiro_acervo_que_basta(monkeypatch, tmp_path):
+    asked = []
+    row = lambda n: {"id": f"o{n}", "miniatura": "u", "tipo": "image"}
+
+    def fast(query, kind):
+        asked.append(("openverse", query))
+        return [row(f"{query}{n}") for n in range(3 if query == "a" else 1)]
+
+    def slow(query, kind):
+        asked.append(("commons", query))
+        raise cenas.Busy("cheio")
+    fast.__name__, slow.__name__ = "openverse", "commons"
+    monkeypatch.setattr(cenas, "openverse", fast)
+    monkeypatch.setattr(cenas, "commons", slow)
+    monkeypatch.setattr(cenas, "fetch", lambda url, limit=0: b"x")
+    rows = cenas.photos({"trechos": [{"buscas": ["a", "b"]}, {"buscas": ["c", "d"]}]}, tmp_path, enough=3)
+    assert asked == [("openverse", "a"), ("openverse", "c"), ("commons", "c"), ("openverse", "d"), ("commons", "d")] and len(rows) == 5
+
+
+def test_wikipedia_ocupada_ganha_nova_chance(monkeypatch):
+    answers = iter([{"error": {"code": "cirrussearch-too-busy-error"}}, {"query": {"search": []}}])
+    monkeypatch.setattr(texto, "get_json", lambda url: next(answers))
+    monkeypatch.setattr(texto.time, "sleep", lambda s: None)
+    assert texto.wiki("pt", "polvo") == []
+    monkeypatch.setattr(texto, "get_json", lambda url: {"error": {"code": "busy"}})
+    with pytest.raises(RuntimeError, match="não respondeu"):
+        texto.wiki("pt", "polvo")
+
+
+def test_storyboard_avisa_astro_trocado_mesma_gravacao_e_barra_preta(tmp_path):
+    from PIL import Image
+    from vbp.motor import previa
+    assert previa.estranha({"titulo": "Full Moon at KSC"}, "orange clouds at sunset") == "a Lua"
+    assert not previa.estranha({"titulo": "Full Moon at KSC"}, "the Moon over the sea")
+    assert previa.serie({"titulo": "Sun sets on Full Artemis II Stack at Launch Pad 39B"}) == previa.serie({"titulo": "Sun sets on Full Artemis II Stack at Launch Pad 39 (2)"})
+    assert previa.serie({"titulo": "What's Up: May 2021"}) != previa.serie({"titulo": "What's Up: July 2021"})
+    image = Image.new("RGB", (448, 252), (120, 90, 140))
+    image.save(tmp_path / "a.png")
+    image.paste((0, 0, 0), (0, 0, 24, 252))
+    image.paste((0, 0, 0), (424, 0, 448, 252))
+    image.save(tmp_path / "b.png")
+    Image.new("RGB", (448, 252), (4, 4, 8)).save(tmp_path / "noite.png")
+    assert [previa.barras(tmp_path / n) for n in ("a.png", "b.png", "noite.png")] == [False, True, False]
