@@ -76,6 +76,15 @@ def test_numero_do_tema_sem_prova_para_a_producao(monkeypatch):
         texto.find_facts("Por que o polvo tem três corações?", [{"titulo": "x", "url": "u", "texto": "t", "resumo": "t"}])
 
 
+def test_passos_viram_trechos_na_ordem_e_repeticao_e_recusada(monkeypatch):
+    steps = {name: f"frase {i} sobre o mar." for i, (name, *_) in enumerate(texto.PASSOS)} | {"explica_2": ""}
+    monkeypatch.setattr(texto, "ask", lambda *a, **k: {"titulo": "T", "passos": steps, "palavras_fortes": ["mar"]})
+    data = texto.draft("x", "")
+    assert len(data["trechos"]) == len(texto.PASSOS) - 1 and data["trechos"][0]["passo"] == "gancho" and data["trechos"][0]["destaque"] == "mar."
+    twice = script(GOOD[:8] + ["Eles bombeiam sangue pelas brânquias.", "Eles bombeiam sangue pelo lugar das brânquias."] + GOOD[10:])
+    assert any("ideia repetida" in e for e in texto.check_script(twice, FACTS))
+
+
 def test_so_o_trecho_errado_e_reescrito(monkeypatch):
     facts = FACTS + [{"id": 2, "fato": "dois corações param", "trecho": "two hearts stop", "fonte": "x", "url": "x"}]
     data = script(GOOD)

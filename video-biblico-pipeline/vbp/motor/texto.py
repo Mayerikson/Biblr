@@ -16,14 +16,10 @@ from ..llm import _post_json, extract_json
 
 AGENT = {"User-Agent": "Biblr/0.3 (https://github.com/Mayerikson/Biblr; motor MVP7)"}
 MODEL, OLLAMA = "gemma4:12b", "http://127.0.0.1:11434/v1"
-PALAVRAS, TRECHOS = (72, 108), (11, 17)
+PALAVRAS, TRECHOS = (62, 112), (10, 17)
 NUMEROS = {"um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "quatro": 4, "cinco": 5, "seis": 6, "sete": 7, "oito": 8, "nove": 9, "dez": 10, "onze": 11,
            "doze": 12, "treze": 13, "quatorze": 14, "catorze": 14, "quinze": 15, "vinte": 20, "trinta": 30, "quarenta": 40, "cinquenta": 50, "sessenta": 60,
            "setenta": 70, "oitenta": 80, "noventa": 90, "cem": 100, "cento": 100, "duzentos": 200, "trezentos": 300, "quinhentos": 500, "mil": 1000}
-EXEMPLO = ("A Lua está indo embora. | Todo ano, ela fica quase quatro centímetros | mais longe da Terra. | Astronautas deixaram espelhos lá em cima, | "
-           "e cientistas medem a distância com laser. | E sabe quem está empurrando a Lua? | O mar. | As marés jogam a Lua para longe | e freiam a Terra. | "
-           "Por isso, os nossos dias estão ficando mais longos. | Um dia, ela vai parecer pequena demais | para cobrir o Sol. | Será o fim dos eclipses totais. | "
-           "Se você puder ver um, veja. | Eles não vão durar para sempre.")
 
 
 def fold(text: str) -> str:
@@ -208,11 +204,15 @@ def check_script(data: object, facts: list[dict]) -> list[str]:
     loose = numbers(" ".join(lines)) - proven(facts)
     if loose:
         errors.append("números que não estão nos fatos: " + ", ".join(map(str, sorted(loose))))
-    for word in ("voce sabia", "inscreva", "curta o video", "deixe seu like", "neste video"):
+    for word in ("voce sabia", "inscreva", "curta o video", "deixe seu like", "neste video", "conte para", "conta para alguem", "compartilhe", "comente"):
         if word in fold(" ".join(lines)):
             errors.append(f"não use '{word}'")
-    if len({fold(line) for line in lines}) < len(lines):
-        errors.append("há trechos repetidos")
+    for i, line in enumerate(lines):
+        mine = {w[:6] for w in fold(line).split() if len(w) > 3}
+        for other in lines[:i]:
+            theirs = {w[:6] for w in fold(other).split() if len(w) > 3}
+            if fold(line) == fold(other) or (len(mine) >= 2 and len(theirs) >= 2 and len(mine & theirs) / min(len(mine), len(theirs)) >= .7):
+                errors.append(f"ideia repetida: '{other}' e '{line}'")
     return errors
 
 
@@ -223,40 +223,87 @@ RULES = ("- Primeiro trecho: até 9 palavras, com a coisa mais estranha da hist�
          "- Só escreva 'porque', 'por isso' ou 'por causa' quando UM fato da lista disser exatamente essa causa. Dois fatos verdadeiros lado a lado não viram causa um do outro.\n"
          "- No meio, uma pergunta curta, e logo depois a resposta mais surpreendente, bem curta.\n"
          "- Troque palavra técnica por imagem do dia a dia (em vez de 'viscoso', 'grosso'; em vez de 'brânquias', 'onde ele respira').\n"
-         "- Último trecho: uma frase que resume a surpresa e dá vontade de repetir para alguém. Tem de voltar ao começo.\n"
-         "- Entre 80 e 100 palavras no total, em 12 a 16 trechos de 3 a 12 palavras, na ordem da fala. Cada trecho mostra uma imagem diferente.\n- Números por extenso.")
+                  "- Entre 75 e 100 palavras no total. Números por extenso.")
+
+
+# A história em passos: o modelo preenche, o código garante a ordem. (nome, limite de palavras, pedido, exemplo da Lua)
+PASSOS = (
+    ("gancho", 9, "o fato mais estranho, dito seco", "A Lua está indo embora."),
+    ("tamanho", 12, "um detalhe concreto que deixa o gancho mais real", "Todo ano, ela fica quase quatro centímetros mais longe da Terra."),
+    ("como_se_sabe", 12, "mais um detalhe verdadeiro e fácil de imaginar", "Astronautas deixaram espelhos lá em cima,"),
+    ("como_se_sabe_2", 12, "completa a frase anterior", "e cientistas medem a distância com laser."),
+    ("pergunta", 10, "a pergunta que a pessoa faria agora", "E sabe quem está empurrando a Lua?"),
+    ("resposta", 7, "a resposta, curta e inesperada", "O mar."),
+    ("explica", 12, "explica a resposta com um fato", "As marés jogam a Lua para longe"),
+    ("explica_2", 12, "completa a explicação", "e freiam a Terra."),
+    ("virada", 12, "um fato que ninguém espera, começando com 'Mas' ou 'Só que'", "Só que isso mexe com a nossa vida."),
+    ("virada_2", 12, "completa a virada", "Os nossos dias estão ficando mais longos."),
+    ("consequencia", 12, "o que isso provoca, dito por um fato", "Um dia, ela vai parecer pequena demais"),
+    ("consequencia_2", 12, "completa a consequência", "para cobrir o Sol."),
+    ("guardado", 12, "o último fato surpreendente, que você guardou para o fim", "Será o fim dos eclipses totais."),
+    ("fecho", 12, "frase final que lembra o gancho com outro sentido; não peça nada a quem assiste", "Se você puder ver um, veja. Eles não vão durar para sempre."),
+)
+
+
+def draft(theme: str, listed: str, extra: str = "", temperature: float = .6) -> object:
+    slots = "\n".join(f"- {name} (até {limit} palavras): {ask_for}. Exemplo: \"{example}\"" for name, limit, ask_for, example in PASSOS)
+    answer = ask(f"Você escreve vídeos curtos de curiosidade que as pessoas assistem até o fim, em português do Brasil. Tema: \"{theme}\".\n\nUse somente estes fatos conferidos:\n{listed}\n\n"
+                 f"Preencha os passos da história. Os exemplos são de outro vídeo, sobre a Lua; siga o ritmo deles, não o assunto:\n{slots}\n\nRegras:\n{RULES}\n"
+                 "- Lidos em seguida, os passos formam um texto só, que flui. Nenhum passo repete a ideia de outro. Se faltar fato para um passo, deixe-o vazio (\"\"), no máximo três.\n" + extra +
+                 "\nResponda só JSON: {\"titulo\": \"título curto\", \"passos\": {" + ", ".join(f"\"{name}\": \"...\"" for name, *_ in PASSOS) + "}, \"palavras_fortes\": [uma palavra marcante de cada passo, na ordem]}", temperature)
+    steps = answer.get("passos") if isinstance(answer, dict) else None
+    if not isinstance(steps, dict):
+        return {}
+    strong = {w for k in (answer.get("palavras_fortes") or []) for w in fold(str(k)).split() if len(w) > 2}
+    parts = []
+    for name, *_ in PASSOS:
+        line = re.sub(r"\s+", " ", str(steps.get(name) or "")).strip()
+        if line:
+            parts.append({"passo": name, "fala": line, "destaque": next((w for w in reversed(line.split()) if fold(w) in strong), "")})
+    return {"titulo": str(answer.get("titulo") or theme).strip(), "trechos": parts}
+
+
+def better(theme: str, options: list[dict]) -> dict:
+    """Leitura às cegas: qual prende mais."""
+    if len(options) < 2:
+        return options[0]
+    texts = "\n\n".join(f"TEXTO {i}:\n" + " ".join(p["fala"] for p in o["trechos"]) for i, o in enumerate(options, 1))
+    answer = ask(f"Vídeos curtos sobre \"{theme}\". Leia como alguém que está passando vídeos no celular.\n\n{texts}\n\nQual prende até o fim, tem lógica de uma frase para a outra, não se repete e termina melhor? "
+                 "Responda só JSON: {\"motivo\": \"curto\", \"melhor\": número}", .1)
+    try:
+        return options[int(answer["melhor"]) - 1]
+    except (KeyError, IndexError, TypeError, ValueError):
+        return options[0]
 
 
 def write_script(theme: str, facts: list[dict], tries: int = 6) -> dict:
-    """Planeja, escreve, passa por um editor e só aceita texto que cumpre as regras e se sustenta nos fatos."""
+    """Junta duas versões que cumprem as regras, fica com a melhor e conserta o que os fatos não sustentam."""
     listed = "\n".join(f"{f['id']}. {f['fato']}" for f in facts)
-    shape = "\"trechos\": [{\"fala\": \"...\", \"fatos\": [números dos fatos usados, ou lista vazia], \"destaque\": \"a palavra mais forte do trecho\"}]"
-    base = (f"Você escreve vídeos curtos de curiosidade que as pessoas assistem até o fim, em português do Brasil. Tema: \"{theme}\".\n\nUse somente estes fatos conferidos:\n{listed}\n\n"
-            f"Regras:\n{RULES}\n\nExemplo do nível esperado, sobre outro assunto (a barra separa os trechos):\n{EXEMPLO}\n\n"
-            "Pense primeiro na história e só depois escreva. Responda só JSON, nesta ordem: {\"surpresa\": \"a coisa mais estranha, em uma frase\", \"causa\": \"por que acontece\", "
-            "\"virada\": \"a pergunta do meio e a resposta inesperada\", \"consequencia\": \"o que isso muda\", \"titulo\": \"título curto\", " + shape + "}")
-    feedback, history, polished = "", [], False
+    good, extra, history = [], "", []
     for attempt in range(tries):
-        data = ask(base + feedback, .6)
+        data = draft(theme, listed, extra, .6 + .1 * (attempt % 3))
         errors = check_script(data, facts)
-        if not errors:
-            data, errors = repair(data, facts, listed)
-        if not errors and not polished:
-            polished = True
-            better = polish(theme, data, listed, shape)
-            if not check_script(better, facts):
-                better, left = repair(better, facts, listed)
-                data = data if left else {**data, **better}
         history.append({"tentativa": attempt + 1, "erros": errors})
-        print("roteiro, tentativa", attempt + 1, errors or "aceito", flush=True)
+        print("rascunho", attempt + 1, errors or "nas regras", flush=True)
         if not errors:
-            return {"titulo": str(data.get("titulo") or theme).strip(), "tema": theme, "trechos": data["trechos"], "tentativas": history}
-        lines = [p.get("fala") for p in data.get("trechos", []) if isinstance(p, dict)] if isinstance(data, dict) and isinstance(data.get("trechos"), list) else []
-        feedback = "\n\nA versão anterior foi recusada:\n" + json.dumps(lines, ensure_ascii=False) + "\nCorrija isto e escreva de novo, inteiro:\n- " + "\n- ".join(errors[:6])
-    raise RuntimeError("o roteiro não passou nas regras: " + "; ".join(history[-1]["erros"]))
+            good.append(data)
+            extra = ""
+            if len(good) == 2:
+                break
+            continue
+        extra = "\nA versão anterior foi recusada por isto; não repita:\n- " + "\n- ".join(errors[:5]) + "\n"
+    while good:
+        chosen = better(theme, good)
+        good.remove(chosen)
+        fixed, errors = repair(chosen, facts, listed)
+        print("roteiro conferido", errors or "aceito", flush=True)
+        history.append({"conferencia": errors})
+        if not errors:
+            return {"titulo": fixed["titulo"], "tema": theme, "trechos": fixed["trechos"], "tentativas": history}
+    raise RuntimeError("o roteiro não passou nas regras: " + json.dumps(history[-1], ensure_ascii=False))
 
 
-def repair(data: dict, facts: list[dict], listed: str, rounds: int = 3) -> tuple[dict, list[str]]:
+def repair(data: dict, facts: list[dict], listed: str, rounds: int = 2) -> tuple[dict, list[str]]:
     """Conserta só os trechos que os fatos não sustentam. Se um deles insistir no erro, sai do texto quando o resto fica de pé."""
     bad: dict[int, str] = {}
     for _ in range(rounds):
@@ -279,14 +326,6 @@ def repair(data: dict, facts: list[dict], listed: str, rounds: int = 3) -> tuple
     if bad and not check_script(lean, facts) and not doubts(lean, facts):
         return lean, []
     return data, [f"o trecho '{data['trechos'][i]['fala']}' não se sustenta: {why}" for i, why in bad.items()]
-
-
-def polish(theme: str, data: dict, listed: str, shape: str) -> object:
-    """Leitura de editor: aponta o ponto fraco e reescreve."""
-    lines = "\n".join(f"{i}. {p['fala']}" for i, p in enumerate(data["trechos"], 1))
-    return ask(f"Você é o editor-chefe de um canal de curiosidades. O roteirista entregou esta narração sobre \"{theme}\":\n{lines}\n\nFatos permitidos:\n{listed}\n\nRegras da casa:\n{RULES}\n\n"
-               f"Exemplo do nível esperado, sobre outro assunto:\n{EXEMPLO}\n\nAponte os três pontos mais fracos (frase morta, trecho fora da ideia, pergunta sem resposta forte, final sem graça) e "
-               "reescreva o texto inteiro resolvendo os três, sem inventar nada.\nResponda só JSON, nesta ordem: {\"fraquezas\": [\"...\", \"...\", \"...\"], " + shape + "}", .6)
 
 
 def doubts(data: dict, facts: list[dict]) -> dict[int, str]:
