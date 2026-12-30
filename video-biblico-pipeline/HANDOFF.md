@@ -11,7 +11,7 @@ BIBLR-MVP4-GENERATIVE-001 · IN-SCOPE · R$0. O Founder autorizou uma geração 
 
 ## 2026-12-29 · MVP4 · Primeiro clipe no Kaggle
 
-- Execução 52632700211: `farol-001` com Wan 2.2 TI2V-5B, 1280x704, 121 quadros, 30 passos, R$ 0. Clipe no rascunho `animar-kaggle-52632700211`. **Nota do Founder: pendente.**
+- Execução 52632700211: `farol-001` com Wan 2.2 TI2V-5B, 1280x704, 121 quadros, 30 passos, R$ 0. Clipe no rascunho `animar-kaggle-52632700211`. **Nota do Founder: 4/5.** Único reparo: o movimento da vela ficou estranho; com a vela melhor, daria 4,2 ou 4,3. Segunda versão: `farol-002`.
 - **Nitidez medida no mesmo tamanho (variância do Laplaciano):** imagem 262, LTX 30 a 44, Kaggle 89 a 122. Cerca de três vezes o LTX, ainda abaixo da imagem.
 - **Defeitos vistos:** a personagem vira de costas depois de 3 s e o rosto some; a câmera se move, apesar de o texto pedir câmera parada.
 - **Tempo:** 4659 s no total, sendo 50 min de geração e 21 min só para virar vídeo (VAE em blocos pequenos). Essa parte deve ser acelerada antes da próxima geração.

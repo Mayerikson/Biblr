@@ -20,7 +20,8 @@ MODEL = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
 WIDTH, HEIGHT, FPS, STEPS, GUIDANCE = 1280, 704, 24, 30, 5.0
 NEGATIVE = ("static, still picture, frozen, blurry details, soft focus, low quality, jpeg artifacts, overexposed, "
             "deformed hands, extra fingers, fused fingers, disfigured face, morphing, text, subtitles, watermark, "
-            "painting, cartoon")
+            "painting, cartoon, moving jar, sliding candle, stretched flame, hands swapping objects, "
+            "turning away from the camera, back of the head, camera movement, zoom")
 OUT, CACHE = Path("/kaggle/working"), Path("/tmp/model")
 START = time.monotonic()
 
@@ -99,12 +100,33 @@ pipe.transformer = None
 del transformer
 gc.collect()
 torch.cuda.empty_cache()
-vae = pipe.vae.to("cuda:0")
-shape = (1, vae.config.z_dim, 1, 1, 1)
-mean = torch.tensor(vae.config.latents_mean).view(shape).to("cuda:0")
-std = torch.tensor(vae.config.latents_std).view(shape).to("cuda:0")
-with torch.no_grad():
-    video = vae.decode(latents.to("cuda:0", torch.float32) * std + mean, return_dict=False)[0]
+
+
+def decode(kind, **tiles):
+    vae = pipe.vae.to("cuda:0", kind)
+    vae.enable_tiling(**tiles)
+    shape = (1, vae.config.z_dim, 1, 1, 1)
+    mean = torch.tensor(vae.config.latents_mean).view(shape).to("cuda:0")
+    std = torch.tensor(vae.config.latents_std).view(shape).to("cuda:0")
+    with torch.no_grad():
+        clip = vae.decode((latents.to("cuda:0", torch.float32) * std + mean).to(kind), return_dict=False)[0].cpu()
+    if not torch.isfinite(clip).all():
+        raise RuntimeError("invalid numbers")
+    return clip
+
+
+# Large half-precision tiles are the fast path; the slow settings that worked on farol-001 are the fallback.
+video = None
+try:
+    video = decode(torch.float16, tile_sample_min_height=448, tile_sample_min_width=704,
+                   tile_sample_stride_height=352, tile_sample_stride_width=640)
+except RuntimeError as error:  # includes running out of memory
+    log(f"fast decoding failed: {str(error)[:120]}")
+if video is None:
+    gc.collect()
+    torch.cuda.empty_cache()
+    video = decode(torch.float32, tile_sample_min_height=256, tile_sample_min_width=256,
+                   tile_sample_stride_height=192, tile_sample_stride_width=192)
 frames = ((video[0].cpu().float().clamp(-1, 1) + 1) * 127.5).round().byte().permute(1, 2, 3, 0).numpy()
 log(f"decoded {frames.shape}")
 

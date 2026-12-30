@@ -1,0 +1,10 @@
+{
+ "id": "farol-002",
+ "image": "farol-001.png",
+ "image_sha256": "dca5b32a23709d5c3aa46884b7a18de49215f1380f309dcf38292a86b6b1ec02",
+ "prompt": "A middle-aged woman in a gray wool coat and beige scarf sits by a window at dusk. The glass jar with the lit candle rests on the wooden sill and never moves. One hand stays still around the jar, the other hand stays still on her scarf. Only her head and eyes move: she slowly lowers her gaze to the candle, blinks naturally, takes a deep breath, then gently raises her eyes toward the lighthouse. Her face stays visible to the camera in three-quarter view the whole time. The candle flame is small and steady, with a soft natural flicker, and its warm light glows on her cheek. Outside, small waves move and the lighthouse shines. The camera is locked on a tripod and does not move. Realistic, subtle, natural human motion, sharp skin and fabric texture, continuous single shot.",
+ "width": 1024,
+ "height": 576,
+ "duration_s": 5,
+ "seed": 42
+}
