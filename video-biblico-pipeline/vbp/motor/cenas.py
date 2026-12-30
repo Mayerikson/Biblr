@@ -276,11 +276,18 @@ def rank(script: dict, rows: list[dict], folder: Path, eyes: Eyes | None = None,
             scored.append((float(value[best]) + (.035 if row["tipo"] == "video" else 0) + (.005 if n in row["trechos"] else 0), n, r, row["quadros"][best]["em"]))
     out: list[list[dict]] = [[] for _ in script["trechos"]]
     taken: set[int] = set()
-    for value, n, r, at in sorted(scored, reverse=True):
-        if value < floor or r in taken or len(out[n]) >= keep:
-            continue
-        taken.add(r)
-        out[n].append({k: v for k, v in rows[r].items() if k not in ("quadros", "trechos")} | {"semelhanca": round(value, 4), "em": at})
+
+    def give(table: list, limit: int) -> None:
+        for value, n, r, at in table:
+            if value < floor or r in taken or len(out[n]) >= limit:
+                continue
+            taken.add(r)
+            out[n].append({k: v for k, v in rows[r].items() if k not in ("quadros", "trechos")} | {"semelhanca": round(value, 4), "em": at})
+    scored.sort(reverse=True)
+    top = {n: max((s[0] for s in scored if s[1] == n), default=0) for n in range(len(out))}
+    # vídeo de verdade vem antes de foto, desde que combine quase tanto quanto a melhor candidata
+    give([s for s in scored if rows[s[2]]["tipo"] == "video" and s[0] >= max(.08, top[s[1]] * .7)], 2)
+    give(scored, keep + 1)
     return out
 
 
@@ -298,14 +305,14 @@ def picture(path: Path) -> str:
 def approve(part: dict, theme: str, image: Path) -> dict:
     answer = ask(f"This picture may illustrate one moment of a documentary about \"{theme}\". The narrator says (Portuguese): \"{part['fala']}\". Planned picture: \"{part['mostrar']}\".\n"
                  "Judge the picture itself. Answer JSON only: {\"shows\": \"what is really visible, one short sentence\", \"fit\": 0 to 10, how well it illustrates the planned picture or the spoken line, "
-                 "\"beauty\": 0 to 10, as a full-screen film shot, \"text\": true if letters, captions, logos or watermarks are visible, \"face\": true if a recognizable person's face is prominent, "
+                 "\"beauty\": 0 to 10, as a full-screen shot in a cinema documentary: be strict, a blurry, washed-out, cluttered or amateur snapshot is at most 4, \"text\": true if letters, captions, logos or watermarks are visible, \"face\": true if a person, a hand or a recognizable face is prominent and the planned picture does not ask for people, "
                  "\"wrong_subject\": true if it shows a different animal, object or place than planned}", 0, [picture(image)])
     return answer if isinstance(answer, dict) else {}
 
 
 def accepted(view: dict) -> bool:
     try:
-        return float(view["fit"]) >= 7 and float(view["beauty"]) >= 5 and not any(view.get(k) is True for k in ("text", "face", "wrong_subject"))
+        return float(view["fit"]) >= 7 and float(view["beauty"]) >= 6 and not any(view.get(k) is True for k in ("text", "face", "wrong_subject"))
     except (KeyError, TypeError, ValueError):
         return False
 
@@ -338,17 +345,21 @@ def download(row: dict, target: Path, need: float) -> Path | None:
     return None
 
 
+def value(row: dict, view: dict) -> float:
+    """Beleza pesa mais que encaixe, porque só chega aqui o que já combina. Vídeo real vale mais que foto."""
+    return float(view["beauty"]) + .7 * float(view["fit"]) + (2 if row["tipo"] == "video" else 0)
+
+
 def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: float) -> dict:
-    """Olha as candidatas do trecho, uma a uma, e fica com a primeira aprovada."""
-    part, seen = script["trechos"][n], []
+    """Olha as candidatas do trecho e fica com a melhor das que passam. Para antes se achar uma excelente."""
+    part, seen, best = script["trechos"][n], [], None
     folder.mkdir(parents=True, exist_ok=True)
     for k, row in enumerate(options[n]):
+        file, name = None, f"trecho {n + 1} {{}} {row['id'][:70]}"
         try:
             file = download(row, folder / f"t{n:02d}-{k}", need)
             if not file:
-                seen.append({"id": row["id"], "recusa": "corte no meio ou arquivo ruim"})
-                print(f"trecho {n + 1} recusa {row['id'][:70]} corte no meio ou arquivo ruim", flush=True)
-                continue
+                raise ValueError("corte no meio ou arquivo pequeno")
             still = folder / f"t{n:02d}-{k}-olho.jpg"
             if row["tipo"] == "video" and not frame(str(file), need / 2, still, 896):
                 raise ValueError("sem quadro")
@@ -356,17 +367,28 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
             still.unlink(missing_ok=True)
         except Exception as exc:  # noqa: BLE001 - candidata ruim não para o vídeo
             seen.append({"id": row["id"], "recusa": f"{type(exc).__name__}: {exc}"[:160]})
-            print(f"trecho {n + 1} recusa {row['id'][:70]} {type(exc).__name__}: {str(exc)[:120]}", flush=True)
+            print(name.format("recusa"), seen[-1]["recusa"], flush=True)
+            if file:
+                file.unlink(missing_ok=True)
             continue
         ok = accepted(view)
-        print(f"trecho {n + 1} {'ACEITA' if ok else 'recusa'} {row['id'][:70]} {view}", flush=True)
+        print(name.format("serve" if ok else "recusa"), view, flush=True)
         seen.append({"id": row["id"], "visto": view, "aceita": ok})
-        if ok:
-            final = folder / f"trecho-{n:02d}{file.suffix}"
-            file.replace(final)
-            return {**row, "baixado_de": row["arquivo"], "trecho": n, "origem": "acervo", "arquivo": final.name, "sha256": hashlib.sha256(final.read_bytes()).hexdigest(), "olhadas": seen}
-        file.unlink(missing_ok=True)
-    return {"trecho": n, "origem": "gerar", "olhadas": seen}
+        if ok and (best is None or value(row, view) > best[0]):
+            if best:
+                best[2].unlink(missing_ok=True)
+            best = (value(row, view), row, file)
+        else:
+            file.unlink(missing_ok=True)
+        if best and best[0] >= 16.5:
+            break
+    if not best:
+        return {"trecho": n, "origem": "gerar", "olhadas": seen}
+    _, row, file = best
+    final = folder / f"trecho-{n:02d}{file.suffix}"
+    file.replace(final)
+    print(f"trecho {n + 1} ESCOLHIDA {row['id'][:70]} ({row['tipo']})", flush=True)
+    return {**row, "baixado_de": row["arquivo"], "trecho": n, "origem": "acervo", "arquivo": final.name, "sha256": hashlib.sha256(final.read_bytes()).hexdigest(), "olhadas": seen}
 
 
 def draw(script: dict, n: int, folder: Path, server: str = "http://127.0.0.1:7860", tries: int = 2) -> dict:

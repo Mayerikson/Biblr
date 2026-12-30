@@ -52,7 +52,34 @@ def test_cena_real_baixada_e_vista_e_aceita(monkeypatch, tmp_path):
     monkeypatch.setattr(cenas, "fetch", lambda url: (tmp_path / "foto.jpg").read_bytes())
     photo = row | {"id": "commons:foto", "tipo": "image", "arquivo": "https://x/foto.jpg", "em": 0}
     assert cenas.pick(data, [[photo]], 0, tmp_path / "cenas", 3.0)["arquivo"] == "trecho-00.jpg"
+    marks = iter([6, 9])
+    monkeypatch.setattr(cenas, "ask", lambda *a, **k: {"fit": 8, "beauty": next(marks), "text": False, "face": False, "wrong_subject": False})
+    best = cenas.pick(data, [[photo, photo | {"id": "commons:bonita"}]], 0, tmp_path / "cenas", 3.0)
+    assert best["id"] == "commons:bonita" and len(best["olhadas"]) == 2
     assert cenas.pick(data, [[]], 0, tmp_path / "cenas", 3.0)["origem"] == "gerar"
+
+
+def test_video_que_combina_vem_antes_da_foto(tmp_path):
+    np = pytest.importorskip("numpy")
+
+    class Row(np.ndarray):
+        def max(self, dim=None, **k):
+            return type("V", (), {"values": np.asarray(self).max(axis=dim)})()
+
+    class Column(np.ndarray):
+        clamp = lambda self, min=0: np.maximum(np.asarray(self), min)
+
+    class Seen:
+        def __init__(self, value): self.value = value
+        def __matmul__(self, other):
+            return np.full((1, 1), self.value) if other == "alvo" else type("P", (), {"max": lambda s, dim: type("V", (), {"values": np.zeros(1).view(Column)})()})()
+
+    class Eyes:
+        def texts(self, lines): return type("T", (), {"T": "alvo" if lines == ["sea"] else "contra"})()
+        def images(self, files): return Seen({"a.jpg": .15, "b.jpg": .12, "c.jpg": .05}[files[0].name])
+    rows = [{"id": n, "tipo": kind, "trechos": [0], "quadros": [{"em": 1, "arquivo": n + ".jpg"}]} for n, kind in (("a", "image"), ("b", "video"), ("c", "video"))]
+    got = cenas.rank({"trechos": [{"mostrar": "sea"}]}, rows, tmp_path, Eyes())
+    assert [g["id"] for g in got[0]] == ["b", "a", "c"]
 
 
 def test_acervo_que_pede_para_parar_nao_e_chamado_de_novo(monkeypatch, tmp_path):
