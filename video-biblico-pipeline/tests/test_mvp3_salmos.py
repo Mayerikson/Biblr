@@ -24,7 +24,7 @@ def test_todo_salmo_guardado_passa_na_conferencia(path):
 @pytest.mark.parametrize("change, word", [
     (lambda d: d.update(cenario="espaço"), "cenário"), (lambda d: d["trechos"][0].update(luz="neon"), "luz"), (lambda d: d["trechos"][0].update(acao="voa"), "ação"),
     (lambda d: d["trechos"][0].update(pausa=9), "pausa"), (lambda d: d["trechos"][-1].update(luz="noite"), "amanhecer"), (lambda d: [p.pop("forte", None) for p in d["trechos"]], "forte"),
-    (lambda d: d["trechos"][2].update(fala="palavra " * 30), "longo"), (lambda d: d.pop("traducao"), "traducao"), (lambda d: d["retencao"].update(resposta="isto não está no texto"), "")])
+    (lambda d: d["trechos"][2].update(fala="palavra " * 30), "longo"), (lambda d: d.pop("traducao"), "traducao"), (lambda d: d.pop("credito"), "credito"), (lambda d: d["retencao"].update(resposta="isto não está no texto"), "")])
 def test_recusa_o_que_nao_sabe_fazer(change, word):
     data = copy.deepcopy(GOOD)
     change(data)
@@ -87,3 +87,14 @@ def test_montagem_nao_corta_o_fim(monkeypatch, tmp_path):
     monkeypatch.setattr(salmos, "render", quick)
     assert cli.make(GOOD, tmp_path)["volume"].startswith("-")
     assert (tmp_path / "relatorio.md").exists() and (tmp_path / "dossie.json").exists()
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_versiculo_de_uso_livre_com_credito_na_tela(path):
+    for name in ("cv2", "cairocffi", "PIL"):
+        pytest.importorskip(name)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert "Bíblia Livre" in data["credito"] and "CC BY 4.0" in data["credito"] and data["referencia"] in data["credito"]
+    stage = salmos.Palco(data, salmos.times(data))
+    end = stage.line["total"] - 2
+    assert np.abs(stage.frame(end)[-90:].astype(int) - stage.frame(end, texts=False)[-90:]).mean() > 10

@@ -1,7 +1,7 @@
 {
  "titulo": "Salmo 91: quando o medo vem de noite",
  "referencia": "Salmo 91:4 e 15",
- "traducao": "Almeida Revista e Corrigida. Conferir a regra de citação da Sociedade Bíblica do Brasil antes de publicar.",
+ "traducao": "Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles, Creative Commons Atribuição 4.0",
  "cenario": "ninho",
  "semente": 31,
  "retencao": {
@@ -33,12 +33,12 @@
    "pausa": 1.2
   },
   {
-   "fala": "Ele te cobrirá com as suas penas,",
+   "fala": "Com suas penas ele te cobrirá,",
    "luz": "tempestade",
    "acao": "asa_cobre"
   },
   {
-   "fala": "e debaixo das suas asas estarás seguro.",
+   "fala": "e debaixo de suas asas estarás protegido.",
    "luz": "tempestade",
    "pausa": 0.6
   },
@@ -83,5 +83,6 @@
    "luz": "amanhecer",
    "forte": true
   }
- ]
+ ],
+ "credito": "Salmo 91:4 e 15. Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles. Licença CC BY 4.0."
 }

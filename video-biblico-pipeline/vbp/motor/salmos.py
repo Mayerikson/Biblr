@@ -58,7 +58,7 @@ def check(data: object) -> list[str]:
     parts = data.get("trechos") if isinstance(data, dict) else None
     if not isinstance(parts, list) or len(parts) < 5 or not all(isinstance(p, dict) and str(p.get("fala", "")).strip() for p in parts):
         return ["o salmo precisa de cinco trechos ou mais, cada um com 'fala'"]
-    errors = [f"{k} é obrigatório" for k in ("titulo", "referencia", "traducao") if not str(data.get(k, "")).strip()]
+    errors = [f"{k} é obrigatório" for k in ("titulo", "referencia", "traducao", "credito") if not str(data.get(k, "")).strip()]
     if data.get("cenario") not in CENARIOS:
         errors.append(f"cenário desconhecido; use {', '.join(sorted(CENARIOS))}")
     if data.get("cenario") == "caminho" and data.get("pessoa") not in PESSOAS:
@@ -91,7 +91,7 @@ def times(data: dict) -> dict:
         size = max(1.7, len(p["fala"].split()) * 60 / RITMO) + (.6 if p.get("forte") else 0)
         rows.append([clock, clock + size])
         clock += size + .45 + p.get("pausa", 0)
-    return {"trechos": [[round(a, 3), round(b, 3)] for a, b in rows], "total": round(rows[-1][1] + 3.4, 3)}
+    return {"trechos": [[round(a, 3), round(b, 3)] for a, b in rows], "total": round(rows[-1][1] + 4.4, 3)}
 
 
 def mood(data: dict, line: dict, t: float):
@@ -152,6 +152,7 @@ class Palco:
         self.steps = self._walk()
         self.texts = [self._text(p) for p in data["trechos"]]
         self.flashes = self.flashes_at(data, line)
+        self.credit = self._credit(data["credito"])
         self.contrast = [self._readable(n) for n in range(len(self.texts))]
 
     def _readable(self, n, goal=4.5):
@@ -219,6 +220,17 @@ class Palco:
         dark = np.asarray(shade.filter(ImageFilter.GaussianBlur(14)), np.float32)[:460, :, None] / 255
         return np.asarray(art, np.float32)[:460], np.minimum(1, dark * 1.35) * .72
 
+    def _credit(self, text):
+        """Crédito da tradução, exigido pela licença: no rodapé, do último trecho ao fim."""
+        from PIL import Image, ImageDraw, ImageFont
+        font = ImageFont.truetype(str(FONT), 34)
+        font.set_variation_by_axes([500])
+        if font.getlength(text) > 1760:
+            raise ValueError("o crédito não cabe em uma linha")
+        art = Image.new("RGBA", (OUT[0], 90), (8, 14, 20, 150))
+        ImageDraw.Draw(art).text((OUT[0] / 2, 45), text, font=font, anchor="mm", fill=(255, 251, 240, 255))
+        return np.asarray(art, np.float32)
+
     # ------------------------------------------------ cenários
 
     def frame(self, t: float, texts: bool = True):
@@ -258,6 +270,10 @@ class Palco:
                 top = out[:460] * (1 - dark * seen) + np.float32([12, 16, 30]) * dark * seen
                 alpha = art[..., 3:] / 255 * seen
                 out[:460] = top * (1 - alpha) + art[..., :3] * alpha
+        seen = float(ease(t, spans[-1][0], spans[-1][0] + .6) * (1 - ease(t, self.line["total"] - 1, self.line["total"] - .2))) if texts else 0
+        if seen > 0:
+            alpha = self.credit[..., 3:] / 255 * seen
+            out[-90:] = out[-90:] * (1 - alpha) + self.credit[..., :3] * alpha
         return np.clip(out, 0, 255).astype(np.uint8)
 
     def _path(self, img, t, gone, on, flash, colours, sun):

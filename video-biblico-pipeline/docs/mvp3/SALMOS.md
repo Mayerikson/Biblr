@@ -37,6 +37,8 @@ Copiar um arquivo de `docs/mvp3/salmos/` e trocar o texto. Cada trecho escolhe:
 | Salmo | Nota | Data | Versão |
 | --- | --- | --- | --- |
 | 121 | **4** | 30/12/2026 | Texto e piano, sem voz |
+| 91 | **4** | 30/12/2026 | Texto e piano, sem voz |
+| 23 | 3,5 | 30/12/2026 | Texto e piano, sem voz. Motivo não informado |
 
 ## Trilha
 
@@ -50,8 +52,9 @@ Piano calmo, três notas e um respiro, em volume baixo (-20 LUFS). Escolhido em 
 ## Limites conhecidos
 
 - **O texto do salmo ainda não nasce sozinho.** Os três primeiros foram escritos com o Claude. Escrever com o modelo local exige antes uma Bíblia de uso livre como fonte, para nenhum versículo ser inventado.
+- **Quem é cego ou não lê fica de fora** enquanto não houver voz. Apontado pela sobrinha do fundador em 30/12. Falta resolver antes de chamar a linha de pronta.
 - **Sem voz.** Reprovadas pelo fundador em 30/12: cinco vozes do VoxCPM2 criadas por descrição (agudas demais) e a voz masculina do VoxCPM2 engravada por código ("muito robótica"). Não repetir nenhuma das duas. Tom medido em Hz não garante voz humana. Os vídeos saem com texto e piano.
 - **Dois cenários.** Um salmo que peça outra imagem exige desenho novo, uma vez.
-- **Direitos do versículo:** os trechos são da Almeida Revista e Corrigida. Conferir a regra de citação da Sociedade Bíblica do Brasil antes de publicar, ou trocar por tradução livre.
+- **Direitos do versículo:** desde 30/12 os textos são da Bíblia Livre (BLIVRE), já escolhida na [sessão 05](sessions/SESSION-05-SCRIPT.md), com crédito na tela. Versículos conferidos um a um em `api.midvash.com`: Salmos 23:4, 91:4, 91:15, 121:1-2 e 121:4. Se o tradutor mudar o texto, conferir de novo.
 - **Gosto não é medido.** A nota é do fundador.
 - Sem promessa de milagre e sem pedido de oferta.
