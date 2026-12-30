@@ -1,0 +1,221 @@
+"""Motor do MVP 7: regras de fato, licença, tempo de fala e procedência. Sem rede e sem modelo."""
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from scripts import mvp7_motor as cli
+from vbp import asset_registry
+from vbp.motor import cenas, texto, voz
+
+FACTS = [{"id": 1, "fato": "O polvo tem três corações", "trecho": "Octopuses have three hearts and blue blood", "fonte": "Octopus", "url": "https://x"}]
+
+
+def script(lines):
+    return {"tema": "polvo", "titulo": "Polvo", "trechos": [{"fala": x} for x in lines]}
+
+
+GOOD = ["O polvo tem três corações.", "E dois deles param de bater", "sempre que ele resolve nadar.", "Por isso ele prefere andar", "devagar pelo fundo do mar,", "usando os braços macios.",
+        "O sangue dele também surpreende:", "é azul como tinta de caneta.", "E quem deixa o sangue azul?", "O cobre, um metal comum.", "Ele carrega o ar pelo corpo", "melhor do que o ferro faria",
+        "na água muito gelada e escura.", "No fim, nadar cansa tanto o polvo", "que o coração prefere descansar."]
+
+
+def test_fato_precisa_existir_na_fonte():
+    page = {"texto": "Octopuses have three hearts and blue blood, says the text."}
+    facts = [{"fato": "certo", "trecho": "Octopuses have three hearts and blue blood"}, {"fato": "inventado", "trecho": "Octopuses can live for five hundred years"}, {"fato": "curto", "trecho": "three hearts"}]
+    assert [f["fato"] for f in texto.grounded(facts, [page])] == ["certo"]
+    assert texto.grounded("nada", [page]) == []
+
+
+def test_fonte_que_responde_ao_tema_vem_primeiro():
+    filler = "Texto geral sem relação com a pergunta, repetido para dar tamanho ao parágrafo da página. " * 4
+    pages = [{"titulo": t, "url": f"https://{lang}.wikipedia.org/{t}", "texto": filler + "\n" + body} for t, lang, body in
+             (("Anatomia", "pt", "O coração bombeia o sangue pelo corpo humano o tempo todo, segundo os livros."), ("Polvo", "pt", "O polvo é um molusco marinho que vive no fundo do mar e tem braços."),
+              ("Octopus", "en", "Octopuses have three hearts: a systemic heart and two others that pump blood through the gills."))]
+    got = texto.order(pages, {"heart", "blood", "gill", "octopus", "coracao", "polvo", "sangue"})
+    assert got[0]["titulo"] == "Octopus" and "three hearts" in got[0]["resumo"]
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="precisa do FFmpeg")
+def test_cena_real_baixada_e_vista_e_aceita(monkeypatch, tmp_path):
+    source = tmp_path / "origem.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:d=8:r=30", "-pix_fmt", "yuv420p", str(source)], check=True)
+    monkeypatch.setattr(cenas, "picture", lambda path: str(path.stat().st_size))
+    monkeypatch.setattr(cenas, "ask", lambda *a, **k: {"fit": 9, "beauty": 8, "text": False, "face": False, "wrong_subject": False})
+    row = {"id": "commons:x", "tipo": "video", "arquivo": str(source), "duracao": 8.0, "em": 4.0, "situacao": "CC0", "licenca": "CC0", "pagina": "https://c"}
+    data = {"tema": "x", "trechos": [{"fala": "a", "mostrar": "b"}]}
+    got = cenas.pick(data, [[row]], 0, tmp_path / "cenas", 3.0)
+    assert got["origem"] == "acervo" and (tmp_path / "cenas" / got["arquivo"]).stat().st_size > 20_000 and got["usado"][1] - got["usado"][0] == 3.0
+    from PIL import Image
+    Image.new("CMYK", (1600, 900), (90, 20, 10, 0)).save(tmp_path / "foto.jpg")
+    monkeypatch.setattr(cenas, "fetch", lambda url: (tmp_path / "foto.jpg").read_bytes())
+    photo = row | {"id": "commons:foto", "tipo": "image", "arquivo": "https://x/foto.jpg", "em": 0}
+    assert cenas.pick(data, [[photo]], 0, tmp_path / "cenas", 3.0)["arquivo"] == "trecho-00.jpg"
+    marks = iter([6, 9])
+    monkeypatch.setattr(cenas, "ask", lambda *a, **k: {"fit": 8, "beauty": next(marks), "text": False, "face": False, "wrong_subject": False})
+    best = cenas.pick(data, [[photo, photo | {"id": "commons:bonita"}]], 0, tmp_path / "cenas", 3.0)
+    assert best["id"] == "commons:bonita" and len(best["olhadas"]) == 2
+    assert cenas.pick(data, [[]], 0, tmp_path / "cenas", 3.0)["origem"] == "gerar"
+
+
+def test_video_que_combina_vem_antes_da_foto(tmp_path):
+    np = pytest.importorskip("numpy")
+
+    class Row(np.ndarray):
+        def max(self, dim=None, **k):
+            return type("V", (), {"values": np.asarray(self).max(axis=dim)})()
+
+    class Column(np.ndarray):
+        clamp = lambda self, min=0: np.maximum(np.asarray(self), min)
+
+    class Seen:
+        def __init__(self, value): self.value = value
+        def __matmul__(self, other):
+            return np.full((1, 1), self.value) if other == "alvo" else type("P", (), {"max": lambda s, dim: type("V", (), {"values": np.zeros(1).view(Column)})()})()
+
+    class Eyes:
+        def texts(self, lines): return type("T", (), {"T": "alvo" if lines == ["sea"] else "contra"})()
+        def images(self, files): return Seen({"a.jpg": .15, "b.jpg": .12, "c.jpg": .05}[files[0].name])
+    rows = [{"id": n, "tipo": kind, "trechos": [0], "quadros": [{"em": 1, "arquivo": n + ".jpg"}]} for n, kind in (("a", "image"), ("b", "video"), ("c", "video"))]
+    got = cenas.rank({"trechos": [{"mostrar": "sea"}]}, rows, tmp_path, Eyes())
+    assert [g["id"] for g in got[0]] == ["b", "a", "c"]
+
+
+def test_acervo_que_pede_para_parar_nao_e_chamado_de_novo(monkeypatch, tmp_path):
+    import urllib.error
+    calls = []
+
+    def full(query, kind):
+        calls.append(query)
+        raise urllib.error.HTTPError("u", 429, "x", {}, None)
+    full.__name__ = "openverse"
+    for name in ("commons", "nasa", "inaturalist"):
+        monkeypatch.setattr(cenas, name, lambda q, k: [])
+    monkeypatch.setattr(cenas, "openverse", full)
+    assert cenas.gather({"trechos": [{"buscas": ["octopus reef", "sea"]}]}, tmp_path) == []
+    assert len(calls) == 1
+
+
+def test_trecho_escondido_em_paragrafo_longo_e_encontrado():
+    long = "Frase comum sobre a vida marinha em geral. " * 60 + "Octopuses have three hearts that pump blue blood. " + "Outra frase comum sobre o mar. " * 60
+    assert "three hearts" in texto.excerpt("Abertura da página com tamanho suficiente para contar como parágrafo.\n" + long, {"octopus", "heart", "blood"}, 1500)
+
+
+def test_numero_do_tema_sem_prova_para_a_producao(monkeypatch):
+    monkeypatch.setattr(texto, "ask", lambda *a, **k: {"fatos": []})
+    with pytest.raises(RuntimeError, match="número do tema"):
+        texto.find_facts("Por que o polvo tem três corações?", [{"titulo": "x", "url": "u", "texto": "t", "resumo": "t"}])
+
+
+def test_passos_viram_trechos_na_ordem_e_repeticao_e_recusada(monkeypatch):
+    steps = {name: f"frase {i} sobre o mar." for i, (name, *_) in enumerate(texto.PASSOS)} | {"explica_2": ""}
+    monkeypatch.setattr(texto, "ask", lambda *a, **k: {"titulo": "T", "passos": steps, "palavras_fortes": ["mar"]})
+    data = texto.draft("x", "")
+    assert len(data["trechos"]) == len(texto.PASSOS) - 1 and data["trechos"][0]["passo"] == "gancho" and data["trechos"][0]["destaque"] == "mar."
+    twice = script(GOOD[:8] + ["Eles bombeiam sangue pelas brânquias.", "Eles bombeiam sangue pelo lugar das brânquias."] + GOOD[10:])
+    assert any("ideia repetida" in e for e in texto.check_script(twice, FACTS))
+
+
+def test_exemplo_da_lua_cumpre_a_retencao_e_resposta_cedo_e_recusada():
+    data = {"titulo": "A Lua está indo embora", "trechos": [{"passo": name, "fala": example} for name, _, _, example in texto.PASSOS]}
+    assert texto.retained(data) == []
+    early = data | {"trechos": [data["trechos"][0], *data["trechos"][7:11], *data["trechos"][1:7], *data["trechos"][11:]]}
+    assert any("a resposta aparece em" in e for e in texto.retained(early))
+
+
+def test_so_o_trecho_errado_e_reescrito(monkeypatch):
+    facts = FACTS + [{"id": 2, "fato": "dois corações param", "trecho": "two hearts stop", "fonte": "x", "url": "x"}]
+    data = script(GOOD)
+    data["trechos"][3]["fala"] = "Por isso ele nasceu verde."
+    replies = [{"erros": [{"trecho": 4, "motivo": "inventado", "grave": True}, {"trecho": 2, "motivo": "sinônimo", "grave": False}]},
+               {"trocas": [{"trecho": 4, "fala": "E ele prefere andar assim,"}, {"trecho": 1, "fala": "não era para mexer"}]}, {"erros": []}]
+    monkeypatch.setattr(texto, "ask", lambda *a, **k: replies.pop(0))
+    fixed, left = texto.repair(data, facts, "")
+    assert left == [] and fixed["trechos"][3]["fala"] == "E ele prefere andar assim," and fixed["trechos"][0]["fala"] == GOOD[0]
+
+
+def test_trecho_que_insiste_no_erro_sai_do_texto(monkeypatch):
+    facts = FACTS + [{"id": 2, "fato": "dois corações param", "trecho": "two hearts stop", "fonte": "x", "url": "x"}]
+    bad, fixed = {"erros": [{"trecho": 9, "motivo": "inventado", "grave": True}]}, {"trocas": []}
+    replies = [bad, fixed, bad, fixed, bad, fixed, bad, {"erros": []}]
+    monkeypatch.setattr(texto, "ask", lambda *a, **k: replies.pop(0))
+    lean, left = texto.repair(script(GOOD), facts, "")
+    assert left == [] and len(lean["trechos"]) == len(GOOD) - 1 and GOOD[8] not in [p["fala"] for p in lean["trechos"]]
+
+
+def test_numeros_por_extenso_e_arredondados():
+    assert texto.numbers("trinta e cinco e depois dois mil e quinhentos, 3,8 cm, 2.500 e um polvo") == {35, 2500, 3, 4}
+    assert texto.numbers("um polvo e uma onda") == set()
+
+
+def test_roteiro_bom_passa_e_numero_solto_e_recusado():
+    facts = FACTS + [{"id": 2, "fato": "dois corações param", "trecho": "two hearts stop", "fonte": "x", "url": "x"}]
+    assert texto.check_script(script(GOOD), facts) == []
+    assert any("não estão nos fatos: 2" in e for e in texto.check_script(script(GOOD), FACTS))
+    assert any("por extenso" in e for e in texto.check_script(script(["O polvo tem 3 corações."] + GOOD[1:]), facts))
+    assert any("gancho" in e for e in texto.check_script(script(["O polvo é um bicho muito estranho que vive no mar."] + GOOD[1:]), facts))
+    assert texto.check_script({"trechos": "x"}, facts)
+
+
+@pytest.mark.parametrize("name,limits,expected", [
+    ("CC0", "", "CC0"), ("Public domain", "", "PUBLIC_DOMAIN"), ("CC BY 4.0", "", "CC_BY"), ("CC BY-SA 4.0", "", None), ("CC BY-NC 2.0", "", None), ("CC BY-ND 2.0", "", None),
+    ("GFDL", "", None), ("Copyrighted free use", "", None), ("CC BY 2.0", "personality", None), ("", "", None)])
+def test_so_entra_licenca_que_permite_monetizar(name, limits, expected):
+    got = cenas.licence({"LicenseShortName": {"value": name}, "Restrictions": {"value": limits}})
+    assert (got[0] if got else None) == expected
+
+
+def test_olho_recusa_texto_rosto_e_assunto_errado():
+    good = {"fit": 8, "beauty": 6, "text": False, "face": False, "wrong_subject": False}
+    assert cenas.accepted(good)
+    for change in ({"fit": 5}, {"beauty": 3}, {"text": True}, {"face": True}, {"wrong_subject": True}, {"fit": "alto"}):
+        assert not cenas.accepted(good | change)
+    assert not cenas.accepted({})
+
+
+def test_cada_palavra_recebe_tempo_mesmo_quando_ouvida_diferente():
+    spoken = script(["O mar sobe.", "A Lua puxa forte."])
+    heard = [{"palavra": w, "inicio": i * .5, "fim": i * .5 + .4} for i, w in enumerate("o mar sobe a rua puxa forte".split())]
+    rows = voz.align(spoken, heard, 3.6)
+    assert [len(r) for r in rows] == [3, 4]
+    flat = [w for r in rows for w in r]
+    assert flat[4]["palavra"] == "Lua" and flat[3]["fim"] <= flat[4]["inicio"] < flat[4]["fim"] <= flat[5]["inicio"]
+    assert all(a["inicio"] <= b["inicio"] for a, b in zip(flat, flat[1:]))
+    assert voz.match(spoken, heard) > .8
+
+
+def test_maquinas_dividem_todos_os_trechos():
+    assert sorted(sum((cli.share(14, f"{i}/4") for i in range(4)), [])) == list(range(14))
+    with pytest.raises(ValueError):
+        cli.share(4, "4/4")
+
+
+def test_credito_e_relatorio_dizem_o_que_e_gerado():
+    real = {"origem": "acervo", "titulo": "Octopus", "autor": "Ana", "licenca": "CC BY 4.0", "pagina": "https://c"}
+    data = script(["O mar.", "O polvo."]) | {"fatos": FACTS}
+    for part in data["trechos"]:
+        part["mostrar"] = "sea"
+    text = cli.report(data, {"nome": "Thiago"}, [real, {"origem": "gerada", "aprovada": False}], {"direitos": "ok"})
+    assert "1 reais e 1 geradas" in text and "Ana — CC BY 4.0" in text and "não aprovou" in text and "sintético" in text
+    assert cli.srt([[0.25, 1.5, "Oi"]]).startswith("1\n00:00:00,250 --> 00:00:01,500\nOi")
+
+
+def test_dossie_do_acervo_aceita_a_situacao_de_cada_origem():
+    assert {"CC0", "CC_BY", "PUBLIC_DOMAIN", "GENERATED"} <= asset_registry.RIGHTS
+
+
+def test_legenda_e_cortes_seguem_a_fala():
+    pytest.importorskip("cv2")
+    from vbp.motor import montagem
+    data = script(["O mar sobe.", "A Lua puxa a água com muita força, todo santo dia."])
+    words = [w for p in data["trechos"] for w in p["fala"].split()]
+    heard = [{"palavra": w, "inicio": i * .4, "fim": i * .4 + .35} for i, w in enumerate(words)]
+    spoken = {"duracao": len(words) * .4, "palavras": voz.align(data, heard, len(words) * .4)}
+    line = montagem.timeline(data, spoken)
+    assert line["inicios"][0] == 0 and abs(line["inicios"][1] - (montagem.LEAD + 1.2 - .12)) < .01
+    assert abs(sum(montagem.needs(data, spoken)) - line["total"]) < .05
+    rows = montagem.captions(data, spoken)
+    assert " ".join(w for r in rows for w, _ in r["palavras"]) == " ".join(words)
+    assert all(a["fim"] <= b["inicio"] + 1e-6 for a, b in zip(rows, rows[1:]))
+    assert json.dumps(rows)
