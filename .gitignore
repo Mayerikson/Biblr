@@ -29,3 +29,11 @@ workspace-*/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Antares e pastas locais de agentes: material de terceiros, este repositório é público
+_antares/
+.antares/
+.claude/
+.agents/
+.codex/
+.gemini/
