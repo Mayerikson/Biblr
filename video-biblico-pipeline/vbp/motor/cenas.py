@@ -1,4 +1,4 @@
-"""Busca de cenas em acervos com acesso oficial para programas: NASA e Wikimedia Commons.
+"""Busca de cenas em acervos com acesso oficial para programas: Wikimedia Commons, NASA e Openverse.
 
 Só entra domínio público, CC0 e CC BY. Mixkit fica fora: os termos proíbem baixar por robô. O computador compara imagem e
 descrição; depois um modelo com visão olha cada escolhida. Sem cena boa, a imagem é gerada e marcada como gerada.
@@ -54,13 +54,19 @@ def clean(text: object) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", str(text or "")))).strip()
 
 
-def commons(query: str, kind: str, limit: int = 12) -> list[dict]:
-    prop = "videoinfo&viprop=url|size|mime|extmetadata|derivatives&viurlwidth=960" if kind == "video" else "imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960"
-    url = ("https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=%d&gsrsearch=%s&prop=%s"
-           % (limit, urllib.parse.quote(f"{query} filetype:{'video' if kind == 'video' else 'bitmap'}"), prop))
-    out = []
+def commons_pages(search: str, prop: str, limit: int) -> list[dict]:
+    url = "https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=%d&gsrsearch=%s&prop=%s" % (limit, urllib.parse.quote(search), prop)
     pages = (get_json(url).get("query") or {}).get("pages") or {}
-    for page in sorted(pages.values(), key=lambda p: p.get("index", 0)):
+    return sorted(pages.values(), key=lambda p: p.get("index", 0))
+
+
+def commons(query: str, kind: str, limit: int = 40) -> list[dict]:
+    prop = "videoinfo&viprop=url|size|mime|extmetadata|derivatives&viurlwidth=960" if kind == "video" else "imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960"
+    base = f"{query} filetype:{'video' if kind == 'video' else 'bitmap'}"
+    pages = commons_pages(base + " haslicense:unrestricted", prop, limit // 2) + commons_pages(base + " haslicense:attribution", prop, limit // 2)
+    pages = pages or commons_pages(base, prop, 50)   # sem o filtro da busca, a regra de licença abaixo decide sozinha
+    out = []
+    for page in pages:
         info = (page.get("videoinfo" if kind == "video" else "imageinfo") or [{}])[0]
         rights, meta = licence(info.get("extmetadata") or {}), info.get("extmetadata") or {}
         title = page.get("title", "").removeprefix("File:")
@@ -100,6 +106,23 @@ def nasa(query: str, kind: str, limit: int = 10) -> list[dict]:
         if kind == "video":
             row["leve"] = pick("~mobile.mp4", "~small.mp4", "~preview.mp4") or full
         out.append(row)
+    return out
+
+
+def openverse(query: str, kind: str, limit: int = 20) -> list[dict]:
+    """Fotos livres do Flickr, museus e outros acervos. Só imagem; o Commons já é buscado direto."""
+    if kind != "image":
+        return []
+    url = f"https://api.openverse.org/v1/images/?page_size={limit}&license=cc0,pdm,by&aspect_ratio=wide&size=large&excluded_source=wikimedia&q=" + urllib.parse.quote(query)
+    names = {"cc0": ("CC0", "CC0"), "pdm": ("PUBLIC_DOMAIN", "Public Domain Mark"), "by": ("CC_BY", "CC BY")}
+    out = []
+    for item in get_json(url).get("results", []):
+        rights = names.get(item.get("license", ""))
+        if not rights or BAD_TITLE.search(item.get("title") or "") or item.get("mature") or (item.get("filetype") or "jpg") not in ("jpg", "jpeg", "png"):
+            continue
+        out.append({"id": "openverse:" + item["id"], "tipo": "image", "titulo": clean(item.get("title"))[:160] or "sem título", "autor": clean(item.get("creator"))[:160], "situacao": rights[0],
+                    "licenca": f"{rights[1]} {item.get('license_version') or ''}".strip(), "pagina": item.get("foreign_landing_url") or item["url"], "descricao": "", "arquivo": item["url"],
+                    "miniatura": item.get("thumbnail") or item["url"]})
     return out
 
 
@@ -148,18 +171,24 @@ class Eyes:
 
 def gather(script: dict, folder: Path) -> list[dict]:
     """Junta candidatas de todas as buscas, com uma miniatura por imagem e oito quadros por vídeo."""
-    pool: dict[str, dict] = {}
+    wanted: dict[str, list[int]] = {str(q): [] for q in script.get("buscas_gerais", [])}
     for n, part in enumerate(script["trechos"]):
         for query in part["buscas"][:2]:
-            for source in (commons, nasa):
-                for kind in ("video", "image"):
-                    try:
-                        found = source(query, kind)
-                    except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
-                        print("busca falhou:", query, source.__name__, kind, type(exc).__name__, flush=True)
-                        continue
-                    for row in found[:7]:
-                        pool.setdefault(row["id"], row | {"trechos": []})["trechos"].append(n)
+            wanted.setdefault(query, []).append(n)
+    pool: dict[str, dict] = {}
+    for query, parts in wanted.items():
+        for source in (commons, nasa, openverse):
+            for kind in ("video", "image"):
+                try:
+                    found = source(query, kind)
+                except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
+                    print("busca falhou:", query, source.__name__, kind, repr(exc)[:120], flush=True)
+                    continue
+                general = not parts
+                for row in found[:20 if general else 8]:
+                    pool.setdefault(row["id"], row | {"trechos": []})["trechos"].extend(parts)
+        print(f"{query}: {len(pool)} no total", flush=True)
+    pool = dict(sorted(pool.items(), key=lambda kv: kv[1]["tipo"] != "video")[:260])
     folder.mkdir(parents=True, exist_ok=True)
     rows = []
     for n, row in enumerate(pool.values()):
@@ -188,7 +217,7 @@ def gather(script: dict, folder: Path) -> list[dict]:
     return rows
 
 
-def rank(script: dict, rows: list[dict], folder: Path, eyes: Eyes | None = None, keep: int = 4) -> list[list[dict]]:
+def rank(script: dict, rows: list[dict], folder: Path, eyes: Eyes | None = None, keep: int = 5, floor: float = .045) -> list[list[dict]]:
     """Para cada trecho, as melhores candidatas; nenhuma cena fica com dois trechos."""
     eyes = eyes or Eyes()
     wanted = eyes.texts([p["mostrar"] for p in script["trechos"]])
@@ -207,7 +236,7 @@ def rank(script: dict, rows: list[dict], folder: Path, eyes: Eyes | None = None,
     out: list[list[dict]] = [[] for _ in script["trechos"]]
     taken: set[int] = set()
     for value, n, r, at in sorted(scored, reverse=True):
-        if r in taken or len(out[n]) >= keep:
+        if value < floor or r in taken or len(out[n]) >= keep:
             continue
         taken.add(r)
         out[n].append({k: v for k, v in rows[r].items() if k not in ("quadros", "trechos")} | {"semelhanca": round(value, 4), "em": at})
@@ -252,7 +281,9 @@ def download(row: dict, target: Path, need: float) -> Path | None:
     if row["tipo"] == "image":
         target = target.with_suffix(".jpg")
         target.write_bytes(fetch(row["arquivo"]))
-        return target
+        from PIL import Image
+        with Image.open(target) as image:
+            return target if image.width >= 1000 and image.height >= 560 else None
     target = target.with_suffix(".mp4")
     room = max(0.0, float(row["duracao"]) - need - .3)
     for start in dict.fromkeys(round(min(room, max(0.0, row["em"] + shift)), 2) for shift in (-need / 2, -.2, -need)):

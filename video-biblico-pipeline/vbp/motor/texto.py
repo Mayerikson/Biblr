@@ -256,7 +256,7 @@ def direct(script: dict, tries: int = 3) -> dict:
               "- Write everything in ENGLISH.\n- Show the real subject of the documentary in most parts, each time in a different situation, distance or environment.\n"
               "- Literal pictures only: no visual metaphors, no machines standing for organs, no diagrams, no text, no famous people, no faces close to the camera.\n"
               "- If the part talks about something invisible, show the subject itself or its natural environment.\n- Never repeat a picture.\n"
-              "Answer JSON only: {\"cenas\": [{\"trecho\": 1, \"mostrar\": \"one precise English sentence describing the picture\", \"buscas\": [\"specific 2-3 word English archive search\", \"broader 1-2 word English search\"], "
+              "Answer JSON only: {\"geral\": [5 different broad English searches for the main subject and its environment, 1 to 3 words each, using common and scientific names], \"cenas\": [{\"trecho\": 1, \"mostrar\": \"one precise English sentence describing the picture\", \"buscas\": [\"specific 2-3 word English archive search\", \"broader 1-2 word English search\"], "
               "\"numero\": null or {\"valor\": \"figure spoken in this part, with unit, in digits, e.g. 4 metros\", \"rotulo\": \"2 or 3 words in Portuguese\"}}]}")
     problem = ""
     for _ in range(tries):
@@ -270,6 +270,7 @@ def direct(script: dict, tries: int = 3) -> dict:
         problem = f"\n\nYour last answer failed: missing parts {lost}; parts not in English {foreign}. Answer again, complete, in English."
     else:
         raise RuntimeError("a direção de imagem não ficou completa: " + problem.strip())
+    script["buscas_gerais"] = [str(q).strip() for q in answer.get("geral", []) if isinstance(q, str) and q.strip()][:5]
     for i, part in enumerate(script["trechos"], 1):
         scene, card = scenes[i], scenes[i].get("numero")
         part["mostrar"], part["buscas"] = str(scene["mostrar"]).strip(), [str(b).strip() for b in scene["buscas"] if str(b).strip()][:2]
