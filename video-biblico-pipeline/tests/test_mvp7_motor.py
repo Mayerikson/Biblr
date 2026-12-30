@@ -26,6 +26,21 @@ def test_fato_precisa_existir_na_fonte():
     assert texto.grounded("nada", [page]) == []
 
 
+def test_fonte_que_responde_ao_tema_vem_primeiro():
+    filler = "Texto geral sem relação com a pergunta, repetido para dar tamanho ao parágrafo da página. " * 4
+    pages = [{"titulo": t, "url": f"https://{lang}.wikipedia.org/{t}", "texto": filler + "\n" + body} for t, lang, body in
+             (("Anatomia", "pt", "O coração bombeia o sangue pelo corpo humano o tempo todo, segundo os livros."), ("Polvo", "pt", "O polvo é um molusco marinho que vive no fundo do mar e tem braços."),
+              ("Octopus", "en", "Octopuses have three hearts: a systemic heart and two others that pump blood through the gills."))]
+    got = texto.order(pages, {"heart", "blood", "gill", "octopus", "coracao", "polvo", "sangue"})
+    assert got[0]["titulo"] == "Octopus" and "three hearts" in got[0]["resumo"]
+
+
+def test_numero_do_tema_sem_prova_para_a_producao(monkeypatch):
+    monkeypatch.setattr(texto, "ask", lambda *a, **k: {"fatos": []})
+    with pytest.raises(RuntimeError, match="número do tema"):
+        texto.find_facts("Por que o polvo tem três corações?", [{"titulo": "x", "url": "u", "texto": "t", "resumo": "t"}])
+
+
 def test_numeros_por_extenso_e_arredondados():
     assert texto.numbers("trinta e cinco e depois dois mil e quinhentos, 3,8 cm, 2.500 e um polvo") == {35, 2500, 3, 4}
     assert texto.numbers("um polvo e uma onda") == set()

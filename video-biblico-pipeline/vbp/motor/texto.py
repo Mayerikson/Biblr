@@ -5,6 +5,7 @@ confere se o trecho existe. Número que não está nos fatos não entra no rotei
 """
 from __future__ import annotations
 
+import itertools
 import json
 import re
 import unicodedata
@@ -70,7 +71,7 @@ def excerpt(text: str, theme_words: set[str], size: int) -> str:
     if not parts:
         return ""
     chosen, used = {0}, len(parts[0])
-    rank = sorted(range(1, len(parts)), key=lambda i: (-sum(w in fold(parts[i]) for w in theme_words), i))
+    rank = sorted(range(1, len(parts)), key=lambda i: (-sum(w in fold(parts[i]) for w in theme_words) / (1 + len(parts[i]) / 1500), i))
     for i in rank:
         if used + len(parts[i]) > size:
             continue
@@ -81,7 +82,7 @@ def excerpt(text: str, theme_words: set[str], size: int) -> str:
 
 def research(theme: str) -> list[dict]:
     plan = ask("Vou pesquisar na Wikipédia para um vídeo de curiosidade sobre este tema: \"" + theme + "\".\n"
-               "Responda só JSON: {\"pt\": [2 buscas curtas em português], \"en\": [2 buscas curtas em inglês], \"palavras\": [8 palavras-chave do assunto, 4 em português e 4 em inglês]}\n"
+               "Responda só JSON: {\"pt\": [2 buscas curtas em português], \"en\": [2 buscas curtas em inglês], \"palavras\": [10 palavras que a resposta do tema precisa conter, 5 em português e 5 em inglês, no singular]}\n"
                "A primeira busca de cada idioma é o nome do assunto principal, como título de enciclopédia.", .2)
     keys = {w for k in plan.get("palavras", []) for w in fold(str(k)).split() if len(w) > 3} | {w for w in fold(theme).split() if len(w) > 4}
     pages, seen = [], set()
@@ -91,12 +92,19 @@ def research(theme: str) -> list[dict]:
                 if page["url"] not in seen:
                     seen.add(page["url"])
                     pages.append(page)
-    pages.sort(key=lambda p: -sum(fold(p["texto"]).count(w) for w in keys) / (len(p["texto"]) + 3000))
-    for page in pages:
-        page["resumo"] = excerpt(page["texto"], keys, 3600)
     if not pages:
         raise RuntimeError("nenhuma fonte encontrada para o tema")
-    return pages[:3]
+    return order(pages, keys)
+
+
+def order(pages: list[dict], keys: set[str], size: int = 2800) -> list[dict]:
+    """Primeiro a página com o parágrafo que mais junta as palavras do tema; alterna os idiomas para não perder a fonte mais completa."""
+    for page in pages:
+        page["peso"] = max((sum(k in fold(p) for k in keys) for p in page["texto"].split("\n") if len(p) > 60), default=0)
+        page["resumo"] = excerpt(page["texto"], keys, size)
+    pages.sort(key=lambda p: -p["peso"])
+    groups = [[p for p in pages if f"//{lang}." in p["url"]] for lang in ("en", "pt")]
+    return [p for pair in itertools.zip_longest(*groups) for p in pair if p]
 
 
 # ---------------------------------------------------------------- fatos
@@ -116,16 +124,26 @@ def grounded(facts: object, pages: list[dict]) -> list[dict]:
 
 def find_facts(theme: str, pages: list[dict]) -> list[dict]:
     facts: list[dict] = []
-    for page in pages:
+    for count, page in enumerate(pages):
+        if count >= 3 and len(facts) >= 6 and not numbers(theme) - proven(facts):
+            break   # já há prova suficiente, inclusive do número que está no tema
         answer = ask(f"Tema do vídeo: \"{theme}\".\nFonte ({page['titulo']}):\n<<<\n{page['resumo']}\n>>>\n"
-                     "Escolha até 5 fatos desta fonte que ajudem a contar o tema de um jeito surpreendente: a resposta do tema, a causa, um número marcante, a consequência.\n"
-                     "Ignore o que não tem relação com o tema. Se nada servir, devolva a lista vazia.\n"
+                     "Escolha até 5 fatos desta fonte que respondam ao tema ou expliquem a resposta: o que acontece, a causa, um número marcante, a consequência.\n"
+                     "Ignore o que não ajuda a responder ao tema. Se nada servir, devolva a lista vazia.\n"
                      "Responda só JSON: {\"fatos\": [{\"fato\": \"o fato em português simples\", \"trecho\": \"a frase da fonte, copiada exatamente, no idioma dela\"}]}", .1)
         facts += [{"fato": f["fato"], "trecho": f["trecho"], "fonte": page} for f in grounded(answer.get("fatos") if isinstance(answer, dict) else [], [page])]
+        print(f"fonte {page['titulo']}: {len(facts)} fatos com prova", flush=True)
+    missing = numbers(theme) - proven(facts)
+    if missing:
+        raise RuntimeError(f"nenhuma fonte prova o número do tema: {sorted(missing)}")
     out = [{"id": i + 1, "fato": f["fato"], "trecho": f["trecho"], "fonte": f["fonte"]["titulo"], "url": f["fonte"]["url"]} for i, f in enumerate(facts)]
     if len(out) < 4:
         raise RuntimeError(f"só {len(out)} fato(s) com prova na fonte; o tema precisa de mais")
     return out
+
+
+def proven(facts: list[dict]) -> set[int]:
+    return set().union(*(numbers(f["fato"] + " " + f["trecho"]) for f in facts)) if facts else set()
 
 
 # ---------------------------------------------------------------- roteiro
@@ -172,8 +190,7 @@ def check_script(data: object, facts: list[dict]) -> list[str]:
             errors.append(f"escreva os números por extenso: '{line}'")
     if lines[-1][-1] not in ".!?":
         errors.append("a última frase precisa terminar com ponto")
-    known = set().union(*(numbers(f["fato"] + " " + f["trecho"]) for f in facts)) if facts else set()
-    loose = numbers(" ".join(lines)) - known
+    loose = numbers(" ".join(lines)) - proven(facts)
     if loose:
         errors.append("números que não estão nos fatos: " + ", ".join(map(str, sorted(loose))))
     for word in ("voce sabia", "inscreva", "curta o video", "deixe seu like", "neste video"):
@@ -288,5 +305,5 @@ def make(theme: str) -> dict:
         print("fato", fact["id"], fact["fato"], "|", fact["fonte"], flush=True)
     script = direct(write_script(theme, facts))
     script["fatos"] = facts
-    script["fontes"] = [{"titulo": p["titulo"], "url": p["url"]} for p in pages]
+    script["fontes"] = [{"titulo": p["titulo"], "url": p["url"]} for p in pages if p["url"] in {f["url"] for f in facts}]
     return script

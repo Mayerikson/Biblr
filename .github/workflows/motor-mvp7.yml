@@ -7,16 +7,19 @@ on:
   workflow_dispatch:
     inputs:
       tema: {description: "Tema do vídeo, em uma frase", required: true, default: "Por que o polvo tem três corações?"}
+      origem: {description: "Número de uma execução anterior, para reaproveitar o roteiro (opcional)", default: ""}
   push:
     branches: ["lab/motor-**"]
 
 permissions:
   contents: read
+  actions: read      # reaproveita o roteiro de uma execução anterior
 
 concurrency: {group: "motor-${{ github.ref }}", cancel-in-progress: false}
 
 env:
   TEMA: ${{ inputs.tema || 'Por que o polvo tem três corações?' }}
+  ORIGEM: ${{ inputs.origem || '' }}
   ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
 
@@ -35,9 +38,15 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
-      - run: bash scripts/studio-setup.sh base llm
+      - name: Recuperar roteiro pronto
+        if: env.ORIGEM != ''
+        uses: actions/download-artifact@v5
+        with: {name: roteiro, path: video-biblico-pipeline/pasta, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
+      - if: env.ORIGEM == ''
+        run: bash scripts/studio-setup.sh base llm
         env: {OLLAMA_CONTEXT_LENGTH: "8192"}
-      - run: python scripts/mvp7_motor.py roteiro pasta --tema "$TEMA"
+      - if: env.ORIGEM == ''
+        run: python scripts/mvp7_motor.py roteiro pasta --tema "$TEMA"
       - uses: actions/upload-artifact@v4
         with: {name: roteiro, path: video-biblico-pipeline/pasta/roteiro.json, retention-days: 14}
 
