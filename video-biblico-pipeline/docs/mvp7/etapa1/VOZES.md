@@ -30,4 +30,21 @@ As vozes foram criadas por descrição. Nenhuma pessoa foi clonada. O código es
 - **Pelo Gemini gratuito:** o uso em vídeo monetizado continua sem confirmação clara do Google. Segue bloqueado para publicação.
 - **Pelo Google Cloud (Chirp 3 HD):** 1 milhão de caracteres grátis por mês. Exige conta com cobrança ativada e cobra sozinho o que passar da cota. Só usar com autorização do fundador e limite no sistema.
 
-**Próximo passo:** nota do fundador no teste cego. A voz escolhida entra no vídeo e vira a padrão; a segunda fica de reserva.
+## Decisão do fundador (29/12/2026)
+
+No teste cego com seis vozes, só a **VoxCPM2 masculina** recebeu nota 4. As outras cinco ficaram abaixo do mínimo. Ela é a voz do canal. A amostra aprovada, sintética, fica fora do repositório público e é conferida por SHA-256 antes de cada uso.
+
+## O que o Antares recomenda (capítulo 5)
+
+| Voz no livro | O que é | Decisão |
+| --- | --- | --- |
+| Thalita, pelo edge-tts (padrão) | Voz da Microsoft por um cliente não oficial do navegador | Não usar em vídeo monetizado: a Microsoft não confirma o uso comercial |
+| Tatiana, pela Inworld (Terra Ledger) | Serviço pago, cerca de US$ 25 por milhão de caracteres | Referência; só se a voz atual falhar |
+
+**Azure Speech** é o caminho oficial das vozes da Microsoft, e o Biblr já tem o adaptador (#342), desligado. O plano gratuito dá 500 mil caracteres por mês, mas há respostas divergentes da própria Microsoft sobre uso comercial nele. No plano pago, o uso comercial é previsto e a voz neural custa cerca de US$ 15 por milhão de caracteres. **Fica como reserva paga**, com autorização e teto do fundador.
+
+Lições adotadas do livro: uma voz e um tom só em todos os vídeos; texto de pronúncia separado da legenda (campo `diz` no plano); ouvir a abertura antes de seguir.
+
+## Limite conhecido
+
+Com a amostra, gerar uma fala leva cerca de 20 vezes a duração dela no GitHub gratuito. Um vídeo de 10 minutos levaria perto de 3 horas. Vale testar uma amostra mais curta antes da etapa 5.

@@ -292,7 +292,7 @@ O Biblr já tem 11 perfis: didático, documentário, emotivo, humor, infantil e 
 
 | Nível | Candidatas | Situação |
 | --- | --- | --- |
-| Grátis, modelo aberto | VoxCPM2 e Qwen3-TTS | Em teste cego; licença Apache 2.0. Kokoro e Piper foram recusadas pela naturalidade |
+| Grátis, modelo aberto | VoxCPM2 masculina | **Voz aprovada, nota 4 em teste cego**; licença Apache 2.0 |
 | Grátis com limite | Charon | Nota 4. Pelo Gemini, uso comercial pendente; pelo Google Cloud, 1 milhão de caracteres grátis por mês, com cobrança ativada na conta |
 | Paga | Google Cloud, Azure, ElevenLabs e Fish | Só se vencer o benchmark e houver teto aprovado |
 

@@ -79,7 +79,7 @@ def stage_lines(plan: dict, folder: Path, only_missing: bool = False) -> int:
     source, target = reference(plan, folder), folder / "falas"
     target.mkdir(parents=True, exist_ok=True)
     jobs = [(scene, n, line, letter) for scene in plan["cenas"] for n, line in enumerate(scene["falas"])
-            for letter in "abc"[:plan["voz"]["tomadas"]]]
+            if "da_amostra" not in line for letter in "abc"[:plan["voz"]["tomadas"]]]
     if only_missing:
         jobs = [(scene, n, line, letter) for scene, n, line, letter in jobs
                 if take(plan, scene, n).endswith(f"{letter}.wav") and not (target / take(plan, scene, n)).is_file()]
@@ -106,8 +106,11 @@ def stage_voice(plan: dict, folder: Path) -> dict:
     for scene in plan["cenas"]:
         base = atlas.load(scene_file(plan, scene["id"]))
         limit, sounds = base["cena_s"], []
-        for n, _ in enumerate(scene["falas"]):
-            audio, rate = soundfile.read(folder / "falas" / take(plan, scene, n))
+        for n, line in enumerate(scene["falas"]):
+            cut = line.get("da_amostra")  # frase que o Founder já ouviu e aprovou na amostra da voz
+            audio, rate = soundfile.read(reference(plan, folder) if cut else folder / "falas" / take(plan, scene, n))
+            if cut:
+                audio = audio[round(cut[0] * rate):round(cut[1] * rate)]
             if rate != RATE or audio.ndim != 1:
                 raise ValueError("a fala precisa ser mono e ter 48 kHz")
             loud = np.flatnonzero(np.abs(audio) > .01 * np.abs(audio).max() + .004)

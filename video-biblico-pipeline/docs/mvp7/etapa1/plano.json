@@ -12,12 +12,12 @@
     "referencia_sha256": "d0bfd07b6b872279595281e6cd82248f57aec46f25ac77d27b2d02add83ed03f",
     "semente": 100,
     "tomadas": 2,
-    "escolhidas": {}
+    "escolhidas": {"2-0": "b", "3-0": "b", "4-0": "b", "4-1": "b", "4-2": "b", "5-0": "b", "5-1": "b", "8-1": "b", "9-0": "b"}
   },
   "cenas": [
     {"id": 1, "clima": "marcha", "falas": [
-      {"em": 0.8, "texto": "Terá sai de Ur dos caldeus, rumo a Canaã,"},
-      {"em": 4.757, "texto": "com Abrão, Sarai e Ló."}],
+      {"em": 0.7, "texto": "Terá sai de Ur dos caldeus, rumo a Canaã,", "da_amostra": [20.25, 23.24]},
+      {"em": 4.4, "texto": "com Abrão, Sarai e Ló.", "da_amostra": [23.38, 25.15]}],
      "legenda": [["Terá sai de Ur dos caldeus rumo a Canaã,", 0, 0], ["com Abrão, Sarai e Ló.", 1, 1]]},
     {"id": 2, "clima": "chegada", "falas": [{"em": 0.4, "texto": "Chegam a Harã e moram ali."}]},
     {"id": 3, "clima": "luto", "falas": [{"em": 0.55, "texto": "Terá morre em Harã."}]},
