@@ -1,43 +1,41 @@
-"""Laboratório: procura vídeos no acervo público da NASA e faz uma folha de quadros de cada um para escolha humana."""
-import json, re, subprocess, sys, urllib.parse, urllib.request
+"""Laboratório: baixa as cenas escolhidas da NASA em boa resolução e procura fotos do espelho e do laser."""
+import hashlib, json, re, sys, urllib.parse, urllib.request
 from pathlib import Path
 
-QUERIES = ["total solar eclipse corona", "solar eclipse 2024 totality", "solar eclipse 2017 timelapse", "Apollo laser ranging retroreflector", "lunar laser ranging station",
-           "Goddard laser ranging telescope night", "Apollo 14 astronaut lunar surface", "Apollo 15 rover", "Apollo 17 moonwalk", "Artemis II moon flyby", "Orion moon close flyby",
-           "moon LRO tour 4K", "moon rises space station", "earth rotating 4K", "Earth views space station 4K", "earthrise", "supermoon", "ocean tides", "moon"]
-out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+VIDEOS = json.loads(Path(__file__).with_name("escolhas.json").read_text(encoding="utf-8"))
+PHOTOS = ["Apollo 11 laser ranging retro reflector", "AS11-40-5952", "laser ranging retroreflector moon", "Goddard laser ranging facility LRO moon", "laser ranging Goddard night beam",
+          "Apollo 14 laser ranging retroreflector", "total solar eclipse 2017 corona Madras", "total solar eclipse 2024 Dallas totality", "earth full disk EPIC"]
+out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); rows = []
 
 
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Biblr/lab"}), timeout=60) as r:
+    with urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(url.replace("http://", "https://"), safe=":/~%?=&+"), headers={"User-Agent": "Biblr/lab"}), timeout=300) as r:
         return r.read()
 
 
-rows, seen = [], set()
-for q in QUERIES:
+def asset(nid):
+    return [i["href"] for i in json.loads(get("https://images-api.nasa.gov/asset/" + urllib.parse.quote(nid)))["collection"]["items"]]
+
+
+def keep(d, files, order, name):
+    pick = next(f for s in order for f in files if f.endswith(s)); data = get(pick)
+    (out / name).write_bytes(data)
+    rows.append({"arquivo": name, "id": d["nasa_id"], "titulo": d.get("title"), "centro": d.get("center"), "credito": d.get("photographer") or d.get("secondary_creator"),
+                 "data": d.get("date_created", "")[:10], "url": pick, "sha256": hashlib.sha256(data).hexdigest(), "desc": re.sub(r"\s+", " ", d.get("description", ""))[:900]})
+    print(name, len(data) >> 20, d.get("title"), flush=True)
+
+
+for name, nid in VIDEOS.items():
     try:
-        items = json.loads(get("https://images-api.nasa.gov/search?media_type=video&page_size=12&q=" + urllib.parse.quote(q)))["collection"]["items"]
-    except Exception as e:
-        print(q, "ERRO", e); continue
-    for item in items[:7]:
-        d = item["data"][0]; nid = d["nasa_id"]
-        if nid in seen: continue
-        seen.add(nid)
-        try:
-            files = [i["href"].replace("http://", "https://") for i in json.loads(get("https://images-api.nasa.gov/asset/" + urllib.parse.quote(nid)))["collection"]["items"]]
-            pick = next((f for s in ("~mobile.mp4", "~small.mp4", "~preview.mp4", "~medium.mp4", "~orig.mp4") for f in files if f.endswith(s)), None)
-            if not pick: continue
-            n = len(rows); url = urllib.parse.quote(pick, safe=":/~%")
-            dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", url], capture_output=True, text=True, timeout=90).stdout or 0)
-            if not dur or dur > 1500: continue
-            for k in range(10):
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{dur * (k + .5) / 10:.2f}", "-i", url, "-frames:v", "1", "-vf",
-                                "scale=240:135:force_original_aspect_ratio=decrease,pad=240:135:(ow-iw)/2:(oh-ih)/2", str(out / f"q{k}.png")], timeout=120)
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out / "q%d.png"), "-vf", "tile=10x1", "-frames:v", "1", str(out / f"n{n:03d}.jpg")], timeout=60)
-            for old in out.glob("q*.png"): old.unlink()
-            rows.append({"n": n, "id": nid, "titulo": d.get("title"), "centro": d.get("center"), "data": d.get("date_created", "")[:10], "dur": round(dur, 1), "busca": q,
-                         "desc": re.sub(r"\s+", " ", d.get("description", ""))[:400], "arquivos": [f for f in files if f.endswith((".mp4", ".mov"))]})
-            print(n, nid, round(dur), d.get("title"), flush=True)
-        except Exception as e:
-            print(nid, "ERRO", str(e)[:80])
+        d = json.loads(get("https://images-api.nasa.gov/search?nasa_id=" + urllib.parse.quote(nid)))["collection"]["items"][0]["data"][0]
+        keep(d, asset(nid), ("~large.mp4", "~medium.mp4", "~orig.mp4", "~mobile.mp4"), f"{name}.mp4")
+    except Exception as e: print(nid, "ERRO", repr(e)[:100])
+seen = set()
+for q in PHOTOS:
+    try:
+        for item in json.loads(get("https://images-api.nasa.gov/search?media_type=image&page_size=8&q=" + urllib.parse.quote(q)))["collection"]["items"][:6]:
+            d = item["data"][0]
+            if d["nasa_id"] in seen: continue
+            seen.add(d["nasa_id"]); keep(d, asset(d["nasa_id"]), ("~large.jpg", "~orig.jpg", "~medium.jpg"), f"p{len(seen):02d}.jpg")
+    except Exception as e: print(q, "ERRO", repr(e)[:100])
 (out / "nasa.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
