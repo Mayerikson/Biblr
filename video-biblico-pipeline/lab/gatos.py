@@ -5,7 +5,7 @@ R = json.loads(Path(__file__).with_name("lista.json").read_text()); OUT = Path("
 K = [int(x) for x in Path(__file__).with_name("quais.txt").read_text().split()]
 UA = {"User-Agent": "Biblr/0.3 (https://github.com/Mayerikson/Biblr; motor MVP7)"}
 for k in K:
-    r = R[k]; url = r['url']
+    r = R[k]; url = r['leve']
     if False:
         url = r["alta"].replace("2160p", "1080p").replace("1440p", "1080p")
     for w in (15, 45, 90, None):
@@ -18,4 +18,4 @@ for k in K:
             if w is None: break
             time.sleep(int(e.headers.get("Retry-After") or w))
         except Exception as e: print(k, repr(e)[:100], flush=True); time.sleep(5)
-    time.sleep(2.5)
+    time.sleep(1.2)
