@@ -23,7 +23,7 @@ As configurações locais são preservadas. O template traz os provedores deslig
 
 ## Direitos e aprovação
 
-Fish e Chirp exigem aceite de processamento identificado pelo provedor. A amostra WAV para auditoria e seleção precisa estar em `amostras` do próprio perfil e ser indicada por `--source`. A auditoria exige o registro de captura e a atestação revisada descritos em [Segunda rodada do PR #79](PR-79-SECOND-ROUND-FIXES.md). Ela grava SHA-256, identidade e procedência. A seleção preserva esses bytes na referência e deixa os direitos pendentes. A preparação exige que a evidência de direitos confirme o mesmo vínculo e hash, e Fish exige evidência documental de consentimento da voz. Mudanças de modelo, voz, formato ou velocidade que alterem o vínculo exigem nova revisão. Nenhuma ficha real foi modificada. O gate humano editorial permanece independente.
+Fish e Chirp exigem aceite de processamento identificado pelo provedor. A amostra WAV para auditoria e seleção precisa estar em `amostras` do próprio perfil e ser indicada por `--source`. A auditoria exige o registro de captura e a atestação revisada descritos em [Segunda rodada do PR #79](../historico/PR-79-SECOND-ROUND-FIXES.md). Ela grava SHA-256, identidade e procedência. A seleção preserva esses bytes na referência e deixa os direitos pendentes. A preparação exige que a evidência de direitos confirme o mesmo vínculo e hash, e Fish exige evidência documental de consentimento da voz. Mudanças de modelo, voz, formato ou velocidade que alterem o vínculo exigem nova revisão. Nenhuma ficha real foi modificada. O gate humano editorial permanece independente.
 
 ## Tarifas e limites
 

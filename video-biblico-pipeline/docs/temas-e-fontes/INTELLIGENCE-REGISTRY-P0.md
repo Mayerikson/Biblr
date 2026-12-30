@@ -41,7 +41,7 @@ occurs automatically. Five-language test examples are synthetic, not market obse
 ## Transversal audit — current main, read-only
 - Biblr: existing `vbp/editorial_opportunity.py`, Trends, Alerts, Global Topic and Research
   Store are reusable; no replacement scorer, collector or storage service.
-  [Specification](EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md) already records
+  [Specification](../editorial/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md) already records
   external open-source candidates and license caveats. Preserve DSS001 frozen.
 - ICS: [marketplace_trends.py](https://github.com/Mayerikson/intelligence-commerce-studio/blob/main/src/affiliate_automation/studio/marketplace_trends.py)
   provides bounded, fail-closed collection and provenance ideas. Reuse patterns only;

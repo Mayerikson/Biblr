@@ -176,15 +176,15 @@ Entrega canônica BIBLR-MVP4-GENERATIVE-001 ACTIVE (AVP FD-017); histórico MVP3
 
 ## 2026-12-24 — B3: rota gratuita da Charon para um episódio
 
-[Guia](../VOICE-PROFILE-CHARON.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Trazida da PR #164 só a parte de voz: rota `developer-free` com teto zero, autorização por episódio presa aos textos exatos e uma nova tentativa revisada por cena. Desligada por padrão. Primeira execução real da Kokoro no Windows do owner (Python 3.13): PASS técnico; notas 3, 3 e 3, abaixo do aceite de 4. Charon: 4,0 registrada em 10/12 e reafirmada pelo owner em 24/12, que autorizou um episódio original de até 60 s no plano gratuito, ciente do uso de dados. A PR #164 continua aberta; imagens, assinaturas e DSS001 não foram trazidos. Suíte completa PASS (contagem no PR). NOT_RUN: chamada real ao Gemini nesta entrega, cota da conta, gateway atualizado, envio LIVE. Direitos comerciais: pendentes. `independent: false`. Rollback: reverter o PR; a tabela nova do SQLite fica vazia e não afeta a versão anterior. Próxima ação única: escolher a história do episódio vertical e aprovar o roteiro.
+[Guia](../vozes/VOICE-PROFILE-CHARON.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Trazida da PR #164 só a parte de voz: rota `developer-free` com teto zero, autorização por episódio presa aos textos exatos e uma nova tentativa revisada por cena. Desligada por padrão. Primeira execução real da Kokoro no Windows do owner (Python 3.13): PASS técnico; notas 3, 3 e 3, abaixo do aceite de 4. Charon: 4,0 registrada em 10/12 e reafirmada pelo owner em 24/12, que autorizou um episódio original de até 60 s no plano gratuito, ciente do uso de dados. A PR #164 continua aberta; imagens, assinaturas e DSS001 não foram trazidos. Suíte completa PASS (contagem no PR). NOT_RUN: chamada real ao Gemini nesta entrega, cota da conta, gateway atualizado, envio LIVE. Direitos comerciais: pendentes. `independent: false`. Rollback: reverter o PR; a tabela nova do SQLite fica vazia e não afeta a versão anterior. Próxima ação única: escolher a história do episódio vertical e aprovar o roteiro.
 
 ## 2026-12-24 — B2: legenda visível e enquadramento
 
-[Guia](../EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Novas opções em `[video]`, desligadas por padrão: `legenda_gravada` põe o texto na imagem e `enquadramento = "inteira"` mostra a foto toda sobre cor lisa. Reuso: SRT, divisão de legendas, fonte da thumbnail e render atual; sem dependência nova. Avaliado e rejeitado: filtro `subtitles` do FFmpeg, que depende de libass e de caminhos escapados no Windows, e fundo desfocado, já reprovado. Medido no Linux, 2 núcleos, material sintético: 30 s em 1080x1920 passam de 10 s para 14 a 16 s de processamento. Saída padrão idêntica à da main. Suíte completa PASS (contagem no PR). NOT_RUN: Windows, episódio vertical real, celular, avaliação artística. `independent: false`. Rollback: desligar as opções ou reverter o PR. Próxima ação única: owner instala a voz local e gera um episódio vertical real no PC.
+[Guia](../editorial/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Novas opções em `[video]`, desligadas por padrão: `legenda_gravada` põe o texto na imagem e `enquadramento = "inteira"` mostra a foto toda sobre cor lisa. Reuso: SRT, divisão de legendas, fonte da thumbnail e render atual; sem dependência nova. Avaliado e rejeitado: filtro `subtitles` do FFmpeg, que depende de libass e de caminhos escapados no Windows, e fundo desfocado, já reprovado. Medido no Linux, 2 núcleos, material sintético: 30 s em 1080x1920 passam de 10 s para 14 a 16 s de processamento. Saída padrão idêntica à da main. Suíte completa PASS (contagem no PR). NOT_RUN: Windows, episódio vertical real, celular, avaliação artística. `independent: false`. Rollback: desligar as opções ou reverter o PR. Próxima ação única: owner instala a voz local e gera um episódio vertical real no PC.
 
 ## 2026-12-24 — B1: licença e relatório bloqueiam o envio LIVE
 
-[Guia](../EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001 (AVP #73), IN-SCOPE, R$0. O `--live` agora recusa mídia gerada sem licença do modelo registrada para aquele arquivo, licença que proíbe uso comercial, e vídeo sem relatório próprio aprovado. O DRY_RUN lista as pendências. Reuso: `licencas.csv`, `assets_registry.json`, registro ao lado da mídia e `relatorio.json`; nenhum serviço, dependência ou módulo novo. Pesquisa externa: não se aplica. Linux: suíte completa PASS (contagem no PR). NOT_RUN: Windows, envio real ao YouTube, avaliação artística. Limite: confere registros, não o direito em si; o relatório é um arquivo local e pode ser editado por quem usa a máquina. `independent: false`. Rollback: reverter o PR. Próxima ação única: B2, legenda visível e enquadramento.
+[Guia](../editorial/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001 (AVP #73), IN-SCOPE, R$0. O `--live` agora recusa mídia gerada sem licença do modelo registrada para aquele arquivo, licença que proíbe uso comercial, e vídeo sem relatório próprio aprovado. O DRY_RUN lista as pendências. Reuso: `licencas.csv`, `assets_registry.json`, registro ao lado da mídia e `relatorio.json`; nenhum serviço, dependência ou módulo novo. Pesquisa externa: não se aplica. Linux: suíte completa PASS (contagem no PR). NOT_RUN: Windows, envio real ao YouTube, avaliação artística. Limite: confere registros, não o direito em si; o relatório é um arquivo local e pode ser editado por quem usa a máquina. `independent: false`. Rollback: reverter o PR. Próxima ação única: B2, legenda visível e enquadramento.
 
 ## 2026-12-24 — Estúdio autônomo, autonomia com limites e auditoria do MVP 2
 
@@ -192,7 +192,7 @@ Entrega canônica BIBLR-MVP4-GENERATIVE-001 ACTIVE (AVP FD-017); histórico MVP3
 
 ## 2026-12-23 — Relatório por episódio, thumbnail, títulos e acentuação
 
-[Guia](../EPISODE-QUALITY.md). Todo render gera `relatorio.json/.md` (qualidade, custo estimado, procedência, desempenho). Thumbnail com ajuste de texto e até 3 candidatas; títulos alternativos opcionais; repetibilidade com `episode-report`; roteiro sem acento volta ao LLM. Corrigido: erro da Cloudflare perdia o motivo. Linux: regressão PASS (contagem no PR). NOT_RUN: Windows local, provedores reais, avaliação artística, CTR. `independent: false`. R$0. Próxima ação: owner roda um episódio real e confere `relatorio.md`.
+[Guia](../editorial/EPISODE-QUALITY.md). Todo render gera `relatorio.json/.md` (qualidade, custo estimado, procedência, desempenho). Thumbnail com ajuste de texto e até 3 candidatas; títulos alternativos opcionais; repetibilidade com `episode-report`; roteiro sem acento volta ao LLM. Corrigido: erro da Cloudflare perdia o motivo. Linux: regressão PASS (contagem no PR). NOT_RUN: Windows local, provedores reais, avaliação artística, CTR. `independent: false`. R$0. Próxima ação: owner roda um episódio real e confere `relatorio.md`.
 
 ## 2026-12-23 — Piloto automático e voz local
 
@@ -302,13 +302,13 @@ BIBLR-MVP2-MOTION-001 ACTIVE, WIP=1, R$0. ICS pausado, PIA congelado. MVP1 prese
 
 > **Pausa em 20/12/2026:** [checkpoint de encerramento e retomada](MVP2-RETOMADA-2026-12-20.md). Piloto offline aprovado; MVP 2 incompleto. Só retomar após retorno do owner.
 
-**Latest pilot code (2026-12-20):** [deterministic plan and offline replay](../M2-01B-FREE-SOURCE-BENCHMARK.md), 0 live requests; second API quota still unverified. **Prior pilot update (2026-12-20):** [free-source benchmark](../M2-01B-FREE-SOURCE-BENCHMARK.md); second API quota unverified, no live pilot. **Previous branch update (2026-12-20):** PR #181 validation-order fix passed the full local suite; exact-head CI is pending. The M2-01B real-data blocker is unchanged. See the final entry below.
+**Latest pilot code (2026-12-20):** [deterministic plan and offline replay](../planos-antigos/M2-01B-FREE-SOURCE-BENCHMARK.md), 0 live requests; second API quota still unverified. **Prior pilot update (2026-12-20):** [free-source benchmark](../planos-antigos/M2-01B-FREE-SOURCE-BENCHMARK.md); second API quota unverified, no live pilot. **Previous branch update (2026-12-20):** PR #181 validation-order fix passed the full local suite; exact-head CI is pending. The M2-01B real-data blocker is unchanged. See the final entry below.
 
 **Status:** M2-01B — PR #181 is under transversal architecture correction. India coverage and canonical Observation integration are restored in the revised branch. CI runs #2365/#2366 stopped at the Markdown whitespace check; no test assertion failure was reported. No live collection, source homologation or market ranking.
 **As of:** 2026-12-19 (main baseline `250d846719ce7e2a4428448b7326a64a920273cc`; PR #180 merged; post-merge CI #2362 SUCCESS; PR #181 initial head CI run #2365 failed in the `testes` job; corrected head pending rerun).
 **Source:** owner-uploaded estado.sqlite3.
 **Machine-readable record:** [DSS001 operational checkpoint JSON](DSS001-operational-checkpoint-2026-12-18.json).
-**Operating contract:** [GitHub-first operating model](../REMOTE-FIRST-OPERATING-MODE.md).
+**Operating contract:** [GitHub-first operating model](../arquitetura/REMOTE-FIRST-OPERATING-MODE.md).
 
 ## 1. GitHub state
 
@@ -385,7 +385,7 @@ The raw SQLite file was **not** committed because the repository is public and t
 
 ## 7. Global intelligence audit — 2026-12-19
 
-- Full static/documentation audit: [GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md](../GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md).
+- Full static/documentation audit: [GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md](../historico/GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md).
 - Owner's intent confirmed: global multi-market discovery, five target languages (pt-BR, EN, ES, zh-CN, RU), multiple search/news/video signals, and one shared factual Research Core.
 - Recommendation: do not choose CSV *or* RSS. Use Google Trends public BigQuery dataset for broad discovery (~50 international markets, daily, rolling 5 years); RSS for current trends where available; official CSV exports for custom historical series; Google Alerts/curated RSS for new mentions; local engines as gated adapters.
 - Current code: Trends, Alerts, Global Topic and localization modules/CLI exist, but live RSS/CSV homologation is pending; Alerts are operator-curated RSS/Atom, not automated Google Alerts account integration; localization currently plans/validates packages but does not translate or generate localized media.
@@ -397,7 +397,7 @@ The raw SQLite file was **not** committed because the repository is public and t
 
 ## 8. P0 registry foundation — 2026-12-19
 
-- [Contract implementation and transversal audit](../INTELLIGENCE-REGISTRY-P0.md): offline source/topic/observation types; 7 isolated tests and compileall PASS; PR #171 merged; post-merge CI #2321 SUCCESS. No raw operational data changed.
+- [Contract implementation and transversal audit](../temas-e-fontes/INTELLIGENCE-REGISTRY-P0.md): offline source/topic/observation types; 7 isolated tests and compileall PASS; PR #171 merged; post-merge CI #2321 SUCCESS. No raw operational data changed.
 - M2-01B remains BLOCKED for real source evidence. No second delivery, cost, provider activation or editorial approval.
 - Next action: connect reviewed versioned manifests to the existing M2-01 offline report, fail closed for unreviewed or unresolved signals.
 
@@ -405,14 +405,14 @@ The raw SQLite file was **not** committed because the repository is public and t
 ## 9. Registry manifest preflight — 2026-12-19
 
 - PR #171 post-merge CI [#2321](https://github.com/Mayerikson/Biblr/actions/runs/50440656826) SUCCESS at baseline SHA `2ba32c24d9f56388fccb7667717cb9aaee725000`.
-- This slice: [manifest contract and transversal evidence](../INTELLIGENCE-REGISTRY-MANIFEST-V1.md), [mandatory cycle](../DEVELOPMENT-CYCLE.md). 14 registry tests PASS; full CLI/CI pending at commit preparation. No real source observations, no score and no provider activation.
+- This slice: [manifest contract and transversal evidence](../temas-e-fontes/INTELLIGENCE-REGISTRY-MANIFEST-V1.md), [mandatory cycle](../DEVELOPMENT-CYCLE.md). 14 registry tests PASS; full CLI/CI pending at commit preparation. No real source observations, no score and no provider activation.
 - Next action: bind RSS/CSV import provenance to observation contract. Data homologation, shortlist and motion proof remain blocked/not run. WIP unchanged; no added cost.
 
 
 ## 10. Offline Trends provenance bridge — 2026-12-19
 
 - PR #172 MERGED at `427f1dfad4c3c80b522a6a29e5617ca5e54abbd5`; post-merge [CI #2325](https://github.com/Mayerikson/Biblr/actions/runs/50441334183) SUCCESS. PR #172 exact-head CI #2324 SUCCESS.
-- New slice: [offline Trends provenance bridge](../TREND-OBSERVATION-BRIDGE.md) converts owner-held RSS and CSV bytes to version 1 observations without opening SQLite or calling the network; source coverage remains unknown and ranking unauthorized. Focused synthetic tests 21/21 PASS; compile and CLI smoke PASS; full CI pending at commit preparation.
+- New slice: [offline Trends provenance bridge](../temas-e-fontes/TREND-OBSERVATION-BRIDGE.md) converts owner-held RSS and CSV bytes to version 1 observations without opening SQLite or calling the network; source coverage remains unknown and ranking unauthorized. Focused synthetic tests 21/21 PASS; compile and CLI smoke PASS; full CI pending at commit preparation.
 - M2-01B remains BLOCKED on real data/source homologation; no external activation, no cost, WIP unchanged. Next action: obtain a real owner-exported Trends CSV (or authorized RSS capture) with market, locale, capture timestamp and source context; run offline bridge and registry readiness locally. Never commit raw private exports.
 
 
@@ -420,7 +420,7 @@ The raw SQLite file was **not** committed because the repository is public and t
 
 - PR #173 merged at f50bd22cf17c8b40c657447e715f0b0194b2c957; post-merge CI #2329 SUCCESS ([run 50441821105](https://github.com/Mayerikson/Biblr/actions/runs/50441821105)). BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE.
 - Local curated RSS/Atom converter and shared hardened XML parser; raw payload digest, feed-scoped series, title membership (not article count/demand), no URLs/keys/summaries in local observation output. DTD rejected at any offset/UTF encoding; over-limit feed rejected rather than silently truncated. Shared manifest encoder. No migration, network in converter, account access or cost.
-- Focused 28/28 tests PASS, compileall PASS; full CI pending preparation. Independent review false. Public Trends RSS file inaccessible via web retrieval; real dataset absent, no data fabricated. Details: [bridge and audit](../ALERT-OBSERVATION-BRIDGE.md).
+- Focused 28/28 tests PASS, compileall PASS; full CI pending preparation. Independent review false. Public Trends RSS file inaccessible via web retrieval; real dataset absent, no data fabricated. Details: [bridge and audit](../temas-e-fontes/ALERT-OBSERVATION-BRIDGE.md).
 - Next action: obtain real owner-held Trends CSV or raw public RSS capture with original metadata; optional Alerts RSS/Atom file kept private. Run the existing offline adapters and governed readiness. M2-01B BLOCKED; M2-01C NOT_RUN. No other delivery.
 
 
@@ -428,7 +428,7 @@ The raw SQLite file was **not** committed because the repository is public and t
 
 - PR #174 merged at ffd4c937be7cde407eff09c670043e5d47127616; [post-merge CI #2333](https://github.com/Mayerikson/Biblr/actions/runs/50442304298) SUCCESS. Active BIBLR-MVP2-MOTION-001, IN-SCOPE. Owner reconfirmed multi-source intent (not Google-only).
 - Example registry expanded to 10 UNVERIFIED source rows, YouTube isolated, non-market ZZ cannot be scoring eligible. Offline Wikimedia daily per-article user pageviews adapter binds raw JSON hash, edition, date window and counts; missing days distinct from zero, no geographic assumption. Locale is edition-language alias selector, not market. Naver parked pending Korean locale support. Research Store remains separate factual evidence.
-- 35 focused synthetic tests PASS, compileall and catalog load PASS; full CI pending at preparation; independent review false. Public Wikimedia API raw payload attempt via web retrieval not accessible, no source payload captured, no external activation or cost. See [catalog and bridge](../MULTI-SOURCE-CATALOG-WIKIMEDIA.md).
+- 35 focused synthetic tests PASS, compileall and catalog load PASS; full CI pending at preparation; independent review false. Public Wikimedia API raw payload attempt via web retrieval not accessible, no source payload captured, no external activation or cost. See [catalog and bridge](../temas-e-fontes/MULTI-SOURCE-CATALOG-WIKIMEDIA.md).
 - Next action: obtain a raw official Wikimedia Pageviews response or Trends CSV with actual request/capture context; run offline readiness. M2-01B BLOCKED on evidence, no invented ranking. ICS paused, PIA frozen.
 
 
@@ -436,7 +436,7 @@ The raw SQLite file was **not** committed because the repository is public and t
 
 - PR #175 merged at 27dc2c423c32cee55708dc9bf6e746af28b79ffd; [post-merge CI #2337](https://github.com/Mayerikson/Biblr/actions/runs/50442818147) SUCCESS. BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE.
 - GDELT DOC 2.0 TimelineVolRaw local converter validates original official request context, fixed whole UTC dates, unsmoothed daily article counts, denominator, raw payload and request hashes. Two distinct metrics, non-market ZZ, unknown coverage and GDELT attribution, no score or factual verification. Catalog terms reference updated, classification UNVERIFIED.
-- 42 focused synthetic tests PASS and compileall PASS; full CI pending preparation; independent review false. Attempted public GDELT raw response via web retrieval not accessible; actual response schema/availability NOT_HOMOLOGATED. No account, provider activation, deployment, cost or database write. See [bridge and audit](../GDELT-OBSERVATION-BRIDGE.md).
+- 42 focused synthetic tests PASS and compileall PASS; full CI pending preparation; independent review false. Attempted public GDELT raw response via web retrieval not accessible; actual response schema/availability NOT_HOMOLOGATED. No account, provider activation, deployment, cost or database write. See [bridge and audit](../temas-e-fontes/GDELT-OBSERVATION-BRIDGE.md).
 - Next action: obtain actual raw GDELT, Wikimedia or Trends response/export plus capture context, run converter and registry preflight locally; source review remains required. M2-01B BLOCKED, M2-01C NOT_RUN; no fabricated demand. ICS paused, PIA frozen.
 
 ## 14. M2-01B first actual Wikimedia response (2026-12-19)
@@ -444,7 +444,7 @@ The raw SQLite file was **not** committed because the repository is public and t
 - PR #176 MERGED at d59a023bf667eaa89c300be7c46c6a4271e8d7d7; [post-merge CI #2341](https://github.com/Mayerikson/Biblr/actions/runs/50443368924) SUCCESS. BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE.
 - Actual Wikimedia public API HTTP 200 on 2026-12-19 08:15 BRT; original CC0 aggregate response and capture context retained. 7/7 daily observations, zero missing days; offline adapter PASS. Registry readiness BLOCKED: 7 blocked, 0 eligible, ZZ non-market, Rute alias unresolved, unknown coverage. No ranking, no score or source promotion. M2-01B partial technical evidence, production homologation BLOCKED; M2-01C NOT_RUN.
 - 43/43 focused tests PASS (including real-byte regression); compileall PASS; full local suite NOT_RUN (partial checkout); PR CI pending; independent review false. Transversal audit AVP/ICS/PIA/Biblr complete for this slice. No new cost, provider activation, database modification, content production or publication.
-- Next action: capture actual country-scoped Trends CSV/RSS with original provenance and coverage, run converter/readiness; source review still required. ICS paused, PIA frozen; MVP1/DSS001 preserved. Detailed record: [validation and audit](../WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md).
+- Next action: capture actual country-scoped Trends CSV/RSS with original provenance and coverage, run converter/readiness; source review still required. ICS paused, PIA frozen; MVP1/DSS001 preserved. Detailed record: [validation and audit](../temas-e-fontes/WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md).
 
 ## 15. M2-01B — BigQuery Sandbox read-only query pack (2026-12-19)
 
@@ -469,7 +469,7 @@ The raw SQLite file was **not** committed because the repository is public and t
 - Tests added for request bounds, provider isolation, provenance persistence, idempotency, strict payload validation and explicit network confirmation. Exact-head CI pending; do not report live API homologation from synthetic tests.
 - Transversal read-only audit: ICS provider-specific/authorization-gated adapters reused only as a design pattern; ICS remains PAUSED. PIA remains FROZEN and auditor-only; AVP decision boundary preserved. No other repository modified.
 - Next action: complete PR #181 exact-head CI, reconcile after merge, then build canonical query planning and a privacy-safe durable scheduling design. No ranking before real evidence, source terms/coverage review and canonical topic resolution.
-- Detailed design and operation: [SOURCE-INGESTION-ENGINE-V1.md](../SOURCE-INGESTION-ENGINE-V1.md).
+- Detailed design and operation: [SOURCE-INGESTION-ENGINE-V1.md](../temas-e-fontes/SOURCE-INGESTION-ENGINE-V1.md).
 
 
 ## 17. Transversal Source Intelligence Audit — 2026-12-19
@@ -481,7 +481,7 @@ The raw SQLite file was **not** committed because the repository is public and t
 - Added India BigQuery Sandbox Top/Rising and region-inventory SQL. No query, export or account session was run. Full India-local web search remains unavailable in the current no-card/R$0 boundary; the DDG adapter is query-only and Brave API activation requires a card.
 - PIA remains frozen/read-only; AVP remains governance-only. Machine-readable AVP `active-delivery.yml` records Biblr WIP=1 active / ICS paused. Human-readable `ACTIVE-DELIVERY.md` is stale (12/15) and needs separate AVP reconciliation; no AVP file changed.
 - Initial PR #181 head `36ddf1dea3644f9aeda8736f3da9be69cd54c731` CI run #2365 failed at `git diff --check` because the new engine document contained trailing whitespace; no test assertion failure was reported. Revised head `cabd0c8e898c444a0d2f4e13fa15df89a52f2f29` run #2366 also found trailing whitespace in the audit document. Both Markdown files have been cleaned; exact-head CI must be rerun before merge.
-- Detailed audit: [SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md](../SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).
+- Detailed audit: [SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md](../temas-e-fontes/SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).
 
 
 ## 2026-12-19 — Source Ingestion Engine checkpoint
@@ -502,14 +502,14 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 
 ## 2026-12-20 — M2-01B: benchmark gratuito e recorte Brasil
 
-- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; baseline PR #181, `ab8e2ee29065674c04d331e3b1eb325f0e3ef480`, CI #2377 PASS. Benchmark documental: [matriz, gates e recorte](../M2-01B-FREE-SOURCE-BENCHMARK.md).
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; baseline PR #181, `ab8e2ee29065674c04d331e3b1eb325f0e3ef480`, CI #2377 PASS. Benchmark documental: [matriz, gates e recorte](../planos-antigos/M2-01B-FREE-SOURCE-BENCHMARK.md).
 - Wikimedia Pageviews e GDELT DOC selecionados para avaliação técnica de atenção e cobertura. Cota operacional DOC não verificada; bloqueio de chamadas mantido. Sem CSV como dependência, ranking ou implantação. A prova proposta limita a rodada a 4 chamadas, sem retry e com reserva prévia; esses limites ainda não estão implementados nesta PR.
 - Reuso: benchmark e orçamento do Biblr MVP 1, políticas SIRO/AVP e aprendizado sanitizado PIA. 60 testes offline e 26 subtestes PASS na base; nenhuma nova captura de dados, credencial, ativação ou gasto incremental.
 - Próxima ação (Biblr): validar e registrar a cota operacional da segunda API gratuita antes da rodada na nuvem.
 
 ## 2026-12-20 — M2-01B: piloto Brasil executável offline
 
-- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE. Base da PR #182: 620c8fa9f9d78efbe905e91b3ff212eadac2c2b1, CI #2379 PASS. [Recorte, controles e uso da CLI](../M2-01B-FREE-SOURCE-BENCHMARK.md).
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE. Base da PR #182: 620c8fa9f9d78efbe905e91b3ff212eadac2c2b1, CI #2379 PASS. [Recorte, controles e uso da CLI](../planos-antigos/M2-01B-FREE-SOURCE-BENCHMARK.md).
 - Novo sources pilot-plan gera quatro pedidos determinísticos e hashes; replay em fixtures reutiliza os conversores, reserva antes de cada leitura e interrompe a fonte em erro. Não carrega configuração, não abre SQLite e não faz rede. É um teto de replay, não reserva durável no provedor.
 - Verificado: suite Python 1.045 testes e 26 subtestes PASS; smoke pelo scripts/vbp.py com quatro fixtures, quatro tentativas offline e 0 chamadas de rede. git diff --check e compileall PASS. Independent: false. CI do novo commit pendente na preparação.
 - Reuso da auditoria Biblr/ICS/PIA/AVP da #182: casos fixos, reserva antecipada, escopo limitado e trilha com dados sanitizados. Não há alteração transversal, custo, deploy, credencial, produção ou publicação. M2-01B segue parcial, M2-01C NOT_RUN.
@@ -598,7 +598,7 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   Biblr #197/#198 and AVP #41/#42 merged. #196 audited baseline
   74c2de087b0c75feb8c3276068ed1c40fac7196d, exact-head push #2428 and PR
   #2429 SUCCESS (1,253 tests + 87 subtests on push); DRAFT, not main.
-- [MVP2 roadmap §11](../MVP1-CLOSURE-MVP2-PLAN.md#11-complemento-incremental-de-auditoria-editorial-e-cinematográfica--21122026)
+- [MVP2 roadmap §11](../planos-antigos/MVP1-CLOSURE-MVP2-PLAN.md#11-complemento-incremental-de-auditoria-editorial-e-cinematográfica--21122026)
   reconciles competitive intelligence, narrative analysis, task benchmarks,
   motion and sync; no new stage/engine/provider or commercial theme.
   ICS paused, PIA frozen, AVP WIP unchanged. Owner approves BR/US validation;

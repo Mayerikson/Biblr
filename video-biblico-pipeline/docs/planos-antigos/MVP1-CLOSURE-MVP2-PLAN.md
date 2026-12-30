@@ -41,7 +41,7 @@ Congelamento de escopo: manter main, checkpoints e PRs existentes; não apagar b
 | Editorial e Visual Bible | CLI presente em main | Avaliações e checagem de continuidade declarada; não inspeção real de pixels ou aprovação automática. |
 | Audience/Strategy Intelligence | Planejamento; não homologado | Aprender com métricas observadas e decidir experimentos posteriores. |
 
-Referências no código: `vbp/trend_intelligence.py`, `vbp/global_topic_intelligence.py`, `vbp/cli.py`. Reutilizar o perfil `biblr-biblical` ativo; History/Science são draft. O guia editorial está em [prompts/editorial.md](../prompts/editorial.md). O motor não comprova demanda comercial, nem dispõe automaticamente de 15 anos de histórico: a série histórica depende de CSV exportado pelo operador, com cobertura/lacunas explícitas.
+Referências no código: `vbp/trend_intelligence.py`, `vbp/global_topic_intelligence.py`, `vbp/cli.py`. Reutilizar o perfil `biblr-biblical` ativo; History/Science são draft. O guia editorial está em [prompts/editorial.md](../../prompts/editorial.md). O motor não comprova demanda comercial, nem dispõe automaticamente de 15 anos de histórico: a série histórica depende de CSV exportado pelo operador, com cobertura/lacunas explícitas.
 
 Comandos existentes conferidos no parser CLI; **não executados nesta PR**, destinados à futura reconciliação local em workspace isolado:
 
@@ -111,13 +111,13 @@ Referências de calendário: [Lei Orgânica do Rio, art. 26–27](https://educac
 
 ## 3. Tema do piloto de movimento
 
-Candidato técnico recomendado (não ranking de demanda): **Rute e Noemi — uma promessa de lealdade**, Rute 1:16–17. Retoma uma linha de pesquisa já documentada em [PILOTO-RENDER-RUTE.md](PILOTO-RENDER-RUTE.md), sem reaproveitar materiais sem autorização ou confundir o antigo ensaio de render com motion. Duas personagens, ambiente controlado e sequência de 4–6 planos; oportunidade de demonstrar continuidade, atuação e diálogo fundamentado. Alternativas: José e seus irmãos (reconciliação) e o Bom Samaritano (compaixão), com complexidades diferentes. Nenhum tema declarado vencedor de tendências sem execução e evidência dos motores.
+Candidato técnico recomendado (não ranking de demanda): **Rute e Noemi — uma promessa de lealdade**, Rute 1:16–17. Retoma uma linha de pesquisa já documentada em [PILOTO-RENDER-RUTE.md](../historico/PILOTO-RENDER-RUTE.md), sem reaproveitar materiais sem autorização ou confundir o antigo ensaio de render com motion. Duas personagens, ambiente controlado e sequência de 4–6 planos; oportunidade de demonstrar continuidade, atuação e diálogo fundamentado. Alternativas: José e seus irmãos (reconciliação) e o Bom Samaritano (compaixão), com complexidades diferentes. Nenhum tema declarado vencedor de tendências sem execução e evidência dos motores.
 
 **Fidelidade:** não inventar falas de personagens bíblicos ou apresentar uma reconstrução visual como registro histórico. Basear fala/paráfrase na passagem, identificar interpretação, respeitar tradução/licença e revisão teológica humana. Se o piloto estritamente técnico exigir falas originais para testar lip-sync, usar personagens fictícios neutros, claramente identificados como teste independente, sem inventá-las para os personagens bíblicos.
 
 ## 4. Pesquisa recuperada e arquitetura-alvo
 
-A [PR #66](https://github.com/Mayerikson/Biblr/pull/66) foi merged; [registro audiovisual de dezembro](POST-MVP-AI-MEDIA-OPPORTUNITIES-2026-12.md) e [avaliação Antares de Sandeco Macedo](ANTARES-INTEGRATION-ASSESSMENT.md) já existem. Recuperar seus padrões em vez de duplicar o runtime. O Framework Antares (galeria: https://sandeco.com.br/antares/styles) é referência metodológica; Mira/D3.js é candidato a estudar para mapas e motion, com acesso/licença ainda a verificar. Não distribuir o livro privado nem copiar seu código, design ou assets. Templates históricos VEO3, Fusion, Infantil, Podcast Bebê, Bíblico e Histórias de amor/FFmpeg são referências conceituais; não importar workflows, credenciais ou criar dependência obrigatória de n8n.
+A [PR #66](https://github.com/Mayerikson/Biblr/pull/66) foi merged; [registro audiovisual de dezembro](POST-MVP-AI-MEDIA-OPPORTUNITIES-2026-12.md) e [avaliação Antares de Sandeco Macedo](../modelos/ANTARES-INTEGRATION-ASSESSMENT.md) já existem. Recuperar seus padrões em vez de duplicar o runtime. O Framework Antares (galeria: https://sandeco.com.br/antares/styles) é referência metodológica; Mira/D3.js é candidato a estudar para mapas e motion, com acesso/licença ainda a verificar. Não distribuir o livro privado nem copiar seu código, design ou assets. Templates históricos VEO3, Fusion, Infantil, Podcast Bebê, Bíblico e Histórias de amor/FFmpeg são referências conceituais; não importar workflows, credenciais ou criar dependência obrigatória de n8n.
 
 | Candidato | Experimento posterior |
 |---|---|
@@ -149,7 +149,7 @@ Modo padrão DRY_RUN; nenhum gasto, troca de provedor, bypass de licença, autor
 
 ## 6. Catálogo de produção audiovisual recuperado
 
-O inventário consolidado está em [BIBLR-MOTION-PRODUCTION-CATALOG.md](BIBLR-MOTION-PRODUCTION-CATALOG.md). Ele separa código integrado, especificações pendentes, ferramentas avaliadas e templates/workflows externos recuperados. A listagem não autoriza instalação, importação de workflows, troca de provedor ou uso comercial. O material Sandeco/Antares é referência metodológica; não foi tratado como código-fonte auditado.
+O inventário consolidado está em [BIBLR-MOTION-PRODUCTION-CATALOG.md](../visual/BIBLR-MOTION-PRODUCTION-CATALOG.md). Ele separa código integrado, especificações pendentes, ferramentas avaliadas e templates/workflows externos recuperados. A listagem não autoriza instalação, importação de workflows, troca de provedor ou uso comercial. O material Sandeco/Antares é referência metodológica; não foi tratado como código-fonte auditado.
 
 A base a reaproveitar inclui Research, Trends, Alerts, Global Topic Intelligence, perfis editoriais, Storyboard/Visual Bible, Voice Lab, FFmpeg, Engine Registry, State, Observer, Budget, Compliance e procedência. O Audio Post-Production Engine está especificado, mas não implementado. HyperFrames foi avaliado, mas não instalado. Blender, Rhubarb e Mira/D3.js são candidatos, não decisões.
 

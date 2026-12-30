@@ -172,15 +172,15 @@ Entrega canônica BIBLR-MVP4-GENERATIVE-001 ACTIVE (AVP FD-017); histórico MVP3
 
 ## 2026-12-24 — B3: rota gratuita da Charon para um episódio
 
-[Guia](docs/VOICE-PROFILE-CHARON.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Trazida da PR #164 só a parte de voz: rota `developer-free` com teto zero, autorização por episódio presa aos textos exatos e uma nova tentativa revisada por cena. Desligada por padrão.
+[Guia](docs/vozes/VOICE-PROFILE-CHARON.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Trazida da PR #164 só a parte de voz: rota `developer-free` com teto zero, autorização por episódio presa aos textos exatos e uma nova tentativa revisada por cena. Desligada por padrão.
 
 ## 2026-12-24 — B2: legenda visível e enquadramento
 
-[Guia](docs/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Novas opções em `[video]`, desligadas por padrão: `legenda_gravada` põe o texto na imagem e `enquadramento = "inteira"` mostra a foto toda sobre cor lisa.
+[Guia](docs/editorial/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Novas opções em `[video]`, desligadas por padrão: `legenda_gravada` põe o texto na imagem e `enquadramento = "inteira"` mostra a foto toda sobre cor lisa.
 
 ## 2026-12-24 — B1: licença e relatório bloqueiam o envio LIVE
 
-[Guia](docs/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001 (AVP #73), IN-SCOPE, R$0. O `--live` agora recusa mídia gerada sem licença do modelo registrada para aquele arquivo, licença que proíbe uso comercial, e vídeo sem relatório próprio aprovado. O DRY_RUN lista as pendências.
+[Guia](docs/editorial/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001 (AVP #73), IN-SCOPE, R$0. O `--live` agora recusa mídia gerada sem licença do modelo registrada para aquele arquivo, licença que proíbe uso comercial, e vídeo sem relatório próprio aprovado. O DRY_RUN lista as pendências.
 
 ## 2026-12-24 — Estúdio autônomo, autonomia com limites e auditoria do MVP 2
 
@@ -188,7 +188,7 @@ Entrega canônica BIBLR-MVP4-GENERATIVE-001 ACTIVE (AVP FD-017); histórico MVP3
 
 ## 2026-12-23 — Relatório por episódio, thumbnail, títulos e acentuação
 
-[Guia](docs/EPISODE-QUALITY.md). Todo render gera `relatorio.json/.md` (qualidade, custo estimado, procedência, desempenho). Thumbnail com ajuste de texto e até 3 candidatas; títulos alternativos opcionais; repetibilidade com `episode-report`; roteiro sem acento volta ao LLM. Corrigido: erro da Cloudflare perdia o motivo. Linux: regressão PASS (contagem no PR). NOT_RUN: Windows local, provedores reais, avaliação artística, CTR. `independent: false`. R$0. Próxima ação: owner roda um episódio real e confere `relatorio.md`.
+[Guia](docs/editorial/EPISODE-QUALITY.md). Todo render gera `relatorio.json/.md` (qualidade, custo estimado, procedência, desempenho). Thumbnail com ajuste de texto e até 3 candidatas; títulos alternativos opcionais; repetibilidade com `episode-report`; roteiro sem acento volta ao LLM. Corrigido: erro da Cloudflare perdia o motivo. Linux: regressão PASS (contagem no PR). NOT_RUN: Windows local, provedores reais, avaliação artística, CTR. `independent: false`. R$0. Próxima ação: owner roda um episódio real e confere `relatorio.md`.
 
 ## 2026-12-23 — Piloto automático e voz local
 
@@ -840,7 +840,7 @@ Novidades:
 
 - PR #181 remains open; exact-head CI is not green. Two jobs pass; test job has one failure in market-limit validation order (1,033 passed, 26 subtests passed).
 - Next: validate requested-market count before curated locale mapping, preserve both guards, rerun exact-head CI; do not merge before all required checks pass.
-- Checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](docs/SOURCE-INGESTION-CHECKPOINT-2026-12-19.md).
+- Checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](docs/temas-e-fontes/SOURCE-INGESTION-CHECKPOINT-2026-12-19.md).
 
 ## Unreleased — Trends market-limit validation (2026-12-20)
 
@@ -850,7 +850,7 @@ Novidades:
 
 ## Unreleased — Benchmark gratuito de fontes (2026-12-20)
 
-- Documenta [o recorte Brasil, pt-BR, duas pautas e controles do piloto](docs/M2-01B-FREE-SOURCE-BENCHMARK.md).
+- Documenta [o recorte Brasil, pt-BR, duas pautas e controles do piloto](docs/planos-antigos/M2-01B-FREE-SOURCE-BENCHMARK.md).
 - Avalia Wikimedia Pageviews e GDELT DOC sem coleta nova; cota operacional DOC ainda não verificada. Nenhuma mudança de runtime ou integração em nuvem.
 
 ## Unreleased — Plano e replay offline de busca (2026-12-20)

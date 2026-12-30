@@ -204,7 +204,7 @@ A auditoria transversal do MVP 2 identificou fontes e reuso adicionais:
 - **Open Social Listening (MIT):** referência de arquitetura para inbox, fontes e alertas. A coleta depende da SocQ API, cobrada por resultado; portanto, o software MIT não é uma solução operacional R$ 0. Não ativar.
 - **YouTube API:** as Developer Policies proíbem combinar dados da API com dados de outras fontes e restringem métricas derivadas e scores de canais. Métricas YouTube devem ficar isoladas, claramente identificadas e usadas conforme os termos; não entram no score cross-platform do Biblr.
 
-Detalhes e decisão de implementação estão em [EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md](EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md).
+Detalhes e decisão de implementação estão em [EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md](../editorial/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md).
 
 ### Auditoria transversal de reuso
 

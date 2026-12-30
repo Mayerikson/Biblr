@@ -168,10 +168,10 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 - **Contrato:** head autenticado atual, sequência monotônica, cadeia verificável e compare-e-troque. Um backend aprovado deve operar fora do domínio de restauração local, aplicar credenciais por tipo de evento e preservar revogações.
 - **Alternativas:** serviço append-only ou storage imutável com CAS. Contador de hardware só se acompanhado por registro autenticado. Nenhuma alternativa real foi instalada.
 - **Verificação:** simulações de rollback, corrida CAS, interrupção entre gravações, revogação e recuperação. O adapter e as políticas reais são gates de homologação separados.
-- **Referência:** [Quinta e sexta rodadas do PR #79](PR-79-SIXTH-ROUND-FIXES.md).
+- **Referência:** [Quinta e sexta rodadas do PR #79](historico/PR-79-SIXTH-ROUND-FIXES.md).
 
 
-**Refinamento de despacho Charon:** emissão de ticket pendente e consumo atômico com o início do envio, ordenados com a revogação. O gateway detém o transporte e persiste a identidade da operação para impedir reenvio. Revogação posterior ao início não retroage. O adapter real permanece pendente. [Contrato de despacho e recuperação](PR-79-SEVENTH-ROUND-FIXES.md)
+**Refinamento de despacho Charon:** emissão de ticket pendente e consumo atômico com o início do envio, ordenados com a revogação. O gateway detém o transporte e persiste a identidade da operação para impedir reenvio. Revogação posterior ao início não retroage. O adapter real permanece pendente. [Contrato de despacho e recuperação](historico/PR-79-SEVENTH-ROUND-FIXES.md)
 
 
 ## ADR-026 — Núcleo compartilhado e perfis editoriais isolados
@@ -195,45 +195,45 @@ e o que mudaria a decisão. Status: `PROPOSTA` (aguarda owner), `ACEITA`, `SUBST
 ## ADR — P0 intelligence registry contracts (2026-12-19)
 
 - Contexto: necessidade de identidade multilíngue e governança de fontes antes de ranking global.
-- Decisão: contratos imutáveis em Python padrão, sem criar novo serviço ou banco; matching exato curado por locale, colisões explícitas, séries comparáveis identificadas e fontes sem revisão inelegíveis. Ver [P0](INTELLIGENCE-REGISTRY-P0.md).
+- Decisão: contratos imutáveis em Python padrão, sem criar novo serviço ou banco; matching exato curado por locale, colisões explícitas, séries comparáveis identificadas e fontes sem revisão inelegíveis. Ver [P0](temas-e-fontes/INTELLIGENCE-REGISTRY-P0.md).
 - Alternativas rejeitadas nesta etapa: tradução/fuzzy matching automático (risco de confundir entidades), dependência SaaS (custo/termos), duplicar Research/Trend Store (acoplamento).
 - Rollback: reverter PR isolada; nenhuma migração ou efeito externo. Revisar antes do ranking operacional. Owner autorizou a sequência de desenvolvimento; CI e homologação ainda pendentes.
 
 
 ## ADR — M2-01 registry manifest preflight (2026-12-19)
 
-- Contexto: relatórios legados não comprovam vínculo de identidade, fonte e observação. Decisão: manifestos locais versionados e validados com biblioteca padrão; relatório opt-in separa metadados de triagem antiga e nunca libera score. Sem nova base, serviço, dependência ou provedor. Rejeitada promoção direta de score legado; integração real depende de proveniência/adaptadores. Rollback por revert sem migração. Ver [implementação e auditoria](INTELLIGENCE-REGISTRY-MANIFEST-V1.md).
+- Contexto: relatórios legados não comprovam vínculo de identidade, fonte e observação. Decisão: manifestos locais versionados e validados com biblioteca padrão; relatório opt-in separa metadados de triagem antiga e nunca libera score. Sem nova base, serviço, dependência ou provedor. Rejeitada promoção direta de score legado; integração real depende de proveniência/adaptadores. Rollback por revert sem migração. Ver [implementação e auditoria](temas-e-fontes/INTELLIGENCE-REGISTRY-MANIFEST-V1.md).
 
 
 ## ADR — Offline Trends provenance bridge (2026-12-19)
 
-- Decision: reuse parsers offline, keep raw export identity per digest, treat RSS membership only and censored values as null in governed path; no guessing coverage or normalization. Legacy import stays backwards compatible. No provider/network, schema migration or dependency. Rejected direct legacy aggregate promotion and automatic cross-export comparison; rollback via revert. See [bridge](TREND-OBSERVATION-BRIDGE.md).
+- Decision: reuse parsers offline, keep raw export identity per digest, treat RSS membership only and censored values as null in governed path; no guessing coverage or normalization. Legacy import stays backwards compatible. No provider/network, schema migration or dependency. Rejected direct legacy aggregate promotion and automatic cross-export comparison; rollback via revert. See [bridge](temas-e-fontes/TREND-OBSERVATION-BRIDGE.md).
 
 
 ## ADR — Offline Alerts observation bridge (2026-12-19)
 
-- Reuse existing RSS/Atom parsing in a dependency-free module and block DTD via parser callback; refuse >500 entries instead of truncating. No account access, URL dereferencing, SQLite change, new provider or dependency. Snapshot title presence with feed/payload-scoped series is not demand, article count or factual evidence. Keep raw local data private; no credentials or base URL required. Rollback by revert. See [bridge](ALERT-OBSERVATION-BRIDGE.md).
+- Reuse existing RSS/Atom parsing in a dependency-free module and block DTD via parser callback; refuse >500 entries instead of truncating. No account access, URL dereferencing, SQLite change, new provider or dependency. Snapshot title presence with feed/payload-scoped series is not demand, article count or factual evidence. Keep raw local data private; no credentials or base URL required. Rollback by revert. See [bridge](temas-e-fontes/ALERT-OBSERVATION-BRIDGE.md).
 
 
 ## ADR — Multi-source catalog and global non-market observations (2026-12-19)
 
-- Decision: retain a single registry and independent source adapters. Wikimedia per-article pageviews identify project/edition, not viewer country; use reserved Biblr non-market sentinel ZZ and refuse metadata scoring eligibility for ZZ. Never map wiki language to geography or count views as search demand. Future non-market qualitative review requires explicit contract. All new source rows UNVERIFIED; YouTube isolated, Naver parked pending Korean locale. No live integration or approval. Rollback by revert. See [catalog and bridge](MULTI-SOURCE-CATALOG-WIKIMEDIA.md).
+- Decision: retain a single registry and independent source adapters. Wikimedia per-article pageviews identify project/edition, not viewer country; use reserved Biblr non-market sentinel ZZ and refuse metadata scoring eligibility for ZZ. Never map wiki language to geography or count views as search demand. Future non-market qualitative review requires explicit contract. All new source rows UNVERIFIED; YouTube isolated, Naver parked pending Korean locale. No live integration or approval. Rollback by revert. See [catalog and bridge](temas-e-fontes/MULTI-SOURCE-CATALOG-WIKIMEDIA.md).
 
 
 ## ADR — GDELT media coverage, not demand (2026-12-19)
 
-- Decision: use documented DOC TimelineVolRaw rather than scrape or count capped article-list results. Preserve matched/monitored raw counts separately with request and payload identity, no normalization or score. Require explicit unsmoothed daily UTC window, unknown coverage, ZZ non-market; retain attribution and source review. No external activation or dependency. Strict candidate wire shape based on docs/client reference, real validation pending. Rollback by revert. See [bridge](GDELT-OBSERVATION-BRIDGE.md).
+- Decision: use documented DOC TimelineVolRaw rather than scrape or count capped article-list results. Preserve matched/monitored raw counts separately with request and payload identity, no normalization or score. Require explicit unsmoothed daily UTC window, unknown coverage, ZZ non-market; retain attribution and source review. No external activation or dependency. Strict candidate wire shape based on docs/client reference, real validation pending. Rollback by revert. See [bridge](temas-e-fontes/GDELT-OBSERVATION-BRIDGE.md).
 
 ## ADR — preserve actual public source evidence (2026-12-19)
 
-- Decision: retain exact public Wikimedia aggregate CC0 response bytes plus capture metadata and deterministic offline replay; do not promote source, geography, canonical identity or ranking from one sample. Reuse existing contracts, no new dependency. Private Alerts exports remain excluded from public Git. See [validation](WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md). Rollback by revert.
+- Decision: retain exact public Wikimedia aggregate CC0 response bytes plus capture metadata and deterministic offline replay; do not promote source, geography, canonical identity or ranking from one sample. Reuse existing contracts, no new dependency. Private Alerts exports remain excluded from public Git. See [validation](temas-e-fontes/WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md). Rollback by revert.
 
 
 ## ADR — BigQuery Sandbox read-only evaluation (2026-12-19)
 
 - Decision: evaluate the public international Google Trends dataset only through the documented BigQuery Sandbox, using partition-filtered, country-scoped SELECT queries and local CSV export. Do not enable billing, store tables, add an API client or schedule collection.
 - Rationale: the dataset offers a complementary multi-market discovery signal; the Sandbox is documented to work without a billing account/card. Preserve provider-native score/rank and geography; do not merge raw indices across countries/providers.
-- Evidence: official dataset guide and Sandbox docs linked in [runbook](BIGQUERY-SANDBOX-READONLY-RUNBOOK.md). Live access, schema, coverage and export remain NOT_RUN; source stays UNVERIFIED/not_approved. No editorial ranking until real data, terms, coverage and canonical identity are reviewed.
+- Evidence: official dataset guide and Sandbox docs linked in [runbook](temas-e-fontes/BIGQUERY-SANDBOX-READONLY-RUNBOOK.md). Live access, schema, coverage and export remain NOT_RUN; source stays UNVERIFIED/not_approved. No editorial ranking until real data, terms, coverage and canonical identity are reviewed.
 - Rollback: remove the SQL/runbook files. No runtime or data migration.
 
 ## ADR — autopilot schedules the pipeline, never approves or publishes (2026-12-23)

@@ -37,7 +37,7 @@ A entrega BIBLR-MVP4-GENERATIVE-001 é a única frente ativa segundo FD-017 ([re
 
 Base Biblr 76334bf, [PR 376](https://github.com/Mayerikson/Biblr/pull/376) integrado e [CI da main](https://github.com/Mayerikson/Biblr/actions/runs/52015877483) verde. Aplicam-se [kickoff](BIBLR-MVP4-KICKOFF.md), [escopo](MVP4-PRODUCT-SCOPE.md) e [inventário M4-01](M4-01-INVENTORY.md).
 
-O [roadmap geral v1.1](../ROADMAP-MVP.md) descreve Biblr 0.3.0. O plano de integração do laboratório OI cobre H3. A consulta às árvores principais, nomes de branches e buscas por roadmap nos commits e PRs de ambos não identificou uma v1.1 exclusiva do MVP4. Esta proposta preserva os dois antecedentes. Se surgir o original, comparar requisito por requisito e registrar divergências antes de ratificar.
+O [roadmap geral v1.1](../planos-antigos/ROADMAP-MVP.md) descreve Biblr 0.3.0. O plano de integração do laboratório OI cobre H3. A consulta às árvores principais, nomes de branches e buscas por roadmap nos commits e PRs de ambos não identificou uma v1.1 exclusiva do MVP4. Esta proposta preserva os dois antecedentes. Se surgir o original, comparar requisito por requisito e registrar divergências antes de ratificar.
 
 Da seção 6 geral, manter 1–7 como entradas e referência de produção 16:9 (pauta, fontes, roteiro, storyboard, aprovação, voz e ativos), 10 para legendas e 13–15 para recuperação, testes e documentação. Adiar 8–9 e 11–12 (Shorts, embalagem e distribuição). A antiga meta de 8–15 minutos e a estimativa de 80 horas não definem o orçamento desta janela.
 

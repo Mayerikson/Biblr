@@ -4,7 +4,7 @@
 IN-SCOPE BIBLR-MVP2-MOTION-001 ACTIVE, WIP=1. PR #174 merged
 `ffd4c937be7cde407eff09c670043e5d47127616` and [CI #2333](https://github.com/Mayerikson/Biblr/actions/runs/50442304298) PASS.
 Owner clarified the system must not rely on Google alone. Reconcile the
-[global audit](GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md) with the machine-readable
+[global audit](../historico/GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md) with the machine-readable
 example registry; implement the first standalone non-Google attention adapter.
 
 ## 2. Como vamos chegar lá

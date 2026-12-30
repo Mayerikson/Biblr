@@ -19,7 +19,7 @@ ligação, conteúdo original e limites permanentes, não mais módulos.
 - 330 PRs lidas pela API com paginação: 284 integradas, 25 fechadas sem merge, 21 abertas.
 - 144 módulos em `vbp/` na base: 61 alcançáveis pelo pipeline, 111 por algum comando e **33 (3.399 linhas) por nada**.
 - Nenhum arquivo encontrado contém o roadmap de 126 tarefas com códigos como 05.13. Só há menções a códigos.
-  O plano oficial é [MVP1-CLOSURE-MVP2-PLAN.md](../MVP1-CLOSURE-MVP2-PLAN.md), fases M2-01 a M2-06.
+  O plano oficial é [MVP1-CLOSURE-MVP2-PLAN.md](../planos-antigos/MVP1-CLOSURE-MVP2-PLAN.md), fases M2-01 a M2-06.
 - Os 70% antigos eram estimativa de planejamento, como o próprio
   [checkpoint](../checkpoints/MVP2-PILOT-HANDOFF-2026-12-23.md) diz. A rastreabilidade usa contagem por fase.
 
