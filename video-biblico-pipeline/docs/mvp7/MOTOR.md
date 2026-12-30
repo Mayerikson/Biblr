@@ -38,4 +38,4 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 - **Imagem gerada** aparece marcada no relatório e no dossiê, para o aviso de conteúdo sintético.
 - O tema digitado aparece no registro público do GitHub. Não usar assunto confidencial.
 
-**Salmos desenhados** usam o mesmo motor com outro fluxo: ver [SALMOS.md](SALMOS.md).
+**Salmos desenhados** não são do MVP 7: ficam no MVP 3 e só usam peças deste motor. Ver [SALMOS.md](../mvp3/SALMOS.md).

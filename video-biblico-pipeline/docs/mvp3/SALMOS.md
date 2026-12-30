@@ -1,8 +1,12 @@
-# Salmos: linha do MVP 7
+# MVP 3: salmos desenhados
+
+**Reaberto em 30/12/2026** por decisão do fundador (FD-037 no AVP), só para os salmos. O MVP 7 fica reservado ao produto baseado no método do Sandeco (FD-038). As sessões 09 a 14 do MVP 3 antigo continuam no MVP 7.
+
+**Pronto quando:** três salmos feitos pelo motor, pelo menos dois com nota 4 ou mais; trilha que não incomoda; versículos com uso permitido. **Parar se:** dois salmos seguidos ficarem abaixo de 4.
 
 Um arquivo de dados entra, um vídeo desenhado em tela cheia (16:9) sai. Do escuro para a luz. Sem chave, sem modelo, sem custo e sem assistente.
 
-**Usar:** GitHub → Actions → **Motor MVP 7 - salmo** → Run workflow → número do salmo. O vídeo fica em Releases, como rascunho. Nada é publicado.
+**Usar:** GitHub → Actions → **MVP 3 - Salmos** → Run workflow → número do salmo. O vídeo fica em Releases, como rascunho. Nada é publicado.
 
 ## Auditoria transversal (30/12/2026)
 
@@ -19,14 +23,18 @@ Os vídeos de teste dos Salmos 23 e 91 foram feitos à mão antes desta auditori
 
 ## Criar outro salmo
 
-Copiar um arquivo de `docs/mvp7/salmos/` e trocar o texto. Cada trecho escolhe:
+Copiar um arquivo de `docs/mvp3/salmos/` e trocar o texto. Cada trecho escolhe:
 
 - **luz:** `dia`, `entardecer`, `noite`, `vale`, `tempestade`, `luz` ou `amanhecer`;
 - **acao** (opcional): `para` e `anda` no cenário `caminho`; `mae_chega`, `asa_cobre`, `coracao` e `filhote_sai` no cenário `ninho`;
 - **forte:** o verso que fica, maior e dourado;
 - **pausa:** até 3 segundos de respiro.
 
-`python scripts/mvp7_salmo.py conferir ARQUIVO` recusa o que o motor não sabe desenhar.
+`python scripts/mvp3_salmos.py conferir ARQUIVO` recusa o que o motor não sabe desenhar.
+
+## Trilha
+
+Piano calmo, três notas e um respiro, em volume baixo (-20 LUFS). Escolhido em 30/12 em teste com uma espectadora, que recusou a trilha anterior: tremor, agudos e uma nota por segundo. O teste automático impede a volta dela.
 
 ## O que o motor confere e conserta sozinho
 
@@ -36,7 +44,7 @@ Copiar um arquivo de `docs/mvp7/salmos/` e trocar o texto. Cada trecho escolhe:
 ## Limites conhecidos
 
 - **O texto do salmo ainda não nasce sozinho.** Os três primeiros foram escritos com o Claude. Escrever com o modelo local exige antes uma Bíblia de uso livre como fonte, para nenhum versículo ser inventado.
-- **Sem voz por enquanto.** A voz do salmo ainda não foi aprovada. O vídeo sai com texto e trilha.
+- **Sem voz.** Reprovadas pelo fundador em 30/12: cinco vozes do VoxCPM2 criadas por descrição (agudas demais) e a voz masculina do VoxCPM2 engravada por código ("muito robótica"). Não repetir nenhuma das duas. Tom medido em Hz não garante voz humana. Os vídeos saem com texto e piano.
 - **Dois cenários.** Um salmo que peça outra imagem exige desenho novo, uma vez.
 - **Direitos do versículo:** os trechos são da Almeida Revista e Corrigida. Conferir a regra de citação da Sociedade Bíblica do Brasil antes de publicar, ou trocar por tradução livre.
 - **Gosto não é medido.** A nota é do fundador.

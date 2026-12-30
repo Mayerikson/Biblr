@@ -477,39 +477,41 @@ def render(stage: Palco, target: Path) -> int:
 
 # ---------------------------------------------------------------- som
 
-CLARO, ESCURO = ((50, 57, 62, 66), (55, 59, 62, 67)), ((47, 54, 59, 62), (43, 50, 58, 62), (45, 52, 57, 60))
+ACORDES = ((43, 50, 59), (40, 52, 59), (48, 52, 60), (43, 50, 55))   # uma harmonia só, sem susto
+NOTAS = ((67, 71, 74), (64, 71, 67), (67, 64, 72), (62, 67, 71))
+VOLUME = -20   # LUFS: baixo de propósito
 
 
-def score(data: dict, line: dict, seed: int = 23):
-    """Acordes lentos e cordas; claro ou escuro conforme a luz. Chuva, trovão e coração entram com a cena."""
+def score(data: dict, line: dict, seed: int = 5):
+    """Piano calmo: três notas e um respiro. Chuva, trovão e coração entram com a cena.
+
+    A primeira trilha, com tremor, agudos e uma nota por segundo, incomodou uma espectadora em 30/12. Não voltar a ela.
+    """
     from .montagem import band
     n = round(line["total"] * R)
     t, rng = np.arange(n) / R, np.random.default_rng(seed)
     hz = lambda m: 440 * 2 ** ((m - 69) / 12)  # noqa: E731
-    pad, strings = np.zeros(n), np.zeros(n)
-    starts = [0.0] + [a for a, _ in line["trechos"][1:]] + [line["total"] + 2]
-    size = int(R * 3.2)
-    for i, p in enumerate(data["trechos"]):
-        a, b = starts[i], starts[i + 1]
-        family = CLARO if p["luz"] in ("dia", "luz", "amanhecer") or p.get("forte") else ESCURO
-        notes = family[i % len(family)]
-        gate = np.clip((t - a) / 2.2 + .5, 0, 1) * np.clip((b - t) / 2.2 + .5, 0, 1)
-        for m in notes:
-            for detune in (-.05, .06):
-                pad += sum(np.sin(2 * np.pi * hz(m + detune) * h * t + h * m) / h ** 2.1 for h in range(1, 5)) * gate * (.05 if m < 52 else .026)
-        tune, at, k = [notes[0] + 12, notes[-1] + 12, notes[1] + 12, notes[2] + 12], a + .3, 0
-        while at < min(b, line["total"] - 1.5) - .3:
-            q, m = np.arange(size) / R, tune[k % 4]
-            pluck = sum(np.sin(2 * np.pi * hz(m) * h * q) * np.exp(-q * (1.5 + h * .9)) / h ** 1.5 for h in range(1, 7)) * np.clip(q / .006, 0, 1)
-            j = int(at * R)
-            strings[j:j + size] += pluck[:n - j] * rng.uniform(.07, .10)
-            at, k = at + 1.05, k + 1
-    tail, sides = np.arange(int(R * 2.8)) / R, []
+    pad, piano, size = np.zeros(n), np.zeros(n), int(R * 6)
+    q = np.arange(size) / R
+    starts = [0.0] + [a for a, _ in line["trechos"][1:]] + [line["total"] + 3]
+    for k, i in enumerate(range(0, len(starts) - 1, 2)):
+        a, b, c = starts[i], starts[min(i + 2, len(starts) - 1)], k % 4
+        gate = ease(t, a - 2.5, a + 2.5) * (1 - ease(t, b - 2.5, b + 2.5))
+        for m in ACORDES[c]:
+            pad += sum(np.sin(2 * np.pi * hz(m) * h * t + m * h) / h ** 3 for h in (1, 2)) * gate * .05
+        at, j = a + .6, 0
+        while at < min(b, line["total"] - 5) - 1:
+            f, z = hz(NOTAS[c][j % 3]), int(at * R)
+            note = sum(np.sin(2 * np.pi * f * h * q) * np.exp(-q * (.8 + h * .9)) / h ** 2.6 for h in range(1, 5)) * (1 - np.exp(-q / .02))
+            piano[z:z + size] += note[:n - z] * rng.uniform(.10, .14)
+            j += 1
+            at += 2.4 if j % 3 else 4.2
+    tail, sides = np.arange(int(R * 3.5)) / R, []
     for _ in range(2):
-        room = band(rng.normal(size=len(tail)), 180, 3200) * np.exp(-tail * 2)
+        room = band(rng.normal(size=len(tail)), 150, 1500) * np.exp(-tail * 1.5)
         room /= np.sqrt((room ** 2).sum())
         z = n + len(tail)
-        sides.append(strings * .5 + np.fft.irfft(np.fft.rfft(strings + pad * .3, z) * np.fft.rfft(room, z), z)[:n] * .7 + pad)
+        sides.append(band(piano * .6 + pad + np.fft.irfft(np.fft.rfft(piano + pad * .2, z) * np.fft.rfft(room, z), z)[:n] * .5, 40, 1800))
     music = np.stack(sides, 1)
     music *= .11 / np.sqrt((music ** 2).mean())
     grid = np.arange(0, line["total"], .1)
@@ -532,4 +534,4 @@ def score(data: dict, line: dict, seed: int = 23):
         for late, force in ((0, 1), (.27, .7)):
             j = int((begin + k * 1.05 + late) * R)
             air[j:j + len(beat)] += beat[:max(0, n - j), None] * force
-    return (music + air) * (np.clip(t / 1.2, 0, 1) * np.clip((line["total"] - t) / 2.8, 0, 1))[:, None]
+    return (music + air) * (np.clip(t / 2.5, 0, 1) * np.clip((line["total"] - t) / 4, 0, 1))[:, None]
