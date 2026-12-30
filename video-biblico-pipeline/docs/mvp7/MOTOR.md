@@ -39,6 +39,7 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 ## Limites conhecidos
 
 - **Um animal só é uma pista forte, não uma prova:** mesmo autor e mesma pelagem. Dois irmãos iguais passariam.
+- **A busca acerta a gata, não a ação.** Na prova de 30/12/2026 ([execução](https://github.com/Mayerikson/Biblr/actions/runs/52811673385)) o motor achou sozinho 40 vídeos da mesma gata e as nove cenas passaram no revisor, mas "miando" e "rolando" vieram com ela parada.
 - **O roteiro ainda não nasce das cenas.** No vídeo da gata Lumpa (nota 4), as falas foram escritas a partir do que ela fazia na filmagem; o motor ainda escreve antes e procura depois.
 - **`mito`, `analogia` e o ângulo ainda não foram testados com o modelo real.** Só os testes automáticos passaram.
 - **Gosto não é medido.** O motor sabe recusar defeito, não sabe se o vídeo prende. A nota continua sendo do fundador.
