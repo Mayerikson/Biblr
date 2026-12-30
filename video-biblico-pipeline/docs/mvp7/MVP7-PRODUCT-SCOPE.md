@@ -36,7 +36,7 @@ A base técnica é sólida: 2.533 testes passaram nesta auditoria e a demonstra�
 | Peça | Onde está | Uso no MVP 7 |
 | --- | --- | --- |
 | Estúdio | `.github/workflows/studio.yml` | Base do botão |
-| Atlas | `scripts/mvp3_atlas.py` | Primeiro estilo visual do produto |
+| Atlas | `scripts/mvp3_atlas.py` | Só quando um mapa ajudar a explicar |
 | Piloto automático e limites | `vbp/autopilot.py`, `vbp/autonomy.py` | Rodar sozinho dentro de teto e prazo |
 | Orçamento e registro de custo | `vbp/budget.py` | Custo antes e depois de cada vídeo |
 | Sinais de tema | `market_signals.py`, `youtube_signals.py` | Início do modo automático |
@@ -67,7 +67,7 @@ A base técnica é sólida: 2.533 testes passaram nesta auditoria e a demonstra�
 | --- | --- | --- | --- |
 | Roteiro, aprovação, montagem e legenda | Tem | Tem | Manter o Biblr |
 | Orçamento, direitos e histórico | Tem | Mais simples | Manter o Biblr |
-| Visual animado por código | Atlas, nota 4 | Exige base própria | Manter o Atlas e ampliar |
+| Visual | Cenas reais com movimento, nota 4 em 30/12 | Vídeos de banco e cartelas | Usar o estilo híbrido; Atlas vira recurso de apoio |
 | Medir o estilo de referências | Não encontrei | Tem | Trazer o método |
 | Procura no YouTube e vídeos fora da curva | Coleta parcial | Tem | Trazer o método |
 | Música e efeitos sonoros | Só som ambiente | Tem | Trazer o método |
@@ -147,8 +147,8 @@ Não existe uma IA melhor para tudo. Cada tarefa tem seu próprio teste, titular
 | --- | --- | --- |
 | Roteiro | Gemma 4 12B | Fatos, gancho, português e duração |
 | Imagem | FLUX.2 klein 4B | Fidelidade ao pedido, defeitos e tempo |
-| Animação | Atlas, por código | Sua nota, clareza e tempo |
-| Voz | Kokoro | Naturalidade, pronúncia e sua nota |
+| Cenas | Acervos livres: Wikimedia, NASA e Openverse; FLUX.2 no que faltar | Combinação com a fala, beleza e licença |
+| Voz | Thiago, do ZONOS3-Mini | Naturalidade, limpeza do som e sua nota |
 | Legenda e montagem | Código e FFmpeg | Sincronia e erros |
 | Escolha do tema | Regras sobre dados públicos | Acerto contra a sua escolha manual |
 
@@ -158,7 +158,7 @@ Não existe uma IA melhor para tudo. Cada tarefa tem seu próprio teste, titular
 4. Vence a mais barata que atingir nota 4. A segunda vira reserva.
 5. O teste se repete só quando a titular falha, muda de regra ou surge uma candidata relevante.
 
-**Lacuna conhecida:** a voz Kokoro recebeu nota 3. Encontrar uma voz gratuita, com uso comercial e nota 4, é a primeira tarefa do benchmark.
+**Lacuna fechada em 30/12:** a voz Thiago, gratuita e com licença comercial, foi escolhida como voz do canal. Kokoro (3,2) e VoxCPM2 (rouca) saíram.
 
 ### O que pode e o que não pode usar
 
@@ -290,7 +290,8 @@ O Biblr já tem 11 perfis: didático, documentário, emotivo, humor, infantil e 
 
 | Nível | Candidatas | Situação |
 | --- | --- | --- |
-| Grátis no computador | Kokoro, Piper e NeuTTS | Kokoro teve nota 3; as outras precisam de teste e revisão de licença |
+| Grátis no computador | **Thiago (ZONOS3-Mini), voz do canal** | Aprovada em 30/12; a empresa não informa quem é o locutor |
+| Reprovadas | Kokoro, VoxCPM2, Qwen3-TTS e Chatterbox | Robotizada ou rouca, segundo as suas notas |
 | Grátis com limite | Charon, pelo Gemini | Nota 4; uso comercial pendente |
 | Paga | Google Cloud, Azure, ElevenLabs e Fish | Só se vencer o benchmark e houver teto aprovado |
 
@@ -464,6 +465,17 @@ O sistema usará os pesos que você aprovou em 18/12, ajustando-os quando houver
 | Duração do interesse | 5% |
 
 Sem dados suficientes, a nota aparece como provisória. Falta de direitos, fato sem prova ou prazo impossível eliminam o tema.
+
+## Estilo e motor aprovados em 30/12/2026
+
+**O fundador deu nota 4 à amostra "A Lua está indo embora" e pediu que tudo funcione de ponta a ponta.** O estilo híbrido passa a ser a base do produto:
+
+- tela cheia, 16:9; o formato em pé só quando for pedido;
+- cenas reais em movimento, uma por trecho da fala; imagem gerada só onde não houver cena boa, sempre marcada;
+- voz Thiago em narração contínua, legenda no tempo da fala, trilha própria;
+- tema livre, com fatos provados na fonte.
+
+A amostra foi dirigida pelo Claude. O produto só é aceito quando um vídeo de outro tema, feito **somente pelo motor**, receber nota 4. Como funciona: [MOTOR.md](MOTOR.md).
 
 ## Etapas e critérios de parada
 

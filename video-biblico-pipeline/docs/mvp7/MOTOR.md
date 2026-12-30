@@ -1,0 +1,24 @@
+# Motor do MVP 7
+
+Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.github/workflows/motor-mvp7.yml`.
+
+**Usar:** GitHub → Actions → **Motor MVP 7** → Run workflow → escrever o tema. O vídeo fica em Releases, como rascunho visível só para quem tem acesso. Nada é publicado.
+
+| Etapa | O que faz | Com o quê |
+| --- | --- | --- |
+| 1. Pesquisa | Lê a Wikipédia em português e inglês e separa fatos. Fato sem a frase exata da fonte é descartado | Gemma 4 12B e código |
+| 2. Roteiro | Planeja, escreve, passa por um editor e por um checador. Número fora dos fatos é recusado | Gemma 4 12B e código |
+| 3. Voz | Quatro tomadas da voz Thiago; fica a mais clara e limpa | ZONOS3-Mini, faster-whisper e Praat |
+| 4. Busca | Procura vídeos e fotos; só entram domínio público, CC0 e CC BY | Wikimedia, NASA, Openverse e SigLIP 2 |
+| 5. Escolha | Uma IA olha cada cena e recusa texto, rosto em destaque, assunto errado e corte no meio | Gemma 4 12B, com visão |
+| 6. Desenho | Gera a imagem do trecho que ficou sem cena real | FLUX.2 klein 4B |
+| 7. Montagem | Movimento, legenda, trilha e volume | Python e FFmpeg |
+| 8. Conferência | Direitos, fala entendida no arquivo final e volume. Falha para o vídeo | Código |
+
+## Limites conhecidos
+
+- **Gosto não é medido.** O motor sabe recusar defeito, não sabe se o vídeo prende. A nota continua sendo do fundador.
+- **Mixkit fica fora da automação:** os termos proíbem baixar por robô em massa. **Pexels** não estava emitindo chave nova em 30/12.
+- **Wikipédia é fonte secundária.** Saúde, dinheiro, política e notícia exigem revisão humana antes de publicar.
+- **Imagem gerada** aparece marcada no relatório e no dossiê, para o aviso de conteúdo sintético.
+- O tema digitado aparece no registro público do GitHub. Não usar assunto confidencial.
