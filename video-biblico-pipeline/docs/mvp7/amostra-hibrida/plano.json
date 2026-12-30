@@ -1,0 +1,14 @@
+{
+ "titulo": "A Lua está indo embora",
+ "voz": {"modelo": "openbmb/VoxCPM2", "licenca": "Apache-2.0", "descricao": "voz 4 do teste cego, sintética, criada por descrição",
+  "referencia": "voz-curta.wav", "referencia_sha256": "SHA", "semente": 100, "tomadas": 3},
+ "cenas": [
+  {"id": 1, "falas": [{"texto": "A Lua está indo embora."}]},
+  {"id": 2, "falas": [{"texto": "Todo ano, ela fica quase quatro centímetros mais longe da Terra."}]},
+  {"id": 3, "falas": [{"texto": "Astronautas deixaram espelhos lá em cima, e cientistas medem a distância com laser."}]},
+  {"id": 4, "falas": [{"texto": "E sabe quem está empurrando a Lua? O mar."}]},
+  {"id": 5, "falas": [{"texto": "As marés jogam a Lua para longe e freiam a Terra. Por isso, os nossos dias estão ficando mais longos."}]},
+  {"id": 6, "falas": [{"texto": "Um dia, ela vai parecer pequena demais para cobrir o Sol. Será o fim dos eclipses totais."}]},
+  {"id": 7, "falas": [{"texto": "Se você puder ver um, veja. Eles não vão durar para sempre."}]}
+ ]
+}

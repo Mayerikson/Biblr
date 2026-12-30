@@ -2,9 +2,9 @@
 import json, re, subprocess, sys, urllib.parse, urllib.request
 from pathlib import Path
 
-QUERIES = ["moon rise earth from space", "full moon rising timelapse", "supermoon", "lunar laser ranging", "Goddard laser moon LRO",
-           "Apollo 17 rover moon", "Apollo 16 astronaut walking moon", "Apollo 11 moonwalk", "EPIC moon transit earth", "moon phases 4K",
-           "earth rotation from space", "ocean waves", "space station earth ocean night", "tides ocean", "sunrise earth space station timelapse"]
+QUERIES = ["total solar eclipse corona", "solar eclipse 2024 totality", "solar eclipse 2017 timelapse", "Apollo laser ranging retroreflector", "lunar laser ranging station",
+           "Goddard laser ranging telescope night", "Apollo 14 astronaut lunar surface", "Apollo 15 rover", "Apollo 17 moonwalk", "Artemis II moon flyby", "Orion moon close flyby",
+           "moon LRO tour 4K", "moon rises space station", "earth rotating 4K", "Earth views space station 4K", "earthrise", "supermoon", "ocean tides", "moon"]
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 
 
@@ -29,9 +29,12 @@ for q in QUERIES:
             if not pick: continue
             n = len(rows); url = urllib.parse.quote(pick, safe=":/~%")
             dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", url], capture_output=True, text=True, timeout=90).stdout or 0)
-            if not dur: continue
-            step = dur / 10
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", url, "-vf", f"fps=1/{step:.3f},scale=240:135:force_original_aspect_ratio=decrease,pad=240:135:(ow-iw)/2:(oh-ih)/2,tile=10x1", "-frames:v", "1", str(out / f"n{n:03d}.jpg")], timeout=240)
+            if not dur or dur > 1500: continue
+            for k in range(10):
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{dur * (k + .5) / 10:.2f}", "-i", url, "-frames:v", "1", "-vf",
+                                "scale=240:135:force_original_aspect_ratio=decrease,pad=240:135:(ow-iw)/2:(oh-ih)/2", str(out / f"q{k}.png")], timeout=120)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out / "q%d.png"), "-vf", "tile=10x1", "-frames:v", "1", str(out / f"n{n:03d}.jpg")], timeout=60)
+            for old in out.glob("q*.png"): old.unlink()
             rows.append({"n": n, "id": nid, "titulo": d.get("title"), "centro": d.get("center"), "data": d.get("date_created", "")[:10], "dur": round(dur, 1), "busca": q,
                          "desc": re.sub(r"\s+", " ", d.get("description", ""))[:400], "arquivos": [f for f in files if f.endswith((".mp4", ".mov"))]})
             print(n, nid, round(dur), d.get("title"), flush=True)

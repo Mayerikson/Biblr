@@ -1,17 +1,44 @@
 name: Laboratório híbrido MVP 7
-# Procura cenas reais em acervo público para escolha humana. Não publica nada.
+# Cenas reais de uso livre e falas com a voz aprovada, para montar a amostra. Sem chave, sem custo. Não publica nada.
 on:
   push:
     branches: ["lab/mvp7-hibrido"]
+env: {GH_REPO: "${{ github.repository }}"}
 jobs:
-  busca:
+  cenas:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    permissions: {contents: write}  # rascunho visível a quem tem acesso, como no Estúdio
+    permissions: {contents: write}  # rascunho visível a quem tem acesso
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
-      - run: python3 video-biblico-pipeline/labs/mvp7/buscar_nasa.py saida
-      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
-        run: tar czf folhas.tgz saida && gh release create "hibrido-mvp7-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" --title "Rascunho cenas MVP 7" --notes "Teste interno." folhas.tgz
+      - run: python3 video-biblico-pipeline/labs/mvp7/buscar_mixkit.py mixkit
+      - run: python3 video-biblico-pipeline/labs/mvp7/buscar_nasa.py nasa
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: tar cf mixkit.tar mixkit && tar czf nasa.tgz nasa && gh release create "cenas-mvp7-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" --title "Rascunho cenas MVP 7" --notes "Teste interno." mixkit.tar nasa.tgz
+  falas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions: {contents: write}  # lê a amostra da voz e cria um rascunho
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          python -m pip install -q "setuptools<81" soundfile voxcpm==2.0.3 torch==2.8.0 torchaudio==2.8.0 torchcodec==0.7.0 --extra-index-url https://download.pytorch.org/whl/cpu
+          mkdir -p pasta
+          gh release download vozes-mvp7-52644922003 -p voxcpm-homem.wav -O pasta/voz.wav
+          echo "d0bfd07b6b872279595281e6cd82248f57aec46f25ac77d27b2d02add83ed03f  pasta/voz.wav" | sha256sum -c
+          python - <<'P'
+          import hashlib, soundfile
+          from pathlib import Path
+          a, r = soundfile.read("pasta/voz.wav"); soundfile.write("pasta/voz-curta.wav", a[:int(11.1 * r)], r)
+          p = Path("video-biblico-pipeline/docs/mvp7/amostra-hibrida/plano.json")
+          p.write_text(p.read_text(encoding="utf-8").replace('"SHA"', '"%s"' % hashlib.sha256(Path("pasta/voz-curta.wav").read_bytes()).hexdigest()), encoding="utf-8")
+          P
+      - run: python video-biblico-pipeline/scripts/mvp7_final.py falas pasta --plano video-biblico-pipeline/docs/mvp7/amostra-hibrida/plano.json
+      - run: gh release create "falas-hibrido-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" --title "Rascunho falas híbrido" --notes "Teste interno. Não publicar." pasta/falas/*

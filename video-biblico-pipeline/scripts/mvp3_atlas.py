@@ -107,6 +107,10 @@ def _join(data: dict, test: dict) -> dict:
     leg = next((r for r in scene["rota"] if r["id"] == change["rota"]["id"]), {"id": change["rota"]["id"], "de": 1, "ate": 1, "oculta": True})
     area = {**data["mapas"][scene["camera"]["mapa"]], **change.get("mapa", {})}
     cues = captions.split_cues([(0, round(frames / fps * 1000), scene["texto"])], captions.layout(1920, 1080)["words"])
+    if "legenda" in test:  # tempos medidos na voz gravada; o texto continua sendo o do roteiro aprovado
+        cues = [tuple(cue) for cue in test["legenda"]]
+        if " ".join(text for _, _, text in cues) != scene["texto"]:
+            raise ValueError(f"cena {scene['id']}: a legenda difere do roteiro")
     return {
         "video": data["video"], "texto": scene["texto"], "cena_s": frames / fps, "cenas": data["cenas"],
         "quadros": frames + round(tail * fps), "mapa": area, "mapa_nome": scene["camera"]["mapa"], "geografia": data["geografia"],
