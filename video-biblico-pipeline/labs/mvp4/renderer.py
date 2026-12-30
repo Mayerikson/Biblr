@@ -1,12 +1,14 @@
 """Turn an approved Studio draft (script, stills, narration) into a video with real motion.
 
+    python -m labs.mvp4.renderer voz     STUDIO_DIR OUT_DIR ZONOS_DIR  # the channel voice, no GPU
     python -m labs.mvp4.renderer plano   STUDIO_DIR OUT_DIR            # timing and motion text, no GPU
     python -m labs.mvp4.renderer gerar   STUDIO_DIR PLANO.json OUT_DIR 1,2,3
     python -m labs.mvp4.renderer montar  STUDIO_DIR PLANO.json CLIPS_DIR OUT.mp4 [1,2,3]
 
 Each command is one stage and stops at its end, so a person can look before GPU time is
 spent on the next one. STUDIO_DIR holds the files of a draft release made by studio.yml:
-storyboard.json, legendas.srt, video.mp4 and the stills of quadros.zip.
+storyboard.json, legendas.srt, video.mp4 and the stills of quadros.zip. When the voice
+stage was run, its narracao.wav and legendas.srt take the place of the Studio's.
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -24,6 +27,9 @@ from labs.mvp4.assemble_sequence import ass
 
 FPS = 24
 MAX_FRAMES = 121
+SLOWEST = 1.2          # a clip may be slowed this much to fit the voice; beyond that it needs a new clip
+VOICE_BLOCK = 420      # characters per continuous take; long takes lose clarity
+PAUSE = 0.35           # seconds between takes
 MAX_CLIPS = 5          # about 4 h 30 of GPU: what one GitHub job can wait for
 SHARP_MIN = 0.25       # share of the still's detail. LTX, refused as dull: 0.12-0.17. Kaggle, score 4: 0.34-0.47
 MOTION_MIN = 0.35      # mean change between frames; the accepted clips had 1.7 to 3.3
@@ -73,6 +79,79 @@ def timing(scenes: list[dict], captions: list[tuple[float, float, str]], total: 
         raise ValueError("captions left without a scene")
     ends[-1] = max(ends[-1], total)
     return list(zip([0.0, *ends[:-1]], ends))
+
+
+def blocks(scenes: list[dict]) -> list[list[dict]]:
+    """Whole scenes grouped into takes of comfortable length."""
+    groups, size = [[]], 0
+    for scene in scenes:
+        if groups[-1] and size + len(scene["texto"]) > VOICE_BLOCK:
+            groups.append([])
+            size = 0
+        groups[-1].append(scene)
+        size += len(scene["texto"])
+    return groups
+
+
+def phrases(words: list[dict], limit: int = 62) -> list[tuple[float, float, str]]:
+    """Captions from timed words: a line ends at punctuation or before it gets too long."""
+    lines, line = [], []
+    for word in words:
+        if line and len(" ".join(w["palavra"] for w in [*line, word])) > limit:
+            lines.append(line)
+            line = []
+        line.append(word)
+        if word["palavra"][-1] in ".!?;:" or (word["palavra"][-1] == "," and len(line) >= 5):
+            lines.append(line)
+            line = []
+    if line:
+        lines.append(line)
+    return [(line[0]["inicio"], line[-1]["fim"], " ".join(w["palavra"] for w in line)) for line in lines]
+
+
+def to_srt(lines: list[tuple[float, float, str]]) -> str:
+    def stamp(value: float) -> str:
+        ms = round(value * 1000)
+        return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02},{ms % 1000:03}"
+
+    return "\n".join(f"{n}\n{stamp(a)} --> {stamp(b)}\n{text}\n" for n, (a, b, text) in enumerate(lines, 1))
+
+
+def join_captions(found: list[tuple[float, float, str]], total: float) -> list[tuple[float, float, str]]:
+    """Each caption stays until the next one starts, so scene cuts fall inside the pauses."""
+    starts = [0.0, *[max(prev[1], (prev[1] + line[0]) / 2) for prev, line in zip(found, found[1:])], total]
+    return [(starts[n], starts[n + 1], line[2]) for n, line in enumerate(found)]
+
+
+def narrate(studio: Path, out: Path, engine: Path, takes: int = 3) -> None:
+    import numpy
+    import soundfile
+
+    from vbp.motor import voz
+
+    board = json.loads((studio / "storyboard.json").read_text(encoding="utf-8"))
+    out.mkdir(parents=True, exist_ok=True)
+    audio, lines, clock, report = [], [], 0.0, []
+    for number, group in enumerate(blocks(board["cenas"]), 1):
+        script, folder = {"trechos": [{"fala": scene["texto"]} for scene in group]}, out / f"bloco-{number}"
+        chosen = voz.choose(script, voz.speak(script, engine, folder, takes), folder)
+        sound, rate = soundfile.read(folder / chosen["arquivo"])
+        for words in chosen["palavras"]:
+            lines += [(a + clock, b + clock, text) for a, b, text in phrases(words)]
+        audio += [sound, numpy.zeros(round(PAUSE * rate))]
+        clock += len(sound) / rate + PAUSE
+        report.append({"cenas": [scene["id"] for scene in group]} | {k: v for k, v in chosen.items() if k != "palavras"})
+        shutil.rmtree(folder)
+    soundfile.write(out / "narracao.wav", numpy.concatenate(audio), rate)
+    lines = join_captions(lines, clock)
+    timing(board["cenas"], lines, clock)  # refuses captions that differ from the approved script
+    (out / "legendas.srt").write_text(to_srt(lines), encoding="utf-8")
+    (out / "voz.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+def narration(studio: Path) -> Path:
+    voice = studio / "narracao.wav"
+    return voice if voice.is_file() else studio / "video.mp4"
 
 
 def split(seconds: float) -> list[int]:
@@ -215,9 +294,15 @@ def assemble(studio: Path, scenes: list[dict], clips: Path, target: Path) -> Non
     if missing:
         raise ValueError("missing clips: " + ", ".join(missing))
     words = cues((studio / "legendas.srt").read_text(encoding="utf-8"))
+    board = json.loads((studio / "storyboard.json").read_text(encoding="utf-8"))["cenas"]
+    spans = dict(zip([s["id"] for s in board], timing(board, words, seconds(narration(studio)))))
+    scenes = [scene | {"inicio": spans[scene["id"]][0], "fim": spans[scene["id"]][1]} for scene in scenes]
     inputs, parts, joined, lines, clock, index = [], [], "", [], 0.0, 0
     for n, scene in enumerate(scenes):
         length, pieces = scene["fim"] - scene["inicio"], ""
+        slow = max(1.0, length * FPS / (sum(scene["quadros"]) - len(scene["quadros"]) + 1))
+        if slow > SLOWEST:
+            raise ValueError(f"scene {scene['id']} needs a longer clip for this narration")
         for part in range(len(scene["quadros"])):
             inputs += ["-i", str((clips / f"{clip_name(scene, part)}.mp4").resolve())]
             # a continuation begins with the frame its previous clip ended on
@@ -226,13 +311,13 @@ def assemble(studio: Path, scenes: list[dict], clips: Path, target: Path) -> Non
                          f"crop=1920:1080,unsharp=5:5:0.5:3:3:0,fps={FPS},setsar=1[c{index}]")
             pieces += f"[c{index}]"
             index += 1
-        parts.append(f"{pieces}concat=n={len(scene['quadros'])}:v=1:a=0,tpad=stop_mode=clone:stop_duration=1,"
-                     f"trim=duration={length:.3f},setpts=PTS-STARTPTS[v{n}]")
+        parts.append(f"{pieces}concat=n={len(scene['quadros'])}:v=1:a=0,setpts={slow:.4f}*PTS,fps={FPS},"
+                     f"tpad=stop_mode=clone:stop_duration=1,trim=duration={length:.3f},setpts=PTS-STARTPTS[v{n}]")
         lines += [(clock + a - scene["inicio"], clock + b - scene["inicio"] - .05, text)
                   for a, b, text in words if a >= scene["inicio"] - .01 and b <= scene["fim"] + .01]
         clock += length
     voice = len(inputs) // 2
-    inputs += ["-i", str((studio / "video.mp4").resolve())]
+    inputs += ["-i", str(narration(studio).resolve())]
     parts.append(f"[{voice}:a]asplit={len(scenes)}" + "".join(f"[s{n}]" for n in range(len(scenes))))
     for n, scene in enumerate(scenes):
         parts.append(f"[s{n}]atrim=start={scene['inicio']:.3f}:end={scene['fim']:.3f},asetpts=PTS-STARTPTS[a{n}]")
@@ -241,7 +326,7 @@ def assemble(studio: Path, scenes: list[dict], clips: Path, target: Path) -> Non
     subtitles = target.resolve().with_suffix(".ass")
     subtitles.write_text(ass(lines), encoding="utf-8")
     parts.append(f"[v]ass={subtitles.name},fade=t=in:d=0.4,fade=t=out:st={clock - .6:.3f}:d=0.6,format=yuv420p[vo]")
-    parts.append(f"[a]afade=t=out:st={clock - .6:.3f}:d=0.6,aresample=48000[ao]")
+    parts.append(f"[a]afade=t=out:st={clock - .6:.3f}:d=0.6,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[ao]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(parts), "-map", "[vo]", "-map", "[ao]",
                     "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-c:a", "aac", "-b:a", "160k",
                     "-movflags", "+faststart", str(target.resolve())], cwd=subtitles.parent, check=True, timeout=3000)
@@ -281,10 +366,13 @@ def generate(studio: Path, plan: dict, out: Path, wanted: str, send=None) -> int
 
 def main(argv: list[str]) -> int:
     stage, studio = argv[0], Path(argv[1])
+    if stage == "voz":
+        narrate(studio, Path(argv[2]), Path(argv[3]).resolve())
+        return 0
     if stage == "plano":
         out = Path(argv[2])
         out.mkdir(parents=True, exist_ok=True)
-        plan = make_plan(studio, seconds(studio / "video.mp4"))
+        plan = make_plan(studio, seconds(narration(studio)))
         (out / "plano.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
         (out / "plano.md").write_text(describe(plan), encoding="utf-8")
         return 0

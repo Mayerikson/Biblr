@@ -14,6 +14,9 @@ permissions:
 
 concurrency: {group: renderizador, cancel-in-progress: false}
 
+env:
+  ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2   # a mesma versão do motor do MVP7
+
 jobs:
   buscar:
     if: github.run_attempt == 1
@@ -33,11 +36,12 @@ jobs:
           python3 - <<'P' >> "$GITHUB_OUTPUT"
           import re, tomllib
           p = tomllib.load(open("video-biblico-pipeline/labs/mvp4/producao/pedido.toml", "rb"))
-          assert set(p) == {"etapa", "estudio", "plano", "cenas"} and p["etapa"] in ("plano", "gerar", "montar")
+          assert set(p) == {"etapa", "estudio", "voz", "plano", "cenas"} and p["etapa"] in ("voz", "plano", "gerar", "montar")
           assert re.fullmatch(r"estudio-[A-Za-z0-9-]+", p["estudio"])
-          assert p["etapa"] == "plano" or re.fullmatch(r"plano-[A-Za-z0-9-]+", p["plano"])
+          assert not p["voz"] or re.fullmatch(r"voz-[A-Za-z0-9-]+", p["voz"])
+          assert p["etapa"] in ("voz", "plano") or re.fullmatch(r"plano-[A-Za-z0-9-]+", p["plano"])
           assert all(type(c) is int and c > 0 for c in p["cenas"]) and (p["cenas"] or p["etapa"] != "gerar")
-          print(f"etapa={p['etapa']}\nestudio={p['estudio']}\nplano={p['plano']}\ncenas={','.join(map(str, p['cenas']))}")
+          print(f"etapa={p['etapa']}\nestudio={p['estudio']}\nvoz={p['voz']}\nplano={p['plano']}\ncenas={','.join(map(str, p['cenas']))}")
           P
       - env:
           GH_TOKEN: ${{ github.token }}
@@ -45,11 +49,13 @@ jobs:
           ETAPA: ${{ steps.pedido.outputs.etapa }}
           ESTUDIO: ${{ steps.pedido.outputs.estudio }}
           PLANO: ${{ steps.pedido.outputs.plano }}
+          VOZ: ${{ steps.pedido.outputs.voz }}
         run: |
           mkdir -p entrada/estudio entrada/clipes
           gh release download "$ESTUDIO" -D entrada/estudio -p storyboard.json -p legendas.srt -p video.mp4 -p quadros.zip
           unzip -qo entrada/estudio/quadros.zip -d entrada/estudio && rm entrada/estudio/quadros.zip
-          [ "$ETAPA" = plano ] || gh release download "$PLANO" -D entrada -p plano.json
+          [ -z "$VOZ" ] || gh release download "$VOZ" -D entrada/estudio -p narracao.wav -p legendas.srt --clobber
+          [ "$ETAPA" = plano ] || [ "$ETAPA" = voz ] || gh release download "$PLANO" -D entrada -p plano.json
           if [ "$ETAPA" = montar ]; then
             # do mais antigo ao mais novo: a versão refeita de um clipe substitui a anterior
             gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name' | grep "^render-$ESTUDIO-" | sort -t- -k5 -n |
@@ -73,6 +79,28 @@ jobs:
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           pip install -q kaggle==2.2.6 pillow numpy
+      - name: Guardar a voz compilada
+        id: guardado
+        if: needs.buscar.outputs.etapa == 'voz'
+        uses: actions/cache@v4
+        with: {path: video-biblico-pipeline/zonos, key: "zonos-${{ env.ZONOS }}"}
+      - name: Compilar a voz
+        if: needs.buscar.outputs.etapa == 'voz' && steps.guardado.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get install -y -qq cmake > /dev/null
+          git init -q zonos && cd zonos
+          git remote add origin https://github.com/Zyphra/ZONOS3.git
+          git fetch -q --depth 1 origin "$ZONOS" && git checkout -q FETCH_HEAD
+          git submodule update -q --init --depth 1 servers/ggml/ggml third_party/zyphra-textnorm
+          cd servers/ggml
+          cmake -B build -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build -j4 2>&1 | tail -2
+          pip install -q huggingface_hub
+          hf download Zyphra/ZONOS3-Mini gguf/backbone-ptq.gguf gguf/zac.gguf --local-dir . > /dev/null
+      - name: Narrar com a voz do canal
+        if: needs.buscar.outputs.etapa == 'voz'
+        run: |
+          pip install -q soundfile praat-parselmouth faster-whisper
+          python -u -m labs.mvp4.renderer voz ../entrada/estudio ../saida zonos/servers/ggml
       - name: Escrever o movimento das cenas
         if: needs.buscar.outputs.etapa == 'plano'
         run: |
@@ -114,6 +142,6 @@ jobs:
           ETAPA: ${{ needs.buscar.outputs.etapa }}
           ESTUDIO: ${{ needs.buscar.outputs.estudio }}
         run: |
-          case "$ETAPA" in plano) p=plano;; gerar) p=render;; montar) p=final;; esac
+          case "$ETAPA" in voz) p=voz;; plano) p=plano;; gerar) p=render;; montar) p=final;; esac
           gh release create "$p-$ESTUDIO-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" \
             --title "Rascunho $p" --notes "Aguarda o Founder." saida/*

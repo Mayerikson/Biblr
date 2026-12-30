@@ -104,3 +104,20 @@ def _save(plan, folder):
     path = folder / "plano.json"
     path.write_text(json.dumps(plan), encoding="utf-8")
     return path
+
+
+def timed(text, start=0.0):
+    return [{"palavra": w, "inicio": start + n * .3, "fim": start + n * .3 + .25} for n, w in enumerate(text.split())]
+
+
+def test_channel_voice_captions_keep_the_script_and_cut_in_the_pauses():
+    lines = rd.phrases(timed(SCENES[0]["texto"])) + rd.phrases(timed(SCENES[1]["texto"], 1.5))
+    lines = rd.join_captions(lines, 3.0)
+    assert rd.cues(rd.to_srt(lines))[0][2] == "O vidro estala."
+    first, second = rd.timing(SCENES, rd.cues(rd.to_srt(lines)), 3.0)
+    assert 0.85 < first[1] < 1.5 and first[1] == second[0] and second[1] == 3.0
+
+
+def test_takes_never_split_a_scene():
+    scenes = [{"texto": "a" * 300}, {"texto": "b" * 300}, {"texto": "c" * 100}]
+    assert [len(g) for g in rd.blocks(scenes)] == [1, 2]

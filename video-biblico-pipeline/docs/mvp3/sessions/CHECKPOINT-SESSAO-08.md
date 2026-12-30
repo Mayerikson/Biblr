@@ -1,5 +1,7 @@
 # Checkpoint — fim da sessão 08 do MVP3
 
+> **MVP 3 encerrado em 30/12/2026.** Não use o prompt de retomada abaixo. Veja o [encerramento](../MVP3-CLOSURE-2026-12-30.md).
+
 Conferido em 25/12/2026, por volta de 16h50 (Brasília), por consulta ao GitHub e aos arquivos. Nada foi renderizado. `independent: false`. Gasto: R$ 0. A sessão 09 **não foi iniciada**.
 
 ## Prompt de retomada (colar numa conversa nova)

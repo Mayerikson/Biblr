@@ -1,0 +1,163 @@
+"""Motor do MVP 7 em etapas: um tema entra, um vídeo sai. Roda no GitHub gratuito, sem chave e sem assistente.
+
+    python scripts/mvp7_motor.py roteiro PASTA --tema "Por que o polvo tem três corações?"
+    python scripts/mvp7_motor.py voz PASTA --zonos PASTA_DO_ZONOS3/servers/ggml
+    python scripts/mvp7_motor.py buscar PASTA
+    python scripts/mvp7_motor.py cenas PASTA --parte 0/6      # olha as candidatas; "desenhar" cobre o que faltou
+    python scripts/mvp7_motor.py desenhar PASTA --parte 0/6
+    python scripts/mvp7_motor.py montar PASTA
+
+Nada é publicado. A nota do vídeo é do Founder.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+
+def read(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write(path: Path, data: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def share(count: int, part: str) -> list[int]:
+    """Trechos que cabem a esta máquina: "1/4" é a segunda de quatro."""
+    here, machines = (int(x) for x in part.split("/"))
+    if not 0 <= here < machines:
+        raise ValueError("parte inválida")
+    return [n for n in range(count) if n % machines == here]
+
+
+def srt(rows: list) -> str:
+    stamp = lambda s: f"{int(s // 3600):02d}:{int(s % 3600 // 60):02d}:{int(s % 60):02d},{int(round(s % 1 * 1000)) % 1000:03d}"
+    return "\n".join(f"{i}\n{stamp(a)} --> {stamp(b)}\n{text}\n" for i, (a, b, text) in enumerate(rows, 1))
+
+
+def credits(scenes: list[dict]) -> list[str]:
+    out = []
+    for scene in scenes:
+        if scene["origem"] == "acervo":
+            line = f"{scene['titulo'][:90]} — {scene['autor'] or 'autor não informado'} — {scene['licenca']} — {scene['pagina']}"
+            if line not in out:
+                out.append(line)
+    return out
+
+
+def report(script: dict, voice: dict, scenes: list[dict], checks: dict) -> str:
+    real = sum(s["origem"] == "acervo" for s in scenes)
+    lines = [f"# {script['titulo']}", "", f"**Tema:** {script['tema']}", "", f"**Cenas:** {real} reais e {len(scenes) - real} geradas por IA local. **Voz:** {voice['nome']}. **Custo:** R$ 0. **Publicado:** não.", "",
+             "**Conferências:** " + "; ".join(f"{k}: {v}" for k, v in checks.items()), "", "## Narração", ""]
+    lines += [f"{i}. {p['fala']}  \n   {'cena real' if s['origem'] == 'acervo' else 'imagem gerada' + ('' if s.get('aprovada') else ' (o olho da IA não aprovou)')}: {p['mostrar']}"
+              for i, (p, s) in enumerate(zip(script["trechos"], scenes), 1)]
+    lines += ["", "## Fatos e provas", ""] + [f"- {f['fato']} — “{f['trecho'][:220]}” ([{f['fonte']}]({f['url']}))" for f in script["fatos"]]
+    lines += ["", "## Créditos para a descrição", ""] + [f"- {c}" for c in credits(scenes)]
+    if real < len(scenes):
+        lines += ["", "Há imagem gerada por IA: marcar conteúdo sintético na hora de publicar, se a plataforma pedir."]
+    return "\n".join(lines) + "\n"
+
+
+def assemble(folder: Path) -> dict:
+    import soundfile
+    from vbp.asset_registry import add_asset, validate_registry
+    from vbp.motor import montagem, voz
+    script, voice = read(folder / "roteiro.json"), read(folder / "voz/voz.json")
+    scenes = [read(folder / f"cenas/trecho-{n:02d}.json") for n in range(len(script["trechos"]))]
+    files = [folder / "cenas" / s["arquivo"] for s in scenes]
+    registry = folder / "assets_registry.json"
+    registry.unlink(missing_ok=True)
+    for scene, file in zip(scenes, files):
+        if hashlib.sha256(file.read_bytes()).hexdigest() != scene["sha256"]:
+            raise ValueError(f"{file.name} mudou depois da conferência")
+        generated = scene["origem"] != "acervo"
+        add_asset(folder, file=f"cenas/{file.name}", kind=scene["tipo"], license_name=scene["licenca"], evidence=scene.get("pagina") or "gerada nesta execução", rights_status=scene["situacao"],
+                  source_url="" if generated else scene["pagina"], creator=scene.get("autor", ""), generated_by="Biblr, motor MVP7" if generated else "", model=scene.get("modelo", ""))
+    good, problems = validate_registry(folder)
+    if not good:
+        raise ValueError("direitos: " + "; ".join(problems[:4]))
+    audio, _ = soundfile.read(folder / "voz" / voice["arquivo"])
+    out = folder / "final"
+    out.mkdir(exist_ok=True)
+    details = montagem.render(script, voice, files, out / "imagem.mp4")
+    montagem.sound(script, voice, audio, out / "som.wav")
+    montagem.close(out / "imagem.mp4", out / "som.wav", out / "video.mp4")
+    heard = round(voz.match(script, voz.hear(out / "video.mp4")), 3)
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(out / "video.mp4"), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+    loud = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
+    checks = {"direitos": "ok", "fala entendida no vídeo final": heard, "volume": f"{loud} LUFS", "duração": f"{details['quadros'] / montagem.FPS:.1f} s"}
+    if heard < .8 or not -17 <= loud <= -13:
+        raise ValueError(f"o vídeo não passou na conferência: {checks}")
+    (out / "imagem.mp4").unlink()
+    (out / "legendas.srt").write_text(srt(details["legendas"]), encoding="utf-8")
+    (out / "relatorio.md").write_text(report(script, voice, scenes, checks), encoding="utf-8")
+    write(out / "dossie.json", {"schema": "biblr.dossie.v2", "titulo": script["titulo"], "tema": script["tema"], "gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                "video_sha256": hashlib.sha256((out / "video.mp4").read_bytes()).hexdigest(), "roteiro": script, "voz": {k: v for k, v in voice.items() if k != "palavras"},
+                                "cenas": scenes, "trilha": "composta por vbp/motor/montagem.py", "fonte": "Montserrat, OFL", "conferencias": checks, "custo_brl": 0, "assistente": False,
+                                "publicado": False, "nota_do_founder": None})
+    return checks
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("etapa", choices=("roteiro", "voz", "buscar", "cenas", "desenhar", "montar"))
+    parser.add_argument("pasta", type=Path)
+    parser.add_argument("--tema", default="")
+    parser.add_argument("--zonos", type=Path)
+    parser.add_argument("--parte", default="0/1")
+    args = parser.parse_args()
+    folder = args.pasta
+    folder.mkdir(parents=True, exist_ok=True)
+    if args.etapa == "roteiro":
+        from vbp.motor import texto
+        theme = re.sub(r"\s+", " ", args.tema).strip()
+        if not 5 <= len(theme) <= 200:
+            parser.error("--tema precisa ter de 5 a 200 letras")
+        script = texto.make(theme)
+        write(folder / "roteiro.json", script)
+        print("\n".join(f"{i}. {p['fala']}  [{p['mostrar']}]" for i, p in enumerate(script["trechos"], 1)))
+        return 0
+    if args.etapa == "montar":
+        print(json.dumps(assemble(folder), ensure_ascii=False))
+        return 0
+    script = read(folder / "roteiro.json")
+    if args.etapa == "voz":
+        from vbp.motor import voz
+        if not args.zonos:
+            parser.error("--zonos é obrigatório")
+        voz.choose(script, voz.speak(script, args.zonos.resolve(), folder / "voz"), folder / "voz")
+    if args.etapa == "buscar":
+        from vbp.motor import cenas
+        rows = cenas.gather(script, folder / "miniaturas")
+        options = cenas.rank(script, rows, folder / "miniaturas")
+        write(folder / "candidatas.json", options)
+        for n, items in enumerate(options, 1):
+            print(n, [(o["titulo"][:40], o["tipo"], o["semelhanca"]) for o in items])
+    if args.etapa == "cenas":
+        from vbp.motor import cenas, montagem
+        wanted = montagem.needs(script, read(folder / "voz/voz.json"))
+        for n in share(len(script["trechos"]), args.parte):
+            write(folder / f"cenas/trecho-{n:02d}.json", cenas.pick(script, read(folder / "candidatas.json"), n, folder / "cenas", wanted[n] + .1))
+    if args.etapa == "desenhar":
+        from vbp.motor import cenas
+        for n in share(len(script["trechos"]), args.parte):
+            path = folder / f"cenas/trecho-{n:02d}.json"
+            scene = read(path)
+            if scene["origem"] == "gerar":
+                write(path, cenas.draw(script, n, folder / "cenas") | {"olhadas": scene["olhadas"]})
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

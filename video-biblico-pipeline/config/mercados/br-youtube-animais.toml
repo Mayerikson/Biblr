@@ -1,0 +1,211 @@
+# Animais e natureza, YouTube Brasil. Nicho aceito pelo Founder em 30/12/2026; mesma leitura do perfil bíblico, sem mudar código.
+# Os temas são uma lista inicial escrita pelo Claude, em ordem alfabética. Não é ranking. "acervo" é a busca de filmagem livre, em inglês.
+versao = 1
+id = "br-youtube-animais"
+aprovado_por = "Founder"
+aprovado_em = "2026-12-30"
+
+[mercado]
+plataforma = "YouTube"
+formato = "horizontal"
+pais = "BR"
+idioma = "pt-BR"
+publico = "curiosos sobre animais e natureza"
+publico_medido = false
+
+[coleta]
+max_pedidos = 90
+wikipedia = "pt.wikipedia"
+dias_wikipedia = 90
+dias_pais = 28
+dias_noticias = 28
+idioma_noticias = "en"
+vocabulario = ["animal", "animais", "bicho", "natureza"]
+
+[youtube]
+complemento = "animal"
+videos_por_busca = 25
+dias_recentes = 90                # janela do método de vídeos fora da curva
+max_buscas = 70
+max_unidades = 200
+dias_de_guarda = 25
+
+[[temas]]
+id = "agua-viva"
+nome = "a água-viva que não morre"
+artigos = ["Água-viva"]
+acervo = "jellyfish"
+
+[[temas]]
+id = "abelha"
+nome = "por que a abelha morre quando pica"
+artigos = ["Abelha"]
+acervo = "honey bee"
+
+[[temas]]
+id = "aranha"
+nome = "por que a aranha não gruda na própria teia"
+artigos = ["Aranha"]
+acervo = "spider web"
+
+[[temas]]
+id = "axolote"
+nome = "axolote regenera partes do corpo"
+artigos = ["Axolote"]
+acervo = "axolotl"
+
+[[temas]]
+id = "baiacu"
+nome = "por que o baiacu incha"
+artigos = ["Baiacu"]
+acervo = "pufferfish"
+
+[[temas]]
+id = "baleia"
+nome = "como a baleia dorme"
+artigos = ["Baleia"]
+acervo = "humpback whale"
+
+[[temas]]
+id = "beija-flor"
+nome = "como o beija-flor fica parado no ar"
+artigos = ["Beija-flor"]
+acervo = "hummingbird"
+
+[[temas]]
+id = "camaleao"
+nome = "por que o camaleão muda de cor"
+artigos = ["Camaleão"]
+acervo = "chameleon"
+
+[[temas]]
+id = "camarao-louva-deus"
+nome = "o soco do camarão mantis"
+artigos = ["Stomatopoda"]
+acervo = "mantis shrimp"
+
+[[temas]]
+id = "capivara"
+nome = "por que todos os animais gostam da capivara"
+artigos = ["Capivara"]
+acervo = "capybara"
+
+[[temas]]
+id = "cavalo-marinho"
+nome = "por que o cavalo-marinho macho engravida"
+artigos = ["Cavalo-marinho"]
+acervo = "seahorse"
+
+[[temas]]
+id = "cobra"
+nome = "como a cobra engole presa maior que a cabeça"
+artigos = ["Serpentes"]
+acervo = "snake"
+
+[[temas]]
+id = "coruja"
+nome = "por que a coruja gira a cabeça"
+artigos = ["Coruja"]
+acervo = "owl"
+
+[[temas]]
+id = "corvo"
+nome = "corvo é inteligente e reconhece rostos"
+artigos = ["Corvo"]
+acervo = "crow"
+
+[[temas]]
+id = "crocodilo"
+nome = "a mordida do crocodilo"
+artigos = ["Crocodilo"]
+acervo = "crocodile"
+
+[[temas]]
+id = "elefante"
+nome = "elefante nunca esquece"
+artigos = ["Elefante"]
+acervo = "elephant"
+
+[[temas]]
+id = "flamingo"
+nome = "por que o flamingo é rosa"
+artigos = ["Flamingo"]
+acervo = "flamingo"
+
+[[temas]]
+id = "formiga"
+nome = "por que a formiga é tão forte"
+artigos = ["Formiga"]
+acervo = "ants"
+
+[[temas]]
+id = "gato"
+nome = "por que o gato sempre cai em pé"
+artigos = ["Gato"]
+acervo = "cat"
+
+[[temas]]
+id = "girafa"
+nome = "por que a girafa tem o pescoço comprido"
+artigos = ["Girafa"]
+acervo = "giraffe"
+
+[[temas]]
+id = "hipopotamo"
+nome = "por que o hipopótamo é tão perigoso"
+artigos = ["Hipopótamo"]
+acervo = "hippopotamus"
+
+[[temas]]
+id = "leao"
+nome = "por que o leão tem juba"
+artigos = ["Leão"]
+acervo = "lion"
+
+[[temas]]
+id = "morcego"
+nome = "como o morcego enxerga no escuro"
+artigos = ["Morcego"]
+acervo = "bat"
+
+[[temas]]
+id = "onca"
+nome = "a mordida da onça-pintada"
+artigos = ["Onça-pintada"]
+acervo = "jaguar"
+
+[[temas]]
+id = "pinguim"
+nome = "por que o pinguim não congela"
+artigos = ["Pinguim"]
+acervo = "penguin"
+
+[[temas]]
+id = "poraque"
+nome = "como o poraquê dá choque"
+artigos = ["Poraquê"]
+acervo = "electric eel"
+
+[[temas]]
+id = "preguica"
+nome = "por que o bicho-preguiça é tão lento"
+artigos = ["Bicho-preguiça"]
+acervo = "sloth"
+
+[[temas]]
+id = "tardigrado"
+nome = "tardígrado o animal que sobrevive no espaço"
+artigos = ["Tardigrada"]
+acervo = "tardigrade"
+
+[[temas]]
+id = "tartaruga"
+nome = "por que a tartaruga vive tanto"
+artigos = ["Tartaruga"]
+acervo = "sea turtle"
+
+[[temas]]
+id = "tubarao"
+nome = "por que o tubarão não pode parar de nadar"
+artigos = ["Tubarão"]
+acervo = "shark"

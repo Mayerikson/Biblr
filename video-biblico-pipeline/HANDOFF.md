@@ -11,12 +11,12 @@ BIBLR-MVP4-GENERATIVE-001 · IN-SCOPE · R$0. O Founder autorizou uma geração 
 
 ## 2026-12-30 · MVP4 · Primeira prévia feita inteira pelo Biblr
 
-- Execução 52660691162, cenas 7 e 11: 5 clipes, 19,3 s em 1080p, com movimento, voz e legenda, R$ 0. Rascunho `render-estudio-FAROL002-51475702738-52660691162`. **Nota do Founder: pendente.**
+- Execução 52660691162, cenas 7 e 11: 5 clipes, 19,3 s em 1080p, com movimento, voz e legenda, R$ 0. Rascunho `render-estudio-FAROL002-51475702738-52660691162`. **Nota do Founder: 4/5.** Único reparo: a voz.
 - Kaggle: 11096 s para 5 clipes, cerca de 37 min por clipe de 4 s. Os 5 passaram na conferência automática (nitidez 0,32 a 0,40).
 - **Emendas:** sem salto nos três pontos conferidos por quadros e pela diferença entre quadros. Som em -17,3 LUFS, sem silêncio longo; não foi ouvido por pessoa.
 - **Defeitos vistos:** cena 7, os retratos mudam de forma e de imagem, e a chama encolhe; a voz diz que ela caminha até a caixa, mas ela já está lá. Cena 11, ela baixa os olhos para o lenço em vez de olhar o horizonte.
 - **Causa provável:** todos os clipes de uma cena recebem o mesmo texto de movimento, então a ação se repete. Correção proposta: um movimento por clipe, olhar definido pela narração e nenhuma manipulação de papel.
-- **Reaproveitar:** a voz VoxCPM2 e a trilha da PR #413 (MVP7), se o Founder aprovar. Dispensa a chave do Gemini.
+- **Voz:** passa a ser a Thiago (ZONOS3-Mini), aprovada pelo Founder em 30/12 no MVP7. Kokoro e VoxCPM2 saíram. Áudios do ElevenLabs citados por ele não estão no GitHub nem no Drive.
 
 ## 2026-12-29 · MVP4 · Renderizador, primeira versão
 
@@ -58,6 +58,9 @@ BIBLR-MVP4-GENERATIVE-001 ACTIVE/P0 · IN-SCOPE · R$0. O Founder liberou a GPU 
 - **Nota do Founder: 4/5.** Pontos a melhorar: mão que segura o pote, imagem um pouco fosca, farol sem nitidez.
 - **Limites:** `independent: false`. Um clipe só. Som, continuidade entre cenas, cota real por dia e integração ao motor: NOT_RUN. M4-05 continua aberto; nenhum vídeo completo aceito.
 - **Próxima ação única:** Founder decide sobre a sequência de 30 s com a mesma personagem. O prazo original vence em 30/12/2026 e precisa de decisão.
+## 30/12/2026 — MVP3 encerrado como PARTIAL, absorvido pelo MVP7 (documental, em revisão)
+
+[Encerramento e aprendizados](docs/mvp3/MVP3-CLOSURE-2026-12-30.md). BIBLR-MVP3-ENGINE-001 encerrada por decisão do Founder; efetiva no merge. Sessões 00 a 08 integradas; 09 a 14 passam às etapas 1, 2 e 4 do MVP7. Checklist de qualidade levado ao [escopo do MVP7](docs/mvp7/MVP7-PRODUCT-SCOPE.md). Só documentos mudaram; MVP4 intacto; R$0. NOT_RUN: render, voz, celular. `independent: false`. Rollback: reverter a PR. Próxima ação única: Founder dar nota à segunda versão do vídeo na #413.
 
 ## 29/12/2026 — M4-05 optional phase and occlusion QA (code PR in review)
 

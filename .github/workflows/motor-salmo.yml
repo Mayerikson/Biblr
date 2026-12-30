@@ -1,0 +1,55 @@
+name: Motor MVP 7 - salmo
+
+# O número de um salmo entra, um vídeo desenhado em tela cheia sai. Só código, em uma máquina gratuita.
+# Sem chave, sem modelo, sem custo, sem assistente. Não publica: guarda um rascunho.
+
+on:
+  workflow_dispatch:
+    inputs:
+      salmo: {description: "Número do salmo (precisa existir em docs/mvp7/salmos)", required: true, default: "121"}
+  push:
+    branches: ["lab/salmo-**"]
+
+permissions:
+  contents: read
+
+concurrency: {group: "motor-salmo-${{ github.ref }}", cancel-in-progress: false}
+
+env:
+  SALMO: ${{ inputs.salmo || '121' }}
+
+jobs:
+  salmo:
+    name: Desenho, trilha e conferência
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run: {shell: bash, working-directory: video-biblico-pipeline}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: |
+          [[ "$SALMO" =~ ^[0-9]{1,3}$ ]] || { echo "Escreva só o número do salmo."; exit 1; }
+          python scripts/mvp7_salmo.py --help > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2 > /dev/null
+          pip install -q numpy opencv-python-headless Pillow cairocffi
+      - run: |
+          python scripts/mvp7_salmo.py fazer "docs/mvp7/salmos/salmo-$SALMO.json" pasta
+          cat pasta/relatorio.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: video, path: video-biblico-pipeline/pasta, retention-days: 30}
+
+  rascunho:
+    name: Guardar rascunho para a nota
+    needs: salmo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # só este trabalho; cria um release em rascunho, visível apenas a quem tem acesso
+    steps:
+      - uses: actions/download-artifact@v5
+        with: {name: video, path: video}
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release create "salmo-$SALMO-$GITHUB_RUN_ID" --draft --title "Rascunho do Salmo $SALMO" --notes-file video/relatorio.md video/video.mp4 video/relatorio.md video/dossie.json
