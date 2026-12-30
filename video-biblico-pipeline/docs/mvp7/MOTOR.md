@@ -45,7 +45,7 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 - **O roteiro ainda não nasce das cenas.** No vídeo da gata Lumpa (nota 4), as falas foram escritas a partir do que ela fazia na filmagem; o motor ainda escreve antes e procura depois.
 - **`mito`, `analogia` e o ângulo ainda não foram testados com o modelo real.** Só os testes automáticos passaram.
 - **Gosto não é medido.** O motor sabe recusar defeito, não sabe se o vídeo prende. A nota continua sendo do fundador.
-- **Mixkit fica fora da automação:** os termos proíbem baixar por robô em massa. **Pexels** não estava emitindo chave nova em 30/12.
+- **Mixkit fica fora da automação:** os termos proíbem baixar por robô em massa. **Pexels** não estava emitindo chave nova em 30/12. O que usar quando uma fonte cai: [fontes de imagem](FONTES-DE-IMAGEM.md).
 - **Wikipédia é fonte secundária.** Saúde, dinheiro, política e notícia exigem revisão humana antes de publicar.
 - **Imagem gerada** aparece marcada no relatório e no dossiê, para o aviso de conteúdo sintético.
 - O tema digitado aparece no registro público do GitHub. Não usar assunto confidencial.
