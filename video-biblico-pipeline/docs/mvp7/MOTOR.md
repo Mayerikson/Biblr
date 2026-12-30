@@ -37,3 +37,5 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 - **Wikipédia é fonte secundária.** Saúde, dinheiro, política e notícia exigem revisão humana antes de publicar.
 - **Imagem gerada** aparece marcada no relatório e no dossiê, para o aviso de conteúdo sintético.
 - O tema digitado aparece no registro público do GitHub. Não usar assunto confidencial.
+
+**Salmos desenhados** usam o mesmo motor com outro fluxo: ver [SALMOS.md](SALMOS.md).
