@@ -6,7 +6,7 @@ on:
 env: {GH_REPO: "${{ github.repository }}"}
 jobs:
   python:
-    if: contains(github.event.head_commit.message, '[vozes]')
+    if: contains(github.event.head_commit.message, '[python]')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy: {fail-fast: false, matrix: {modelo: [qwen, qwen-prontas, voxcpm, supertonic]}}
@@ -49,10 +49,12 @@ jobs:
           T="$(python3 -c "import re;s=open('$GITHUB_WORKSPACE/video-biblico-pipeline/labs/mvp7/vozes2.py',encoding='utf-8').read();ns={};exec(s[s.index('TEXT ='):s.index('CLEAN =')],ns);print(ns['TEXT'])")"
           V=../../assets/default_voices/Portuguese
           L=""; ./build/zonos3-cli --help 2>&1 | grep -q -- --language && L="--language pt_br"
-          for s in 1 2 3; do
-            ./build/zonos3-cli gguf/backbone-ptq.gguf --tts "$T" $GITHUB_WORKSPACE/saida/zonos-thiago-ref$s.wav --reference-codes $V/Thiago_pt_M_1.codes.npy --zac gguf/zac.gguf $L --seed $s 2>&1 | tail -3 || true
-            ./build/zonos3-cli gguf/backbone-ptq.gguf --tts "$T" $GITHUB_WORKSPACE/saida/zonos-thiago-emb$s.wav --speaker-embedding $V/Thiago_pt_M_1.embedding.npy --zac gguf/zac.gguf $L --seed $s 2>&1 | tail -3 || true
-            ./build/zonos3-cli gguf/backbone-ptq.gguf --tts "$T" $GITHUB_WORKSPACE/saida/zonos-leonor-ref$s.wav --reference-codes $V/Leonor_pt_F_1.codes.npy --zac gguf/zac.gguf $L --seed $s 2>&1 | tail -3 || true
+          ./build/zonos3-cli gguf/backbone-ptq.gguf --help 2>&1 | grep -iE "max|temp|lang" | head || true
+          for s in 1 2 3 4 5 6; do for m in ref emb; do
+            [ $m = ref ] && A="--reference-codes $V/Thiago_pt_M_1.codes.npy" || A="--speaker-embedding $V/Thiago_pt_M_1.embedding.npy"
+            ./build/zonos3-cli gguf/backbone-ptq.gguf --tts "$T" $GITHUB_WORKSPACE/saida/thiago-$m$s.wav $A --zac gguf/zac.gguf $L --seed $s --max 1200 2>&1 | tail -2 || true
+          done
+          [ $s -le 2 ] && ./build/zonos3-cli gguf/backbone-ptq.gguf --tts "$T" $GITHUB_WORKSPACE/saida/leonor-ref$s.wav --reference-codes $V/Leonor_pt_F_1.codes.npy --zac gguf/zac.gguf $L --seed $s --max 1200 2>&1 | tail -2 || true
           done; ls -la $GITHUB_WORKSPACE/saida
       - env: {GH_TOKEN: "${{ github.token }}"}
-        run: gh release create "vozes2-$GITHUB_RUN_ID-zonos" --draft --title "Rascunho vozes 2" --notes "Teste interno." saida/*
+        run: gh release create "vozes3-$GITHUB_RUN_ID" --draft --title "Rascunho vozes 2" --notes "Teste interno." saida/*
