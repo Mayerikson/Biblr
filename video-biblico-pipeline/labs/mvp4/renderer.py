@@ -261,6 +261,7 @@ def adjust(studio: Path, changes: dict[str, str], stills: Path) -> None:
         if not (studio / image.name).is_file():
             raise ValueError(f"no such scene: {image.name}")
         shutil.copyfile(image, studio / image.name)
+        (studio / f"{image.name}.corrigida").touch()
 
 
 def redraw(studio: Path, out: Path, scene_id: int, instruction: str, options: int = 6, send=None) -> int:
@@ -321,11 +322,12 @@ def make_jobs(studio: Path, scenes: list[dict]) -> list[dict]:
     jobs = []
     for scene in scenes:
         image = still(studio, scene["id"])
-        if hashlib.sha256(image.read_bytes()).hexdigest() != scene["imagem_sha256"]:
+        digest = hashlib.sha256(image.read_bytes()).hexdigest()
+        if digest != scene["imagem_sha256"] and not (studio / f"{image.name}.corrigida").is_file():
             raise ValueError(f"the still of scene {scene['id']} changed after the plan")
         for part, frames in enumerate(scene["quadros"]):
             jobs.append(job(clip_name(scene, part), scene["prompts"][part], frames, scene["semente"] + part,
-                            None if part else image, scene["imagem_sha256"]))
+                            None if part else image, digest))
     if len(jobs) > MAX_CLIPS:
         raise ValueError(f"{len(jobs)} clips asked; the limit per run is {MAX_CLIPS}")
     return jobs

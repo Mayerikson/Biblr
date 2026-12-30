@@ -3,6 +3,7 @@
 animate_kaggle fills JOBS_JSON. Each job is one picture, one instruction and one seed.
 """
 import base64
+import gc
 import hashlib
 import io
 import json
@@ -25,11 +26,23 @@ def log(message):
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "diffusers==0.44.0"], check=True)
 
 import torch  # noqa: E402
-from diffusers import Flux2KleinPipeline  # noqa: E402
+from diffusers import Flux2KleinPipeline, Flux2Transformer2DModel  # noqa: E402
 from PIL import Image  # noqa: E402
 
-pipe = Flux2KleinPipeline.from_pretrained(MODEL, torch_dtype=torch.bfloat16)
-pipe.enable_model_cpu_offload()
+# One T4 is not enough at once: the text encoder runs first and leaves, then the transformer is split in two.
+pipe = Flux2KleinPipeline.from_pretrained(MODEL, transformer=None, torch_dtype=torch.bfloat16)
+pipe.text_encoder.to("cuda:1")
+embeds = {}
+with torch.no_grad():
+    for text in {job["prompt"] for job in JOBS}:
+        embeds[text] = pipe.encode_prompt(prompt=text, device=torch.device("cuda:1"), max_sequence_length=512)[0].to("cuda:0")
+pipe.text_encoder = None
+gc.collect()
+torch.cuda.empty_cache()
+log("prompt encoded")
+pipe.transformer = Flux2Transformer2DModel.from_pretrained(
+    MODEL, subfolder="transformer", torch_dtype=torch.bfloat16, device_map="auto", max_memory={0: "4GiB", 1: "6GiB"})
+pipe.vae.to("cuda:0")
 pipe.set_progress_bar_config(disable=True)
 log("model ready")
 picture = None
@@ -39,7 +52,7 @@ for job in JOBS:
         break
     if job["image"]:
         picture = Image.open(io.BytesIO(base64.b64decode(job["image"]))).convert("RGB")
-    result = pipe(image=picture, prompt=job["prompt"], width=1280, height=720, num_inference_steps=4, guidance_scale=1.0,
+    result = pipe(image=picture, prompt_embeds=embeds[job["prompt"]], width=1024, height=576, num_inference_steps=4, guidance_scale=1.0,
                   generator=torch.Generator("cpu").manual_seed(job["seed"])).images[0]
     target = OUT / f"{job['id']}.png"
     result.save(target)

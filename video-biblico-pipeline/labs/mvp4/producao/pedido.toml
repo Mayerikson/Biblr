@@ -9,6 +9,6 @@ estudio = "estudio-FAROL002-51475702738"   # rascunho aprovado: roteiro, imagens
 voz_id = "fFEv7mTRDcA78Ib6HgXs"            # voz do ElevenLabs escolhida pelo Founder; vazio usa a Thiago (chave cadastrada em 30/12; narração pronta)
 voz = "voz-estudio-FAROL002-51475702738-52772039058"   # rascunho da voz, para plano, gerar e montar; vazio usa a do Estúdio
 plano = "plano-estudio-FAROL002-51475702738-52658792418"   # rascunho do plano aprovado, para gerar e montar
-cenas = [11]
+cenas = [11]   # foto, tentativa 3: modelo dividido nas duas GPUs
 trocar = {"Elora" = "Laura"}               # pedido do Founder em 30/12: o nome antigo é difícil de falar
 edicao = "Keep the same woman, the same pose, clothes, light and framing. Change only her eyes: both eyes are healthy, natural dark brown irises with clear black pupils, both looking at the same point outside the window."

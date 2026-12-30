@@ -151,3 +151,12 @@ def test_founder_corrections_change_the_text_and_the_still(studio, tmp_path):
     rd.adjust(studio, {"Elora": "Laura"}, fixes)
     assert json.loads((studio / "storyboard.json").read_text())["cenas"][0]["texto"] == "Laura olha. Eloraz não."
     assert (studio / "cena_002.png").read_bytes() == b"new"
+
+
+def test_a_correction_made_after_the_plan_is_accepted(studio, tmp_path):
+    plan = rd.make_plan(studio, 3.8, ask=good)
+    fixes = tmp_path / "imagens"
+    fixes.mkdir()
+    (fixes / "cena_001.png").write_bytes(b"new")
+    rd.adjust(studio, {}, fixes)
+    assert rd.make_jobs(studio, rd.pick(plan, "1"))[0]["image_sha256"] != plan["cenas"][0]["imagem_sha256"]
