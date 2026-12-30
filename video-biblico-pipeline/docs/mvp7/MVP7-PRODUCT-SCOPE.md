@@ -496,6 +496,12 @@ Cada etapa só começa quando a anterior for aceita. As metas numéricas são pr
 
 **Regra de encerramento:** se a etapa 2 não atingir a nota, o botão não deve ser construído. Automatizar um vídeo fraco só aumenta o volume de vídeos fracos.
 
+### Registro por vídeo e relatório final
+
+**Em cada vídeo, anotar:** a nota do Founder de 0 a 5, o que o incomodou, a etapa em que travou, o tempo gasto e se foi feito pelo motor, pelo Antares ou por outro método.
+
+**No fim do MVP 7**, com sucesso ou não, escrever o relatório final sem esperar outro pedido. Usar o [modelo do AVP](https://github.com/Mayerikson/ai-venture-powerhouse/blob/main/portfolio/PROJECT-CLOSURE-REPORT-TEMPLATE.md) e o [preparo do MVP 7](https://github.com/Mayerikson/ai-venture-powerhouse/blob/main/docs/ideias/MVP7-PREPARO-DO-RELATORIO-FINAL.md). Ele precisa dizer se vale comprar algum curso ou ferramenta e quais ideias do Founder podem voltar.
+
 ### Checklist de qualidade herdado do MVP 3
 
 Vale para todo vídeo antes do seu aceite. Itens artísticos precisam de nota 4 ou mais; um defeito grave reprova o vídeo.

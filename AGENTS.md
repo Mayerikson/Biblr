@@ -16,6 +16,11 @@ Preserve Biblr's roadmap, code, evidence and current project state. Proceed only
 
 Urgent production incidents, data loss/corruption, security incidents or immediate legal/compliance risks must be escalated.
 
+## MVP7: notes per video, final report and Antares
+
+- For every MVP7 video, record what `video-biblico-pipeline/docs/mvp7/MVP7-PRODUCT-SCOPE.md` asks for under "Registro por vídeo e relatório final". When MVP7 closes, write the final report described there without waiting for another request.
+- Never commit Antares files. This repository is public. `.gitignore` covers its folders; do not force-add them.
+
 ## Required preflight and handoff
 
 At task start, report active delivery ID/status, classify the request as IN-SCOPE, CAPTURE-ONLY, URGENT-EXCEPTION or OWNER-REPRIORITIZATION, and name exactly one next action.
