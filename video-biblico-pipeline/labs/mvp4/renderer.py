@@ -109,6 +109,17 @@ def phrases(words: list[dict], limit: int = 62) -> list[tuple[float, float, str]
     return [(line[0]["inicio"], line[-1]["fim"], " ".join(w["palavra"] for w in line)) for line in lines]
 
 
+def tidy(lines: list[tuple[float, float, str]]) -> list[tuple[float, float, str]]:
+    """No word left alone on screen: a short tail goes back to the line before it."""
+    done: list[tuple[float, float, str]] = []
+    for start, end, text in lines:
+        if done and len(text) <= 14 and done[-1][2][-1] not in ".!?" and len(done[-1][2]) + len(text) < 74:
+            done[-1] = (done[-1][0], end, f"{done[-1][2]} {text}")
+        else:
+            done.append((start, end, text))
+    return done
+
+
 def to_srt(lines: list[tuple[float, float, str]]) -> str:
     def stamp(value: float) -> str:
         ms = round(value * 1000)
@@ -314,7 +325,7 @@ def assemble(studio: Path, scenes: list[dict], clips: Path, target: Path) -> Non
         parts.append(f"{pieces}concat=n={len(scene['quadros'])}:v=1:a=0,setpts={slow:.4f}*PTS,fps={FPS},"
                      f"tpad=stop_mode=clone:stop_duration=1,trim=duration={length:.3f},setpts=PTS-STARTPTS[v{n}]")
         lines += [(clock + a - scene["inicio"], clock + b - scene["inicio"] - .05, text)
-                  for a, b, text in words if a >= scene["inicio"] - .01 and b <= scene["fim"] + .01]
+                  for a, b, text in tidy(words) if a >= scene["inicio"] - .01 and b <= scene["fim"] + .01]
         clock += length
     voice = len(inputs) // 2
     inputs += ["-i", str(narration(studio).resolve())]

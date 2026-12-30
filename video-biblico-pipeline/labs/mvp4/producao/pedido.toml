@@ -3,8 +3,8 @@
 #   plano  : lê o rascunho do Estúdio e escreve o movimento de cada cena. Não usa GPU.
 #   gerar  : anima as cenas listadas no Kaggle, confere a qualidade e monta uma prévia com voz (até 5 clipes).
 #   montar : junta os clipes já gerados. Com cenas = [], usa todas.
-etapa = "voz"
+etapa = "montar"
 estudio = "estudio-FAROL002-51475702738"   # rascunho aprovado: roteiro, imagens e voz
-voz = ""      # rascunho da voz do canal; vazio usa a voz do Estúdio
+voz = "voz-estudio-FAROL002-51475702738-52761756471"      # rascunho da voz do canal; vazio usa a voz do Estúdio
 plano = "plano-estudio-FAROL002-51475702738-52658792418"   # rascunho do plano aprovado, para gerar e montar
 cenas = [7, 11]

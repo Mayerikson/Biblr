@@ -121,3 +121,8 @@ def test_channel_voice_captions_keep_the_script_and_cut_in_the_pauses():
 def test_takes_never_split_a_scene():
     scenes = [{"texto": "a" * 300}, {"texto": "b" * 300}, {"texto": "c" * 100}]
     assert [len(g) for g in rd.blocks(scenes)] == [1, 2]
+
+
+def test_no_word_is_left_alone_on_screen():
+    lines = [(0, 1, "Elora caminha até a caixa no canto da"), (1, 2, "sala."), (2, 3, "Ela olha.")]
+    assert rd.tidy(lines) == [(0, 2, "Elora caminha até a caixa no canto da sala."), (2, 3, "Ela olha.")]
