@@ -95,9 +95,11 @@ jobs:
           P
       - name: Redesenhar uma imagem
         if: needs.buscar.outputs.etapa == 'imagem'
-        env: {CENA: "${{ needs.buscar.outputs.cenas }}"}
+        env:
+          CENA: ${{ needs.buscar.outputs.cenas }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          bash scripts/studio-setup.sh base images
+          for i in 1 2 3 4 5; do kaggle quota && break; [ "$i" = 5 ] && exit 1; sleep 45; done
           python -u -m labs.mvp4.renderer imagem ../entrada/estudio ../saida "$CENA" "$(cat /tmp/edicao.txt)"
       - name: Guardar a voz compilada
         id: guardado

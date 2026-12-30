@@ -12,7 +12,6 @@ stage was run, its narracao.wav and legendas.srt take the place of the Studio's.
 """
 from __future__ import annotations
 
-import base64
 import hashlib
 import json
 import math
@@ -264,23 +263,15 @@ def adjust(studio: Path, changes: dict[str, str], stills: Path) -> None:
         shutil.copyfile(image, studio / image.name)
 
 
-def redraw(studio: Path, out: Path, scene_id: int, instruction: str, options: int = 4) -> None:
-    """Ask the local FLUX.2 klein to edit one still. Nothing is replaced: a person picks one."""
-    source = still(studio, scene_id).read_bytes()
-    out.mkdir(parents=True, exist_ok=True)
-    for seed in range(1, options + 1):
-        mark = f"biblr{seed}boundary"
-        extra = f'<sd_cpp_extra_args>{json.dumps({"seed": 9000 + seed})}</sd_cpp_extra_args>'
-        parts = [("prompt", instruction + extra), ("size", "1024x576"), ("n", "1"), ("output_format", "png")]
-        body = b"".join(f'--{mark}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in parts)
-        body += (f'--{mark}\r\nContent-Disposition: form-data; name="image[]"; filename="s.png"\r\n'
-                 "Content-Type: image/png\r\n\r\n").encode() + source + f"\r\n--{mark}--\r\n".encode()
-        request = urllib.request.Request("http://127.0.0.1:7860/v1/images/edits", body,
-                                         {"Content-Type": f"multipart/form-data; boundary={mark}"})
-        with urllib.request.urlopen(request, timeout=3000) as reply:
-            picture = base64.b64decode(json.load(reply)["data"][0]["b64_json"])
-        (out / f"cena_{scene_id:03}-opcao-{seed}.png").write_bytes(picture)
-        print(f"opcao {seed} pronta", flush=True)
+def redraw(studio: Path, out: Path, scene_id: int, instruction: str, options: int = 6, send=None) -> int:
+    """Options for one still, edited by FLUX.2 klein on Kaggle. Nothing is replaced: a person picks one."""
+    from labs.mvp4 import animate_kaggle
+
+    source = still(studio, scene_id)
+    jobs = [{"id": f"cena-{scene_id:03}-opcao-{seed}", "prompt": instruction, "seed": 9000 + seed,
+             "image": source if seed == 1 else None} for seed in range(1, options + 1)]
+    ready = (send or animate_kaggle.run)(jobs, f"imagem-{os.environ.get('GITHUB_RUN_ID', 'local')}", out, 2700, ".png")
+    return 0 if ready else 1
 
 
 def make_plan(studio: Path, total: float, ask=ask_llm) -> dict:
@@ -453,8 +444,7 @@ def main(argv: list[str]) -> int:
         adjust(studio, json.loads(argv[2]), Path(argv[3]))
         return 0
     if stage == "imagem":
-        redraw(studio, Path(argv[2]), int(argv[3]), argv[4])
-        return 0
+        return redraw(studio, Path(argv[2]), int(argv[3]), argv[4])
     if stage == "voz" and os.environ.get("VOZ_ID"):
         if not os.environ.get("ELEVENLABS_API_KEY", "").strip():
             print("BLOCKED: ELEVENLABS_API_KEY is missing")

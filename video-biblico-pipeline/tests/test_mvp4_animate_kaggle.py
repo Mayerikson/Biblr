@@ -52,3 +52,14 @@ def test_wait_survives_a_status_hiccup():
 def test_missing_key_blocks(monkeypatch, tmp_path):
     monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
     assert kg.main([str(SCENE), str(tmp_path)]) == 2
+
+
+def test_still_edits_use_their_own_kernel(tmp_path):
+    pytest.importorskip("PIL")
+    scene = load_scene(SCENE)
+    task = [{"id": "cena-011-opcao-1", "prompt": "Change only her eyes.", "seed": 1, "image": scene["image_path"]},
+            {"id": "cena-011-opcao-2", "prompt": "Change only her eyes.", "seed": 2, "image": None}]
+    kg.build(task, "imagem", tmp_path, kind=".png")
+    code = (tmp_path / "kernel.py").read_text()
+    compile(code, "kernel.py", "exec")
+    assert "Flux2KleinPipeline" in code and "WanImageToVideo" not in code
