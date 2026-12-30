@@ -1,8 +1,12 @@
 """Motor do MVP 7 em etapas: um tema entra, um vídeo sai. Roda no GitHub gratuito, sem chave e sem assistente.
 
-    python scripts/mvp7_motor.py roteiro PASTA --tema "Por que o polvo tem três corações?"
+    python scripts/mvp7_motor.py previa PASTA --tema "Por que o polvo tem três corações?"
+    python scripts/mvp7_motor.py ilustrar PASTA               # três imagens da prévia. O Founder decide se segue
+    python scripts/mvp7_motor.py roteiro PASTA                # usa a prévia que estiver na pasta; sem ela, pede --tema
     python scripts/mvp7_motor.py voz PASTA --zonos PASTA_DO_ZONOS3/servers/ggml
     python scripts/mvp7_motor.py buscar PASTA                 # com --um-so, o vídeo inteiro usa um animal só
+    python scripts/mvp7_motor.py storyboard PASTA             # folha com todas as cenas. O Founder decide se segue
+    python scripts/mvp7_motor.py aprovar PASTA --por NOME     # sem isto, voz, cenas e montagem não rodam
     python scripts/mvp7_motor.py cenas PASTA --parte 0/6      # olha as candidatas; "desenhar" cobre o que faltou
     python scripts/mvp7_motor.py desenhar PASTA --parte 0/6
     python scripts/mvp7_motor.py montar PASTA             # o revisor reprova animal errado e excesso de imagem parada
@@ -18,6 +22,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -117,28 +122,49 @@ def assemble(folder: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("etapa", choices=("roteiro", "voz", "buscar", "cenas", "desenhar", "montar", "revisar"))
+    parser.add_argument("etapa", choices=("previa", "ilustrar", "roteiro", "storyboard", "aprovar", "resumo", "voz", "buscar", "cenas", "desenhar", "montar", "revisar"))
     parser.add_argument("pasta", type=Path)
     parser.add_argument("--tema", default="")
     parser.add_argument("--jeito", choices=("misterio", "mito", "analogia"), default="misterio", help="jeito de contar a história")
     parser.add_argument("--angulo", default="", help="o olhar do autor sobre o tema, em uma frase (opcional)")
+    parser.add_argument("--por", default="", help="quem aprovou o storyboard")
+    parser.add_argument("--desde", type=int, default=0, help="hora de início da etapa, em segundos, para medir o tempo")
+    parser.add_argument("--execucao", default="", help="número da execução, para as instruções do resumo")
     parser.add_argument("--zonos", type=Path)
     parser.add_argument("--parte", default="0/1")
     parser.add_argument("--um-so", action="store_true", help="um animal só do começo ao fim (por enquanto, gato)")
     args = parser.parse_args()
     folder = args.pasta
     folder.mkdir(parents=True, exist_ok=True)
-    if args.etapa == "roteiro":
-        from vbp.motor import texto
-        theme = re.sub(r"\s+", " ", args.tema).strip()
+    if args.etapa in ("previa", "roteiro"):
+        from vbp.motor import previa, texto
+        ready = read(folder / "previa.json") if args.etapa == "roteiro" and (folder / "previa.json").is_file() else None
+        theme = re.sub(r"\s+", " ", ready["tema"] if ready else args.tema).strip()
         if not 5 <= len(theme) <= 200:
             parser.error("--tema precisa ter de 5 a 200 letras")
-        angle = re.sub(r"\s+", " ", args.angulo).strip()
+        angle = re.sub(r"\s+", " ", ready["angulo_do_autor"] if ready else args.angulo).strip()
         if len(angle) > 200:
             parser.error("--angulo pode ter até 200 letras")
-        script = texto.make(theme, args.jeito, angle)
+        if args.etapa == "previa":
+            write(folder / "previa.json", previa.fazer(theme, args.jeito, angle))
+            return 0
+        script = texto.make(theme, ready["jeito"] if ready else args.jeito, angle, ready)
         write(folder / "roteiro.json", script)
         print("\n".join(f"{i}. {p['fala']}  [{p['mostrar']}]" for i, p in enumerate(script["trechos"], 1)))
+        return 0
+    if args.etapa == "ilustrar":
+        from vbp.motor import previa
+        data = previa.ilustrar(read(folder / "previa.json"), folder)
+        write(folder / "previa.json", data)
+        previa.folha_previa(data, folder)
+        return 0
+    if args.etapa == "aprovar":
+        from vbp.motor import previa
+        print(json.dumps(previa.aprovar(folder, args.por), ensure_ascii=False))
+        return 0
+    if args.etapa == "resumo":
+        from vbp.motor import previa
+        (folder / "resumo.md").write_text(previa.resumo(folder, (time.time() - args.desde) / 60 if args.desde else 0, args.execucao), encoding="utf-8")
         return 0
     if args.etapa == "revisar":
         # Confere um vídeo já pronto pelo dossiê: PASTA precisa ter dossie.json. O tempo por cena sai do trecho usado ou da média.
@@ -149,6 +175,9 @@ def main() -> int:
         review = revisor.revisar(old["roteiro"], old["cenas"], [total * w / sum(words) for w in words])
         print(json.dumps({k: v for k, v in review.items() if k != "cenas"}, ensure_ascii=False, indent=1))
         return 0 if review["aprovado"] else 1
+    if args.etapa in ("voz", "cenas", "desenhar", "montar"):
+        from vbp.motor import previa
+        previa.exigir(folder)
     if args.etapa == "montar":
         print(json.dumps(assemble(folder), ensure_ascii=False))
         return 0
@@ -170,6 +199,12 @@ def main() -> int:
         write(folder / "candidatas.json", options)
         for n, items in enumerate(options, 1):
             print(n, [(o["titulo"][:40], o["tipo"], o["semelhanca"]) for o in items])
+    if args.etapa == "storyboard":
+        from vbp.motor import cenas, previa
+        hook = read(folder / "previa.json")["gancho"] if (folder / "previa.json").is_file() else ""
+        board = previa.montar(script, read(folder / "candidatas.json"), folder, cenas.approve, hook)
+        write(folder / "storyboard.json", board)
+        previa.folha_storyboard(board, folder)
     if args.etapa == "cenas":
         from vbp.motor import cenas, montagem
         wanted = montagem.needs(script, read(folder / "voz/voz.json"))
