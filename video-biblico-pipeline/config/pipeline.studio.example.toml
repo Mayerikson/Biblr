@@ -15,6 +15,7 @@ secoes_min = 2
 secoes_max = 4
 tolerancia_palavras = 0.20
 titulos_alternativos = true
+formato_retencao = true            # reprova abertura lenta e resposta entregue cedo (docs/mvp7/ROTEIRO-RETENCAO.md)
 
 [llm]
 cadeia = ["local"]
