@@ -1,0 +1,134 @@
+{
+ "schema": "biblr.dossie.v1",
+ "titulo": "A Lua está indo embora",
+ "video_sha256": "58bb987c49b990838a896e816b8a4376029a411c81fb41cb4b701eee01f7f9f8",
+ "cenas": [
+  {
+   "arquivo": "flyby.mp4",
+   "fonte": "NASA",
+   "id": "lunarflyby_1min_2160p30",
+   "credito": "Ernie Wright, NASA's Scientific Visualization Studio",
+   "url": "http://images-assets.nasa.gov/video/lunarflyby_1min_2160p30/lunarflyby_1min_2160p30~large.mp4",
+   "sha256": "e95529a279c00c3eb237eb7f2d70228002d79100f82a25b9450ed9422f642044",
+   "direitos": "mídia da NASA, em regra sem copyright; sem sugerir apoio da agência",
+   "tipo": "animação"
+  },
+  {
+   "arquivo": "luacheia.mp4",
+   "fonte": "NASA",
+   "id": "MAF_20230801_SupermoonTL",
+   "credito": "Michael Democker",
+   "url": "http://images-assets.nasa.gov/video/MAF_20230801_SupermoonTL/MAF_20230801_SupermoonTL~large.mp4",
+   "sha256": "8b8856a9ab07706364ed535b84e42641ce9fe63ab13eaef09af1cd98c4e6ce6d",
+   "direitos": "mídia da NASA, em regra sem copyright; sem sugerir apoio da agência",
+   "tipo": "filmagem ou foto"
+  },
+  {
+   "arquivo": "orion.mp4",
+   "fonte": "NASA",
+   "id": "Orion_Artemis-I_b-roll_9_2021_FS",
+   "credito": "NASA / Liam Yanulis",
+   "url": "http://images-assets.nasa.gov/video/Orion_Artemis-I_b-roll_9_2021_FS/Orion_Artemis-I_b-roll_9_2021_FS~large.mp4",
+   "sha256": "facf81bf5767a96bb0522d5ecafb5714cb014e32c40d4965e542dfecea3652b3",
+   "direitos": "mídia da NASA, em regra sem copyright; sem sugerir apoio da agência",
+   "tipo": "animação"
+  },
+  {
+   "arquivo": "p02.jpg",
+   "fonte": "NASA",
+   "id": "as11-40-5942",
+   "credito": "NASA",
+   "url": "http://images-assets.nasa.gov/image/as11-40-5942/as11-40-5942~large.jpg",
+   "sha256": "2f904f1a2a7aaf11b79c83a4bade9eb4eaa5a2d866b33dc887bdd5b47a31ae5b",
+   "direitos": "mídia da NASA, em regra sem copyright; sem sugerir apoio da agência",
+   "tipo": "filmagem ou foto"
+  },
+  {
+   "arquivo": "p04.jpg",
+   "fonte": "NASA",
+   "id": "as11-40-5948",
+   "credito": "NASA",
+   "url": "http://images-assets.nasa.gov/image/as11-40-5948/as11-40-5948~large.jpg",
+   "sha256": "dae49fadc007726929c4c9ad52971177d2f78a6eaff84f19aa9b581771acfae8",
+   "direitos": "mídia da NASA, em regra sem copyright; sem sugerir apoio da agência",
+   "tipo": "filmagem ou foto"
+  },
+  {
+   "arquivo": "p09.jpg",
+   "fonte": "NASA",
+   "id": "GSFC_20171208_Archive_e001973",
+   "credito": "NASA",
+   "url": "http://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001973/GSFC_20171208_Archive_e001973~large.jpg",
+   "sha256": "bce4456957d3e8e5543f1d263d45c64d87ee262945430d9d77586c36c6640ee1",
+   "direitos": "mídia da NASA, em regra sem copyright; sem sugerir apoio da agência",
+   "tipo": "filmagem ou foto"
+  },
+  {
+   "arquivo": "m4433.mp4",
+   "fonte": "Mixkit",
+   "id": "4433",
+   "url": "https://mixkit.co/free-stock-video/full-moon-with-a-soft-haze-4433/",
+   "sha256": "a47988cfa6eec9466996044a46b680fca274b2b5242333dd2994b6fddbd766e9",
+   "direitos": "Mixkit Stock Video Free License (uso comercial)",
+   "visto_em": "2026-12-30T01:25:44+00:00",
+   "tipo": "filmagem"
+  },
+  {
+   "arquivo": "m1088.mp4",
+   "fonte": "Mixkit",
+   "id": "1088",
+   "url": "https://mixkit.co/free-stock-video/waves-crash-on-a-shore-with-boulders-1088/",
+   "sha256": "788f30875f044393ae9ddaa8dace1715d067bb9d9845cda8ef4261c0844c77e6",
+   "direitos": "Mixkit Stock Video Free License (uso comercial)",
+   "visto_em": "2026-12-30T01:26:11+00:00",
+   "tipo": "filmagem"
+  },
+  {
+   "arquivo": "m2091.mp4",
+   "fonte": "Mixkit",
+   "id": "2091",
+   "url": "https://mixkit.co/free-stock-video/turquoise-ocean-background-with-foaming-waves-2091/",
+   "sha256": "35e4fdafec85ca5edb5b9805ab3d0675b7e9c2df64104ed23ec1bbc6defd0c25",
+   "direitos": "Mixkit Stock Video Free License (uso comercial)",
+   "visto_em": "2026-12-30T01:26:04+00:00",
+   "tipo": "filmagem"
+  },
+  {
+   "arquivo": "m1954.mp4",
+   "fonte": "Mixkit",
+   "id": "1954",
+   "url": "https://mixkit.co/free-stock-video/sea-waves-in-a-little-bay-1954/",
+   "sha256": "0985d0034985969755d3f74a5ad8666b295d66fd9427b50de8465512e73fa1f3",
+   "direitos": "Mixkit Stock Video Free License (uso comercial)",
+   "visto_em": "2026-12-30T01:26:20+00:00",
+   "tipo": "filmagem"
+  },
+  {
+   "arquivo": "m2168.mp4",
+   "fonte": "Mixkit",
+   "id": "2168",
+   "url": "https://mixkit.co/free-stock-video/bright-orange-sunset-on-beach-2168/",
+   "sha256": "7ab97cc990ae86bdd371d9a973ffb64c56c95376ff325dd1c0bc664737aaf21e",
+   "direitos": "Mixkit Stock Video Free License (uso comercial)",
+   "visto_em": "2026-12-30T01:26:25+00:00",
+   "tipo": "filmagem"
+  },
+  {
+   "arquivo": "eclipse.mp4",
+   "fonte": "NASA",
+   "id": "TIME WARP TOTAL SOLAR ECLIPSE TIMELAPSE_HD",
+   "credito": "Mike Toillion",
+   "url": "http://images-assets.nasa.gov/video/TIME WARP TOTAL SOLAR ECLIPSE TIMELAPSE_HD/TIME WARP TOTAL SOLAR ECLIPSE TIMELAPSE_HD~large.mp4",
+   "sha256": "472751c72c3f9fc93b7481435e7f3abbf33f381b85b424416738c404e512a66e",
+   "direitos": "mídia da NASA, em regra sem copyright; sem sugerir apoio da agência",
+   "tipo": "filmagem ou foto"
+  }
+ ],
+ "voz": "VoxCPM2, Apache-2.0, voz sintética 4, sem clonar pessoa",
+ "trilha": "composta por código, sem terceiros",
+ "fonte": "Montserrat, OFL",
+ "custo_brl": 0,
+ "publicado": false,
+ "nota_do_founder": null,
+ "observacao": "a foto do laser mostra o telescópio da NASA mirando uma sonda na Lua, a mesma técnica dos espelhos; o Sol com a Lua menor é desenho"
+}
