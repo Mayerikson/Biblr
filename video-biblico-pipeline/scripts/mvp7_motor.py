@@ -2,10 +2,11 @@
 
     python scripts/mvp7_motor.py roteiro PASTA --tema "Por que o polvo tem três corações?"
     python scripts/mvp7_motor.py voz PASTA --zonos PASTA_DO_ZONOS3/servers/ggml
-    python scripts/mvp7_motor.py buscar PASTA
+    python scripts/mvp7_motor.py buscar PASTA                 # com --um-so, o vídeo inteiro usa um animal só
     python scripts/mvp7_motor.py cenas PASTA --parte 0/6      # olha as candidatas; "desenhar" cobre o que faltou
     python scripts/mvp7_motor.py desenhar PASTA --parte 0/6
-    python scripts/mvp7_motor.py montar PASTA
+    python scripts/mvp7_motor.py montar PASTA             # o revisor reprova animal errado e excesso de imagem parada
+    python scripts/mvp7_motor.py revisar PASTA_COM_DOSSIE # confere um vídeo que já existe
 
 Nada é publicado. A nota do vídeo é do Founder.
 """
@@ -73,7 +74,7 @@ def report(script: dict, voice: dict, scenes: list[dict], checks: dict) -> str:
 def assemble(folder: Path) -> dict:
     import soundfile
     from vbp.asset_registry import add_asset, validate_registry
-    from vbp.motor import montagem, voz
+    from vbp.motor import montagem, revisor, voz
     script, voice = read(folder / "roteiro.json"), read(folder / "voz/voz.json")
     scenes = [read(folder / f"cenas/trecho-{n:02d}.json") for n in range(len(script["trechos"]))]
     files = [folder / "cenas" / s["arquivo"] for s in scenes]
@@ -88,16 +89,20 @@ def assemble(folder: Path) -> dict:
     good, problems = validate_registry(folder)
     if not good:
         raise ValueError("direitos: " + "; ".join(problems[:4]))
-    audio, _ = soundfile.read(folder / "voz" / voice["arquivo"])
     out = folder / "final"
     out.mkdir(exist_ok=True)
+    review = revisor.revisar(script, scenes, montagem.needs(script, voice), folder / "cenas")
+    write(out / "revisao.json", review)
+    if not review["aprovado"]:   # não gasta montagem num vídeo reprovado
+        raise ValueError("REPROVADO pelo revisor: " + "; ".join(review["motivos"]))
+    audio, _ = soundfile.read(folder / "voz" / voice["arquivo"])
     details = montagem.render(script, voice, files, out / "imagem.mp4")
     montagem.sound(script, voice, audio, out / "som.wav")
     montagem.close(out / "imagem.mp4", out / "som.wav", out / "video.mp4")
     heard = round(voz.match(script, voz.hear(out / "video.mp4")), 3)
     log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(out / "video.mp4"), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
     loud = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
-    checks = {"direitos": "ok", "fala entendida no vídeo final": heard, "volume": f"{loud} LUFS", "duração": f"{details['quadros'] / montagem.FPS:.1f} s"}
+    checks = {"direitos": "ok", "revisor": f"aprovado, {review['parado']:.0%} de imagem parada", "fala entendida no vídeo final": heard, "volume": f"{loud} LUFS", "duração": f"{details['quadros'] / montagem.FPS:.1f} s"}
     if heard < .8 or not -17 <= loud <= -13:
         raise ValueError(f"o vídeo não passou na conferência: {checks}")
     (out / "imagem.mp4").unlink()
@@ -112,13 +117,14 @@ def assemble(folder: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("etapa", choices=("roteiro", "voz", "buscar", "cenas", "desenhar", "montar"))
+    parser.add_argument("etapa", choices=("roteiro", "voz", "buscar", "cenas", "desenhar", "montar", "revisar"))
     parser.add_argument("pasta", type=Path)
     parser.add_argument("--tema", default="")
     parser.add_argument("--jeito", choices=("misterio", "mito", "analogia"), default="misterio", help="jeito de contar a história")
     parser.add_argument("--angulo", default="", help="o olhar do autor sobre o tema, em uma frase (opcional)")
     parser.add_argument("--zonos", type=Path)
     parser.add_argument("--parte", default="0/1")
+    parser.add_argument("--um-so", action="store_true", help="um animal só do começo ao fim (por enquanto, gato)")
     args = parser.parse_args()
     folder = args.pasta
     folder.mkdir(parents=True, exist_ok=True)
@@ -134,6 +140,15 @@ def main() -> int:
         write(folder / "roteiro.json", script)
         print("\n".join(f"{i}. {p['fala']}  [{p['mostrar']}]" for i, p in enumerate(script["trechos"], 1)))
         return 0
+    if args.etapa == "revisar":
+        # Confere um vídeo já pronto pelo dossiê: PASTA precisa ter dossie.json. O tempo por cena sai do trecho usado ou da média.
+        from vbp.motor import revisor
+        old = read(folder / "dossie.json")
+        total = float(re.findall(r"[\d.]+", old["conferencias"]["duração"])[0])
+        words = [max(1, len(p["fala"].split())) for p in old["roteiro"]["trechos"]]
+        review = revisor.revisar(old["roteiro"], old["cenas"], [total * w / sum(words) for w in words])
+        print(json.dumps({k: v for k, v in review.items() if k != "cenas"}, ensure_ascii=False, indent=1))
+        return 0 if review["aprovado"] else 1
     if args.etapa == "montar":
         print(json.dumps(assemble(folder), ensure_ascii=False))
         return 0
@@ -145,8 +160,13 @@ def main() -> int:
         voz.choose(script, voz.speak(script, args.zonos.resolve(), folder / "voz"), folder / "voz")
     if args.etapa == "buscar":
         from vbp.motor import cenas
-        rows = cenas.gather(script, folder / "miniaturas")
-        options = cenas.rank(script, rows, folder / "miniaturas")
+        eyes = cenas.Eyes()
+        if args.um_so:
+            from vbp.motor import elenco, revisor
+            rows = elenco.reunir(next(iter(sorted(revisor.assunto(script))), "nenhum animal"), len(script["trechos"]), folder / "miniaturas", eyes)
+        else:
+            rows = cenas.gather(script, folder / "miniaturas")
+        options = cenas.rank(script, rows, folder / "miniaturas", eyes)
         write(folder / "candidatas.json", options)
         for n, items in enumerate(options, 1):
             print(n, [(o["titulo"][:40], o["tipo"], o["semelhanca"]) for o in items])

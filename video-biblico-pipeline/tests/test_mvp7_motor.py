@@ -2,12 +2,13 @@
 import json
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
 from scripts import mvp7_motor as cli
 from vbp import asset_registry
-from vbp.motor import cenas, texto, voz
+from vbp.motor import cenas, revisor, texto, voz
 
 FACTS = [{"id": 1, "fato": "O polvo tem três corações", "trecho": "Octopuses have three hearts and blue blood", "fonte": "Octopus", "url": "https://x"}]
 
@@ -40,7 +41,7 @@ def test_fonte_que_responde_ao_tema_vem_primeiro():
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="precisa do FFmpeg")
 def test_cena_real_baixada_e_vista_e_aceita(monkeypatch, tmp_path):
     source = tmp_path / "origem.mp4"
-    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:d=8:r=30", "-pix_fmt", "yuv420p", str(source)], check=True)
+    camera(source, 0, 240)
     monkeypatch.setattr(cenas, "picture", lambda path: str(path.stat().st_size))
     monkeypatch.setattr(cenas, "ask", lambda *a, **k: {"fit": 9, "beauty": 8, "text": False, "face": False, "wrong_subject": False})
     row = {"id": "commons:x", "tipo": "video", "arquivo": str(source), "duracao": 8.0, "em": 4.0, "situacao": "CC0", "licenca": "CC0", "pagina": "https://c"}
@@ -269,3 +270,106 @@ def test_roteiro_final_guarda_jeito_e_angulo_e_o_relatorio_mostra(monkeypatch):
     page = cli.report(got | {"trechos": [], "fatos": []}, {"nome": "Thiago"}, [], {})
     assert "analogia" in page and "minha visão" in page
     assert "pode parecer genérico" in cli.report({"titulo": "T", "tema": "x", "trechos": [], "fatos": []}, {"nome": "Thiago"}, [], {})
+
+
+# ---------------------------------------------------------------- revisor
+GUEPARDO = Path(__file__).parent / "fixtures/motor-guepardo"   # vídeo real do motor, 30/12/2026: 12 imagens paradas e um guepardo no lugar do gato
+
+
+def test_revisor_reprova_o_video_do_guepardo(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["mvp7_motor.py", "revisar", str(GUEPARDO)])
+    assert cli.main() == 1
+    review = json.loads(capsys.readouterr().out)
+    assert review["assunto"] == ["gato"] and any("guepardo" in m for m in review["motivos"]) and any("imagem parada" in m for m in review["motivos"])
+
+
+def test_revisor_aprova_gato_filmado_e_separa_bichos_parecidos():
+    data = {"tema": "Por que o gato sempre cai em pé?", "trechos": []}
+    cat = {"id": "a", "origem": "acervo", "tipo": "video", "titulo": "Black Cat walking.webm", "descricao": "My cat"}
+    assert revisor.revisar(data, [cat] * 4, [3.0] * 4)["aprovado"]
+    still = cat | {"tipo": "image"}
+    assert revisor.revisar(data, [cat, still, cat, cat], [3.0] * 4)["aprovado"]          # um pouco de foto pode
+    assert not revisor.revisar(data, [cat, still, still, cat], [3.0] * 4)["aprovado"]    # metade parada não
+    for text, wanted in (("Two sea lions on a beach", {"foca"}), ("Wild cat in the forest", {"gato-selvagem"}), ("A domestic cat and a dog", {"gato", "cachorro"}), ("Uma onça-pintada", {"onca"}),
+                         ("Cat's Eye Nebula", set()), ("Caterpillar eating", set()), ("Kittens playing", {"gato"}), ("Um dia de sol", set())):
+        assert revisor.bichos(text) == wanted, text
+    assert revisor.conferir_cena({"gato"}, {"titulo": "A cat and a dog.webm"}) == ""
+    assert "olhar cego" in revisor.conferir_cena({"gato"}, {"titulo": "IMG_2031.webm"}, {"shows": "an animal running"}, {"animais": ["cheetah"], "certeza": True})
+    assert revisor.assunto({"tema": "Por que o céu é azul?", "titulo": "O azul"}) == set()   # sem animal, só a imagem parada é conferida
+
+
+def test_motor_nem_baixa_arquivo_de_outro_animal(monkeypatch, tmp_path):
+    monkeypatch.setattr(cenas, "download", lambda *a: pytest.fail("não deveria baixar"))
+    row = json.loads((GUEPARDO / "dossie.json").read_text(encoding="utf-8"))["cenas"][7]
+    got = cenas.pick({"tema": "Por que o gato sempre cai em pé?", "trechos": [{"fala": "a", "mostrar": "b"}]}, [[row]], 0, tmp_path, 3.0)
+    assert got["origem"] == "gerar" and "guepardo" in got["olhadas"][0]["recusa"]
+
+
+# ---------------------------------------------------------------- um animal só e imagem firme
+def camera(path, jitter, length=60):
+    """Filme de teste: textura fixa vista por uma câmera que passeia devagar e treme o quanto for pedido."""
+    import cv2
+    import numpy as np
+    rng = np.random.default_rng(3)
+    wall = cv2.resize(rng.integers(0, 255, (90, 150, 3), dtype=np.uint8), (1500, 900), interpolation=cv2.INTER_CUBIC)
+    out = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 30, (960, 540))
+    for n in range(length):
+        dx, dy = rng.normal(0, jitter, 2) if jitter else (0, 0)
+        x, y = int(200 + n * min(2, 300 / length) + dx), int(180 + dy)
+        out.write(wall[y:y + 540, x:x + 960])
+    out.release()
+    return path
+
+
+def test_tremido_separa_passeio_suave_de_mao_tremendo(tmp_path):
+    from vbp.motor import firme
+    smooth, shaky = firme.tremido(camera(tmp_path / "a.mp4", 0)), firme.tremido(camera(tmp_path / "b.mp4", 6))
+    assert smooth < firme.LEVE < firme.MAX_TREMIDO < shaky
+
+
+def test_estabilizar_nao_mexe_no_que_ja_esta_firme_nem_quebra_sem_o_filtro(tmp_path, monkeypatch):
+    from vbp.motor import firme
+    clip = camera(tmp_path / "a.mp4", 0)
+    before = clip.read_bytes()
+    assert not firme.estabilizar(clip)["estabilizada"] and clip.read_bytes() == before
+    monkeypatch.setattr(firme, "tremido", lambda path: 9.0)
+    monkeypatch.setattr(firme.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 1})())
+    assert firme.estabilizar(clip) == {"antes": 9.0, "depois": 9.0, "estabilizada": False} and clip.read_bytes() == before
+
+
+def test_revisor_reprova_troca_de_animal_e_tremido(tmp_path):
+    data = {"tema": "A gata que manda na casa", "trechos": []}
+    cat = {"id": "a", "origem": "acervo", "tipo": "video", "titulo": "Cat.webm", "elenco": "Ana / preta"}
+    assert revisor.revisar(data, [cat] * 3, [3.0] * 3)["aprovado"]
+    other = revisor.revisar(data, [cat, cat | {"elenco": "Ana / laranja"}, {"origem": "gerada", "tipo": "video"}], [3.0] * 3)
+    assert sum("não é o mesmo animal" in m for m in other["motivos"]) == 2
+    camera(tmp_path / "t.mp4", 6)
+    assert any("tremida" in m for m in revisor.revisar(data, [cat | {"arquivo": "t.mp4"}], [2.0], tmp_path)["motivos"])
+
+
+def test_elenco_fica_com_um_animal_so_e_para_quando_falta_filmagem():
+    from vbp.motor import elenco
+    row = lambda n, coat, gap=.02, author="Ana": {"id": f"{coat}{n}", "autor": author, "pelagem": coat, "folga": gap, "quadros": [{"em": 5}, {"em": 15}, {"em": 25}]}
+    rows = [row(n, "preta") for n in range(6)] + [row(n, "laranja") for n in range(5)] + [row(9, "preta", .001), row(8, "preta", author="Rui")]
+    got = elenco.escolher(rows, 9)
+    assert {g["elenco"] for g in got} == {"Ana / preta"} and len(got) == 18 and all(len(g["quadros"]) == 1 for g in got)
+    with pytest.raises(ValueError, match="animal só"):
+        elenco.escolher(rows, 10)
+
+
+def test_elenco_espera_quando_o_acervo_pede_e_corta_momentos_espacados(monkeypatch, tmp_path):
+    import urllib.error
+    from vbp.motor import elenco
+    answers = iter([urllib.error.HTTPError("u", 429, "x", {"Retry-After": "7"}, None), b"video"])
+    slept = []
+
+    def fetch(url):
+        got = next(answers)
+        if isinstance(got, Exception):
+            raise got
+        return got
+    monkeypatch.setattr(cenas, "fetch", fetch)
+    monkeypatch.setattr(elenco.time, "sleep", slept.append)
+    monkeypatch.setattr(cenas, "frame", lambda source, at, target: True)
+    shots = elenco.fatias({"leve": "u", "duracao": 33.0}, tmp_path, 0)
+    assert slept == [7, elenco.PAUSA] and len(shots) == 4 and all(b["em"] - a["em"] >= 8 for a, b in zip(shots, shots[1:]))

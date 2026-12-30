@@ -1,0 +1,154 @@
+{
+ "tema": null,
+ "roteiro": {
+  "tema": "Por que o gato sempre cai em pé?",
+  "titulo": "O Segredo da Queda do Gato",
+  "trechos": [
+   {
+    "fala": "Gatos quase nunca caem de cara no chão."
+   },
+   {
+    "fala": "Eles possuem um reflexo instintivo para girar o corpo no ar."
+   },
+   {
+    "fala": "Eles usam a visão e o ouvido interno para se guiar,"
+   },
+   {
+    "fala": "identificando exatamente para qual lado precisam girar."
+   },
+   {
+    "fala": "Mas eles não fazem isso apenas com a cabeça."
+   },
+   {
+    "fala": "Eles dobram o corpo para girar as partes em sentidos opostos."
+   },
+   {
+    "fala": "A cauda funciona como um peso de equilíbrio."
+   },
+   {
+    "fala": "Mas como eles conseguem essa agilidade toda?"
+   },
+   {
+    "fala": "A anatomia flexível."
+   },
+   {
+    "fala": "A coluna deles é super flexível e a clavícula é solta,"
+   },
+   {
+    "fala": "permitindo que eles se estiquem e relaxem após o ajuste."
+   },
+   {
+    "fala": "Eles abrem o corpo para frear em noventa e sete quilômetros por hora."
+   },
+   {
+    "fala": "A natureza deu a eles o superpoder de cair em pé."
+   }
+  ]
+ },
+ "cenas": [
+  {
+   "trecho": 0,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  },
+  {
+   "trecho": 1,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  },
+  {
+   "trecho": 2,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  },
+  {
+   "trecho": 3,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  },
+  {
+   "trecho": 4,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  },
+  {
+   "trecho": 5,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  },
+  {
+   "trecho": 6,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  },
+  {
+   "trecho": 7,
+   "origem": "acervo",
+   "tipo": "video",
+   "id": "commons:Rozi the cheetah running at the Cincinnati Zoo.webm",
+   "titulo": "Rozi the cheetah running at the Cincinnati Zoo.webm",
+   "descricao": "Rozi the cheetah running full sprint after a lure at the Cincinnati Zoo.",
+   "licenca": "CC0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Rozi_the_cheetah_running_at_the_Cincinnati_Zoo.webm",
+   "autor": "HAV0Xunderscore",
+   "usado": [
+    10.45,
+    13.03
+   ],
+   "olhadas": [
+    {
+     "id": "commons:Rozi the cheetah running at the Cincinnati Zoo.webm",
+     "visto": {
+      "shows": "A wild cat, possibly a serval or wildcat, running through tall grass and bushes.",
+      "fit": 9,
+      "beauty": 6,
+      "text": false,
+      "face": false,
+      "wrong_subject": false
+     },
+     "aceita": true
+    }
+   ]
+  },
+  {
+   "trecho": 8,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  },
+  {
+   "trecho": 9,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  },
+  {
+   "trecho": 10,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  },
+  {
+   "trecho": 11,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  },
+  {
+   "trecho": 12,
+   "origem": "gerada",
+   "tipo": "image",
+   "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0"
+  }
+ ],
+ "conferencias": {
+  "duração": "48.3 s"
+ }
+}
