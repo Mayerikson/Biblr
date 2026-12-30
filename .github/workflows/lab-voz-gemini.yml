@@ -12,5 +12,6 @@ jobs:
         with: {persist-credentials: false}
       - env: {GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}"}
         run: python3 video-biblico-pipeline/lab/gemini_voz.py
+      - run: pip install -q --break-system-packages faster-whisper && python3 video-biblico-pipeline/lab/ouvir.py
       - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
         run: gh release create "gemini-$GITHUB_RUN_ID" --draft --title "Voz teste" --notes "Teste interno." saida/*
