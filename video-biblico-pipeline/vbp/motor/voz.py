@@ -55,9 +55,11 @@ def cleanliness(audio) -> float:
 
 
 def hear(path: Path, model=None) -> list[dict]:
+    import numpy as np
     from faster_whisper import WhisperModel
     model = model or WhisperModel("small", device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(str(path), language="pt", word_timestamps=True, beam_size=5, condition_on_previous_text=False)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    segments, _ = model.transcribe(np.frombuffer(raw, "<f4"), language="pt", word_timestamps=True, beam_size=5, condition_on_previous_text=False)
     return [{"palavra": w.word.strip(), "inicio": float(w.start), "fim": float(w.end)} for s in segments for w in s.words or []]
 
 

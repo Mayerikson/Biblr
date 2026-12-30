@@ -55,7 +55,7 @@ jobs:
         with: {name: roteiro, path: video-biblico-pipeline/pasta}
       - name: Guardar a voz compilada
         id: guardado
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with: {path: video-biblico-pipeline/zonos, key: "zonos-${{ env.ZONOS }}"}
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg cmake > /dev/null
@@ -70,6 +70,9 @@ jobs:
           cd servers/ggml
           cmake -B build -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build -j4 2>&1 | tail -2
           hf download Zyphra/ZONOS3-Mini gguf/backbone-ptq.gguf gguf/zac.gguf --local-dir . > /dev/null
+      - if: steps.guardado.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: {path: video-biblico-pipeline/zonos, key: "zonos-${{ env.ZONOS }}"}
       - run: python scripts/mvp7_motor.py voz pasta --zonos zonos/servers/ggml
       - uses: actions/upload-artifact@v4
         with: {name: voz, path: video-biblico-pipeline/pasta/voz, retention-days: 14}
