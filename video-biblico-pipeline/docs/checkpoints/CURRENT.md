@@ -1,3 +1,7 @@
+## 30/12/2026 — MVP7 etapa 2: três jeitos de contar e ângulo do autor (em revisão)
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE · R$0. O motor escrevia todo roteiro nos mesmos 13 passos. Agora aceita `misterio` (padrão, pedido ao modelo idêntico ao anterior), `mito` e `analogia`, mais um ângulo opcional do Founder. Guia: [MOTOR.md](../mvp7/MOTOR.md). Verificado: testes automáticos do motor, da retenção e a suíte completa. NOT_RUN: modelo real, voz, render e nota. `independent: false`. Rollback: reverter a mudança. Próxima ação única: gerar um vídeo de animal com cada jeito e pedir as notas ao Founder.
+
 ## 30/12/2026 — MVP3 encerrado como PARTIAL, absorvido pelo MVP7 (documental, em revisão)
 
 [Encerramento e aprendizados](../mvp3/MVP3-CLOSURE-2026-12-30.md). BIBLR-MVP3-ENGINE-001 encerrada por decisão do Founder; efetiva no merge. Sessões 00 a 08 integradas; 09 a 14 passam às etapas 1, 2 e 4 do MVP7. Checklist de qualidade levado ao [escopo do MVP7](../mvp7/MVP7-PRODUCT-SCOPE.md). Só documentos mudaram; MVP4 intacto; R$0. NOT_RUN: render, voz, celular. `independent: false`. Rollback: reverter a PR. Próxima ação única: Founder dar nota à segunda versão do vídeo na #413.

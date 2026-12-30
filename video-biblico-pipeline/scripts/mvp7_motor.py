@@ -58,7 +58,8 @@ def credits(scenes: list[dict]) -> list[str]:
 
 def report(script: dict, voice: dict, scenes: list[dict], checks: dict) -> str:
     real = sum(s["origem"] == "acervo" for s in scenes)
-    lines = [f"# {script['titulo']}", "", f"**Tema:** {script['tema']}", "", f"**Cenas:** {real} reais e {len(scenes) - real} geradas por IA local. **Voz:** {voice['nome']}. **Custo:** R$ 0. **Publicado:** não.", "",
+    lines = [f"# {script['titulo']}", "", f"**Tema:** {script['tema']}", "",
+             f"**Jeito de contar:** {script.get('jeito', 'misterio')}. **Ângulo do autor:** {script.get('angulo') or 'não informado; sem ele, o vídeo pode parecer genérico'}.", "", f"**Cenas:** {real} reais e {len(scenes) - real} geradas por IA local. **Voz:** {voice['nome']}. **Custo:** R$ 0. **Publicado:** não.", "",
              "**Conferências:** " + "; ".join(f"{k}: {v}" for k, v in checks.items()), "", "## Narração", ""]
     lines += [f"{i}. {p['fala']}  \n   {'cena real' if s['origem'] == 'acervo' else 'imagem gerada' + ('' if s.get('aprovada') else ' (o olho da IA não aprovou)')}: {p['mostrar']}"
               for i, (p, s) in enumerate(zip(script["trechos"], scenes), 1)]
@@ -114,6 +115,8 @@ def main() -> int:
     parser.add_argument("etapa", choices=("roteiro", "voz", "buscar", "cenas", "desenhar", "montar"))
     parser.add_argument("pasta", type=Path)
     parser.add_argument("--tema", default="")
+    parser.add_argument("--jeito", choices=("misterio", "mito", "analogia"), default="misterio", help="jeito de contar a história")
+    parser.add_argument("--angulo", default="", help="o olhar do autor sobre o tema, em uma frase (opcional)")
     parser.add_argument("--zonos", type=Path)
     parser.add_argument("--parte", default="0/1")
     args = parser.parse_args()
@@ -124,7 +127,10 @@ def main() -> int:
         theme = re.sub(r"\s+", " ", args.tema).strip()
         if not 5 <= len(theme) <= 200:
             parser.error("--tema precisa ter de 5 a 200 letras")
-        script = texto.make(theme)
+        angle = re.sub(r"\s+", " ", args.angulo).strip()
+        if len(angle) > 200:
+            parser.error("--angulo pode ter até 200 letras")
+        script = texto.make(theme, args.jeito, angle)
         write(folder / "roteiro.json", script)
         print("\n".join(f"{i}. {p['fala']}  [{p['mostrar']}]" for i, p in enumerate(script["trechos"], 1)))
         return 0

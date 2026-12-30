@@ -7,6 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       tema: {description: "Tema do vídeo, em uma frase", required: true, default: "Por que o polvo tem três corações?"}
+      jeito: {description: "Jeito de contar. Mito só quando a fonte cita o erro comum", type: choice, options: [misterio, mito, analogia], default: misterio}
+      angulo: {description: "O seu olhar sobre o tema, em uma frase (opcional)", default: ""}
       origem: {description: "Número de uma execução anterior, para reaproveitar o roteiro (opcional)", default: ""}
   push:
     branches: ["lab/motor-**"]
@@ -19,6 +21,8 @@ concurrency: {group: "motor-${{ github.ref }}", cancel-in-progress: false}
 
 env:
   TEMA: ${{ inputs.tema || 'Por que o polvo tem três corações?' }}
+  JEITO: ${{ inputs.jeito || 'misterio' }}
+  ANGULO: ${{ inputs.angulo || '' }}
   ORIGEM: ${{ inputs.origem || '' }}
   ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
@@ -46,7 +50,7 @@ jobs:
         run: bash scripts/studio-setup.sh base llm
         env: {OLLAMA_CONTEXT_LENGTH: "8192"}
       - if: env.ORIGEM == ''
-        run: python scripts/mvp7_motor.py roteiro pasta --tema "$TEMA"
+        run: python scripts/mvp7_motor.py roteiro pasta --tema "$TEMA" --jeito "$JEITO" --angulo "$ANGULO"
       - uses: actions/upload-artifact@v4
         with: {name: roteiro, path: video-biblico-pipeline/pasta/roteiro.json, retention-days: 14}
 
