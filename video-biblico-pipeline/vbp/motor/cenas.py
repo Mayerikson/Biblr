@@ -127,7 +127,7 @@ def openverse(query: str, kind: str, limit: int = 20) -> list[dict]:
     return out
 
 
-def inaturalist(query: str, kind: str, limit: int = 40) -> list[dict]:
+def inaturalist(query: str, kind: str, limit: int = 30) -> list[dict]:
     """Fotos de seres vivos, identificadas por especialistas. Só CC0 e CC BY. Nome que não é de bicho ou planta não traz nada."""
     if kind != "image" or len(query.split()) > 2:
         return []
@@ -147,7 +147,8 @@ def inaturalist(query: str, kind: str, limit: int = 40) -> list[dict]:
 
 def shorter(query: str, words: int = 1) -> str:
     """Busca de reserva: só a primeira palavra forte, que costuma ser o assunto."""
-    return " ".join([w for w in query.split() if len(w) > 3][:words]) or query
+    common = {"common", "close", "young", "wide", "large", "small", "giant", "natural", "underwater", "macro", "aerial", "deep", "view"}
+    return " ".join([w for w in query.split() if len(w) > 3 and w.lower() not in common][:words]) or query
 
 
 def web(source: str) -> list[str]:
@@ -272,7 +273,7 @@ def rank(script: dict, rows: list[dict], folder: Path, eyes: Eyes | None = None,
         for n in range(len(script["trechos"])):
             value = match[:, n] - .5 * poor.clamp(min=0)
             best = int(value.argmax())
-            scored.append((float(value[best]) + (.02 if row["tipo"] == "video" else 0) + (.005 if n in row["trechos"] else 0), n, r, row["quadros"][best]["em"]))
+            scored.append((float(value[best]) + (.035 if row["tipo"] == "video" else 0) + (.005 if n in row["trechos"] else 0), n, r, row["quadros"][best]["em"]))
     out: list[list[dict]] = [[] for _ in script["trechos"]]
     taken: set[int] = set()
     for value, n, r, at in sorted(scored, reverse=True):
