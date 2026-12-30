@@ -1,0 +1,53 @@
+"""Modo salmo do motor: dados, tempos e desenho. Sem rede e sem modelo."""
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+np = pytest.importorskip("numpy")
+from vbp.motor import salmos  # noqa: E402
+
+FILES = sorted((Path(__file__).resolve().parents[1] / "docs/mvp7/salmos").glob("*.json"))
+GOOD = json.loads(FILES[0].read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_todo_salmo_guardado_passa_na_conferencia(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert salmos.check(data) == []
+    line = salmos.times(data)
+    assert all(a < b for a, b in line["trechos"]) and all(x[1] < y[0] for x, y in zip(line["trechos"], line["trechos"][1:]))
+    assert 45 <= line["total"] <= 100
+
+
+@pytest.mark.parametrize("change, word", [
+    (lambda d: d.update(cenario="espaço"), "cenário"), (lambda d: d["trechos"][0].update(luz="neon"), "luz"), (lambda d: d["trechos"][0].update(acao="voa"), "ação"),
+    (lambda d: d["trechos"][0].update(pausa=9), "pausa"), (lambda d: d["trechos"][-1].update(luz="noite"), "amanhecer"), (lambda d: [p.pop("forte", None) for p in d["trechos"]], "forte"),
+    (lambda d: d["trechos"][2].update(fala="palavra " * 30), "longo"), (lambda d: d.pop("traducao"), "traducao"), (lambda d: d["retencao"].update(resposta="isto não está no texto"), "")])
+def test_recusa_o_que_nao_sabe_fazer(change, word):
+    data = copy.deepcopy(GOOD)
+    change(data)
+    errors = salmos.check(data)
+    assert errors and any(word in e for e in errors)
+
+
+def test_do_escuro_para_a_luz():
+    data = json.loads(next(p for p in FILES if p.stem == "salmo-121").read_text(encoding="utf-8"))
+    line = salmos.times(data)
+    light = lambda t: float(salmos.mood(data, line, t)[0][:2].mean())  # noqa: E731
+    dark = next(a for p, (a, _) in zip(data["trechos"], line["trechos"]) if p["luz"] == "vale")
+    assert light(dark + 4) < .3 < light(line["total"] - 1)
+    assert all(salmos.mood(data, line, t)[1]["chuva"] == 0 for t in range(0, int(line["total"]), 3))   # sem tempestade, sem chuva
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_desenha_em_tela_cheia_com_texto_legivel(path):
+    for name in ("cv2", "cairocffi", "PIL"):
+        pytest.importorskip(name)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    stage = salmos.Palco(data, salmos.times(data))
+    assert min(stage.contrast) >= 4.5
+    middle = stage.line["trechos"][2][0] + 1
+    frame = stage.frame(middle)
+    assert frame.shape == (1080, 1920, 3) and np.abs(frame.astype(int) - stage.frame(middle + .5)).mean() > .1

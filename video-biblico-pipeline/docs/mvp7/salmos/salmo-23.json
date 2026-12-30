@@ -1,0 +1,83 @@
+{
+ "titulo": "Salmo 23: o vale que quase ninguém percebe",
+ "referencia": "Salmo 23:1-4",
+ "traducao": "Almeida Revista e Corrigida. Conferir a regra de citação da Sociedade Bíblica do Brasil antes de publicar.",
+ "cenario": "caminho",
+ "pessoa": "pastor",
+ "rebanho": true,
+ "semente": 0,
+ "retencao": {
+  "pergunta": "O que muda quando a paisagem escurece?",
+  "resposta": "No vale, passa a falar com Deus"
+ },
+ "trechos": [
+  {
+   "fala": "O Salmo 23 começa em paz.",
+   "luz": "dia",
+   "pausa": 0.4
+  },
+  {
+   "fala": "Pasto verde, água tranquila.",
+   "luz": "dia",
+   "pausa": 0.5
+  },
+  {
+   "fala": "Mas, no meio do caminho, a paisagem escurece.",
+   "luz": "entardecer",
+   "pausa": 1.0
+  },
+  {
+   "fala": "Quem escreve conhece ovelhas.",
+   "luz": "entardecer"
+  },
+  {
+   "fala": "A tradição diz que é Davi, o menino que cuidava do rebanho do pai.",
+   "luz": "noite",
+   "pausa": 0.4
+  },
+  {
+   "fala": "Ele sabe que, para chegar ao pasto, às vezes é preciso atravessar o escuro.",
+   "luz": "vale",
+   "pausa": 0.8
+  },
+  {
+   "fala": "E é ali que a oração muda.",
+   "luz": "vale",
+   "pausa": 0.5
+  },
+  {
+   "fala": "Antes, Davi falava sobre Deus: ele me guia.",
+   "luz": "vale",
+   "pausa": 0.6
+  },
+  {
+   "fala": "No vale, passa a falar com Deus.",
+   "luz": "luz",
+   "pausa": 1.0
+  },
+  {
+   "fala": "Ainda que eu andasse pelo vale da sombra da morte,",
+   "luz": "luz"
+  },
+  {
+   "fala": "não temeria mal algum,",
+   "luz": "luz"
+  },
+  {
+   "fala": "porque tu estás comigo.",
+   "luz": "luz",
+   "forte": true,
+   "pausa": 1.4
+  },
+  {
+   "fala": "Se hoje o seu dia está escuro, ore só esta parte:",
+   "luz": "amanhecer",
+   "pausa": 0.5
+  },
+  {
+   "fala": "tu estás comigo.",
+   "luz": "amanhecer",
+   "forte": true
+  }
+ ]
+}
