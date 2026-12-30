@@ -1,0 +1,103 @@
+"""Motor do MVP 7: regras de fato, licença, tempo de fala e procedência. Sem rede e sem modelo."""
+import json
+
+import pytest
+
+from scripts import mvp7_motor as cli
+from vbp import asset_registry
+from vbp.motor import cenas, texto, voz
+
+FACTS = [{"id": 1, "fato": "O polvo tem três corações", "trecho": "Octopuses have three hearts and blue blood", "fonte": "Octopus", "url": "https://x"}]
+
+
+def script(lines):
+    return {"tema": "polvo", "titulo": "Polvo", "trechos": [{"fala": x} for x in lines]}
+
+
+GOOD = ["O polvo tem três corações.", "E dois deles param de bater", "sempre que ele resolve nadar.", "Por isso ele prefere andar", "devagar pelo fundo do mar,", "usando os braços macios.",
+        "O sangue dele também surpreende:", "é azul como tinta de caneta.", "E quem deixa o sangue azul?", "O cobre, um metal comum.", "Ele carrega o ar pelo corpo", "melhor do que o ferro faria",
+        "na água muito gelada e escura.", "No fim, nadar cansa tanto o polvo", "que o coração prefere descansar."]
+
+
+def test_fato_precisa_existir_na_fonte():
+    page = {"texto": "Octopuses have three hearts and blue blood, says the text."}
+    facts = [{"fato": "certo", "trecho": "Octopuses have three hearts and blue blood"}, {"fato": "inventado", "trecho": "Octopuses can live for five hundred years"}, {"fato": "curto", "trecho": "three hearts"}]
+    assert [f["fato"] for f in texto.grounded(facts, [page])] == ["certo"]
+    assert texto.grounded("nada", [page]) == []
+
+
+def test_numeros_por_extenso_e_arredondados():
+    assert texto.numbers("trinta e cinco e depois dois mil e quinhentos, 3,8 cm, 2.500 e um polvo") == {35, 2500, 3, 4}
+    assert texto.numbers("um polvo e uma onda") == set()
+
+
+def test_roteiro_bom_passa_e_numero_solto_e_recusado():
+    facts = FACTS + [{"id": 2, "fato": "dois corações param", "trecho": "two hearts stop", "fonte": "x", "url": "x"}]
+    assert texto.check_script(script(GOOD), facts) == []
+    assert any("não estão nos fatos: 2" in e for e in texto.check_script(script(GOOD), FACTS))
+    assert any("por extenso" in e for e in texto.check_script(script(["O polvo tem 3 corações."] + GOOD[1:]), facts))
+    assert any("gancho" in e for e in texto.check_script(script(["O polvo é um bicho muito estranho que vive no mar."] + GOOD[1:]), facts))
+    assert texto.check_script({"trechos": "x"}, facts)
+
+
+@pytest.mark.parametrize("name,limits,expected", [
+    ("CC0", "", "CC0"), ("Public domain", "", "PUBLIC_DOMAIN"), ("CC BY 4.0", "", "CC_BY"), ("CC BY-SA 4.0", "", None), ("CC BY-NC 2.0", "", None), ("CC BY-ND 2.0", "", None),
+    ("GFDL", "", None), ("Copyrighted free use", "", None), ("CC BY 2.0", "personality", None), ("", "", None)])
+def test_so_entra_licenca_que_permite_monetizar(name, limits, expected):
+    got = cenas.licence({"LicenseShortName": {"value": name}, "Restrictions": {"value": limits}})
+    assert (got[0] if got else None) == expected
+
+
+def test_olho_recusa_texto_rosto_e_assunto_errado():
+    good = {"fit": 8, "beauty": 6, "text": False, "face": False, "wrong_subject": False}
+    assert cenas.accepted(good)
+    for change in ({"fit": 5}, {"beauty": 3}, {"text": True}, {"face": True}, {"wrong_subject": True}, {"fit": "alto"}):
+        assert not cenas.accepted(good | change)
+    assert not cenas.accepted({})
+
+
+def test_cada_palavra_recebe_tempo_mesmo_quando_ouvida_diferente():
+    spoken = script(["O mar sobe.", "A Lua puxa forte."])
+    heard = [{"palavra": w, "inicio": i * .5, "fim": i * .5 + .4} for i, w in enumerate("o mar sobe a rua puxa forte".split())]
+    rows = voz.align(spoken, heard, 3.6)
+    assert [len(r) for r in rows] == [3, 4]
+    flat = [w for r in rows for w in r]
+    assert flat[4]["palavra"] == "Lua" and flat[3]["fim"] <= flat[4]["inicio"] < flat[4]["fim"] <= flat[5]["inicio"]
+    assert all(a["inicio"] <= b["inicio"] for a, b in zip(flat, flat[1:]))
+    assert voz.match(spoken, heard) > .8
+
+
+def test_maquinas_dividem_todos_os_trechos():
+    assert sorted(sum((cli.share(14, f"{i}/4") for i in range(4)), [])) == list(range(14))
+    with pytest.raises(ValueError):
+        cli.share(4, "4/4")
+
+
+def test_credito_e_relatorio_dizem_o_que_e_gerado():
+    real = {"origem": "acervo", "titulo": "Octopus", "autor": "Ana", "licenca": "CC BY 4.0", "pagina": "https://c"}
+    data = script(["O mar.", "O polvo."]) | {"fatos": FACTS}
+    for part in data["trechos"]:
+        part["mostrar"] = "sea"
+    text = cli.report(data, {"nome": "Thiago"}, [real, {"origem": "gerada", "aprovada": False}], {"direitos": "ok"})
+    assert "1 reais e 1 geradas" in text and "Ana — CC BY 4.0" in text and "não aprovou" in text and "sintético" in text
+    assert cli.srt([[0.25, 1.5, "Oi"]]).startswith("1\n00:00:00,250 --> 00:00:01,500\nOi")
+
+
+def test_dossie_do_acervo_aceita_a_situacao_de_cada_origem():
+    assert {"CC0", "CC_BY", "PUBLIC_DOMAIN", "GENERATED"} <= asset_registry.RIGHTS
+
+
+def test_legenda_e_cortes_seguem_a_fala():
+    pytest.importorskip("cv2")
+    from vbp.motor import montagem
+    data = script(["O mar sobe.", "A Lua puxa a água com muita força, todo santo dia."])
+    words = [w for p in data["trechos"] for w in p["fala"].split()]
+    heard = [{"palavra": w, "inicio": i * .4, "fim": i * .4 + .35} for i, w in enumerate(words)]
+    spoken = {"duracao": len(words) * .4, "palavras": voz.align(data, heard, len(words) * .4)}
+    line = montagem.timeline(data, spoken)
+    assert line["inicios"][0] == 0 and abs(line["inicios"][1] - (montagem.LEAD + 1.2 - .12)) < .01
+    assert abs(sum(montagem.needs(data, spoken)) - line["total"]) < .05
+    rows = montagem.captions(data, spoken)
+    assert " ".join(w for r in rows for w, _ in r["palavras"]) == " ".join(words)
+    assert all(a["fim"] <= b["inicio"] + 1e-6 for a, b in zip(rows, rows[1:]))
+    assert json.dumps(rows)

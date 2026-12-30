@@ -1,0 +1,313 @@
+"""Busca de cenas em acervos com acesso oficial para programas: NASA e Wikimedia Commons.
+
+Só entra domínio público, CC0 e CC BY. Mixkit fica fora: os termos proíbem baixar por robô. O computador compara imagem e
+descrição; depois um modelo com visão olha cada escolhida. Sem cena boa, a imagem é gerada e marcada como gerada.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import html
+import io
+import json
+import re
+import subprocess
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from .texto import AGENT, ask, get_json
+
+W, H = 1920, 1080
+THIRD_PARTY = re.compile(r"courtesy|copyright|©|getty|\bESA\b|\bJAXA\b|shutterstock|all rights reserved", re.I)
+BAD_TITLE = re.compile(r"\b(diagram|chart|map|logo|schematic|poster|stamp|coat of arms|flag|icon|painting|drawing|engraving|illustration|screenshot|interview|briefing|"
+                       r"press conference|podcast|lecture|this week|episode|trailer|live)\b", re.I)
+STYLE = "photorealistic documentary film still, natural light, true-to-life colors, sharp detail, wide 16:9 framing, no text"
+
+
+def fetch(url: str, limit: int = 60_000_000) -> bytes:
+    url = urllib.parse.quote(url.replace("http://", "https://"), safe=":/~%?=&+,()'!*;@$")
+    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=180) as reply:
+        data = reply.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("arquivo grande demais")
+    return data
+
+
+def licence(meta: dict) -> tuple[str, str] | None:
+    """Traduz a licença do Commons. Devolve (situação, nome) ou None quando não serve para vídeo monetizado."""
+    name = re.sub(r"<[^>]+>", "", str(meta.get("LicenseShortName", {}).get("value", ""))).strip()
+    limits = str(meta.get("Restrictions", {}).get("value", "")).lower()
+    low = name.lower()
+    if any(x in limits for x in ("personality", "trademark", "insignia")) or re.search(r"\b(sa|nc|nd)\b|gfdl|fair use|non-?free", low):
+        return None
+    if low.startswith("cc0"):
+        return "CC0", name
+    if "public domain" in low or low.startswith("pd"):
+        return "PUBLIC_DOMAIN", name
+    if re.fullmatch(r"cc[ -]by[ -][\d.]+.*", low):
+        return "CC_BY", name
+    return None
+
+
+def clean(text: object) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", str(text or "")))).strip()
+
+
+def commons(query: str, kind: str, limit: int = 12) -> list[dict]:
+    prop = "videoinfo&viprop=url|size|mime|extmetadata|derivatives&viurlwidth=960" if kind == "video" else "imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960"
+    url = ("https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=%d&gsrsearch=%s&prop=%s"
+           % (limit, urllib.parse.quote(f"{query} filetype:{'video' if kind == 'video' else 'bitmap'}"), prop))
+    out = []
+    pages = (get_json(url).get("query") or {}).get("pages") or {}
+    for page in sorted(pages.values(), key=lambda p: p.get("index", 0)):
+        info = (page.get("videoinfo" if kind == "video" else "imageinfo") or [{}])[0]
+        rights, meta = licence(info.get("extmetadata") or {}), info.get("extmetadata") or {}
+        title = page.get("title", "").removeprefix("File:")
+        if not rights or BAD_TITLE.search(title) or info.get("width", 0) < 1280 or info.get("height", 0) < 700 or info.get("width", 0) < info.get("height", 1) * 1.15:
+            continue
+        row = {"id": "commons:" + title, "tipo": kind, "titulo": title, "autor": clean((meta.get("Artist") or {}).get("value"))[:160], "situacao": rights[0], "licenca": rights[1],
+               "pagina": info.get("descriptionurl", ""), "descricao": clean((meta.get("ImageDescription") or {}).get("value"))[:400], "miniatura": info.get("thumburl", "")}
+        if kind == "video":
+            files = [d for d in info.get("derivatives", []) if d.get("height") and "video" in d.get("type", "")]
+            fit = sorted((d for d in files if d["height"] >= 700), key=lambda d: (abs(d["height"] - 1080), d.get("bandwidth", 0)))
+            low = sorted((d for d in files if d["height"] <= 480), key=lambda d: -d["height"])
+            if not fit or not 4 <= float(info.get("duration") or 0) <= 1500:
+                continue
+            row |= {"arquivo": fit[0]["src"], "leve": (low or fit)[0]["src"], "duracao": float(info["duration"])}
+        else:
+            row |= {"arquivo": re.sub(r"/960px-", "/3840px-", info["thumburl"]) if info["width"] > 3840 else info["url"]}
+        out.append(row)
+    return out
+
+
+def nasa(query: str, kind: str, limit: int = 10) -> list[dict]:
+    out = []
+    items = get_json(f"https://images-api.nasa.gov/search?media_type={kind}&page_size={limit}&q=" + urllib.parse.quote(query))["collection"]["items"]
+    for item in items:
+        data = item["data"][0]
+        words = f"{data.get('title', '')} {data.get('description', '')} {data.get('photographer', '')} {data.get('secondary_creator', '')}"
+        if THIRD_PARTY.search(words) or BAD_TITLE.search(data.get("title", "")):
+            continue
+        files = [i["href"].replace("http://", "https://") for i in get_json("https://images-api.nasa.gov/asset/" + urllib.parse.quote(data["nasa_id"]))["collection"]["items"]]
+        pick = lambda *ends: next((f for e in ends for f in files if f.endswith(e)), None)
+        full = pick("~large.mp4", "~medium.mp4", "~orig.mp4") if kind == "video" else pick("~large.jpg", "~orig.jpg")
+        if not full:
+            continue
+        row = {"id": "nasa:" + data["nasa_id"], "tipo": kind, "titulo": clean(data.get("title")), "autor": clean(data.get("photographer") or data.get("secondary_creator") or "NASA")[:160],
+               "situacao": "PUBLIC_DOMAIN", "licenca": "NASA media, sem copyright em regra", "pagina": "https://images.nasa.gov/details/" + urllib.parse.quote(data["nasa_id"]),
+               "descricao": clean(data.get("description"))[:400], "arquivo": full, "miniatura": pick("~small.jpg", "~thumb.jpg", "~medium.jpg", "~large.jpg") or ""}
+        if kind == "video":
+            row["leve"] = pick("~mobile.mp4", "~small.mp4", "~preview.mp4") or full
+        out.append(row)
+    return out
+
+
+def duration(url: str) -> float:
+    try:
+        return float(subprocess.run(["ffprobe", "-v", "error", "-user_agent", AGENT["User-Agent"], "-show_entries", "format=duration", "-of", "csv=p=0", url],
+                                    capture_output=True, text=True, timeout=90).stdout.strip() or 0)
+    except (ValueError, subprocess.TimeoutExpired):
+        return 0.0
+
+
+def frame(source: str, at: float, target: Path, width: int = 448) -> bool:
+    try:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-user_agent", AGENT["User-Agent"], "-ss", f"{at:.2f}", "-i", source, "-frames:v", "1", "-vf", f"scale={width}:-2", str(target)],
+                       capture_output=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return False
+    return target.is_file() and target.stat().st_size > 900
+
+
+# ---------------------------------------------------------------- comparação de imagem e texto
+class Eyes:
+    """SigLIP 2 (Apache 2.0): diz quanto uma imagem combina com uma frase. Roda em processador comum."""
+
+    NEGATIVE = ["text, title card, logo or caption on screen", "a person talking to the camera, interview, close-up face", "a diagram, map, chart or drawing", "a blurry, dark or blank picture"]
+
+    def __init__(self) -> None:
+        import torch
+        from transformers import AutoModel, AutoProcessor
+        name = "google/siglip2-base-patch16-224"
+        self.torch, self.model, self.processor = torch, AutoModel.from_pretrained(name).eval(), AutoProcessor.from_pretrained(name)
+
+    def _unit(self, x):
+        x = getattr(x, "pooler_output", x)
+        return x / x.norm(dim=-1, keepdim=True)
+
+    def texts(self, lines: list[str]):
+        with self.torch.no_grad():
+            return self._unit(self.model.get_text_features(**self.processor(text=lines, padding="max_length", max_length=64, truncation=True, return_tensors="pt")))
+
+    def images(self, files: list[Path]):
+        from PIL import Image
+        with self.torch.no_grad():
+            return self._unit(self.model.get_image_features(**self.processor(images=[Image.open(f).convert("RGB") for f in files], return_tensors="pt")))
+
+
+def gather(script: dict, folder: Path) -> list[dict]:
+    """Junta candidatas de todas as buscas, com uma miniatura por imagem e oito quadros por vídeo."""
+    pool: dict[str, dict] = {}
+    for n, part in enumerate(script["trechos"]):
+        for query in part["buscas"][:2]:
+            for source in (commons, nasa):
+                for kind in ("video", "image"):
+                    try:
+                        found = source(query, kind)
+                    except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
+                        print("busca falhou:", query, source.__name__, kind, type(exc).__name__, flush=True)
+                        continue
+                    for row in found[:7]:
+                        pool.setdefault(row["id"], row | {"trechos": []})["trechos"].append(n)
+    folder.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for n, row in enumerate(pool.values()):
+        shots = []
+        if row["tipo"] == "video":
+            length = row.get("duracao") or duration(row["leve"])
+            if not 4 <= length <= 1500:
+                continue
+            row["duracao"] = length
+            points = [length * (k + .5) / 8 for k in range(8)] if length > 12 else [length * .3, length * .6]
+            for at in points:
+                target = folder / f"c{n:04d}-{at:.1f}.jpg"
+                if frame(row["leve"], at, target):
+                    shots.append({"em": round(at, 2), "arquivo": target.name})
+        elif row["miniatura"]:
+            try:
+                target = folder / f"c{n:04d}.jpg"
+                target.write_bytes(fetch(row["miniatura"], 8_000_000))
+                shots.append({"em": 0, "arquivo": target.name})
+            except Exception:  # noqa: BLE001
+                continue
+        if shots:
+            row["quadros"] = shots
+            rows.append(row)
+    print(len(rows), "candidatas,", sum(r["tipo"] == "video" for r in rows), "vídeos", flush=True)
+    return rows
+
+
+def rank(script: dict, rows: list[dict], folder: Path, eyes: Eyes | None = None, keep: int = 4) -> list[list[dict]]:
+    """Para cada trecho, as melhores candidatas; nenhuma cena fica com dois trechos."""
+    eyes = eyes or Eyes()
+    wanted = eyes.texts([p["mostrar"] for p in script["trechos"]])
+    against = eyes.texts(Eyes.NEGATIVE)
+    scored: list[tuple[float, int, int, float]] = []
+    for r, row in enumerate(rows):
+        try:
+            seen = eyes.images([folder / q["arquivo"] for q in row["quadros"]])
+        except Exception:  # noqa: BLE001 - miniatura quebrada
+            continue
+        match, poor = seen @ wanted.T, (seen @ against.T).max(dim=1).values
+        for n in range(len(script["trechos"])):
+            value = match[:, n] - .5 * poor.clamp(min=0)
+            best = int(value.argmax())
+            scored.append((float(value[best]) + (.02 if row["tipo"] == "video" else 0) + (.005 if n in row["trechos"] else 0), n, r, row["quadros"][best]["em"]))
+    out: list[list[dict]] = [[] for _ in script["trechos"]]
+    taken: set[int] = set()
+    for value, n, r, at in sorted(scored, reverse=True):
+        if r in taken or len(out[n]) >= keep:
+            continue
+        taken.add(r)
+        out[n].append({k: v for k, v in rows[r].items() if k not in ("quadros", "trechos")} | {"semelhanca": round(value, 4), "em": at})
+    return out
+
+
+# ---------------------------------------------------------------- escolha final
+def picture(path: Path) -> str:
+    from PIL import Image
+    small = io.BytesIO()
+    with Image.open(path) as image:
+        image = image.convert("RGB")
+        image.thumbnail((768, 768))
+        image.save(small, "JPEG", quality=88)
+    return "data:image/jpeg;base64," + base64.b64encode(small.getvalue()).decode("ascii")
+
+
+def approve(part: dict, theme: str, image: Path) -> dict:
+    answer = ask(f"This picture may illustrate one moment of a documentary about \"{theme}\". The narrator says (Portuguese): \"{part['fala']}\". Planned picture: \"{part['mostrar']}\".\n"
+                 "Judge the picture itself. Answer JSON only: {\"shows\": \"what is really visible, one short sentence\", \"fit\": 0 to 10, how well it illustrates the planned picture or the spoken line, "
+                 "\"beauty\": 0 to 10, as a full-screen film shot, \"text\": true if letters, captions, logos or watermarks are visible, \"face\": true if a recognizable person's face is prominent, "
+                 "\"wrong_subject\": true if it shows a different animal, object or place than planned}", 0, [picture(image)])
+    return answer if isinstance(answer, dict) else {}
+
+
+def accepted(view: dict) -> bool:
+    try:
+        return float(view["fit"]) >= 7 and float(view["beauty"]) >= 5 and not any(view.get(k) is True for k in ("text", "face", "wrong_subject"))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def steady(clip: Path) -> float:
+    """Segundo do primeiro corte dentro do trecho baixado; sem corte, a duração inteira."""
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(clip), "-vf", "select='gt(scene,0.25)',showinfo", "-f", "null", "-"], capture_output=True, text=True).stderr
+    cuts = [float(x) for x in re.findall(r"pts_time:([\d.]+)", log)]
+    return min([c for c in cuts if c > .1], default=duration(str(clip)))
+
+
+def download(row: dict, target: Path, need: float) -> Path | None:
+    """Baixa só o pedaço usado do vídeo, ou a imagem em alta. Vídeo com corte antes do tempo é recusado."""
+    if row["tipo"] == "image":
+        target = target.with_suffix(".jpg")
+        target.write_bytes(fetch(row["arquivo"]))
+        return target
+    target = target.with_suffix(".mp4")
+    room = max(0.0, float(row["duracao"]) - need - .3)
+    for start in dict.fromkeys(round(min(room, max(0.0, row["em"] + shift)), 2) for shift in (-need / 2, -.2, -need)):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-user_agent", AGENT["User-Agent"], "-ss", f"{start:.2f}", "-i", row["arquivo"], "-t", f"{need + .2:.2f}", "-an", "-vf",
+                        f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", str(target)],
+                       capture_output=True, timeout=600)
+        if target.is_file() and target.stat().st_size > 20_000 and steady(target) >= need - .4:
+            row["usado"] = [start, round(start + need, 2)]
+            return target
+    target.unlink(missing_ok=True)
+    return None
+
+
+def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: float) -> dict:
+    """Olha as candidatas do trecho, uma a uma, e fica com a primeira aprovada."""
+    part, seen = script["trechos"][n], []
+    folder.mkdir(parents=True, exist_ok=True)
+    for k, row in enumerate(options[n]):
+        try:
+            file = download(row, folder / f"t{n:02d}-{k}", need)
+            if not file:
+                seen.append({"id": row["id"], "recusa": "corte no meio ou arquivo ruim"})
+                continue
+            still = folder / f"t{n:02d}-{k}-olho.jpg"
+            if not frame(str(file), need / 2 if row["tipo"] == "video" else 0, still, 896):
+                raise ValueError("sem quadro")
+            view = approve(part, script["tema"], still)
+            still.unlink(missing_ok=True)
+        except Exception as exc:  # noqa: BLE001 - candidata ruim não para o vídeo
+            seen.append({"id": row["id"], "recusa": f"{type(exc).__name__}: {exc}"[:160]})
+            continue
+        ok = accepted(view)
+        print(f"trecho {n + 1} {'ACEITA' if ok else 'recusa'} {row['id'][:70]} {view}", flush=True)
+        seen.append({"id": row["id"], "visto": view, "aceita": ok})
+        if ok:
+            final = folder / f"trecho-{n:02d}{file.suffix}"
+            file.replace(final)
+            return {"trecho": n, "origem": "acervo", "arquivo": final.name, "sha256": hashlib.sha256(final.read_bytes()).hexdigest(), **row, "olhadas": seen}
+        file.unlink(missing_ok=True)
+    return {"trecho": n, "origem": "gerar", "olhadas": seen}
+
+
+def draw(script: dict, n: int, folder: Path, server: str = "http://127.0.0.1:7860", tries: int = 2) -> dict:
+    """Sem cena real, desenha com o FLUX.2 klein local do Estúdio. Fica marcada como gerada."""
+    part, target, views = script["trechos"][n], folder / f"trecho-{n:02d}.png", []
+    prompt = f"{part['mostrar']}. {STYLE}"
+    for seed in range(tries):
+        body = {"prompt": prompt, "steps": 4, "width": 1152, "height": 640, "cfg_scale": 1, "seed": 11 + n * 10 + seed}
+        request = urllib.request.Request(server + "/sdapi/v1/txt2img", json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=2400) as reply:
+            target.write_bytes(base64.b64decode(json.loads(reply.read())["images"][0].split(",")[-1]))
+        view = approve(part, script["tema"], target)
+        views.append(view)
+        print(f"trecho {n + 1} gerada {view}", flush=True)
+        if accepted(view):
+            break
+    return {"trecho": n, "origem": "gerada", "tipo": "image", "arquivo": target.name, "sha256": hashlib.sha256(target.read_bytes()).hexdigest(), "situacao": "GENERATED",
+            "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0", "modelo": "FLUX.2-klein-4B Q4_0", "aprovada": accepted(views[-1]), "vistas": views}

@@ -1,0 +1,258 @@
+"""Pesquisa, fatos e roteiro.
+
+O modelo local escreve, mas não decide o que é verdade: cada fato precisa trazer o trecho exato da fonte, e o código
+confere se o trecho existe. Número que não está nos fatos não entra no roteiro.
+"""
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+import urllib.parse
+import urllib.request
+
+from ..llm import _post_json, extract_json
+
+AGENT = {"User-Agent": "Biblr/0.3 (https://github.com/Mayerikson/Biblr; motor MVP7)"}
+MODEL, OLLAMA = "gemma4:12b", "http://127.0.0.1:11434/v1"
+PALAVRAS, TRECHOS = (72, 108), (11, 17)
+NUMEROS = {"um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "quatro": 4, "cinco": 5, "seis": 6, "sete": 7, "oito": 8, "nove": 9, "dez": 10, "onze": 11,
+           "doze": 12, "treze": 13, "quatorze": 14, "catorze": 14, "quinze": 15, "vinte": 20, "trinta": 30, "quarenta": 40, "cinquenta": 50, "sessenta": 60,
+           "setenta": 70, "oitenta": 80, "noventa": 90, "cem": 100, "cento": 100, "duzentos": 200, "trezentos": 300, "quinhentos": 500, "mil": 1000}
+EXEMPLO = ("A Lua está indo embora. | Todo ano, ela fica quase quatro centímetros | mais longe da Terra. | Astronautas deixaram espelhos lá em cima, | "
+           "e cientistas medem a distância com laser. | E sabe quem está empurrando a Lua? | O mar. | As marés jogam a Lua para longe | e freiam a Terra. | "
+           "Por isso, os nossos dias estão ficando mais longos. | Um dia, ela vai parecer pequena demais | para cobrir o Sol. | Será o fim dos eclipses totais. | "
+           "Se você puder ver um, veja. | Eles não vão durar para sempre.")
+
+
+def fold(text: str) -> str:
+    text = unicodedata.normalize("NFD", text.lower())
+    return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in text if not unicodedata.combining(c))).strip()
+
+
+def get_json(url: str) -> dict:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as reply:
+        return json.loads(reply.read(8_000_000))
+
+
+def ask(prompt: str, temperature: float = .4, images: list[str] | None = None) -> object:
+    """Pergunta ao modelo local e devolve o JSON da resposta. Tenta duas vezes se vier quebrado."""
+    content = prompt if not images else [{"type": "text", "text": prompt}] + [{"type": "image_url", "image_url": {"url": i}} for i in images]
+    body = {"model": MODEL, "temperature": temperature, "reasoning_effort": "none", "response_format": {"type": "json_object"},
+            "messages": [{"role": "user", "content": content}]}
+    error: Exception | None = None
+    for _ in range(2):
+        try:
+            return extract_json(str(_post_json(OLLAMA + "/chat/completions", body, {}, timeout=2400)["choices"][0]["message"]["content"]))
+        except Exception as exc:  # noqa: BLE001 - uma resposta quebrada merece só mais uma chance
+            error = exc
+    raise RuntimeError(f"o modelo local não respondeu em JSON: {error}")
+
+
+# ---------------------------------------------------------------- fontes
+def wiki(lang: str, query: str, limit: int = 2) -> list[dict]:
+    base = f"https://{lang}.wikipedia.org/w/api.php?format=json&action=query&"
+    hits = get_json(base + "list=search&srlimit=%d&srsearch=%s" % (limit, urllib.parse.quote(query)))["query"]["search"]
+    pages = []
+    for hit in hits:
+        title = hit["title"]
+        data = get_json(base + "prop=extracts&explaintext=1&redirects=1&titles=" + urllib.parse.quote(title))["query"]["pages"]
+        text = next(iter(data.values())).get("extract", "")
+        text = re.split(r"\n==+ *(?:Ver também|Referências|Notas|Bibliografia|Ligações externas|See also|References|Notes|External links|Further reading) *==+", text)[0]
+        if len(text) > 400:
+            pages.append({"titulo": title, "url": f"https://{lang}.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_")), "texto": text})
+    return pages
+
+
+def excerpt(text: str, theme_words: set[str], size: int) -> str:
+    """Começo da página e, depois, os parágrafos que mais falam do tema, na ordem original."""
+    parts = [p.strip() for p in text.split("\n") if len(p.strip()) > 60]
+    if not parts:
+        return ""
+    chosen, used = {0}, len(parts[0])
+    rank = sorted(range(1, len(parts)), key=lambda i: (-sum(w in fold(parts[i]) for w in theme_words), i))
+    for i in rank:
+        if used + len(parts[i]) > size:
+            continue
+        chosen.add(i)
+        used += len(parts[i])
+    return "\n".join(parts[i] for i in sorted(chosen))[:size + 400]
+
+
+def research(theme: str) -> list[dict]:
+    plan = ask("Vou pesquisar na Wikipédia para um vídeo de curiosidade sobre este tema: \"" + theme + "\".\n"
+               "Responda só JSON: {\"pt\": [2 buscas curtas em português], \"en\": [2 buscas curtas em inglês], \"palavras\": [8 palavras-chave do assunto, 4 em português e 4 em inglês]}\n"
+               "A primeira busca de cada idioma é o nome do assunto principal, como título de enciclopédia.", .2)
+    keys = {w for k in plan.get("palavras", []) for w in fold(str(k)).split() if len(w) > 3} | {w for w in fold(theme).split() if len(w) > 4}
+    pages, seen = [], set()
+    for lang in ("pt", "en"):
+        for query in [str(q) for q in plan.get(lang, [])][:2]:
+            for page in wiki(lang, query):
+                if page["url"] not in seen:
+                    seen.add(page["url"])
+                    pages.append(page)
+    pages.sort(key=lambda p: -sum(fold(p["texto"]).count(w) for w in keys) / (len(p["texto"]) + 3000))
+    for page in pages:
+        page["resumo"] = excerpt(page["texto"], keys, 3600)
+    if not pages:
+        raise RuntimeError("nenhuma fonte encontrada para o tema")
+    return pages[:4]
+
+
+# ---------------------------------------------------------------- fatos
+def grounded(facts: object, pages: list[dict]) -> list[dict]:
+    """Fica só o fato cujo trecho existe na fonte citada, palavra por palavra."""
+    out = []
+    for fact in facts if isinstance(facts, list) else []:
+        if not isinstance(fact, dict):
+            continue
+        quote, text = fold(str(fact.get("trecho", ""))), str(fact.get("fato", "")).strip()
+        for n, page in enumerate(pages):
+            if len(quote.split()) >= 5 and text and quote in fold(page["texto"]):
+                out.append({"id": len(out) + 1, "fato": text, "trecho": str(fact["trecho"]).strip(), "fonte": n})
+                break
+    return out
+
+
+def find_facts(theme: str, pages: list[dict]) -> list[dict]:
+    facts: list[dict] = []
+    for page in pages:
+        answer = ask(f"Tema do vídeo: \"{theme}\".\nFonte ({page['titulo']}):\n<<<\n{page['resumo']}\n>>>\n"
+                     "Escolha até 5 fatos desta fonte que ajudem a contar o tema de um jeito surpreendente: a resposta do tema, a causa, um número marcante, a consequência.\n"
+                     "Ignore o que não tem relação com o tema. Se nada servir, devolva a lista vazia.\n"
+                     "Responda só JSON: {\"fatos\": [{\"fato\": \"o fato em português simples\", \"trecho\": \"a frase da fonte, copiada exatamente, no idioma dela\"}]}", .1)
+        facts += [{"fato": f["fato"], "trecho": f["trecho"], "fonte": page} for f in grounded(answer.get("fatos") if isinstance(answer, dict) else [], [page])]
+    out = [{"id": i + 1, "fato": f["fato"], "trecho": f["trecho"], "fonte": f["fonte"]["titulo"], "url": f["fonte"]["url"]} for i, f in enumerate(facts)]
+    if len(out) < 4:
+        raise RuntimeError(f"só {len(out)} fato(s) com prova na fonte; o tema precisa de mais")
+    return out
+
+
+# ---------------------------------------------------------------- roteiro
+def numbers(text: str) -> set[int]:
+    """Números do texto, em algarismo ou por extenso. Decimal vale também arredondado: 3,8 aceita 'quase quatro'."""
+    found: set[int] = set()
+    for raw in re.findall(r"\d+(?:[.,]\d+)*", text):
+        if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", raw):
+            found.add(int(re.sub(r"\D", "", raw)))
+        elif re.fullmatch(r"\d+[.,]\d+", raw):
+            whole = int(re.split(r"[.,]", raw)[0])
+            found |= {whole, whole + 1}
+        else:
+            found |= {int(n) for n in re.findall(r"\d+", raw)}
+    total, words = None, fold(text).split()
+    for i, word in enumerate([*words, ""]):
+        value = NUMEROS.get(word)
+        if value is not None and not (total is None and word in ("um", "uma")):
+            total = (total or 1) * 1000 if value == 1000 else (total or 0) + value
+        elif not (word == "e" and total is not None and i + 1 < len(words) and words[i + 1] in NUMEROS):
+            if total is not None:
+                found.add(total)
+            total = None
+    return found
+
+
+def check_script(data: object, facts: list[dict]) -> list[str]:
+    """Regras que o código confere sem opinião de modelo."""
+    parts = data.get("trechos") if isinstance(data, dict) else None
+    if not isinstance(parts, list) or not all(isinstance(p, dict) and str(p.get("fala", "")).strip() for p in parts):
+        return ["responda com a lista 'trechos', cada um com 'fala'"]
+    errors, lines = [], [str(p["fala"]).strip() for p in parts]
+    total = sum(len(line.split()) for line in lines)
+    if not PALAVRAS[0] <= total <= PALAVRAS[1]:
+        errors.append(f"o texto tem {total} palavras; precisa ter entre {PALAVRAS[0]} e {PALAVRAS[1]}")
+    if not TRECHOS[0] <= len(lines) <= TRECHOS[1]:
+        errors.append(f"são {len(lines)} trechos; precisam ser de {TRECHOS[0]} a {TRECHOS[1]}")
+    if len(lines[0].split()) > 9:
+        errors.append("o primeiro trecho é o gancho e precisa ter no máximo 9 palavras")
+    for line in lines:
+        if len(line.split()) > 13:
+            errors.append(f"trecho longo demais: '{line}'")
+        if re.search(r"\d", line):
+            errors.append(f"escreva os números por extenso: '{line}'")
+    if lines[-1][-1] not in ".!?":
+        errors.append("a última frase precisa terminar com ponto")
+    known = set().union(*(numbers(f["fato"] + " " + f["trecho"]) for f in facts)) if facts else set()
+    loose = numbers(" ".join(lines)) - known
+    if loose:
+        errors.append("números que não estão nos fatos: " + ", ".join(map(str, sorted(loose))))
+    for word in ("voce sabia", "inscreva", "curta o video", "deixe seu like", "neste video"):
+        if word in fold(" ".join(lines)):
+            errors.append(f"não use '{word}'")
+    if len({fold(line) for line in lines}) < len(lines):
+        errors.append("há trechos repetidos")
+    return errors
+
+
+def write_script(theme: str, facts: list[dict], tries: int = 5) -> dict:
+    listed = "\n".join(f"{f['id']}. {f['fato']}" for f in facts)
+    base = (f"Escreva a narração de um vídeo curto de curiosidade, em português do Brasil, sobre: \"{theme}\".\n\nUse somente estes fatos conferidos:\n{listed}\n\n"
+            "Como escrever:\n- Comece com uma frase curta e surpreendente, que já diga algo forte. Nada de saudação.\n- Frases curtas e faladas, como um bom contador de histórias.\n"
+            "- Um fato puxa o outro: a surpresa, por que isso acontece, uma pergunta no meio, a resposta que vira o jogo, a consequência.\n"
+            "- Termine com uma frase que a pessoa queira repetir para alguém, ligada ao começo.\n- Sem palavras técnicas sem explicação. Sem nomes difíceis. Sem exagero que os fatos não digam.\n"
+            f"- Entre 80 e 100 palavras no total, divididas em 12 a 16 trechos na ordem da fala. Cada trecho é um pedaço de 2 a 12 palavras com UMA imagem própria.\n- Números por extenso.\n\n"
+            f"Exemplo do ritmo, sobre outro assunto (a barra separa os trechos):\n{EXEMPLO}\n\n"
+            "Responda só JSON: {\"titulo\": \"título curto do vídeo\", \"trechos\": [{\"fala\": \"...\", \"fatos\": [números dos fatos usados, ou lista vazia], \"destaque\": \"a palavra mais forte do trecho\"}]}")
+    feedback, history = "", []
+    for attempt in range(tries):
+        data = ask(base + feedback, .5 + .1 * attempt)
+        errors = check_script(data, facts)
+        if not errors:
+            errors = doubts(data, facts)
+        history.append({"tentativa": attempt + 1, "erros": errors})
+        print("roteiro, tentativa", attempt + 1, errors or "aceito", flush=True)
+        if not errors:
+            return {"titulo": str(data.get("titulo") or theme).strip(), "tema": theme, "trechos": data["trechos"], "tentativas": history}
+        feedback = "\n\nA versão anterior foi recusada:\n" + json.dumps([p.get("fala") for p in data.get("trechos", []) if isinstance(p, dict)] if isinstance(data, dict) else [], ensure_ascii=False) + \
+                   "\nCorrija isto e escreva de novo, inteiro:\n- " + "\n- ".join(errors[:6])
+    raise RuntimeError("o roteiro não passou nas regras: " + "; ".join(history[-1]["erros"]))
+
+
+def doubts(data: dict, facts: list[dict]) -> list[str]:
+    """Segunda leitura, com outro papel: procurar afirmação que os fatos não sustentam."""
+    lines = "\n".join(f"{i + 1}. {p['fala']}" for i, p in enumerate(data["trechos"]))
+    proof = "\n".join(f"{f['id']}. {f['fato']} (fonte: \"{f['trecho'][:260]}\")" for f in facts)
+    answer = ask("Você é um checador rigoroso. Compare a narração com os fatos.\n\nFatos:\n" + proof + "\n\nNarração, em trechos seguidos:\n" + lines +
+                 "\n\nAponte só erros reais: afirmação que contradiz os fatos, causa trocada, número ou coisa que os fatos não dizem. Perguntas, frases de ligação, conclusões óbvias e "
+                 "linguagem figurada comum são permitidas.\nResponda só JSON: {\"erros\": [{\"trecho\": número, \"motivo\": \"curto\"}]}", .1)
+    found = answer.get("erros") if isinstance(answer, dict) else []
+    out = []
+    for item in found if isinstance(found, list) else []:
+        try:
+            out.append(f"o trecho '{data['trechos'][int(item['trecho']) - 1]['fala']}' não se sustenta: {item['motivo']}")
+        except (KeyError, IndexError, TypeError, ValueError):
+            continue
+    return out
+
+
+def direct(script: dict) -> dict:
+    """Decide o que aparece em cada trecho, em inglês, que é a língua dos acervos."""
+    lines = "\n".join(f"{i + 1}. {p['fala']}" for i, p in enumerate(script["trechos"]))
+    answer = ask(f"You are the picture editor of a documentary about: \"{script['tema']}\". The Portuguese narration, cut in {len(script['trechos'])} consecutive parts:\n{lines}\n\n"
+                 "For EACH part choose one real, filmable image that a viewer would understand without words. Prefer concrete subjects that exist in public archives (animals, places, objects, "
+                 "nature, space, laboratories). No diagrams, no text, no famous people, no faces close to the camera. Never repeat the same image; vary wide shots and close-ups.\n"
+                 "Answer JSON only: {\"cenas\": [{\"trecho\": 1, \"mostrar\": \"one precise sentence describing the picture\", \"buscas\": [\"specific 2-3 word archive search\", \"broader 1-2 word search\"], "
+                 "\"numero\": null or {\"valor\": \"short figure spoken in this part, with unit, in Portuguese digits, e.g. 3,8 cm\", \"rotulo\": \"2 or 3 words in Portuguese\"}}]}", .4)
+    scenes = {int(s["trecho"]): s for s in answer.get("cenas", []) if isinstance(s, dict) and str(s.get("trecho", "")).isdigit()}
+    for i, part in enumerate(script["trechos"], 1):
+        scene = scenes.get(i)
+        if not scene or not str(scene.get("mostrar", "")).strip() or not scene.get("buscas"):
+            raise RuntimeError(f"faltou a cena do trecho {i}")
+        part["mostrar"], part["buscas"] = str(scene["mostrar"]).strip(), [str(b).strip() for b in scene["buscas"] if str(b).strip()][:3]
+        card = scene.get("numero")
+        part["numero"] = None
+        if isinstance(card, dict) and re.search(r"\d", str(card.get("valor", ""))) and len(str(card["valor"])) <= 14 and numbers(part["fala"]) & numbers(str(card["valor"])):
+            part["numero"] = {"valor": str(card["valor"]).strip(), "rotulo": str(card.get("rotulo", "")).strip()[:28]}
+    return script
+
+
+def make(theme: str) -> dict:
+    pages = research(theme)
+    print("fontes:", [p["titulo"] for p in pages], flush=True)
+    facts = find_facts(theme, pages)
+    for fact in facts:
+        print("fato", fact["id"], fact["fato"], "|", fact["fonte"], flush=True)
+    script = direct(write_script(theme, facts))
+    script["fatos"] = facts
+    script["fontes"] = [{"titulo": p["titulo"], "url": p["url"]} for p in pages]
+    return script
