@@ -1,5 +1,7 @@
 """Motor do MVP 7: regras de fato, licença, tempo de fala e procedência. Sem rede e sem modelo."""
 import json
+import shutil
+import subprocess
 
 import pytest
 
@@ -33,6 +35,19 @@ def test_fonte_que_responde_ao_tema_vem_primeiro():
               ("Octopus", "en", "Octopuses have three hearts: a systemic heart and two others that pump blood through the gills."))]
     got = texto.order(pages, {"heart", "blood", "gill", "octopus", "coracao", "polvo", "sangue"})
     assert got[0]["titulo"] == "Octopus" and "three hearts" in got[0]["resumo"]
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="precisa do FFmpeg")
+def test_cena_real_baixada_e_vista_e_aceita(monkeypatch, tmp_path):
+    source = tmp_path / "origem.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:d=8:r=30", "-pix_fmt", "yuv420p", str(source)], check=True)
+    monkeypatch.setattr(cenas, "picture", lambda path: str(path.stat().st_size))
+    monkeypatch.setattr(cenas, "ask", lambda *a, **k: {"fit": 9, "beauty": 8, "text": False, "face": False, "wrong_subject": False})
+    row = {"id": "commons:x", "tipo": "video", "arquivo": str(source), "duracao": 8.0, "em": 4.0, "situacao": "CC0", "licenca": "CC0", "pagina": "https://c"}
+    data = {"tema": "x", "trechos": [{"fala": "a", "mostrar": "b"}]}
+    got = cenas.pick(data, [[row]], 0, tmp_path / "cenas", 3.0)
+    assert got["origem"] == "acervo" and (tmp_path / "cenas" / got["arquivo"]).stat().st_size > 20_000 and got["usado"][1] - got["usado"][0] == 3.0
+    assert cenas.pick(data, [[]], 0, tmp_path / "cenas", 3.0)["origem"] == "gerar"
 
 
 def test_acervo_que_pede_para_parar_nao_e_chamado_de_novo(monkeypatch, tmp_path):

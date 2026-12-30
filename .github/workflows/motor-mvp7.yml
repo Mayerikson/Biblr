@@ -112,7 +112,7 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
-      matrix: {parte: [0, 1, 2, 3, 4, 5]}
+      matrix: {parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]}
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
@@ -124,18 +124,25 @@ jobs:
         with: {name: busca, path: video-biblico-pipeline/pasta}
       - uses: actions/download-artifact@v5
         with: {name: voz, path: video-biblico-pipeline/pasta/voz}
-      - run: |
+      - name: Este trecho existe?
+        id: ha
+        run: python3 -c "import json;print('sim=%s' % str(${{ matrix.parte }} < len(json.load(open('pasta/roteiro.json'))['trechos'])).lower())" >> "$GITHUB_OUTPUT"
+      - if: steps.ha.outputs.sim == 'true'
+        run: |
           pip install -q numpy opencv-python-headless
           bash scripts/studio-setup.sh base eyes
-      - run: python scripts/mvp7_motor.py cenas pasta --parte "${{ matrix.parte }}/6"
+      - if: steps.ha.outputs.sim == 'true'
+        run: python scripts/mvp7_motor.py cenas pasta --parte "${{ matrix.parte }}/17"
       - name: Desenhar o que não existe em acervo
+        if: steps.ha.outputs.sim == 'true'
         run: |
           if grep -lq '"origem": "gerar"' pasta/cenas/trecho-*.json; then
             sudo systemctl stop ollama 2>/dev/null || true
             bash scripts/studio-setup.sh images
-            python scripts/mvp7_motor.py desenhar pasta --parte "${{ matrix.parte }}/6"
+            python scripts/mvp7_motor.py desenhar pasta --parte "${{ matrix.parte }}/17"
           fi
       - uses: actions/upload-artifact@v4
+        if: steps.ha.outputs.sim == 'true'
         with: {name: "cenas-${{ matrix.parte }}", path: video-biblico-pipeline/pasta/cenas, retention-days: 14}
 
   montagem:

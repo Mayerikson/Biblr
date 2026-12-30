@@ -150,9 +150,14 @@ def shorter(query: str, words: int = 1) -> str:
     return " ".join([w for w in query.split() if len(w) > 3][:words]) or query
 
 
+def web(source: str) -> list[str]:
+    """Identificação do Biblr para os acervos. Arquivo local não aceita essa opção do FFmpeg."""
+    return ["-user_agent", AGENT["User-Agent"]] if source.startswith("http") else []
+
+
 def duration(url: str) -> float:
     try:
-        return float(subprocess.run(["ffprobe", "-v", "error", "-user_agent", AGENT["User-Agent"], "-show_entries", "format=duration", "-of", "csv=p=0", url],
+        return float(subprocess.run(["ffprobe", "-v", "error", *web(url), "-show_entries", "format=duration", "-of", "csv=p=0", url],
                                     capture_output=True, text=True, timeout=90).stdout.strip() or 0)
     except (ValueError, subprocess.TimeoutExpired):
         return 0.0
@@ -160,7 +165,7 @@ def duration(url: str) -> float:
 
 def frame(source: str, at: float, target: Path, width: int = 448) -> bool:
     try:
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-user_agent", AGENT["User-Agent"], "-ss", f"{at:.2f}", "-i", source, "-frames:v", "1", "-vf", f"scale={width}:-2", str(target)],
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *web(source), "-ss", f"{at:.2f}", "-i", source, "-frames:v", "1", "-vf", f"scale={width}:-2", str(target)],
                        capture_output=True, timeout=120)
     except subprocess.TimeoutExpired:
         return False
@@ -322,7 +327,7 @@ def download(row: dict, target: Path, need: float) -> Path | None:
     target = target.with_suffix(".mp4")
     room = max(0.0, float(row["duracao"]) - need - .3)
     for start in dict.fromkeys(round(min(room, max(0.0, row["em"] + shift)), 2) for shift in (-need / 2, -.2, -need)):
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-user_agent", AGENT["User-Agent"], "-ss", f"{start:.2f}", "-i", row["arquivo"], "-t", f"{need + .2:.2f}", "-an", "-vf",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *web(row["arquivo"]), "-ss", f"{start:.2f}", "-i", row["arquivo"], "-t", f"{need + .2:.2f}", "-an", "-vf",
                         f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", str(target)],
                        capture_output=True, timeout=600)
         if target.is_file() and target.stat().st_size > 20_000 and steady(target) >= need - .4:
@@ -341,6 +346,7 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
             file = download(row, folder / f"t{n:02d}-{k}", need)
             if not file:
                 seen.append({"id": row["id"], "recusa": "corte no meio ou arquivo ruim"})
+                print(f"trecho {n + 1} recusa {row['id'][:70]} corte no meio ou arquivo ruim", flush=True)
                 continue
             still = folder / f"t{n:02d}-{k}-olho.jpg"
             if not frame(str(file), need / 2 if row["tipo"] == "video" else 0, still, 896):
@@ -349,6 +355,7 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
             still.unlink(missing_ok=True)
         except Exception as exc:  # noqa: BLE001 - candidata ruim não para o vídeo
             seen.append({"id": row["id"], "recusa": f"{type(exc).__name__}: {exc}"[:160]})
+            print(f"trecho {n + 1} recusa {row['id'][:70]} {type(exc).__name__}: {str(exc)[:120]}", flush=True)
             continue
         ok = accepted(view)
         print(f"trecho {n + 1} {'ACEITA' if ok else 'recusa'} {row['id'][:70]} {view}", flush=True)
