@@ -122,6 +122,10 @@ def montar(script: dict, options: list[list[dict]], folder: Path, look=None, hoo
                 notes.append("A IA não gostou: " + motivo(view) + ".")
             if row["tipo"] == "image":
                 notes.append("Foto parada.")
+            if other := estranha(row, f"{part['mostrar']} {script['tema']}"):
+                notes.append(f"O arquivo é sobre {other}. Confira.")
+            if barras(folder / "miniaturas" / row["quadro"]):
+                notes.append("Tem barra preta na borda.")
             if (twin := used.get(serie(row))) is not None:
                 notes.append(f"Parecida com a cena {twin + 1}.")
             used.setdefault(serie(row), n)
@@ -159,8 +163,30 @@ def motivo(view: dict) -> str:
 
 
 def serie(row: dict) -> str:
-    """Fotos do mesmo ensaio costumam ter o mesmo autor e o mesmo título, mudando só o número."""
-    return texto.fold(f"{row.get('autor')} " + re.sub(r"\d+|\.\w{3,4}$", "", str(row.get("titulo"))))
+    """Cenas do mesmo ensaio ou da mesma gravação costumam repetir o começo do título e mudar só o número."""
+    return texto.fold(re.sub(r"\d+|\.\w{3,4}$", " ", str(row.get("titulo"))))[:42].strip()
+
+
+ASTROS = {"a Lua": r"\bmoon|\blunar\b", "Marte": r"\bmars\b|\bmartian\b", "Vênus": r"\bvenus\b", "Júpiter": r"\bjupiter\b", "Saturno": r"\bsaturn\b"}
+
+
+def estranha(row: dict, planned: str) -> str:
+    """O título do arquivo fala de outro astro que ninguém pediu. A IA que olha a miniatura confunde a Lua com o Sol."""
+    return next((name for name, words in ASTROS.items() if re.search(words, str(row.get("titulo")), re.I) and not re.search(words, planned, re.I)), "")
+
+
+def barras(path: Path) -> bool:
+    """Faixa preta dos dois lados, ou em cima e embaixo, com imagem clara logo ao lado."""
+    from PIL import Image, ImageStat
+    try:
+        with Image.open(path) as image:
+            image = image.convert("L").resize((200, 112))
+    except OSError:
+        return False
+    tone = lambda box: ImageStat.Stat(image.crop(box)).mean[0]
+    sides = max(tone((0, 0, 6, 112)), tone((194, 0, 200, 112))) < 10 and min(tone((20, 0, 40, 112)), tone((160, 0, 180, 112))) > 30
+    ends = max(tone((0, 0, 200, 5)), tone((0, 107, 200, 112))) < 10 and min(tone((0, 16, 200, 30)), tone((0, 82, 200, 96))) > 30
+    return sides or ends
 
 
 def marca(options: list[list[dict]]) -> str:
@@ -281,6 +307,8 @@ def folha_storyboard(board: dict, folder: Path) -> Path:
         page.picture(folder / "miniaturas" / scene["quadro"] if scene["quadro"] else None, 40, top, size)
         page.text(f"{scene['trecho'] + 1}. {scene['fala']}", 28, True, x=470, width=690)
         page.text(f"{scene['segundos']:.1f} s, começa em {start:.0f} s. {'Filmagem' if scene['tipo'] == 'video' else 'Foto' if scene['tipo'] else 'Desenho'}.", 22, color=Folha.SOFT, x=470, width=690)
+        if scene["titulo"]:
+            page.text("Arquivo: " + scene["titulo"][:90], 17, color=Folha.SOFT, x=470, width=690)
         for note in scene["avisos"]:
             page.text(note, 22, color=Folha.RED, x=470, width=690)
         start += scene["segundos"]

@@ -492,3 +492,19 @@ def test_wikipedia_ocupada_ganha_nova_chance(monkeypatch):
     monkeypatch.setattr(texto, "get_json", lambda url: {"error": {"code": "busy"}})
     with pytest.raises(RuntimeError, match="não respondeu"):
         texto.wiki("pt", "polvo")
+
+
+def test_storyboard_avisa_astro_trocado_mesma_gravacao_e_barra_preta(tmp_path):
+    from PIL import Image
+    from vbp.motor import previa
+    assert previa.estranha({"titulo": "Full Moon at KSC"}, "orange clouds at sunset") == "a Lua"
+    assert not previa.estranha({"titulo": "Full Moon at KSC"}, "the Moon over the sea")
+    assert previa.serie({"titulo": "Sun sets on Full Artemis II Stack at Launch Pad 39B"}) == previa.serie({"titulo": "Sun sets on Full Artemis II Stack at Launch Pad 39 (2)"})
+    assert previa.serie({"titulo": "What's Up: May 2021"}) != previa.serie({"titulo": "What's Up: July 2021"})
+    image = Image.new("RGB", (448, 252), (120, 90, 140))
+    image.save(tmp_path / "a.png")
+    image.paste((0, 0, 0), (0, 0, 24, 252))
+    image.paste((0, 0, 0), (424, 0, 448, 252))
+    image.save(tmp_path / "b.png")
+    Image.new("RGB", (448, 252), (4, 4, 8)).save(tmp_path / "noite.png")
+    assert [previa.barras(tmp_path / n) for n in ("a.png", "b.png", "noite.png")] == [False, True, False]
