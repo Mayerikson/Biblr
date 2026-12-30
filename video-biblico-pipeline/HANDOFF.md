@@ -9,6 +9,15 @@ BIBLR-MVP4-GENERATIVE-001 · IN-SCOPE · R$0. O Founder autorizou uma geração 
 - **NOT_RUN:** escuta do som, voz e integração ao motor. `independent: false`.
 - **Próxima ação única:** gerar elora-5 depois da renovação da cota, em 30/12/2026 por volta das 18h55.
 
+## 2026-12-30 · MVP4 · Primeira prévia feita inteira pelo Biblr
+
+- Execução 52660691162, cenas 7 e 11: 5 clipes, 19,3 s em 1080p, com movimento, voz e legenda, R$ 0. Rascunho `render-estudio-FAROL002-51475702738-52660691162`. **Nota do Founder: pendente.**
+- Kaggle: 11096 s para 5 clipes, cerca de 37 min por clipe de 4 s. Os 5 passaram na conferência automática (nitidez 0,32 a 0,40).
+- **Emendas:** sem salto nos três pontos conferidos por quadros e pela diferença entre quadros. Som em -17,3 LUFS, sem silêncio longo; não foi ouvido por pessoa.
+- **Defeitos vistos:** cena 7, os retratos mudam de forma e de imagem, e a chama encolhe; a voz diz que ela caminha até a caixa, mas ela já está lá. Cena 11, ela baixa os olhos para o lenço em vez de olhar o horizonte.
+- **Causa provável:** todos os clipes de uma cena recebem o mesmo texto de movimento, então a ação se repete. Correção proposta: um movimento por clipe, olhar definido pela narração e nenhuma manipulação de papel.
+- **Reaproveitar:** a voz VoxCPM2 e a trilha da PR #413 (MVP7), se o Founder aprovar. Dispensa a chave do Gemini.
+
 ## 2026-12-29 · MVP4 · Renderizador, primeira versão
 
 - `labs/mvp4/renderer.py` e `renderizador.yml`: do rascunho do Estúdio (roteiro, imagens, voz) ao vídeo com movimento. Uma etapa por execução; o pedido fica em `labs/mvp4/producao/pedido.toml`. Cada etapa para em um release em rascunho.
