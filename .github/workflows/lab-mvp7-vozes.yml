@@ -1,18 +1,14 @@
 name: Laboratório de vozes MVP 7
-# Compara modelos abertos no mesmo texto, sem chave e sem custo. Não publica nada.
+# Gera as falas do vídeo com a voz aprovada, sem chave e sem custo. Não publica nada.
 on:
   push:
     branches: ["lab/mvp7-vozes"]
-permissions: {contents: read}
 jobs:
-  voz:
+  falas:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {modelo: voxcpm, pacote: "voxcpm==2.0.3 torch==2.8.0 torchaudio==2.8.0 torchcodec==0.7.0"}
+    timeout-minutes: 90
+    permissions: {contents: write}  # lê e cria rascunhos, visíveis a quem tem acesso
+    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
@@ -20,24 +16,8 @@ jobs:
         with: {python-version: "3.12"}
       - run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          sudo apt-get update -q && sudo apt-get install -yq ffmpeg sox
-          python -m pip install -q "setuptools<81" soundfile ${{ matrix.pacote }} --extra-index-url https://download.pytorch.org/whl/cpu
-      - run: python video-biblico-pipeline/labs/mvp7/vozes.py ${{ matrix.modelo }} saida
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: "vozes-${{ matrix.modelo }}", path: saida, retention-days: 14}
-  rascunho:
-    needs: voz
-    if: always()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions: {contents: write, actions: read}  # só este trabalho; rascunho visível a quem tem acesso, como no Estúdio
-    steps:
-      - uses: actions/download-artifact@v5
-        with: {pattern: "vozes-*", path: vozes, merge-multiple: true}
-      - uses: actions/download-artifact@v5
-        if: github.event.before != ''
-        continue-on-error: true
-        with: {pattern: "vozes-*", path: vozes, merge-multiple: true, run-id: "52643025753", github-token: "${{ github.token }}"}
-      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
-        run: gh release create "vozes-mvp7-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" --title "Rascunho vozes MVP 7" --notes "Teste interno. Não publicar." vozes/*
+          python -m pip install -q "setuptools<81" soundfile voxcpm==2.0.3 torch==2.8.0 torchaudio==2.8.0 torchcodec==0.7.0 --extra-index-url https://download.pytorch.org/whl/cpu
+          mkdir -p pasta
+          gh release download vozes-mvp7-52644922003 -p voxcpm-homem.wav -O pasta/voz-narrador.wav
+      - run: python video-biblico-pipeline/scripts/mvp7_final.py falas pasta
+      - run: gh release create "falas-mvp7-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" --title "Rascunho falas MVP 7" --notes "Teste interno. Não publicar." pasta/falas/*
