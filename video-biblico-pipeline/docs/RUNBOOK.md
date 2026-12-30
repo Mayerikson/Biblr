@@ -1,6 +1,6 @@
 # Runbook — operação e problemas comuns
 
-> **Modo de encerramento do MVP 1:** não reexecutar DSS001 nem publicar. Exemplos abaixo documentam o runtime existente e só devem ser usados com workspace isolado, DRY_RUN, ativos próprios/autorizados e sem chamadas pagas. Para comandos de descoberta editorial existentes e a próxima fase, consulte [MVP1-CLOSURE-MVP2-PLAN.md](MVP1-CLOSURE-MVP2-PLAN.md).
+> **Modo de encerramento do MVP 1:** não reexecutar DSS001 nem publicar. Exemplos abaixo documentam o runtime existente e só devem ser usados com workspace isolado, DRY_RUN, ativos próprios/autorizados e sem chamadas pagas. Para comandos de descoberta editorial existentes e a próxima fase, consulte [MVP1-CLOSURE-MVP2-PLAN.md](planos-antigos/MVP1-CLOSURE-MVP2-PLAN.md).
 
 ## Rotina semanal sugerida (5–15 h)
 1. Atualizar a pauta (`data/pauta.csv`) e `import-pauta`.

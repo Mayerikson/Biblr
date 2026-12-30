@@ -678,5 +678,5 @@ Li o livro do Antares e listei todas as 397 PRs do Biblr e 139 do AVP por títul
 - [Estudo de oportunidades do MVP 3](https://github.com/Mayerikson/Biblr/blob/main/video-biblico-pipeline/docs/mvp3/sessions/SESSION-03-OPPORTUNITIES.md)
 - [Quadro atual e decisões do fundador](https://github.com/Mayerikson/ai-venture-powerhouse/blob/main/portfolio/EXECUTION_BOARD.md)
 - [Roadmap do portfólio para 2027](https://github.com/Mayerikson/ai-venture-powerhouse/blob/main/portfolio/ROADMAP-2027.md)
-- [Avaliação do Antares feita em 02/12](https://github.com/Mayerikson/Biblr/blob/main/video-biblico-pipeline/docs/ANTARES-INTEGRATION-ASSESSMENT.md)
+- [Avaliação do Antares feita em 02/12](https://github.com/Mayerikson/Biblr/blob/main/video-biblico-pipeline/docs/modelos/ANTARES-INTEGRATION-ASSESSMENT.md)
 - Framework Antares, Sandeco Macedo, PDF de 110 páginas, versão 0.2.5

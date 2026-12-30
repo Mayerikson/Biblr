@@ -184,15 +184,15 @@ Entrega canônica BIBLR-MVP4-GENERATIVE-001 ACTIVE (AVP FD-017); histórico MVP3
 
 ## 2026-12-24 — B3: rota gratuita da Charon para um episódio
 
-[Guia](docs/VOICE-PROFILE-CHARON.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Trazida da PR #164 só a parte de voz: rota `developer-free` com teto zero, autorização por episódio presa aos textos exatos e uma nova tentativa revisada por cena. Desligada por padrão. Primeira execução real da Kokoro no Windows do owner (Python 3.13): PASS técnico; notas 3, 3 e 3, abaixo do aceite de 4. Charon: 4,0 registrada em 10/12 e reafirmada pelo owner em 24/12, que autorizou um episódio original de até 60 s no plano gratuito, ciente do uso de dados. A PR #164 continua aberta; imagens, assinaturas e DSS001 não foram trazidos. Suíte completa PASS (contagem no PR). NOT_RUN: chamada real ao Gemini nesta entrega, cota da conta, gateway atualizado, envio LIVE. Direitos comerciais: pendentes. `independent: false`. Rollback: reverter o PR; a tabela nova do SQLite fica vazia e não afeta a versão anterior. Próxima ação única: escolher a história do episódio vertical e aprovar o roteiro.
+[Guia](docs/vozes/VOICE-PROFILE-CHARON.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Trazida da PR #164 só a parte de voz: rota `developer-free` com teto zero, autorização por episódio presa aos textos exatos e uma nova tentativa revisada por cena. Desligada por padrão. Primeira execução real da Kokoro no Windows do owner (Python 3.13): PASS técnico; notas 3, 3 e 3, abaixo do aceite de 4. Charon: 4,0 registrada em 10/12 e reafirmada pelo owner em 24/12, que autorizou um episódio original de até 60 s no plano gratuito, ciente do uso de dados. A PR #164 continua aberta; imagens, assinaturas e DSS001 não foram trazidos. Suíte completa PASS (contagem no PR). NOT_RUN: chamada real ao Gemini nesta entrega, cota da conta, gateway atualizado, envio LIVE. Direitos comerciais: pendentes. `independent: false`. Rollback: reverter o PR; a tabela nova do SQLite fica vazia e não afeta a versão anterior. Próxima ação única: escolher a história do episódio vertical e aprovar o roteiro.
 
 ## 2026-12-24 — B2: legenda visível e enquadramento
 
-[Guia](docs/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Novas opções em `[video]`, desligadas por padrão: `legenda_gravada` põe o texto na imagem e `enquadramento = "inteira"` mostra a foto toda sobre cor lisa. Reuso: SRT, divisão de legendas, fonte da thumbnail e render atual; sem dependência nova. Avaliado e rejeitado: filtro `subtitles` do FFmpeg, que depende de libass e de caminhos escapados no Windows, e fundo desfocado, já reprovado. Medido no Linux, 2 núcleos, material sintético: 30 s em 1080x1920 passam de 10 s para 14 a 16 s de processamento. Saída padrão idêntica à da main. Suíte completa PASS (contagem no PR). NOT_RUN: Windows, episódio vertical real, celular, avaliação artística. `independent: false`. Rollback: desligar as opções ou reverter o PR. Próxima ação única: owner instala a voz local e gera um episódio vertical real no PC.
+[Guia](docs/editorial/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001, IN-SCOPE, R$0. Novas opções em `[video]`, desligadas por padrão: `legenda_gravada` põe o texto na imagem e `enquadramento = "inteira"` mostra a foto toda sobre cor lisa. Reuso: SRT, divisão de legendas, fonte da thumbnail e render atual; sem dependência nova. Avaliado e rejeitado: filtro `subtitles` do FFmpeg, que depende de libass e de caminhos escapados no Windows, e fundo desfocado, já reprovado. Medido no Linux, 2 núcleos, material sintético: 30 s em 1080x1920 passam de 10 s para 14 a 16 s de processamento. Saída padrão idêntica à da main. Suíte completa PASS (contagem no PR). NOT_RUN: Windows, episódio vertical real, celular, avaliação artística. `independent: false`. Rollback: desligar as opções ou reverter o PR. Próxima ação única: owner instala a voz local e gera um episódio vertical real no PC.
 
 ## 2026-12-24 — B1: licença e relatório bloqueiam o envio LIVE
 
-[Guia](docs/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001 (AVP #73), IN-SCOPE, R$0. O `--live` agora recusa mídia gerada sem licença do modelo registrada para aquele arquivo, licença que proíbe uso comercial, e vídeo sem relatório próprio aprovado. O DRY_RUN lista as pendências. Reuso: `licencas.csv`, `assets_registry.json`, registro ao lado da mídia e `relatorio.json`; nenhum serviço, dependência ou módulo novo. Pesquisa externa: não se aplica. Linux: suíte completa PASS (contagem no PR). NOT_RUN: Windows, envio real ao YouTube, avaliação artística. Limite: confere registros, não o direito em si; o relatório é um arquivo local e pode ser editado por quem usa a máquina. `independent: false`. Rollback: reverter o PR. Próxima ação única: B2, legenda visível e enquadramento.
+[Guia](docs/editorial/EPISODE-QUALITY.md). Entrega ativa: BIBLR-ENGINE-HOMOLOGATION-001 (AVP #73), IN-SCOPE, R$0. O `--live` agora recusa mídia gerada sem licença do modelo registrada para aquele arquivo, licença que proíbe uso comercial, e vídeo sem relatório próprio aprovado. O DRY_RUN lista as pendências. Reuso: `licencas.csv`, `assets_registry.json`, registro ao lado da mídia e `relatorio.json`; nenhum serviço, dependência ou módulo novo. Pesquisa externa: não se aplica. Linux: suíte completa PASS (contagem no PR). NOT_RUN: Windows, envio real ao YouTube, avaliação artística. Limite: confere registros, não o direito em si; o relatório é um arquivo local e pode ser editado por quem usa a máquina. `independent: false`. Rollback: reverter o PR. Próxima ação única: B2, legenda visível e enquadramento.
 
 ## 2026-12-24 — Estúdio autônomo, autonomia com limites e auditoria do MVP 2
 
@@ -200,7 +200,7 @@ Entrega canônica BIBLR-MVP4-GENERATIVE-001 ACTIVE (AVP FD-017); histórico MVP3
 
 ## 2026-12-23 — Relatório por episódio, thumbnail, títulos e acentuação
 
-[Guia](docs/EPISODE-QUALITY.md). Todo render gera `relatorio.json/.md` (qualidade, custo estimado, procedência, desempenho). Thumbnail com ajuste de texto e até 3 candidatas; títulos alternativos opcionais; repetibilidade com `episode-report`; roteiro sem acento volta ao LLM. Corrigido: erro da Cloudflare perdia o motivo. Linux: regressão PASS (contagem no PR). NOT_RUN: Windows local, provedores reais, avaliação artística, CTR. `independent: false`. R$0. Próxima ação: owner roda um episódio real e confere `relatorio.md`.
+[Guia](docs/editorial/EPISODE-QUALITY.md). Todo render gera `relatorio.json/.md` (qualidade, custo estimado, procedência, desempenho). Thumbnail com ajuste de texto e até 3 candidatas; títulos alternativos opcionais; repetibilidade com `episode-report`; roteiro sem acento volta ao LLM. Corrigido: erro da Cloudflare perdia o motivo. Linux: regressão PASS (contagem no PR). NOT_RUN: Windows local, provedores reais, avaliação artística, CTR. `independent: false`. R$0. Próxima ação: owner roda um episódio real e confere `relatorio.md`.
 
 ## 2026-12-23 — Piloto automático e voz local
 
@@ -410,15 +410,15 @@ BIBLR-MVP2-MOTION-001 ACTIVE, WIP=1, R$0. ICS pausado, PIA congelado. MVP1 prese
 
 ---
 
-> **Checkpoint vigente de produto (19/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/MVP1-CLOSURE-MVP2-PLAN.md). PR #165, PR #166, PR #167, AVP PR #39 e AVP PR #40 estão merged; o WIP=1 canônico é BIBLR-MVP2-MOTION-001. ICS permanece pausado; PIA congelado. O MVP 1 ilustrado está congelado; não concluir DSS001.
+> **Checkpoint vigente de produto (19/12/2026):** [encerramento MVP 1 / direção MVP 2](docs/planos-antigos/MVP1-CLOSURE-MVP2-PLAN.md). PR #165, PR #166, PR #167, AVP PR #39 e AVP PR #40 estão merged; o WIP=1 canônico é BIBLR-MVP2-MOTION-001. ICS permanece pausado; PIA congelado. O MVP 1 ilustrado está congelado; não concluir DSS001.
 
-> **Auditoria de inteligência global (19/12/2026):** [GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md](docs/GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md) concluiu que CSV e RSS são complementares. A proposta adiciona dataset público BigQuery para descoberta ampla, fontes locais e uma identidade canônica de tópicos por mercado/idioma. Nenhum runtime ou provedor foi ativado.
-> **Fundação de oportunidade editorial (19/12/2026):** [EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md](docs/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md) define os dois modos (descoberta e tema do owner), score consultivo, confiança/cobertura separadas, experimentos falsificáveis e aprendizado. Score não é probabilidade de viralização; métricas YouTube API permanecem isoladas por política. Auditoria transversal específica: Biblr, ICS, PIA e AVP; ICS pausado, PIA congelado, Biblr MVP2 WIP=1 ativo.
+> **Auditoria de inteligência global (19/12/2026):** [GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md](docs/historico/GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md) concluiu que CSV e RSS são complementares. A proposta adiciona dataset público BigQuery para descoberta ampla, fontes locais e uma identidade canônica de tópicos por mercado/idioma. Nenhum runtime ou provedor foi ativado.
+> **Fundação de oportunidade editorial (19/12/2026):** [EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md](docs/editorial/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md) define os dois modos (descoberta e tema do owner), score consultivo, confiança/cobertura separadas, experimentos falsificáveis e aprendizado. Score não é probabilidade de viralização; métricas YouTube API permanecem isoladas por política. Auditoria transversal específica: Biblr, ICS, PIA e AVP; ICS pausado, PIA congelado, Biblr MVP2 WIP=1 ativo.
 
 
 > **Checkpoint de dados:** o SQLite foi verificado em modo somente leitura e exportado sem caminhos locais, cache ou segredos: [checkpoint atual](docs/checkpoints/CURRENT.md) e [snapshot JSON](docs/checkpoints/DSS001-operational-checkpoint-2026-12-18.json). O banco não contém tabelas/snapshots de Trends nem feeds/entradas de Alerts; M2-01B está BLOCKED por ausência de sinais. O MP4 não foi anexado nem inspecionado.
 
-> **Execução:** seguir o [modelo GitHub-first](docs/REMOTE-FIRST-OPERATING-MODE.md). O owner autorizou branches, commits, PRs, CI, correções e checkpoints sem custo dentro do roadmap. Merge apenas com critérios atendidos, CI verde e sem decisão humana pendente. Custos, ativações externas, publicação, segredos, direitos e mudanças destrutivas continuam sob autorização específica.
+> **Execução:** seguir o [modelo GitHub-first](docs/arquitetura/REMOTE-FIRST-OPERATING-MODE.md). O owner autorizou branches, commits, PRs, CI, correções e checkpoints sem custo dentro do roadmap. Merge apenas com critérios atendidos, CI verde e sem decisão humana pendente. Custos, ativações externas, publicação, segredos, direitos e mudanças destrutivas continuam sob autorização específica.
 
 ## 1. Resumo em 30 segundos
 
@@ -474,12 +474,12 @@ MVP4 — [Lote 2 em revisão](docs/mvp4/M4-03-CHARACTERS.md), sem ativação do 
 
 ### M2-01 — manifesto versionado e preflight (19/12/2026)
 
-PR #171 merged; CI pós-merge #2321 SUCCESS. [Manifesto e auditoria transversal](docs/INTELLIGENCE-REGISTRY-MANIFEST-V1.md) adicionam validação local com hash, sinais bloqueados/ausentes, integração opt-in ao relatório topics e separação da triagem legada. 14 testes focados PASS; CI integral desta entrega pendente. [Ciclo obrigatório](docs/DEVELOPMENT-CYCLE.md) aplica a autorização reconfirmada. Próxima ação única: ligar RSS/CSV existentes ao contrato Observation com proveniência; dados reais ainda bloqueados. Sem custo, publicação ou segundo WIP.
+PR #171 merged; CI pós-merge #2321 SUCCESS. [Manifesto e auditoria transversal](docs/temas-e-fontes/INTELLIGENCE-REGISTRY-MANIFEST-V1.md) adicionam validação local com hash, sinais bloqueados/ausentes, integração opt-in ao relatório topics e separação da triagem legada. 14 testes focados PASS; CI integral desta entrega pendente. [Ciclo obrigatório](docs/DEVELOPMENT-CYCLE.md) aplica a autorização reconfirmada. Próxima ação única: ligar RSS/CSV existentes ao contrato Observation com proveniência; dados reais ainda bloqueados. Sem custo, publicação ou segundo WIP.
 
 
 ### P0 — Source / Canonical Topic Registry (19/12/2026)
 
-Contratos offline imutáveis e envelope de observação implementados em `vbp/intelligence_registry.py`; [registro de decisão, auditoria transversal e testes](docs/INTELLIGENCE-REGISTRY-P0.md). Sete testes unitários e compileall PASS; suite completa local NOT_RUN (checkout TLS / pytest indisponível), CI pendente. Sem persistência, coleta, ranking real, custo, aprovação ou ativação. Fonte não homologada continua inelegível para composição; MVP 1 congelado. Próxima ação única: conectar manifestos versionados ao relatório offline M2-01, bloqueando sinais não revisados ou ambíguos.
+Contratos offline imutáveis e envelope de observação implementados em `vbp/intelligence_registry.py`; [registro de decisão, auditoria transversal e testes](docs/temas-e-fontes/INTELLIGENCE-REGISTRY-P0.md). Sete testes unitários e compileall PASS; suite completa local NOT_RUN (checkout TLS / pytest indisponível), CI pendente. Sem persistência, coleta, ranking real, custo, aprovação ou ativação. Fonte não homologada continua inelegível para composição; MVP 1 congelado. Próxima ação única: conectar manifestos versionados ao relatório offline M2-01, bloqueando sinais não revisados ou ambíguos.
 
 
 ### Continuidade técnica — Research Intelligence e captura DSS001 (2026-12-16)
@@ -781,7 +781,7 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 - NOT_RUN: revisão editorial humana e homologação visual final do DSS001,
   chamadas LIVE e produção de mídia do DSS001. `independent: false`.
 - Próxima ação: revisar os cinco fallbacks e a integração pela interface do PR.
-  O contrato e a procedência estão em [CVI híbrido](docs/CVI-HIBRIDO.md).
+  O contrato e a procedência estão em [CVI híbrido](docs/visual/CVI-HIBRIDO.md).
 
 ## 4.8 Triagem do Diretor de Arte e propostas DSS001
 
@@ -878,37 +878,37 @@ As funcionalidades descritas como arquitetura-alvo dependem de implementacao.
 
 - A referência vocal é selada na seleção e verificada antes da consulta ao cache. A autorização de produção continua bloqueada no transporte remoto.
 - Validação local com rede bloqueada: 50 testes focados, 386 testes na suíte completa e duas demos sintéticas, todos PASS. TTS real e validação do original Windows NOT_RUN.
-- Antes de usar um perfil legado, revisar explicitamente o original e seus direitos. Consulte o [relatório de segurança](docs/VOICE-LAB-SEGURANCA.md).
+- Antes de usar um perfil legado, revisar explicitamente o original e seus direitos. Consulte o [relatório de segurança](docs/vozes/VOICE-LAB-SEGURANCA.md).
 
 ### Configuração explícita e inspeção do Charon
 
 - Base `6d37130`. Use `voice inspect-charon --library <biblioteca>` em modo somente leitura. A opção Charon fica em `config/pipeline.charon.example.toml`. O modelo efetivo e a voz são verificados na preparação. A síntese remota permanece bloqueada.
-- Originais Windows indisponíveis no Cloud. Nenhum dos 221 WAVs correspondeu ao digest registrado. A homologação original continua NOT_RUN. Veja o [relatório e procedimento Windows](docs/VOICE-LAB-HOMOLOGACAO.md).
+- Originais Windows indisponíveis no Cloud. Nenhum dos 221 WAVs correspondeu ao digest registrado. A homologação original continua NOT_RUN. Veja o [relatório e procedimento Windows](docs/vozes/VOICE-LAB-HOMOLOGACAO.md).
 - O trabalho cumulativo `b86c54a` segue separado e preservado. Os originais e documentos editoriais DSS001 ficaram intactos.
 
 ### Auditoria final do Charon
 
 - Evidência Windows recebida para referência PCM24 mono a 48 kHz, com 18,74 s e SHA-256 esperado. O selo segue NOT_RUN.
 - A branch do PR #78 incorpora o orçamento cumulativo já implementado em `b86c54a`. O Charon agora exige auditoria atrelada ao digest e fonte canônica na seleção. O transporte remoto continua bloqueado.
-- Submeter o [relatório de auditoria](docs/VOICE-LAB-AUDITORIA-FINAL.md) à revisão humana. Selo, procedência de mastering e direitos reais permanecem pendentes.
+- Submeter o [relatório de auditoria](docs/vozes/VOICE-LAB-AUDITORIA-FINAL.md) à revisão humana. Selo, procedência de mastering e direitos reais permanecem pendentes.
 
 ### PR #78 — Correção dos quatro achados P1/P2
 
 - Destinos de fichas ancorados no diretório, commit por arquivo com registro de recuperação e serialização por perfil. Preservada a invalidação de direitos e selo.
 - FFmpeg usa a cópia verificada do áudio identificado no manifesto. O pipeline protege o episódio entre cache e render, e o SQLite bloqueia PASS concorrente enquanto houver reserva ativa.
-- Rede bloqueada: 60 testes focados e 419 na suíte passaram. Windows nativo NOT_RUN. PR aberto para revisão, sem merge. Veja [reproduções e recuperação](docs/VOICE-LAB-CORRECOES-P1-P2.md).
+- Rede bloqueada: 60 testes focados e 419 na suíte passaram. Windows nativo NOT_RUN. PR aberto para revisão, sem merge. Veja [reproduções e recuperação](docs/vozes/VOICE-LAB-CORRECOES-P1-P2.md).
 
 ### Voice Lab multiprovedor
 
 - Base do PR #78 em `6f1f99b`. Contrato compartilhado para Gemini, ElevenLabs, Fish e Google Cloud Chirp. O caminho de render, o ledger por episódio, o perfil Charon e os gates anteriores foram preservados.
 - Fish S3 Pro tem estimativa por byte UTF-8 baseada na tabela publicada. Chirp usa caracteres e SDK opcional com ADC. Tarifas Chirp e Gemini de janeiro de 2027 precisam de verificação antes de qualquer autorização futura. Transporte remoto continua bloqueado.
-- O benchmark aceita capturas locais e registra hashes, normalização e revisão humana. Consulte [arquitetura e homologação](docs/VOICE-LAB-MULTIPROVIDER.md) e [benchmark](docs/VOICE-LAB-BENCHMARK.md). Windows e provedores reais NOT_RUN.
+- O benchmark aceita capturas locais e registra hashes, normalização e revisão humana. Consulte [arquitetura e homologação](docs/vozes/VOICE-LAB-MULTIPROVIDER.md) e [benchmark](docs/vozes/VOICE-LAB-BENCHMARK.md). Windows e provedores reais NOT_RUN.
 - Evidência local offline: 80 testes focados e 430 na suíte final. Baseline: 419. Sem chamadas reais.
 
 ### PR #79 — Contagem de quadros WAV
 
 - O validador PCM compara o chunk `fact` aos quadros do payload `data` e recusa contagens incompatíveis ou ambíguas. O fluxo existente valida antes de publicar áudio ou sidecar.
-- Veja o [relatório técnico](docs/PR-79-WAV-FACT-FIX.md) para os testes offline e as reproduções. Nova auditoria independente e homologação do backend real continuam pendentes. Manter o PR bloqueado.
+- Veja o [relatório técnico](docs/historico/PR-79-WAV-FACT-FIX.md) para os testes offline e as reproduções. Nova auditoria independente e homologação do backend real continuam pendentes. Manter o PR bloqueado.
 
 
 ### Estado do PR #79 em 2026-12-16
@@ -1097,7 +1097,7 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 ## 18/12/2026 — Biblr Motion: prioridade e checkpoint de preparação
 
 - Prioridade vigente: MVP 2 cinematográfico / Biblr Motion. MVP 1 permanece congelado; não reabrir DSS001 nem repetir auditorias.
-- Documento canônico: [MVP1-CLOSURE-MVP2-PLAN.md](docs/MVP1-CLOSURE-MVP2-PLAN.md). Catálogo audiovisual: [BIBLR-MOTION-PRODUCTION-CATALOG.md](docs/BIBLR-MOTION-PRODUCTION-CATALOG.md).
+- Documento canônico: [MVP1-CLOSURE-MVP2-PLAN.md](docs/planos-antigos/MVP1-CLOSURE-MVP2-PLAN.md). Catálogo audiovisual: [BIBLR-MOTION-PRODUCTION-CATALOG.md](docs/visual/BIBLR-MOTION-PRODUCTION-CATALOG.md).
 - PR de documentação: [Biblr #165](https://github.com/Mayerikson/Biblr/pull/165), branch `docs/mvp1-closure-mvp2-cinematic-priority`, Draft. Esta atualização adiciona catálogo recuperado, cenários, estimativas, shortlist temática e gates M2-01 a M2-06. Nenhum runtime/teste/workflow foi alterado.
 - M2-01A (inspeção estática de código, CLI e documentação) concluído nesta atualização. M2-01B (comandos no workspace/SQLite local do owner) NOT_RUN; não há acesso ao workspace local nesta sessão. M2-01C (ranking temático por evidência) aguarda M2-01B.
 - Comandos locais de baixo risco: `python scripts\\vbp.py research profiles`; `python scripts\\vbp.py trends status`; `python scripts\\vbp.py trends report --target-month 2027-01 --limit 10`; `python scripts\\vbp.py alerts list`; `python scripts\\vbp.py topics report --profile biblr-biblical --target-month 2027-01 --limit 10`. Não coletam rede nem chamam LLM. Registrar saídas, status e cobertura; `no_data` não é demanda zero.
@@ -1144,7 +1144,7 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - PR #176 MERGED at d59a023bf667eaa89c300be7c46c6a4271e8d7d7; [post-merge CI #2341](https://github.com/Mayerikson/Biblr/actions/runs/50443368924) SUCCESS. BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE.
 - Actual Wikimedia public API HTTP 200 on 2026-12-19 08:15 BRT; original CC0 aggregate response and capture context retained. 7/7 daily observations, zero missing days; offline adapter PASS. Registry readiness BLOCKED: 7 blocked, 0 eligible, ZZ non-market, Rute alias unresolved, unknown coverage. No ranking, no score or source promotion. M2-01B partial technical evidence, production homologation BLOCKED; M2-01C NOT_RUN.
 - 43/43 focused tests PASS (including real-byte regression); compileall PASS; full local suite NOT_RUN (partial checkout); PR CI pending; independent review false. Transversal audit AVP/ICS/PIA/Biblr complete for this slice. No new cost, provider activation, database modification, content production or publication.
-- Next action: capture actual country-scoped Trends CSV/RSS with original provenance and coverage, run converter/readiness; source review still required. ICS paused, PIA frozen; MVP1/DSS001 preserved. Detailed record: [validation and audit](docs/WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md).
+- Next action: capture actual country-scoped Trends CSV/RSS with original provenance and coverage, run converter/readiness; source review still required. ICS paused, PIA frozen; MVP1/DSS001 preserved. Detailed record: [validation and audit](docs/temas-e-fontes/WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md).
 
 
 ## 15. 2026-12-19 — BigQuery Sandbox read-only evaluation prepared
@@ -1164,7 +1164,7 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 
 - Baseline main `250d846719ce7e2a4428448b7326a64a920273cc`; PR #180 merged; post-merge CI #2362 SUCCESS.
 - PR #181 introduces a provider-neutral read-only collector: Trends RSS, registered Alerts RSS/Atom, GDELT DOC JSON, Wikimedia Pageviews REST and GitHub REST repository search. It reuses existing collectors and SafeWebFetcher, and adds append-only source run/observation tables.
-- New CLI: `python scripts/vbp.py sources collect --source <source-id> ... --confirm-network`; inspect `python scripts/vbp.py sources status`. Query/page bounds, strict JSON and source-specific metrics are documented in [Source Ingestion Engine V1](docs/SOURCE-INGESTION-ENGINE-V1.md).
+- New CLI: `python scripts/vbp.py sources collect --source <source-id> ... --confirm-network`; inspect `python scripts/vbp.py sources status`. Query/page bounds, strict JSON and source-specific metrics are documented in [Source Ingestion Engine V1](docs/temas-e-fontes/SOURCE-INGESTION-ENGINE-V1.md).
 - No live network collection was run by CI; tests use synthetic payloads and injected fetchers. The per-run network confirmation is mandatory. No cron, recurring workflow, OAuth, cloud storage, deployment or provider activation was enabled.
 - All source rows remain UNVERIFIED/not_approved. GDELT and Wikimedia metrics are not audience demand; GitHub metrics are developer ecosystem signals; Google Trends traffic labels are not exact counts. No ranking.
 - Cross-audit: ICS remains paused and its provider gates remain intact; PIA frozen; AVP decision boundary unchanged. No code/data copied across repositories.
@@ -1180,7 +1180,7 @@ Nota de governança: o campo `--reviewer` registra a atribuição declarada no l
 - Added India-specific BigQuery Sandbox Top/Rising and region-inventory SQL. No query, export or live API call was performed. Country-targeted web search is still blocked by current no-card/R$0 provider constraints; no provider is activated.
 - No ICS, PIA or AVP repository was modified. AVP's machine-readable active-delivery YAML records Biblr WIP=1 active / ICS paused; its human-readable board remains stale from 12/15 and is recorded for a separate AVP documentation reconciliation.
 - Initial PR #181 head `36ddf1dea3644f9aeda8736f3da9be69cd54c731` CI run #2365 failed at `git diff --check` due trailing whitespace in the new engine document; no test assertion failure was reported. Revised head `cabd0c8e898c444a0d2f4e13fa15df89a52f2f29` run #2366 also found trailing whitespace in the audit document. Both Markdown files have been cleaned; exact-head CI must be rerun before merge.
-- Full findings and source references: [SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md](docs/SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).
+- Full findings and source references: [SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md](docs/temas-e-fontes/SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).
 
 
 ## 2026-12-19 — Source Ingestion Engine checkpoint
@@ -1201,14 +1201,14 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 
 ## 2026-12-20 — M2-01B: benchmark gratuito e recorte Brasil
 
-- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; baseline PR #181, `ab8e2ee29065674c04d331e3b1eb325f0e3ef480`, CI #2377 PASS. Benchmark documental: [matriz, gates e recorte](docs/M2-01B-FREE-SOURCE-BENCHMARK.md).
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; baseline PR #181, `ab8e2ee29065674c04d331e3b1eb325f0e3ef480`, CI #2377 PASS. Benchmark documental: [matriz, gates e recorte](docs/planos-antigos/M2-01B-FREE-SOURCE-BENCHMARK.md).
 - Wikimedia Pageviews e GDELT DOC selecionados para avaliação técnica de atenção e cobertura. Cota operacional DOC não verificada; bloqueio de chamadas mantido. Sem CSV como dependência, ranking ou implantação. A prova proposta limita a rodada a 4 chamadas, sem retry e com reserva prévia; esses limites ainda não estão implementados nesta PR.
 - Reuso: benchmark e orçamento do Biblr MVP 1, políticas SIRO/AVP e aprendizado sanitizado PIA. 60 testes offline e 26 subtestes PASS na base; nenhuma nova captura de dados, credencial, ativação ou gasto incremental.
 - Próxima ação (Biblr): validar e registrar a cota operacional da segunda API gratuita antes da rodada na nuvem.
 
 ## 2026-12-20 — M2-01B: piloto Brasil executável offline
 
-- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE. Base da PR #182: 620c8fa9f9d78efbe905e91b3ff212eadac2c2b1, CI #2379 PASS. [Recorte, controles e uso da CLI](docs/M2-01B-FREE-SOURCE-BENCHMARK.md).
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE. Base da PR #182: 620c8fa9f9d78efbe905e91b3ff212eadac2c2b1, CI #2379 PASS. [Recorte, controles e uso da CLI](docs/planos-antigos/M2-01B-FREE-SOURCE-BENCHMARK.md).
 - Novo sources pilot-plan gera quatro pedidos determinísticos e hashes; replay em fixtures reutiliza os conversores, reserva antes de cada leitura e interrompe a fonte em erro. Não carrega configuração, não abre SQLite e não faz rede. É um teto de replay, não reserva durável no provedor.
 - Verificado: suite Python 1.045 testes e 26 subtestes PASS; smoke pelo scripts/vbp.py com quatro fixtures, quatro tentativas offline e 0 chamadas de rede. git diff --check e compileall PASS. Independent: false. CI do novo commit pendente na preparação.
 - Reuso da auditoria Biblr/ICS/PIA/AVP da #182: casos fixos, reserva antecipada, escopo limitado e trilha com dados sanitizados. Não há alteração transversal, custo, deploy, credencial, produção ou publicação. M2-01B segue parcial, M2-01C NOT_RUN.
@@ -1229,7 +1229,7 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   credencial, homologação ou ranking.
 - Owner aprovou descoberta automática + parecer/comparação de pauta própria,
   override humano registrado e experimento mínimo no MVP 2. Critérios no
-  [roadmap editorial](docs/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md);
+  [roadmap editorial](docs/editorial/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md);
   aprendizado avançado futuro. Nenhuma implementação editorial iniciada.
 - [Registro da retomada](docs/checkpoints/MVP2-RETOMADA-2026-12-20.md).
   Biblr ACTIVE WIP=1; ICS pausado, PIA congelado; AVP read-only e

@@ -79,7 +79,7 @@ Entregável: roteiro e storyboard completos, revisáveis e aprováveis.
 
 ### Extensão transversal do marco 0.4.0 — Evidências, qualidade e segurança
 
-Esta extensão complementa o Marco 1 sem criar uma infraestrutura paralela. A especificação detalhada está em [`ARCHITECTURE-EXTENSION-0.4.0.md`](ARCHITECTURE-EXTENSION-0.4.0.md).
+Esta extensão complementa o Marco 1 sem criar uma infraestrutura paralela. A especificação detalhada está em [`ARCHITECTURE-EXTENSION-0.4.0.md`](../arquitetura/ARCHITECTURE-EXTENSION-0.4.0.md).
 
 - [ ] Criar contratos versionados de fontes, afirmações e citações por trecho/localizador.
 - [ ] Implementar ingestão segura e recuperação lexical local primeiro; avaliar embeddings somente com benchmark.
@@ -110,7 +110,7 @@ Entregável: narração aprovada e biblioteca de mídia preparada.
 
 ### Extensão planejada — Audio Post-Production Engine
 
-Especificação técnica: [`AUDIO-POST-PRODUCTION-ENGINE.md`](AUDIO-POST-PRODUCTION-ENGINE.md).
+Especificação técnica: [`AUDIO-POST-PRODUCTION-ENGINE.md`](../vozes/AUDIO-POST-PRODUCTION-ENGINE.md).
 
 Objetivo: complementar o Voice Lab com análise, tratamento e validação profissional de narrações, preservando o áudio original.
 

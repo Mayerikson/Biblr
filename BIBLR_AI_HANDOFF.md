@@ -254,17 +254,17 @@ Intelligence (direções de produto aprovadas; não implementadas)\
 **PRs relevantes:** #2 (consolidação 0.3.0), #4 (arquitetura agêntica), #6 (evolução estratégica).
 **Baseline técnico mais recente:** `video-biblico-pipeline/docs/BASELINE-TECHNICO.md`.
 
-> **Auditoria internacional — 19/12/2026:** [GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md](video-biblico-pipeline/docs/GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md) registra a arquitetura multimercado recomendada. Não escolher CSV ou RSS: combinar BigQuery Trends público, RSS atual, CSV histórico, Alerts/RSS e adaptadores locais (Baidu/Yandex/Naver/YouTube), com métricas separadas e sem somar índices incompatíveis. Nenhuma coleta externa foi ativada. Snapshot exportado após o `git pull` informado pelo owner; o terminal indicava `4581201`, mas o ZIP não contém metadados Git.
+> **Auditoria internacional — 19/12/2026:** [GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md](video-biblico-pipeline/docs/historico/GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md) registra a arquitetura multimercado recomendada. Não escolher CSV ou RSS: combinar BigQuery Trends público, RSS atual, CSV histórico, Alerts/RSS e adaptadores locais (Baidu/Yandex/Naver/YouTube), com métricas separadas e sem somar índices incompatíveis. Nenhuma coleta externa foi ativada. Snapshot exportado após o `git pull` informado pelo owner; o terminal indicava `4581201`, mas o ZIP não contém metadados Git.
 
- > **Checkpoint M2-01 (19/12/2026):** PR #171 merged; CI pós-merge #2321 SUCCESS. [Preflight de manifestos](video-biblico-pipeline/docs/INTELLIGENCE-REGISTRY-MANIFEST-V1.md) e [ciclo obrigatório](video-biblico-pipeline/docs/DEVELOPMENT-CYCLE.md) registram nova etapa. 14 testes focados PASS; CI integral nova pendente. Próxima ação: ligar proveniência RSS/CSV ao contrato Observation. Dados reais bloqueados; preserve MVP1 e WIP=1.
+ > **Checkpoint M2-01 (19/12/2026):** PR #171 merged; CI pós-merge #2321 SUCCESS. [Preflight de manifestos](video-biblico-pipeline/docs/temas-e-fontes/INTELLIGENCE-REGISTRY-MANIFEST-V1.md) e [ciclo obrigatório](video-biblico-pipeline/docs/DEVELOPMENT-CYCLE.md) registram nova etapa. 14 testes focados PASS; CI integral nova pendente. Próxima ação: ligar proveniência RSS/CSV ao contrato Observation. Dados reais bloqueados; preserve MVP1 e WIP=1.
 
 ------------------------------------------------------------------------
 
-> **Decisão posterior do owner — 18/12/2026:** [plano canônico MVP 2](video-biblico-pipeline/docs/MVP1-CLOSURE-MVP2-PLAN.md) e PR #165 substituem as direções históricas em conflito. PR #165 foi merged (commit 5f4f40248046c843a30945358aee581972ed82c2; CI #2243 SUCCESS). PR #166 — GitHub-first workflow e exportador seguro de SQLite — foi merged (commit 504543fd39bc74e0b92d77ba83f88ed4c363e17a; CI #2262 SUCCESS, 959 testes). AVP PR #39 foi merged (commit 775fe99aeaba5e0ec2b5213bc9172b3d8efa639a; CI #38 SUCCESS), tornando BIBLR-MVP2-MOTION-001 a entrega WIP=1 canônica; AVP PR #40 também foi merged (commit d817e62344a2db8c9975d9f701e13b2a7f28ab94; CI 6/6), atualizando o próximo gate M2-01 para BLOCKED por falta de dados. Biblr PR #167 foi merged (commit 34879404cd7671dcabba48c7621cdeae0e02e16b; CI #2276, 960 testes). ICS permanece pausado e PIA congelado. O MVP 1 ilustrado está congelado; não concluir DSS001.
+> **Decisão posterior do owner — 18/12/2026:** [plano canônico MVP 2](video-biblico-pipeline/docs/planos-antigos/MVP1-CLOSURE-MVP2-PLAN.md) e PR #165 substituem as direções históricas em conflito. PR #165 foi merged (commit 5f4f40248046c843a30945358aee581972ed82c2; CI #2243 SUCCESS). PR #166 — GitHub-first workflow e exportador seguro de SQLite — foi merged (commit 504543fd39bc74e0b92d77ba83f88ed4c363e17a; CI #2262 SUCCESS, 959 testes). AVP PR #39 foi merged (commit 775fe99aeaba5e0ec2b5213bc9172b3d8efa639a; CI #38 SUCCESS), tornando BIBLR-MVP2-MOTION-001 a entrega WIP=1 canônica; AVP PR #40 também foi merged (commit d817e62344a2db8c9975d9f701e13b2a7f28ab94; CI 6/6), atualizando o próximo gate M2-01 para BLOCKED por falta de dados. Biblr PR #167 foi merged (commit 34879404cd7671dcabba48c7621cdeae0e02e16b; CI #2276, 960 testes). ICS permanece pausado e PIA congelado. O MVP 1 ilustrado está congelado; não concluir DSS001.
 
 > **Checkpoint operacional — 19/12/2026:** [CURRENT.md](video-biblico-pipeline/docs/checkpoints/CURRENT.md) registra PR #165/#166 e AVP #39 merged. O SQLite original NÃO foi enviado ao repositório público; o snapshot JSON sanitizado está versionado. M2-01A (reconciliação estática de capacidades) está completa; M2-01B está BLOCKED porque o banco não contém tabelas/snapshots de Trends nem feeds/entradas de Alerts. M2-01C (shortlist) está NOT_RUN. O board do AVP foi atualizado pela PR #40. Próxima ação: obter CSV histórico do Trends ou autorização explícita para coleta pública gratuita. Não refazer auditorias concluídas.
 
-> **Modelo de execução vigente:** [GitHub-first operating model](video-biblico-pipeline/docs/REMOTE-FIRST-OPERATING-MODE.md). O owner autorizou execução autônoma de trabalho de engenharia sem custo dentro do roadmap: branches, commits, PRs, CI, correções e checkpoints. Merge pode ocorrer quando critérios e CI estiverem verdes e não houver decisão humana pendente. Gastos, ativações externas, publicação, credenciais, mudanças destrutivas, direitos e decisões editoriais reservadas continuam exigindo autorização específica.
+> **Modelo de execução vigente:** [GitHub-first operating model](video-biblico-pipeline/docs/arquitetura/REMOTE-FIRST-OPERATING-MODE.md). O owner autorizou execução autônoma de trabalho de engenharia sem custo dentro do roadmap: branches, commits, PRs, CI, correções e checkpoints. Merge pode ocorrer quando critérios e CI estiverem verdes e não houver decisão humana pendente. Gastos, ativações externas, publicação, credenciais, mudanças destrutivas, direitos e decisões editoriais reservadas continuam exigindo autorização específica.
 
 ## 1. Instruções para a próxima IA
 
@@ -1544,7 +1544,7 @@ não adaptar os fatos para combinar com o plano.
 - PR #176 MERGED at d59a023bf667eaa89c300be7c46c6a4271e8d7d7; [post-merge CI #2341](https://github.com/Mayerikson/Biblr/actions/runs/50443368924) SUCCESS. BIBLR-MVP2-MOTION-001 ACTIVE, IN-SCOPE.
 - Actual Wikimedia public API HTTP 200 on 2026-12-19 08:15 BRT; original CC0 aggregate response and capture context retained. 7/7 daily observations, zero missing days; offline adapter PASS. Registry readiness BLOCKED: 7 blocked, 0 eligible, ZZ non-market, Rute alias unresolved, unknown coverage. No ranking, no score or source promotion. M2-01B partial technical evidence, production homologation BLOCKED; M2-01C NOT_RUN.
 - 43/43 focused tests PASS (including real-byte regression); compileall PASS; full local suite NOT_RUN (partial checkout); PR CI pending; independent review false. Transversal audit AVP/ICS/PIA/Biblr complete for this slice. No new cost, provider activation, database modification, content production or publication.
-- Next action: capture actual country-scoped Trends CSV/RSS with original provenance and coverage, run converter/readiness; source review still required. ICS paused, PIA frozen; MVP1/DSS001 preserved. Detailed record: [validation and audit](video-biblico-pipeline/docs/WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md).
+- Next action: capture actual country-scoped Trends CSV/RSS with original provenance and coverage, run converter/readiness; source review still required. ICS paused, PIA frozen; MVP1/DSS001 preserved. Detailed record: [validation and audit](video-biblico-pipeline/docs/temas-e-fontes/WIKIMEDIA-REAL-SOURCE-VALIDATION-2026-12-19.md).
 
 
 ## 2026-12-19 — M2-01B BigQuery Sandbox query preparation
@@ -1566,7 +1566,7 @@ não adaptar os fatos para combinar com o plano.
 - No scheduled workflow, durable remote storage, OAuth, deployment, source promotion, ranking or cost. Each source remains UNVERIFIED/not_approved pending real payload, terms, coverage and reliability review.
 - Fresh transversal audit: ICS paused and authorization-gated; PIA frozen/auditor-only; AVP decision boundary preserved. No cross-repository writes.
 - Next: merge after CI; implement canonical query planner; then design private-safe scheduled execution and durable storage before requesting any recurring activation.
-- Design: [Source Ingestion Engine V1](video-biblico-pipeline/docs/SOURCE-INGESTION-ENGINE-V1.md).
+- Design: [Source Ingestion Engine V1](video-biblico-pipeline/docs/temas-e-fontes/SOURCE-INGESTION-ENGINE-V1.md).
 
 
 ## 2026-12-19 — Source Intelligence transversal audit and PR #181 correction
@@ -1577,12 +1577,12 @@ não adaptar os fatos para combinar com o plano.
 - India BigQuery Sandbox Top/Rising and region-inventory SQL added. No account, query or export executed. Full country-targeted web search remains blocked by no-card/R$0 constraints.
 - PIA remains frozen/read-only. AVP machine-readable active-delivery says Biblr active WIP=1 / ICS paused; human-readable ACTIVE-DELIVERY.md is stale from 12/15 and requires separate AVP reconciliation. No other repository changed.
 - PR #181 CI runs #2365/#2366 stopped at `git diff --check` because new Markdown docs contained trailing whitespace; no test assertion failure was reported. The docs have been cleaned; exact-head CI must be rerun before merge.
-- Detailed audit: [Source Ingestion Transversal Audit](video-biblico-pipeline/docs/SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).
+- Detailed audit: [Source Ingestion Transversal Audit](video-biblico-pipeline/docs/temas-e-fontes/SOURCE-INGESTION-TRANSVERSAL-AUDIT-2026-12-19.md).
 
 
 ## 2026-12-19 — Source Ingestion Engine checkpoint
 
-Current operational checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](video-biblico-pipeline/docs/SOURCE-INGESTION-CHECKPOINT-2026-12-19.md).
+Current operational checkpoint: [SOURCE-INGESTION-CHECKPOINT-2026-12-19.md](video-biblico-pipeline/docs/temas-e-fontes/SOURCE-INGESTION-CHECKPOINT-2026-12-19.md).
 
 PR #181 remains open and unmerged on `feat/source-ingestion-engine-v1`, head `07fc6af212c9065f78db0759ed3c7e02eb008acf`. Exact-head CI: `charon-windows` PASS, `authority-worker` PASS, `testes` FAIL (1 failed, 1033 passed, 26 subtests passed). The sole failure is `test_trends_market_limit`: curated-locale validation currently runs before the maximum-market-count guard. Next action is to move the count guard before locale validation, retain both checks, and rerun exact-head CI. Do not merge until all required checks pass.
 
@@ -1598,14 +1598,14 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
 
 ## 2026-12-20 — M2-01B: benchmark gratuito e recorte Brasil
 
-- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; baseline PR #181, `ab8e2ee29065674c04d331e3b1eb325f0e3ef480`, CI #2377 PASS. Benchmark documental: [matriz, gates e recorte](video-biblico-pipeline/docs/M2-01B-FREE-SOURCE-BENCHMARK.md).
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE; baseline PR #181, `ab8e2ee29065674c04d331e3b1eb325f0e3ef480`, CI #2377 PASS. Benchmark documental: [matriz, gates e recorte](video-biblico-pipeline/docs/planos-antigos/M2-01B-FREE-SOURCE-BENCHMARK.md).
 - Wikimedia Pageviews e GDELT DOC selecionados para avaliação técnica de atenção e cobertura. Cota operacional DOC não verificada; bloqueio de chamadas mantido. Sem CSV como dependência, ranking ou implantação. A prova proposta limita a rodada a 4 chamadas, sem retry e com reserva prévia; esses limites ainda não estão implementados nesta PR.
 - Reuso: benchmark e orçamento do Biblr MVP 1, políticas SIRO/AVP e aprendizado sanitizado PIA. 60 testes offline e 26 subtestes PASS na base; nenhuma nova captura de dados, credencial, ativação ou gasto incremental.
 - Próxima ação (Biblr): validar e registrar a cota operacional da segunda API gratuita antes da rodada na nuvem.
 
 ## 2026-12-20 — M2-01B: piloto Brasil executável offline
 
-- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE. Base da PR #182: 620c8fa9f9d78efbe905e91b3ff212eadac2c2b1, CI #2379 PASS. [Recorte, controles e uso da CLI](video-biblico-pipeline/docs/M2-01B-FREE-SOURCE-BENCHMARK.md).
+- BIBLR-MVP2-MOTION-001 ACTIVE / IN-SCOPE. Base da PR #182: 620c8fa9f9d78efbe905e91b3ff212eadac2c2b1, CI #2379 PASS. [Recorte, controles e uso da CLI](video-biblico-pipeline/docs/planos-antigos/M2-01B-FREE-SOURCE-BENCHMARK.md).
 - Novo sources pilot-plan gera quatro pedidos determinísticos e hashes; replay em fixtures reutiliza os conversores, reserva antes de cada leitura e interrompe a fonte em erro. Não carrega configuração, não abre SQLite e não faz rede. É um teto de replay, não reserva durável no provedor.
 - Verificado: suite Python 1.045 testes e 26 subtestes PASS; smoke pelo scripts/vbp.py com quatro fixtures, quatro tentativas offline e 0 chamadas de rede. git diff --check e compileall PASS. Independent: false. CI do novo commit pendente na preparação.
 - Reuso da auditoria Biblr/ICS/PIA/AVP da #182: casos fixos, reserva antecipada, escopo limitado e trilha com dados sanitizados. Não há alteração transversal, custo, deploy, credencial, produção ou publicação. M2-01B segue parcial, M2-01C NOT_RUN.
@@ -1626,7 +1626,7 @@ The transversal audit is complete. SIRO-001 in ICS is a documentation-only archi
   credencial, homologação ou ranking.
 - Owner aprovou descoberta automática + parecer/comparação de pauta própria,
   override humano registrado e experimento mínimo no MVP 2. Critérios no
-  [roadmap editorial](video-biblico-pipeline/docs/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md);
+  [roadmap editorial](video-biblico-pipeline/docs/editorial/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md);
   aprendizado avançado futuro. Nenhuma implementação editorial iniciada.
 - [Registro da retomada](video-biblico-pipeline/docs/checkpoints/MVP2-RETOMADA-2026-12-20.md).
   Biblr ACTIVE WIP=1; ICS pausado, PIA congelado; AVP read-only e

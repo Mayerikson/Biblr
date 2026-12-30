@@ -43,7 +43,7 @@ Ao começar uma nova tarefa, leia o `HANDOFF.md` para entender o estado do proje
 
 ## Diretriz obrigatória — Perennial Adaptive Enterprise
 
-`docs/BIBLR-PERENNIAL-ADAPTIVE-ENTERPRISE.md` é a constituição empresarial e diretriz arquitetural obrigatória do Biblr.
+`docs/arquitetura/BIBLR-PERENNIAL-ADAPTIVE-ENTERPRISE.md` é a constituição empresarial e diretriz arquitetural obrigatória do Biblr.
 
 Antes de propor mudança material, verifique sua conformidade com essa diretriz:
 - projetar contratos e adaptadores para reduzir dependência acidental de fornecedores e plataformas;

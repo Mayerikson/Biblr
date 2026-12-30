@@ -10,18 +10,22 @@
 
 Os outros são referência ou histórico. Se contradisserem os cinco, valem os cinco.
 
-| Assunto | Onde procurar |
+| Pasta | O que tem |
 |---|---|
-| MVP 7, 4 e 3 | [mvp7/](mvp7/), [mvp4/](mvp4/), [mvp3/](mvp3/) |
-| MVP 1 e 2 | `MVP1-CLOSURE-MVP2-PLAN.md`, [auditoria-mvp2/](auditoria-mvp2/), [episodes/](episodes/) e [checkpoints/](checkpoints/) |
-| Arquitetura e decisões | `ADR-*`, `ARCHITECTURE*`, `DECISIONS.md` |
-| Agentes, autonomia e segurança | `AGENTIC-*`, `COGNITIVE-*`, `AUTONOMY.md`, `AUTOPILOT.md`, [governance/](governance/) |
-| Vozes | `VOICE-*` |
-| Imagem e identidade visual | `VISUAL-*`, `IMAGE-*`, `CINEMATIC-QUALITY-STANDARD.md` |
-| Temas, tendências e fontes | `TREND-*`, `GLOBAL-*`, `ALERT-*`, `SOURCE-*`, `WIKIMEDIA-*`, `GDELT-*`, `M2-*` |
-| Pesquisa e roteiro editorial | `RESEARCH*`, `EDITORIAL-*`, `DOCUMENTARY-EDITORIAL-STANDARD.md` |
-| Publicação e direitos | `PUBLICATION-COMPLIANCE.md`, `DISTRIBUTION-ARCHITECTURE.md` |
-| Planos antigos | `ROADMAP*`, `MVP-IMPLEMENTATION-PLAN.md`, [mvp/](mvp/) |
-| Correções da PR 79 | `PR-79-*`; só histórico |
+| [mvp7/](mvp7/) | Produto em desenvolvimento |
+| [mvp4/](mvp4/) e [mvp3/](mvp3/) | MVPs congelados, com relatórios e evidências |
+| [arquitetura/](arquitetura/) | Decisões técnicas, contratos de dados e estratégia |
+| [agentes/](agentes/) | Agentes, autonomia, custo e segurança |
+| [modelos/](modelos/) | Modelos de IA, provedores e avaliações de ferramentas, incluindo o Antares |
+| [vozes/](vozes/) | Vozes e tratamento de áudio |
+| [visual/](visual/) | Identidade, imagem e movimento |
+| [temas-e-fontes/](temas-e-fontes/) | Tendências, sinais e fontes de dados |
+| [editorial/](editorial/) | Roteiro, pesquisa, idiomas e publicação |
+| [planos-antigos/](planos-antigos/) | Roteiros de trabalho dos MVPs 1 e 2 |
+| [historico/](historico/) | Auditorias, passagens de bastão e correções antigas |
+| [auditoria-mvp2/](auditoria-mvp2/), [checkpoints/](checkpoints/), [episodes/](episodes/), [evidence/](evidence/) | Provas dos MVPs 1 e 2 |
+| [governance/](governance/), [enterprise/](enterprise/), [mvp/](mvp/), [sql/](sql/) | Regras, referências e consultas |
 
-**Mover arquivos fica para depois da prova do MVP 7** (tarefa 4). Mudar caminhos agora quebraria links, testes e as PRs abertas. Documento novo entra na pasta do seu MVP, não solto aqui.
+**Soltos nesta pasta, por serem de uso frequente:** ficha do vídeo, [runbook](RUNBOOK.md), [Estúdio](STUDIO.md), [autonomia](AUTONOMY.md), [piloto automático](AUTOPILOT.md), [arquitetura](ARCHITECTURE.md), [decisões](DECISIONS.md), [ciclo de desenvolvimento](DEVELOPMENT-CYCLE.md), [padrão de qualidade](CINEMATIC-QUALITY-STANDARD.md) e [roadmap](ROADMAP.md).
+
+Documento novo entra na pasta do assunto ou do seu MVP, nunca solto aqui. O código só será reorganizado depois da prova do MVP 7 (tarefa 4).

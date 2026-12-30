@@ -5,7 +5,7 @@
 **Owner:** Founder.
 **WIP:** parte da entrega canônica `BIBLR-MVP2-MOTION-001`; não abre uma segunda entrega.
 **Orçamento incremental:** R$ 0.
-**Referências:** [auditoria global](GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md), [encerramento MVP 1 / plano MVP 2](MVP1-CLOSURE-MVP2-PLAN.md), [Market Benchmark Intelligence — PR #149](https://github.com/Mayerikson/Biblr/pull/149).
+**Referências:** [auditoria global](../historico/GLOBAL-INTELLIGENCE-AUDIT-2026-12-19.md), [encerramento MVP 1 / plano MVP 2](../planos-antigos/MVP1-CLOSURE-MVP2-PLAN.md), [Market Benchmark Intelligence — PR #149](https://github.com/Mayerikson/Biblr/pull/149).
 
 ## 1. Decisão de produto
 

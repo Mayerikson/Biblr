@@ -50,7 +50,7 @@ usar os textos enviados: só texto original, sem dado pessoal, confidencial ou d
 1. Aprove o roteiro e o storyboard do episódio.
 2. Registre a autorização. Vale 48 horas, só para as falas atuais, com até 60 s estimados:
    `python scripts/prepare-charon-approval.py --episode ID --reviewer NOME --decision REFERENCIA --confirm-original-text --confirm-audited-reference --accept-free-data-use`
-3. Ative a rota no gateway conforme o [README da autoridade](../authority-worker/README.md). Ela vem desligada.
+3. Ative a rota no gateway conforme o [README da autoridade](../../authority-worker/README.md). Ela vem desligada.
 4. Gere a narração com `narracao.max_cost_usd = 0`: `python scripts/vbp.py run --episode ID --until NARRACAO --tts-live`.
 
 As chamadas têm 20 s de intervalo, valor conservador e não medido na conta. Se uma cena terminar com resultado

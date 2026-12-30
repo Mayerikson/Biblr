@@ -1,10 +1,10 @@
 # Biblr — Roadmap de Engenharia
 
-> **Atualização de prioridade — 18/12/2026:** MVP 1 encerrado como prova de conceito; o [plano MVP 2](MVP1-CLOSURE-MVP2-PLAN.md) é a sequência proposta de trabalho cinematográfico, após reconciliação central do WIP. O aceite agora inclui seleção baseada em demanda, prazo/sazonalidade, crítica externa e ciclo mínimo de aprendizagem com audiência real após autorização. Os itens abaixo são preservados como backlog/histórico e não autorizam reabrir DSS001 ou iniciar frentes paralelas.
+> **Atualização de prioridade — 18/12/2026:** MVP 1 encerrado como prova de conceito; o [plano MVP 2](planos-antigos/MVP1-CLOSURE-MVP2-PLAN.md) é a sequência proposta de trabalho cinematográfico, após reconciliação central do WIP. O aceite agora inclui seleção baseada em demanda, prazo/sazonalidade, crítica externa e ciclo mínimo de aprendizagem com audiência real após autorização. Os itens abaixo são preservados como backlog/histórico e não autorizam reabrir DSS001 ou iniciar frentes paralelas.
 
 Status: backlog inicial consolidado a partir dos documentos existentes; prioridades propostas, sujeitas à aprovação do owner.
 
-> **Fundação de inteligência editorial MVP 2:** [Editorial Opportunity & Experiment Intelligence 001](EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md). Define descoberta automática + avaliação de tema escolhido pelo owner, score consultivo com confiança/cobertura separadas, decisão explicável e experimentos falsificáveis. O primeiro contrato puro e seus testes offline estão na branch desta PR; CLI, coleta real e integração de fontes ainda não foram ativadas. Não promete viralização.
+> **Fundação de inteligência editorial MVP 2:** [Editorial Opportunity & Experiment Intelligence 001](editorial/EDITORIAL-OPPORTUNITY-AND-EXPERIMENT-INTELLIGENCE-001.md). Define descoberta automática + avaliação de tema escolhido pelo owner, score consultivo com confiança/cobertura separadas, decisão explicável e experimentos falsificáveis. O primeiro contrato puro e seus testes offline estão na branch desta PR; CLI, coleta real e integração de fontes ainda não foram ativadas. Não promete viralização.
 Atualizado: 2026-12-10.
 Regra: roadmap não declara funcionalidades implementadas. Cada entrega exige issue, critérios de aceite, evidência e PR.
 
@@ -120,7 +120,7 @@ Adotar um método reutilizável para avaliar agentes e fluxos de IA com evidênc
 
 ## Adoção de ideias e otimização incremental
 
-- Documento de adoção: [BIBLR-IDEAS-ADOPTION.md](BIBLR-IDEAS-ADOPTION.md).
+- Documento de adoção: [BIBLR-IDEAS-ADOPTION.md](editorial/BIBLR-IDEAS-ADOPTION.md).
 - Decisão: preservar o MVP audiovisual e reutilizar Bounded Efficiency e Explainability & Observability existentes.
 - P0: protocolo de decisão estruturada, evidências rastreáveis e baseline de avaliação.
 - P1: experimentos controlados com Few-shot, raciocínio contrastante e Skills especializadas por etapa.
@@ -138,13 +138,13 @@ Adotar um método reutilizável para avaliar agentes e fluxos de IA com evidênc
 - [ ] Encaminhar novas ideias para inbox; não ampliar escopo do MVP audiovisual antes da homologação do primeiro episódio.
 - [ ] Após o MVP, validar serviço audiovisual pago com conversas de compradores, preço, custo de entrega e margem de contribuição.
 
-Contrato comum: [Portfolio Execution Control (PIA)](https://github.com/Mayerikson/Portfolio-Intelligence-Agent/blob/main/docs/PORTFOLIO-EXECUTION-CONTROL.md). Compromissos específicos: [Portfolio Execution Commitments 2027](PORTFOLIO-EXECUTION-COMMITMENTS-2027.md).
+Contrato comum: [Portfolio Execution Control (PIA)](https://github.com/Mayerikson/Portfolio-Intelligence-Agent/blob/main/docs/PORTFOLIO-EXECUTION-CONTROL.md). Compromissos específicos: [Portfolio Execution Commitments 2027](historico/PORTFOLIO-EXECUTION-COMMITMENTS-2027.md).
 
 **Gate de execução:** uma entrega só é concluída com evidência verificável; commits, prompts ou branches isolados não comprovam aceite audiovisual.
 
 ## Pós-MVP — avaliação de distribuição externa
 
-A avaliação do OpenPost está registrada em [OPENPOST-ADOPTION-BOUNDARY.md](OPENPOST-ADOPTION-BOUNDARY.md). Ela permanece fora do caminho crítico C0–C7: Biblr continua responsável pela produção e pelo pacote editorial; OpenPost é apenas candidato externo para distribuição. Nenhuma instalação, conexão de conta ou publicação automática está autorizada.
+A avaliação do OpenPost está registrada em [OPENPOST-ADOPTION-BOUNDARY.md](modelos/OPENPOST-ADOPTION-BOUNDARY.md). Ela permanece fora do caminho crítico C0–C7: Biblr continua responsável pela produção e pelo pacote editorial; OpenPost é apenas candidato externo para distribuição. Nenhuma instalação, conexão de conta ou publicação automática está autorizada.
 
 ## Pós-MVP — ferramentas de produção audiovisual e mídia
 
@@ -179,4 +179,4 @@ Referências:
 - [Remotion](https://www.remotion.dev/)
 - [Voicebox](https://voicebox.sh/)
 
-Documento detalhado: [POST-MVP-AI-MEDIA-OPPORTUNITIES-2026-12.md](POST-MVP-AI-MEDIA-OPPORTUNITIES-2026-12.md).
+Documento detalhado: [POST-MVP-AI-MEDIA-OPPORTUNITIES-2026-12.md](planos-antigos/POST-MVP-AI-MEDIA-OPPORTUNITIES-2026-12.md).

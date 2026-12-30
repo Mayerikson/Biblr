@@ -4,7 +4,7 @@
 
 **Status:** research register only; not implemented or authorized for the active MVP.  
 **Priority boundary:** the first complete audiovisual episode and existing C0–C7 gates remain protected.  
-**Related:** [Image Provider Strategy](IMAGE-PROVIDER-STRATEGY.md)
+**Related:** [Image Provider Strategy](../modelos/IMAGE-PROVIDER-STRATEGY.md)
 
 ## 1. Purpose
 
@@ -23,7 +23,7 @@ Required adapter boundary:
 - Provenance: provider, model, prompt version, timestamp, hash, rights and human review.
 - Quality benchmark using fixed representative prompts.
 
-The existing [Image Provider Strategy](IMAGE-PROVIDER-STRATEGY.md) is the source of truth for evaluation gates and quota controls.
+The existing [Image Provider Strategy](../modelos/IMAGE-PROVIDER-STRATEGY.md) is the source of truth for evaluation gates and quota controls.
 
 ### Temporary email reference
 Internxt Temporary Email was mentioned as a possible convenience for receiving test messages. It may be used only for legitimate manual testing where the target service permits it. Do not automate disposable-account creation, rotate identities or use temporary inboxes to bypass API quotas, free-tier restrictions, billing, identity checks or anti-abuse controls. Prefer a single authorized account, explicit usage budgets, caching and provider-approved quota requests.
