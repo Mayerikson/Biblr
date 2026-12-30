@@ -27,7 +27,7 @@ from labs.mvp4.assemble_sequence import ass
 
 FPS = 24
 MAX_FRAMES = 121
-SLOWEST = 1.2          # a clip may be slowed this much to fit the voice; beyond that it needs a new clip
+SLOWEST = 1.25         # a clip may be slowed this much to fit the voice; beyond that it needs a new clip
 VOICE_BLOCK = 420      # characters per continuous take; long takes lose clarity
 PAUSE = 0.35           # seconds between takes
 MAX_CLIPS = 5          # about 4 h 30 of GPU: what one GitHub job can wait for
@@ -336,11 +336,13 @@ def assemble(studio: Path, scenes: list[dict], clips: Path, target: Path) -> Non
             inputs += ["-i", str((clips / f"{clip_name(scene, part)}.mp4").resolve())]
             # a continuation begins with the frame its previous clip ended on
             first = 1 if part else 0
-            parts.append(f"[{index}:v]trim=start_frame={first},setpts=PTS-STARTPTS,scale=1964:1080:flags=lanczos,"
+            # in-between frames, instead of repeated ones, keep a slowed clip smooth
+            smooth = f"setpts={slow:.4f}*PTS,minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:vsbmc=1," if slow > 1.02 else ""
+            parts.append(f"[{index}:v]trim=start_frame={first},setpts=PTS-STARTPTS,{smooth}scale=1964:1080:flags=lanczos,"
                          f"crop=1920:1080,unsharp=5:5:0.5:3:3:0,fps={FPS},setsar=1[c{index}]")
             pieces += f"[c{index}]"
             index += 1
-        parts.append(f"{pieces}concat=n={len(scene['quadros'])}:v=1:a=0,setpts={slow:.4f}*PTS,fps={FPS},"
+        parts.append(f"{pieces}concat=n={len(scene['quadros'])}:v=1:a=0,"
                      f"tpad=stop_mode=clone:stop_duration=1,trim=duration={length:.3f},setpts=PTS-STARTPTS[v{n}]")
         lines += [(clock + a - scene["inicio"], clock + b - scene["inicio"] - .05, text)
                   for a, b, text in tidy(words) if a >= scene["inicio"] - .01 and b <= scene["fim"] + .01]
