@@ -9,13 +9,21 @@ BIBLR-MVP4-GENERATIVE-001 · IN-SCOPE · R$0. O Founder autorizou uma geração 
 - **NOT_RUN:** escuta do som, voz e integração ao motor. `independent: false`.
 - **Próxima ação única:** gerar elora-5 depois da renovação da cota, em 30/12/2026 por volta das 18h55.
 
+## 2026-12-30 · MVP4 · Correções da nota 3,9: olho e nome
+
+- **Olho:** o defeito nasceu na imagem do Estúdio, não na animação. Nova etapa `imagem` edita a foto no Kaggle com FLUX.2 klein 4B (Apache 2.0): execução 52801427153, 6 opções, cerca de 80 s cada. A opção 2 virou `labs/mvp4/producao/imagens/cena_011.png`. Rosto, pose, roupa e luz foram mantidos, o que abre caminho para fixar a personagem entre as cenas.
+- **Nome:** Elora virou Laura (`trocar` no pedido). Narração refeita: execução 52772039058, 1.215 créditos.
+- **Movimento:** cada clipe de uma cena recebe uma ação própria e o olhar segue a narração. Plano: execução 52801493919, 87 s, 24 clipes.
+- **Falhas:** edição em CPU não terminou em 1h45 (52772086421, cancelada); falta de memória em uma GPU (52791558080), corrigida dividindo o modelo.
+- **Fila do Kaggle:** 37 e 31 minutos de espera hoje. Não gasta cota, mas reforça a necessidade da fila de fornecedores.
+
 ## 2026-12-30 · MVP4 · Voz escolhida pelo Founder (ElevenLabs)
 
 - `labs/mvp4/voice_eleven.py`: narra em uma chamada só, com o tempo de cada palavra vindo do próprio serviço. Voz "brazilian male" (`fFEv7mTRDcA78Ib6HgXs`), categoria `generated`: criada pelo Founder por descrição, não é clone. Execução 52769401005, 98,9 s, 1.215 créditos; havia 9.192 livres.
 - Conta grátis, sem cartão, declarada pelo Founder em 30/12. **Uso não comercial e com crédito ao ElevenLabs.** Publicar com monetização exige plano pago e áudio gerado durante a assinatura.
 - O `original.mp3` está no rascunho `voz-estudio-FAROL002-51475702738-52769401005`; não gerar de novo sem necessidade.
 - A voz é mais lenta: clipes prontos podem ser desacelerados até 1,25 vez, com quadros intermediários. O plano das próximas cenas deve ser refeito com esta narração.
-- **Nota do Founder para esta voz: pendente.**
+- **Nota do Founder: 3,9/5.** Voz aceita. Reparos: o olho esquerdo parece cego na entrada da cena 11, e o nome Elora é difícil de falar.
 
 ## 2026-12-30 · MVP4 · Voz do canal no renderizador
 
