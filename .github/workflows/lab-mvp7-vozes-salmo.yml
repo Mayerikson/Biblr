@@ -1,0 +1,25 @@
+name: Laboratório de vozes Salmo 23
+# Cinco vozes por descrição, sem chave e sem custo. Guarda como rascunho; não publica nada.
+on:
+  push:
+    branches: ["lab/mvp7-vozes-salmo"]
+jobs:
+  vozes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions: {contents: write}
+    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+          python -m pip install -q "setuptools<81" soundfile voxcpm==2.0.3 torch==2.8.0 torchaudio==2.8.0 torchcodec==0.7.0 --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: python video-biblico-pipeline/labs/mvp7/vozes_salmo.py wav
+      - run: |
+          mkdir mp3
+          for f in wav/*.wav; do ffmpeg -loglevel error -i "$f" -af loudnorm=I=-16:TP=-1.5 -b:a 160k "mp3/$(basename "$f" .wav).mp3"; done
+          gh release create "vozes-salmo23-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" --title "Rascunho vozes Salmo 23" --notes "Teste interno. Não publicar." mp3/*
