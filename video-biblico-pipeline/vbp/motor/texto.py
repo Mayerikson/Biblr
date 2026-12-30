@@ -8,7 +8,9 @@ from __future__ import annotations
 import itertools
 import json
 import re
+import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -34,6 +36,24 @@ def get_json(url: str) -> dict:
         return json.loads(reply.read(8_000_000))
 
 
+def patient(url: str) -> dict:
+    """A Wikipédia às vezes responde que está ocupada. Espera e tenta de novo antes de desistir do tema."""
+    for wait in (5, 15, 30, None):
+        try:
+            data = get_json(url)
+            if "query" in data:
+                return data
+            problem = str((data.get("error") or {}).get("code") or "resposta sem conteúdo")
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504):
+                raise
+            problem = f"HTTP {exc.code}"
+        if wait is not None:
+            print("Wikipédia ocupada:", problem, flush=True)
+            time.sleep(wait)
+    raise RuntimeError(f"a Wikipédia não respondeu: {problem}")
+
+
 def ask(prompt: str, temperature: float = .4, images: list[str] | None = None) -> object:
     """Pergunta ao modelo local e devolve o JSON da resposta. Tenta duas vezes se vier quebrado."""
     content = prompt if not images else [{"type": "text", "text": prompt}] + [{"type": "image_url", "image_url": {"url": i}} for i in images]
@@ -51,11 +71,11 @@ def ask(prompt: str, temperature: float = .4, images: list[str] | None = None) -
 # ---------------------------------------------------------------- fontes
 def wiki(lang: str, query: str, limit: int = 2) -> list[dict]:
     base = f"https://{lang}.wikipedia.org/w/api.php?format=json&action=query&"
-    hits = get_json(base + "list=search&srlimit=%d&srsearch=%s" % (limit, urllib.parse.quote(query)))["query"]["search"]
+    hits = patient(base + "list=search&srlimit=%d&srsearch=%s" % (limit, urllib.parse.quote(query)))["query"]["search"]
     pages = []
     for hit in hits:
         title = hit["title"]
-        data = get_json(base + "prop=extracts&explaintext=1&redirects=1&titles=" + urllib.parse.quote(title))["query"]["pages"]
+        data = patient(base + "prop=extracts&explaintext=1&redirects=1&titles=" + urllib.parse.quote(title))["query"]["pages"]
         text = next(iter(data.values())).get("extract", "")
         text = re.split(r"\n==+ *(?:Ver também|Referências|Notas|Bibliografia|Ligações externas|See also|References|Notes|External links|Further reading) *==+", text)[0]
         if len(text) > 400:

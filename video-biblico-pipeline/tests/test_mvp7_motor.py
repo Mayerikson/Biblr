@@ -482,3 +482,13 @@ def test_fotos_da_previa_param_no_primeiro_acervo_que_basta(monkeypatch, tmp_pat
     monkeypatch.setattr(cenas, "fetch", lambda url, limit=0: b"x")
     rows = cenas.photos({"trechos": [{"buscas": ["a", "b"]}, {"buscas": ["c", "d"]}]}, tmp_path, enough=3)
     assert asked == [("openverse", "a"), ("openverse", "c"), ("commons", "c"), ("openverse", "d"), ("commons", "d")] and len(rows) == 5
+
+
+def test_wikipedia_ocupada_ganha_nova_chance(monkeypatch):
+    answers = iter([{"error": {"code": "cirrussearch-too-busy-error"}}, {"query": {"search": []}}])
+    monkeypatch.setattr(texto, "get_json", lambda url: next(answers))
+    monkeypatch.setattr(texto.time, "sleep", lambda s: None)
+    assert texto.wiki("pt", "polvo") == []
+    monkeypatch.setattr(texto, "get_json", lambda url: {"error": {"code": "busy"}})
+    with pytest.raises(RuntimeError, match="não respondeu"):
+        texto.wiki("pt", "polvo")
