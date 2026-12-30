@@ -96,7 +96,7 @@ def research(theme: str) -> list[dict]:
         page["resumo"] = excerpt(page["texto"], keys, 3600)
     if not pages:
         raise RuntimeError("nenhuma fonte encontrada para o tema")
-    return pages[:4]
+    return pages[:3]
 
 
 # ---------------------------------------------------------------- fatos
@@ -184,28 +184,48 @@ def check_script(data: object, facts: list[dict]) -> list[str]:
     return errors
 
 
-def write_script(theme: str, facts: list[dict], tries: int = 5) -> dict:
+RULES = ("- Primeiro trecho: até 9 palavras, com a coisa mais estranha da história. Nada de saudação.\n"
+         "- Frases completas, com verbo, simples e faladas. Fale do assunto como quem conta um segredo a um amigo. Nada de lista de características.\n"
+         "- Uma ideia só, do começo ao fim. Fato que não serve a essa ideia fica de fora, mesmo que seja interessante.\n"
+         "- Cada trecho faz querer o próximo. Use 'mas', 'só que', 'por isso', 'e aí' para ligar causa e consequência.\n"
+         "- No meio, uma pergunta curta, e logo depois a resposta mais surpreendente, bem curta.\n"
+         "- Troque palavra técnica por imagem do dia a dia (em vez de 'viscoso', 'grosso'; em vez de 'brânquias', 'onde ele respira').\n"
+         "- Último trecho: uma frase que resume a surpresa e dá vontade de repetir para alguém. Tem de voltar ao começo.\n"
+         "- Entre 80 e 100 palavras no total, em 12 a 16 trechos de 3 a 12 palavras, na ordem da fala. Cada trecho mostra uma imagem diferente.\n- Números por extenso.")
+
+
+def write_script(theme: str, facts: list[dict], tries: int = 6) -> dict:
+    """Planeja, escreve, passa por um editor e só aceita texto que cumpre as regras e se sustenta nos fatos."""
     listed = "\n".join(f"{f['id']}. {f['fato']}" for f in facts)
-    base = (f"Escreva a narração de um vídeo curto de curiosidade, em português do Brasil, sobre: \"{theme}\".\n\nUse somente estes fatos conferidos:\n{listed}\n\n"
-            "Como escrever:\n- Comece com uma frase curta e surpreendente, que já diga algo forte. Nada de saudação.\n- Frases curtas e faladas, como um bom contador de histórias.\n"
-            "- Um fato puxa o outro: a surpresa, por que isso acontece, uma pergunta no meio, a resposta que vira o jogo, a consequência.\n"
-            "- Termine com uma frase que a pessoa queira repetir para alguém, ligada ao começo.\n- Sem palavras técnicas sem explicação. Sem nomes difíceis. Sem exagero que os fatos não digam.\n"
-            f"- Entre 80 e 100 palavras no total, divididas em 12 a 16 trechos na ordem da fala. Cada trecho é um pedaço de 2 a 12 palavras com UMA imagem própria.\n- Números por extenso.\n\n"
-            f"Exemplo do ritmo, sobre outro assunto (a barra separa os trechos):\n{EXEMPLO}\n\n"
-            "Responda só JSON: {\"titulo\": \"título curto do vídeo\", \"trechos\": [{\"fala\": \"...\", \"fatos\": [números dos fatos usados, ou lista vazia], \"destaque\": \"a palavra mais forte do trecho\"}]}")
-    feedback, history = "", []
+    shape = "\"trechos\": [{\"fala\": \"...\", \"fatos\": [números dos fatos usados, ou lista vazia], \"destaque\": \"a palavra mais forte do trecho\"}]"
+    base = (f"Você escreve vídeos curtos de curiosidade que as pessoas assistem até o fim, em português do Brasil. Tema: \"{theme}\".\n\nUse somente estes fatos conferidos:\n{listed}\n\n"
+            f"Regras:\n{RULES}\n\nExemplo do nível esperado, sobre outro assunto (a barra separa os trechos):\n{EXEMPLO}\n\n"
+            "Pense primeiro na história e só depois escreva. Responda só JSON, nesta ordem: {\"surpresa\": \"a coisa mais estranha, em uma frase\", \"causa\": \"por que acontece\", "
+            "\"virada\": \"a pergunta do meio e a resposta inesperada\", \"consequencia\": \"o que isso muda\", \"titulo\": \"título curto\", " + shape + "}")
+    feedback, history, polished = "", [], False
     for attempt in range(tries):
-        data = ask(base + feedback, .5 + .1 * attempt)
-        errors = check_script(data, facts)
-        if not errors:
-            errors = doubts(data, facts)
+        data = ask(base + feedback, .6)
+        errors = check_script(data, facts) or doubts(data, facts)
+        if not errors and not polished:
+            better = polish(theme, data, listed, shape)
+            polished = True
+            if not check_script(better, facts) and not doubts(better, facts):
+                data = {**data, **better}
         history.append({"tentativa": attempt + 1, "erros": errors})
         print("roteiro, tentativa", attempt + 1, errors or "aceito", flush=True)
         if not errors:
             return {"titulo": str(data.get("titulo") or theme).strip(), "tema": theme, "trechos": data["trechos"], "tentativas": history}
-        feedback = "\n\nA versão anterior foi recusada:\n" + json.dumps([p.get("fala") for p in data.get("trechos", []) if isinstance(p, dict)] if isinstance(data, dict) else [], ensure_ascii=False) + \
-                   "\nCorrija isto e escreva de novo, inteiro:\n- " + "\n- ".join(errors[:6])
+        lines = [p.get("fala") for p in data.get("trechos", []) if isinstance(p, dict)] if isinstance(data, dict) and isinstance(data.get("trechos"), list) else []
+        feedback = "\n\nA versão anterior foi recusada:\n" + json.dumps(lines, ensure_ascii=False) + "\nCorrija isto e escreva de novo, inteiro:\n- " + "\n- ".join(errors[:6])
     raise RuntimeError("o roteiro não passou nas regras: " + "; ".join(history[-1]["erros"]))
+
+
+def polish(theme: str, data: dict, listed: str, shape: str) -> object:
+    """Leitura de editor: aponta o ponto fraco e reescreve."""
+    lines = "\n".join(f"{i}. {p['fala']}" for i, p in enumerate(data["trechos"], 1))
+    return ask(f"Você é o editor-chefe de um canal de curiosidades. O roteirista entregou esta narração sobre \"{theme}\":\n{lines}\n\nFatos permitidos:\n{listed}\n\nRegras da casa:\n{RULES}\n\n"
+               f"Exemplo do nível esperado, sobre outro assunto:\n{EXEMPLO}\n\nAponte os três pontos mais fracos (frase morta, trecho fora da ideia, pergunta sem resposta forte, final sem graça) e "
+               "reescreva o texto inteiro resolvendo os três, sem inventar nada.\nResponda só JSON, nesta ordem: {\"fraquezas\": [\"...\", \"...\", \"...\"], " + shape + "}", .6)
 
 
 def doubts(data: dict, facts: list[dict]) -> list[str]:
@@ -225,21 +245,34 @@ def doubts(data: dict, facts: list[dict]) -> list[str]:
     return out
 
 
-def direct(script: dict) -> dict:
+PORTUGUESE = re.compile(r"\b(um|uma|de|do|da|em|no|na|com|sob|sobre|plano|fundo)\b", re.I)
+
+
+def direct(script: dict, tries: int = 3) -> dict:
     """Decide o que aparece em cada trecho, em inglês, que é a língua dos acervos."""
     lines = "\n".join(f"{i + 1}. {p['fala']}" for i, p in enumerate(script["trechos"]))
-    answer = ask(f"You are the picture editor of a documentary about: \"{script['tema']}\". The Portuguese narration, cut in {len(script['trechos'])} consecutive parts:\n{lines}\n\n"
-                 "For EACH part choose one real, filmable image that a viewer would understand without words. Prefer concrete subjects that exist in public archives (animals, places, objects, "
-                 "nature, space, laboratories). No diagrams, no text, no famous people, no faces close to the camera. Never repeat the same image; vary wide shots and close-ups.\n"
-                 "Answer JSON only: {\"cenas\": [{\"trecho\": 1, \"mostrar\": \"one precise sentence describing the picture\", \"buscas\": [\"specific 2-3 word archive search\", \"broader 1-2 word search\"], "
-                 "\"numero\": null or {\"valor\": \"short figure spoken in this part, with unit, in Portuguese digits, e.g. 3,8 cm\", \"rotulo\": \"2 or 3 words in Portuguese\"}}]}", .4)
-    scenes = {int(s["trecho"]): s for s in answer.get("cenas", []) if isinstance(s, dict) and str(s.get("trecho", "")).isdigit()}
+    prompt = (f"You are the picture editor of a nature-and-science documentary. Subject: \"{script['tema']}\". The narration is in Portuguese, cut in {len(script['trechos'])} consecutive parts:\n{lines}\n\n"
+              "For EACH part choose one real picture that surely exists in public archives such as Wikimedia Commons or NASA.\n"
+              "- Write everything in ENGLISH.\n- Show the real subject of the documentary in most parts, each time in a different situation, distance or environment.\n"
+              "- Literal pictures only: no visual metaphors, no machines standing for organs, no diagrams, no text, no famous people, no faces close to the camera.\n"
+              "- If the part talks about something invisible, show the subject itself or its natural environment.\n- Never repeat a picture.\n"
+              "Answer JSON only: {\"cenas\": [{\"trecho\": 1, \"mostrar\": \"one precise English sentence describing the picture\", \"buscas\": [\"specific 2-3 word English archive search\", \"broader 1-2 word English search\"], "
+              "\"numero\": null or {\"valor\": \"figure spoken in this part, with unit, in digits, e.g. 4 metros\", \"rotulo\": \"2 or 3 words in Portuguese\"}}]}")
+    problem = ""
+    for _ in range(tries):
+        answer = ask(prompt + problem, .4)
+        listed = answer.get("cenas", []) if isinstance(answer, dict) else []
+        scenes = {int(s["trecho"]): s for s in listed if isinstance(s, dict) and str(s.get("trecho", "")).isdigit() and str(s.get("mostrar", "")).strip() and isinstance(s.get("buscas"), list) and s["buscas"]}
+        lost = [i for i in range(1, len(script["trechos"]) + 1) if i not in scenes]
+        foreign = [i for i, s in scenes.items() if len(PORTUGUESE.findall(str(s["mostrar"]))) >= 2]
+        if not lost and not foreign:
+            break
+        problem = f"\n\nYour last answer failed: missing parts {lost}; parts not in English {foreign}. Answer again, complete, in English."
+    else:
+        raise RuntimeError("a direção de imagem não ficou completa: " + problem.strip())
     for i, part in enumerate(script["trechos"], 1):
-        scene = scenes.get(i)
-        if not scene or not str(scene.get("mostrar", "")).strip() or not scene.get("buscas"):
-            raise RuntimeError(f"faltou a cena do trecho {i}")
-        part["mostrar"], part["buscas"] = str(scene["mostrar"]).strip(), [str(b).strip() for b in scene["buscas"] if str(b).strip()][:3]
-        card = scene.get("numero")
+        scene, card = scenes[i], scenes[i].get("numero")
+        part["mostrar"], part["buscas"] = str(scene["mostrar"]).strip(), [str(b).strip() for b in scene["buscas"] if str(b).strip()][:2]
         part["numero"] = None
         if isinstance(card, dict) and re.search(r"\d", str(card.get("valor", ""))) and len(str(card["valor"])) <= 14 and numbers(part["fala"]) & numbers(str(card["valor"])):
             part["numero"] = {"valor": str(card["valor"]).strip(), "rotulo": str(card.get("rotulo", "")).strip()[:28]}
