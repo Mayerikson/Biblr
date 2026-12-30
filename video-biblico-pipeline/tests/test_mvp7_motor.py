@@ -355,3 +355,21 @@ def test_elenco_fica_com_um_animal_so_e_para_quando_falta_filmagem():
     assert {g["elenco"] for g in got} == {"Ana / preta"} and len(got) == 18 and all(len(g["quadros"]) == 1 for g in got)
     with pytest.raises(ValueError, match="animal só"):
         elenco.escolher(rows, 10)
+
+
+def test_elenco_espera_quando_o_acervo_pede_e_corta_momentos_espacados(monkeypatch, tmp_path):
+    import urllib.error
+    from vbp.motor import elenco
+    answers = iter([urllib.error.HTTPError("u", 429, "x", {"Retry-After": "7"}, None), b"video"])
+    slept = []
+
+    def fetch(url):
+        got = next(answers)
+        if isinstance(got, Exception):
+            raise got
+        return got
+    monkeypatch.setattr(cenas, "fetch", fetch)
+    monkeypatch.setattr(elenco.time, "sleep", slept.append)
+    monkeypatch.setattr(cenas, "frame", lambda source, at, target: True)
+    shots = elenco.fatias({"leve": "u", "duracao": 33.0}, tmp_path, 0)
+    assert slept == [7, elenco.PAUSA] and len(shots) == 4 and all(b["em"] - a["em"] >= 8 for a, b in zip(shots, shots[1:]))
