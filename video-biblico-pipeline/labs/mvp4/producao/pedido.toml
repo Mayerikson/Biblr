@@ -4,11 +4,11 @@
 #   plano  : lê o rascunho do Estúdio e escreve o movimento de cada cena. Não usa GPU.
 #   gerar  : anima as cenas listadas no Kaggle, confere a qualidade e monta uma prévia com voz (até 5 clipes).
 #   montar : junta os clipes já gerados. Com cenas = [], usa todas.
-etapa = "voz"
+etapa = "imagem"
 estudio = "estudio-FAROL002-51475702738"   # rascunho aprovado: roteiro, imagens e voz
 voz_id = "fFEv7mTRDcA78Ib6HgXs"            # voz do ElevenLabs escolhida pelo Founder; vazio usa a Thiago (chave cadastrada em 30/12; narração pronta)
 voz = ""                              # rascunho da voz, para plano, gerar e montar; vazio usa a do Estúdio
 plano = "plano-estudio-FAROL002-51475702738-52658792418"   # rascunho do plano aprovado, para gerar e montar
-cenas = [7, 11]
+cenas = [11]
 trocar = {"Elora" = "Laura"}               # pedido do Founder em 30/12: o nome antigo é difícil de falar
 edicao = "Keep the same woman, the same pose, clothes, light and framing. Change only her eyes: both eyes are healthy, natural dark brown irises with clear black pupils, both looking at the same point outside the window."
