@@ -84,7 +84,7 @@ Medir uma mudança por vez, no mesmo tema. Nenhuma foi testada ainda.
 4. **Duas tentativas sem melhora: parar**, mostrar a causa provável e duas opções. Não tentar a terceira sem resposta.
 5. Ideia nova vai para o banco de ideias do AVP. Não abre tarefa, ramo nem canal.
 6. Não pedir ao Founder para refazer auditoria nem para escolher técnica. Recomendar uma e justificar em uma frase.
-7. No fim, atualizar a tabela "Onde o motor está" e a linha da tarefa.
+7. No fim, atualizar a tabela "Onde o motor está" e a linha da tarefa. Entregar também o fechamento da tarefa, com aprendizado e uso de IA, como manda o `AGENTS.md`.
 
 ## Ideias que esperam o motor
 
