@@ -61,6 +61,26 @@ def test_numero_do_tema_sem_prova_para_a_producao(monkeypatch):
         texto.find_facts("Por que o polvo tem três corações?", [{"titulo": "x", "url": "u", "texto": "t", "resumo": "t"}])
 
 
+def test_so_o_trecho_errado_e_reescrito(monkeypatch):
+    facts = FACTS + [{"id": 2, "fato": "dois corações param", "trecho": "two hearts stop", "fonte": "x", "url": "x"}]
+    data = script(GOOD)
+    data["trechos"][3]["fala"] = "Por isso ele nasceu verde."
+    replies = [{"erros": [{"trecho": 4, "motivo": "inventado", "grave": True}, {"trecho": 2, "motivo": "sinônimo", "grave": False}]},
+               {"trocas": [{"trecho": 4, "fala": "E ele prefere andar assim,"}, {"trecho": 1, "fala": "não era para mexer"}]}, {"erros": []}]
+    monkeypatch.setattr(texto, "ask", lambda *a, **k: replies.pop(0))
+    fixed, left = texto.repair(data, facts, "")
+    assert left == [] and fixed["trechos"][3]["fala"] == "E ele prefere andar assim," and fixed["trechos"][0]["fala"] == GOOD[0]
+
+
+def test_trecho_que_insiste_no_erro_sai_do_texto(monkeypatch):
+    facts = FACTS + [{"id": 2, "fato": "dois corações param", "trecho": "two hearts stop", "fonte": "x", "url": "x"}]
+    bad, fixed = {"erros": [{"trecho": 9, "motivo": "inventado", "grave": True}]}, {"trocas": []}
+    replies = [bad, fixed, bad, fixed, bad, fixed, bad, {"erros": []}]
+    monkeypatch.setattr(texto, "ask", lambda *a, **k: replies.pop(0))
+    lean, left = texto.repair(script(GOOD), facts, "")
+    assert left == [] and len(lean["trechos"]) == len(GOOD) - 1 and GOOD[8] not in [p["fala"] for p in lean["trechos"]]
+
+
 def test_numeros_por_extenso_e_arredondados():
     assert texto.numbers("trinta e cinco e depois dois mil e quinhentos, 3,8 cm, 2.500 e um polvo") == {35, 2500, 3, 4}
     assert texto.numbers("um polvo e uma onda") == set()

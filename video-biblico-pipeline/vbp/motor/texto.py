@@ -115,6 +115,7 @@ def order(pages: list[dict], keys: set[str], size: int = 2800) -> list[dict]:
     """Primeiro a página com o parágrafo que mais junta as palavras do tema; alterna os idiomas para não perder a fonte mais completa."""
     for page in pages:
         page["resumo"] = excerpt(page["texto"], keys, size)
+        page["longo"] = excerpt(page["texto"], keys, size * 2)
         page["peso"] = max((weight(p, keys) for p in page["resumo"].split("\n")), default=0)
     pages.sort(key=lambda p: -p["peso"])
     groups = [[p for p in pages if f"//{lang}." in p["url"]] for lang in ("en", "pt")]
@@ -141,8 +142,8 @@ def find_facts(theme: str, pages: list[dict]) -> list[dict]:
     for count, page in enumerate(pages):
         if count >= 3 and len(facts) >= 6 and not numbers(theme) - proven(facts):
             break   # já há prova suficiente, inclusive do número que está no tema
-        answer = ask(f"Tema do vídeo: \"{theme}\".\nFonte ({page['titulo']}):\n<<<\n{page['resumo']}\n>>>\n"
-                     "Escolha até 5 fatos desta fonte que respondam ao tema ou expliquem a resposta: o que acontece, a causa, um número marcante, a consequência.\n"
+        answer = ask(f"Tema do vídeo: \"{theme}\".\nFonte ({page['titulo']}):\n<<<\n{page.get('longo') if count == 0 and page.get('longo') else page['resumo']}\n>>>\n"
+                     f"Escolha até {8 if count == 0 else 5} fatos desta fonte que respondam ao tema ou expliquem a resposta: o que acontece, a causa, um número marcante, a consequência.\n"
                      "Ignore o que não ajuda a responder ao tema. Se nada servir, devolva a lista vazia.\n"
                      "Responda só JSON: {\"fatos\": [{\"fato\": \"o fato em português simples\", \"trecho\": \"a frase da fonte, copiada exatamente, no idioma dela\"}]}", .1)
         facts += [{"fato": f["fato"], "trecho": f["trecho"], "fonte": page} for f in grounded(answer.get("fatos") if isinstance(answer, dict) else [], [page])]
@@ -218,7 +219,8 @@ def check_script(data: object, facts: list[dict]) -> list[str]:
 RULES = ("- Primeiro trecho: até 9 palavras, com a coisa mais estranha da história. Nada de saudação.\n"
          "- Frases completas, com verbo, simples e faladas. Fale do assunto como quem conta um segredo a um amigo. Nada de lista de características.\n"
          "- Uma ideia só, do começo ao fim. Fato que não serve a essa ideia fica de fora, mesmo que seja interessante.\n"
-         "- Cada trecho faz querer o próximo. Use 'mas', 'só que', 'por isso', 'e aí' para ligar causa e consequência.\n"
+         "- Cada trecho faz querer o próximo. Prefira ligar por contraste: 'mas', 'só que', 'e tem mais'.\n"
+         "- Só escreva 'porque', 'por isso' ou 'por causa' quando UM fato da lista disser exatamente essa causa. Dois fatos verdadeiros lado a lado não viram causa um do outro.\n"
          "- No meio, uma pergunta curta, e logo depois a resposta mais surpreendente, bem curta.\n"
          "- Troque palavra técnica por imagem do dia a dia (em vez de 'viscoso', 'grosso'; em vez de 'brânquias', 'onde ele respira').\n"
          "- Último trecho: uma frase que resume a surpresa e dá vontade de repetir para alguém. Tem de voltar ao começo.\n"
@@ -236,12 +238,15 @@ def write_script(theme: str, facts: list[dict], tries: int = 6) -> dict:
     feedback, history, polished = "", [], False
     for attempt in range(tries):
         data = ask(base + feedback, .6)
-        errors = check_script(data, facts) or doubts(data, facts)
+        errors = check_script(data, facts)
+        if not errors:
+            data, errors = repair(data, facts, listed)
         if not errors and not polished:
-            better = polish(theme, data, listed, shape)
             polished = True
-            if not check_script(better, facts) and not doubts(better, facts):
-                data = {**data, **better}
+            better = polish(theme, data, listed, shape)
+            if not check_script(better, facts):
+                better, left = repair(better, facts, listed)
+                data = data if left else {**data, **better}
         history.append({"tentativa": attempt + 1, "erros": errors})
         print("roteiro, tentativa", attempt + 1, errors or "aceito", flush=True)
         if not errors:
@@ -249,6 +254,31 @@ def write_script(theme: str, facts: list[dict], tries: int = 6) -> dict:
         lines = [p.get("fala") for p in data.get("trechos", []) if isinstance(p, dict)] if isinstance(data, dict) and isinstance(data.get("trechos"), list) else []
         feedback = "\n\nA versão anterior foi recusada:\n" + json.dumps(lines, ensure_ascii=False) + "\nCorrija isto e escreva de novo, inteiro:\n- " + "\n- ".join(errors[:6])
     raise RuntimeError("o roteiro não passou nas regras: " + "; ".join(history[-1]["erros"]))
+
+
+def repair(data: dict, facts: list[dict], listed: str, rounds: int = 3) -> tuple[dict, list[str]]:
+    """Conserta só os trechos que os fatos não sustentam. Se um deles insistir no erro, sai do texto quando o resto fica de pé."""
+    bad: dict[int, str] = {}
+    for _ in range(rounds):
+        bad = doubts(data, facts)
+        if not bad:
+            return data, []
+        lines = "\n".join(f"{i + 1}. {p['fala']}" + (f"   <-- ERRADO: {bad[i]}" if i in bad else "") for i, p in enumerate(data["trechos"]))
+        answer = ask(f"Esta narração tem trechos errados, marcados com ERRADO:\n{lines}\n\nFatos permitidos:\n{listed}\n\nReescreva SOMENTE os trechos errados, de 3 a 12 palavras, para dizerem apenas o que um fato diz. "
+                     "O texto precisa continuar fluindo com o trecho anterior e o seguinte. Se o erro é de causa, tire o 'porque' e o 'por isso'.\n"
+                     "Responda só JSON: {\"trocas\": [{\"trecho\": número, \"fala\": \"novo texto\", \"destaque\": \"palavra forte\"}]}", .4)
+        parts = [dict(p) for p in data["trechos"]]
+        for swap in answer.get("trocas", []) if isinstance(answer, dict) and isinstance(answer.get("trocas"), list) else []:
+            if isinstance(swap, dict) and str(swap.get("trecho", "")).isdigit() and int(swap["trecho"]) - 1 in bad and str(swap.get("fala", "")).strip():
+                parts[int(swap["trecho"]) - 1] |= {"fala": str(swap["fala"]).strip(), "destaque": str(swap.get("destaque", ""))}
+        fixed = {**data, "trechos": parts}
+        if not check_script(fixed, facts):
+            data = fixed
+    bad = doubts(data, facts)
+    lean = {**data, "trechos": [p for i, p in enumerate(data["trechos"]) if i not in bad]}
+    if bad and not check_script(lean, facts) and not doubts(lean, facts):
+        return lean, []
+    return data, [f"o trecho '{data['trechos'][i]['fala']}' não se sustenta: {why}" for i, why in bad.items()]
 
 
 def polish(theme: str, data: dict, listed: str, shape: str) -> object:
@@ -259,20 +289,18 @@ def polish(theme: str, data: dict, listed: str, shape: str) -> object:
                "reescreva o texto inteiro resolvendo os três, sem inventar nada.\nResponda só JSON, nesta ordem: {\"fraquezas\": [\"...\", \"...\", \"...\"], " + shape + "}", .6)
 
 
-def doubts(data: dict, facts: list[dict]) -> list[str]:
-    """Segunda leitura, com outro papel: procurar afirmação que os fatos não sustentam."""
+def doubts(data: dict, facts: list[dict]) -> dict[int, str]:
+    """Segunda leitura, com outro papel: procurar afirmação que os fatos não sustentam. Devolve {posição: motivo}."""
     lines = "\n".join(f"{i + 1}. {p['fala']}" for i, p in enumerate(data["trechos"]))
     proof = "\n".join(f"{f['id']}. {f['fato']} (fonte: \"{f['trecho'][:260]}\")" for f in facts)
-    answer = ask("Você é um checador rigoroso. Compare a narração com os fatos.\n\nFatos:\n" + proof + "\n\nNarração, em trechos seguidos:\n" + lines +
-                 "\n\nAponte só erros reais: afirmação que contradiz os fatos, causa trocada, número ou coisa que os fatos não dizem. Perguntas, frases de ligação, conclusões óbvias e "
-                 "linguagem figurada comum são permitidas.\nResponda só JSON: {\"erros\": [{\"trecho\": número, \"motivo\": \"curto\"}]}", .1)
-    found = answer.get("erros") if isinstance(answer, dict) else []
-    out = []
+    answer = ask("Você é checador de um canal de ciência para leigos. Compare a narração com os fatos.\n\nFatos:\n" + proof + "\n\nNarração, em trechos seguidos:\n" + lines +
+                 "\n\nAponte só erro grave, que faria um professor corrigir o vídeo: contradiz um fato, inventa uma causa, traz número ou acontecimento que nenhum fato diz.\n"
+                 "NÃO aponte: palavra mais simples no lugar da técnica (grosso por viscoso, veias por vasos), resumo, ênfase, comparação, pergunta, frase de ligação ou detalhe omitido.\n"
+                 "Responda só JSON: {\"erros\": [{\"trecho\": número, \"motivo\": \"curto\", \"grave\": true ou false}]}", .1)
+    found, out = answer.get("erros") if isinstance(answer, dict) else [], {}
     for item in found if isinstance(found, list) else []:
-        try:
-            out.append(f"o trecho '{data['trechos'][int(item['trecho']) - 1]['fala']}' não se sustenta: {item['motivo']}")
-        except (KeyError, IndexError, TypeError, ValueError):
-            continue
+        if isinstance(item, dict) and item.get("grave") is not False and str(item.get("trecho", "")).isdigit() and 0 < int(item["trecho"]) <= len(data["trechos"]):
+            out[int(item["trecho"]) - 1] = str(item.get("motivo", "sem prova"))
     return out
 
 
