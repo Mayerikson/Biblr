@@ -28,7 +28,7 @@ A base técnica é sólida: 2.533 testes passaram nesta auditoria e a demonstra�
 | --- | --- | --- | --- |
 | 1 | Vídeo ilustrado com narração | Pesquisa, roteiro, aprovação, voz, legenda e montagem | Congelado como prova de conceito |
 | 2 | Vídeo com movimento | Estúdio automático, formato vertical, trava de direitos e testes de vídeo por IA | Encerrado sem o resultado: você descreveu como apresentação de slides |
-| 3 | Primeiro produto completo | Tema, roteiro, storyboard e 9 cenas Atlas com nota 4 | Pausado antes do áudio |
+| 3 | Primeiro produto completo | Tema, roteiro, storyboard e 9 cenas Atlas com nota 4 | Encerrado em 30/12; o áudio passou para a etapa 1 |
 | 4 | Pessoas em movimento | Um clipe de 5 s com nota 4; prévia de 25 s com nota 3,8, reprovada | Ativo até 10/01/2027; 5 de 12 marcos e nenhum dos 4 vídeos completos |
 
 ### Peças que devem ser reaproveitadas
@@ -483,6 +483,21 @@ Cada etapa só começa quando a anterior for aceita. As metas numéricas são pr
 **Por que terminar o vídeo de Abraão:** é o ativo aprovado mais próximo do fim. Ele testa o motor, não define o nicho. Os três vídeos da etapa 2 já devem ter temas diferentes.
 
 **Regra de encerramento:** se a etapa 2 não atingir a nota, o botão não deve ser construído. Automatizar um vídeo fraco só aumenta o volume de vídeos fracos.
+
+### Checklist de qualidade herdado do MVP 3
+
+Vale para todo vídeo antes do seu aceite. Itens artísticos precisam de nota 4 ou mais; um defeito grave reprova o vídeo.
+
+| Item | O que conferir | Quem decide |
+| --- | --- | --- |
+| História | Nenhum fato omitido, repetido ou inventado | Trava automática e você |
+| Continuidade | Pessoas, roupas e objetos iguais entre as cenas | Você |
+| Movimento | Passos, giros e gestos naturais; não só câmera | Você |
+| Voz | Naturalidade e pronúncia dos nomes | Você |
+| Som | Música e efeitos sem cobrir a fala | Você |
+| Sincronia | Legenda, voz e imagem juntas | Teste automático e você |
+| Direitos | Licença e crédito de cada peça | Dossiê do vídeo |
+| Custo | Dentro do teto aprovado | Registro automático |
 
 **Etapa 8, piloto automático:** começa depois da etapa 6 no modo com veto. O modo totalmente automático segue as condições descritas no escopo. O formato curto inclui vídeos de 30 segundos.
 
