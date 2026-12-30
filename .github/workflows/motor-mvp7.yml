@@ -19,7 +19,7 @@ concurrency: {group: "motor-${{ github.ref }}", cancel-in-progress: false}
 
 env:
   TEMA: ${{ inputs.tema || 'Por que o polvo tem três corações?' }}
-  ORIGEM: ${{ inputs.origem || '' }}
+  ORIGEM: ${{ inputs.origem || '52690521946' }}
   ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
 
