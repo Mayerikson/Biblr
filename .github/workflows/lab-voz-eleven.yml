@@ -1,0 +1,16 @@
+name: Lab voz eleven
+# Autorizado pelo Founder em 30/12/2026. Usa só o saldo existente. Não integrar.
+on: {push: {branches: ["lab/voz-eleven"]}}
+jobs:
+  v:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - env: {ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}"}
+        run: python3 video-biblico-pipeline/lab/eleven.py
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release create "eleven-$GITHUB_RUN_ID" --draft --title "Voz teste" --notes "Teste interno." saida/*
