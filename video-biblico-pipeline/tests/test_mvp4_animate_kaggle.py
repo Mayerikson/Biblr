@@ -9,19 +9,26 @@ from labs.mvp4.animate_scene import load_scene
 SCENE = Path(kg.__file__).parent / "animate" / "farol-001.json"
 
 
-def test_kernel_is_private_and_carries_the_approved_scene(tmp_path):
-    slug = kg.build(load_scene(SCENE), "a" * 40, "Mayerikson/Biblr", tmp_path)
+def jobs():
+    scene = load_scene(SCENE)
+    first = kg.job("farol-a", scene["prompt"], 121, 1, scene["image_path"], scene["image_sha256"])
+    return [first, kg.job("farol-b", scene["prompt"], 97, 2, None, scene["image_sha256"])]
+
+
+def test_kernel_is_private_and_carries_the_approved_scenes(tmp_path):
+    pytest.importorskip("PIL")
+    slug = kg.build(jobs(), "teste", tmp_path)
     meta = json.loads((tmp_path / "kernel-metadata.json").read_text())
     code = (tmp_path / "kernel.py").read_text()
     compile(code, "kernel.py", "exec")
     assert slug == meta["id"] and meta["is_private"] is True
-    assert "__SCENE_JSON__" not in code and load_scene(SCENE)["image_sha256"] in code
-    assert "KAGGLE_API_TOKEN" not in code
+    assert "__JOBS_JSON__" not in code and "__LIMIT_S__" not in code and load_scene(SCENE)["image_sha256"] in code
+    assert "KAGGLE_API_TOKEN" not in code and len(code) < 1_000_000
 
 
-def test_invalid_commit_is_refused(tmp_path):
+def test_first_job_needs_an_image(tmp_path):
     with pytest.raises(ValueError):
-        kg.build(load_scene(SCENE), "main", "Mayerikson/Biblr", tmp_path)
+        kg.build(jobs()[1:], "teste", tmp_path)
 
 
 @pytest.mark.parametrize("last,expected", [("KernelWorkerStatus.COMPLETE", "complete"), ("KernelWorkerStatus.ERROR", "failed")])

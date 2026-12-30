@@ -1,0 +1,119 @@
+name: Renderizador
+
+# Do rascunho aprovado do Estúdio ao vídeo com movimento, uma etapa por vez, sem custo.
+# Cada etapa termina em um release em rascunho, para o Founder ver antes de liberar a próxima.
+# O pedido fica em video-biblico-pipeline/labs/mvp4/producao/pedido.toml. Nada é publicado.
+
+on:
+  push:
+    branches: ["lab/animar-**"]
+    paths: ["video-biblico-pipeline/labs/mvp4/producao/pedido.toml"]
+
+permissions:
+  contents: read
+
+concurrency: {group: renderizador, cancel-in-progress: false}
+
+jobs:
+  buscar:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write   # rascunhos só aparecem para quem pode escrever; este trabalho só lê
+    outputs:
+      etapa: ${{ steps.pedido.outputs.etapa }}
+      estudio: ${{ steps.pedido.outputs.estudio }}
+      cenas: ${{ steps.pedido.outputs.cenas }}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - id: pedido
+        run: |
+          python3 - <<'P' >> "$GITHUB_OUTPUT"
+          import re, tomllib
+          p = tomllib.load(open("video-biblico-pipeline/labs/mvp4/producao/pedido.toml", "rb"))
+          assert set(p) == {"etapa", "estudio", "plano", "cenas"} and p["etapa"] in ("plano", "gerar", "montar")
+          assert re.fullmatch(r"estudio-[A-Za-z0-9-]+", p["estudio"])
+          assert p["etapa"] == "plano" or re.fullmatch(r"plano-[A-Za-z0-9-]+", p["plano"])
+          assert all(type(c) is int and c > 0 for c in p["cenas"]) and (p["cenas"] or p["etapa"] != "gerar")
+          print(f"etapa={p['etapa']}\nestudio={p['estudio']}\nplano={p['plano']}\ncenas={','.join(map(str, p['cenas']))}")
+          P
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ETAPA: ${{ steps.pedido.outputs.etapa }}
+          ESTUDIO: ${{ steps.pedido.outputs.estudio }}
+          PLANO: ${{ steps.pedido.outputs.plano }}
+        run: |
+          mkdir -p entrada/estudio entrada/clipes
+          gh release download "$ESTUDIO" -D entrada/estudio -p storyboard.json -p legendas.srt -p video.mp4 -p quadros.zip
+          unzip -qo entrada/estudio/quadros.zip -d entrada/estudio && rm entrada/estudio/quadros.zip
+          [ "$ETAPA" = plano ] || gh release download "$PLANO" -D entrada -p plano.json
+          if [ "$ETAPA" = montar ]; then
+            # do mais antigo ao mais novo: a versão refeita de um clipe substitui a anterior
+            gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name' | grep "^render-$ESTUDIO-" | sort -t- -k5 -n |
+              while read -r tag; do gh release download "$tag" -D entrada/clipes -p 'cena-*.mp4' --clobber; done
+          fi
+      - uses: actions/upload-artifact@v4
+        with: {name: entrada, path: entrada, retention-days: 7}
+
+  fazer:
+    needs: buscar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    defaults: {run: {working-directory: video-biblico-pipeline}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v5
+        with: {name: entrada, path: entrada}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q kaggle==2.2.6 pillow numpy
+      - name: Escrever o movimento das cenas
+        if: needs.buscar.outputs.etapa == 'plano'
+        run: |
+          bash scripts/studio-setup.sh base llm
+          python -u -m labs.mvp4.renderer plano ../entrada/estudio ../saida
+          cat ../saida/plano.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gerar, conferir e montar a prévia
+        if: needs.buscar.outputs.etapa == 'gerar'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          CENAS: ${{ needs.buscar.outputs.cenas }}
+        run: |
+          for i in 1 2 3 4 5; do kaggle quota && break; [ "$i" = 5 ] && exit 1; sleep 45; done
+          python -u -m labs.mvp4.renderer gerar ../entrada/estudio ../entrada/plano.json ../saida "$CENAS"
+      - name: Montar
+        if: needs.buscar.outputs.etapa == 'montar'
+        env: {CENAS: "${{ needs.buscar.outputs.cenas }}"}
+        run: |
+          mkdir -p ../saida
+          python -u -m labs.mvp4.renderer montar ../entrada/estudio ../entrada/plano.json ../entrada/clipes ../saida/video.mp4 "$CENAS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: saida, path: saida, if-no-files-found: warn, retention-days: 30}
+
+  guardar:
+    needs: [buscar, fazer]
+    # clipes prontos ficam guardados mesmo que um deles tenha falhado
+    if: always() && needs.buscar.result == 'success' && needs.fazer.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # só para criar o release em rascunho
+    steps:
+      - uses: actions/download-artifact@v5
+        with: {name: saida, path: saida}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ETAPA: ${{ needs.buscar.outputs.etapa }}
+          ESTUDIO: ${{ needs.buscar.outputs.estudio }}
+        run: |
+          case "$ETAPA" in plano) p=plano;; gerar) p=render;; montar) p=final;; esac
+          gh release create "$p-$ESTUDIO-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" \
+            --title "Rascunho $p" --notes "Aguarda o Founder." saida/*

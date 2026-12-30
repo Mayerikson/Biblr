@@ -1,0 +1,106 @@
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from labs.mvp4 import renderer as rd
+
+SRT = "1\n00:00:00,000 --> 00:00:01,000\nO vidro estala.\n\n2\n00:00:01,000 --> 00:00:02,000\nEla olha,\n\n3\n00:00:02,000 --> 00:00:03,500\ne respira.\n"
+SCENES = [
+    {"id": 1, "texto": "O vidro estala.", "seed": 5, "quadro": {"imagem": "A glass jar.", "pessoas": 0}},
+    {"id": 2, "texto": "Ela olha, e respira.", "seed": 6,
+     "quadro": {"imagem": "The protagonist by a window.", "pessoas": 1, "protagonista": "Woman, 30s."}},
+]
+GOOD = json.dumps({"acao": "She slowly turns her head toward the light.", "parado": "Both hands stay still on the table.",
+                   "fundo": "The flame flickers softly behind her."})
+
+
+@pytest.fixture
+def studio(tmp_path):
+    folder = tmp_path / "studio"
+    folder.mkdir()
+    (folder / "storyboard.json").write_text(json.dumps({"titulo": "Teste", "cenas": SCENES}), encoding="utf-8")
+    (folder / "legendas.srt").write_text(SRT, encoding="utf-8")
+    for number in (1, 2):
+        (folder / f"cena_{number:03}.png").write_bytes(bytes([number]) * 10)
+    return folder
+
+
+def test_scenes_follow_the_narration_already_heard():
+    assert rd.timing(SCENES, rd.cues(SRT), 3.8) == [(0.0, 1.0), (1.0, 3.8)]
+
+
+def test_captions_that_do_not_match_are_refused():
+    with pytest.raises(ValueError):
+        rd.timing([SCENES[1]], rd.cues(SRT), 4)
+
+
+@pytest.mark.parametrize("length,clips", [(3, 1), (5, 1), (5.1, 2), (9.6, 2), (10.2, 3)])
+def test_long_scenes_become_continuing_clips(length, clips):
+    frames = rd.split(length)
+    assert len(frames) == clips and all(n % 4 == 1 and 25 <= n <= 121 for n in frames)
+    assert sum(frames) - (clips - 1) >= length * rd.FPS - rd.FPS  # tpad covers less than one second
+
+
+def test_bad_motion_text_falls_back(studio):
+    plan = rd.make_plan(studio, 3.8, ask=lambda _: '{"acao": "Zoom in fast"}')
+    assert {s["origem_movimento"] for s in plan["cenas"]} == {"padrao"}
+
+
+def test_motion_text_enters_the_prompt_with_a_still_camera(studio):
+    scene = rd.make_plan(studio, 3.8, ask=lambda _: GOOD)["cenas"][1]
+    assert "turns her head" in scene["prompt"] and "locked on a tripod" in scene["prompt"] and "face stays visible" in scene["prompt"]
+    assert "Cena 2" in rd.describe(rd.make_plan(studio, 3.8, ask=lambda _: GOOD))
+
+
+def test_changed_still_and_oversized_blocks_are_refused(studio):
+    plan = rd.make_plan(studio, 3.8, ask=lambda _: GOOD)
+    (studio / "cena_001.png").write_bytes(b"other")
+    with pytest.raises(ValueError, match="changed"):
+        rd.make_jobs(studio, rd.pick(plan, "1"))
+    plan["cenas"][1]["quadros"] = [121] * 6
+    with pytest.raises(ValueError, match="limit"):
+        rd.make_jobs(studio, rd.pick(plan, "2"))
+    with pytest.raises(ValueError):
+        rd.pick(plan, "9")
+
+
+def test_generation_without_key_blocks(studio, tmp_path, monkeypatch):
+    monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
+    assert rd.generate(studio, rd.make_plan(studio, 3.8, ask=lambda _: GOOD), tmp_path / "o", "1") == 2
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_block_is_checked_and_assembled_with_the_narration(studio, tmp_path):
+    pytest.importorskip("numpy")
+
+    def make(*args):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, args)], check=True)
+
+    for number in (1, 2):
+        make("-f", "lavfi", "-i", "testsrc=s=1024x576", "-frames:v", 1, studio / f"cena_{number:03}.png")
+    make("-f", "lavfi", "-i", "sine=d=3.8", "-f", "lavfi", "-i", "color=s=320x180:d=3.8", "-shortest", studio / "video.mp4")
+    plan = rd.make_plan(studio, 3.8, ask=lambda _: GOOD)
+    out = tmp_path / "out"
+    out.mkdir()
+
+    def send(jobs, _name, folder, _limit):
+        for item in jobs:
+            source = "testsrc" if item["id"] == "cena-001-1" else "color=gray"
+            make("-f", "lavfi", "-i", f"{source}{'=' if source == 'testsrc' else ':'}s=1280x704:r=24", "-frames:v",
+                 item["frames"], "-pix_fmt", "yuv420p", folder / f"{item['id']}.mp4")
+        return [item["id"] for item in jobs]
+
+    assert rd.generate(studio, plan, out, "1,2", send=send) == 0
+    checks = {row["clipe"]: row for row in json.loads((out / "qualidade.json").read_text())}
+    assert checks["cena-002-1"]["problemas"] == ["fosco", "parado"]  # a flat frozen clip is flagged
+    assert abs(rd.seconds(out / "previa.mp4") - 3.8) < 0.15
+    rd.main(["montar", str(studio), str(_save(plan, tmp_path)), str(out), str(tmp_path / "um.mp4"), "2"])
+    assert abs(rd.seconds(tmp_path / "um.mp4") - 2.8) < 0.15
+
+
+def _save(plan, folder):
+    path = folder / "plano.json"
+    path.write_text(json.dumps(plan), encoding="utf-8")
+    return path

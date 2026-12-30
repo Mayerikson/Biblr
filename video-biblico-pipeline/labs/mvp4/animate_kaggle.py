@@ -1,4 +1,4 @@
-"""Animate one approved still on Kaggle's free weekly GPU quota, in a private kernel.
+"""Animate approved stills on Kaggle's free weekly GPU quota, in a private kernel.
 
     python -m labs.mvp4.animate_kaggle labs/mvp4/animate/farol-001.json OUT_DIR
 
@@ -7,6 +7,8 @@ pushes twice. The key is read by the Kaggle CLI from KAGGLE_API_TOKEN and stays 
 """
 from __future__ import annotations
 
+import base64
+import io
 import json
 import os
 import re
@@ -20,22 +22,44 @@ from labs.mvp4.animate_scene import load_scene, probe
 
 OWNER = "mayerikson"
 RUN_LIMIT_S = 3 * 3600
-MAX_WAIT_S = 5 * 3600
+MAX_WAIT_S = 5 * 3600 + 900
+MAX_SCRIPT = 900_000  # characters of images in one script; Kaggle refuses about 1 MB
 TEMPLATE = Path(__file__).with_name("kaggle_wan_kernel.py")
 
 
-def build(scene: dict, commit: str, repo: str, folder: Path) -> str:
-    if not re.fullmatch(r"[0-9a-f]{40}", commit) or not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
-        raise ValueError("invalid commit or repository")
-    url = f"https://raw.githubusercontent.com/{repo}/{commit}/video-biblico-pipeline/labs/mvp4/animate/{scene['image']}"
-    data = {k: scene[k] for k in ("id", "prompt", "duration_s", "seed", "image_sha256")} | {"image_url": url}
+def embed(path: Path, limit: int) -> str:
+    """The still as WebP text. Kaggle refuses large scripts, so quality drops only if it must."""
+    from PIL import Image
+
+    with Image.open(path) as picture:
+        for quality in (96, 92, 88, 84, 78):
+            buffer = io.BytesIO()
+            picture.convert("RGB").save(buffer, "WEBP", quality=quality, method=6)
+            text = base64.b64encode(buffer.getvalue()).decode()
+            if len(text) <= limit:
+                return text
+    raise ValueError(f"image too large to send: {path.name}")
+
+
+def job(name: str, prompt: str, frames: int, seed: int, image: Path | None, digest: str) -> dict:
+    if not re.fullmatch(r"[a-z0-9-]{3,60}", name) or not 25 <= frames <= 121 or frames % 4 != 1:
+        raise ValueError(f"invalid job: {name}")
+    return {"id": name, "prompt": prompt, "frames": frames, "seed": seed, "image": image, "image_sha256": digest}
+
+
+def build(jobs: list[dict], name: str, folder: Path, limit_s: int = RUN_LIMIT_S) -> str:
+    if not jobs or jobs[0]["image"] is None:
+        raise ValueError("the first job needs an image")
+    share = MAX_SCRIPT // sum(item["image"] is not None for item in jobs)
+    data = [item | {"image": embed(item["image"], share) if item["image"] else None} for item in jobs]
     text = json.dumps(data, ensure_ascii=True)
     if "'''" in text:
         raise ValueError("prompt cannot contain triple quotes")
-    (folder / "kernel.py").write_text(TEMPLATE.read_text(encoding="utf-8").replace("__SCENE_JSON__", text), encoding="utf-8")
-    slug = f"{OWNER}/biblr-animar-{scene['id']}"
+    code = TEMPLATE.read_text(encoding="utf-8").replace("__JOBS_JSON__", text).replace("__LIMIT_S__", str(limit_s - 600))
+    (folder / "kernel.py").write_text(code, encoding="utf-8")
+    slug = f"{OWNER}/biblr-{name}"
     (folder / "kernel-metadata.json").write_text(json.dumps({
-        "id": slug, "title": f"biblr-animar-{scene['id']}", "code_file": "kernel.py", "language": "python",
+        "id": slug, "title": f"biblr-{name}", "code_file": "kernel.py", "language": "python",
         "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
         "dataset_sources": [], "competition_sources": [], "kernel_sources": [], "model_sources": []}), encoding="utf-8")
     return slug
@@ -71,28 +95,36 @@ def wait(slug: str, run=cli, sleep=time.sleep) -> str:
     return "timeout"
 
 
-def main(argv: list[str]) -> int:
-    scene = load_scene(Path(argv[0]))
-    out = Path(argv[1])
+def run(jobs: list[dict], name: str, out: Path, limit_s: int = RUN_LIMIT_S) -> list[str]:
+    """Push one kernel, wait, download. Returns the ids that came back, even after a late failure."""
     out.mkdir(parents=True, exist_ok=True)
-    if not os.environ.get("KAGGLE_API_TOKEN", "").strip():
-        print("BLOCKED: KAGGLE_API_TOKEN is missing")
-        return 2
     with tempfile.TemporaryDirectory() as folder:
-        slug = build(scene, os.environ["GITHUB_SHA"], os.environ["GITHUB_REPOSITORY"], Path(folder))
-        pushed = cli("kernels", "push", "-p", folder, "-t", str(RUN_LIMIT_S), "--accelerator", "NvidiaTeslaT4")
+        slug = build(jobs, name, Path(folder), limit_s)
+        pushed = cli("kernels", "push", "-p", folder, "-t", str(limit_s), "--accelerator", "NvidiaTeslaT4")
     print(pushed)
     if "successfully pushed" not in pushed.lower():
-        return 1
-    state = wait(slug)
+        raise RuntimeError("Kaggle did not accept the run")
+    print("final state:", wait(slug))
     print(cli("kernels", "output", slug, "-p", str(out)))
     for record in out.glob("*.log"):
         print(record.read_text(encoding="utf-8", errors="replace")[-12000:])
-    video = out / f"{scene['id']}-kaggle.mp4"
-    if state != "complete" or not video.is_file():
-        print(f"FAILED: {state}")
+        record.unlink()
+    return [item["id"] for item in jobs if (out / f"{item['id']}.mp4").is_file()]
+
+
+def main(argv: list[str]) -> int:
+    scene = load_scene(Path(argv[0]))
+    if not os.environ.get("KAGGLE_API_TOKEN", "").strip():
+        print("BLOCKED: KAGGLE_API_TOKEN is missing")
+        return 2
+    name = f"{scene['id']}-kaggle"
+    frames = int(scene["duration_s"] * 24) // 4 * 4 + 1
+    ready = run([job(name, scene["prompt"], frames, scene["seed"], scene["image_path"], scene["image_sha256"])],
+                f"animar-{scene['id']}", Path(argv[1]))
+    if not ready:
+        print("FAILED")
         return 1
-    print(json.dumps(probe(video)))
+    print(json.dumps(probe(Path(argv[1]) / f"{name}.mp4")))
     return 0
 
 

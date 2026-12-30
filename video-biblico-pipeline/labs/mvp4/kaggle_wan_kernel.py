@@ -1,8 +1,10 @@
-"""Runs inside a private Kaggle kernel: one still becomes one Wan 2.2 TI2V-5B clip.
+"""Runs inside a private Kaggle kernel: approved stills become Wan 2.2 TI2V-5B clips.
 
-animate_kaggle fills SCENE_JSON. The latents are saved before decoding, so a decoding
-failure does not throw the GPU time away. No key is used or needed in here.
+animate_kaggle fills JOBS_JSON. A job without an image continues from the last frame of the
+job before it. Every clip is written as soon as it is ready, so a late failure keeps the
+earlier ones. No key is used or needed in here.
 """
+import base64
 import gc
 import hashlib
 import io
@@ -12,15 +14,15 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.request
 from pathlib import Path
 
-SCENE = json.loads(r'''__SCENE_JSON__''')
+JOBS = json.loads(r'''__JOBS_JSON__''')
+LIMIT_S = __LIMIT_S__
 MODEL = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
 WIDTH, HEIGHT, FPS, STEPS, GUIDANCE = 1280, 704, 24, 30, 5.0
 NEGATIVE = ("static, still picture, frozen, blurry details, soft focus, low quality, jpeg artifacts, overexposed, "
             "deformed hands, extra fingers, fused fingers, disfigured face, morphing, text, subtitles, watermark, "
-            "painting, cartoon, moving jar, sliding candle, stretched flame, hands swapping objects, "
+            "painting, cartoon, objects sliding, stretched flame, hands swapping objects, "
             "turning away from the camera, back of the head, camera movement, zoom")
 OUT, CACHE = Path("/kaggle/working"), Path("/tmp/model")
 START = time.monotonic()
@@ -41,14 +43,14 @@ from PIL import Image  # noqa: E402
 log(f"gpus={[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]} "
     f"torch={torch.__version__} free_tmp_gb={shutil.disk_usage('/tmp').free / 1e9:.0f}")
 
-raw = urllib.request.urlopen(SCENE["image_url"], timeout=120).read()
-if hashlib.sha256(raw).hexdigest() != SCENE["image_sha256"]:
-    raise SystemExit("image does not match the approved one")
-image = Image.open(io.BytesIO(raw)).convert("RGB")
-scale = max(WIDTH / image.width, HEIGHT / image.height)
-image = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
-left, top = (image.width - WIDTH) // 2, (image.height - HEIGHT) // 2
-image = image.crop((left, top, left + WIDTH, top + HEIGHT))
+
+def fit(picture):
+    picture = picture.convert("RGB")
+    scale = max(WIDTH / picture.width, HEIGHT / picture.height)
+    picture = picture.resize((round(picture.width * scale), round(picture.height * scale)), Image.LANCZOS)
+    left, top = (picture.width - WIDTH) // 2, (picture.height - HEIGHT) // 2
+    return picture.crop((left, top, left + WIDTH, top + HEIGHT))
+
 
 # The text encoder alone fills most of a T4, so it runs first and leaves.
 snapshot_download(MODEL, local_dir=CACHE, allow_patterns=["model_index.json", "tokenizer/*", "scheduler/*", "text_encoder/*"])
@@ -60,14 +62,15 @@ helper = WanImageToVideoPipeline(
     tokenizer=AutoTokenizer.from_pretrained(CACHE / "tokenizer"), text_encoder=encoder.to("cuda:0"), vae=None,
     scheduler=None)
 with torch.no_grad():
-    positive, negative = helper.encode_prompt(
-        SCENE["prompt"], NEGATIVE, do_classifier_free_guidance=True, max_sequence_length=512,
-        device=torch.device("cuda:0"))
-positive, negative = positive.cpu(), negative.cpu()
+    prompts = [
+        [part.cpu() for part in helper.encode_prompt(
+            job["prompt"], NEGATIVE, do_classifier_free_guidance=True, max_sequence_length=512,
+            device=torch.device("cuda:0"))]
+        for job in JOBS]
 del helper, encoder
 torch.cuda.empty_cache()
 shutil.rmtree(CACHE / "text_encoder")
-log("prompt encoded")
+log(f"{len(prompts)} prompts encoded")
 
 snapshot_download(MODEL, local_dir=CACHE, allow_patterns=["transformer/*", "vae/*"])
 log("video model downloaded")
@@ -77,34 +80,18 @@ transformer = WanTransformer3DModel.from_pretrained(
     CACHE / "transformer", torch_dtype=torch.float16, device_map="auto", max_memory={0: "4GiB", 1: "9GiB"})
 pipe = WanImageToVideoPipeline.from_pretrained(
     CACHE, vae=vae.to("cuda:0"), transformer=transformer, text_encoder=None, torch_dtype=torch.float16)
-pipe.vae.enable_tiling()
-frames_wanted = int(SCENE["duration_s"] * FPS) // 4 * 4 + 1
+pipe.set_progress_bar_config(disable=True)
 
 
 def progress(_pipe, step, _timestep, values):
-    log(f"step {step + 1}/{STEPS}")
+    if step % 5 == 4:
+        log(f"  step {step + 1}/{STEPS}")
     return values
 
 
-latents = pipe(
-    image=image, prompt_embeds=positive.to("cuda:0"), negative_prompt_embeds=negative.to("cuda:0"), height=HEIGHT, width=WIDTH,
-    num_frames=frames_wanted, num_inference_steps=STEPS, guidance_scale=GUIDANCE,
-    generator=torch.Generator("cpu").manual_seed(SCENE["seed"]), output_type="latent",
-    callback_on_step_end=progress).frames
-if not torch.isfinite(latents).all():
-    raise SystemExit("the model returned invalid numbers")
-torch.save(latents.cpu(), OUT / "latents.pt")
-log(f"denoised; peak_gb={[round(torch.cuda.max_memory_allocated(i) / 1e9, 1) for i in (0, 1)]}")
-
-pipe.transformer = None
-del transformer
-gc.collect()
-torch.cuda.empty_cache()
-
-
-def decode(kind, **tiles):
+def decode(latents, kind, tile, stride):
     vae = pipe.vae.to("cuda:0", kind)
-    vae.enable_tiling(**tiles)
+    vae.enable_tiling(*tile, *stride)
     shape = (1, vae.config.z_dim, 1, 1, 1)
     mean = torch.tensor(vae.config.latents_mean).view(shape).to("cuda:0")
     std = torch.tensor(vae.config.latents_std).view(shape).to("cuda:0")
@@ -115,32 +102,69 @@ def decode(kind, **tiles):
     return clip
 
 
-# Large half-precision tiles are the fast path; the slow settings that worked on farol-001 are the fallback.
-video = None
-try:
-    video = decode(torch.float16, tile_sample_min_height=448, tile_sample_min_width=704,
-                   tile_sample_stride_height=352, tile_sample_stride_width=640)
-except RuntimeError as error:  # includes running out of memory
-    log(f"fast decoding failed: {str(error)[:120]}")
-if video is None:
-    gc.collect()
-    torch.cuda.empty_cache()
-    video = decode(torch.float32, tile_sample_min_height=256, tile_sample_min_width=256,
-                   tile_sample_stride_height=192, tile_sample_stride_width=192)
-frames = ((video[0].cpu().float().clamp(-1, 1) + 1) * 127.5).round().byte().permute(1, 2, 3, 0).numpy()
-log(f"decoded {frames.shape}")
+# Fast settings first; the last line is the slow one that worked on the first clip.
+DECODING = [
+    (torch.float16, (448, 704), (352, 640)),
+    (torch.float16, (256, 256), (192, 192)),
+    (torch.float32, (256, 256), (192, 192)),
+]
 
-target = OUT / f"{SCENE['id']}-kaggle.mp4"
-encode = subprocess.Popen(
-    ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}",
-     "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "12", "-preset", "slow", "-pix_fmt", "yuv420p", str(target)],
-    stdin=subprocess.PIPE)
-encode.communicate(frames.tobytes())
-if encode.returncode:
-    raise SystemExit("ffmpeg failed")
-(OUT / f"{SCENE['id']}-kaggle.json").write_text(json.dumps({
-    "schema": "biblr.animate.v1", "id": SCENE["id"], "provider": f"kaggle:{MODEL}", "operation": "image_to_video",
-    "seed": SCENE["seed"], "steps": STEPS, "guidance": GUIDANCE, "frames": len(frames),
-    "elapsed_s": round(time.monotonic() - START), "video_sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
-    "image_sha256": SCENE["image_sha256"], "artistic_status": "NOT_ASSESSED", "publication_eligible": False}, indent=1))
+
+def animate(image, prompt, job):
+    pipe.vae.to("cuda:0", torch.float32)
+    pipe.vae.enable_tiling(256, 256, 192, 192)
+    latents = pipe(
+        image=image, prompt_embeds=prompt[0].to("cuda:0"), negative_prompt_embeds=prompt[1].to("cuda:0"),
+        height=HEIGHT, width=WIDTH, num_frames=job["frames"], num_inference_steps=STEPS, guidance_scale=GUIDANCE,
+        generator=torch.Generator("cpu").manual_seed(job["seed"]), output_type="latent",
+        callback_on_step_end=progress).frames
+    if not torch.isfinite(latents).all():
+        raise RuntimeError("the model returned invalid numbers")
+    while DECODING:
+        gc.collect()
+        torch.cuda.empty_cache()
+        try:
+            video = decode(latents, *DECODING[0])
+            break
+        except RuntimeError as error:  # includes running out of memory
+            log(f"  decoding option refused: {str(error)[:120]}")
+            DECODING.pop(0)
+    else:
+        raise RuntimeError("no decoding option worked")
+    return ((video[0].float().clamp(-1, 1) + 1) * 127.5).round().byte().permute(1, 2, 3, 0).numpy()
+
+
+def write(frames, target):
+    encode = subprocess.Popen(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}",
+         "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "12", "-preset", "slow", "-pix_fmt", "yuv420p", str(target)],
+        stdin=subprocess.PIPE)
+    encode.communicate(frames.tobytes())
+    if encode.returncode:
+        raise RuntimeError("ffmpeg failed")
+
+
+last_frame, slowest = None, 0.0
+for job, prompt in zip(JOBS, prompts):
+    if time.monotonic() - START + slowest * 1.1 > LIMIT_S:
+        log(f"stopped before {job['id']}: the time limit is close")
+        break
+    began = time.monotonic()
+    log(f"{job['id']}: {job['frames']} frames")
+    if job["image"]:
+        picture = fit(Image.open(io.BytesIO(base64.b64decode(job["image"]))))
+    else:
+        picture = Image.fromarray(last_frame)
+    frames = animate(picture, prompt, job)
+    last_frame = frames[-1]
+    target = OUT / f"{job['id']}.mp4"
+    write(frames, target)
+    slowest = max(slowest, time.monotonic() - began)
+    (OUT / f"{job['id']}.json").write_text(json.dumps({
+        "schema": "biblr.animate.v1", "id": job["id"], "provider": f"kaggle:{MODEL}", "operation": "image_to_video",
+        "seed": job["seed"], "steps": STEPS, "guidance": GUIDANCE, "frames": len(frames),
+        "elapsed_s": round(time.monotonic() - began), "video_sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+        "image_sha256": job["image_sha256"], "artistic_status": "NOT_ASSESSED", "publication_eligible": False}, indent=1))
+    log(f"{job['id']}: ready in {slowest:.0f}s; peak_gb="
+        f"{[round(torch.cuda.max_memory_allocated(i) / 1e9, 1) for i in (0, 1)]}")
 log("done")

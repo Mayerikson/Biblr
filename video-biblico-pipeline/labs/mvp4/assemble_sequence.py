@@ -17,18 +17,20 @@ def _time(seconds: float) -> str:
     return f"{int(seconds // 3600)}:{int(seconds % 3600 // 60):02}:{seconds % 60:05.2f}"
 
 
-def captions(texts: list[str], clip_s: float) -> str:
+def ass(cues: list[tuple[float, float, str]]) -> str:
     head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 0\n\n[V4+ Styles]\n"
             "Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,"
             "Alignment,MarginL,MarginR,MarginV\n"
             f"Style: L,{FONT},50,&H00EEF8FF,&H64000000,&H64000000,0,1,2.5,1,2,220,220,64\n\n[Events]\n"
             "Format: Layer,Start,End,Style,Text\n")
-    for text in texts:
+    for _, _, text in cues:
         if any(char in text for char in "{}\\\n"):
             raise ValueError("caption must be plain text")
-    return head + "".join(
-        f"Dialogue: 0,{_time(i * clip_s + .25)},{_time((i + 1) * clip_s - .35)},L,{{\\fad(200,200)}}{text}\n"
-        for i, text in enumerate(texts))
+    return head + "".join(f"Dialogue: 0,{_time(start)},{_time(end)},L,{{\\fad(200,200)}}{text}\n" for start, end, text in cues)
+
+
+def captions(texts: list[str], clip_s: float) -> str:
+    return ass([(i * clip_s + .25, (i + 1) * clip_s - .35, text) for i, text in enumerate(texts)])
 
 
 def command(clips: list[Path], subtitles: Path, target: Path) -> list[str]:
