@@ -1,0 +1,30 @@
+name: Lab voz em inglês
+# Só o áudio do diálogo de exemplo. Sem chave, sem custo. Não integrar.
+on: {push: {branches: ["lab/voz-ingles-nfl"], paths: [".github/workflows/lab-voz-ingles.yml"]}}
+permissions: {contents: write}
+env: {ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2}
+defaults: {run: {shell: bash, working-directory: video-biblico-pipeline}}
+jobs:
+  voz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg cmake > /dev/null
+          pip install -q numpy soundfile faster-whisper huggingface_hub
+      - name: Compilar a voz
+        run: |
+          git init -q zonos && cd zonos
+          git remote add origin https://github.com/Zyphra/ZONOS3.git
+          git fetch -q --depth 1 origin "$ZONOS" && git checkout -q FETCH_HEAD
+          git submodule update -q --init --depth 1 servers/ggml/ggml third_party/zyphra-textnorm
+          cd servers/ggml
+          cmake -B build -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build -j4 2>&1 | tail -2
+          hf download Zyphra/ZONOS3-Mini gguf/backbone-ptq.gguf gguf/zac.gguf --local-dir . > /dev/null
+      - run: python lab/nfl_voz.py zonos/servers/ggml saida
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release create "voz-ingles-$GITHUB_RUN_ID" --draft --title "Voz em inglês, teste NFL" --notes "Teste interno, aguarda nota." saida/*
