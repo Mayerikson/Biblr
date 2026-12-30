@@ -1,0 +1,28 @@
+name: Lab MVP7 temas de animais
+# Leitura autorizada pelo Founder em 30/12/2026. Dados públicos, sem agenda, R$ 0. Não integrar.
+on:
+  push:
+    branches: ["lab/mvp7-temas-animais"]
+    paths: [".github/workflows/lab-mvp7-temas.yml"]
+permissions: {contents: write}   # só para criar o rascunho, visível apenas a quem tem acesso
+jobs:
+  ler:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install -q tzdata numpy pillow
+      - name: Filmagem livre
+        working-directory: video-biblico-pipeline
+        run: python scripts/acervo_livre.py --mercado br-youtube-animais --saida "$RUNNER_TEMP/acervo.json"
+      - name: Ler dados públicos do YouTube
+        working-directory: video-biblico-pipeline
+        env: {YOUTUBE_API_KEY: "${{ secrets.YOUTUBE_API_KEY }}"}
+        run: python scripts/youtube_signals.py coletar --mercado br-youtube-animais --saida "$RUNNER_TEMP/youtube" --confirm-network
+      - name: Guardar em rascunho privado
+        env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release create "temas-$GITHUB_RUN_ID" --draft --title "Leitura de temas (apagar em ate 25 dias)" --notes "Dados do YouTube, temporarios." "$RUNNER_TEMP/youtube/youtube.json" "$RUNNER_TEMP/acervo.json"
