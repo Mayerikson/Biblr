@@ -5,7 +5,7 @@
 #   montar : junta os clipes já gerados. Com cenas = [], usa todas.
 etapa = "voz"
 estudio = "estudio-FAROL002-51475702738"   # rascunho aprovado: roteiro, imagens e voz
-voz_id = "fFEv7mTRDcA78Ib6HgXs"            # voz do ElevenLabs escolhida pelo Founder; vazio usa a Thiago
+voz_id = "fFEv7mTRDcA78Ib6HgXs"            # voz do ElevenLabs escolhida pelo Founder; vazio usa a Thiago (chave cadastrada em 30/12)
 voz = ""                                   # rascunho da voz, para plano, gerar e montar; vazio usa a do Estúdio
 plano = "plano-estudio-FAROL002-51475702738-52658792418"   # rascunho do plano aprovado, para gerar e montar
 cenas = [7, 11]
