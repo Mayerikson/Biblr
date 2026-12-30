@@ -6,6 +6,7 @@ on:
 env: {GH_REPO: "${{ github.repository }}"}
 jobs:
   cenas:
+    if: contains(github.event.head_commit.message, '[cenas]')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions: {contents: write}  # rascunho visível a quem tem acesso
@@ -19,6 +20,7 @@ jobs:
   falas:
     if: contains(github.event.head_commit.message, '[falas]')
     runs-on: ubuntu-24.04
+    strategy: {matrix: {parte: [0, 1, 2, 3]}}
     timeout-minutes: 90
     permissions: {contents: write}  # lê a amostra da voz e cria um rascunho
     env: {GH_TOKEN: "${{ github.token }}"}
@@ -39,6 +41,9 @@ jobs:
           a, r = soundfile.read("pasta/voz.wav"); soundfile.write("pasta/voz-curta.wav", a[:int(11.1 * r)], r)
           p = Path("video-biblico-pipeline/docs/mvp7/amostra-hibrida/plano.json")
           p.write_text(p.read_text(encoding="utf-8").replace('"SHA"', '"%s"' % hashlib.sha256(Path("pasta/voz-curta.wav").read_bytes()).hexdigest()), encoding="utf-8")
+          import json
+          d = json.loads(p.read_text(encoding="utf-8")); d["cenas"] = [c for c in d["cenas"] if c["id"] % 4 == ${{ matrix.parte }}]
+          p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
           P
       - run: python video-biblico-pipeline/scripts/mvp7_final.py falas pasta --plano video-biblico-pipeline/docs/mvp7/amostra-hibrida/plano.json
-      - run: gh release create "falas-hibrido-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" --title "Rascunho falas híbrido" --notes "Teste interno. Não publicar." pasta/falas/*
+      - run: gh release create "falas-hibrido-$GITHUB_RUN_ID-${{ matrix.parte }}" --draft --title "Rascunho falas híbrido" --notes "Teste interno. Não publicar." pasta/falas/*
