@@ -1,0 +1,17 @@
+name: Laboratório híbrido MVP 7
+# Procura cenas reais em acervo público para escolha humana. Não publica nada.
+on:
+  push:
+    branches: ["lab/mvp7-hibrido"]
+jobs:
+  busca:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions: {contents: write}  # rascunho visível a quem tem acesso, como no Estúdio
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: python3 video-biblico-pipeline/labs/mvp7/buscar_nasa.py saida
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: tar czf folhas.tgz saida && gh release create "hibrido-mvp7-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" --title "Rascunho cenas MVP 7" --notes "Teste interno." folhas.tgz
