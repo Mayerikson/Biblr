@@ -1,0 +1,18 @@
+name: Lab mesmo animal
+# Teste com modelos livres. Sem custo. Não integrar.
+on: {push: {branches: ["lab/mesmo-animal"]}}
+jobs:
+  v:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: mkdir v && gh release download gatos-52790293154 -p leves.tar && tar xf leves.tar -C v
+      - run: (timeout 240 sudo apt-get update -qq; timeout 300 sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1; ffmpeg -version | head -1
+      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q "transformers>=4.56" pillow sentencepiece protobuf
+      - run: python video-biblico-pipeline/lab/mesmo.py
