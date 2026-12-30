@@ -1,4 +1,4 @@
-"""Amostra híbrida MVP 7: cenas filmadas, fotos com movimento, legenda no tempo da fala e trilha original."""
+"""Amostra híbrida MVP 7, tela cheia 16:9 e narração contínua: cenas filmadas, fotos com movimento, legenda no tempo da fala e trilha original."""
 import json, subprocess, sys
 from pathlib import Path
 import cv2
@@ -6,11 +6,11 @@ import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 
-H = Path("/home/claude/hib"); OUT = H / "out"; OUT.mkdir(exist_ok=True)
-W, HT, FPS, R = 1080, 1920, 30, 48000
-TAKES = json.loads((H / "tomadas.json").read_text())
-GAP = {1: .55, 2: .35, 3: .40, 4: .50, 5: .45, 6: .40, 7: 1.5}   # silêncio depois de cada fala
+H = Path("/home/claude/hib"); OUT = H / "out16"; OUT.mkdir(exist_ok=True)
+W, HT, FPS, R = 1920, 1080, 30, 48000
+VOICE = Path(next(a for a in sys.argv[1:] if a.endswith(".wav"))); NAME = sys.argv[-1]
 LEAD = .25
+END = 1.6   # respiro depois da última fala
 TXT = {1: "A Lua está | indo embora.", 2: "Todo ano, | ela fica quase | quatro centímetros | mais longe da Terra.",
        3: "Astronautas deixaram | espelhos lá em cima, | e cientistas medem | a distância com laser.",
        4: "E sabe quem | está empurrando a Lua? | O mar.",
@@ -20,43 +20,53 @@ TXT = {1: "A Lua está | indo embora.", 2: "Todo ano, | ela fica quase | quatro 
 HOT = {"embora.", "quatro", "centímetros", "espelhos", "laser.", "mar.", "freiam", "longos.", "pequena", "demais", "fim", "veja.", "sempre."}
 
 
-def voice(n):
-    a, r = sf.read(H / f"falas/{n}-0{TAKES[str(n)]}.wav"); assert r == R
-    loud = np.flatnonzero(np.abs(a) > .01 * np.abs(a).max() + .004)
-    a = a[max(0, loud[0] - R // 40):loud[-1] + R // 12]
-    a = a * 10 ** (-19 / 20) / np.sqrt((a ** 2).mean()); e = int(R * .012)
-    a[:e] *= np.linspace(0, 1, e); a[-e:] *= np.linspace(1, 0, e)
+def voice():
+    a, r = sf.read(VOICE); a = a if a.ndim == 1 else a.mean(1)
+    if r != R:
+        n = round(len(a) * R / r); F = np.fft.rfft(a); G = np.zeros(n // 2 + 1, complex); m = min(len(F), len(G)); G[:m] = F[:m]; a = np.fft.irfft(G, n) * n / len(a)
+    loud = np.flatnonzero(np.abs(a) > .01 * np.abs(a).max() + .004); a = a[max(0, loud[0] - R // 40):loud[-1] + R // 10]
+    w = int(.02 * R); env = np.sqrt(np.convolve(a ** 2, np.ones(w) / w, "same")); on = env > env.max() * .08
+    a = a * 10 ** (-19 / 20) / np.sqrt((a[on] ** 2).mean()); e = int(R * .012); a[:e] *= np.linspace(0, 1, e); a[-e:] *= np.linspace(1, 0, e)
     return a
 
 
-def chunk_times(a, text):
-    """Divide a fala nos blocos: tempo por número de letras, com as pontuações encaixadas nas pausas medidas."""
-    blocks = [b.strip() for b in text.split("|")]
-    w = int(.02 * R); env = np.array([np.sqrt((a[i:i + w] ** 2).mean()) for i in range(0, len(a) - w, w)])
-    quiet = env < env.max() * .05; gaps, i = [], 5
+def align(a):
+    """Encaixa os blocos da legenda na narração contínua: cada pontuação procura a pausa mais provável."""
+    flat = [(n, b.strip()) for n in TXT for b in TXT[n].split("|")]
+    w = int(.02 * R); env = np.array([np.sqrt((a[i:i + w] ** 2).mean()) for i in range(0, len(a) - w, w)]); quiet = env < env.max() * .06
+    gaps, i = [], 5
     while i < len(quiet) - 5:
         j = i
         while j < len(quiet) and quiet[j]: j += 1
-        if (j - i) * .02 >= .12: gaps.append((i * .02, j * .02))
+        if (j - i) * .02 >= .08: gaps.append((i * .02, j * .02))
         i = max(j, i + 1)
-    total = len(a) / R; letters = np.cumsum([0] + [len(b) for b in blocks]) / sum(len(b) for b in blocks) * total
-    anchors, used = [(0, 0.0)], -1
-    for k in range(1, len(blocks)):
-        if blocks[k - 1][-1] in ",.?":
-            best = min((g for g in range(used + 1, len(gaps))), key=lambda g: abs(gaps[g][1] - letters[k]), default=None)
-            if best is not None and abs(gaps[best][1] - letters[k]) < .5: anchors.append((k, gaps[best][1])); used = best
-    anchors.append((len(blocks), total)); starts = []
-    for (k0, t0), (k1, t1) in zip(anchors, anchors[1:]):
-        c = np.cumsum([0] + [len(b) for b in blocks[k0:k1]]); starts += list(t0 + c[:-1] / c[-1] * (t1 - t0))
-    return [(s, b) for s, b in zip(starts, blocks)]
+    spoken = np.cumsum(np.r_[0, ~quiet]) * .02; total = spoken[-1]; at = lambda t: spoken[min(len(spoken) - 1, int(t / .02))]
+    inv = lambda x: float(np.searchsorted(spoken, x) * .02); letters = np.cumsum([0] + [len(b) for _, b in flat]) / sum(len(b) for _, b in flat) * total
+    marks = [(k, 1 if flat[k - 1][1][-1] in ".?" else .25) for k in range(1, len(flat)) if flat[k - 1][1][-1] in ".?,"]
+    best = {(-1): (0.0, [])}   # programação dinâmica sobre as pausas, em ordem
+    for k, weight in marks:
+        new = {}
+        for g0, (cost, path) in best.items():
+            c = cost + weight * .9
+            if g0 not in new or c < new[g0][0]: new[g0] = (c, path)
+            for g in range(g0 + 1, len(gaps)):
+                off = abs(at(gaps[g][0]) - letters[k])
+                if off > 2.5: continue
+                c = cost + off * 1.1 - weight * min(.8, gaps[g][1] - gaps[g][0])
+                if g not in new or c < new[g][0]: new[g] = (c, path + [(k, g)])
+        best = new
+    path = min(best.values(), key=lambda v: v[0])[1]; anchors = [(0, 0.0, 0.0)] + [(k, *gaps[g]) for k, g in path] + [(len(flat), len(a) / R, len(a) / R)]
+    out = [None] * len(flat)
+    for (k0, _, t0), (k1, t1, _) in zip(anchors, anchors[1:]):
+        c = np.cumsum([0] + [len(b) for _, b in flat[k0:k1]]) / sum(len(b) for _, b in flat[k0:k1]); s0, s1 = at(t0), at(t1)
+        for i in range(k1 - k0): out[k0 + i] = [t0 if i == 0 else inv(s0 + c[i] * (s1 - s0)), t1 if i == k1 - k0 - 1 else inv(s0 + c[i + 1] * (s1 - s0))]
+    lines = {}
+    for (n, b), (t, e) in zip(flat, out):
+        l = lines.setdefault(n, {"b": [], "t": LEAD + t}); l["b"].append((LEAD + t, b)); l["d"] = LEAD + e - l["t"]
+    return lines
 
 
-# ---------- tempo
-clock, lines = LEAD, {}
-for n in range(1, 8):
-    a = voice(n); lines[n] = {"a": a, "t": clock, "d": len(a) / R, "b": [(clock + s, b) for s, b in chunk_times(a, TXT[n])]}
-    clock += len(a) / R + GAP[n]
-TOTAL = clock; NF = round(TOTAL * FPS)
+AUDIO = voice(); lines = align(AUDIO); TOTAL = LEAD + len(AUDIO) / R + END; NF = round(TOTAL * FPS)
 T = lambda n, k=0: lines[n]["b"][k][0]
 E = lambda n: lines[n]["t"] + lines[n]["d"]
 
@@ -109,8 +119,8 @@ sun_noise = None
 def sun_scene(k, need):
     """Desenho: a Lua, menor na aparência, já não cobre o Sol e sobra um anel."""
     global sun_noise
-    p = k / max(1, need - 1); yy, xx = np.mgrid[0:HT // 2, 0:W // 2].astype(np.float32); cx, cy = W / 4, HT / 4 - 40
-    d = np.hypot(xx - cx, yy - cy); rs = 178.0
+    p = k / max(1, need - 1); yy, xx = np.mgrid[0:HT // 2, 0:W // 2].astype(np.float32); cx, cy = W / 4, HT / 4 - 14
+    d = np.hypot(xx - cx, yy - cy); rs = 165.0
     disc = np.clip((rs - d) / 1.6 + .5, 0, 1) * (.80 + .20 * np.sqrt(np.clip(1 - (d / rs) ** 2, 0, 1)))
     glow = np.exp(-np.clip(d - rs, 0, None) / 46) * .62 + np.exp(-np.clip(d - rs, 0, None) / 150) * .22
     rm = rs * (1.05 - .24 * ease(min(1, p * 1.25))); moon = np.clip((rm - np.hypot(xx - cx, yy - cy)) / 1.6 + .5, 0, 1)
@@ -120,34 +130,34 @@ def sun_scene(k, need):
 
 
 # (início, arquivo, começo na fonte, velocidade, ao contrário, centro0, centro1, largura0, largura1, cor)
-S = lambda t, f, **k: dict(t=t, f=f, **{"s": 0, "v": 1.0, "back": False, "c": ((.5, .5), (.5, .5)), "z": (.3164, .29), "g": {}, **k})
+S = lambda t, f, **k: dict(t=t, f=f, **{"s": 0, "v": 1.0, "back": False, "c": ((.5, .5), (.5, .5)), "z": (1, .93), "g": {}, **k})
 SHOTS = [
-    S(0, N / "flyby.mp4", s=1.0, v=6.2, back=True, z=(.30, .62), c=((.52, .55), (.50, .56))),
-    S(T(2) - .15, N / "luacheia.mp4", s=.5, v=2.4, c=((.50, .60), (.53, .50)), z=(.3164, .25)),
-    S(T(2, 2) - .05, N / "orion.mp4", s=225.0, v=1.0, c=((.5, .56), (.5, .56)), z=(.3164, .285)),
-    S(T(3) - .15, N / "p02.jpg", c=((.66, .54), (.67, .53)), z=(.32, .27), g={"con": 1.12}),
-    S(T(3, 1) - .05, N / "p04.jpg", c=((.42, .52), (.47, .56)), z=(.5625, .36), g={"con": 1.12}),
-    S(T(3, 2) - .05, N / "p09.jpg", c=((.52, .60), (.42, .34)), z=(.70, .62), g={"sat": 1.2}),
-    S(T(4) - .2, V / "m4433.mp4", s=8, v=1.0, c=((.44, .50), (.44, .47)), z=(.42, .30)),
-    S(T(4, 2) - .06, V / "m1088.mp4", s=11, v=1.35, c=((.62, .5), (.55, .5)), z=(.3164, .30), g={"sat": 1.25, "con": 1.15}),
-    S(T(5) - .2, V / "m2091.mp4", s=18, v=1.3, c=((.5, .5), (.6, .5)), g={"sat": 1.2}),
-    S(T(5, 1) - .02, V / "m1954.mp4", s=2, v=1.8, c=((.42, .5), (.48, .5)), g={"sat": 1.15}),
-    S(T(5, 2) - .05, N / "orion.mp4", s=209.4, v=.55, c=((.50, .5), (.48, .5)), z=(.58, .50), g={"con": 1.2}),
-    S(T(5, 3) - .1, V / "m2168.mp4", s=1, v=3.0, c=((.50, .5), (.60, .5)), g={"sat": 1.05}),
-    S(T(6) - .2, N / "eclipse.mp4", s=15, v=6.5, c=((.5, .5), (.5, .5)), z=(.44, .52)),
+    S(0, N / "flyby.mp4", s=1.0, v=6.2, back=True, z=(.60, 1.15), c=((.51, .50), (.50, .50))),
+    S(T(2) - .15, N / "luacheia.mp4", s=.5, v=2.4, c=((.50, .55), (.52, .52)), z=(.80, .66)),
+    S(T(2, 2) - .05, N / "orion.mp4", s=225.0, c=((.5, .5), (.5, .5)), z=(1, .90)),
+    S(T(3) - .15, N / "p02.jpg", c=((.60, .60), (.63, .55)), z=(.74, .60), g={"con": 1.12}),
+    S(T(3, 1) - .05, N / "p04.jpg", c=((.50, .50), (.46, .54)), z=(1, .66), g={"con": 1.12}),
+    S(T(3, 2) - .05, N / "p09.jpg", c=((.50, .79), (.50, .21)), z=(1, .98), g={"sat": 1.2}),
+    S(T(4) - .2, V / "m4433.mp4", s=8, c=((.46, .50), (.45, .49)), z=(.80, .62)),
+    S(T(4, 2) - .06, V / "m1088.mp4", s=11, v=1.35, c=((.5, .5), (.5, .5)), z=(1, .93), g={"sat": 1.25, "con": 1.15}),
+    S(T(5) - .2, V / "m2091.mp4", s=18, v=1.3, g={"sat": 1.2}, z=(1, .93)),
+    S(T(5, 1) - .02, V / "m1954.mp4", s=2, v=1.8, g={"sat": 1.15}, z=(1, .93)),
+    S(T(5, 2) - .05, N / "orion.mp4", s=208.9, v=.8, c=((.52, .5), (.50, .5)), z=(1, .90), g={"con": 1.15}),
+    S(T(5, 3) - .1, V / "m2168.mp4", s=1, v=2.6, z=(1, .93), g={"sat": 1.05}),
+    S(T(6) - .2, N / "eclipse.mp4", s=15, v=6.5, z=(1, .95)),
     S(T(6, 2) - .1, "sol"),
-    S(T(6, 4) - .05, N / "eclipse.mp4", s=38, v=2.0, c=((.5, .5), (.5, .5)), z=(.60, .72)),
-    S(T(7) - .15, N / "eclipse.mp4", s=66.0, v=2.6, c=((.5, .5), (.52, .5)), z=(.62, .50)),
-    S(T(7, 2) - .1, N / "luacheia.mp4", s=5.5, v=1.0, c=((.53, .48), (.54, .46)), z=(.24, .3164)),
+    S(T(6, 4) - .05, N / "eclipse.mp4", s=38, v=2.0, z=(.94, 1)),
+    S(T(7) - .15, N / "eclipse.mp4", s=66.0, v=2.6, z=(1, .92)),
+    S(T(7, 2) - .1, N / "luacheia.mp4", s=7.3, c=((.52, .48), (.52, .50)), z=(.62, .85)),
 ]
 
 F9 = lambda s: ImageFont.truetype(str(H / "font/mont900.ttf"), s)
 F8 = lambda s: ImageFont.truetype(str(H / "font/mont800.ttf"), s)
 
 
-def caption(text, size=88):
+def caption(text, size=68):
     words = text.split(); f = F9(size); wide = lambda ws: f.getlength(" ".join(ws))
-    if wide(words) <= 900: rows = [words]
+    if wide(words) <= 1500: rows = [words]
     else: rows = min(([words[:i], words[i:]] for i in range(1, len(words))), key=lambda r: max(map(wide, r)))
     lh = int(size * 1.16); im = Image.new("RGBA", (W, lh * len(rows) + 60)); sh = Image.new("L", im.size); d, ds = ImageDraw.Draw(im), ImageDraw.Draw(sh)
     for i, r in enumerate(rows):
@@ -172,10 +182,10 @@ def blend(frame, art, y, alpha=1.0, scale=1.0):
 def number(t0, t):
     """Número grande com contagem."""
     p = min(1, max(0, (t - t0) / .7)); v = 3.8 * (1 - (1 - p) ** 3)
-    im = Image.new("RGBA", (W, 400)); d = ImageDraw.Draw(im); s = f"{v:.1f} cm".replace(".", ",")
-    f, g = F9(210), F8(60)
-    d.text((W / 2, 130), s, font=f, anchor="mm", fill=(255, 206, 64, 255), stroke_width=7, stroke_fill=(8, 10, 18, 255))
-    d.text((W / 2, 285), "por ano", font=g, anchor="mm", fill=(255, 255, 255, 255), stroke_width=5, stroke_fill=(8, 10, 18, 255))
+    im = Image.new("RGBA", (W, 300)); d = ImageDraw.Draw(im); s = f"{v:.1f} cm".replace(".", ",")
+    f, g = F9(170), F8(52)
+    d.text((W / 2, 120), s, font=f, anchor="mm", fill=(255, 206, 64, 255), stroke_width=7, stroke_fill=(8, 10, 18, 255))
+    d.text((W / 2, 240), "por ano", font=g, anchor="mm", fill=(255, 255, 255, 255), stroke_width=5, stroke_fill=(8, 10, 18, 255))
     a = np.asarray(im).astype(np.float32)
     return a, cv2.GaussianBlur(a[..., 3], (0, 0), 14) / 255 * .5
 
@@ -187,7 +197,7 @@ def render(target):
     enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{HT}", "-r", str(FPS), "-i", "-", "-vf", "noise=alls=3:allf=t,format=yuv420p",
                             "-c:v", "libx264", "-preset", "veryfast", "-b:v", "14M", "-maxrate", "20M", "-bufsize", "28M", "-threads", "2", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(target)], stdin=subprocess.PIPE)
     yy, xx = np.mgrid[0:HT, 0:W].astype(np.float32); vig = 1 - .34 * np.clip(np.hypot((xx - W / 2) / W, (yy - HT / 2) / HT) * 1.25 - .25, 0, 1) ** 1.5
-    low = np.clip((yy - 1080) / 500, 0, 1) * np.clip((HT + 200 - yy) / 400, 0, 1) * .28; vig = (vig * (1 - low))[..., None]
+    low = np.clip((yy - 760) / 260, 0, 1) * .34; vig = (vig * (1 - low))[..., None]
     src = None
     for i, s in enumerate(SHOTS):
         src = None
@@ -203,10 +213,10 @@ def render(target):
                 c = [s["c"][0][j] + (s["c"][1][j] - s["c"][0][j]) * p for j in (0, 1)]
                 im = grade(view(src[k], c, (s["z"][0] * (s["z"][1] / s["z"][0]) ** p) * punch), **s["g"])
             im = (im * vig).astype(np.uint8)
-            if T(2, 2) - .05 <= t < T(3) - .15: blend(im, number(T(2, 2), t), 330, min(1, (t - T(2, 2) + .1) / .15))
+            if T(2, 2) - .05 <= t < T(3) - .15: blend(im, number(T(2, 2), t), 20, min(1, (t - T(2, 2) + .1) / .15))
             for a, b, txt in blocks:
                 if a - .04 <= t < b - .04:
-                    x = min(1, (t - a + .04) / .13); blend(im, art[txt], 1235, x, .86 + .14 * (1 - (1 - x) ** 3))
+                    x = min(1, (t - a + .04) / .13); blend(im, art[txt], 890, x, .86 + .14 * (1 - (1 - x) ** 3))
             if t > TOTAL - .55: im = (im * max(0, (TOTAL - t) / .55)).astype(np.uint8)
             enc.stdin.write(im.tobytes())
     enc.stdin.close(); assert enc.wait() == 0
@@ -221,7 +231,7 @@ def band(x, lo, hi):
 def sound():
     n = round(TOTAL * R); t = np.arange(n) / R; rng = np.random.default_rng(11); hz = lambda m: 440 * 2 ** ((m - 69) / 12)
     v = np.zeros(n)
-    for l in lines.values(): i = round(l["t"] * R); v[i:i + len(l["a"])] += l["a"]
+    i = round(LEAD * R); v[i:i + len(AUDIO)] += AUDIO
     gate = lambda a, b, r=.8, f=1.0: np.clip((t - a) / r + .5, 0, 1) * np.clip((b - t) / f + .5, 0, 1)
     L, Rr = np.zeros(n), np.zeros(n)
     chords = [(-1, T(3) - .2, (38, 50, 57, 65)), (T(3) - .2, T(4) - .2, (34, 50, 58, 65)), (T(4) - .2, T(4, 2) - .06, (33, 52, 57, 64)), (T(4, 2) - .06, T(6) - .2, (38, 53, 57, 62, 69)),
@@ -269,4 +279,4 @@ if __name__ == "__main__":
     if "som" not in sys.argv: print(render(OUT / "video.mp4"))
     sound()
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(OUT / "video.mp4"), "-i", str(OUT / "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
-                    "-movflags", "+faststart", str(OUT / "a-lua-esta-indo-embora.mp4")], check=True)
+                    "-movflags", "+faststart", str(OUT / NAME)], check=True)

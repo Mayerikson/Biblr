@@ -1,7 +1,7 @@
 {
  "schema": "biblr.dossie.v1",
  "titulo": "A Lua está indo embora",
- "video_sha256": "58bb987c49b990838a896e816b8a4376029a411c81fb41cb4b701eee01f7f9f8",
+ "video_sha256": "21d966ef5595391ea74cdb98270496411d7415d972f3d2b22c09c0213bc0f14f",
  "cenas": [
   {
    "arquivo": "flyby.mp4",
@@ -124,11 +124,12 @@
    "tipo": "filmagem ou foto"
   }
  ],
- "voz": "VoxCPM2, Apache-2.0, voz sintética 4, sem clonar pessoa",
+ "voz": "ZONOS3-Mini, pesos Apache-2.0 e código MIT, voz padrão Thiago incluída pela Zyphra, semente 3; a origem do locutor não é informada no repositório",
  "trilha": "composta por código, sem terceiros",
  "fonte": "Montserrat, OFL",
  "custo_brl": 0,
  "publicado": false,
  "nota_do_founder": null,
- "observacao": "a foto do laser mostra o telescópio da NASA mirando uma sonda na Lua, a mesma técnica dos espelhos; o Sol com a Lua menor é desenho"
+ "observacao": "a foto do laser mostra o telescópio da NASA mirando uma sonda na Lua, a mesma técnica dos espelhos; o Sol com a Lua menor é desenho",
+ "formato": "1920x1080"
 }
