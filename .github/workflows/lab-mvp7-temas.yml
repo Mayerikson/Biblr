@@ -1,16 +1,22 @@
 name: Lab MVP7 temas de animais
-# Diagnóstico 2 da busca de filmagem livre. Sem chave. Não integrar.
+# Conta filmagem livre dos temas com audiência. Sem chave. Não integrar.
 on:
   push:
     branches: ["lab/mvp7-temas-animais"]
     paths: [".github/workflows/lab-mvp7-temas.yml"]
 permissions: {contents: read}
 jobs:
-  ver:
+  contar:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
       - working-directory: video-biblico-pipeline
-        run: python3 lab/diag.py
+        run: |
+          python3 scripts/acervo_livre.py --mercado br-youtube-animais --saida /tmp/a.json --temas flamingo,gato,crocodilo,onca,camarao-louva-deus,coruja,camaleao,cavalo-marinho,poraque,hipopotamo,aranha,formiga
+          python3 -c "
+          import json
+          for k,v in json.load(open('/tmp/a.json')).items():
+              print('TEMA',k,v.get('videos',v.get('erro')))
+              for i in v.get('itens',[])[:40]: print('  ITEM',k,round(i['duracao']),i['licenca'],i['titulo'][:90])"
