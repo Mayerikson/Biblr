@@ -23,7 +23,7 @@ WIDTH, HEIGHT, FPS, STEPS, GUIDANCE = 1280, 704, 24, 30, 5.0
 NEGATIVE = ("static, still picture, frozen, blurry details, soft focus, low quality, jpeg artifacts, overexposed, "
             "deformed hands, extra fingers, fused fingers, disfigured face, morphing, text, subtitles, watermark, "
             "painting, cartoon, objects sliding, stretched flame, hands swapping objects, "
-            "turning away from the camera, back of the head, camera movement, zoom")
+            "cloudy eyes, white eyes, blind eye, crossed eyes, turning away from the camera, back of the head, camera movement, zoom")
 OUT, CACHE = Path("/kaggle/working"), Path("/tmp/model")
 START = time.monotonic()
 

@@ -12,8 +12,12 @@ SCENES = [
     {"id": 2, "texto": "Ela olha, e respira.", "seed": 6,
      "quadro": {"imagem": "The protagonist by a window.", "pessoas": 1, "protagonista": "Woman, 30s."}},
 ]
-GOOD = json.dumps({"acao": "She slowly turns her head toward the light.", "parado": "Both hands stay still on the table.",
-                   "fundo": "The flame flickers softly behind her."})
+def good(scene, clips):
+    return json.dumps(MOVE | {"acoes": [f"She slowly turns her head toward the light, step {n}." for n in range(clips)]})
+
+
+MOVE = {"parado": "Both hands stay still on the table.",
+                   "fundo": "The flame flickers softly behind her."}
 
 
 @pytest.fixture
@@ -44,22 +48,23 @@ def test_long_scenes_become_continuing_clips(length, clips):
 
 
 def test_bad_motion_text_falls_back(studio):
-    plan = rd.make_plan(studio, 3.8, ask=lambda _: '{"acao": "Zoom in fast"}')
+    plan = rd.make_plan(studio, 3.8, ask=lambda *_: '{"acao": "Zoom in fast"}')
     assert {s["origem_movimento"] for s in plan["cenas"]} == {"padrao"}
 
 
 def test_motion_text_enters_the_prompt_with_a_still_camera(studio):
-    scene = rd.make_plan(studio, 3.8, ask=lambda _: GOOD)["cenas"][1]
-    assert "turns her head" in scene["prompt"] and "locked on a tripod" in scene["prompt"] and "face stays visible" in scene["prompt"]
-    assert "Cena 2" in rd.describe(rd.make_plan(studio, 3.8, ask=lambda _: GOOD))
+    scene = rd.make_plan(studio, 3.8, ask=good)["cenas"][1]
+    assert "turns her head" in scene["prompts"][0] and "locked on a tripod" in scene["prompts"][0] and "face stays visible" in scene["prompts"][0]
+    assert "Cena 2" in rd.describe(rd.make_plan(studio, 3.8, ask=good))
 
 
 def test_changed_still_and_oversized_blocks_are_refused(studio):
-    plan = rd.make_plan(studio, 3.8, ask=lambda _: GOOD)
+    plan = rd.make_plan(studio, 3.8, ask=good)
     (studio / "cena_001.png").write_bytes(b"other")
     with pytest.raises(ValueError, match="changed"):
         rd.make_jobs(studio, rd.pick(plan, "1"))
     plan["cenas"][1]["quadros"] = [121] * 6
+    plan["cenas"][1]["prompts"] *= 6
     with pytest.raises(ValueError, match="limit"):
         rd.make_jobs(studio, rd.pick(plan, "2"))
     with pytest.raises(ValueError):
@@ -68,7 +73,7 @@ def test_changed_still_and_oversized_blocks_are_refused(studio):
 
 def test_generation_without_key_blocks(studio, tmp_path, monkeypatch):
     monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
-    assert rd.generate(studio, rd.make_plan(studio, 3.8, ask=lambda _: GOOD), tmp_path / "o", "1") == 2
+    assert rd.generate(studio, rd.make_plan(studio, 3.8, ask=good), tmp_path / "o", "1") == 2
 
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
@@ -81,7 +86,7 @@ def test_block_is_checked_and_assembled_with_the_narration(studio, tmp_path):
     for number in (1, 2):
         make("-f", "lavfi", "-i", "testsrc=s=1024x576", "-frames:v", 1, studio / f"cena_{number:03}.png")
     make("-f", "lavfi", "-i", "sine=d=3.8", "-f", "lavfi", "-i", "color=s=320x180:d=3.8", "-shortest", studio / "video.mp4")
-    plan = rd.make_plan(studio, 3.8, ask=lambda _: GOOD)
+    plan = rd.make_plan(studio, 3.8, ask=good)
     out = tmp_path / "out"
     out.mkdir()
 
@@ -126,3 +131,23 @@ def test_takes_never_split_a_scene():
 def test_no_word_is_left_alone_on_screen():
     lines = [(0, 1, "Elora caminha até a caixa no canto da"), (1, 2, "sala."), (2, 3, "Ela olha.")]
     assert rd.tidy(lines) == [(0, 2, "Elora caminha até a caixa no canto da sala."), (2, 3, "Ela olha.")]
+
+
+def test_each_clip_of_a_long_scene_gets_its_own_action():
+    scene = SCENES[1]
+    move, origin = rd.motion(scene, 3, good)
+    assert origin == "ia_local" and len({rd.prompt(scene, move, n) for n in range(3)}) == 3
+    repeated = json.dumps(MOVE | {"acoes": ["She slowly turns her head."] * 3})
+    assert rd.motion(scene, 3, lambda *_: repeated)[1] == "padrao"
+
+
+def test_founder_corrections_change_the_text_and_the_still(studio, tmp_path):
+    board = json.loads((studio / "storyboard.json").read_text())
+    board["cenas"][0]["texto"] = "Elora olha. Eloraz não."
+    (studio / "storyboard.json").write_text(json.dumps(board))
+    fixes = tmp_path / "imagens"
+    fixes.mkdir()
+    (fixes / "cena_002.png").write_bytes(b"new")
+    rd.adjust(studio, {"Elora": "Laura"}, fixes)
+    assert json.loads((studio / "storyboard.json").read_text())["cenas"][0]["texto"] == "Laura olha. Eloraz não."
+    assert (studio / "cena_002.png").read_bytes() == b"new"

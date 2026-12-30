@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 
-concurrency: {group: renderizador, cancel-in-progress: false}
+concurrency: {group: "renderizador-${{ github.sha }}", cancel-in-progress: false}
 
 env:
   ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2   # a mesma versão do motor do MVP7
@@ -37,11 +37,13 @@ jobs:
           python3 - <<'P' >> "$GITHUB_OUTPUT"
           import re, tomllib
           p = tomllib.load(open("video-biblico-pipeline/labs/mvp4/producao/pedido.toml", "rb"))
-          assert set(p) == {"etapa", "estudio", "voz_id", "voz", "plano", "cenas"} and p["etapa"] in ("voz", "plano", "gerar", "montar")
+          assert set(p) == {"etapa", "estudio", "voz_id", "voz", "plano", "cenas", "trocar", "edicao"} and p["etapa"] in ("voz", "imagem", "plano", "gerar", "montar")
           assert re.fullmatch(r"estudio-[A-Za-z0-9-]+", p["estudio"])
           assert re.fullmatch(r"[A-Za-z0-9]{0,40}", p["voz_id"])
           assert not p["voz"] or re.fullmatch(r"voz-[A-Za-z0-9-]+", p["voz"])
-          assert p["etapa"] in ("voz", "plano") or re.fullmatch(r"plano-[A-Za-z0-9-]+", p["plano"])
+          assert p["etapa"] in ("voz", "imagem", "plano") or re.fullmatch(r"plano-[A-Za-z0-9-]+", p["plano"])
+          assert all(re.fullmatch(r"[\w ]{1,40}", t) for par in p["trocar"].items() for t in par)
+          assert re.fullmatch(r"[A-Za-z0-9 ,.;:'-]{0,900}", p["edicao"]) and (p["etapa"] != "imagem" or len(p["cenas"]) == 1)
           assert all(type(c) is int and c > 0 for c in p["cenas"]) and (p["cenas"] or p["etapa"] != "gerar")
           print(f"etapa={p['etapa']}\nestudio={p['estudio']}\nvoz={p['voz']}\nvoz_id={p['voz_id']}\nplano={p['plano']}\ncenas={','.join(map(str, p['cenas']))}")
           P
@@ -57,7 +59,7 @@ jobs:
           gh release download "$ESTUDIO" -D entrada/estudio -p storyboard.json -p legendas.srt -p video.mp4 -p quadros.zip
           unzip -qo entrada/estudio/quadros.zip -d entrada/estudio && rm entrada/estudio/quadros.zip
           [ -z "$VOZ" ] || gh release download "$VOZ" -D entrada/estudio -p narracao.wav -p legendas.srt --clobber
-          [ "$ETAPA" = plano ] || [ "$ETAPA" = voz ] || gh release download "$PLANO" -D entrada -p plano.json
+          [ "$ETAPA" = plano ] || [ "$ETAPA" = voz ] || [ "$ETAPA" = imagem ] || gh release download "$PLANO" -D entrada -p plano.json
           if [ "$ETAPA" = montar ]; then
             # do mais antigo ao mais novo: a versão refeita de um clipe substitui a anterior
             gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name' | grep "^render-$ESTUDIO-" | sort -t- -k5 -n |
@@ -81,6 +83,22 @@ jobs:
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           pip install -q kaggle==2.2.6 pillow numpy
+      - name: Aplicar as correções do Founder
+        run: |
+          python - <<'P'
+          import json, tomllib
+          from pathlib import Path
+          from labs.mvp4.renderer import adjust
+          pedido = tomllib.load(open("labs/mvp4/producao/pedido.toml", "rb"))
+          adjust(Path("../entrada/estudio"), pedido["trocar"], Path("labs/mvp4/producao/imagens"))
+          Path("/tmp/edicao.txt").write_text(pedido["edicao"])
+          P
+      - name: Redesenhar uma imagem
+        if: needs.buscar.outputs.etapa == 'imagem'
+        env: {CENA: "${{ needs.buscar.outputs.cenas }}"}
+        run: |
+          bash scripts/studio-setup.sh base images
+          python -u -m labs.mvp4.renderer imagem ../entrada/estudio ../saida "$CENA" "$(cat /tmp/edicao.txt)"
       - name: Guardar a voz compilada
         id: guardado
         if: needs.buscar.outputs.etapa == 'voz' && needs.buscar.outputs.voz_id == ''
@@ -151,6 +169,6 @@ jobs:
           ETAPA: ${{ needs.buscar.outputs.etapa }}
           ESTUDIO: ${{ needs.buscar.outputs.estudio }}
         run: |
-          case "$ETAPA" in voz) p=voz;; plano) p=plano;; gerar) p=render;; montar) p=final;; esac
+          case "$ETAPA" in voz) p=voz;; imagem) p=imagem;; plano) p=plano;; gerar) p=render;; montar) p=final;; esac
           gh release create "$p-$ESTUDIO-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" \
             --title "Rascunho $p" --notes "Aguarda o Founder." saida/*

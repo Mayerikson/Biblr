@@ -12,6 +12,7 @@ stage was run, its narracao.wav and legendas.srt take the place of the Studio's.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import math
@@ -36,19 +37,25 @@ SHARP_MIN = 0.25       # share of the still's detail. LTX, refused as dull: 0.12
 MOTION_MIN = 0.35      # mean change between frames; the accepted clips had 1.7 to 3.3
 OLLAMA = "http://127.0.0.1:11434/api/chat"
 FALLBACK = {
-    True: {"acao": "The person breathes slowly, blinks naturally and gently turns the head and eyes toward the main object.",
+    True: {"acoes": ["The person breathes slowly, blinks naturally and gently turns the head and eyes toward the main object.",
+                     "The person keeps looking at the same point, breathing calmly, with a slight change of expression."],
            "parado": "The hands and every object stay where they are.",
            "fundo": "The light flickers softly in the background."},
-    False: {"acao": "The scene moves slowly and naturally, with one gentle continuous motion.",
+    False: {"acoes": ["The scene moves slowly and naturally, with one gentle continuous motion.",
+                      "The same gentle motion continues and slowly settles."],
             "parado": "Every solid object stays where it is.", "fundo": "The light flickers softly."},
 }
-RULES = """You direct an image-to-video model. It receives one still picture and animates it for about five seconds.
+RULES = """You direct an image-to-video model. It receives one still picture and animates it. A long scene is made of
+clips that continue one another, about five seconds each.
 Write in English, in plain sentences, only about movement. Rules:
-- acao: ONE slow, simple, physically possible action that starts from the still and tells the narrated moment.
-  If there is a person, move the head and the eyes clearly toward what matters in the story; the face stays visible.
+- acoes: a list with exactly the number of clips asked. Each item is ONE slow, simple, physically possible action.
+  The first starts from the still. Each next one continues where the previous ended and never repeats it.
+  If there is a person, move the head and the eyes clearly toward what matters in the narration. When the narration
+  says the person looks at something, the eyes reach it and stay there until the last clip ends. The face stays visible.
+  Hands may hold an object but do not turn, fold, swap or shuffle it.
 - parado: name the hands and objects that must stay still.
 - fundo: one small natural movement in the background (light, water, wind, fabric).
-Never mention camera moves, cuts, new people, new objects, text or sound. Each field: 8 to 40 words."""
+Never mention camera moves, cuts, new people, new objects, text or sound. Each text: 8 to 40 words."""
 
 
 def _plain(text: str) -> str:
@@ -190,44 +197,51 @@ def split(seconds: float) -> list[int]:
     return [max(25, min(MAX_FRAMES, math.ceil((seconds * FPS / parts - 1) / 4) * 4 + 1))] * parts
 
 
-def valid_motion(value: object) -> bool:
-    return (isinstance(value, dict) and set(value) == {"acao", "parado", "fundo"} and all(
-        isinstance(text, str) and text.isascii() and 4 <= len(text.split()) <= 60 and "'''" not in text
-        and not re.search(r"\b(camera|zoom|pan|cut to|caption|subtitle)\b", text, re.I) for text in value.values()))
+def valid_motion(value: object, clips: int) -> bool:
+    if not isinstance(value, dict) or set(value) != {"acoes", "parado", "fundo"}:
+        return False
+    texts = value["acoes"]
+    if not isinstance(texts, list) or len(texts) != clips or len(set(map(str, texts))) != clips:
+        return False
+    return all(isinstance(text, str) and text.isascii() and 4 <= len(text.split()) <= 60 and "'''" not in text
+               and not re.search(r"\b(camera|zoom|pan|cut to|caption|subtitle)\b", text, re.I)
+               for text in [*texts, value["parado"], value["fundo"]])
 
 
-def ask_llm(scene: dict) -> str:
+def ask_llm(scene: dict, clips: int) -> str:
     frame = scene["quadro"]
     question = {"picture": frame["imagem"], "place": frame.get("lugar", ""), "person": frame.get("protagonista", "none"),
-                "narration_in_portuguese": scene["texto"]}
+                "narration_in_portuguese": scene["texto"], "number_of_clips": clips}
     body = {
         "model": os.environ.get("STUDIO_LLM", "gemma4:12b"), "stream": False, "think": False,
-        "options": {"temperature": 0.4, "seed": 7, "num_predict": 400},
-        "format": {"type": "object", "required": ["acao", "parado", "fundo"], "properties": {
-            key: {"type": "string"} for key in ("acao", "parado", "fundo")}},
+        "options": {"temperature": 0.4, "seed": 7, "num_predict": 600},
+        "format": {"type": "object", "required": ["acoes", "parado", "fundo"], "properties": {
+            "acoes": {"type": "array", "items": {"type": "string"}, "minItems": clips, "maxItems": clips},
+            "parado": {"type": "string"}, "fundo": {"type": "string"}}},
         "messages": [{"role": "system", "content": RULES}, {"role": "user", "content": json.dumps(question, ensure_ascii=False)}]}
     request = urllib.request.Request(OLLAMA, json.dumps(body).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=900) as reply:
         return json.load(reply)["message"]["content"]
 
 
-def motion(scene: dict, ask=ask_llm) -> tuple[dict, str]:
+def motion(scene: dict, clips: int, ask=ask_llm) -> tuple[dict, str]:
     for _ in range(2):
         try:
-            value = json.loads(ask(scene))
+            value = json.loads(ask(scene, clips))
         except (OSError, ValueError, KeyError) as error:
             print(f"scene {scene['id']}: {type(error).__name__}", flush=True)
             continue
-        if valid_motion(value):
+        if valid_motion(value, clips):
             return value, "ia_local"
-    return FALLBACK[bool(scene["quadro"].get("pessoas"))], "padrao"
+    spare = FALLBACK[bool(scene["quadro"].get("pessoas"))]
+    return spare | {"acoes": [spare["acoes"][min(part, 1)] for part in range(clips)]}, "padrao"
 
 
-def prompt(scene: dict, move: dict) -> str:
-    frame = scene["quadro"]
-    face = " The face stays visible to the camera." if frame.get("pessoas") else ""
-    who = f" {frame['protagonista']}" if frame.get("pessoas") and frame.get("protagonista") else ""
-    return (f"{frame['imagem'].strip().rstrip('.')}.{who} {move['acao']} {move['parado']} {move['fundo']}{face} "
+def prompt(scene: dict, move: dict, part: int) -> str:
+    frame, person = scene["quadro"], scene["quadro"].get("pessoas")
+    face = " The face stays visible. Both eyes are healthy, with clear pupils, and look at the same point." if person else ""
+    who = f" {frame['protagonista']}" if person and frame.get("protagonista") else ""
+    return (f"{frame['imagem'].strip().rstrip('.')}.{who} {move['acoes'][part]} {move['parado']} {move['fundo']}{face} "
             "The camera is locked on a tripod and does not move. Realistic, subtle, natural motion, sharp texture, "
             "continuous single shot.")
 
@@ -236,19 +250,54 @@ def still(studio: Path, scene_id: int) -> Path:
     return studio / f"cena_{scene_id:03}.png"
 
 
+def adjust(studio: Path, changes: dict[str, str], stills: Path) -> None:
+    """Founder's corrections on top of the approved draft: words of the narration and redrawn stills."""
+    path = studio / "storyboard.json"
+    board = json.loads(path.read_text(encoding="utf-8"))
+    for scene in board["cenas"]:
+        for old, new in changes.items():
+            scene["texto"] = re.sub(rf"\b{re.escape(old)}\b", new, scene["texto"])
+    path.write_text(json.dumps(board, ensure_ascii=False, indent=1), encoding="utf-8")
+    for image in sorted(stills.glob("cena_*.png")) if stills.is_dir() else []:
+        if not (studio / image.name).is_file():
+            raise ValueError(f"no such scene: {image.name}")
+        shutil.copyfile(image, studio / image.name)
+
+
+def redraw(studio: Path, out: Path, scene_id: int, instruction: str, options: int = 4) -> None:
+    """Ask the local FLUX.2 klein to edit one still. Nothing is replaced: a person picks one."""
+    source = still(studio, scene_id).read_bytes()
+    out.mkdir(parents=True, exist_ok=True)
+    for seed in range(1, options + 1):
+        mark = f"biblr{seed}boundary"
+        extra = f'<sd_cpp_extra_args>{json.dumps({"seed": 9000 + seed})}</sd_cpp_extra_args>'
+        parts = [("prompt", instruction + extra), ("size", "1024x576"), ("n", "1"), ("output_format", "png")]
+        body = b"".join(f'--{mark}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in parts)
+        body += (f'--{mark}\r\nContent-Disposition: form-data; name="image[]"; filename="s.png"\r\n'
+                 "Content-Type: image/png\r\n\r\n").encode() + source + f"\r\n--{mark}--\r\n".encode()
+        request = urllib.request.Request("http://127.0.0.1:7860/v1/images/edits", body,
+                                         {"Content-Type": f"multipart/form-data; boundary={mark}"})
+        with urllib.request.urlopen(request, timeout=3000) as reply:
+            picture = base64.b64decode(json.load(reply)["data"][0]["b64_json"])
+        (out / f"cena_{scene_id:03}-opcao-{seed}.png").write_bytes(picture)
+        print(f"opcao {seed} pronta", flush=True)
+
+
 def make_plan(studio: Path, total: float, ask=ask_llm) -> dict:
     board = json.loads((studio / "storyboard.json").read_text(encoding="utf-8"))
     spans = timing(board["cenas"], cues((studio / "legendas.srt").read_text(encoding="utf-8")), total)
     scenes = []
     for scene, (start, end) in zip(board["cenas"], spans):
-        move, origin = motion(scene, ask)
+        frames = split(end - start)
+        move, origin = motion(scene, len(frames), ask)
         scenes.append({
             "id": scene["id"], "texto": scene["texto"], "inicio": round(start, 3), "fim": round(end, 3),
-            "quadros": split(end - start), "movimento": move, "origem_movimento": origin, "prompt": prompt(scene, move),
+            "quadros": frames, "movimento": move, "origem_movimento": origin,
+            "prompts": [prompt(scene, move, part) for part in range(len(frames))],
             "semente": int(scene.get("seed", 42)),
             "imagem_sha256": hashlib.sha256(still(studio, scene["id"]).read_bytes()).hexdigest()})
         print(f"cena {scene['id']}: {end - start:.1f}s, {len(scenes[-1]['quadros'])} clipe(s), {origin}", flush=True)
-    return {"schema": "biblr.render-plan.v1", "titulo": board["titulo"], "cenas": scenes}
+    return {"schema": "biblr.render-plan.v2", "titulo": board["titulo"], "cenas": scenes}
 
 
 def describe(plan: dict) -> str:
@@ -258,7 +307,7 @@ def describe(plan: dict) -> str:
              f"{plan['cenas'][-1]['fim']:.0f} segundos, {clips} clipes, cerca de {frames / MAX_FRAMES * 52 / 60:.0f} horas de GPU grátis.", ""]
     for scene in plan["cenas"]:
         lines += [f"## Cena {scene['id']} · {scene['fim'] - scene['inicio']:.1f} s · {len(scene['quadros'])} clipe(s)", "",
-                  scene["texto"], "", f"- Move: {scene['movimento']['acao']}", f"- Parado: {scene['movimento']['parado']}",
+                  scene["texto"], "", *[f"- Clipe {n}: {text}" for n, text in enumerate(scene['movimento']['acoes'], 1)], f"- Parado: {scene['movimento']['parado']}",
                   f"- Fundo: {scene['movimento']['fundo']}", ""]
     return "\n".join(lines)
 
@@ -284,7 +333,7 @@ def make_jobs(studio: Path, scenes: list[dict]) -> list[dict]:
         if hashlib.sha256(image.read_bytes()).hexdigest() != scene["imagem_sha256"]:
             raise ValueError(f"the still of scene {scene['id']} changed after the plan")
         for part, frames in enumerate(scene["quadros"]):
-            jobs.append(job(clip_name(scene, part), scene["prompt"], frames, scene["semente"] + part,
+            jobs.append(job(clip_name(scene, part), scene["prompts"][part], frames, scene["semente"] + part,
                             None if part else image, scene["imagem_sha256"]))
     if len(jobs) > MAX_CLIPS:
         raise ValueError(f"{len(jobs)} clips asked; the limit per run is {MAX_CLIPS}")
@@ -400,6 +449,12 @@ def generate(studio: Path, plan: dict, out: Path, wanted: str, send=None) -> int
 
 def main(argv: list[str]) -> int:
     stage, studio = argv[0], Path(argv[1])
+    if stage == "ajustar":
+        adjust(studio, json.loads(argv[2]), Path(argv[3]))
+        return 0
+    if stage == "imagem":
+        redraw(studio, Path(argv[2]), int(argv[3]), argv[4])
+        return 0
     if stage == "voz" and os.environ.get("VOZ_ID"):
         if not os.environ.get("ELEVENLABS_API_KEY", "").strip():
             print("BLOCKED: ELEVENLABS_API_KEY is missing")
@@ -417,7 +472,7 @@ def main(argv: list[str]) -> int:
         (out / "plano.md").write_text(describe(plan), encoding="utf-8")
         return 0
     plan = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
-    if plan.get("schema") != "biblr.render-plan.v1":
+    if plan.get("schema") not in ("biblr.render-plan.v1", "biblr.render-plan.v2"):
         raise ValueError("unknown plan")
     if stage == "gerar":
         return generate(studio, plan, Path(argv[3]), argv[4])
