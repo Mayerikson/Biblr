@@ -38,6 +38,10 @@ Capture future ideas centrally without implementation. Only the Founder can repr
 
 Every cycle follows `video-biblico-pipeline/docs/DEVELOPMENT-CYCLE.md`, including transversal evidence, evaluation and decisions.
 
+## Close every task with the Founder's report
+
+Do it without waiting to be asked, in plain Portuguese, one line each: resultado com link; nota do Founder ou "sem nota" e o pior defeito; o que aprendemos; o que não funcionou e não repetir; uso da IA lido de uma ferramenta, com o retrabalho, ou "NÃO MEDIDO", sem estimar; onde reaproveitar; um próximo passo. Save it in the video `ficha.json`, the handoff or the pull request. Full rule: [AVP AGENTS.md](https://github.com/Mayerikson/ai-venture-powerhouse/blob/main/AGENTS.md).
+
 At session end, update the relevant Biblr handoff with changes, commits, tests, evidence, limitations, approvals and exactly one next action. Update the central YAML only when portfolio state actually changes and regenerate the central board.
 
 This file is agent guidance, not a security boundary. Follow branch protection, required checks and explicit owner approvals.

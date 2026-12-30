@@ -28,10 +28,12 @@
 | 2 | **Refazer só o que falhou.** Trocar uma cena e manter roteiro, voz e cenas aprovadas | Campo `origem` do `motor-mvp7.yml`; conferência por SHA-256 já usada na montagem | Uma cena trocada sem refazer as outras |
 | 3 | **Crítico para qualquer tema.** Roda no storyboard e no vídeo final: assunto errado, repetição, começo lento, silêncio longo, tela parada e final brusco | `vbp/motor/revisor.py`, `vbp/art_review.py`, `vbp/frame_inspector.py`, `vbp/retention.py`, `vbp/audio_pauses.py` | Reprova os vídeos que o Founder deu 3 ou menos e aprova os de 4 |
 | 4 | **Prova.** Três vídeos de cerca de 1 minuto, temas diferentes, só pelo motor | Tarefas 1 a 3 | Dois com nota 4 ou mais. **Se não der, parar e decidir** |
-| 5 | **Pacote de postagem.** Três capas, cinco títulos, descrição e créditos | `vbp/thumbnail.py`, `vbp/packaging.py`, `vbp/compliance.py` | O vídeo sai com tudo pronto para postar |
-| 6 | **Publicar e medir.** Primeiro o Founder posta à mão. Depois, ligar a saída nova ao envio e coletar os números na [ficha](../FICHA-DO-VIDEO.md) | `vbp/publish.py`, `ficha.json` da #424 | 12 vídeos na mesma linha editorial, com leitura em 24 h, 7 e 28 dias |
+| 5 | **Pacote de postagem.** Três capas, cinco títulos, descrição, palavras-chave, hashtags, créditos e sugestão de dia e horário no fuso do público | `vbp/thumbnail.py`, `vbp/packaging.py`, `vbp/compliance.py`; tabela de horários do escopo | O vídeo sai com tudo pronto para postar |
+| 6 | **Publicar e medir.** Primeiro o Founder posta à mão. Depois, ligar as APIs do YouTube: envio e agendamento, e leitura de views, retenção e CTR para a [ficha](../FICHA-DO-VIDEO.md). O horário passa a ser testado com esses números | `vbp/publish.py`, `ficha.json` | 12 vídeos na mesma linha editorial, com leitura em 24 h, 7 e 28 dias |
 | 7 | **Duração por capítulos.** O Founder escolhe de 1 a 90 minutos. Cada opção só aparece no botão depois de provada | `JEITOS` de `texto.py`; divisão de cenas em máquinas paralelas | Um vídeo com nota 4 em cada degrau da tabela abaixo |
-| 8 | **Tema automático** e, por último, piloto com veto | `scripts/market_signals.py`, `scripts/youtube_signals.py`, `vbp/autopilot.py` | As sugestões superam a escolha manual |
+| 8 | **Tema automático.** Ligar as APIs de tendência, medir a procura dos temas que o Founder já listou e sugerir três, com motivo e risco | `scripts/market_signals.py`, `scripts/youtube_signals.py`; issue #201 | As sugestões superam a escolha manual |
+| 9 | **Idiomas.** Inglês e depois espanhol, um canal por idioma. Roteiro, voz, legenda, capa e hashtags refeitos no idioma, não só traduzidos | `vbp/localization.py`; seção de idiomas do escopo | Três vídeos em inglês aprovados também por alguém fluente; só então espanhol |
+| 10 | **Piloto automático com veto.** Escolhe, produz e agenda; o Founder pode cancelar antes | `vbp/autopilot.py`, `vbp/autonomy.py` | As condições do escopo cumpridas, incluindo 12 vídeos publicados sem problema grave |
 
 O formulário do GitHub Actions serve de botão até a tarefa 4. A tela da etapa 3 do escopo vem depois da prova, junto da tarefa 5.
 
@@ -84,9 +86,11 @@ Medir uma mudança por vez, no mesmo tema. Nenhuma foi testada ainda.
 4. **Duas tentativas sem melhora: parar**, mostrar a causa provável e duas opções. Não tentar a terceira sem resposta.
 5. Ideia nova vai para o banco de ideias do AVP. Não abre tarefa, ramo nem canal.
 6. Não pedir ao Founder para refazer auditoria nem para escolher técnica. Recomendar uma e justificar em uma frase.
-7. No fim, atualizar a tabela "Onde o motor está" e a linha da tarefa.
+7. No fim, atualizar a tabela "Onde o motor está" e a linha da tarefa. Entregar também o fechamento da tarefa, com aprendizado e uso de IA, como manda o `AGENTS.md`.
 
 ## Ideias que esperam o motor
+
+Os temas já estão guardados, mas a ordem entre eles ainda é palpite. Na tarefa 8, os dados de procura definem qual vem primeiro; gosto pessoal só desempata.
 
 | Ideia | O que falta |
 | --- | --- |
@@ -94,5 +98,5 @@ Medir uma mudança por vez, no mesmo tema. Nenhuma foi testada ainda.
 | Flamengo e NFL com fatos históricos | Imagens livres suficientes e revisão de marca e imagem de jogador |
 | Pós-jogo | Fonte de notícia além da Wikipédia |
 | Dois torcedores, regra maluca e humor | Modo de história inventada, personagens fixos e boca acompanhando a fala |
-| Outros idiomas | Voz e revisão por alguém fluente, depois da tarefa 6 |
+| Outros idiomas | Tarefa 9 |
 | Pessoas em movimento (MVP 4) e salmos (MVP 3) | Congelados; voltam como estilo visual |
