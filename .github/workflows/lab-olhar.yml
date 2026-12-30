@@ -1,0 +1,25 @@
+name: Lab olhar cego
+# Prova do revisor com a IA local. Não integrar.
+on: {push: {branches: ["lab/olhar-cego"]}}
+permissions: {contents: read}
+jobs:
+  v:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults: {run: {working-directory: video-biblico-pipeline}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pillow && bash scripts/studio-setup.sh base eyes
+      - run: |
+          python - <<'P'
+          from pathlib import Path
+          from vbp.motor import revisor
+          from vbp.motor.cenas import picture
+          from vbp.motor.texto import ask
+          for f in ("lab/a.jpg", "lab/b.jpg"):
+              b = revisor.olhar_cego(Path(f), ask, picture)
+              print("OLHAR", f, b, "|", revisor.conferir_cena({"gato"}, {"titulo": ""}, None, b) or "passou", flush=True)
+          P
