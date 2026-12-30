@@ -334,7 +334,7 @@ def direct(script: dict, tries: int = 3) -> dict:
         scene, card = scenes[i], scenes[i].get("numero")
         part["mostrar"], part["buscas"] = str(scene["mostrar"]).strip(), [str(b).strip() for b in scene["buscas"] if str(b).strip()][:2]
         part["numero"] = None
-        if isinstance(card, dict) and re.search(r"\d", str(card.get("valor", ""))) and len(str(card["valor"])) <= 14 and numbers(part["fala"]) & numbers(str(card["valor"])):
+        if isinstance(card, dict) and re.search(r"\d", str(card.get("valor", ""))) and len(str(card["valor"])) <= 14 and max(numbers(part["fala"]) & numbers(str(card["valor"])), default=0) >= 10:   # número pequeno já aparece na legenda
             part["numero"] = {"valor": str(card["valor"]).strip(), "rotulo": str(card.get("rotulo", "")).strip()[:28]}
     return script
 
