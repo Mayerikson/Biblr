@@ -17,7 +17,7 @@ import tempfile
 from contextlib import ExitStack
 from pathlib import Path
 
-from . import approval, autonomy, media, packaging, publish, script as script_mod, story_facts, storyboard as sb_mod
+from . import approval, autonomy, media, packaging, publish, retention, script as script_mod, story_facts, storyboard as sb_mod
 from .budget import Budget, BudgetExceeded
 from .config import ROOT, Config
 from .ptbr import unknown_words
@@ -645,6 +645,9 @@ class Pipeline:
             spec = story_facts.load(d / story_facts.FILE)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, re.error) as exc:
             raise StageResult("BLOCKED", f"{story_facts.FILE} inválido: {exc}") from exc
+        if retention.enabled(self.cfg) and not isinstance(spec.get("retencao"), dict):
+            raise StageResult("BLOCKED", f"{story_facts.FILE} sem retencao.pergunta e retencao.resposta "
+                                         "(docs/mvp7/ROTEIRO-RETENCAO.md)")
         attempts, asked = [], feedback
         max_try = max(1, self.budget.max_retries_per_stage)
         for attempt in range(1, max_try + 1):
@@ -655,6 +658,9 @@ class Pipeline:
             except LLMError as exc:
                 raise StageResult("BLOCKED", f"LLM indisponível: {exc}") from exc
             errors = story_facts.check(data, spec)
+            if not errors and retention.enabled(self.cfg):
+                errors = [f"{c['check']}: {c['detail']}" for c in
+                          script_mod.failed(retention.check(story_facts.to_script(data, spec), self.cfg))]
             attempts.append({"tentativa": attempt, "proveniencia": prov, "erros": errors, "texto": data})
             if not errors:
                 script = story_facts.to_script(data, spec)
