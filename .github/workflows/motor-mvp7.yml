@@ -20,7 +20,7 @@ permissions:
   contents: read
   actions: read      # continua a partir da execução que o Founder aprovou
 
-concurrency: {group: "motor-${{ github.ref }}", cancel-in-progress: false}
+concurrency: {group: "motor-${{ github.ref }}-${{ inputs.etapa || 'previa' }}", cancel-in-progress: false}   # uma prévia não espera um vídeo
 
 env:
   ETAPA: ${{ inputs.etapa || 'previa' }}
