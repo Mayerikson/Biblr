@@ -1,7 +1,7 @@
 {
  "titulo": "Salmo 121: de onde vem o socorro?",
  "referencia": "Salmo 121:1-4",
- "traducao": "Almeida Revista e Corrigida. Conferir a regra de citação da Sociedade Bíblica do Brasil antes de publicar.",
+ "traducao": "Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles, Creative Commons Atribuição 4.0",
  "cenario": "caminho",
  "pessoa": "viajante",
  "montes": 1.75,
@@ -9,11 +9,11 @@
  "semente": 121,
  "retencao": {
   "pergunta": "De onde vem o socorro?",
-  "resposta": "O meu socorro vem do Senhor"
+  "resposta": "Meu socorro vem do Senhor"
  },
  "trechos": [
   {
-   "fala": "De onde me virá o socorro?",
+   "fala": "De onde virá meu socorro?",
    "luz": "dia",
    "pausa": 0.4
   },
@@ -53,7 +53,7 @@
    "pausa": 1.0
   },
   {
-   "fala": "O meu socorro vem do Senhor, que fez o céu e a terra.",
+   "fala": "Meu socorro vem do Senhor, que fez os céus e a terra.",
    "luz": "luz",
    "forte": true,
    "acao": "anda",
@@ -79,5 +79,6 @@
    "luz": "amanhecer",
    "forte": true
   }
- ]
+ ],
+ "credito": "Salmo 121:1-4. Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles. Licença CC BY 4.0."
 }

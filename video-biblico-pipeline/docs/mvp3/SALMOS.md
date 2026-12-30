@@ -1,5 +1,7 @@
 # MVP 3: salmos desenhados
 
+> **Congelado em 30/12/2026 pela FD-040.** Não gerar vídeo novo. Ver o [relatório final](SALMOS-RELATORIO-FINAL-2026-12-30.md).
+
 **Reaberto em 30/12/2026** por decisão do fundador (FD-037 no AVP), só para os salmos. O MVP 7 fica reservado ao produto baseado no método do Sandeco (FD-038). As sessões 09 a 14 do MVP 3 antigo continuam no MVP 7.
 
 **Pronto quando:** três salmos feitos pelo motor, pelo menos dois com nota 4 ou mais; trilha que não incomoda; versículos com uso permitido. **Parar se:** dois salmos seguidos ficarem abaixo de 4.
@@ -32,6 +34,14 @@ Copiar um arquivo de `docs/mvp3/salmos/` e trocar o texto. Cada trecho escolhe:
 
 `python scripts/mvp3_salmos.py conferir ARQUIVO` recusa o que o motor não sabe desenhar.
 
+## Notas do fundador
+
+| Salmo | Nota | Data | Versão |
+| --- | --- | --- | --- |
+| 121 | **4** | 30/12/2026 | Texto e piano, sem voz |
+| 91 | **4** | 30/12/2026 | Texto e piano, sem voz |
+| 23 | 3,5 | 30/12/2026 | Texto e piano, sem voz. Motivo não informado |
+
 ## Trilha
 
 Piano calmo, três notas e um respiro, em volume baixo (-20 LUFS). Escolhido em 30/12 em teste com uma espectadora, que recusou a trilha anterior: tremor, agudos e uma nota por segundo. O teste automático impede a volta dela.
@@ -44,8 +54,9 @@ Piano calmo, três notas e um respiro, em volume baixo (-20 LUFS). Escolhido em 
 ## Limites conhecidos
 
 - **O texto do salmo ainda não nasce sozinho.** Os três primeiros foram escritos com o Claude. Escrever com o modelo local exige antes uma Bíblia de uso livre como fonte, para nenhum versículo ser inventado.
+- **Quem é cego ou não lê fica de fora** enquanto não houver voz. Apontado pela sobrinha do fundador em 30/12. Falta resolver antes de chamar a linha de pronta.
 - **Sem voz.** Reprovadas pelo fundador em 30/12: cinco vozes do VoxCPM2 criadas por descrição (agudas demais) e a voz masculina do VoxCPM2 engravada por código ("muito robótica"). Não repetir nenhuma das duas. Tom medido em Hz não garante voz humana. Os vídeos saem com texto e piano.
 - **Dois cenários.** Um salmo que peça outra imagem exige desenho novo, uma vez.
-- **Direitos do versículo:** os trechos são da Almeida Revista e Corrigida. Conferir a regra de citação da Sociedade Bíblica do Brasil antes de publicar, ou trocar por tradução livre.
+- **Direitos do versículo:** desde 30/12 os textos são da Bíblia Livre (BLIVRE), já escolhida na [sessão 05](sessions/SESSION-05-SCRIPT.md), com crédito na tela. Versículos conferidos um a um em `api.midvash.com`: Salmos 23:4, 91:4, 91:15, 121:1-2 e 121:4. Se o tradutor mudar o texto, conferir de novo.
 - **Gosto não é medido.** A nota é do fundador.
 - Sem promessa de milagre e sem pedido de oferta.

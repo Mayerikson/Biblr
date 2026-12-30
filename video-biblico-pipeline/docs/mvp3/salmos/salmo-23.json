@@ -1,7 +1,7 @@
 {
  "titulo": "Salmo 23: o vale que quase ninguém percebe",
  "referencia": "Salmo 23:1-4",
- "traducao": "Almeida Revista e Corrigida. Conferir a regra de citação da Sociedade Bíblica do Brasil antes de publicar.",
+ "traducao": "Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles, Creative Commons Atribuição 4.0",
  "cenario": "caminho",
  "pessoa": "pastor",
  "rebanho": true,
@@ -56,11 +56,11 @@
    "pausa": 1.0
   },
   {
-   "fala": "Ainda que eu andasse pelo vale da sombra da morte,",
+   "fala": "Ainda que eu venha a andar pelo vale da sombra da morte,",
    "luz": "luz"
   },
   {
-   "fala": "não temeria mal algum,",
+   "fala": "não temerei mal algum,",
    "luz": "luz"
   },
   {
@@ -79,5 +79,6 @@
    "luz": "amanhecer",
    "forte": true
   }
- ]
+ ],
+ "credito": "Salmo 23:1-4. Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles. Licença CC BY 4.0."
 }
