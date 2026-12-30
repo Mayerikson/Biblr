@@ -16,6 +16,14 @@ Preserve Biblr's roadmap, code, evidence and current project state. Proceed only
 
 Urgent production incidents, data loss/corruption, security incidents or immediate legal/compliance risks must be escalated.
 
+## Every video needs its record (ficha)
+
+Mandatory for every video of every MVP, channel, tool and agent, whether made by an engine, Antares, Kaggle or by hand:
+
+- Next to the finished video, create `ficha.json` with `python scripts/ficha_video.py criar`. A video without a valid one is not delivered to the Founder. Guide: `video-biblico-pipeline/docs/FICHA-DO-VIDEO.md`.
+- When the Founder gives a score or complaint, or a result is read, record it with `anotar`. Never invent a value; unknown stays null.
+- Every workflow that handles video creates and delivers the record. CI fails otherwise.
+
 ## MVP7: notes per video, final report and Antares
 
 - For every MVP7 video, record what `video-biblico-pipeline/docs/mvp7/MVP7-PRODUCT-SCOPE.md` asks for under "Registro por vídeo e relatório final". When MVP7 closes, write the final report described there without waiting for another request.

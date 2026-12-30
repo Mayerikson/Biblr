@@ -122,6 +122,7 @@ jobs:
           python scripts/vbp.py autopilot --uma-vez --episode "$EP_ID"
           cat "workspace/episodios/$EP_ID/relatorio.md" >> "$GITHUB_STEP_SUMMARY"
           test -s "workspace/episodios/$EP_ID/video.mp4"
+          python scripts/ficha_video.py criar "workspace/episodios/$EP_ID/video.mp4" projeto=Estúdio metodo="motor do Biblr" tema="$EP_THEME" idioma=pt-BR estilo_visual="imagens de IA" voz="Kokoro $EP_VOICE"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -149,4 +150,4 @@ jobs:
           (cd imagens && zip -q ../quadros.zip cena_*.png cena_*.png.json)
           gh release create "estudio-$EP_ID-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" \
             --title "Rascunho $EP_ID" --notes-file relatorio.md \
-            video.mp4 thumbnail.png legendas.srt roteiro.md storyboard.json relatorio.json quadros.zip
+            video.mp4 thumbnail.png legendas.srt roteiro.md storyboard.json relatorio.json ficha.json quadros.zip
