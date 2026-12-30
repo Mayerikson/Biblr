@@ -1,5 +1,5 @@
 name: Lab MVP7 temas de animais
-# Diagnóstico da busca de filmagem livre. Sem chave. Não integrar.
+# Diagnóstico 2 da busca de filmagem livre. Sem chave. Não integrar.
 on:
   push:
     branches: ["lab/mvp7-temas-animais"]
