@@ -1,0 +1,71 @@
+# MVP 7: ordem de execução
+
+**Leia antes de qualquer tarefa do MVP 7.** O [escopo](MVP7-PRODUCT-SCOPE.md) diz o que o produto será. Esta página diz o que fazer agora, em que ordem e quando parar. Auditoria feita em 30/12/2026 sobre a `main` em `72eeaa4c`; não refaça, só atualize o que mudou.
+
+**Resultado final:** o Founder digita tema e duração, aprova uma prévia e recebe um vídeo pronto para publicar, sem o Claude e a R$ 0.
+
+## Onde o motor está
+
+| Parte | Situação verificada no código |
+| --- | --- |
+| Tema até o vídeo sem assistente | Funciona. Das 15 execuções de 30/12, 5 terminaram |
+| Tempo | Vídeo do gato, 48 s: roteiro 27 min, busca 40, escolha e desenho 46, montagem 3 |
+| Duração | Roteiro preso entre 62 e 125 palavras e 10 a 17 trechos (`vbp/motor/texto.py`). Não faz vídeo longo |
+| Prévia | Não existe. O erro só aparece no fim |
+| Reaproveitamento | Só o roteiro, pelo campo `origem`. Voz e cenas são refeitas |
+| Revisor | Animal errado, imagem parada e tremida. Outros assuntos não têm conferência equivalente |
+| Fontes | Só Wikipédia em português e inglês. Não serve para jogo recente ou notícia |
+| Estilo | Documentário com fatos. Não faz humor, diálogo nem personagem fixo |
+| Capa, título alternativo e descrição | O motor novo não gera. As peças existem no motor antigo |
+| Publicação | `vbp/publish.py` espera a pasta do motor antigo. Não aceita a saída do novo, e o envio real nunca foi testado |
+| Idioma | Voz em português |
+
+## As tarefas, uma por vez
+
+| Nº | Tarefa | Aproveitar antes de criar | Pronto quando |
+| --- | --- | --- | --- |
+| 1 | **Prévia e storyboard.** Explicar o tema, o público, o ângulo e o gancho, com três imagens. Depois, uma folha com miniatura, fala, duração e avisos de cada cena. Parar e esperar a aprovação | `candidatas.json` e miniaturas de `vbp/motor/cenas.py`; parada em `roteiro` do `studio.yml`; `vbp/approval.py` | O Founder aprova ou recusa sem esperar o vídeo. Meta da prévia: 10 min, com o tempo real medido |
+| 2 | **Refazer só o que falhou.** Trocar uma cena e manter roteiro, voz e cenas aprovadas | Campo `origem` do `motor-mvp7.yml`; conferência por SHA-256 já usada na montagem | Uma cena trocada sem refazer as outras |
+| 3 | **Crítico para qualquer tema.** Roda no storyboard e no vídeo final: assunto errado, repetição, começo lento, silêncio longo, tela parada e final brusco | `vbp/motor/revisor.py`, `vbp/art_review.py`, `vbp/frame_inspector.py`, `vbp/retention.py`, `vbp/audio_pauses.py` | Reprova os vídeos que o Founder deu 3 ou menos e aprova os de 4 |
+| 4 | **Prova.** Três vídeos de cerca de 1 minuto, temas diferentes, só pelo motor | Tarefas 1 a 3 | Dois com nota 4 ou mais. **Se não der, parar e decidir** |
+| 5 | **Pacote de postagem.** Três capas, cinco títulos, descrição e créditos | `vbp/thumbnail.py`, `vbp/packaging.py`, `vbp/compliance.py` | O vídeo sai com tudo pronto para postar |
+| 6 | **Publicar e medir.** Primeiro o Founder posta à mão. Depois, ligar a saída nova ao envio e coletar os números na [ficha](../FICHA-DO-VIDEO.md) | `vbp/publish.py`, `ficha.json` da #424 | 12 vídeos na mesma linha editorial, com leitura em 24 h, 7 e 28 dias |
+| 7 | **Duração por capítulos.** 3 minutos e depois 10. Cada capítulo com pergunta e resposta próprias | `JEITOS` de `texto.py`; divisão de cenas em máquinas paralelas | Nota 4 em cada degrau. 20 minutos ou mais só se a retenção dos de 10 justificar |
+| 8 | **Tema automático** e, por último, piloto com veto | `scripts/market_signals.py`, `scripts/youtube_signals.py`, `vbp/autopilot.py` | As sugestões superam a escolha manual |
+
+O formulário do GitHub Actions serve de botão até a tarefa 4. A tela da etapa 3 do escopo vem depois da prova, junto da tarefa 5.
+
+## Como diminuir o tempo sem perder qualidade
+
+Medir uma mudança por vez, no mesmo tema. Nenhuma foi testada ainda.
+
+1. Reprovar cedo: prévia e crítico antes da parte pesada. É o maior ganho esperado.
+2. Não refazer o que foi aprovado.
+3. Guardar buscas e miniaturas por assunto. A busca variou de 2 a 40 minutos, e o acervo limita pedidos em excesso.
+4. Guardar o modelo já baixado entre execuções, como já se faz com a voz.
+5. Olhar primeiro as três melhores candidatas de cada cena e abrir as outras só se todas reprovarem.
+
+## Sandeco e Antares
+
+**O Antares não resolve tudo sozinho.** Ele precisa de um agente de IA para rodar, e o estilo padrão usa vídeo de banco e cartelas. Dele vem o método: pesquisa de demanda, estilo medido em números, som, fila e análise do canal. A execução fica no motor do Biblr. O código dele não entra neste repositório.
+
+## Regras de cada janela
+
+1. **Uma tarefa por vez**, pelo número. Só um agente altera o código do motor; outro pode criticar sem alterar.
+2. Começar dizendo o número, o que será reaproveitado e como o Founder vai conferir.
+3. Terminar com algo que ele assista, use ou meça. Teste verde não é prova de vídeo bom.
+4. **Duas tentativas sem melhora: parar**, mostrar a causa provável e duas opções. Não tentar a terceira sem resposta.
+5. Ideia nova vai para o banco de ideias do AVP. Não abre tarefa, ramo nem canal.
+6. Não pedir ao Founder para refazer auditoria nem para escolher técnica. Recomendar uma e justificar em uma frase.
+7. No fim, atualizar a tabela "Onde o motor está" e a linha da tarefa.
+
+## Ideias que esperam o motor
+
+| Ideia | O que falta |
+| --- | --- |
+| Animais e curiosidades | Nada novo. É a linha de prova |
+| Flamengo e NFL com fatos históricos | Imagens livres suficientes e revisão de marca e imagem de jogador |
+| Pós-jogo | Fonte de notícia além da Wikipédia |
+| Dois torcedores, regra maluca e humor | Modo de história inventada, personagens fixos e boca acompanhando a fala |
+| Outros idiomas | Voz e revisão por alguém fluente, depois da tarefa 6 |
+| Pessoas em movimento (MVP 4) e salmos (MVP 3) | Congelados; voltam como estilo visual |

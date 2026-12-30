@@ -1,5 +1,7 @@
 # Motor do MVP 7
 
+> O que fazer agora e quando parar: [ordem de execução](ORDEM-DE-EXECUCAO.md).
+
 Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.github/workflows/motor-mvp7.yml`.
 
 **Usar:** GitHub → Actions → **Motor MVP 7** → Run workflow → escrever o tema. O vídeo fica em Releases, como rascunho visível só para quem tem acesso. Nada é publicado.
