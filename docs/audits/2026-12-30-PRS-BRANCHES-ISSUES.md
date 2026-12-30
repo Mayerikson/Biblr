@@ -17,7 +17,7 @@ Auditoria pedida pelo Founder às 17h04, sobre a `main` em `0f2081f5`. **Nada fo
 | PRs | Assunto | Recomendação |
 |---|---|---|
 | #423 | Salmos: relatório final e Bíblia Livre | Integrar |
-| #413 | Vídeo de Abraão | Fechar: rumo recusado em 29/12. Antes, ver se `score.py` serve ao crítico |
+| #413 | Vídeo de Abraão | Fechar: rumo recusado em 29/12. `score.py` é a trilha sonora por código, não o crítico; o motor já compõe a própria trilha |
 | #82, #83, #84, #86, #87 | Registros de 11 a 13/12 | Fechar: a #82 já foi substituída e as outras são retratos daquele dia |
 | #146, #157 | Registros de 17/12 com conflito | Fechar |
 | #148, #151, #152, #153, #154 | Voz Piper | Fechar: a voz do canal é a Thiago. A #154 reúne as demais, caso volte |
