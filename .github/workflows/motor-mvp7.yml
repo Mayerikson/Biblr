@@ -1,26 +1,29 @@
 name: Motor MVP 7
 
-# Um tema entra, um vídeo com cenas reais sai: pesquisa, roteiro, voz, cenas, legenda, trilha e montagem.
+# Três etapas, e cada uma termina e espera o Founder: prévia do tema, storyboard com todas as cenas e vídeo.
+# Rodar a etapa seguinte com o número da anterior é o que vale como aprovação. A parte pesada não roda sem ela.
 # Só modelos abertos em máquinas gratuitas. Sem chave, sem custo, sem assistente. Não publica: guarda um rascunho.
 
 on:
   workflow_dispatch:
     inputs:
-      tema: {description: "Tema do vídeo, em uma frase", required: true, default: "Por que o polvo tem três corações?"}
-      jeito: {description: "Jeito de contar. Mito só quando a fonte cita o erro comum", type: choice, options: [misterio, mito, analogia], default: misterio}
-      angulo: {description: "O seu olhar sobre o tema, em uma frase (opcional)", default: ""}
-      origem: {description: "Número de uma execução anterior, para reaproveitar o roteiro (opcional)", default: ""}
-      um_so: {description: "Um animal só do começo ao fim (por enquanto, gato)", type: boolean, default: false}
+      etapa: {description: "previa: ver o caminho. storyboard: ver todas as cenas. video: aprovar a folha e produzir", type: choice, options: [previa, storyboard, video], default: previa}
+      tema: {description: "Tema do vídeo, em uma frase (só na prévia)", default: "Por que o polvo tem três corações?"}
+      origem: {description: "Número da execução que você aprovou (storyboard e video)", default: ""}
+      jeito: {description: "Jeito de contar. Mito só quando a fonte cita o erro comum (só na prévia)", type: choice, options: [misterio, mito, analogia], default: misterio}
+      angulo: {description: "O seu olhar sobre o tema, em uma frase (opcional, só na prévia)", default: ""}
+      um_so: {description: "Um animal só do começo ao fim (por enquanto, gato; só no storyboard)", type: boolean, default: false}
   push:
     branches: ["lab/motor-**"]
 
 permissions:
   contents: read
-  actions: read      # reaproveita o roteiro de uma execução anterior
+  actions: read      # continua a partir da execução que o Founder aprovou
 
 concurrency: {group: "motor-${{ github.ref }}", cancel-in-progress: false}
 
 env:
+  ETAPA: ${{ inputs.etapa || 'previa' }}
   TEMA: ${{ inputs.tema || 'Por que o polvo tem três corações?' }}
   JEITO: ${{ inputs.jeito || 'misterio' }}
   ANGULO: ${{ inputs.angulo || '' }}
@@ -35,30 +38,139 @@ defaults:
     working-directory: video-biblico-pipeline
 
 jobs:
+  previa:
+    name: Prévia do tema
+    if: (inputs.etapa || 'previa') == 'previa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - run: echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
+        working-directory: ${{ github.workspace }}
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Preparar a IA local
+        run: |
+          (pip install -q --target "$RUNNER_TEMP/olhos" Pillow transformers sentencepiece protobuf torch torchvision --extra-index-url https://download.pytorch.org/whl/cpu; echo $? > "$RUNNER_TEMP/olhos.fim") > "$RUNNER_TEMP/olhos.log" 2>&1 &
+          bash scripts/studio-setup.sh base llm
+        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
+      - name: Escrever a prévia
+        run: python scripts/mvp7_motor.py previa pasta --tema "$TEMA" --jeito "$JEITO" --angulo "$ANGULO"
+      - name: Achar três imagens
+        run: |
+          sudo systemctl stop ollama 2>/dev/null || true
+          pkill ollama || true
+          while [ ! -f "$RUNNER_TEMP/olhos.fim" ]; do sleep 2; done
+          [ "$(cat "$RUNNER_TEMP/olhos.fim")" = 0 ] || { tail -5 "$RUNNER_TEMP/olhos.log"; exit 1; }
+          PYTHONPATH="$RUNNER_TEMP/olhos" python scripts/mvp7_motor.py ilustrar pasta
+      - run: |
+          python scripts/mvp7_motor.py resumo pasta --desde "$INICIO" --execucao "$GITHUB_RUN_ID"
+          cat pasta/resumo.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: previa, path: video-biblico-pipeline/pasta, retention-days: 30}
+
   roteiro:
-    name: Pesquisa e roteiro
+    name: Roteiro
+    if: inputs.etapa == 'storyboard'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    outputs: {inicio: "${{ steps.hora.outputs.inicio }}"}
+    steps:
+      - id: hora
+        run: echo "inicio=$(date +%s)" >> "$GITHUB_OUTPUT"
+        working-directory: ${{ github.workspace }}
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Trazer a prévia aprovada
+        uses: actions/download-artifact@v5
+        with: {name: previa, path: video-biblico-pipeline/pasta, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
+      - run: bash scripts/studio-setup.sh base llm
+        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
+      - run: |
+          rm -rf pasta/miniaturas pasta/previa.png pasta/resumo.md
+          python scripts/mvp7_motor.py roteiro pasta
+      - uses: actions/upload-artifact@v4
+        with: {name: roteiro, path: video-biblico-pipeline/pasta, retention-days: 30}
+
+  busca:
+    name: Busca de cenas
+    needs: roteiro
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
-      - name: Recuperar roteiro pronto
-        if: env.ORIGEM != ''
-        uses: actions/download-artifact@v5
-        with: {name: roteiro, path: video-biblico-pipeline/pasta, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
-      - if: env.ORIGEM == ''
-        run: bash scripts/studio-setup.sh base llm
-        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
-      - if: env.ORIGEM == ''
-        run: python scripts/mvp7_motor.py roteiro pasta --tema "$TEMA" --jeito "$JEITO" --angulo "$ANGULO"
+      - uses: actions/download-artifact@v5
+        with: {name: roteiro, path: video-biblico-pipeline/pasta}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q Pillow transformers sentencepiece protobuf torch torchvision --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: python scripts/mvp7_motor.py buscar pasta $UM_SO
       - uses: actions/upload-artifact@v4
-        with: {name: roteiro, path: video-biblico-pipeline/pasta/roteiro.json, retention-days: 14}
+        with: {name: busca, path: video-biblico-pipeline/pasta, retention-days: 30}
+
+  storyboard:
+    name: Storyboard
+    needs: [roteiro, busca]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v5
+        with: {name: busca, path: video-biblico-pipeline/pasta}
+      - run: bash scripts/studio-setup.sh base llm
+        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
+      - run: python scripts/mvp7_motor.py storyboard pasta
+      - run: |
+          python scripts/mvp7_motor.py resumo pasta --desde "${{ needs.roteiro.outputs.inicio }}" --execucao "$GITHUB_RUN_ID"
+          cat pasta/resumo.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: storyboard, path: video-biblico-pipeline/pasta, retention-days: 30}
+
+  folha:
+    name: Guardar a folha e esperar o Founder
+    needs: [previa, storyboard]
+    if: always() && (needs.previa.result == 'success' || needs.storyboard.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # só este trabalho; cria um release em rascunho, visível apenas a quem tem acesso
+    steps:
+      - uses: actions/download-artifact@v5
+        with: {name: "${{ env.ETAPA }}", path: folha}
+      - working-directory: ${{ github.workspace }}
+        env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release create "$ETAPA-$GITHUB_RUN_ID" --draft --title "Folha do motor MVP 7 ($ETAPA)" --notes-file folha/resumo.md "folha/$ETAPA.png"
+
+  aprovacao:
+    name: Registrar a aprovação do storyboard
+    if: inputs.etapa == 'video'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v5
+        with: {name: storyboard, path: video-biblico-pipeline/pasta, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
+      - run: |
+          python scripts/mvp7_motor.py aprovar pasta --por "$GITHUB_ACTOR"
+          rm -rf pasta/miniaturas
+      - uses: actions/upload-artifact@v4
+        with: {name: roteiro, path: video-biblico-pipeline/pasta, retention-days: 14}
 
   voz:
     name: Voz
-    needs: roteiro
+    needs: aprovacao
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -92,28 +204,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: voz, path: video-biblico-pipeline/pasta/voz, retention-days: 14}
 
-  busca:
-    name: Busca de cenas
-    needs: roteiro
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v5
-        with: {persist-credentials: false}
-      - uses: actions/setup-python@v6
-        with: {python-version: "3.12"}
-      - uses: actions/download-artifact@v5
-        with: {name: roteiro, path: video-biblico-pipeline/pasta}
-      - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-          pip install -q Pillow transformers sentencepiece protobuf torch torchvision --extra-index-url https://download.pytorch.org/whl/cpu
-      - run: python scripts/mvp7_motor.py buscar pasta $UM_SO
-      - uses: actions/upload-artifact@v4
-        with: {name: busca, path: video-biblico-pipeline/pasta/candidatas.json, retention-days: 14}
-
   cenas:
     name: Escolha de cenas
-    needs: [voz, busca]
+    needs: voz
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     strategy:
@@ -126,8 +219,6 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/download-artifact@v5
         with: {name: roteiro, path: video-biblico-pipeline/pasta}
-      - uses: actions/download-artifact@v5
-        with: {name: busca, path: video-biblico-pipeline/pasta}
       - uses: actions/download-artifact@v5
         with: {name: voz, path: video-biblico-pipeline/pasta/voz}
       - name: Este trecho existe?
