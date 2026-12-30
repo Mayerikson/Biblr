@@ -1,8 +1,12 @@
-# Salmos: linha do MVP 7
+# MVP 3: salmos desenhados
+
+**Reaberto em 30/12/2026** por decisão do fundador (FD-037 no AVP), só para os salmos. O MVP 7 fica reservado ao produto baseado no método do Sandeco (FD-038). As sessões 09 a 14 do MVP 3 antigo continuam no MVP 7.
+
+**Pronto quando:** três salmos feitos pelo motor, pelo menos dois com nota 4 ou mais; trilha que não incomoda; versículos com uso permitido. **Parar se:** dois salmos seguidos ficarem abaixo de 4.
 
 Um arquivo de dados entra, um vídeo desenhado em tela cheia (16:9) sai. Do escuro para a luz. Sem chave, sem modelo, sem custo e sem assistente.
 
-**Usar:** GitHub → Actions → **Motor MVP 7 - salmo** → Run workflow → número do salmo. O vídeo fica em Releases, como rascunho. Nada é publicado.
+**Usar:** GitHub → Actions → **MVP 3 - Salmos** → Run workflow → número do salmo. O vídeo fica em Releases, como rascunho. Nada é publicado.
 
 ## Auditoria transversal (30/12/2026)
 
@@ -19,14 +23,14 @@ Os vídeos de teste dos Salmos 23 e 91 foram feitos à mão antes desta auditori
 
 ## Criar outro salmo
 
-Copiar um arquivo de `docs/mvp7/salmos/` e trocar o texto. Cada trecho escolhe:
+Copiar um arquivo de `docs/mvp3/salmos/` e trocar o texto. Cada trecho escolhe:
 
 - **luz:** `dia`, `entardecer`, `noite`, `vale`, `tempestade`, `luz` ou `amanhecer`;
 - **acao** (opcional): `para` e `anda` no cenário `caminho`; `mae_chega`, `asa_cobre`, `coracao` e `filhote_sai` no cenário `ninho`;
 - **forte:** o verso que fica, maior e dourado;
 - **pausa:** até 3 segundos de respiro.
 
-`python scripts/mvp7_salmo.py conferir ARQUIVO` recusa o que o motor não sabe desenhar.
+`python scripts/mvp3_salmos.py conferir ARQUIVO` recusa o que o motor não sabe desenhar.
 
 ## O que o motor confere e conserta sozinho
 

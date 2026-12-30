@@ -8,7 +8,7 @@ import pytest
 np = pytest.importorskip("numpy")
 from vbp.motor import salmos  # noqa: E402
 
-FILES = sorted((Path(__file__).resolve().parents[1] / "docs/mvp7/salmos").glob("*.json"))
+FILES = sorted((Path(__file__).resolve().parents[1] / "docs/mvp3/salmos").glob("*.json"))
 GOOD = json.loads(FILES[0].read_text(encoding="utf-8"))
 
 

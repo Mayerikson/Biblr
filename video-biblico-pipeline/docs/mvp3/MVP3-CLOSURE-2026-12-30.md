@@ -1,5 +1,7 @@
 # Encerramento do MVP 3 e aprendizados
 
+> **Reaberto no mesmo dia, só para os salmos desenhados** (FD-037): ver [SALMOS.md](SALMOS.md). O resto deste encerramento continua valendo.
+
 Data: 30/12/2026. Decisão do fundador, efetiva quando ele integrar a PR que traz este registro. Segue o [modelo de relatório final do AVP](https://github.com/Mayerikson/ai-venture-powerhouse/blob/main/portfolio/PROJECT-CLOSURE-REPORT-TEMPLATE.md).
 
 **O MVP 3 termina como PARTIAL e é absorvido pelo MVP 7.** Ele entregou roteiro, storyboard e nove cenas com nota 4, mas não chegou a um vídeo completo aceito. O que faltava já faz parte do MVP 7, e continuar os dois repetiria trabalho.

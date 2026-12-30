@@ -1,7 +1,7 @@
-"""Salmo do MVP 7: um arquivo de dados entra, um vídeo desenhado em tela cheia sai. Sem chave, sem modelo e sem assistente.
+"""Salmos do MVP 3: um arquivo de dados entra, um vídeo desenhado em tela cheia sai. Sem chave, sem modelo e sem assistente.
 
-    python scripts/mvp7_salmo.py conferir docs/mvp7/salmos/salmo-121.json
-    python scripts/mvp7_salmo.py fazer docs/mvp7/salmos/salmo-121.json PASTA
+    python scripts/mvp3_salmos.py conferir docs/mvp3/salmos/salmo-121.json
+    python scripts/mvp3_salmos.py fazer docs/mvp3/salmos/salmo-121.json PASTA
 
 Nada é publicado. A nota do vídeo é do Founder.
 """

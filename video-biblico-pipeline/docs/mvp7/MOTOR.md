@@ -25,4 +25,4 @@ Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.gi
 - **Imagem gerada** aparece marcada no relatório e no dossiê, para o aviso de conteúdo sintético.
 - O tema digitado aparece no registro público do GitHub. Não usar assunto confidencial.
 
-**Salmos desenhados** usam o mesmo motor com outro fluxo: ver [SALMOS.md](SALMOS.md).
+**Salmos desenhados** não são do MVP 7: ficam no MVP 3 e só usam peças deste motor. Ver [SALMOS.md](../mvp3/SALMOS.md).
