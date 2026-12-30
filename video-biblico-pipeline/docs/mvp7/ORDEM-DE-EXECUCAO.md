@@ -35,6 +35,19 @@
 
 O formulário do GitHub Actions serve de botão até a tarefa 4. A tela da etapa 3 do escopo vem depois da prova, junto da tarefa 5.
 
+## Peças prontas do MVP 4
+
+O [relatório final](../mvp4/MVP4-RELATORIO-FINAL.md) lista o que já foi construído. O código está na branch `lab/animar-farol-001`, em `video-biblico-pipeline/labs/mvp4/`, e entra só por PR separada.
+
+| Tarefa | Peça | Cuidado |
+| --- | --- | --- |
+| 1 | Uma etapa, um rascunho e parar: `renderizador.yml` | O pedido ainda é um arquivo |
+| 2 | Trocar só uma foto, voz ou cena: `renderer.py` | O formato das cenas é o do Estúdio |
+| 3 | Barrar clipe fosco, parado ou incompleto: `inspect` de `renderer.py` | Não percebe olho, mão ou rosto errado; os limites vieram de poucos clipes |
+| 5 | Corrigir foto sem mudar a pessoa: `kaggle_flux_kernel.py` | Usa GPU do Kaggle e depende da fila |
+
+Pessoa em movimento custa cerca de 1 hora de GPU para cada 5 segundos. Usar em uma ou duas cenas por vídeo, nunca no vídeo todo. **Conferir a imagem parada antes de animar.** A voz grátis do ElevenLabs não permite uso comercial. A voz Thiago serve para curiosidades, mas o Founder não gostou dela em história emotiva.
+
 ## Duração: até 1h30, por degraus
 
 **O destino é de 1 a 90 minutos.** O pedido é do Founder, de 30/12. Um minuto é a prova, não o limite.
