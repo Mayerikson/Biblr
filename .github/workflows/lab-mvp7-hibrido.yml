@@ -1,29 +1,16 @@
 name: Laboratório híbrido MVP 7
-# Cenas reais de uso livre e falas com a voz aprovada, para montar a amostra. Sem chave, sem custo. Não publica nada.
+# Rodada 2 do teste de voz: modelos abertos, sem chave, sem custo. Não publica nada.
 on:
   push:
     branches: ["lab/mvp7-hibrido"]
 env: {GH_REPO: "${{ github.repository }}"}
 jobs:
-  cenas:
-    if: contains(github.event.head_commit.message, '[cenas]')
+  python:
+    if: contains(github.event.head_commit.message, '[vozes]')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy: {fail-fast: false, matrix: {modelo: [qwen, qwen-prontas, voxcpm, supertonic]}}
     permissions: {contents: write}  # rascunho visível a quem tem acesso
-    steps:
-      - uses: actions/checkout@v5
-        with: {persist-credentials: false}
-      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
-      - run: python3 video-biblico-pipeline/labs/mvp7/buscar_nasa.py nasa
-      - env: {GH_TOKEN: "${{ github.token }}"}
-        run: tar czf nasa.tgz nasa && gh release create "fontes-mvp7-$GITHUB_RUN_ID" --draft --target "$GITHUB_SHA" --title "Rascunho cenas MVP 7" --notes "Teste interno." nasa.tgz
-  falas:
-    if: contains(github.event.head_commit.message, '[falas]')
-    runs-on: ubuntu-24.04
-    strategy: {matrix: {parte: [0, 1, 2, 3]}}
-    timeout-minutes: 90
-    permissions: {contents: write}  # lê a amostra da voz e cria um rascunho
-    env: {GH_TOKEN: "${{ github.token }}"}
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
@@ -31,19 +18,41 @@ jobs:
         with: {python-version: "3.12"}
       - run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          python -m pip install -q "setuptools<81" soundfile voxcpm==2.0.3 torch==2.8.0 torchaudio==2.8.0 torchcodec==0.7.0 --extra-index-url https://download.pytorch.org/whl/cpu
-          mkdir -p pasta
-          gh release download vozes-mvp7-52644922003 -p voxcpm-homem.wav -O pasta/voz.wav
-          echo "d0bfd07b6b872279595281e6cd82248f57aec46f25ac77d27b2d02add83ed03f  pasta/voz.wav" | sha256sum -c
-          python - <<'P'
-          import hashlib, soundfile
-          from pathlib import Path
-          a, r = soundfile.read("pasta/voz.wav"); soundfile.write("pasta/voz-curta.wav", a[:int(11.1 * r)], r)
-          p = Path("video-biblico-pipeline/docs/mvp7/amostra-hibrida/plano.json")
-          p.write_text(p.read_text(encoding="utf-8").replace('"SHA"', '"%s"' % hashlib.sha256(Path("pasta/voz-curta.wav").read_bytes()).hexdigest()), encoding="utf-8")
-          import json
-          d = json.loads(p.read_text(encoding="utf-8")); d["cenas"] = [c for c in d["cenas"] if c["id"] % 4 == ${{ matrix.parte }}]
-          p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-          P
-      - run: python video-biblico-pipeline/scripts/mvp7_final.py falas pasta --plano video-biblico-pipeline/docs/mvp7/amostra-hibrida/plano.json
-      - run: gh release create "falas-hibrido-$GITHUB_RUN_ID-${{ matrix.parte }}" --draft --title "Rascunho falas híbrido" --notes "Teste interno. Não publicar." pasta/falas/*
+          case "${{ matrix.modelo }}" in
+            qwen*) sudo apt-get update -q; sudo apt-get install -yq sox; P="qwen-tts==0.1.1" ;;
+            voxcpm) P="voxcpm==2.0.3" ;;
+            supertonic) pip install -q supertonic==1.3.1 numpy soundfile; exit 0 ;;
+          esac
+          python -m pip install -q "setuptools<81" soundfile $P torch==2.8.0 torchaudio==2.8.0 torchcodec==0.7.0 --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: python video-biblico-pipeline/labs/mvp7/vozes2.py ${{ matrix.modelo }} saida
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release create "vozes2-$GITHUB_RUN_ID-${{ matrix.modelo }}" --draft --title "Rascunho vozes 2" --notes "Teste interno." saida/*
+  zonos:
+    if: contains(github.event.head_commit.message, '[vozes]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android
+          sudo apt-get update -q && sudo apt-get install -yq cmake ffmpeg
+          git clone -q --depth 1 https://github.com/Zyphra/ZONOS3.git z && cd z
+          git submodule update -q --init --depth 1 servers/ggml/ggml third_party/zyphra-textnorm
+          pip install -q --break-system-packages huggingface_hub
+          cd servers/ggml && cmake -B build -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build -j4 2>&1 | tail -3
+          ~/.local/bin/hf download Zyphra/ZONOS3-Mini gguf/backbone-ptq.gguf gguf/zac.gguf gguf/zac-keep2.gguf gguf/steer.gguf --local-dir . || hf download Zyphra/ZONOS3-Mini gguf/backbone-ptq.gguf gguf/zac.gguf gguf/zac-keep2.gguf gguf/steer.gguf --local-dir .
+          ./build/zonos3-cli --help 2>&1 | head -80 || true
+      - run: |
+          mkdir -p saida; cd z/servers/ggml
+          T="$(python3 -c "import re;s=open('$GITHUB_WORKSPACE/video-biblico-pipeline/labs/mvp7/vozes2.py',encoding='utf-8').read();ns={};exec(s[s.index('TEXT ='):s.index('CLEAN =')],ns);print(ns['TEXT'])")"
+          V=../../assets/default_voices/Portuguese
+          L=""; ./build/zonos3-cli --help 2>&1 | grep -q -- --language && L="--language pt_br"
+          for s in 1 2 3; do
+            ./build/zonos3-cli gguf/backbone-ptq.gguf --tts "$T" $GITHUB_WORKSPACE/saida/zonos-thiago-ref$s.wav --reference-codes $V/Thiago_pt_M_1.codes.npy --zac gguf/zac.gguf $L --seed $s 2>&1 | tail -3 || true
+            ./build/zonos3-cli gguf/backbone-ptq.gguf --tts "$T" $GITHUB_WORKSPACE/saida/zonos-thiago-emb$s.wav --speaker-embedding $V/Thiago_pt_M_1.embedding.npy --zac gguf/zac.gguf $L --seed $s 2>&1 | tail -3 || true
+            ./build/zonos3-cli gguf/backbone-ptq.gguf --tts "$T" $GITHUB_WORKSPACE/saida/zonos-leonor-ref$s.wav --reference-codes $V/Leonor_pt_F_1.codes.npy --zac gguf/zac.gguf $L --seed $s 2>&1 | tail -3 || true
+          done; ls -la $GITHUB_WORKSPACE/saida
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release create "vozes2-$GITHUB_RUN_ID-zonos" --draft --title "Rascunho vozes 2" --notes "Teste interno." saida/*
