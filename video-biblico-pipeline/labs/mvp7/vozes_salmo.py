@@ -1,6 +1,7 @@
-"""Laboratório: cinco vozes criadas por descrição leem o mesmo trecho do Salmo 23. Nenhuma pessoa real é imitada ou clonada.
+"""Laboratório: voz grave e própria para os salmos, lendo o Salmo 23 inteiro sem serviço pago.
 
-    python vozes_salmo.py PASTA
+Referência: a voz masculina sintética do VoxCPM2 que o fundador aprovou, com tom e timbre mais graves. Nenhuma pessoa é clonada.
+    python vozes_salmo.py REFERENCIA.wav PASTA
 """
 import json
 import sys
@@ -9,36 +10,64 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-import torch
-from voxcpm import VoxCPM
 
-TEXT = ("O Salmo vinte e três começa em paz. Pasto verde, água tranquila. Mas, no meio do caminho, a paisagem escurece. "
-        "E é ali que a oração muda. Ainda que eu andasse pelo vale da sombra da morte, não temeria mal algum, "
-        "porque tu estás comigo. Se hoje o seu dia está escuro, ore só esta parte: tu estás comigo.")
-BASE = "Brazilian Portuguese native speaker, clear diction, natural human breathing, not robotic, close studio microphone, "
-VOICES = {
-    "1": "man around 65, very deep resonant bass voice, solemn and dignified Bible reading, slow pace, long pauses, fatherly tenderness",
-    "2": "man around 50, deep chesty voice with slight rasp, late night radio prayer, intimate, low volume, firm conviction, slow pace",
-    "3": "man around 40, warm baritone, passionate preacher speaking softly, rising emotion, strong emphasis on key words, dramatic pauses",
-    "4": "man around 75, wise grandfather, aged gentle deep voice, comforting and affectionate, unhurried storytelling",
-    "5": "woman around 55, low warm contralto voice, motherly, calm prayer beside the bed, tender and reassuring, slow pace",
-}
+LINES = [  # frase, silêncio depois
+    ("O Salmo vinte e três começa em paz.", .9), ("Pasto verde, água tranquila.", 1.0), ("Mas, no meio do caminho, a paisagem escurece.", 1.7),
+    ("Quem escreve conhece ovelhas.", .7), ("A tradição diz que é Davi, o menino que cuidava do rebanho do pai.", .9),
+    ("Ele sabe que, para chegar ao pasto, às vezes é preciso atravessar o escuro.", 1.3), ("E é ali que a oração muda.", 1.0),
+    ("Antes, Davi falava sobre Deus: ele me guia.", 1.1), ("No vale, passa a falar com Deus.", 1.7),
+    ("Ainda que eu andasse pelo vale da sombra da morte, não temeria mal algum, porque tu estás comigo.", 2.2),
+    ("Se hoje o seu dia está escuro, ore só esta parte: tu estás comigo.", .3)]
+STYLE = "slow, solemn and tender, deep low voice, like a quiet prayer"
+DEEP = {"a": (102, .95), "b": (92, .91)}  # tom médio em Hz, tamanho da garganta
+SHORT = "An elderly man with a very deep, low bass voice, speaking slowly and gently"
+
+
+def tone(audio, rate):
+    import parselmouth
+    f = parselmouth.Sound(audio.astype(np.float64), rate).to_pitch_ac(pitch_floor=50, pitch_ceiling=400).selected_array["frequency"]
+    return float(np.median(f[f > 0])) if (f > 0).any() else 0.0
+
+
+def deepen(source, target, hz, formant):
+    from parselmouth import praat
+    import parselmouth
+    out = praat.call(parselmouth.Sound(str(source)), "Change gender", 60, 300, formant, hz, 1.0, 1.0)
+    sf.write(target, np.asarray(out.values).T, int(out.sampling_frequency))
 
 
 def main():
-    folder = Path(sys.argv[1])
+    import torch
+    from voxcpm import VoxCPM
+    source, folder = Path(sys.argv[1]), Path(sys.argv[2])
     folder.mkdir(parents=True, exist_ok=True)
+    refs = {}
+    for name, (hz, formant) in DEEP.items():
+        refs[name] = Path(f"ref-{name}.wav")
+        deepen(source, refs[name], hz, formant)
     model = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False, device="cpu")
-    rate, rows = model.tts_model.sample_rate, []
-    for name, style in VOICES.items():
-        torch.manual_seed(23)
-        begin = time.time()
-        audio = np.asarray(model.generate(text=f"({BASE}{style}){TEXT}", cfg_value=2.0, inference_timesteps=10), np.float32).reshape(-1)
-        sf.write(folder / f"voz-{name}.wav", audio, rate)
-        seconds = len(audio) / rate
-        rows.append({"voz": name, "audio_s": round(seconds, 1), "gerar_s": round(time.time() - begin, 1),
-                     "palavras_min": round(len(TEXT.split()) * 60 / seconds), "pico": round(float(np.abs(audio).max()), 3)})
-        print(json.dumps(rows[-1]), flush=True)
+    rate = model.tts_model.sample_rate
+
+    def say(text, seed, **extra):
+        torch.manual_seed(seed)
+        return np.asarray(model.generate(text=text, cfg_value=2.0, inference_timesteps=10, **extra), np.float32).reshape(-1)
+
+    drafts = []
+    for seed in range(1, 6):
+        audio = say(f"({SHORT}){LINES[4][0]} {LINES[6][0]}", seed)
+        drafts.append((tone(audio, rate), seed, audio))
+        print(json.dumps({"descricao": seed, "tom_hz": round(drafts[-1][0])}), flush=True)
+    low = min((d for d in drafts if d[0] > 60), key=lambda d: d[0])
+    if low[0] < 125:
+        refs["c"] = Path("ref-c.wav")
+        sf.write(refs["c"], low[2], rate)
+    for name, ref in refs.items():
+        begin, parts = time.time(), [np.zeros(int(rate * .4), np.float32)]
+        for n, (text, pause) in enumerate(LINES):
+            parts += [say(f"({STYLE}){text}", 23 + n, reference_wav_path=str(ref)), np.zeros(int(rate * pause), np.float32)]
+        audio = np.concatenate(parts)
+        sf.write(folder / f"salmo23-voz-{name}.wav", audio, rate)
+        print(json.dumps({"voz": name, "tom_hz": round(tone(audio, rate)), "audio_s": round(len(audio) / rate, 1), "gerar_s": round(time.time() - begin)}), flush=True)
 
 
 main()
