@@ -42,3 +42,20 @@ def test_a_different_text_is_refused():
     ask, _ = service(spoken="Ela olhou. O mar.")
     with pytest.raises(RuntimeError, match="differ"):
         ve.speak(["Ela olha.", "O mar."], VOICE, ask)
+
+
+def test_voice_details_are_optional_but_the_credit_check_is_not():
+    ask, _ = service()
+
+    def limited(path, body=None):
+        if path.startswith("/voices/"):
+            raise RuntimeError("ElevenLabs 401: missing voices_read")
+        return ask(path, body)
+
+    assert ve.speak(["Ela olha.", "O mar."], VOICE, limited)[2]["origem"] is None
+
+    def blind(path, body=None):
+        raise RuntimeError("ElevenLabs 401: missing user_read")
+
+    with pytest.raises(RuntimeError, match="user_read"):
+        ve.speak(["Ela olha.", "O mar."], VOICE, blind)

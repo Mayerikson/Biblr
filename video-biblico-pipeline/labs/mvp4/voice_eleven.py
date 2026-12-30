@@ -33,7 +33,12 @@ def check(voice_id: str, characters: int, ask=call) -> dict:
     """The voice's origin and the credits left. Refuses when the included credits are not enough."""
     if not re.fullmatch(r"[A-Za-z0-9]{15,40}", voice_id):
         raise ValueError("invalid voice id")
-    voice, plan = ask(f"/voices/{voice_id}"), ask("/user/subscription")
+    try:
+        voice = ask(f"/voices/{voice_id}")
+    except RuntimeError as error:  # only informative: a key may be allowed to speak but not to read voices
+        print(f"voice details not read: {str(error)[:200]}", flush=True)
+        voice = {}
+    plan = ask("/user/subscription")
     left = int(plan["character_limit"]) - int(plan["character_count"])
     info = {"voz": voice.get("name"), "origem": voice.get("category"), "descricao": voice.get("description"),
             "plano": plan.get("tier"), "creditos_livres": left, "caracteres": characters}
