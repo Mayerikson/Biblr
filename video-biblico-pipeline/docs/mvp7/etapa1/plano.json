@@ -4,10 +4,15 @@
   "cenas_dir": "docs/mvp3/evidence",
   "final_s": 1.4,
   "voz": {
-    "mistura": {"pm_alex": 0.55, "am_michael": 0.45},
-    "velocidade": 0.86,
-    "pronuncia": {"teɾˌa": "teɾˈa", "kˌænaˈɐ̃": "kanaˈɐ̃", "pˈaɾətʃy": "pˈaɾtʃy", "kˌaɾəvˈaljʊ": "kaɾvˈaljʊ",
-      " ˈeɪŋ ": " eɪŋ ", "abrˈɐ̃ʊ̃": "abɾˈɐ̃ʊ̃", "mˈɐ̃ŋdæ": "mˈɐ̃ŋda"}
+    "modelo": "openbmb/VoxCPM2",
+    "licenca": "Apache-2.0",
+    "descricao": "homem maduro, cerca de 45 anos, grave, caloroso, narrador de documentário, português do Brasil",
+    "nota_do_founder": 4,
+    "referencia": "voz-narrador.wav",
+    "referencia_sha256": "d0bfd07b6b872279595281e6cd82248f57aec46f25ac77d27b2d02add83ed03f",
+    "semente": 100,
+    "tomadas": 2,
+    "escolhidas": {}
   },
   "cenas": [
     {"id": 1, "clima": "marcha", "falas": [

@@ -1,9 +1,11 @@
 """MVP 7, etapa 1: fecha um vídeo Atlas com voz, trilha e legenda no tempo da fala.
 
     python scripts/mvp7_final.py tudo PASTA            # voz, cenas, som, montagem e dossiê
-    python scripts/mvp7_final.py voz|cenas|som|montar PASTA
+    python scripts/mvp7_final.py falas|voz|cenas|som|montar PASTA
 
-PASTA segue docs/mvp3/evidence/g0-atlas/README.md (geo/ e f/) e recebe modelos/kokoro na primeira vez.
+`falas` cria os arquivos da voz VoxCPM2 em PASTA/falas; pode rodar em outra máquina (labs/mvp7). Sem eles, `voz` os cria.
+
+PASTA segue docs/mvp3/evidence/g0-atlas/README.md (geo/ e f/) e guarda a amostra da voz do canal.
 Roda no computador, sem chave, sem GPU e sem custo. Não publica nada. A nota do vídeo é do Founder.
 """
 from __future__ import annotations
@@ -58,34 +60,59 @@ def cues(scene: dict, spans: list[tuple[float, float]], limit: float) -> list[li
     return out
 
 
-def pronounce(phonemes: str, table: dict) -> str:
-    for wrong, right in table.items():
-        phonemes = phonemes.replace(wrong, right)
-    return phonemes
+def reference(plan: dict, folder: Path) -> Path:
+    """Amostra da voz do canal. É sintética, criada por descrição, e fica fora do repositório público."""
+    path = folder / plan["voz"]["referencia"]
+    if not path.is_file() or sha(path) != plan["voz"]["referencia_sha256"]:
+        raise ValueError(f"falta {path.name}, a amostra da voz do canal, ou o arquivo mudou")
+    return path
+
+
+def take(plan: dict, scene: dict, n: int) -> str:
+    """Nome do arquivo de uma fala; a letra é a tomada escolhida na escuta."""
+    line = f"{scene['id']}-{n}"
+    return line + plan["voz"].get("escolhidas", {}).get(line, "a") + ".wav"
+
+
+def stage_lines(plan: dict, folder: Path, only_missing: bool = False) -> int:
+    """Gera cada fala com o VoxCPM2, em uma ou mais tomadas. Processador comum, sem chave."""
+    source, target = reference(plan, folder), folder / "falas"
+    target.mkdir(parents=True, exist_ok=True)
+    jobs = [(scene, n, line, letter) for scene in plan["cenas"] for n, line in enumerate(scene["falas"])
+            for letter in "abc"[:plan["voz"]["tomadas"]]]
+    if only_missing:
+        jobs = [(scene, n, line, letter) for scene, n, line, letter in jobs
+                if take(plan, scene, n).endswith(f"{letter}.wav") and not (target / take(plan, scene, n)).is_file()]
+    if not jobs:
+        return 0
+    import soundfile
+    import torch
+    from voxcpm import VoxCPM
+    model = VoxCPM.from_pretrained(plan["voz"]["modelo"], load_denoiser=False, optimize=False, device="cpu")
+    for scene, n, line, letter in jobs:
+        torch.manual_seed(plan["voz"]["semente"] + ord(letter))
+        audio = model.generate(text=line.get("diz", line["texto"]), reference_wav_path=str(source), cfg_value=2.0, inference_timesteps=10)
+        soundfile.write(target / f"{scene['id']}-{n}{letter}.wav", audio, model.tts_model.sample_rate)
+        print(f"fala {scene['id']}-{n}{letter}: {len(audio) / model.tts_model.sample_rate:.2f} s", flush=True)
+    return len(jobs)
 
 
 def stage_voice(plan: dict, folder: Path) -> dict:
     import numpy as np
-    from vbp import local_tts
+    import soundfile
     import mvp3_atlas as atlas
-    local_tts.install(folder / "modelos/kokoro")
-    engine = local_tts.prepare({"folder": folder / "modelos/kokoro"})
-    style = sum(weight * engine.get_voice_style(name) for name, weight in plan["voz"]["mistura"].items())
+    stage_lines(plan, folder, only_missing=True)
     clock, track, rows = 0.0, [], []
     for scene in plan["cenas"]:
         base = atlas.load(scene_file(plan, scene["id"]))
         limit, sounds = base["cena_s"], []
-        for line in scene["falas"]:
-            text = pronounce(engine.tokenizer.phonemize(line["texto"], "pt-br"), plan["voz"]["pronuncia"])
-            audio, rate = engine.create(text, voice=style, speed=plan["voz"]["velocidade"], is_phonemes=True)
-            audio = np.asarray(audio, np.float64).reshape(-1)
-            loud = np.flatnonzero(np.abs(audio) > .01)
+        for n, _ in enumerate(scene["falas"]):
+            audio, rate = soundfile.read(folder / "falas" / take(plan, scene, n))
+            if rate != RATE or audio.ndim != 1:
+                raise ValueError("a fala precisa ser mono e ter 48 kHz")
+            loud = np.flatnonzero(np.abs(audio) > .01 * np.abs(audio).max() + .004)
             audio = audio[max(0, loud[0] - rate // 40):loud[-1] + rate // 12]
             audio *= 10 ** (-19 / 20) / np.sqrt((audio ** 2).mean())
-            wide = np.fft.rfft(audio)  # 24 para 48 kHz
-            full = np.zeros(len(audio) + 1, complex)
-            full[:len(wide)] = wide
-            audio = np.fft.irfft(full, len(audio) * 2) * 2
             edge = int(RATE * .012)
             audio[:edge] *= np.linspace(0, 1, edge)
             audio[-edge:] *= np.linspace(1, 0, edge)
@@ -175,7 +202,7 @@ def dossier(plan: dict, plan_file: Path, folder: Path, video: Path) -> dict:
     data = {"schema": "biblr.dossie.v1", "titulo": plan["titulo"], "gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "commit_base": commit, "video": {"arquivo": video.name, "sha256": sha(video), "bytes": video.stat().st_size, "duracao_s": times["duracao_s"]},
             "plano_sha256": sha(plan_file), "cenas_sha256": {str(s["id"]): sha(scene_file(plan, s["id"])) for s in plan["cenas"]},
-            "voz": {"modelo": "Kokoro-82M", "licenca": "Apache-2.0", **{k: plan["voz"][k] for k in ("mistura", "velocidade")}, "pessoa_clonada": False},
+            "voz": {**{k: plan["voz"][k] for k in ("modelo", "licenca", "descricao", "referencia_sha256")}, "pessoa_clonada": False},
             "trilha": {"origem": "composta por vbp/score.py", "terceiros": False}, "imagem": "desenhada por scripts/mvp3_atlas.py",
             "terceiros": ["Natural Earth, domínio público", "IM Fell e Alegreya Sans, OFL", "Pleiades, CC BY 3.0: citar na descrição"],
             "custo_brl": 0, "publicado": False, "nota_do_founder": None}
@@ -185,13 +212,15 @@ def dossier(plan: dict, plan_file: Path, folder: Path, video: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("etapa", choices=("tudo", "voz", "cenas", "som", "montar"))
+    parser.add_argument("etapa", choices=("tudo", "falas", "voz", "cenas", "som", "montar"))
     parser.add_argument("pasta", type=Path)
     parser.add_argument("--plano", type=Path, default=PLAN)
     parser.add_argument("--nome", default="abraao-final")
     args = parser.parse_args()
     plan = json.loads(args.plano.read_text(encoding="utf-8"))
     (args.pasta / "out").mkdir(parents=True, exist_ok=True)
+    if args.etapa == "falas":
+        print(stage_lines(plan, args.pasta))
     if args.etapa in ("tudo", "voz"):
         print(json.dumps(stage_voice(plan, args.pasta)))
     if args.etapa in ("tudo", "cenas"):
