@@ -147,7 +147,7 @@ Não existe uma IA melhor para tudo. Cada tarefa tem seu próprio teste, titular
 | --- | --- | --- |
 | Roteiro | Gemma 4 12B | Fatos, gancho, português e duração |
 | Imagem | FLUX.2 klein 4B | Fidelidade ao pedido, defeitos e tempo |
-| Cenas | Acervos livres: Wikimedia, NASA e Openverse; FLUX.2 no que faltar | Combinação com a fala, beleza e licença |
+| Cenas | Acervos livres: Wikimedia, NASA, iNaturalist e Openverse; FLUX.2 no que faltar | Combinação com a fala, beleza e licença |
 | Voz | Thiago, do ZONOS3-Mini | Naturalidade, limpeza do som e sua nota |
 | Legenda e montagem | Código e FFmpeg | Sincronia e erros |
 | Escolha do tema | Regras sobre dados públicos | Acerto contra a sua escolha manual |
