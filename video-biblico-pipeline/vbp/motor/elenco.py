@@ -94,6 +94,8 @@ def escolher(rows: list[dict], needed: int) -> list[dict]:
         if row["folga"] >= MARGEM:
             groups.setdefault((row["autor"], row["pelagem"]), []).append(row)
     size = lambda g: sum(len(r["quadros"]) for r in g)
+    for (author, coat), group in sorted(groups.items(), key=lambda kv: -size(kv[1]))[:6]:
+        print(f"  {author} / {coat}: {len(group)} vídeos, {size(group)} momentos", flush=True)
     best = max(groups.items(), key=lambda kv: size(kv[1]), default=None)
     if not best or len(best[1]) < MIN_VIDEOS or size(best[1]) < needed * 2:
         raise ValueError("não há filmagem livre bastante de um animal só; use o modo comum ou outro tema")
@@ -113,6 +115,7 @@ def reunir(kind: str, needed: int, folder: Path, eyes) -> list[dict]:
     rows = sorted((r for r in rows if r["autor"] and many[r["autor"]] >= MIN_VIDEOS), key=lambda r: (-many[r["autor"]], r["titulo"]))[:MAX_VIDEOS]
     with ThreadPoolExecutor(4) as pool:
         shots = list(pool.map(lambda pair: fatias(pair[1], folder, pair[0]), enumerate(rows)))
+    print(len(rows), "vídeos olhados,", sum(bool(s) for s in shots), "com quadros", flush=True)
     seen = []
     for row, found in zip(rows, shots):
         if found:
