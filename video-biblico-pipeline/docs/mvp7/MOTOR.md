@@ -15,10 +15,23 @@ Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.gi
 | 7. Montagem | Movimento, legenda, trilha e volume | Python e FFmpeg |
 | 8. Conferência | Direitos, fala entendida no arquivo final e volume. Falha para o vídeo | Código |
 
+## Jeito de contar e ângulo
+
+Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [não monetiza](https://support.google.com/youtube/answer/1311392?hl=pt-BR) vídeos com pouca variação ou feitos com modelo genérico, e a perda pode atingir o canal inteiro.
+
+| Jeito | Quando usar |
+| --- | --- |
+| `misterio` (padrão) | Há uma resposta surpreendente |
+| `mito` | Muita gente acredita em algo errado, **e a fonte cita esse erro**. Se não citar, o roteiro é recusado |
+| `analogia` | O assunto é difícil de imaginar sem comparar com um objeto |
+
+**Ângulo:** uma frase com o olhar do Founder sobre o tema. Entra no fecho como opinião, nunca como fato. É opcional, mas o relatório avisa quando falta.
+
 **Refazer sem reescrever:** no campo *origem*, informe o número de uma execução anterior para reaproveitar o roteiro.
 
 ## Limites conhecidos
 
+- **`mito`, `analogia` e o ângulo ainda não foram testados com o modelo real.** Só os testes automáticos passaram.
 - **Gosto não é medido.** O motor sabe recusar defeito, não sabe se o vídeo prende. A nota continua sendo do fundador.
 - **Mixkit fica fora da automação:** os termos proíbem baixar por robô em massa. **Pexels** não estava emitindo chave nova em 30/12.
 - **Wikipédia é fonte secundária.** Saúde, dinheiro, política e notícia exigem revisão humana antes de publicar.
