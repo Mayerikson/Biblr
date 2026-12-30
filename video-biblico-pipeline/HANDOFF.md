@@ -9,6 +9,14 @@ BIBLR-MVP4-GENERATIVE-001 · IN-SCOPE · R$0. O Founder autorizou uma geração 
 - **NOT_RUN:** escuta do som, voz e integração ao motor. `independent: false`.
 - **Próxima ação única:** gerar elora-5 depois da renovação da cota, em 30/12/2026 por volta das 18h55.
 
+## 2026-12-29 · MVP4 · Primeiro clipe no Kaggle
+
+- Execução 52632700211: `farol-001` com Wan 2.2 TI2V-5B, 1280x704, 121 quadros, 30 passos, R$ 0. Clipe no rascunho `animar-kaggle-52632700211`. **Nota do Founder: pendente.**
+- **Nitidez medida no mesmo tamanho (variância do Laplaciano):** imagem 262, LTX 30 a 44, Kaggle 89 a 122. Cerca de três vezes o LTX, ainda abaixo da imagem.
+- **Defeitos vistos:** a personagem vira de costas depois de 3 s e o rosto some; a câmera se move, apesar de o texto pedir câmera parada.
+- **Tempo:** 4659 s no total, sendo 50 min de geração e 21 min só para virar vídeo (VAE em blocos pequenos). Essa parte deve ser acelerada antes da próxima geração.
+- **Falhas anteriores:** 52627790649 (login recusado, nada enviado) e a primeira tentativa em uma GPU só (falta de memória). Corrigido dividindo o modelo entre as duas T4.
+
 ## 2026-12-29 · MVP4 · Fontes gratuitas de vídeo
 
 - **NVIDIA, bloqueada pelo fornecedor.** A chave `GITNVIDIA` é aceita (HTTP 200, 128 funções na conta), mas a rota `cosmos3-nano` responde 404 com e sem chave, apesar de a página oficial ainda dizer "Free Endpoint". Nenhum clipe gerado. Execuções 52625180038 e 52625567087. `labs/mvp4/animate_nvidia.py` fica pronto; testar a rota com corpo vazio antes de tentar de novo.
