@@ -1,0 +1,83 @@
+{
+ "titulo": "Salmo 121: de onde vem o socorro?",
+ "referencia": "Salmo 121:1-4",
+ "traducao": "Almeida Revista e Corrigida. Conferir a regra de citação da Sociedade Bíblica do Brasil antes de publicar.",
+ "cenario": "caminho",
+ "pessoa": "viajante",
+ "montes": 1.75,
+ "agua": false,
+ "semente": 121,
+ "retencao": {
+  "pergunta": "De onde vem o socorro?",
+  "resposta": "O meu socorro vem do Senhor"
+ },
+ "trechos": [
+  {
+   "fala": "De onde me virá o socorro?",
+   "luz": "dia",
+   "pausa": 0.4
+  },
+  {
+   "fala": "O Salmo 121 começa com essa pergunta.",
+   "luz": "dia",
+   "pausa": 0.5
+  },
+  {
+   "fala": "Era um cântico de viagem.",
+   "luz": "entardecer"
+  },
+  {
+   "fala": "Muitos acreditam que o povo cantava a caminho de Jerusalém, a pé, entre montes.",
+   "luz": "entardecer",
+   "pausa": 0.4
+  },
+  {
+   "fala": "A noite chega. A estrada some.",
+   "luz": "noite",
+   "pausa": 0.3
+  },
+  {
+   "fala": "E quem caminha levanta os olhos, procurando ajuda lá no alto.",
+   "luz": "vale",
+   "acao": "para",
+   "pausa": 0.4
+  },
+  {
+   "fala": "Mas os montes não respondem. São só pedra e silêncio.",
+   "luz": "vale",
+   "pausa": 0.7
+  },
+  {
+   "fala": "Então ele olha para além deles.",
+   "luz": "vale",
+   "pausa": 1.0
+  },
+  {
+   "fala": "O meu socorro vem do Senhor, que fez o céu e a terra.",
+   "luz": "luz",
+   "forte": true,
+   "acao": "anda",
+   "pausa": 1.1
+  },
+  {
+   "fala": "E esse guarda não cochila.",
+   "luz": "luz",
+   "pausa": 0.3
+  },
+  {
+   "fala": "Enquanto você dorme, ele continua acordado.",
+   "luz": "luz",
+   "pausa": 0.5
+  },
+  {
+   "fala": "Se hoje você está esperando ajuda, durma com esta parte:",
+   "luz": "amanhecer",
+   "pausa": 0.4
+  },
+  {
+   "fala": "ele não dorme.",
+   "luz": "amanhecer",
+   "forte": true
+  }
+ ]
+}

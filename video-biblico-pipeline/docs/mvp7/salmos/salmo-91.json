@@ -1,0 +1,87 @@
+{
+ "titulo": "Salmo 91: quando o medo vem de noite",
+ "referencia": "Salmo 91:4 e 15",
+ "traducao": "Almeida Revista e Corrigida. Conferir a regra de citação da Sociedade Bíblica do Brasil antes de publicar.",
+ "cenario": "ninho",
+ "semente": 31,
+ "retencao": {
+  "pergunta": "O que o salmo promete a quem está com medo?",
+  "resposta": "você não passa por ela sozinho"
+ },
+ "trechos": [
+  {
+   "fala": "De noite, o medo parece maior.",
+   "luz": "tempestade"
+  },
+  {
+   "fala": "O Salmo 91 sabe disso.",
+   "luz": "tempestade",
+   "pausa": 0.4
+  },
+  {
+   "fala": "Ele fala de perigo no escuro, de flecha durante o dia.",
+   "luz": "tempestade"
+  },
+  {
+   "fala": "E, no meio de tudo, mostra uma imagem pequena:",
+   "luz": "tempestade"
+  },
+  {
+   "fala": "um passarinho debaixo da asa.",
+   "luz": "tempestade",
+   "acao": "mae_chega",
+   "pausa": 1.2
+  },
+  {
+   "fala": "Ele te cobrirá com as suas penas,",
+   "luz": "tempestade",
+   "acao": "asa_cobre"
+  },
+  {
+   "fala": "e debaixo das suas asas estarás seguro.",
+   "luz": "tempestade",
+   "pausa": 0.6
+  },
+  {
+   "fala": "A tempestade não some. O passarinho ainda ouve o vento.",
+   "luz": "tempestade"
+  },
+  {
+   "fala": "Mas agora ele ouve também um coração batendo perto.",
+   "luz": "tempestade",
+   "acao": "coracao",
+   "pausa": 0.6
+  },
+  {
+   "fala": "E, no fim do salmo, quem fala é o próprio Deus.",
+   "luz": "tempestade",
+   "pausa": 0.8
+  },
+  {
+   "fala": "Estarei com ele na angústia.",
+   "luz": "luz",
+   "forte": true,
+   "pausa": 1.0
+  },
+  {
+   "fala": "Ele não diz que a noite não vem.",
+   "luz": "luz"
+  },
+  {
+   "fala": "Diz que você não passa por ela sozinho.",
+   "luz": "amanhecer",
+   "pausa": 0.5
+  },
+  {
+   "fala": "Se hoje você está com medo, descanse nesta parte:",
+   "luz": "amanhecer",
+   "acao": "filhote_sai",
+   "pausa": 0.4
+  },
+  {
+   "fala": "estarei com ele.",
+   "luz": "amanhecer",
+   "forte": true
+  }
+ ]
+}

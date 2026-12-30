@@ -1,0 +1,43 @@
+# Salmos: linha do MVP 7
+
+Um arquivo de dados entra, um vídeo desenhado em tela cheia (16:9) sai. Do escuro para a luz. Sem chave, sem modelo, sem custo e sem assistente.
+
+**Usar:** GitHub → Actions → **Motor MVP 7 - salmo** → Run workflow → número do salmo. O vídeo fica em Releases, como rascunho. Nada é publicado.
+
+## Auditoria transversal (30/12/2026)
+
+| Necessidade | O que já existia | Decisão |
+| --- | --- | --- |
+| Pessoa andando | Atlas, `scripts/mvp3_atlas.py`, nota 4 (#365, #366, #368) | **Reaproveitado**, sem mudar o arquivo |
+| Formato do roteiro | `vbp/retention.py` (#415) | **Reaproveitado** |
+| Filtro de som e taxa | `vbp/motor/montagem.py` e `voz.py` (#416) | **Reaproveitados** |
+| Rascunho, relatório e dossiê | Fluxo do motor (#416) | **Mesmo formato** |
+| Motor de animação | #341: usar o renderizador atual; HyperFrames 8,6 vezes mais lento em um caso simples (#298 a #304) | **Nenhum motor novo** |
+| Paisagem, chuva, ninho, luz e trilha calma | Não havia | **Construído** em `vbp/motor/salmos.py` |
+
+Os vídeos de teste dos Salmos 23 e 91 foram feitos à mão antes desta auditoria. O desenho do pastor daquela versão foi descartado.
+
+## Criar outro salmo
+
+Copiar um arquivo de `docs/mvp7/salmos/` e trocar o texto. Cada trecho escolhe:
+
+- **luz:** `dia`, `entardecer`, `noite`, `vale`, `tempestade`, `luz` ou `amanhecer`;
+- **acao** (opcional): `para` e `anda` no cenário `caminho`; `mae_chega`, `asa_cobre`, `coracao` e `filhote_sai` no cenário `ninho`;
+- **forte:** o verso que fica, maior e dourado;
+- **pausa:** até 3 segundos de respiro.
+
+`python scripts/mvp7_salmo.py conferir ARQUIVO` recusa o que o motor não sabe desenhar.
+
+## O que o motor confere e conserta sozinho
+
+- **Conserta:** quebra das linhas e contraste entre letra e fundo (mínimo de 4,5).
+- **Recusa:** roteiro fora do formato, luz ou ação desconhecida, salmo que não termina no amanhecer, texto que não cabe, volume ou tamanho errado.
+
+## Limites conhecidos
+
+- **O texto do salmo ainda não nasce sozinho.** Os três primeiros foram escritos com o Claude. Escrever com o modelo local exige antes uma Bíblia de uso livre como fonte, para nenhum versículo ser inventado.
+- **Sem voz por enquanto.** A voz do salmo ainda não foi aprovada. O vídeo sai com texto e trilha.
+- **Dois cenários.** Um salmo que peça outra imagem exige desenho novo, uma vez.
+- **Direitos do versículo:** os trechos são da Almeida Revista e Corrigida. Conferir a regra de citação da Sociedade Bíblica do Brasil antes de publicar, ou trocar por tradução livre.
+- **Gosto não é medido.** A nota é do fundador.
+- Sem promessa de milagre e sem pedido de oferta.
