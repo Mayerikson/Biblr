@@ -9,6 +9,12 @@ BIBLR-MVP4-GENERATIVE-001 · IN-SCOPE · R$0. O Founder autorizou uma geração 
 - **NOT_RUN:** escuta do som, voz e integração ao motor. `independent: false`.
 - **Próxima ação única:** gerar elora-5 depois da renovação da cota, em 30/12/2026 por volta das 18h55.
 
+## 2026-12-30 · MVP4 · Voz do canal no renderizador
+
+- Etapa `voz` nova em `labs/mvp4/renderer.py`: narra o roteiro inteiro com a Thiago (`vbp/motor/voz.py`, do MVP7), escolhe a melhor de três tomadas por bloco e refaz as legendas. Execução 52761756471, 84,0 s, compreensão 0,966 a 1,0, R$ 0, sem GPU.
+- Prévia das cenas 7 e 11 remontada com os mesmos clipes: execução 52765707425. **Nota do Founder para a voz: pendente.**
+- A `main` foi trazida para esta branch; a voz e o motor do MVP7 já estão aqui.
+
 ## 2026-12-30 · MVP4 · Primeira prévia feita inteira pelo Biblr
 
 - Execução 52660691162, cenas 7 e 11: 5 clipes, 19,3 s em 1080p, com movimento, voz e legenda, R$ 0. Rascunho `render-estudio-FAROL002-51475702738-52660691162`. **Nota do Founder: 4/5.** Único reparo: a voz.
