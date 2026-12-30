@@ -229,14 +229,14 @@ class Eyes:
             return self._unit(self.model.get_image_features(**self.processor(images=[Image.open(f).convert("RGB") for f in files], return_tensors="pt")))
 
 
-def gather(script: dict, folder: Path) -> list[dict]:
+def gather(script: dict, folder: Path, each: int = 8, general: int = 20) -> list[dict]:
     """Junta candidatas de todas as buscas, com uma miniatura por imagem e oito quadros por vídeo."""
     wanted: dict[str, list[int]] = {str(q): [] for q in script.get("buscas_gerais", [])}
     for n, part in enumerate(script["trechos"]):
         for query in part["buscas"][:2]:
             wanted.setdefault(query, []).append(n)
     for query in list(wanted):
-        if len(query.split()) > 1:
+        if general and len(query.split()) > 1:
             wanted.setdefault(shorter(query), [])
     pool: dict[str, dict] = {}
     closed: set[str] = set()
@@ -255,8 +255,7 @@ def gather(script: dict, folder: Path) -> list[dict]:
                 except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
                     print("busca falhou:", query, source.__name__, kind, repr(exc)[:120], flush=True)
                     continue
-                general = not parts
-                for row in found[:20 if general else 8]:
+                for row in found[:each if parts else general]:
                     pool.setdefault(row["id"], row | {"trechos": []})["trechos"].extend(parts)
         print(f"{query}: {len(pool)} no total", flush=True)
     pool = dict(sorted(pool.items(), key=lambda kv: kv[1]["tipo"] != "video")[:260])

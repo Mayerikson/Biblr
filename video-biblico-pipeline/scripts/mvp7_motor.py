@@ -6,6 +6,7 @@
     python scripts/mvp7_motor.py voz PASTA --zonos PASTA_DO_ZONOS3/servers/ggml
     python scripts/mvp7_motor.py buscar PASTA                 # com --um-so, o vídeo inteiro usa um animal só
     python scripts/mvp7_motor.py storyboard PASTA             # folha com todas as cenas. O Founder decide se segue
+    python scripts/mvp7_motor.py trocar PASTA --cenas "3, 7"  # troca só essas cenas da folha e prova que o resto não mudou
     python scripts/mvp7_motor.py aprovar PASTA --por NOME     # sem isto, voz, cenas e montagem não rodam
     python scripts/mvp7_motor.py cenas PASTA --parte 0/6      # olha as candidatas; "desenhar" cobre o que faltou
     python scripts/mvp7_motor.py desenhar PASTA --parte 0/6
@@ -122,12 +123,14 @@ def assemble(folder: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("etapa", choices=("previa", "ilustrar", "roteiro", "storyboard", "aprovar", "resumo", "voz", "buscar", "cenas", "desenhar", "montar", "revisar"))
+    parser.add_argument("etapa", choices=("previa", "ilustrar", "roteiro", "storyboard", "trocar", "aprovar", "resumo", "voz", "buscar", "cenas", "desenhar", "montar", "revisar"))
     parser.add_argument("pasta", type=Path)
     parser.add_argument("--tema", default="")
     parser.add_argument("--jeito", choices=("misterio", "mito", "analogia"), default="misterio", help="jeito de contar a história")
     parser.add_argument("--angulo", default="", help="o olhar do autor sobre o tema, em uma frase (opcional)")
     parser.add_argument("--por", default="", help="quem aprovou o storyboard")
+    parser.add_argument("--cenas", default="", help="números das cenas a trocar, separados por vírgula")
+    parser.add_argument("--origem", default="", help="execução que gerou a folha, para o registro da troca")
     parser.add_argument("--desde", type=int, default=0, help="hora de início da etapa, em segundos, para medir o tempo")
     parser.add_argument("--execucao", default="", help="número da execução, para as instruções do resumo")
     parser.add_argument("--zonos", type=Path)
@@ -157,6 +160,14 @@ def main() -> int:
         data = previa.ilustrar(read(folder / "previa.json"), folder)
         write(folder / "previa.json", data)
         previa.folha_previa(data, folder)
+        return 0
+    if args.etapa == "trocar":
+        from vbp.motor import previa, troca
+        done = troca.trocar(folder, args.cenas, args.origem)
+        board = read(folder / "storyboard.json")
+        previa.folha_storyboard(board, folder)
+        troca.folha(board, folder)
+        print(json.dumps({k: done[k] for k in ("pedidas", "trocadas", "das_baixadas", "segundos")}, ensure_ascii=False))
         return 0
     if args.etapa == "aprovar":
         from vbp.motor import previa
