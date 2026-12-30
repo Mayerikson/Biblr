@@ -1,6 +1,6 @@
 # MVP 7, etapas 0 e 1: vídeo Atlas com voz, trilha e legenda
 
-**Situação:** vídeo pronto, aguardando a nota do fundador. A etapa 2 só começa com nota 4 ou mais.
+**Situação:** primeira versão com nota **3,2** em 29/12/2026, por causa da voz robotizada. A troca de voz está em [auditoria de vozes](VOZES.md). A etapa 2 só começa com nota 4 ou mais.
 
 ## Etapa 0: cenas recuperadas
 
