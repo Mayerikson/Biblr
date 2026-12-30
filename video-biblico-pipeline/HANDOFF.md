@@ -9,6 +9,12 @@ BIBLR-MVP4-GENERATIVE-001 · IN-SCOPE · R$0. O Founder autorizou uma geração 
 - **NOT_RUN:** escuta do som, voz e integração ao motor. `independent: false`.
 - **Próxima ação única:** gerar elora-5 depois da renovação da cota, em 30/12/2026 por volta das 18h55.
 
+## 2026-12-30 · MVP4 · CONGELADO pela FD-040
+
+- Decisão do Founder em 30/12. Nenhuma geração nova; tarefas agendadas desta linha desligadas. A última cena, enviada antes, terminou e está salva (execução 52809165669).
+- Relatório final, com o que funcionou, o que travou e o que o MVP7 pode aproveitar: `docs/mvp4/MVP4-RELATORIO-FINAL.md`.
+- Não mudar os arquivos `animar-*.yml` nem `labs/mvp4/producao/pedido.toml`: cada mudança neles dispara uma execução.
+
 ## 2026-12-30 · MVP4 · Correções da nota 3,9: olho e nome
 
 - **Olho:** o defeito nasceu na imagem do Estúdio, não na animação. Nova etapa `imagem` edita a foto no Kaggle com FLUX.2 klein 4B (Apache 2.0): execução 52801427153, 6 opções, cerca de 80 s cada. A opção 2 virou `labs/mvp4/producao/imagens/cena_011.png`. Rosto, pose, roupa e luz foram mantidos, o que abre caminho para fixar a personagem entre as cenas.
