@@ -4,7 +4,15 @@
 
 Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.github/workflows/motor-mvp7.yml`.
 
-**Usar:** GitHub → Actions → **Motor MVP 7** → Run workflow → escrever o tema. O vídeo fica em Releases, como rascunho visível só para quem tem acesso. Nada é publicado.
+**Usar:** GitHub → Actions → **Motor MVP 7** → Run workflow. São três etapas, e cada uma termina e espera:
+
+| Etapa do formulário | O que você informa | O que recebe |
+| --- | --- | --- |
+| `previa` | O tema e, se quiser, o ângulo | O que é, para quem, ângulo, gancho e três imagens |
+| `storyboard` | Em *origem*, o número da prévia que você aprovou | Uma folha com miniatura, fala, duração estimada e avisos de cada cena |
+| `video` | Em *origem*, o número do storyboard que você aprovou | O vídeo, em rascunho |
+
+Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar. A folha aparece na página da execução e em Releases, como rascunho visível só para quem tem acesso. Nada é publicado. Se roteiro ou cenas mudarem depois da aprovação, voz, cenas e montagem não rodam (`vbp/motor/previa.py`). Cena aprovada não é trocada pela IA; só cai se não baixar inteira ou ficar tremida demais.
 
 | Etapa | O que faz | Com o quê |
 | --- | --- | --- |
@@ -35,8 +43,6 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 **Um animal só:** marque *um_so* ao rodar. O motor procura nas categorias do Wikimedia um autor com muitos vídeos do mesmo bicho, separa os animais dele pela pelagem e usa um só. Se faltar filmagem, para em vez de misturar. Por enquanto, só gato.
 
 **Limite de tremido (3,0):** saiu de dois vídeos avaliados pelo Founder em 30/12/2026. No de nota 3, cinco das nove cenas passam do limite; no de nota 4, nenhuma.
-
-**Refazer sem reescrever:** no campo *origem*, informe o número de uma execução anterior para reaproveitar o roteiro.
 
 ## Limites conhecidos
 
