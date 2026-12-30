@@ -35,6 +35,26 @@ def test_fonte_que_responde_ao_tema_vem_primeiro():
     assert got[0]["titulo"] == "Octopus" and "three hearts" in got[0]["resumo"]
 
 
+def test_acervo_que_pede_para_parar_nao_e_chamado_de_novo(monkeypatch, tmp_path):
+    import urllib.error
+    calls = []
+
+    def full(query, kind):
+        calls.append(query)
+        raise urllib.error.HTTPError("u", 429, "x", {}, None)
+    full.__name__ = "openverse"
+    for name in ("commons", "nasa", "inaturalist"):
+        monkeypatch.setattr(cenas, name, lambda q, k: [])
+    monkeypatch.setattr(cenas, "openverse", full)
+    assert cenas.gather({"trechos": [{"buscas": ["octopus reef", "sea"]}]}, tmp_path) == []
+    assert len(calls) == 1
+
+
+def test_trecho_escondido_em_paragrafo_longo_e_encontrado():
+    long = "Frase comum sobre a vida marinha em geral. " * 60 + "Octopuses have three hearts that pump blue blood. " + "Outra frase comum sobre o mar. " * 60
+    assert "three hearts" in texto.excerpt("Abertura da página com tamanho suficiente para contar como parágrafo.\n" + long, {"octopus", "heart", "blood"}, 1500)
+
+
 def test_numero_do_tema_sem_prova_para_a_producao(monkeypatch):
     monkeypatch.setattr(texto, "ask", lambda *a, **k: {"fatos": []})
     with pytest.raises(RuntimeError, match="número do tema"):

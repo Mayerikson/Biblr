@@ -66,30 +66,44 @@ def wiki(lang: str, query: str, limit: int = 2) -> list[dict]:
 
 
 def excerpt(text: str, theme_words: set[str], size: int) -> str:
-    """Começo da página e, depois, os parágrafos que mais falam do tema, na ordem original."""
-    parts = [p.strip() for p in text.split("\n") if len(p.strip()) > 60]
-    if not parts:
+    """Começo da página e os pedaços que mais juntam palavras do tema, na ordem original."""
+    chunks: list[str] = []
+    for paragraph in (p.strip() for p in text.split("\n") if len(p.strip()) > 60):
+        piece = ""
+        for sentence in re.split(r"(?<=[.!?])\s+", paragraph):
+            if piece and len(piece) + len(sentence) > 600:
+                chunks.append(piece)
+                piece = ""
+            piece = f"{piece} {sentence}".strip()
+        if piece:
+            chunks.append(piece)
+    if not chunks:
         return ""
-    chosen, used = {0}, len(parts[0])
-    rank = sorted(range(1, len(parts)), key=lambda i: (-sum(w in fold(parts[i]) for w in theme_words) / (1 + len(parts[i]) / 1500), i))
-    for i in rank:
-        if used + len(parts[i]) > size:
-            continue
-        chosen.add(i)
-        used += len(parts[i])
-    return "\n".join(parts[i] for i in sorted(chosen))[:size + 400]
+    chosen, used = {0}, len(chunks[0])
+    for i in sorted(range(1, len(chunks)), key=lambda i: (-weight(chunks[i], theme_words), i)):
+        if used + len(chunks[i]) <= size:
+            chosen.add(i)
+            used += len(chunks[i])
+    return "\n".join(chunks[i] for i in sorted(chosen))
+
+
+def weight(text: str, words: set[str]) -> int:
+    folded = fold(text)
+    return sum(w in folded for w in words)
 
 
 def research(theme: str) -> list[dict]:
     plan = ask("Vou pesquisar na Wikipédia para um vídeo de curiosidade sobre este tema: \"" + theme + "\".\n"
-               "Responda só JSON: {\"pt\": [2 buscas curtas em português], \"en\": [2 buscas curtas em inglês], \"palavras\": [10 palavras que a resposta do tema precisa conter, 5 em português e 5 em inglês, no singular]}\n"
+               "Responda só JSON: {\"pt\": [2 buscas curtas em português], \"en\": [2 buscas curtas em inglês], \"tema_en\": \"o tema traduzido para o inglês\", \"palavras\": [10 palavras que a resposta do tema precisa conter, 5 em português e 5 em inglês, no singular]}\n"
                "A primeira busca de cada idioma é o nome do assunto principal, como título de enciclopédia.", .2)
     keys = {w for k in plan.get("palavras", []) for w in fold(str(k)).split() if len(w) > 3} | {w for w in fold(theme).split() if len(w) > 4}
+    keys |= {w for w in fold(str(plan.get("tema_en", ""))).split() if len(w) > 4}
+    keys = {w[:-1] if len(w) > 5 and w.endswith("s") else w for w in keys} | {w[:-2] for w in keys if len(w) > 6 and w.endswith("es")}
     pages, seen = [], set()
     for lang in ("pt", "en"):
         for query in [str(q) for q in plan.get(lang, [])][:2]:
             for page in wiki(lang, query):
-                if page["url"] not in seen:
+                if page["url"] not in seen and "disambiguation" not in page["url"]:
                     seen.add(page["url"])
                     pages.append(page)
     if not pages:
@@ -100,8 +114,8 @@ def research(theme: str) -> list[dict]:
 def order(pages: list[dict], keys: set[str], size: int = 2800) -> list[dict]:
     """Primeiro a página com o parágrafo que mais junta as palavras do tema; alterna os idiomas para não perder a fonte mais completa."""
     for page in pages:
-        page["peso"] = max((sum(k in fold(p) for k in keys) for p in page["texto"].split("\n") if len(p) > 60), default=0)
         page["resumo"] = excerpt(page["texto"], keys, size)
+        page["peso"] = max((weight(p, keys) for p in page["resumo"].split("\n")), default=0)
     pages.sort(key=lambda p: -p["peso"])
     groups = [[p for p in pages if f"//{lang}." in p["url"]] for lang in ("en", "pt")]
     return [p for pair in itertools.zip_longest(*groups) for p in pair if p]

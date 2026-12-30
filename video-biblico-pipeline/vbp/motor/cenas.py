@@ -1,4 +1,4 @@
-"""Busca de cenas em acervos com acesso oficial para programas: Wikimedia Commons, NASA e Openverse.
+"""Busca de cenas em acervos com acesso oficial para programas: Wikimedia Commons, NASA, iNaturalist e Openverse.
 
 Só entra domínio público, CC0 e CC BY. Mixkit fica fora: os termos proíbem baixar por robô. O computador compara imagem e
 descrição; depois um modelo com visão olha cada escolhida. Sem cena boa, a imagem é gerada e marcada como gerada.
@@ -12,6 +12,7 @@ import io
 import json
 import re
 import subprocess
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -126,6 +127,29 @@ def openverse(query: str, kind: str, limit: int = 20) -> list[dict]:
     return out
 
 
+def inaturalist(query: str, kind: str, limit: int = 40) -> list[dict]:
+    """Fotos de seres vivos, identificadas por especialistas. Só CC0 e CC BY. Nome que não é de bicho ou planta não traz nada."""
+    if kind != "image" or len(query.split()) > 2:
+        return []
+    url = f"https://api.inaturalist.org/v1/observations?per_page={limit}&photo_license=cc0,cc-by&quality_grade=research&order_by=votes&taxon_name=" + urllib.parse.quote(query)
+    out = []
+    for item in get_json(url).get("results", []):
+        for photo in item.get("photos", [])[:1]:
+            size, rights = photo.get("original_dimensions") or {}, {"cc0": ("CC0", "CC0"), "cc-by": ("CC_BY", "CC BY 4.0")}.get(photo.get("license_code") or "")
+            if not rights or size.get("width", 0) < 1280 or size.get("width", 0) < size.get("height", 1) * 1.15:
+                continue
+            name = (item.get("taxon") or {}).get("name", query)
+            out.append({"id": f"inaturalist:{photo['id']}", "tipo": "image", "titulo": name, "autor": clean(photo.get("attribution"))[:160], "situacao": rights[0], "licenca": rights[1],
+                        "pagina": item.get("uri") or f"https://www.inaturalist.org/photos/{photo['id']}", "descricao": name, "arquivo": photo["url"].replace("/square.", "/original."),
+                        "miniatura": photo["url"].replace("/square.", "/medium.")})
+    return out
+
+
+def shorter(query: str, words: int = 1) -> str:
+    """Busca de reserva: só a primeira palavra forte, que costuma ser o assunto."""
+    return " ".join([w for w in query.split() if len(w) > 3][:words]) or query
+
+
 def duration(url: str) -> float:
     try:
         return float(subprocess.run(["ffprobe", "-v", "error", "-user_agent", AGENT["User-Agent"], "-show_entries", "format=duration", "-of", "csv=p=0", url],
@@ -175,12 +199,23 @@ def gather(script: dict, folder: Path) -> list[dict]:
     for n, part in enumerate(script["trechos"]):
         for query in part["buscas"][:2]:
             wanted.setdefault(query, []).append(n)
+    for query in list(wanted):
+        if len(query.split()) > 1:
+            wanted.setdefault(shorter(query), [])
     pool: dict[str, dict] = {}
+    closed: set[str] = set()
     for query, parts in wanted.items():
-        for source in (commons, nasa, openverse):
+        for source in (commons, nasa, inaturalist, openverse):
             for kind in ("video", "image"):
+                if source.__name__ in closed:
+                    continue
                 try:
                     found = source(query, kind)
+                except urllib.error.HTTPError as exc:
+                    if exc.code == 429:   # o acervo pediu para parar: respeita e segue com os outros
+                        closed.add(source.__name__)
+                    print("busca falhou:", query, source.__name__, exc.code, flush=True)
+                    continue
                 except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
                     print("busca falhou:", query, source.__name__, kind, repr(exc)[:120], flush=True)
                     continue
