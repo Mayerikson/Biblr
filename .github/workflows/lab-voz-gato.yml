@@ -1,0 +1,39 @@
+name: Lab voz do gato, versao B
+# Só a narração, para comparar dois vídeos com a mesma voz. Não integrar.
+on:
+  push:
+    branches: ["lab/voz-gato-b"]
+    paths: [".github/workflows/lab-voz-gato.yml"]
+permissions: {contents: write}
+env: {ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2}
+defaults: {run: {shell: bash, working-directory: video-biblico-pipeline}}
+jobs:
+  voz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - uses: actions/cache/restore@v4
+        id: c
+        with: {path: video-biblico-pipeline/zonos, key: "zonos-${{ env.ZONOS }}"}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg cmake > /dev/null
+          pip install -q numpy soundfile praat-parselmouth faster-whisper huggingface_hub
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          git init -q zonos && cd zonos
+          git remote add origin https://github.com/Zyphra/ZONOS3.git
+          git fetch -q --depth 1 origin "$ZONOS" && git checkout -q FETCH_HEAD
+          git submodule update -q --init --depth 1 servers/ggml/ggml third_party/zyphra-textnorm
+          cd servers/ggml
+          cmake -B build -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build -j4 2>&1 | tail -2
+          hf download Zyphra/ZONOS3-Mini gguf/backbone-ptq.gguf gguf/zac.gguf --local-dir . > /dev/null
+      - run: python scripts/mvp7_motor.py voz pasta --zonos zonos/servers/ggml
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          A=$(python -c "import json;print(json.load(open('pasta/voz/voz.json'))['arquivo'])")
+          cp pasta/voz/$A voz.wav && cp pasta/voz/voz.json voz.json
+          gh release create "voz-$GITHUB_RUN_ID" --draft --title "Voz do gato B" --notes "teste" voz.wav voz.json
