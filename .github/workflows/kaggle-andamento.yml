@@ -1,7 +1,7 @@
 name: Andamento no Kaggle
 
 # Só leitura: mostra em que passo está a geração. Não envia nada e não gasta GPU.
-# Consulta: 2
+# Consulta: 3
 
 on:
   push:
