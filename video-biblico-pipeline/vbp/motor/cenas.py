@@ -18,6 +18,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from . import revisor
 from .texto import AGENT, ask, get_json
 
 W, H = 1920, 1080
@@ -377,10 +378,14 @@ def value(row: dict, view: dict) -> float:
 
 def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: float) -> dict:
     """Olha as candidatas do trecho e fica com a melhor das que passam. Para antes se achar uma excelente."""
-    part, seen, best = script["trechos"][n], [], None
+    part, seen, best, wanted = script["trechos"][n], [], None, revisor.assunto(script)
     folder.mkdir(parents=True, exist_ok=True)
     for k, row in enumerate(options[n]):
         file, name = None, f"trecho {n + 1} {{}} {row['id'][:70]}"
+        if wrong := revisor.conferir_cena(wanted, row):   # nem baixa: o próprio arquivo diz que é outro animal
+            seen.append({"id": row["id"], "recusa": wrong})
+            print(name.format("recusa"), wrong, flush=True)
+            continue
         try:
             file = download(row, folder / f"t{n:02d}-{k}", need)
             if not file:
@@ -388,7 +393,12 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
             still = folder / f"t{n:02d}-{k}-olho.jpg"
             if row["tipo"] == "video" and not frame(str(file), need / 2, still, 896):
                 raise ValueError("sem quadro")
-            view = approve(part, script["tema"], still if row["tipo"] == "video" else file)
+            shown = still if row["tipo"] == "video" else file
+            view, blind = approve(part, script["tema"], shown), None
+            if accepted(view) and wanted:
+                blind = revisor.olhar_cego(shown, ask, picture)
+                if wrong := revisor.conferir_cena(wanted, row, view, blind):
+                    view["wrong_subject"], view["revisor"] = True, wrong
             still.unlink(missing_ok=True)
         except Exception as exc:  # noqa: BLE001 - candidata ruim não para o vídeo
             seen.append({"id": row["id"], "recusa": f"{type(exc).__name__}: {exc}"[:160]})
@@ -398,7 +408,7 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
             continue
         ok = accepted(view)
         print(name.format("serve" if ok else "recusa"), view, flush=True)
-        seen.append({"id": row["id"], "visto": view, "aceita": ok})
+        seen.append({"id": row["id"], "visto": view, "cego": blind, "aceita": ok})
         if ok and (best is None or value(row, view) > best[0]):
             if best:
                 best[2].unlink(missing_ok=True)

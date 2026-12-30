@@ -2,12 +2,13 @@
 import json
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
 from scripts import mvp7_motor as cli
 from vbp import asset_registry
-from vbp.motor import cenas, texto, voz
+from vbp.motor import cenas, revisor, texto, voz
 
 FACTS = [{"id": 1, "fato": "O polvo tem três corações", "trecho": "Octopuses have three hearts and blue blood", "fonte": "Octopus", "url": "https://x"}]
 
@@ -269,3 +270,36 @@ def test_roteiro_final_guarda_jeito_e_angulo_e_o_relatorio_mostra(monkeypatch):
     page = cli.report(got | {"trechos": [], "fatos": []}, {"nome": "Thiago"}, [], {})
     assert "analogia" in page and "minha visão" in page
     assert "pode parecer genérico" in cli.report({"titulo": "T", "tema": "x", "trechos": [], "fatos": []}, {"nome": "Thiago"}, [], {})
+
+
+# ---------------------------------------------------------------- revisor
+GUEPARDO = Path(__file__).parent / "fixtures/motor-guepardo"   # vídeo real do motor, 30/12/2026: 12 imagens paradas e um guepardo no lugar do gato
+
+
+def test_revisor_reprova_o_video_do_guepardo(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["mvp7_motor.py", "revisar", str(GUEPARDO)])
+    assert cli.main() == 1
+    review = json.loads(capsys.readouterr().out)
+    assert review["assunto"] == ["gato"] and any("guepardo" in m for m in review["motivos"]) and any("imagem parada" in m for m in review["motivos"])
+
+
+def test_revisor_aprova_gato_filmado_e_separa_bichos_parecidos():
+    data = {"tema": "Por que o gato sempre cai em pé?", "trechos": []}
+    cat = {"id": "a", "origem": "acervo", "tipo": "video", "titulo": "Black Cat walking.webm", "descricao": "My cat"}
+    assert revisor.revisar(data, [cat] * 4, [3.0] * 4)["aprovado"]
+    still = cat | {"tipo": "image"}
+    assert revisor.revisar(data, [cat, still, cat, cat], [3.0] * 4)["aprovado"]          # um pouco de foto pode
+    assert not revisor.revisar(data, [cat, still, still, cat], [3.0] * 4)["aprovado"]    # metade parada não
+    for text, wanted in (("Two sea lions on a beach", {"foca"}), ("Wild cat in the forest", {"gato-selvagem"}), ("A domestic cat and a dog", {"gato", "cachorro"}), ("Uma onça-pintada", {"onca"}),
+                         ("Cat's Eye Nebula", set()), ("Caterpillar eating", set()), ("Kittens playing", {"gato"}), ("Um dia de sol", set())):
+        assert revisor.bichos(text) == wanted, text
+    assert revisor.conferir_cena({"gato"}, {"titulo": "A cat and a dog.webm"}) == ""
+    assert "olhar cego" in revisor.conferir_cena({"gato"}, {"titulo": "IMG_2031.webm"}, {"shows": "an animal running"}, {"animais": ["cheetah"], "certeza": True})
+    assert revisor.assunto({"tema": "Por que o céu é azul?", "titulo": "O azul"}) == set()   # sem animal, só a imagem parada é conferida
+
+
+def test_motor_nem_baixa_arquivo_de_outro_animal(monkeypatch, tmp_path):
+    monkeypatch.setattr(cenas, "download", lambda *a: pytest.fail("não deveria baixar"))
+    row = json.loads((GUEPARDO / "dossie.json").read_text(encoding="utf-8"))["cenas"][7]
+    got = cenas.pick({"tema": "Por que o gato sempre cai em pé?", "trechos": [{"fala": "a", "mostrar": "b"}]}, [[row]], 0, tmp_path, 3.0)
+    assert got["origem"] == "gerar" and "guepardo" in got["olhadas"][0]["recusa"]

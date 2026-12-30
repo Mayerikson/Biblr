@@ -12,8 +12,9 @@ Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.gi
 | 4. Busca | Procura vídeos e fotos; só entram domínio público, CC0 e CC BY | Wikimedia, NASA, iNaturalist, Openverse e SigLIP 2 |
 | 5. Escolha | Uma IA olha as candidatas, recusa texto, rosto, assunto errado e corte no meio, e fica com a mais bonita. Vídeo vem antes de foto | Gemma 4 12B, com visão |
 | 6. Desenho | Gera a imagem do trecho que ficou sem cena real | FLUX.2 klein 4B |
-| 7. Montagem | Movimento, legenda, trilha e volume | Python e FFmpeg |
-| 8. Conferência | Direitos, fala entendida no arquivo final e volume. Falha para o vídeo | Código |
+| 7. Revisor | Reprova o vídeo com animal errado, mais de 40% de imagem parada ou mais de 6 s seguidos sem filmagem. Não monta o que reprovou | Código e Gemma 4 12B, sem contar à IA qual animal era esperado |
+| 8. Montagem | Movimento, legenda, trilha e volume | Python e FFmpeg |
+| 9. Conferência | Direitos, fala entendida no arquivo final e volume. Falha para o vídeo | Código |
 
 ## Jeito de contar e ângulo
 
@@ -26,6 +27,8 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 | `analogia` | O assunto é difícil de imaginar sem comparar com um objeto |
 
 **Ângulo:** uma frase com o olhar do Founder sobre o tema. Entra no fecho como opinião, nunca como fato. É opcional, mas o relatório avisa quando falta.
+
+**Conferir um vídeo que já existe:** `python scripts/mvp7_motor.py revisar PASTA`, com o `dossie.json` dentro. Prova: o vídeo do guepardo de 30/12/2026, em `tests/fixtures/motor-guepardo`, sai reprovado.
 
 **Refazer sem reescrever:** no campo *origem*, informe o número de uma execução anterior para reaproveitar o roteiro.
 
