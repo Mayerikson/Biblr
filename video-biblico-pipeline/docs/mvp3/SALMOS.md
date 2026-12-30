@@ -32,6 +32,10 @@ Copiar um arquivo de `docs/mvp3/salmos/` e trocar o texto. Cada trecho escolhe:
 
 `python scripts/mvp3_salmos.py conferir ARQUIVO` recusa o que o motor não sabe desenhar.
 
+## Trilha
+
+Piano calmo, três notas e um respiro, em volume baixo (-20 LUFS). Escolhido em 30/12 em teste com uma espectadora, que recusou a trilha anterior: tremor, agudos e uma nota por segundo. O teste automático impede a volta dela.
+
 ## O que o motor confere e conserta sozinho
 
 - **Conserta:** quebra das linhas e contraste entre letra e fundo (mínimo de 4,5).

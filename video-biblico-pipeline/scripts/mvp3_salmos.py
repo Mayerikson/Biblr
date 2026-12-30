@@ -20,6 +20,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
+def loudness(source: list[str]) -> float:
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *source, "-vn", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, check=True).stderr
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
+
+
 def make(data: dict, folder: Path) -> dict:
     import cv2
     from vbp.motor import salmos
@@ -30,14 +35,14 @@ def make(data: dict, folder: Path) -> dict:
     stage = salmos.Palco(data, line)
     frames = salmos.render(stage, image)
     salmos.score(data, line).astype("<f4").tofile(raw)
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(image), "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", str(raw), "-map", "0:v", "-map", "1:a", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+    gain = salmos.VOLUME - loudness(["-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", str(raw)])   # um ganho só: o som não sobe e desce
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(image), "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", str(raw), "-map", "0:v", "-map", "1:a", "-af", f"volume={gain:.2f}dB,alimiter=limit=0.84:level=0",
                     "-ar", str(RATE), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(video)], check=True)
-    log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
-    loud = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
+    loud = loudness(["-i", str(video)])
     film = cv2.VideoCapture(str(video))
     size, count = (int(film.get(3)), int(film.get(4))), int(film.get(7))
     checks = {"tamanho": f"{size[0]}x{size[1]}", "duração": f"{count / salmos.FPS:.1f} s", "volume": f"{loud} LUFS", "menor contraste do texto": min(stage.contrast)}
-    if size != salmos.OUT or count != frames or not -18.5 <= loud <= -13.5 or min(stage.contrast) < 4.5:
+    if size != salmos.OUT or count != frames or abs(loud - salmos.VOLUME) > 1.5 or min(stage.contrast) < 4.5:
         raise ValueError(f"o vídeo não passou na conferência: {checks}")
     image.unlink()
     raw.unlink()

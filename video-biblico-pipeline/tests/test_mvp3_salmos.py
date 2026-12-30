@@ -51,3 +51,20 @@ def test_desenha_em_tela_cheia_com_texto_legivel(path):
     middle = stage.line["trechos"][2][0] + 1
     frame = stage.frame(middle)
     assert frame.shape == (1080, 1920, 3) and np.abs(frame.astype(int) - stage.frame(middle + .5)).mean() > .1
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_trilha_calma(path):
+    """Limites tirados da trilha escolhida em 30/12; a recusada passava dos dois."""
+    pytest.importorskip("cv2")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    sound = salmos.score(data, salmos.times(data)).mean(1)
+    assert np.isfinite(sound).all() and np.abs(sound).max() < 1.2
+    if any(p["luz"] == "tempestade" for p in data["trechos"]):   # a chuva é aguda por natureza
+        return
+    power, freq = np.abs(np.fft.rfft(sound)) ** 2, np.fft.rfftfreq(len(sound), 1 / salmos.R)
+    assert power[freq > 1000].sum() / power.sum() < .005
+    step = salmos.R // 20
+    level = np.sqrt((sound[:len(sound) // step * step].reshape(-1, step) ** 2).mean(1))
+    wave, f = np.abs(np.fft.rfft(level / level.mean() - 1)) / len(level), np.fft.rfftfreq(len(level), .05)
+    assert np.sqrt((wave[(f > 1) & (f < 8)] ** 2).sum() * 2) < .1
