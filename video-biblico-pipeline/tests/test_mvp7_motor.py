@@ -219,3 +219,18 @@ def test_legenda_e_cortes_seguem_a_fala():
     assert " ".join(w for r in rows for w, _ in r["palavras"]) == " ".join(words)
     assert all(a["fim"] <= b["inicio"] + 1e-6 for a, b in zip(rows, rows[1:]))
     assert json.dumps(rows)
+
+
+def test_acervo_ocupado_nao_vira_zero_filmagem(monkeypatch):
+    """Em 30/12/2026 a busca ocupada era lida como "não existe vídeo" e o motor caía em foto."""
+    page = {"index": 1, "title": "File:Flamingo.webm", "videoinfo": [{"width": 1920, "height": 1080, "duration": 9, "url": "https://x/f.webm", "descriptionurl": "https://c/f",
+            "extmetadata": {"LicenseShortName": {"value": "CC0"}}, "derivatives": [{"height": 1080, "type": "video/webm", "src": "https://x/f1080.webm"}]}]}
+    busy, replies = {"error": {"code": "cirrussearch-too-busy-error"}}, []
+    monkeypatch.setattr(cenas, "get_json", lambda url: replies.pop(0))
+    monkeypatch.setattr(cenas.time, "sleep", lambda s: None)
+    monkeypatch.setitem(cenas.patience, "resta", 1500.0)
+    replies[:] = [busy, {"query": {"pages": {"1": page}}}, {"batchcomplete": ""}]
+    assert [r["titulo"] for r in cenas.commons("flamingo", "video")] == ["Flamingo.webm"]
+    replies[:] = [busy] * 20
+    with pytest.raises(cenas.Busy):
+        cenas.commons("flamingo", "video")

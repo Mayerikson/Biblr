@@ -12,6 +12,7 @@ import io
 import json
 import re
 import subprocess
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -55,16 +56,40 @@ def clean(text: object) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", str(text or "")))).strip()
 
 
+class Busy(RuntimeError):
+    """O acervo não respondeu à busca. É diferente de não ter filmagem."""
+
+
+WAITS = (10, 25, 45)     # segundos entre tentativas quando o Commons avisa que a busca está ocupada
+patience = {"resta": 1500.0}   # teto de espera por execução
+
+
 def commons_pages(search: str, prop: str, limit: int) -> list[dict]:
     url = "https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=%d&gsrsearch=%s&prop=%s" % (limit, urllib.parse.quote(search), prop)
-    pages = (get_json(url).get("query") or {}).get("pages") or {}
-    return sorted(pages.values(), key=lambda p: p.get("index", 0))
+    for wait in (*WAITS, None):
+        data = get_json(url)
+        if "error" not in data:
+            pages = (data.get("query") or {}).get("pages") or {}
+            return sorted(pages.values(), key=lambda p: p.get("index", 0))
+        code = str(data["error"].get("code", ""))
+        if wait is None or "busy" not in code or patience["resta"] < wait:
+            break
+        patience["resta"] -= wait
+        time.sleep(wait)
+    raise Busy(code)
 
 
 def commons(query: str, kind: str, limit: int = 40) -> list[dict]:
     prop = "videoinfo&viprop=url|size|mime|extmetadata|derivatives&viurlwidth=960" if kind == "video" else "imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960"
     base = f"{query} filetype:{'video' if kind == 'video' else 'bitmap'}"
-    pages = commons_pages(base + " haslicense:unrestricted", prop, limit // 2) + commons_pages(base + " haslicense:attribution", prop, limit // 2)
+    pages, busy = [], None
+    for right in ("unrestricted", "attribution"):
+        try:
+            pages += commons_pages(f"{base} haslicense:{right}", prop, limit // 2)
+        except Busy as exc:
+            busy = exc
+    if not pages and busy:
+        raise busy
     pages = pages or commons_pages(base, prop, 50)   # sem o filtro da busca, a regra de licença abaixo decide sozinha
     out = []
     for page in pages:
