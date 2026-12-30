@@ -117,6 +117,13 @@ def test_passos_viram_trechos_na_ordem_e_repeticao_e_recusada(monkeypatch):
     assert any("ideia repetida" in e for e in texto.check_script(twice, FACTS))
 
 
+def test_exemplo_da_lua_cumpre_a_retencao_e_resposta_cedo_e_recusada():
+    data = {"titulo": "A Lua está indo embora", "trechos": [{"passo": name, "fala": example} for name, _, _, example in texto.PASSOS]}
+    assert texto.retained(data) == []
+    early = data | {"trechos": [data["trechos"][0], *data["trechos"][7:11], *data["trechos"][1:7], *data["trechos"][11:]]}
+    assert any("a resposta aparece em" in e for e in texto.retained(early))
+
+
 def test_so_o_trecho_errado_e_reescrito(monkeypatch):
     facts = FACTS + [{"id": 2, "fato": "dois corações param", "trecho": "two hearts stop", "fonte": "x", "url": "x"}]
     data = script(GOOD)

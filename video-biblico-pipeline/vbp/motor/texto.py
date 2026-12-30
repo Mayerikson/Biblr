@@ -12,6 +12,8 @@ import unicodedata
 import urllib.parse
 import urllib.request
 
+from .. import retention
+from ..config import Config
 from ..llm import _post_json, extract_json
 
 AGENT = {"User-Agent": "Biblr/0.3 (https://github.com/Mayerikson/Biblr; motor MVP7)"}
@@ -213,7 +215,7 @@ def check_script(data: object, facts: list[dict]) -> list[str]:
             theirs = {w[:6] for w in fold(other).split() if len(w) > 3}
             if fold(line) == fold(other) or (len(mine) >= 2 and len(theirs) >= 2 and len(mine & theirs) / min(len(mine), len(theirs)) >= .7):
                 errors.append(f"ideia repetida: '{other}' e '{line}'")
-    return errors
+    return errors or retained(data)
 
 
 RULES = ("- Primeiro trecho: até 9 palavras, com a coisa mais estranha da história. Nada de saudação.\n"
@@ -221,7 +223,7 @@ RULES = ("- Primeiro trecho: até 9 palavras, com a coisa mais estranha da hist�
          "- Uma ideia só, do começo ao fim. Fato que não serve a essa ideia fica de fora, mesmo que seja interessante.\n"
          "- Cada trecho faz querer o próximo. Prefira ligar por contraste: 'mas', 'só que', 'e tem mais'.\n"
          "- Só escreva 'porque', 'por isso' ou 'por causa' quando UM fato da lista disser exatamente essa causa. Dois fatos verdadeiros lado a lado não viram causa um do outro.\n"
-         "- No meio, uma pergunta curta, e logo depois a resposta mais surpreendente, bem curta.\n"
+         "- A resposta do tema fica guardada: só aparece no passo 'resposta'. Antes dele, nenhuma palavra pode entregá-la.\n"
          "- Troque palavra técnica por imagem do dia a dia (em vez de 'viscoso', 'grosso'; em vez de 'brânquias', 'onde ele respira').\n"
                   "- Entre 75 e 100 palavras no total. Números por extenso.")
 
@@ -232,17 +234,29 @@ PASSOS = (
     ("tamanho", 12, "um detalhe concreto que deixa o gancho mais real", "Todo ano, ela fica quase quatro centímetros mais longe da Terra."),
     ("como_se_sabe", 12, "mais um detalhe verdadeiro e fácil de imaginar", "Astronautas deixaram espelhos lá em cima,"),
     ("como_se_sabe_2", 12, "completa a frase anterior", "e cientistas medem a distância com laser."),
-    ("pergunta", 10, "a pergunta que a pessoa faria agora", "E sabe quem está empurrando a Lua?"),
-    ("resposta", 7, "a resposta, curta e inesperada", "O mar."),
+    ("estranho", 12, "um segundo fato, ainda mais estranho, começando com 'Mas' ou 'Só que'", "Só que isso já mexe com a nossa vida:"),
+    ("estranho_2", 12, "completa a frase anterior", "os nossos dias estão ficando mais longos."),
+    ("pista", 10, "aumenta a dúvida com um fato, SEM entregar a resposta do tema", "E a Lua não se afasta sozinha."),
+    ("pergunta", 10, "a pergunta do tema, como a pessoa faria agora, com ponto de interrogação", "Então, quem está empurrando a Lua?"),
+    ("resposta", 7, "a resposta do tema, curta e inesperada; é a primeira vez que ela aparece", "O mar."),
     ("explica", 12, "explica a resposta com um fato", "As marés jogam a Lua para longe"),
     ("explica_2", 12, "completa a explicação", "e freiam a Terra."),
-    ("virada", 12, "um fato que ninguém espera, começando com 'Mas' ou 'Só que'", "Só que isso mexe com a nossa vida."),
-    ("virada_2", 12, "completa a virada", "Os nossos dias estão ficando mais longos."),
-    ("consequencia", 12, "o que isso provoca, dito por um fato", "Um dia, ela vai parecer pequena demais"),
-    ("consequencia_2", 12, "completa a consequência", "para cobrir o Sol."),
-    ("guardado", 12, "o último fato surpreendente, que você guardou para o fim", "Será o fim dos eclipses totais."),
+    ("guardado", 12, "o último fato surpreendente, que você guardou para o fim", "Um dia, será o fim dos eclipses totais."),
     ("fecho", 12, "frase final que lembra o gancho com outro sentido; não peça nada a quem assiste", "Se você puder ver um, veja. Eles não vão durar para sempre."),
 )
+
+
+def retained(data: dict) -> list[str]:
+    """Formato de retenção pedido pelo fundador (docs/mvp7/ROTEIRO-RETENCAO.md): a mesma conferência do Estúdio."""
+    said = {p["passo"]: p["fala"] for p in data["trechos"] if p.get("passo")}
+    if not said:
+        return []
+    lines = [p["fala"] for p in data["trechos"]]
+    middle = max(2, len(lines) // 2)
+    answer = " ".join(said[k] for k in ("resposta", "explica", "explica_2") if k in said)
+    script = {"titulo": data.get("titulo", ""), "gancho": " ".join(lines[:2]), "conclusao": lines[-1], "secoes": [{"texto": " ".join(lines[2:middle])}, {"texto": " ".join(lines[middle:-1])}],
+              "retencao": {"pergunta": said.get("pergunta", ""), "resposta": answer}}
+    return [c["detail"] for c in retention.check(script, Config({"video": {"palavras_por_minuto": 150}})) if c["status"] == "FAIL"]
 
 
 def draft(theme: str, listed: str, extra: str = "", temperature: float = .6) -> object:
