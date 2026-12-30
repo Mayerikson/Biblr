@@ -18,6 +18,7 @@ Comece por:
 ## Organização e manutenção
 
 - [Estrutura do repositório](REPOSITORY-STRUCTURE.md)
+- [PRs, branches e issues em 30/12/2026](audits/2026-12-30-PRS-BRANCHES-ISSUES.md)
 - [Documentos de manutenção e migração](maintenance/)
 - [Adendo de continuidade para IA](operations/AI-HANDOFF-ADDENDUM.md)
 

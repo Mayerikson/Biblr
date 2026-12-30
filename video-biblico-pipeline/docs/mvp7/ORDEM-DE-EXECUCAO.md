@@ -30,10 +30,24 @@
 | 4 | **Prova.** Três vídeos de cerca de 1 minuto, temas diferentes, só pelo motor | Tarefas 1 a 3 | Dois com nota 4 ou mais. **Se não der, parar e decidir** |
 | 5 | **Pacote de postagem.** Três capas, cinco títulos, descrição e créditos | `vbp/thumbnail.py`, `vbp/packaging.py`, `vbp/compliance.py` | O vídeo sai com tudo pronto para postar |
 | 6 | **Publicar e medir.** Primeiro o Founder posta à mão. Depois, ligar a saída nova ao envio e coletar os números na [ficha](../FICHA-DO-VIDEO.md) | `vbp/publish.py`, `ficha.json` da #424 | 12 vídeos na mesma linha editorial, com leitura em 24 h, 7 e 28 dias |
-| 7 | **Duração por capítulos.** 3 minutos e depois 10. Cada capítulo com pergunta e resposta próprias | `JEITOS` de `texto.py`; divisão de cenas em máquinas paralelas | Nota 4 em cada degrau. 20 minutos ou mais só se a retenção dos de 10 justificar |
+| 7 | **Duração por capítulos.** O Founder escolhe de 1 a 90 minutos. Cada opção só aparece no botão depois de provada | `JEITOS` de `texto.py`; divisão de cenas em máquinas paralelas | Um vídeo com nota 4 em cada degrau da tabela abaixo |
 | 8 | **Tema automático** e, por último, piloto com veto | `scripts/market_signals.py`, `scripts/youtube_signals.py`, `vbp/autopilot.py` | As sugestões superam a escolha manual |
 
 O formulário do GitHub Actions serve de botão até a tarefa 4. A tela da etapa 3 do escopo vem depois da prova, junto da tarefa 5.
+
+## Duração: até 1h30, por degraus
+
+**O destino é de 1 a 90 minutos.** O pedido é do Founder, de 30/12. Um minuto é a prova, não o limite.
+
+| Degrau | Libera | O que precisa provar |
+| --- | --- | --- |
+| 1 | 1 minuto | O motor acerta sozinho (tarefa 4) |
+| 2 | 3 e 5 minutos | Vários capítulos sem repetir fato, cena ou frase |
+| 3 | 10 e 15 minutos | A história se sustenta e uma falha não obriga a refazer tudo |
+| 4 | 20 e 30 minutos | Pesquisa em mais fontes, música variada e tempo de produção aceitável |
+| 5 | 60 e 90 minutos | Estrutura em atos ou série de histórias, com tempo e espaço medidos antes |
+
+Hoje cada cena dura em média 3 a 4 segundos. Nesse ritmo, 10 minutos pedem perto de 160 cenas e 90 minutos, perto de 1.500. O vídeo longo precisa de cenas mais demoradas, reaproveitamento planejado e capítulos independentes. Aumentar o número no roteiro não basta. Não esticar: se o tema não render a duração escolhida, a prévia avisa e sugere outra.
 
 ## Como diminuir o tempo sem perder qualidade
 
