@@ -113,6 +113,7 @@ def order(pages: list[dict], keys: set[str], size: int = 2800) -> list[dict]:
     """Primeiro a página com o parágrafo que mais junta as palavras do tema; alterna os idiomas para não perder a fonte mais completa."""
     for page in pages:
         page["resumo"] = excerpt(page["texto"], keys, size)
+        page["curto"] = excerpt(page["texto"], keys, 1700)
         page["longo"] = excerpt(page["texto"], keys, size * 2)
         page["peso"] = max((weight(p, keys) for p in page["resumo"].split("\n")), default=0)
     pages.sort(key=lambda p: -p["peso"])
@@ -142,7 +143,7 @@ def find_facts(theme: str, pages: list[dict], brief: bool = False, known: list[d
     for count, page in enumerate(pages):
         if count >= pages_first and len(facts) >= enough and not numbers(theme) - proven(facts):
             break   # já há prova suficiente, inclusive do número que está no tema
-        answer = ask(f"Tema do vídeo: \"{theme}\".\nFonte ({page['titulo']}):\n<<<\n{page.get('longo') if count == 0 and page.get('longo') and not brief else page['resumo']}\n>>>\n"
+        answer = ask(f"Tema do vídeo: \"{theme}\".\nFonte ({page['titulo']}):\n<<<\n{page.get('curto') or page['resumo'] if brief else page.get('longo') if count == 0 and page.get('longo') else page['resumo']}\n>>>\n"
                      f"Escolha até {8 if count == 0 and not brief else 5} fatos desta fonte que respondam ao tema ou expliquem a resposta: o que acontece, a causa, um número marcante, a consequência.\n"
                      "Ignore o que não ajuda a responder ao tema. Se nada servir, devolva a lista vazia.\n"
                      "Responda só JSON: {\"fatos\": [{\"fato\": \"o fato em português simples\", \"trecho\": \"a frase da fonte, copiada exatamente, no idioma dela\"}]}", .1)

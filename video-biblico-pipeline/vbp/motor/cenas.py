@@ -229,7 +229,7 @@ class Eyes:
             return self._unit(self.model.get_image_features(**self.processor(images=[Image.open(f).convert("RGB") for f in files], return_tensors="pt")))
 
 
-def gather(script: dict, folder: Path, kinds: tuple[str, ...] = ("video", "image"), most: int = 260) -> list[dict]:
+def gather(script: dict, folder: Path) -> list[dict]:
     """Junta candidatas de todas as buscas, com uma miniatura por imagem e oito quadros por vídeo."""
     wanted: dict[str, list[int]] = {str(q): [] for q in script.get("buscas_gerais", [])}
     for n, part in enumerate(script["trechos"]):
@@ -242,7 +242,7 @@ def gather(script: dict, folder: Path, kinds: tuple[str, ...] = ("video", "image
     closed: set[str] = set()
     for query, parts in wanted.items():
         for source in (commons, nasa, inaturalist, openverse):
-            for kind in kinds:
+            for kind in ("video", "image"):
                 if source.__name__ in closed:
                     continue
                 try:
@@ -259,7 +259,7 @@ def gather(script: dict, folder: Path, kinds: tuple[str, ...] = ("video", "image
                 for row in found[:20 if general else 8]:
                     pool.setdefault(row["id"], row | {"trechos": []})["trechos"].extend(parts)
         print(f"{query}: {len(pool)} no total", flush=True)
-    pool = dict(sorted(pool.items(), key=lambda kv: kv[1]["tipo"] != "video")[:most])
+    pool = dict(sorted(pool.items(), key=lambda kv: kv[1]["tipo"] != "video")[:260])
     folder.mkdir(parents=True, exist_ok=True)
     rows = []
     for n, row in enumerate(pool.values()):
@@ -285,6 +285,35 @@ def gather(script: dict, folder: Path, kinds: tuple[str, ...] = ("video", "image
             row["quadros"] = shots
             rows.append(row)
     print(len(rows), "candidatas,", sum(r["tipo"] == "video" for r in rows), "vídeos", flush=True)
+    return rows
+
+
+def photos(script: dict, folder: Path, enough: int = 14) -> list[dict]:
+    """Busca curta, só de fotos: para cada imagem, para no primeiro acervo que trouxer o bastante. Serve à prévia, que tem pressa."""
+    patience["resta"], pool = min(patience["resta"], 20.0), {}
+    folder.mkdir(parents=True, exist_ok=True)
+    for n, part in enumerate(script["trechos"]):
+        mine = 0
+        for query in part["buscas"][:2]:
+            for source in (openverse, commons):
+                if mine >= enough:
+                    break
+                try:
+                    found = source(query, "image")
+                except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
+                    print("busca falhou:", query, source.__name__, repr(exc)[:120], flush=True)
+                    continue
+                for row in found[:enough]:
+                    mine += row["id"] not in pool
+                    pool.setdefault(row["id"], row | {"trechos": []})["trechos"].append(n)
+                print(f"{query}, {source.__name__}: {mine} para a imagem {n + 1}", flush=True)
+    rows = []
+    for n, row in enumerate(pool.values()):
+        try:
+            (folder / f"p{n:03d}.jpg").write_bytes(fetch(row["miniatura"], 8_000_000))
+        except Exception:  # noqa: BLE001 - miniatura fora do ar
+            continue
+        rows.append(row | {"quadros": [{"em": 0, "arquivo": f"p{n:03d}.jpg"}]})
     return rows
 
 

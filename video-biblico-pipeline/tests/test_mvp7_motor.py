@@ -463,3 +463,22 @@ def test_fluxo_para_em_cada_etapa():
     assert "default: previa" in flow and "if: inputs.etapa == 'video'" in flow
     heavy = flow[flow.index("  voz:\n"):flow.index("  cenas:\n")]
     assert "needs: aprovacao" in heavy and "needs: voz" in flow
+
+
+def test_fotos_da_previa_param_no_primeiro_acervo_que_basta(monkeypatch, tmp_path):
+    asked = []
+    row = lambda n: {"id": f"o{n}", "miniatura": "u", "tipo": "image"}
+
+    def fast(query, kind):
+        asked.append(("openverse", query))
+        return [row(f"{query}{n}") for n in range(3 if query == "a" else 1)]
+
+    def slow(query, kind):
+        asked.append(("commons", query))
+        raise cenas.Busy("cheio")
+    fast.__name__, slow.__name__ = "openverse", "commons"
+    monkeypatch.setattr(cenas, "openverse", fast)
+    monkeypatch.setattr(cenas, "commons", slow)
+    monkeypatch.setattr(cenas, "fetch", lambda url, limit=0: b"x")
+    rows = cenas.photos({"trechos": [{"buscas": ["a", "b"]}, {"buscas": ["c", "d"]}]}, tmp_path, enough=3)
+    assert asked == [("openverse", "a"), ("openverse", "c"), ("commons", "c"), ("openverse", "d"), ("commons", "d")] and len(rows) == 5

@@ -87,11 +87,12 @@ def ilustrar(data: dict, folder: Path, eyes=None) -> dict:
     """Três fotos reais e livres, uma para cada imagem pedida. Só foto: vídeo demora para abrir e fica para o storyboard."""
     from . import cenas
     script = {"tema": data["tema"], "trechos": data["imagens"]}
-    rows = cenas.gather(script, folder / "miniaturas", kinds=("image",), most=90)
+    rows = cenas.photos(script, folder / "miniaturas")
     options = cenas.rank(script, rows, folder / "miniaturas", eyes)
     for picture, found in zip(data["imagens"], options):
         found = [r for r in found if not revisor.conferir_cena(revisor.assunto(script), r)]
         picture["achada"] = found[0] if found else None
+        print(picture["mostrar"], "|", found and (found[0]["titulo"][:60], found[0]["semelhanca"]), flush=True)
         if not found:
             data["avisos"].append(f"Não achei foto livre para: {picture['legenda']}.")
     return data
@@ -256,7 +257,7 @@ def folha_previa(data: dict, folder: Path) -> Path:
         found, x = picture.get("achada"), 40 + k * 380
         page.picture(folder / "miniaturas" / found["quadro"] if found else None, x, top, size)
         page.y = top + size[1] + 10
-        page.text(picture["legenda"], 22, True, x=x, width=size[0])
+        page.text("Ideia: " + picture["legenda"], 22, True, x=x, width=size[0])
         if found:
             page.text(f"{found['autor'][:40]}, {found['licenca']}", 16, color=Folha.SOFT, x=x, width=size[0])
         ends.append(page.y)
@@ -300,7 +301,7 @@ def resumo(folder: Path, minutes: float, run: str) -> str:
     else:
         data = json.loads((folder / "previa.json").read_text(encoding="utf-8"))
         out = [f"# Prévia: {data['tema']}", "", f"**O que é:** {data['o_que_e']}", "", f"**Para quem é:** {data['para_quem']}", "", f"**Ângulo:** {data['angulo']}", "", f"**Gancho:** “{data['gancho']}”", ""]
-        out += ["| " + " | ".join(show(p.get("achada"), p["legenda"]) for p in data["imagens"]) + " |", "| --- | --- | --- |", "| " + " | ".join(p["legenda"] for p in data["imagens"]) + " |", ""]
+        out += ["| " + " | ".join(show(p.get("achada"), p["legenda"]) for p in data["imagens"]) + " |", "| --- | --- | --- |", "| " + " | ".join("Ideia: " + p["legenda"] for p in data["imagens"]) + " |", ""]
         out += [f"> **Aviso:** {a}" for a in data["avisos"]]
         after = f"**Gostou:** rode de novo com etapa **storyboard** e origem **{run}**. **Não gostou:** mude o ângulo e peça outra prévia."
     return "\n".join([*out, "", after, "", f"Tempo desta etapa: {minutes:.1f} minutos. Custo: R$ 0. Sem assistente pago. Nada publicado."]) + "\n"
