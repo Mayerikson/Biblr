@@ -1,6 +1,6 @@
 """Turn an approved Studio draft (script, stills, narration) into a video with real motion.
 
-    python -m labs.mvp4.renderer voz     STUDIO_DIR OUT_DIR ZONOS_DIR  # the channel voice, no GPU
+    python -m labs.mvp4.renderer voz     STUDIO_DIR OUT_DIR ZONOS_DIR  # no GPU; with VOZ_ID, uses ElevenLabs
     python -m labs.mvp4.renderer plano   STUDIO_DIR OUT_DIR            # timing and motion text, no GPU
     python -m labs.mvp4.renderer gerar   STUDIO_DIR PLANO.json OUT_DIR 1,2,3
     python -m labs.mvp4.renderer montar  STUDIO_DIR PLANO.json CLIPS_DIR OUT.mp4 [1,2,3]
@@ -158,6 +158,24 @@ def narrate(studio: Path, out: Path, engine: Path, takes: int = 3) -> None:
     timing(board["cenas"], lines, clock)  # refuses captions that differ from the approved script
     (out / "legendas.srt").write_text(to_srt(lines), encoding="utf-8")
     (out / "voz.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+def narrate_eleven(studio: Path, out: Path, voice_id: str) -> None:
+    from labs.mvp4 import voice_eleven
+
+    board = json.loads((studio / "storyboard.json").read_text(encoding="utf-8"))
+    audio, scenes, info = voice_eleven.speak([scene["texto"] for scene in board["cenas"]], voice_id)
+    out.mkdir(parents=True, exist_ok=True)
+    raw = out / "original.mp3"  # kept: it cost credits
+    raw.write_bytes(audio)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-ac", "1", "-ar", "48000", str(out / "narracao.wav")],
+                   check=True, timeout=300)
+    total = seconds(out / "narracao.wav")
+    lines = join_captions([line for words in scenes for line in phrases(words)], total)
+    timing(board["cenas"], lines, total)
+    (out / "legendas.srt").write_text(to_srt(lines), encoding="utf-8")
+    (out / "voz.json").write_text(json.dumps(info | {"duracao": total, "palavras": scenes}, indent=1, ensure_ascii=False),
+                                  encoding="utf-8")
 
 
 def narration(studio: Path) -> Path:
@@ -377,6 +395,12 @@ def generate(studio: Path, plan: dict, out: Path, wanted: str, send=None) -> int
 
 def main(argv: list[str]) -> int:
     stage, studio = argv[0], Path(argv[1])
+    if stage == "voz" and os.environ.get("VOZ_ID"):
+        if not os.environ.get("ELEVENLABS_API_KEY", "").strip():
+            print("BLOCKED: ELEVENLABS_API_KEY is missing")
+            return 2
+        narrate_eleven(studio, Path(argv[2]), os.environ["VOZ_ID"])
+        return 0
     if stage == "voz":
         narrate(studio, Path(argv[2]), Path(argv[3]).resolve())
         return 0

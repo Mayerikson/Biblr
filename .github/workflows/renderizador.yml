@@ -28,6 +28,7 @@ jobs:
       etapa: ${{ steps.pedido.outputs.etapa }}
       estudio: ${{ steps.pedido.outputs.estudio }}
       cenas: ${{ steps.pedido.outputs.cenas }}
+      voz_id: ${{ steps.pedido.outputs.voz_id }}
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
@@ -36,12 +37,13 @@ jobs:
           python3 - <<'P' >> "$GITHUB_OUTPUT"
           import re, tomllib
           p = tomllib.load(open("video-biblico-pipeline/labs/mvp4/producao/pedido.toml", "rb"))
-          assert set(p) == {"etapa", "estudio", "voz", "plano", "cenas"} and p["etapa"] in ("voz", "plano", "gerar", "montar")
+          assert set(p) == {"etapa", "estudio", "voz_id", "voz", "plano", "cenas"} and p["etapa"] in ("voz", "plano", "gerar", "montar")
           assert re.fullmatch(r"estudio-[A-Za-z0-9-]+", p["estudio"])
+          assert re.fullmatch(r"[A-Za-z0-9]{0,40}", p["voz_id"])
           assert not p["voz"] or re.fullmatch(r"voz-[A-Za-z0-9-]+", p["voz"])
           assert p["etapa"] in ("voz", "plano") or re.fullmatch(r"plano-[A-Za-z0-9-]+", p["plano"])
           assert all(type(c) is int and c > 0 for c in p["cenas"]) and (p["cenas"] or p["etapa"] != "gerar")
-          print(f"etapa={p['etapa']}\nestudio={p['estudio']}\nvoz={p['voz']}\nplano={p['plano']}\ncenas={','.join(map(str, p['cenas']))}")
+          print(f"etapa={p['etapa']}\nestudio={p['estudio']}\nvoz={p['voz']}\nvoz_id={p['voz_id']}\nplano={p['plano']}\ncenas={','.join(map(str, p['cenas']))}")
           P
       - env:
           GH_TOKEN: ${{ github.token }}
@@ -81,11 +83,11 @@ jobs:
           pip install -q kaggle==2.2.6 pillow numpy
       - name: Guardar a voz compilada
         id: guardado
-        if: needs.buscar.outputs.etapa == 'voz'
+        if: needs.buscar.outputs.etapa == 'voz' && needs.buscar.outputs.voz_id == ''
         uses: actions/cache@v4
         with: {path: video-biblico-pipeline/zonos, key: "zonos-${{ env.ZONOS }}"}
       - name: Compilar a voz
-        if: needs.buscar.outputs.etapa == 'voz' && steps.guardado.outputs.cache-hit != 'true'
+        if: needs.buscar.outputs.etapa == 'voz' && needs.buscar.outputs.voz_id == '' && steps.guardado.outputs.cache-hit != 'true'
         run: |
           sudo apt-get install -y -qq cmake > /dev/null
           git init -q zonos && cd zonos
@@ -97,10 +99,16 @@ jobs:
           pip install -q huggingface_hub
           hf download Zyphra/ZONOS3-Mini gguf/backbone-ptq.gguf gguf/zac.gguf --local-dir . > /dev/null
       - name: Narrar com a voz do canal
-        if: needs.buscar.outputs.etapa == 'voz'
+        if: needs.buscar.outputs.etapa == 'voz' && needs.buscar.outputs.voz_id == ''
         run: |
           pip install -q soundfile praat-parselmouth faster-whisper
           python -u -m labs.mvp4.renderer voz ../entrada/estudio ../saida zonos/servers/ggml
+      - name: Narrar com a voz escolhida no ElevenLabs
+        if: needs.buscar.outputs.etapa == 'voz' && needs.buscar.outputs.voz_id != ''
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOZ_ID: ${{ needs.buscar.outputs.voz_id }}
+        run: python -u -m labs.mvp4.renderer voz ../entrada/estudio ../saida -
       - name: Escrever o movimento das cenas
         if: needs.buscar.outputs.etapa == 'plano'
         run: |

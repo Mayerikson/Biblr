@@ -1,10 +1,11 @@
 # Pedido ao renderizador. Mudar este arquivo em uma branch lab/animar-* roda UMA etapa e para.
-#   voz    : narra o roteiro com a voz do canal (Thiago) e refaz as legendas no tempo da fala. Não usa GPU.
+#   voz    : narra o roteiro com a voz_id do ElevenLabs, ou a Thiago se vazia, e refaz as legendas no tempo da fala. Não usa GPU.
 #   plano  : lê o rascunho do Estúdio e escreve o movimento de cada cena. Não usa GPU.
 #   gerar  : anima as cenas listadas no Kaggle, confere a qualidade e monta uma prévia com voz (até 5 clipes).
 #   montar : junta os clipes já gerados. Com cenas = [], usa todas.
-etapa = "montar"
+etapa = "voz"
 estudio = "estudio-FAROL002-51475702738"   # rascunho aprovado: roteiro, imagens e voz
-voz = "voz-estudio-FAROL002-51475702738-52761756471"      # rascunho da voz do canal; vazio usa a voz do Estúdio
+voz_id = "fFEv7mTRDcA78Ib6HgXs"            # voz do ElevenLabs escolhida pelo Founder; vazio usa a Thiago
+voz = ""                                   # rascunho da voz, para plano, gerar e montar; vazio usa a do Estúdio
 plano = "plano-estudio-FAROL002-51475702738-52658792418"   # rascunho do plano aprovado, para gerar e montar
 cenas = [7, 11]
