@@ -202,8 +202,13 @@ jobs:
         working-directory: ${{ github.workspace }}
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          nova=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=substitui-$ORIGEM&per_page=100" --jq '[.artifacts[].workflow_run.id] | max // empty')
-          [ -z "$nova" ] || { echo "::error::A folha $ORIGEM foi trocada e não vale mais. Confira a folha nova e use a origem $nova."; exit 1; }
+          vale="$ORIGEM"   # segue de troca em troca até a folha que ainda vale
+          while true; do
+            nova=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=substitui-$vale&per_page=100" --jq '[.artifacts[].workflow_run.id] | max // empty') || { echo "::error::Não consegui conferir se a folha ainda vale. Rode de novo."; exit 1; }
+            [ -n "$nova" ] || break
+            vale="$nova"
+          done
+          [ "$vale" = "$ORIGEM" ] || { echo "::error::A folha $ORIGEM foi trocada e não vale mais. Confira a folha nova e use a origem $vale."; exit 1; }
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
       - uses: actions/setup-python@v6

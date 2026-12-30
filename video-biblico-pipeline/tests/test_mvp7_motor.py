@@ -582,8 +582,8 @@ def test_troca_recusa_escura_e_lua_e_so_busca_quando_falta(tmp_path):
         looked.append(image.name)
         return {"fit": 9, "beauty": 8, "wrong_subject": True, "other_world": True}
 
-    done = troca.trocar(tmp_path, "3", "99", OlhosFalsos(), look, lambda script, n, folder, turn: searched.append(n) or [])
-    assert "q8.jpg" not in looked and "q7.jpg" not in looked and "c0009-9.5.jpg" in looked and searched == [2]
+    done = troca.trocar(tmp_path, "3", "99", OlhosFalsos(), look, lambda script, n, folder, turn, queries, skip: searched.append((n, queries, "c1" in skip)) or [], lambda part, theme: ["red sky"])
+    assert "q8.jpg" not in looked and "q7.jpg" not in looked and "c0009-9.5.jpg" in looked and searched == [(2, ["red sky"], True)]
     assert done["trocadas"] == [] and all(a == b for a, b in done["prova"]["cenas"].values())
     assert "não achei cena melhor para 3" in "\n".join(troca.texto_resumo(json.loads((tmp_path / "storyboard.json").read_text(encoding="utf-8"))))
 
@@ -605,10 +605,24 @@ def test_troca_para_se_algo_mais_mudar_ou_se_o_numero_nao_existe(tmp_path, monke
         troca.trocar(tmp_path, "1", "99", OlhosFalsos(), lambda *a: dict(BOA), lambda *a: [])
 
 
+def test_segunda_troca_nao_repete_recusada_e_compara_com_a_folha_original(tmp_path):
+    from vbp.motor import troca
+    folha_para_trocar(tmp_path)
+    marks = troca.impressao(tmp_path)
+    go = lambda which, look: troca.trocar(tmp_path, which, "99", OlhosFalsos(), look, lambda *a: [], lambda *a: ["x"])
+    bad = go("3", lambda *a: {"fit": 2, "beauty": 8})
+    assert [r["titulo"] for r in bad["recusadas"]["3"]] == ["Red dusk"]
+    assert go("3", lambda *a: pytest.fail("esta já foi olhada e recusada"))["trocadas"] == []
+    assert go("1", lambda *a: dict(BOA))["trocadas"] == [1]
+    total = troca.acumulado(json.loads((tmp_path / "storyboard.json").read_text(encoding="utf-8")))
+    assert total["pedidas"] == [1, 3] and total["trocadas"] == [1] and total["antes"][1]["escolhida"] == "c1"
+    assert [a == b for a, b in total["prova"].values()] == [False, True, True] and total["prova"]["1"][0] == marks[0]
+
+
 def test_fluxo_da_troca_nao_refaz_nada_e_derruba_a_folha_antiga():
     flow = (cli.ROOT.parent / ".github/workflows/motor-mvp7.yml").read_text(encoding="utf-8")
     swap = flow[flow.index("  trocar:\n"):flow.index("  folha:\n")]
     assert "mvp7_motor.py trocar" in swap and "needs:" not in swap and not any(f"mvp7_motor.py {x}" in swap for x in ("roteiro", "buscar", "voz", "aprovar"))
     assert "substitui-${{ env.ORIGEM }}" in swap
     gate = flow[flow.index("  aprovacao:\n"):flow.index("  voz:\n")]
-    assert gate.index("substitui-$ORIGEM") < gate.index("mvp7_motor.py aprovar")
+    assert gate.index("substitui-$vale") < gate.index("mvp7_motor.py aprovar")
