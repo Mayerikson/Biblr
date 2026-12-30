@@ -11,6 +11,6 @@ jobs:
         with: {persist-credentials: false}
 
       - run: python3 video-biblico-pipeline/lab/gatos.py
-      - run: cd saida && tar cf ../leves.tar . && rm -rf * && mv ../leves.tar .
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null; bash video-biblico-pipeline/lab/cortes.sh
       - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
         run: gh release create "gatos-$GITHUB_RUN_ID" --draft --title "Gatos reais" --notes "Teste interno." saida/*

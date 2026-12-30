@@ -5,7 +5,7 @@ R = json.loads(Path(__file__).with_name("lista.json").read_text()); OUT = Path("
 K = [int(x) for x in Path(__file__).with_name("quais.txt").read_text().split()]
 UA = {"User-Agent": "Biblr/0.3 (https://github.com/Mayerikson/Biblr; motor MVP7)"}
 for k in K:
-    r = R[k]; url = r['leve']
+    r = R[k]; url = r['url']
     if False:
         url = r["alta"].replace("2160p", "1080p").replace("1440p", "1080p")
     for w in (15, 45, 90, None):
