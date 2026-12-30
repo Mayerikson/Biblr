@@ -1,0 +1,19 @@
+name: Lab um so
+# Teste com modelos livres. Sem custo. Não integrar.
+on: {push: {branches: ["lab/um-so"]}}
+jobs:
+  v:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: (timeout 240 sudo apt-get update -qq; timeout 300 sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1; ffmpeg -version | head -1
+      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q "transformers>=4.56" pillow sentencepiece numpy opencv-python-headless protobuf
+      - run: cd video-biblico-pipeline && mkdir pasta && cp lab/roteiro.json pasta/ && python scripts/mvp7_motor.py buscar pasta --um-so
+      - run: cd video-biblico-pipeline && python lab/prova.py
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: cd video-biblico-pipeline && gh release create "umso-$GITHUB_RUN_ID" --draft --title "Um so" --notes "Teste interno." saida/folha.jpg pasta/candidatas.json
