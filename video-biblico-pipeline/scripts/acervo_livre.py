@@ -35,10 +35,11 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mercado", required=True)
     parser.add_argument("--saida", type=Path, required=True)
+    parser.add_argument("--temas", default="", help="ids separados por vírgula; vazio conta todos")
     args = parser.parse_args(argv)
     from vbp.motor.cenas import commons
     profile = tomllib.loads((ROOT / "config/mercados" / f"{Path(args.mercado).name}.toml").read_text(encoding="utf-8"))
-    data = survey([t for t in profile["temas"] if t.get("acervo")], commons)
+    data = survey([t for t in profile["temas"] if t.get("acervo") and (not args.temas or t["id"] in args.temas.split(","))], commons)
     args.saida.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: v.get("videos", v.get("erro")) for k, v in data.items()}))
     return 0
