@@ -1,4 +1,4 @@
-"""Revisor do motor: reprova animal errado e excesso de imagem parada. Roda antes da montagem e serve também para um dossiê pronto.
+"""Revisor do motor: reprova animal errado, troca de personagem, câmera tremida e excesso de imagem parada. Roda antes da montagem e serve também para um dossiê pronto.
 
 O animal é conferido três vezes: no tema, no título e na descrição do arquivo, e por um olhar "cego", em que a IA diz que bicho vê
 sem saber o que era esperado. Em 30/12/2026 um guepardo entrou num vídeo de gato porque a pergunta já trazia a resposta esperada.
@@ -8,6 +8,8 @@ from __future__ import annotations
 import re
 import unicodedata
 from pathlib import Path
+
+from .firme import MAX_TREMIDO, tremido
 
 # nome: palavras em português, inglês e gênero científico. Plural simples entra sozinho.
 BICHOS = {
@@ -109,18 +111,24 @@ def movimento(path: Path) -> float:
 def revisar(script: dict, scenes: list[dict], seconds: list[float], folder: Path | None = None) -> dict:
     """Parecer do vídeo inteiro. "aprovado" falso traz todos os motivos."""
     wanted, reasons, rows, still_run, worst = assunto(script), [], [], 0.0, 0.0
+    cast = next((s["elenco"] for s in scenes if s.get("elenco")), None)   # só no modo de um animal só
     for n, (scene, length) in enumerate(zip(scenes, seconds, strict=True), 1):
         looked = next((o for o in scene.get("olhadas", []) if o.get("id") == scene.get("id")), {})
         problem = conferir_cena(wanted, scene, looked.get("visto") if scene.get("origem") == "acervo" else None, scene.get("cego") or looked.get("cego"))
-        moving, filmed = None, scene.get("tipo") == "video"
+        moving, shake, filmed = None, None, scene.get("tipo") == "video"
         if filmed and folder and (folder / scene["arquivo"]).is_file():
             moving = movimento(folder / scene["arquivo"])
             filmed = moving >= MIN_MOVIMENTO
+            shake = tremido(folder / scene["arquivo"])
         still_run = 0.0 if filmed else still_run + length
         worst = max(worst, still_run)
-        rows.append({"cena": n, "segundos": round(length, 2), "filmagem": filmed, "movimento": moving, "animal_errado": problem})
+        rows.append({"cena": n, "segundos": round(length, 2), "filmagem": filmed, "movimento": moving, "tremido": shake, "animal_errado": problem})
         if problem:
             reasons.append(f"cena {n}: {problem}")
+        if cast and scene.get("elenco") != cast:
+            reasons.append(f"cena {n}: não é o mesmo animal das outras")
+        if shake is not None and shake > MAX_TREMIDO:
+            reasons.append(f"cena {n}: câmera tremida ({shake}; o limite é {MAX_TREMIDO:.0f})")
     total = sum(seconds) or 1.0
     still = sum(r["segundos"] for r in rows if not r["filmagem"]) / total
     if still > MAX_PARADO:

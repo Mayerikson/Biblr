@@ -18,7 +18,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from . import revisor
+from . import firme, revisor
 from .texto import AGENT, ask, get_json
 
 W, H = 1920, 1080
@@ -91,7 +91,11 @@ def commons(query: str, kind: str, limit: int = 40) -> list[dict]:
             busy = exc
     if not pages and busy:
         raise busy
-    pages = pages or commons_pages(base, prop, 50)   # sem o filtro da busca, a regra de licença abaixo decide sozinha
+    return commons_rows(pages or commons_pages(base, prop, 50), kind)   # sem o filtro da busca, a regra de licença abaixo decide sozinha
+
+
+def commons_rows(pages, kind: str) -> list[dict]:
+    """Só o que tem licença livre, título de filmagem e resolução boa."""
     out = []
     for page in pages:
         info = (page.get("videoinfo" if kind == "video" else "imageinfo") or [{}])[0]
@@ -399,6 +403,10 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
                 blind = revisor.olhar_cego(shown, ask, picture)
                 if wrong := revisor.conferir_cena(wanted, row, view, blind):
                     view["wrong_subject"], view["revisor"] = True, wrong
+            if accepted(view) and row["tipo"] == "video":
+                row["firmeza"] = firme.estabilizar(file)
+                if row["firmeza"]["depois"] > firme.MAX_TREMIDO:
+                    raise ValueError(f"tremida demais: {row['firmeza']['depois']}")
             still.unlink(missing_ok=True)
         except Exception as exc:  # noqa: BLE001 - candidata ruim não para o vídeo
             seen.append({"id": row["id"], "recusa": f"{type(exc).__name__}: {exc}"[:160]})

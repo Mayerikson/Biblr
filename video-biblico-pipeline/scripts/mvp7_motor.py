@@ -2,7 +2,7 @@
 
     python scripts/mvp7_motor.py roteiro PASTA --tema "Por que o polvo tem três corações?"
     python scripts/mvp7_motor.py voz PASTA --zonos PASTA_DO_ZONOS3/servers/ggml
-    python scripts/mvp7_motor.py buscar PASTA
+    python scripts/mvp7_motor.py buscar PASTA                 # com --um-so, o vídeo inteiro usa um animal só
     python scripts/mvp7_motor.py cenas PASTA --parte 0/6      # olha as candidatas; "desenhar" cobre o que faltou
     python scripts/mvp7_motor.py desenhar PASTA --parte 0/6
     python scripts/mvp7_motor.py montar PASTA             # o revisor reprova animal errado e excesso de imagem parada
@@ -124,6 +124,7 @@ def main() -> int:
     parser.add_argument("--angulo", default="", help="o olhar do autor sobre o tema, em uma frase (opcional)")
     parser.add_argument("--zonos", type=Path)
     parser.add_argument("--parte", default="0/1")
+    parser.add_argument("--um-so", action="store_true", help="um animal só do começo ao fim (por enquanto, gato)")
     args = parser.parse_args()
     folder = args.pasta
     folder.mkdir(parents=True, exist_ok=True)
@@ -159,8 +160,13 @@ def main() -> int:
         voz.choose(script, voz.speak(script, args.zonos.resolve(), folder / "voz"), folder / "voz")
     if args.etapa == "buscar":
         from vbp.motor import cenas
-        rows = cenas.gather(script, folder / "miniaturas")
-        options = cenas.rank(script, rows, folder / "miniaturas")
+        eyes = cenas.Eyes()
+        if args.um_so:
+            from vbp.motor import elenco, revisor
+            rows = elenco.reunir(next(iter(sorted(revisor.assunto(script))), "nenhum animal"), len(script["trechos"]), folder / "miniaturas", eyes)
+        else:
+            rows = cenas.gather(script, folder / "miniaturas")
+        options = cenas.rank(script, rows, folder / "miniaturas", eyes)
         write(folder / "candidatas.json", options)
         for n, items in enumerate(options, 1):
             print(n, [(o["titulo"][:40], o["tipo"], o["semelhanca"]) for o in items])
