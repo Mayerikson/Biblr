@@ -484,15 +484,15 @@ Cada etapa só começa quando a anterior for aceita. As metas numéricas são pr
 | Etapa | Entrega | Só avança se |
 | --- | --- | --- |
 | 0. Proteger | Clipes salvos e MVP 7 registrado em paralelo ao MVP 4 | Os arquivos abrem e a decisão está registrada |
-| 1. Fechar um vídeo | As 9 cenas Atlas com voz, música e legenda | Sua nota for 4 ou mais |
-| 2. Provar que serve para qualquer tema | Três Shorts de temas diferentes, sem desenhar cenas à mão, e a comparação com o Antares | Pelo menos dois tiverem nota 4 ou mais |
+| 1. Fechar um vídeo | "A Lua está indo embora", com voz, música e legenda | **Aceita em 30/12, nota 4** |
+| 2. Provar que funciona de ponta a ponta | Três vídeos de temas diferentes feitos só pelo motor, sem ajuste à mão, e a comparação com o Antares | Pelo menos dois tiverem nota 4 ou mais |
 | 3. Botão | Tela com tema, formato, custo, progresso e aprovação | Você produzir um vídeo sozinho |
 | 4. Publicar e medir | YouTube, fila e registro de resultados | 12 vídeos publicados na mesma linha editorial |
 | 5. Dez minutos | Um vídeo de 10 minutos em capítulos | Nota 4 ou mais, sem repetição ou erro de fato grave |
 | 6. Tema automático | Três sugestões com evidência e custo | As sugestões superarem uma escolha manual em um teste combinado |
 | 7. Cortes para Instagram e TikTok | Reels e vídeos de mais de um minuto feitos dos seus próprios vídeos | Nenhuma postagem repetida e custo conhecido |
 
-**Por que terminar o vídeo de Abraão:** é o ativo aprovado mais próximo do fim. Ele testa o motor, não define o nicho. Os três vídeos da etapa 2 já devem ter temas diferentes.
+**O vídeo de Abraão não segue:** você recusou o rumo em 29/12. O motor de mapas fica guardado como recurso de apoio.
 
 **Regra de encerramento:** se a etapa 2 não atingir a nota, o botão não deve ser construído. Automatizar um vídeo fraco só aumenta o volume de vídeos fracos.
 
