@@ -1,7 +1,7 @@
 """Etapa PUBLICACAO (YouTube Data API v3).
 
 - DRY_RUN (padrão): só grava publish_plan.json com os metadados — nada sai da máquina.
-- LIVE: exige --live na CLI, aprovação válida, licenças registradas e relatório do mesmo vídeo sem falha
+- LIVE: exige --live na CLI, aprovação válida, licenças registradas, ficha completa e relatório do mesmo vídeo sem falha
   crítica; envia SEMPRE como 'private' (ou agendado com publishAt).
   O agendamento usa o próprio YouTube: não precisamos de servidor/cron (ver ADR-006).
 - Dependências opcionais: google-api-python-client, google-auth-oauthlib (requirements-optional.txt).
@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
+from . import ficha
 from .assets import check_licenses
 from .obs import StageResult
 from .state import sha256_file
@@ -84,7 +85,8 @@ def publish(ep_dir: Path, cfg, live: bool, publish_at: str | None = None,
     plan = {"modo": "LIVE" if live else "DRY_RUN", "video": str(ep_dir / "video.mp4"),
             "thumbnail": str(ep_dir / "thumbnail.png"), "legendas": str(ep_dir / "legendas.srt"), "metadata": meta,
             "pendencias_licenca": check_licenses(ep_dir)[0],
-            "pendencias_qualidade": report_problems(ep_dir)}
+            "pendencias_qualidade": report_problems(ep_dir),
+            "pendencias_ficha": ficha.problemas(ep_dir / "video.mp4", para_publicar=True)}
     (ep_dir / "publish_plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     if not live:
         return {**plan, "video_id": None}
@@ -92,6 +94,8 @@ def publish(ep_dir: Path, cfg, live: bool, publish_at: str | None = None,
         raise StageResult("BLOCKED", "licenças pendentes: " + "; ".join(plan["pendencias_licenca"][:3]))
     if plan["pendencias_qualidade"]:
         raise StageResult("BLOCKED", "relatório técnico reprovado: " + "; ".join(plan["pendencias_qualidade"][:3]))
+    if plan["pendencias_ficha"]:
+        raise StageResult("BLOCKED", "ficha do vídeo incompleta: " + "; ".join(plan["pendencias_ficha"]))
     try:
         from google.oauth2.credentials import Credentials
         from google_auth_oauthlib.flow import InstalledAppFlow

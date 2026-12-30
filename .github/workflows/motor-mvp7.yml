@@ -10,6 +10,7 @@ on:
       jeito: {description: "Jeito de contar. Mito só quando a fonte cita o erro comum", type: choice, options: [misterio, mito, analogia], default: misterio}
       angulo: {description: "O seu olhar sobre o tema, em uma frase (opcional)", default: ""}
       origem: {description: "Número de uma execução anterior, para reaproveitar o roteiro (opcional)", default: ""}
+      um_so: {description: "Um animal só do começo ao fim (por enquanto, gato)", type: boolean, default: false}
   push:
     branches: ["lab/motor-**"]
 
@@ -24,6 +25,7 @@ env:
   JEITO: ${{ inputs.jeito || 'misterio' }}
   ANGULO: ${{ inputs.angulo || '' }}
   ORIGEM: ${{ inputs.origem || '' }}
+  UM_SO: ${{ inputs.um_so && '--um-so' || '' }}
   ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
 
@@ -105,7 +107,7 @@ jobs:
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q Pillow transformers sentencepiece protobuf torch torchvision --extra-index-url https://download.pytorch.org/whl/cpu
-      - run: python scripts/mvp7_motor.py buscar pasta
+      - run: python scripts/mvp7_motor.py buscar pasta $UM_SO
       - uses: actions/upload-artifact@v4
         with: {name: busca, path: video-biblico-pipeline/pasta/candidatas.json, retention-days: 14}
 
@@ -170,6 +172,7 @@ jobs:
           pip install -q numpy opencv-python-headless Pillow soundfile faster-whisper
       - run: |
           python scripts/mvp7_motor.py montar pasta
+          python scripts/ficha_video.py criar pasta/final/video.mp4 projeto=MVP7 metodo="motor do Biblr" idioma=pt-BR estilo_visual="cenas reais e imagens de IA"
           cat pasta/final/relatorio.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: {name: video, path: video-biblico-pipeline/pasta/final, retention-days: 30}
@@ -186,4 +189,4 @@ jobs:
         with: {name: video, path: video}
       - working-directory: ${{ github.workspace }}
         env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
-        run: gh release create "motor-$GITHUB_RUN_ID" --draft --title "Rascunho do motor MVP 7" --notes-file video/relatorio.md video/video.mp4 video/legendas.srt video/relatorio.md video/dossie.json
+        run: gh release create "motor-$GITHUB_RUN_ID" --draft --title "Rascunho do motor MVP 7" --notes-file video/relatorio.md video/video.mp4 video/legendas.srt video/relatorio.md video/dossie.json video/ficha.json
