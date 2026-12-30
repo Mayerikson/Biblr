@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from vbp import episode_report, publish
+from vbp import episode_report, ficha, publish
 from vbp.asset_registry import add_asset
 from vbp.assets import Manifest, check_licenses
 from vbp.obs import StageResult
@@ -32,6 +32,9 @@ def ready(ep, cfg, **report):
     (ep / "relatorio.json").write_text(json.dumps({
         "schema": episode_report.SCHEMA, "status": "READY_FOR_HUMAN_REVIEW", "falhas_criticas": [],
         "video_sha256": sha256_file(ep / "video.mp4"), **report}), encoding="utf-8")
+    record = {k: "x" for k in ficha.ENTREGA + ficha.PUBLICACAO}
+    ficha.salvar(ep / ficha.NOME, {**record, "schema": ficha.SCHEMA, "nota_do_founder": 4, "video_sha256": sha256_file(ep / "video.mp4"),
+                                   "resultados": dict.fromkeys(ficha.LEITURAS)})
     cfg["publicacao"]["client_secret"] = str(ep / "nao-existe.json")
     cfg["publicacao"]["token_path"] = str(ep / "sem-token.json")
 
@@ -46,7 +49,7 @@ def live_reason(ep, cfg):
 def test_clean_episode_passes_both_gates(tmp_path, cfg):
     ready(tmp_path, cfg)
     plan = publish.publish(tmp_path, cfg, live=False)
-    assert plan["pendencias_licenca"] == plan["pendencias_qualidade"] == []
+    assert plan["pendencias_licenca"] == plan["pendencias_qualidade"] == plan["pendencias_ficha"] == []
     # The next stop is the missing Google client, after both gates; nothing is sent.
     assert "requirements-optional" in (why := live_reason(tmp_path, cfg)) or "client_secret" in why
 

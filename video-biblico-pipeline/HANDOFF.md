@@ -1,3 +1,7 @@
+## 30/12/2026 — Ficha obrigatória em todo vídeo (em revisão)
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido do Founder para todos os projetos · R$0. Todo vídeo leva `ficha.json`; fluxo sem ela reprova no teste, rascunho não é criado e o envio LIVE é bloqueado. Guia: [FICHA-DO-VIDEO.md](docs/FICHA-DO-VIDEO.md). NOT_RUN: fluxos reais depois da mudança. Limite: vídeo feito fora dos fluxos depende do agente. `independent: false`. Rollback: reverter a PR. Próxima ação única: conferir a ficha no próximo rascunho de vídeo.
+
 ## 30/12/2026 — MVP7 etapa 2: três jeitos de contar e ângulo do autor (em revisão)
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE · R$0. O motor escrevia todo roteiro nos mesmos 13 passos. Agora aceita `misterio` (padrão, pedido ao modelo idêntico ao anterior), `mito` e `analogia`, mais um ângulo opcional do Founder. Guia: [MOTOR.md](docs/mvp7/MOTOR.md). Verificado: testes automáticos do motor, da retenção e a suíte completa. NOT_RUN: modelo real, voz, render e nota. `independent: false`. Rollback: reverter a mudança. Próxima ação única: gerar um vídeo de animal com cada jeito e pedir as notas ao Founder.

@@ -37,6 +37,7 @@ jobs:
           pip install -q numpy opencv-python-headless Pillow cairocffi
       - run: |
           python scripts/mvp3_salmos.py fazer "docs/mvp3/salmos/salmo-$SALMO.json" pasta
+          python scripts/ficha_video.py criar pasta/video.mp4 projeto=MVP3 metodo="motor do Biblr" idioma=pt-BR estilo_visual="desenho por código" voz="sem voz"
           cat pasta/relatorio.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: {name: video, path: video-biblico-pipeline/pasta, retention-days: 30}
@@ -52,4 +53,4 @@ jobs:
       - uses: actions/download-artifact@v5
         with: {name: video, path: video}
       - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
-        run: gh release create "salmo-$SALMO-$GITHUB_RUN_ID" --draft --title "Rascunho do Salmo $SALMO" --notes-file video/relatorio.md video/video.mp4 video/relatorio.md video/dossie.json
+        run: gh release create "salmo-$SALMO-$GITHUB_RUN_ID" --draft --title "Rascunho do Salmo $SALMO" --notes-file video/relatorio.md video/video.mp4 video/relatorio.md video/dossie.json video/ficha.json
