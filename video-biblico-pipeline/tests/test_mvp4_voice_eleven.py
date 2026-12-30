@@ -59,3 +59,18 @@ def test_voice_details_are_optional_but_the_credit_check_is_not():
 
     with pytest.raises(RuntimeError, match="user_read"):
         ve.speak(["Ela olha.", "O mar."], VOICE, blind)
+
+
+def test_unread_credits_pass_only_for_a_declared_free_account(monkeypatch):
+    ask, _ = service()
+
+    def limited(path, body=None):
+        if "speech" not in path:
+            raise RuntimeError("ElevenLabs 401: missing voices_read or user_read")
+        return ask(path, body)
+
+    monkeypatch.delenv("CONTA_GRATIS_SEM_CARTAO", raising=False)
+    with pytest.raises(RuntimeError):
+        ve.speak(["Ela olha.", "O mar."], VOICE, limited)
+    monkeypatch.setenv("CONTA_GRATIS_SEM_CARTAO", "sim")
+    assert ve.speak(["Ela olha.", "O mar."], VOICE, limited)[0] == b"mp3"

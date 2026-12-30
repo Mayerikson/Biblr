@@ -1,8 +1,8 @@
 """Narrate with one ElevenLabs voice, once, inside the plan's included credits.
 
 The key is read from ELEVENLABS_API_KEY and never logged. Nothing is generated unless the
-account can be read and the included credits cover the whole text, so it cannot spill into
-paid usage. The free plan is for non-commercial use with attribution.
+included credits cover the whole text, or the Founder declared the account free and without a
+card, so it cannot spill into paid usage. The free plan is for non-commercial use with attribution.
 """
 from __future__ import annotations
 
@@ -38,7 +38,16 @@ def check(voice_id: str, characters: int, ask=call) -> dict:
     except RuntimeError as error:  # only informative: a key may be allowed to speak but not to read voices
         print(f"voice details not read: {str(error)[:200]}", flush=True)
         voice = {}
-    plan = ask("/user/subscription")
+    try:
+        plan = ask("/user/subscription")
+    except RuntimeError as error:
+        # Without the credit reading, only an account that cannot be charged may go on.
+        if "user_read" not in str(error) or os.environ.get("CONTA_GRATIS_SEM_CARTAO") != "sim":
+            raise
+        info = {"voz": voice.get("name"), "origem": voice.get("category"), "plano": "gratis, sem cartao (Founder, 30/12/2026)",
+                "creditos_livres": None, "caracteres": characters}
+        print(json.dumps(info, ensure_ascii=False), flush=True)
+        return info
     left = int(plan["character_limit"]) - int(plan["character_count"])
     info = {"voz": voice.get("name"), "origem": voice.get("category"), "descricao": voice.get("description"),
             "plano": plan.get("tier"), "creditos_livres": left, "caracteres": characters}

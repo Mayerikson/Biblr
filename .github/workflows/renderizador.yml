@@ -108,6 +108,7 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           VOZ_ID: ${{ needs.buscar.outputs.voz_id }}
+          CONTA_GRATIS_SEM_CARTAO: "sim"   # declarado pelo Founder em 30/12/2026; mudar se a conta mudar
         run: python -u -m labs.mvp4.renderer voz ../entrada/estudio ../saida -
       - name: Escrever o movimento das cenas
         if: needs.buscar.outputs.etapa == 'plano'
