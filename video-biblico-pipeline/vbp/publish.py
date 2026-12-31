@@ -1,7 +1,7 @@
 """Etapa PUBLICACAO (YouTube Data API v3).
 
 - DRY_RUN (padrão): só grava publish_plan.json com os metadados — nada sai da máquina.
-- LIVE: exige --live na CLI, aprovação válida, licenças registradas, ficha completa e relatório do mesmo vídeo sem falha
+- LIVE: exige --live na CLI, aprovação válida, público decidido no pacote.json (infantil ou não), licenças registradas, ficha completa e relatório do mesmo vídeo sem falha
   crítica; envia SEMPRE como 'private' (ou agendado com publishAt).
   O agendamento usa o próprio YouTube: não precisamos de servidor/cron (ver ADR-006).
 - ENSAIO (MVP13): `ensaiar` lê a pasta do motor novo com pacote.json e mostra o que seria enviado. Não tem caminho de envio.
@@ -50,12 +50,29 @@ def build_description(ep_dir: Path, text: str, credits: list[str]) -> str:
     return full.replace("<", "‹").replace(">", "›")[:4900]
 
 
+def declaracoes(ep_dir: Path) -> tuple[bool | None, bool, list[str]]:
+    """(feito para crianças, aviso de IA, pendências), do pacote.json deste exato vídeo.
+
+    Público não decidido fica nulo e impede o envio: marcar errado é problema legal. Sem resposta sobre IA, o aviso fica ligado.
+    """
+    path, video = ep_dir / "pacote.json", ep_dir / "video.mp4"
+    try:
+        pack = json.loads(path.read_text(encoding="utf-8"))
+        if pack["schema"] != PACOTE or not video.is_file() or pack["video_sha256"] != sha256_file(video):
+            return None, True, ["pacote.json é de outro vídeo, versão ou modelo; o público não foi confirmado"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, True, ["falta decidir se o vídeo é feito para crianças (pacote.json ausente ou ilegível)"]
+    kids, ai = pack.get("infantil"), pack.get("aviso_ia")
+    ok = type(kids) is bool
+    return kids if ok else None, ai if type(ai) is bool else True, [] if ok else ["falta decidir se o vídeo é feito para crianças"]
+
+
 def build_metadata(ep_dir: Path, cfg, publish_at: str | None = None) -> dict:
     script = json.loads((ep_dir / "roteiro.json").read_text(encoding="utf-8"))
     _, credits = check_licenses(ep_dir)
     # sempre privado, mesmo que a configuração diga outra coisa: tornar público é decisão do Founder no YouTube
-    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
-              "containsSyntheticMedia": True}  # transparência: conteúdo com imagens/voz geradas por IA
+    kids, ai, _ = declaracoes(ep_dir)
+    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": kids, "containsSyntheticMedia": ai}
     if publish_at:
         status["publishAt"] = normalize_publish_at(publish_at)
     return {
@@ -86,6 +103,7 @@ def publish(ep_dir: Path, cfg, live: bool, publish_at: str | None = None,
     meta = build_metadata(ep_dir, cfg, publish_at)
     plan = {"modo": "LIVE" if live else "DRY_RUN", "video": str(ep_dir / "video.mp4"),
             "thumbnail": str(ep_dir / "thumbnail.png"), "legendas": str(ep_dir / "legendas.srt"), "metadata": meta,
+            "pendencias_publico": declaracoes(ep_dir)[2],
             "pendencias_licenca": check_licenses(ep_dir)[0],
             "pendencias_qualidade": report_problems(ep_dir),
             "pendencias_ficha": ficha.problemas(ep_dir / "video.mp4", para_publicar=True)}
@@ -98,6 +116,8 @@ def publish(ep_dir: Path, cfg, live: bool, publish_at: str | None = None,
         raise StageResult("BLOCKED", "relatório técnico reprovado: " + "; ".join(plan["pendencias_qualidade"][:3]))
     if plan["pendencias_ficha"]:
         raise StageResult("BLOCKED", "ficha do vídeo incompleta: " + "; ".join(plan["pendencias_ficha"]))
+    if plan["pendencias_publico"]:
+        raise StageResult("BLOCKED", "público do vídeo: " + "; ".join(plan["pendencias_publico"]))
     try:
         from google.oauth2.credentials import Credentials
         from google_auth_oauthlib.flow import InstalledAppFlow
