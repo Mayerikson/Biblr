@@ -16,7 +16,7 @@ As datas são metas, não prazos. **Estamos no passo 1.**
 
 **Mudança do Founder, 31/12/2026: o primeiro vídeo público será o polvo do Sandeco (nota 4,5), sem esperar o motor.** O pacote e a publicação precisam de um vídeo bom, não de um motor específico. A prova do MVP7 continua em paralelo, com a mesma régua. Isto não escolhe o motor principal: a escolha continua depois da prova e do relatório comparativo.
 
-**Canal para crianças, decisão do Founder em 31/12/2026.** Os vídeos serão marcados como feitos para crianças. No YouTube, isso desliga comentários, sininho, telas finais e anúncio personalizado. Falta escolher nome, promessa e idade do público (passo 2A). A régua da prova do MVP7 não muda.
+**Canal para crianças, decisão do Founder em 31/12/2026.** Os vídeos serão marcados como feitos para crianças. No YouTube, isso desliga comentários, sininho, telas finais e anúncio personalizado. Nome, promessa e idade foram escolhidos no passo 2A: Oito Porquês, de 6 a 9 anos. A régua da prova do MVP7 não muda.
 
 ## As quatro regras para terminar
 
@@ -35,7 +35,7 @@ Quem fecha uma tarefa atualiza esta lista. É por ela que uma conversa nova come
 - **MVP13:** tarefas 1 e 2 prontas. Volta no ensaio com o polvo do Sandeco.
 - **Voz:** a Puck (#448, rascunho) espera a prova terminar. Não publicar com ela sem confirmar a licença.
 - **Polvo do Sandeco:** pasta conferida pelo relatório da conversa do Sandeco; a central não viu os arquivos. Usar a versão deitada. Faltam `legendas.srt`, `ficha.json` e `dossie.json`. **Trava: a voz é a Puck, sem uso comercial confirmado.** Próximo: ouvir até três vozes com licença clara. O dossiê vem depois, porque trocar a voz muda o arquivo do vídeo. O ensaio do MVP13 não confere a licença da voz: um PRONTO não libera a voz. O código do Antares não entra no GitHub.
-- **Passo 2A:** três opções prontas em [CANAL-OPCOES.md](CANAL-OPCOES.md); recomendado o CANAL 1. **Próximo: o Founder digitar CANAL 1, CANAL 2, CANAL 3 ou NENHUM.** Marca no INPI e filmagem livre do CANAL 2 não foram conferidas.
+- **Passo 2A: concluído em 31/12/2026.** O Founder escolheu o **CANAL 1, Oito Porquês** (`@oitoporques`), para 6 a 9 anos: [CANAL-OPCOES.md](CANAL-OPCOES.md). Só o polvo está pronto para ele; faltam 11 vídeos para chegar a 12. O céu vermelho é da ovelhinha e não conta. Conta não criada; marca no INPI não conferida. **Próximo: ouvir até três vozes com licença clara para o polvo**, antes do ensaio 2B.
 - **Conversa central:** falta o relatório Sandeco contra motor, depois da prova.
 
 ## Gastar menos tokens

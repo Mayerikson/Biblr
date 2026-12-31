@@ -1,6 +1,6 @@
 # Passo 2A: três opções de canal infantil
 
-**Proposta de 31/12/2026, à espera da escolha do Founder.** Nenhuma conta foi criada. Páginas do YouTube lidas no mesmo dia.
+**Escolha do Founder, 31/12/2026: CANAL 1, Oito Porquês.** As outras duas ficam só como registro. A escolha não autoriza criar conta, publicar nem produzir vídeo novo. Nenhuma conta foi criada. Páginas do YouTube lidas no mesmo dia.
 
 **Idade: 6 a 9 anos, concordo.** É a faixa "Junior Kids" do [ADR-025](../arquitetura/ADR-025-MULTI-EDITORIAL-ARCHITECTURE.md), que é só proposta. O "porquê" com explicação serve a essa idade; de 2 a 5 anos, o formato pede música e repetição. Do ADR também vêm: não dizer que serve de 2 a 9, personagem próprio, revisão humana e nenhum dado de criança.
 
@@ -10,12 +10,12 @@
 | --- | --- | --- | --- |
 | Ideia | Um polvo 3D responde porquês de tudo | Bichos de verdade e o que cada um sabe fazer | Adivinha do mar, com pausa para responder |
 | Quem produz | Sandeco | Motor do MVP7 | Sandeco |
-| Nota já obtida | 4,5 e 4,2 | 3,5 e 3,5; prova em andamento | 4,5, mas sem o formato de adivinha |
-| Vídeos prontos que cabem | 2: polvo e céu vermelho | 1: polvo, em 3D, diferente dos outros | 1: polvo |
-| Vídeos novos até 12 | 10 | 11 | 11 |
-| Tokens do Claude, pela média* | 52 milhões | Nenhum para rodar | 58 milhões |
-| Tokens, contando os reprovados* | 79 milhões | Nenhum para rodar | 86 milhões |
-| Máquina* | 30 a 90 min | 14 a 21 h, no GitHub | 33 a 99 min |
+| Nota já obtida | 4,5, com o polvo | 3,5 e 3,5; prova em andamento | 4,5, mas sem o formato de adivinha |
+| Vídeos prontos que cabem | 1: polvo | 1: polvo, em 3D, diferente dos outros | 1: polvo |
+| Vídeos novos até 12 | 11 | 11 | 11 |
+| Tokens do Claude, pela média* | 58 milhões | Nenhum para rodar | 58 milhões |
+| Tokens, contando os reprovados* | 86 milhões | Nenhum para rodar | 86 milhões |
+| Máquina* | 33 a 99 min | 14 a 21 h, no GitHub | 33 a 99 min |
 | Reais | R$ 0 medido até aqui | R$ 0 | R$ 0 medido até aqui |
 | Por que assinar | Série: cada vídeo pinta um braço do polvo; oito fecham uma temporada | Coleção de bichos e habilidades | Placar: a criança volta para acertar mais |
 | Maior risco | Parecer mais um canal de IA | O motor não chegar a 4 | Tema estreito e concorrente direto |
@@ -24,14 +24,18 @@
 
 ## Recomendação: CANAL 1
 
-É o único com dois vídeos acima de 4 e com tema aberto: bicho, céu, corpo e mar cabem no mesmo personagem.
+Tem tema aberto: bicho, céu, corpo e mar cabem no mesmo personagem, que já teve nota 4,5. Empata com o CANAL 3 em vídeo pronto e em custo; ganha pelo tema.
+
+**Correção do Founder, 31/12/2026:** o vídeo do céu vermelho (4,2) é apresentado pela ovelhinha, não pelo polvo. Só o polvo está pronto para este canal; a conta acima já foi refeita.
+
+**A ovelhinha pode entrar como amiga do Oito?** Sim, como convidada em um vídeo novo com os dois, desde que tenham o mesmo estilo 3D e o Oito continue como apresentador.
 
 **Maior risco: parecer mais um canal de IA e ser visto sem ser assinado.** Duas provas:
 
 - Uma busca por "por que o polvo tem três corações para crianças" trouxe mais de dez vídeos quase iguais; vários têm menos de 25 visualizações. [Um deles](https://www.youtube.com/results?search_query=polvo+tr%C3%AAs+cora%C3%A7%C3%B5es+sangue+azul) passou de 1 milhão. O tema tem procura, mas não basta.
 - O [Mar de Porquês](https://www.youtube.com/@Mardeporques) somava cerca de 789 mil visualizações nos 11 Shorts da página e 580 inscritos: perto de 1 para cada 1.360.
 
-**Eu mudaria de ideia se:** nenhuma voz com licença clara mantiver nota 4 (os dois vídeos prontos usam a Puck); o motor fechar a prova com dois vídeos em 4 ou mais (o CANAL 2 passa a ser o mais barato); o gasto de tokens não couber no seu plano; ou o INPI mostrar marca igual.
+**Eu mudaria de ideia se:** nenhuma voz com licença clara mantiver nota 4 (o polvo pronto usa a Puck); o motor fechar a prova com dois vídeos em 4 ou mais (o CANAL 2 passa a ser o mais barato); o gasto de tokens não couber no seu plano; ou o INPI mostrar marca igual.
 
 ---
 
