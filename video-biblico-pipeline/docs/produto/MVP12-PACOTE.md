@@ -6,7 +6,7 @@
 
 ## O que o Founder espera ver
 
-Uma página com três capas em tamanho de celular, cinco títulos, o texto pronto e o horário. Ele escolhe uma capa e um título, ou pede outros. No fim, copia e cola ou manda para o MVP13.
+Uma página com **uma** capa e **um** título, já escolhidos pela [régua](#régua-automática-uma-capa-e-um-título), o texto pronto e o horário. Ele só veta, e aí entra o próximo. No fim, copia e cola ou manda para o MVP13.
 
 ## Tarefas
 
@@ -22,7 +22,7 @@ Uma página com três capas em tamanho de celular, cinco títulos, o texto pront
 
 ## Cuidados
 
-- **A nota da capa não prevê clique.** Serve para barrar letra pequena, promessa falsa e capa igual à outra. Quem decide é o Founder; quem prova é o CTR do MVP13.
+- **A nota da capa não prevê clique.** Serve para barrar letra pequena, promessa falsa e capa igual à outra. A régua escolhe, o Founder veta e aprova o pacote; quem prova é o CTR do MVP13.
 - Capa com quadro do vídeo ou imagem livre. Sem logotipo, personagem de terceiro, rosto real gerado ou cópia de concorrente.
 - "Minecraft" pode aparecer no título como assunto; não pode parecer produto oficial.
 - Vídeo feito para crianças precisa ser marcado assim, e a marcação desliga comentários e anúncio personalizado. O Founder decide; o sistema avisa.
@@ -70,7 +70,7 @@ São os sete critérios de [MVP2-THUMBNAIL-FIRST](../checkpoints/MVP2-THUMBNAIL-
 
 | Critério | Vale | Medido pelo código | Julgado, nota de 0 a 10 |
 | --- | --- | --- | --- |
-| Leitura | 20 | 20: altura da letra na capa pequena | |
+| Leitura | 20 | 15: altura da letra na capa pequena; 5: até três palavras (quatro valem 3; cinco, nada) | |
 | Composição | 20 | 10: quanto da capa o maior assunto ocupa | 10 |
 | Complementa o título | 15 | 5: não repete as palavras do título | 10 |
 | Curiosidade | 15 | | 15 |
@@ -138,7 +138,7 @@ Sai `pacote.json`, no contrato `biblr.pacote.v1`, e `pagina.html`, com a imagem 
 | Palavras-chave e hashtags | Gemma | O que não tem relação com a narração |
 | Créditos e fontes | Código, do dossiê | Cena sem licença |
 | Frase, cena e prova da capa | Gemma, só entre cenas medidas | Assunto pequeno ou cortado, sem cabeça, frase falsa, letra pequena |
-| Pontos da capa | Medidos pelo código e julgados pelo Gemma | Nada: são sugestão e nunca aprovam capa |
+| Corpo e pontos da capa | Gemma olha, código decide | Corpo com defeito ou em dúvida. Os pontos só ordenam |
 
 **O que o teste ensinou**
 
@@ -146,7 +146,7 @@ Sai `pacote.json`, no contrato `biblr.pacote.v1`, e `pagina.html`, com a imagem 
 - **Descrição escrita pelo Gemma trocou fatos nos dois vídeos**, e a conferência aprovou. Por isso ela sai da narração.
 - Pedir conferência palavra por palavra piorou: recusou "freia" porque a narração diz "frear".
 - Seta só quando a frase ou a prova cita a parte do corpo. Na primeira tentativa, ela apontou o olho do polvo com a frase do coração.
-- O Gemma não vê todo defeito de corpo: já deu nota 9 a um gato sem cabeça. Por isso a página mostra a imagem original.
+- O Gemma não vê todo defeito de corpo: já deu nota 9 a um gato sem cabeça. A nota não serve para isso; a conferência do corpo é outra pergunta, na [régua](#régua-automática-uma-capa-e-um-título).
 
 **Medido no GitHub em 31/12** ([rodada completa](https://github.com/Mayerikson/Biblr/actions/runs/52912209202)): 37 min por vídeo, com pico de 12,7 GB dos 16 GB. O recorte leva de 4 a 5 min, os textos e as ideias de capa 26 min, e o julgamento das capas de 5 a 6 min. Na [última rodada](https://github.com/Mayerikson/Biblr/actions/runs/52917264678), só com os textos refeitos, eles levaram de 4 a 9 min.
 
@@ -211,7 +211,7 @@ O primeiro grava só o que foi dito. O segundo mostra `conferencia.html`, com o 
 
 | Regra | Como funciona |
 | --- | --- |
-| Nada vem escolhido | Título, capa e infantil saem vazios. Horário e aviso de IA vêm sugeridos e ficam pendentes até a resposta |
+| O que já vem escolhido | Título e capa, pela régua. Infantil sai vazio. Horário e aviso de IA vêm sugeridos e ficam pendentes até a resposta |
 | Número da capa | É o escrito na página, mesmo quando outra foi barrada |
 | O que impede aprovar | Tudo que o ensaio apontar, como licença ou crédito em falta. Canal, nota e gancho são da ficha: impedem só o envio |
 | Quando a aprovação cai | Trocar escolha, vetar ou refazer capa, ou mudar vídeo, legenda, dossiê, texto ou imagem da capa |
@@ -236,3 +236,42 @@ O `pacote.json` não ganhou campo. O código do que foi aprovado fica em `aprova
 | `aprovar` e `exigir`, em `vbp/motor/previa.py` | Aprovação presa ao conteúdo visto | Ideia reaproveitada; o código é preso ao storyboard |
 | `choose`, em `vbp/packaging.py`, e `vbp/approval.py` | Escolha de título e aprovação do motor antigo | Não usados: dependem do banco de dados e da pasta antiga |
 | PRs do Biblr fechadas sem merge | Nada nas três buscas feitas | Nada |
+
+## Régua automática: uma capa e um título
+
+Pedido do Founder em 31/12/2026: a escolha não depende do gosto dele. **Ele só veta e, no fim, digita APROVO.**
+
+| Ordem | Regra | Quem faz |
+| --- | --- | --- |
+| 1. Título | Promessa falsa já caiu na tarefa 2. Ganha o que mais diz o bicho e a curiosidade do vídeo; no empate, o mais curto | Código, sem IA |
+| 2. Eliminação da capa | Frase falsa, cena sem licença e corpo com defeito **ou em dúvida** | Código e Gemma |
+| 3. Nota | Entre as que sobram, a maior dos 100 pontos | Código e Gemma |
+| 4. Veto | `vetar PASTA 2` ou `vetar PASTA titulo` põe o próximo | Founder |
+| 5. Nenhuma passou | `julgar` pede mais uma rodada, sem as cenas ruins. Na segunda, para e avisa | Código |
+
+**Corpo.** Reaproveita `vbp/motor/corpo.py`, do MVP7, sem alterar. Lá, dois olhares precisam concordar para reprovar; na capa, um olhar em dúvida sobre a cabeça basta. Também cai a capa em que a IA vê olhos e não reconhece o bicho, e a de polvo ou parecido quase sem braços à vista. A capa que repete o bicho três vezes é conferida na cena original. Só o corpo confirmado dispensa a conferência manual: capa sem bicho reconhecido ou com imagem trocada continua pendente.
+
+### Teste de aceite, com o Gemma no GitHub
+
+| Capa, três rodadas cada | Esperado | [1ª tentativa](https://github.com/Mayerikson/Biblr/actions/runs/53009621514) | [2ª tentativa](https://github.com/Mayerikson/Biblr/actions/runs/53014721371) |
+| --- | --- | --- | --- |
+| Gato sem cabeça, 2 capas montadas para o teste | Eliminar | 1 de 2 | **2 de 2** |
+| Polvo, capa 2 | Eliminar | Passou | **Eliminada** |
+| Polvo, capa 3 | Passar | Passou | **Passou** |
+| Outras 7 sem defeito | Passar | 2 barradas por engano | **Nenhuma barrada** |
+| 10 cenas sem defeito que não entraram na 1ª, uma rodada | Passar | Não testadas | **Nenhuma barrada** |
+
+A resposta não mudou entre as três rodadas da mesma máquina. Entre as duas execuções, mudaram detalhes: na primeira, a IA disse ver orelhas no gato sem cabeça; na segunda, não.
+
+**O que isto não prova**
+
+- A regra foi ajustada olhando as mesmas capas. As cenas novas só medem engano em imagem boa; **nenhum defeito novo foi testado**.
+- São dois bichos. Pata torta, pose impossível e braço a mais podem passar, como já avisa o [motor](../mvp7/MOTOR.md#corpo-nos-desenhos).
+- A capa 2 do polvo é foto real. Caiu porque a IA não reconheceu o bicho, não porque falte uma parte.
+- O título do polvo "O coração do polvo para ao nadar" é impreciso (só o principal para), passou nas travas da tarefa 2 e seria o segundo da fila, se o primeiro fosse vetado.
+- "Só rasteja", outro polvo de perto, passou no corpo; quem a barra é a frase.
+- No polvo, a régua escolheria a capa 1 (84,9), que teve nota 3 do Founder, e não a 3 (83,4), que ele aprovou. **A nota ainda não acompanha o gosto dele.**
+
+**Hipótese, não prova.** Poucas palavras, cabeça e olhos visíveis e cores alegres vieram de 17 vídeos infantis de 14 canais, contados a olho em 31/12, sem saber se são os mais vistos. Nenhum dado do YouTube entra na nota. Rever quando houver CTR.
+
+**Tempo:** a conferência do corpo leva de 40 s a 2 min 40 s por capa.
