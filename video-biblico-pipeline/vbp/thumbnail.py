@@ -247,6 +247,14 @@ def _fade(picture, side: str, reach: float):
     return Image.composite(Image.new("RGB", picture.size, INK), picture, ramp.resize(picture.size))
 
 
+def coverage(subject, width: float, size: tuple[int, int]) -> float:
+    """Share of the cover, in percent, that the cut-out really fills at that width."""
+    from PIL import ImageStat
+
+    height = width * subject.height / subject.width
+    return round(100 * ImageStat.Stat(subject.getchannel("A")).mean[0] / 255 * width * height / (size[0] * size[1]), 1)
+
+
 def cover_action(image, subject, text: str, size: tuple[int, int]):
     """Idea 1: the subject in action, cut out over its own blurred scene."""
     w, h = size
@@ -260,7 +268,7 @@ def cover_action(image, subject, text: str, size: tuple[int, int]):
         wide = min(w * .58, h * 1.02 * subject.width / subject.height)
         box = _place(picture, _vivid_rgba(subject), (w * .27, h * .52), wide)
         facts = lettering(picture, text, (min(round(w * .58), box[2] - 12), 40, w - 30, h - 110))
-    return picture, facts
+    return picture, {**facts, "assunto_pct": coverage(subject, wide, size)}
 
 
 def cover_focus(image, target: tuple[float, float], text: str, size: tuple[int, int]):
@@ -329,19 +337,20 @@ def cover_steps(subject, text: str, size: tuple[int, int], turns=(180, -65, 0), 
     else:
         centers, unit = ((w * .17, h * .27), (w * .51, h * .33), (w * .82, h * .67)), w * .335
         room = (44, round(h * .55), round(w * .60), h - 36)
-    boxes = []
+    shares = []
     for pose, center in zip(poses, centers):
         # mesma escala nas três posições
         scale = unit * unit * figure.height / figure.width / area
         scale = min(scale, (h * (.50 if w > h else .24) / max(p.height for p in poses)) ** 2)
-        boxes.append(_place(picture, pose, center, pose.width * scale ** .5, 7))
+        _place(picture, pose, center, pose.width * scale ** .5, 7)
+        shares.append(coverage(pose, pose.width * scale ** .5, size))
     for a, b, bend in zip(centers, centers[1:], (-1, 1) if h > w else (1, 1)):
         dx, dy = b[0] - a[0], b[1] - a[1]
         start, tip = (a[0] + dx * .40, a[1] + dy * .40), (a[0] + dx * .66, a[1] + dy * .66)
         push = .22 * bend
         middle = ((start[0] + tip[0]) / 2 - dy * push, (start[1] + tip[1]) / 2 + dx * push)
         arrow(picture, [start, middle, tip], width=13 if h < w else 17)
-    return picture, lettering(picture, text, room)
+    return picture, {**lettering(picture, text, room), "assunto_pct": max(shares)}      # só a maior figura conta
 
 
 def _vivid_rgba(subject):
