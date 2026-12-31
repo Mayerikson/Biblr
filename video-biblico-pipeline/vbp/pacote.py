@@ -35,6 +35,7 @@ MIN_LETRA_CELULAR = 11       # altura da letra, em pixels, na capa pequena
 MIN_LETRA_SUGESTAO = 9       # frase da IA abaixo disso nem é montada; entre 9 e 11, sai com aviso
 # O modelo padrão do rembg (BRIA) não permite uso comercial; este é MIT. Nunca deixar em branco.
 MODELO_RECORTE = "birefnet-general-lite"
+MIN_BRACOS = 2               # polvo, aranha e parecidos: menos que isto à vista, não dá para reconhecer
 
 # Tabela de docs/checkpoints/MVP2-THUMBNAIL-FIRST-2026-12-22.md. Cada critério: (pontos medidos aqui, pontos julgados).
 CRITERIOS = {"leitura": (20, 0), "composicao": (10, 10), "complementa_titulo": (5, 10), "curiosidade": (0, 15),
@@ -578,6 +579,23 @@ def _achar(image, parte: str, ask) -> list[float] | None:
     if not (0 < bottom - top and 0 < right - left and (bottom - top) * (right - left) < .4):
         return None
     return [round((left + right) / 2, 3), round((top + bottom) / 2, 3)]
+
+
+def conferir_corpo(path: Path, ask=None) -> dict:
+    """Olha o bicho na capa pronta, com a conferência do motor. Na dúvida, elimina.
+
+    Bicho de cabeça clara precisa mostrar a cabeça: isso o motor já confere. No polvo e nos outros sem cabeça clara,
+    o que diz qual é o bicho são os braços: sem eles à vista, a capa parece uma massa estranha.
+    """
+    from .motor import corpo
+
+    seen = corpo.conferir(path, ask or corpo.perguntar)
+    looks, reasons = seen["olhares"], list(seen["motivos"])
+    first = looks[0] if looks else {}
+    limit, clear_head = corpo.tipo(first.get("kind"))
+    if seen["situacao"] == corpo.OK and limit and limit > 2 and not clear_head and corpo._conta(first, "legs") < MIN_BRACOS:
+        reasons.append("quase não aparecem braços ou patas: não dá para reconhecer o bicho")
+    return {"situacao": corpo.DEFEITO if reasons and seen["situacao"] == corpo.OK else seen["situacao"], "motivos": reasons, "olhares": looks}
 
 
 def julgar(out: Path, titulo: str, fala: str, modelo: str, ask=perguntar) -> dict:

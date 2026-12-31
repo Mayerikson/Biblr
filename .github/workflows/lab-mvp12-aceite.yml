@@ -1,0 +1,34 @@
+name: Teste de aceite da régua (MVP12, temporário)
+# Sai antes da PR. Só lê rascunhos; não publica e não guarda imagem.
+# ficha-video: dispensada, só lê rascunhos que já existem e não cria vídeo
+on:
+  push:
+    branches: [claude/fervent-rubin-8y0gwp]
+    paths: ["video-biblico-pipeline/lab-aceite/**", ".github/workflows/lab-mvp12-aceite.yml"]
+permissions:
+  contents: write   # ler rascunho de Release exige esta permissão; nada é gravado
+jobs:
+  olhar:
+    name: "olhar ${{ matrix.capas }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        capas: ["gatoX/capa-1 gatoX/capa-2", "polvoB/capa-2 polvoB/capa-3", "polvoB/capa-1 polvoA/capa-3", "gatoA/capa-1 gatoA/capa-2", "gatoA/capa-3 gatoB/capa-1", "gatoB/capa-2 gatoB/capa-3", "gatoX/capa-3"]
+    defaults: {run: {shell: bash, working-directory: video-biblico-pipeline}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          for v in motor-52753286676 motor-52707366129; do gh release download $v --dir "$RUNNER_TEMP/$v" --pattern video.mp4 --pattern dossie.json --pattern legendas.srt; done
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg > /dev/null
+          pip install -q -e ".[imagens]" "rembg[cpu]==2.0.100" "onnxruntime==1.29.0"
+          python lab-aceite/fazer.py "$RUNNER_TEMP/motor-52753286676" "$RUNNER_TEMP/motor-52707366129" lab-aceite/base.json "$RUNNER_TEMP/capas"
+      - run: bash scripts/studio-setup.sh llm
+        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
+      - run: python -u lab-aceite/olhar.py "$RUNNER_TEMP/capas" ${{ matrix.capas }}
