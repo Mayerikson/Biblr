@@ -55,6 +55,14 @@ Duas mudanças: segundo olhar quando o título cita a cena, e duas máquinas com
 - **Serve para:** qualquer parte que precise olhar muitos vídeos: dividir em duas máquinas funciona.
 - **Próximo passo:** o Founder decide se passa a julgar as miniaturas.
 
+### Coruja, 31/12/2026: interrompida pelo Founder, sem resposta
+
+O programa da conferência com IA saiu; ficou `scripts/folha_filmagens.py`, que só busca, filtra a licença e monta os quadros. Quem olha é o Claude, na conversa.
+
+- **Resultado:** nenhum. A execução 53039667631 foi cancelada na segunda de 59 buscas, com o Commons ocupado. Não há PODE nem NÃO PODE, e nenhum quadro foi olhado.
+- **Situação:** testado só sem rede. Sem PR.
+- **Próximo passo:** só com decisão do Founder, rodar a busca até o fim.
+
 ## Fora daqui
 
 Escrever roteiro, mexer no motor, publicar, traduzir vídeo, calcular métrica com dado público do YouTube (a política proíbe) e copiar vídeo de concorrente.
