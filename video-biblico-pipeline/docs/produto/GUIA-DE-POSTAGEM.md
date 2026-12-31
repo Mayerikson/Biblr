@@ -23,7 +23,7 @@ Uma pasta só, chamada `POSTAR-nome-do-video`, com quatro arquivos e nada mais. 
 6. **Mostrar mais:** conteúdo alterado ou gerado por IA, **Sim**; idioma, **Português (Brasil)**. Deixe o resto como está, sem tags.
 7. **Avançar** → **Adicionar legendas** → **Enviar arquivo** → **Com marcação de tempo** → `4-legendas.srt`.
 8. **Avançar** até **Verificações**. Se houver problema, pare.
-9. **Visibilidade** → **Programar** → data e hora de `2-textos.txt`. Nunca **Público**.
+9. **Visibilidade** → **Programar** → data e hora de `2-textos.txt`. Nunca **Público**. **Desmarque "Definir como Estreia"**, que vem marcada, e confira o fuso de Brasília.
 10. **Programar**. Terminou quando o vídeo aparece como **Programado** em **Conteúdo**.
 
 ## Pode ignorar
