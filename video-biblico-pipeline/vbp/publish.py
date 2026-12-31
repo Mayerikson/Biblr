@@ -4,12 +4,14 @@
 - LIVE: exige --live na CLI, aprovação válida, licenças registradas, ficha completa e relatório do mesmo vídeo sem falha
   crítica; envia SEMPRE como 'private' (ou agendado com publishAt).
   O agendamento usa o próprio YouTube: não precisamos de servidor/cron (ver ADR-006).
+- TRAVAS: só sai com BIBLR_ENVIO_YOUTUBE=LIGADO (começa desligado), um por dia, só com a permissão de enviar. Legenda, à mão.
 - ENSAIO (MVP13): `ensaiar` lê a pasta do motor novo com pacote.json e mostra o que seria enviado. Não tem caminho de envio.
 - Dependências opcionais: google-api-python-client, google-auth-oauthlib (requirements-optional.txt).
 """
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
@@ -19,6 +21,53 @@ from .asset_registry import RIGHTS
 from .assets import FORBIDDEN, check_licenses
 from .obs import StageResult
 from .state import sha256_file
+
+
+# Só enviar vídeo e capa. Nada que edite ou apague: por isso a legenda sobe à mão (MVP15, tarefa 1).
+PERMISSOES = ["https://www.googleapis.com/auth/youtube.upload"]
+INTERRUPTOR = "BIBLR_ENVIO_YOUTUBE"  # variável de ambiente; só a palavra LIGADO libera
+LEGENDA_MANUAL = "a legenda não vai no envio: suba legendas.srt à mão no YouTube Studio"
+
+
+def envio_ligado() -> bool:
+    return os.environ.get(INTERRUPTOR, "").strip() == "LIGADO"
+
+
+def _reserva(cfg, agora: datetime | None = None) -> Path:
+    """Arquivo que marca o envio do dia, no horário de Brasília."""
+    return cfg.workspace / "envios" / f"{(agora or datetime.now(timezone.utc)).astimezone(BRASILIA):%Y-%m-%d}.json"
+
+
+def _limite(path: Path) -> StageResult:
+    return StageResult("BLOCKED", f"limite de um envio por dia: já houve envio ou tentativa em {path.stem}. "
+                                  "Se a tentativa falhou, confira no YouTube Studio se o vídeo chegou antes de enviar de novo")
+
+
+def reservar_dia(path: Path, video: Path) -> None:
+    """Marca o dia ANTES de enviar. Tentativa que falha também conta: na dúvida, não se envia de novo."""
+    unsaved = f"não consegui registrar o envio do dia em {path}; nada foi enviado"
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise StageResult("BLOCKED", unsaved) from exc
+    try:
+        with path.open("x", encoding="utf-8") as fh:  # "x" falha se já existir, mesmo com dois envios ao mesmo tempo
+            json.dump({"video_sha256": sha256_file(video), "reservado_em": datetime.now(timezone.utc).isoformat(timespec="seconds")}, fh)
+    except FileExistsError as exc:
+        raise _limite(path) from exc
+    except OSError as exc:
+        raise StageResult("BLOCKED", unsaved) from exc
+
+
+def conferir_permissao(token: Path) -> None:
+    """Permissão guardada antes deste conserto pode apagar vídeos: não é usada."""
+    try:
+        extra = set(json.loads(token.read_text(encoding="utf-8"))["scopes"]) - set(PERMISSOES)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise StageResult("BLOCKED", f"não consegui conferir as permissões de {token.name}; autorize de novo") from exc
+    if extra:
+        raise StageResult("BLOCKED", f"{token.name} tem permissão além de enviar. Remova o acesso em "
+                                     "https://myaccount.google.com/connections, apague o arquivo e autorize de novo")
 
 
 def normalize_publish_at(value: str, now: datetime | None = None) -> str:
@@ -88,7 +137,8 @@ def publish(ep_dir: Path, cfg, live: bool, publish_at: str | None = None,
             "thumbnail": str(ep_dir / "thumbnail.png"), "legendas": str(ep_dir / "legendas.srt"), "metadata": meta,
             "pendencias_licenca": check_licenses(ep_dir)[0],
             "pendencias_qualidade": report_problems(ep_dir),
-            "pendencias_ficha": ficha.problemas(ep_dir / "video.mp4", para_publicar=True)}
+            "pendencias_ficha": ficha.problemas(ep_dir / "video.mp4", para_publicar=True),
+            "avisos": [LEGENDA_MANUAL] if (ep_dir / "legendas.srt").exists() else []}
     (ep_dir / "publish_plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     if not live:
         return {**plan, "video_id": None}
@@ -105,34 +155,37 @@ def publish(ep_dir: Path, cfg, live: bool, publish_at: str | None = None,
         from googleapiclient.http import MediaFileUpload
     except ImportError as exc:
         raise StageResult("BLOCKED", "instale requirements-optional.txt para publicar no YouTube") from exc
-    scopes = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl"]
+    if not envio_ligado():
+        raise StageResult("BLOCKED", f"envio ao YouTube DESLIGADO; só sai com {INTERRUPTOR}=LIGADO")
+    today = _reserva(cfg)
+    if today.exists():
+        raise _limite(today)
     from .config import ROOT
     token_path = Path(cfg.get_path("publicacao.token_path"))
     token_path = token_path if token_path.is_absolute() else ROOT / token_path
     if token_path.exists():
-        creds = Credentials.from_authorized_user_file(str(token_path), scopes)
+        conferir_permissao(token_path)
+        creds = Credentials.from_authorized_user_file(str(token_path), PERMISSOES)
     else:
         secret = Path(cfg.get_path("publicacao.client_secret"))
         secret = secret if secret.is_absolute() else ROOT / secret
         if not secret.exists():
             raise StageResult("BLOCKED", f"client_secret do Google não encontrado em {secret}")
-        creds = InstalledAppFlow.from_client_secrets_file(str(secret), scopes).run_local_server(port=0)
+        creds = InstalledAppFlow.from_client_secrets_file(str(secret), PERMISSOES).run_local_server(port=0)
         token_path.parent.mkdir(parents=True, exist_ok=True)
         token_path.write_text(creds.to_json(), encoding="utf-8")
     yt = build("youtube", "v3", credentials=creds)
+    reservar_dia(today, ep_dir / "video.mp4")
     req = yt.videos().insert(part="snippet,status", body=meta,
                              media_body=MediaFileUpload(str(ep_dir / "video.mp4"), chunksize=-1, resumable=True))
     resp = None
     while resp is None:
         _, resp = req.next_chunk()
     vid = resp["id"]
-    if on_uploaded:  # registra ANTES de thumbnail/legenda: se falharem, o vídeo não é enviado de novo
+    if on_uploaded:  # registra ANTES da capa: se ela falhar, o vídeo não é enviado de novo
         on_uploaded(vid)
     if (ep_dir / "thumbnail.png").exists():
         yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(ep_dir / "thumbnail.png"))).execute()
-    if (ep_dir / "legendas.srt").exists():
-        yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": "pt-BR", "name": "Português"}},
-                             media_body=MediaFileUpload(str(ep_dir / "legendas.srt"))).execute()
     plan["video_id"] = vid
     (ep_dir / "publish_plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     return plan
@@ -309,7 +362,7 @@ def ensaiar(folder: Path, registro: Path | None = None, agora: datetime | None =
     return {
         "modo": "ENSAIO", "enviado": False, "situacao": "RECUSADO" if refused else "FALTA" if faltas else "PRONTO",
         "recusa": refused or None, "faltas": list(dict.fromkeys(faltas)),
-        "avisos": [] if captions else ["sem legendas.srt: o vídeo iria sem legenda"],
+        "avisos": [LEGENDA_MANUAL if captions else "sem legendas.srt: o vídeo ficaria sem legenda"],
         "canal": _texto(record.get("canal")) or None, "video": "video.mp4" if sha else None, "video_sha256": sha or None,
         "capa": cover or None, "legendas": captions,
         "horario": {"utc": when, "sugerido": pacote["horario_sugerido"],

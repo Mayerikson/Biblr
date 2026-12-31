@@ -51,7 +51,7 @@ def test_clean_episode_passes_both_gates(tmp_path, cfg):
     plan = publish.publish(tmp_path, cfg, live=False)
     assert plan["pendencias_licenca"] == plan["pendencias_qualidade"] == plan["pendencias_ficha"] == []
     # The next stop is the missing Google client, after both gates; nothing is sent.
-    assert "requirements-optional" in (why := live_reason(tmp_path, cfg)) or "client_secret" in why
+    assert "requirements-optional" in (why := live_reason(tmp_path, cfg)) or "DESLIGADO" in why
 
 
 @pytest.mark.parametrize("sidecar", [{}, {"license": ""}, {"license": "NAO_REGISTRADA"}, {"provider": "cloudflare_workers_ai"}])
