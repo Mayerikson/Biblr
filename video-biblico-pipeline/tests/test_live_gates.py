@@ -23,6 +23,11 @@ def generated(ep, name="imagens/cena_001.png", data=b"pixels", **sidecar):
     return path
 
 
+def package(ep, **values):
+    (ep / "pacote.json").write_text(json.dumps({"schema": publish.PACOTE, "video_sha256": sha256_file(ep / "video.mp4"),
+                                                "infantil": True, "aviso_ia": True, **values}), encoding="utf-8")
+
+
 def ready(ep, cfg, **report):
     """An episode that passes both gates, so each test breaks exactly one thing."""
     (ep / "roteiro.json").write_text(json.dumps({"titulo": "T", "descricao_youtube": "D"}), encoding="utf-8")
@@ -35,6 +40,7 @@ def ready(ep, cfg, **report):
     record = {k: "x" for k in ficha.ENTREGA + ficha.PUBLICACAO}
     ficha.salvar(ep / ficha.NOME, {**record, "schema": ficha.SCHEMA, "nota_do_founder": 4, "video_sha256": sha256_file(ep / "video.mp4"),
                                    "resultados": dict.fromkeys(ficha.LEITURAS)})
+    package(ep)
     cfg["publicacao"]["client_secret"] = str(ep / "nao-existe.json")
     cfg["publicacao"]["token_path"] = str(ep / "sem-token.json")
 
@@ -52,6 +58,28 @@ def test_clean_episode_passes_both_gates(tmp_path, cfg):
     assert plan["pendencias_licenca"] == plan["pendencias_qualidade"] == plan["pendencias_ficha"] == []
     # The next stop is the missing Google client, after both gates; nothing is sent.
     assert "requirements-optional" in (why := live_reason(tmp_path, cfg)) or "DESLIGADO" in why
+
+
+@pytest.mark.parametrize("kids", [True, False])
+@pytest.mark.parametrize("ai", [True, False])
+def test_audience_and_ai_come_from_the_package(tmp_path, cfg, kids, ai):
+    ready(tmp_path, cfg)
+    package(tmp_path, infantil=kids, aviso_ia=ai)
+    plan = publish.publish(tmp_path, cfg, live=False)
+    status = plan["metadata"]["status"]
+    assert status["selfDeclaredMadeForKids"] is kids and status["containsSyntheticMedia"] is ai and plan["pendencias_publico"] == []
+
+
+@pytest.mark.parametrize("values", [{"infantil": None}, {"infantil": "sim"}, {"infantil": 1}, {"video_sha256": "0" * 64}, {"schema": "outro"}, None])
+def test_undecided_audience_blocks_live(tmp_path, cfg, values):
+    ready(tmp_path, cfg)
+    if values is None:
+        (tmp_path / "pacote.json").unlink()
+    else:
+        package(tmp_path, **values)
+    assert "público" in live_reason(tmp_path, cfg)
+    status = publish.publish(tmp_path, cfg, live=False)["metadata"]["status"]
+    assert status["selfDeclaredMadeForKids"] is None and status["containsSyntheticMedia"] is True
 
 
 @pytest.mark.parametrize("sidecar", [{}, {"license": ""}, {"license": "NAO_REGISTRADA"}, {"provider": "cloudflare_workers_ai"}])

@@ -1,4 +1,4 @@
-"""MVP13, tarefa 2: lê a tabela exportada do YouTube Studio pelo dono do canal e preenche a ficha do vídeo.
+"""MVP13, tarefas 2 e 3: lê a tabela exportada do YouTube Studio pelo dono do canal, preenche a ficha e diagnostica o vídeo.
 
 Não usa rede nem conta. O que o arquivo não traz fica nulo, nunca zero, e coluna desconhecida não é adivinhada.
 Os números são privados: só grava em pasta que o Git não acompanha.
@@ -200,7 +200,7 @@ def fora_do_git(folder: Path) -> None:
     if not any((p / ".git").exists() for p in (folder, *folder.parents)):
         return
     try:
-        for name in (ficha.NOME, NOME, PAGINA):
+        for name in (ficha.NOME, NOME, PAGINA, DIAGNOSTICO):
             if subprocess.run(["git", "-C", str(folder), "check-ignore", "-q", name], capture_output=True, timeout=30).returncode != 0:
                 break
         else:
@@ -303,7 +303,7 @@ def ler(folder: Path, arquivo: Path, janela: str, de: date, ate: date, exportado
     data["leituras"][janela] = {
         "views": merged["views"], "engajadas": merged["engajadas"], "impressoes": merged["impressoes"],
         "periodo": {"de": de.isoformat(), "ate": ate.isoformat(), "publicado_em": publicado_em.isoformat()},
-        "origem": {"fonte": "YouTube Studio, arquivo exportado pelo dono do canal", "arquivo_sha256": table["sha256"],
+        "origem": {"fonte": FONTE, "arquivo_sha256": table["sha256"],
                    "exportado_em": exportado_em.isoformat(), "lido_em": agora.astimezone(timezone.utc).isoformat(timespec="seconds"),
                    "colunas": before | used, "nao_informados": [k for k in NOMES if merged[k] is None]},
     }
@@ -321,4 +321,126 @@ def quadro(record: dict, data: dict) -> dict:
     for when in ficha.LEITURAS:
         reading = data["leituras"].get(when) or {}
         out[when] = {k: record["resultados"][when].get(k) for k in NA_FICHA} | {k: reading.get(k) for k in AQUI} | {"periodo": reading.get("periodo")}
+    return out
+
+
+# --- tarefa 3: diagnóstico -------------------------------------------------------------------------------------------
+
+DIAGNOSTICO = "diagnostico.html"
+MINIMO = 5        # vídeos lidos, contando este; abaixo disso é cedo
+MARGEM = 0.20     # escolha nossa, ainda sem prova: diferença menor que 20% da mediana é tratada como normal
+PUBLICO = 100     # com menos views ou impressões, CTR e retenção variam demais (Ajuda do YouTube, 7628154)
+FONTE = "YouTube Studio, arquivo exportado pelo dono do canal"   # dado da API tem outra regra e não entra aqui
+# medida -> o que ela costuma indicar quando fica abaixo. Em Shorts, impressões e CTR cobrem só parte do público e não entram.
+SINAIS = {
+    "longo": {"impressoes": "tema", "ctr_pct": "capa", "retencao_pct": "abertura ou ritmo"},
+    "short": {"engajadas": "tema", "ficaram_pct": "abertura", "retencao_pct": "ritmo"},
+}
+# Uma mudança por vez. O teste A/B do Studio não existe para vídeo infantil nem para Short: a capa muda no próximo vídeo.
+TESTES = {
+    "tema": "No próximo vídeo, mude só o tema ou o ângulo da pergunta. Mantenha o estilo da capa, a abertura e a duração.",
+    "capa": "No próximo vídeo, mude só o estilo da capa e do título. Mantenha o tipo de tema, a abertura e a duração.",
+    "abertura": "No próximo vídeo, mude só os primeiros segundos: mostre a pergunta e a imagem mais forte logo no começo.",
+    "ritmo": "No próximo vídeo, mude só o ritmo: corte frases repetidas e troque de cena mais vezes.",
+    "abertura ou ritmo": "Abra o gráfico de retenção deste vídeo no Studio. Se a maior queda for nos primeiros 30 segundos, mude só a abertura do "
+                         "próximo; se for no meio, mude só o ritmo. O arquivo exportado não separa os dois.",
+}
+
+
+def _mediana(values: list[float]) -> float:
+    ordered, middle = sorted(values), len(values) // 2
+    return ordered[middle] if len(values) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
+
+
+def _lidos(folder: Path, janela: str) -> tuple[dict, dict, dict | None]:
+    """(ficha, resultados, medidas da janela). Medidas nulas se a janela não foi lida do arquivo do Studio."""
+    record, data = carregar(folder)
+    reading = (data["leituras"].get(janela) or {})
+    if reading.get("origem", {}).get("fonte") != FONTE:
+        return record, data, None
+    return record, data, quadro(record, data)[janela]
+
+
+def diagnosticar(folder: Path, canal: Path, janela: str) -> dict:
+    """Compara o vídeo com a mediana dos outros do mesmo canal, formato e janela. Só lê; levanta Recusa se faltar o básico."""
+    if janela not in JANELAS:
+        raise Recusa("o diagnóstico usa as janelas 7d e 28d")
+    record, data, mine = _lidos(folder, janela)
+    days, kind, name = JANELAS[janela], data["formato"], str(record.get("canal") or "").strip().casefold()
+    if mine is None:
+        raise Recusa(f"este vídeo ainda não tem a leitura de {days} dias. Leia primeiro o arquivo do Studio")
+    if kind not in SINAIS:
+        raise Recusa("não sei se este vídeo é Short ou longo; a ficha está sem formato ou duração")
+    if not name:
+        raise Recusa("a ficha não diz o canal; sem ele, não dá para comparar")
+
+    others, durations, unread, broken = {}, [], 0, 0
+    for path in sorted(canal.rglob(ficha.NOME)):
+        if path.parent.resolve() == folder.resolve():
+            continue
+        try:
+            other, info, values = _lidos(path.parent, janela)
+        except Recusa:
+            broken += 1
+            continue
+        code = info["video_id"]
+        if code == data["video_id"] or code in others or info["formato"] != kind or str(other.get("canal") or "").strip().casefold() != name:
+            continue
+        if values is None:
+            unread += 1
+            continue
+        others[code] = values
+        if isinstance(other.get("duracao_s"), (int, float)):
+            durations.append(other["duracao_s"])
+    warnings = []
+    if unread:
+        warnings.append(f"{unread} vídeo(s) deste formato sem a leitura de {days} dias: ficaram de fora")
+    if broken:
+        warnings.append(f"{broken} pasta(s) sem endereço do vídeo ou com arquivo ilegível: ficaram de fora")
+    out = {"janela": janela, "formato": kind, "videos": len(others) + 1, "situacao": "CEDO", "problema": None, "proximo": None,
+           "medidas": [], "avisos": warnings}
+    if out["videos"] < MINIMO:
+        out["proximo"] = "Continue publicando e lendo os números. Não mude capa, tema ou abertura por causa de um vídeo só."
+        return out
+
+    few = mine["views"] is None or mine["views"] < PUBLICO
+    drops = {}
+    for key, cause in SINAIS[kind].items():
+        base = [v[key] for v in others.values() if v[key] is not None]
+        row = {"medida": key, "valor": mine[key], "mediana": _mediana(base) if len(base) >= MINIMO - 1 else None, "situacao": "SEM_DADO"}
+        out["medidas"].append(row)
+        if mine[key] is None or not row["mediana"]:
+            continue
+        # CTR e retenção de pouca gente não dizem nada; já o alcance baixo é, ele mesmo, a informação
+        if key.endswith("_pct") and (few or (key == "ctr_pct" and (mine["impressoes"] or 0) < PUBLICO)):
+            row["situacao"] = "POUCO_PUBLICO"
+            continue
+        ratio = mine[key] / row["mediana"]
+        row["situacao"] = "ABAIXO" if ratio < 1 - MARGEM else "ACIMA" if ratio > 1 + MARGEM else "NORMAL"
+        if row["situacao"] == "ABAIXO":
+            drops[key] = (ratio, cause)
+
+    states = {row["medida"]: row["situacao"] for row in out["medidas"]}
+    if "ctr_pct" in drops and states["impressoes"] == "ACIMA":
+        del drops["ctr_pct"]
+        warnings.append("o CTR ficou abaixo, mas a capa apareceu para bem mais gente que o normal; nesse caso, é comum ele cair")
+    if durations and isinstance(record.get("duracao_s"), (int, float)) and not 0.5 <= record["duracao_s"] / _mediana(durations) <= 2:
+        warnings.append("a duração é muito diferente da dos outros vídeos; isso sozinho muda a retenção")
+    if any(s in ("SEM_DADO", "POUCO_PUBLICO") for s in states.values()):
+        warnings.append("parte das medidas não pôde ser comparada; a conclusão é mais fraca")
+
+    if drops:
+        # alcance baixo pode ser só consequência de capa ou retenção fracas: ele só responde quando está sozinho
+        inside = {k: v for k, v in drops.items() if k.endswith("_pct")} or drops
+        out["situacao"], out["problema"] = "PROBLEMA", min(inside.values())[1]
+        out["proximo"] = TESTES[out["problema"]]
+    elif not any(s in ("NORMAL", "ACIMA", "ABAIXO") for s in states.values()):
+        out["situacao"] = "SEM_DADO"
+        out["proximo"] = "Exporte de novo com todas as colunas do guia, ou espere mais gente assistir."
+    elif all(s == "ACIMA" for s in states.values()):
+        out["situacao"] = "ACIMA"
+        out["proximo"] = "Faça uma continuação do mesmo tema, com a mesma receita."
+    else:
+        out["situacao"] = "NORMAL"
+        out["proximo"] = "Nada a corrigir por este vídeo. No próximo, mantenha a receita."
     return out
