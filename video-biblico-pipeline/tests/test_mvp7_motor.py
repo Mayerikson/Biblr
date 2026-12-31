@@ -463,6 +463,11 @@ def test_fluxo_para_em_cada_etapa():
     assert flow.count("mvp7_motor.py provar pasta") == 3
 
 
+def test_voz_guardada_serve_em_qualquer_maquina():
+    flow = (cli.ROOT.parent / ".github/workflows/motor-mvp7.yml").read_text(encoding="utf-8")
+    assert "-DGGML_NATIVE=OFF" in flow and flow.count('key: "zonos-geral-${{ env.ZONOS }}"') == 2 and 'key: "zonos-${{' not in flow
+
+
 def test_fotos_da_previa_param_no_primeiro_acervo_que_basta(monkeypatch, tmp_path):
     asked = []
     row = lambda n: {"id": f"o{n}", "miniatura": "u", "tipo": "image"}
