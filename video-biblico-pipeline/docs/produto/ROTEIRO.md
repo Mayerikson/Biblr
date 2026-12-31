@@ -31,7 +31,7 @@ Quem fecha uma tarefa atualiza esta lista. É por ela que uma conversa nova come
 
 - **MVP7:** tarefas 1 a 3 prontas (#440 e #445 na `main`). O crítico só ajuda; corpo torcido e braço a mais ainda passam. **Em andamento: tarefa 4, a prova, um vídeo por vez.** Céu vermelho: folha 52957337523, vídeo com a voz Thiago na execução 52959571761, à espera da nota. Coruja: prévia 52881512619; o vídeo espera a nota do céu vermelho. Terceiro tema: trocar a obsidiana, se o Founder concordar. Notas: gato e polvo do motor, 3,5.
 - **MVP11:** tarefa 1 pronta; tarefa 2 no ramo `lab/radar-conferir-tema`, sem PR. Na última rodada da obsidiana (52957998690) a máquina não caiu, com a memória solta a cada quatro vídeos. A resposta foi NÃO DEU PARA CONFERIR: 21 de 36 vídeos olhados em 34 minutos, 4 confirmados e nenhum de obsidiana. Defeito visto: recusou um vídeo cujo título diz "Obsidian rock formation". Céu vermelho em conferência (52963816489). Depois dela, para: o Founder não quer mais trabalho nesta parte agora.
-- **MVP12:** tarefas 1 a 3 prontas (#446 e #449 na `main`); gato 1 e polvo 2 do motor tiveram nota 4. **Próximo: tarefa 4, conferência e escolha,** para qualquer pasta que siga o contrato. Falta uma rodada completa com três capas válidas.
+- **MVP12:** tarefas 1 a 3 prontas (#446 e #449 na `main`); gato 1 e polvo 2 do motor tiveram nota 4. Tarefa 4, conferência e escolha, feita: vale quando a PR dela entrar na `main`. Antes de postar, rodar `conferir`: é ele que percebe arquivo trocado depois do APROVO. Voz e música não são conferidas. **Próximo: usar no ensaio com o polvo do Sandeco (passo 2B).** A tarefa 5, botão, espera o primeiro vídeo publicado. Falta uma rodada completa com três capas válidas.
 - **MVP13:** tarefas 1 e 2 prontas. Volta no ensaio com o polvo do Sandeco.
 - **Voz:** a Puck (#448, rascunho) espera a prova terminar. Não publicar com ela sem confirmar a licença.
 - **Polvo do Sandeco:** pasta conferida pelo relatório da conversa do Sandeco; a central não viu os arquivos. Usar a versão deitada. Faltam `legendas.srt`, `ficha.json` e `dossie.json`. **Trava: a voz é a Puck, sem uso comercial confirmado.** Próximo: ouvir até três vozes com licença clara. O dossiê vem depois, porque trocar a voz muda o arquivo do vídeo. O ensaio do MVP13 não confere a licença da voz: um PRONTO não libera a voz. O código do Antares não entra no GitHub.
@@ -79,7 +79,7 @@ Textos prontos em [PROMPTS.md](PROMPTS.md), cada um com a condição **só use q
 
 - **MVP7:** os três vídeos da prova.
 - **MVP11:** conferir tema digitado. As tarefas 3 e 4 esperam o passo 3.
-- **MVP12:** conferência e escolha. O botão pode esperar o passo 2.
+- **MVP12:** nada; o botão espera o primeiro vídeo publicado.
 - **MVP13:** parado; volta no passo 2.
 - **Conversa central:** relatório que compara Sandeco e motor, como manda o [mapa](README.md#sandeco-ou-motor).
 

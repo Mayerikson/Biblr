@@ -1,4 +1,5 @@
-"""MVP12: pacote de postagem a partir da pasta do vídeo: capas (tarefa 1), textos de packaging.py no pacote.json (tarefa 2) e horário sugerido (tarefa 3).
+"""MVP12: pacote de postagem a partir da pasta do vídeo: capas (tarefa 1), textos de packaging.py no pacote.json (tarefa 2), horário sugerido (tarefa 3)
+e registro do que o Founder escolheu e aprovou (tarefa 4).
 
 Lê o que os motores já entregam (video.mp4, legendas.srt e dossie.json, ou quadros.zip e roteiro.md do Estúdio)
 e um arquivo de ideias. Não prevê clique: barra letra pequena, promessa sem prova, imagem sem licença e capa repetida.
@@ -6,6 +7,7 @@ e um arquivo de ideias. Não prevê clique: barra letra pequena, promessa sem pr
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import json
 import re
@@ -16,9 +18,10 @@ from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import ficha, resultados, thumbnail
+from . import ficha, publish, resultados, thumbnail
 from .packaging import _promessa, _raizes, exageros, perguntar, soltar_memoria, tem_trecho
-from .publish import MAX_DESCRICAO, PACOTE, montar_descricao
+from .obs import StageResult
+from .publish import BRASILIA, MAX_DESCRICAO, PACOTE, montar_descricao
 from .script import render_template
 from .state import sha256_file
 
@@ -263,6 +266,7 @@ def vetar(out: Path, capa: int) -> dict:
     row["vetada"] = True
     data["capa_recomendada"] = recomendar(data["capas"])
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    trocar_capas(out, data["capas"])
     return data
 
 
@@ -280,6 +284,7 @@ def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado
     pasta = Pasta(folder)
     conferir_ideias(ideias, pasta.fala)
     out.mkdir(parents=True, exist_ok=True)
+    trocar_capas(out, None)      # antes de mexer nas imagens: se parar no meio, a aprovação já caiu
     rows, prints, cuts = [], [], dict(prontos or {})
     for number, ideia in enumerate(ideias, 1):
         image, credit = pasta.cena(ideia)
@@ -331,6 +336,7 @@ def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado
             "aviso": "pontos são sugestão: não aprovam capa e não preveem clique. Quem aprova é o Founder; quem prova é o CTR do MVP13",
             "recorte": MODELO_RECORTE + " (MIT)", "fonte": "Montserrat, OFL", "ctr": "NOT_ASSESSED"}
     (out / "capas.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    trocar_capas(out, rows)
     return data
 
 
@@ -635,8 +641,10 @@ def horarios_da_pasta(folder: Path, agora: datetime | None = None) -> dict | Non
 
 
 def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, falha: str | None = None,
-           horarios: dict | None = None) -> dict:
+           horarios: dict | None = None, refazer: bool = False) -> dict:
     """pacote.json no contrato biblr.pacote.v1. O que só o Founder decide sai nulo, e nada sai aprovado."""
+    if (out / "pacote.json").is_file() and not refazer and _tem_escolha(_ler_pacote(out)):
+        raise ValueError("este pacote já tem escolhas suas. Montar de novo apaga as escolhas e a aprovação; se for isso mesmo, use --refazer")
     language = _idioma(folder)
     text = textos["descricao"]
     if textos["fontes"]:
@@ -646,14 +654,173 @@ def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, fal
     if size > MAX_DESCRICAO:
         issues.append(f"a descrição com os créditos tem {size} letras; o YouTube aceita {MAX_DESCRICAO}")
     rows = [r for r in capas_feitas["capas"] if not r["vetada"]] if capas_feitas else []
-    issues.append("conferir na imagem original se a capa tem defeito de corpo: a IA não aprova capa" if rows else f"capa sem o Claude: {falha or 'não foi feita'}")
-    if not horarios:
-        issues.append(f"horário sem sugestão: o idioma {language} não diz o país do público, ou ele não está na tabela")
+    issues.append(CONFERIR_CAPA if rows else f"{SEM_CAPA}: {falha or 'não foi feita'}")
+    if horarios:
+        issues.append(ACEITAR_HORARIO)
+    else:
+        issues.append(f"{SEM_HORARIO}: o idioma {language} não diz o país do público, ou ele não está na tabela")
+    if textos["imagem_gerada"]:
+        issues.append(CONFIRMAR_AVISO)
     data = {"schema": PACOTE, "video_sha256": textos["video_sha256"], "idioma": language, "plataforma": "youtube",
             "titulos": [t["titulo"] for t in textos["titulos"]], "titulo_escolhido": None,
             "capas": [r["horizontal"]["arquivo"] for r in rows], "capa_escolhida": None, "descricao": text,
             "palavras_chave": textos["palavras_chave"], "hashtags": textos["hashtags"], "creditos": textos["creditos"],
             "aviso_ia": True if textos["imagem_gerada"] else None, "infantil": None, "horario_sugerido": horarios["opcoes"][0] if horarios else None,
             "pendencias": issues, "aprovado_em": None}
-    (out / "pacote.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / APROVACAO).unlink(missing_ok=True)
+    _gravar_pacote(out, data)
     return data
+
+
+# --- Escolha e aprovação do Founder (tarefa 4). A conferência é a do MVP13: aqui só se registra --------------------
+
+APROVACAO = "aprovacao-pacote.json"      # só do MVP12: guarda o código do que o Founder viu. Não faz parte do contrato
+CONFERIR_CAPA = "conferir na imagem original se a capa tem defeito de corpo: a IA não aprova capa"
+ACEITAR_HORARIO = "horário: é só sugestão; aceite ou troque"
+CONFIRMAR_AVISO = "aviso de IA: sugerido como sim, porque há imagem gerada; confirme"
+CAMPOS = ("titulos", "titulo_escolhido", "capas", "capa_escolhida", "infantil", "aviso_ia", "horario_sugerido", "pendencias", "aprovado_em")
+SEM_CAPA, SEM_HORARIO = "capa sem o Claude", "horário sem sugestão"
+SEM_APROVACAO = "o pacote ainda não foi aprovado por você"      # texto do ensaio; se mudar lá, aqui nada é aprovado
+
+
+def _ler_pacote(folder: Path) -> dict:
+    data = json.loads((folder / "pacote.json").read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("schema") != PACOTE:
+        raise ValueError("pacote.json de outro modelo")
+    if missing := [k for k in CAMPOS if k not in data]:
+        raise ValueError("pacote.json fora do contrato; falta: " + ", ".join(missing))
+    return data
+
+
+def _gravar_pacote(folder: Path, data: dict) -> None:
+    (folder / "pacote.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _tem_escolha(pack: dict) -> bool:
+    issues = pack.get("pendencias") or []
+    return (any(pack.get(k) is not None for k in ("titulo_escolhido", "capa_escolhida", "infantil", "aprovado_em"))
+            or (pack.get("horario_sugerido") is not None and ACEITAR_HORARIO not in issues)
+            or (pack.get("aviso_ia") is not None and CONFIRMAR_AVISO not in issues))
+
+
+def trocar_capas(out: Path, rows: list[dict] | None) -> None:
+    """As capas mudaram: cai a aprovação e a capa volta a ser escolhida e conferida. Sem pacote na pasta, nada a fazer."""
+    if not (out / "pacote.json").is_file():
+        return
+    pack = _ler_pacote(out)
+    left = [i for i in pack["pendencias"] if i != CONFERIR_CAPA and not i.startswith(SEM_CAPA)]
+    names = [r["horizontal"]["arquivo"] for r in rows or [] if not r["vetada"]]
+    # capa vetada que não era a escolhida: a escolha fica, só a aprovação cai
+    keep = pack["capa_escolhida"] if pack["capa_escolhida"] in names and rows is not None else None
+    checked = keep is not None and CONFERIR_CAPA not in pack["pendencias"]
+    if not checked:
+        left.append(CONFERIR_CAPA if names else f"{SEM_CAPA}: " + ("todas foram barradas ou vetadas" if rows else "as capas estão sendo refeitas"))
+    pack |= {"capas": names, "capa_escolhida": keep, "pendencias": left, "aprovado_em": None}
+    _gravar_pacote(out, pack)
+    (out / APROVACAO).unlink(missing_ok=True)
+
+
+def escolher(folder: Path, titulo: int | None = None, capa: int | None = None, infantil: bool | None = None,
+             aviso_ia: bool | None = None, horario: str | None = None, capa_conferida: bool = False) -> list[str]:
+    """Grava só o que o Founder disse. Qualquer mudança derruba a aprovação. Devolve os avisos."""
+    pack = _ler_pacote(folder)
+    before, issues = json.dumps(pack), list(pack["pendencias"])
+    if all(v is None for v in (titulo, capa, infantil, aviso_ia, horario)) and not capa_conferida:
+        raise ValueError("diga pelo menos uma escolha")
+    if titulo is not None:
+        if not 1 <= titulo <= len(pack["titulos"]):
+            raise ValueError(f"não existe título {titulo}; há {len(pack['titulos'])}")
+        pack["titulo_escolhido"] = pack["titulos"][titulo - 1]
+    if capa is not None:
+        # pelo número escrito na página, não pela posição: com a capa 2 barrada, a lista tem só a 1 e a 3
+        name = next((c for c in pack["capas"] if Path(c).stem == f"capa-{capa}"), None)
+        if not name:
+            raise ValueError(f"a capa {capa} não está no pacote; há: {', '.join(pack['capas']) or 'nenhuma'}")
+        if not (folder / name).is_file():
+            raise ValueError(f"a imagem {name} não está na pasta")
+        if name != pack["capa_escolhida"] and CONFERIR_CAPA not in issues:
+            issues.append(CONFERIR_CAPA)
+        pack["capa_escolhida"] = name
+    if capa_conferida:
+        if not pack["capa_escolhida"]:
+            raise ValueError("escolha a capa antes de dizer que ela foi conferida")
+        issues = [i for i in issues if i != CONFERIR_CAPA]
+    if infantil is not None:
+        pack["infantil"] = infantil
+    if aviso_ia is not None:
+        pack["aviso_ia"] = aviso_ia
+        issues = [i for i in issues if i != CONFIRMAR_AVISO]
+    if horario is not None:
+        value = pack["horario_sugerido"] if horario == "aceito" else horario
+        if not value:
+            raise ValueError("não há horário sugerido para aceitar; informe a data com fuso")
+        try:
+            publish.normalize_publish_at(value)
+        except StageResult as error:
+            raise ValueError(f"horário inválido, sem fuso ou no passado: {value}") from error
+        pack["horario_sugerido"] = value
+        issues = [i for i in issues if i != ACEITAR_HORARIO and not i.startswith(SEM_HORARIO)]
+    pack["pendencias"] = issues
+    notes = []
+    if json.dumps(pack) != before:
+        if pack["aprovado_em"]:
+            notes.append("a aprovação anterior caiu, porque uma escolha mudou")
+        pack["aprovado_em"] = None
+        _gravar_pacote(folder, pack)
+        (folder / APROVACAO).unlink(missing_ok=True)
+    return notes
+
+
+def _capa(folder: Path, pack: dict) -> str | None:
+    """Código da imagem escolhida. O contrato aceita o nome ou o número da opção."""
+    name = publish._escolha(pack["capa_escolhida"], publish._lista(pack["capas"]))
+    return sha256_file(folder / name) if name and (folder / name).is_file() else None
+
+
+def codigo(folder: Path) -> str:
+    """Impressão digital do que o Founder vê: escolhas, textos, imagem da capa, vídeo, legenda e licenças."""
+    pack = {k: v for k, v in _ler_pacote(folder).items() if k != "aprovado_em"}
+    files = {"capa": _capa(folder, pack)}
+    for name in ("video.mp4", "legendas.srt", "dossie.json"):
+        files[name] = sha256_file(folder / name) if (folder / name).is_file() else None
+    return hashlib.sha256(json.dumps([pack, files], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def conferir(folder: Path, registro: Path | None = None) -> dict:
+    """O ensaio do MVP13 mais a situação da aprovação. Aprovação de outro conteúdo cai aqui."""
+    pack, code, fell = _ler_pacote(folder), codigo(folder), None
+    if pack["aprovado_em"]:
+        seen = {}
+        try:
+            seen = json.loads((folder / APROVACAO).read_text(encoding="utf-8"))
+            valid = seen["codigo"] == code and seen["aprovado_em"] == pack["aprovado_em"]
+        except (OSError, ValueError, KeyError, TypeError):
+            valid = False
+        if not valid:
+            fell = "a aprovação caiu: algo mudou depois do seu APROVO, ou ela não foi registrada por este comando"
+            pack["aprovado_em"] = None
+            if CONFERIR_CAPA not in pack["pendencias"] and not (isinstance(seen, dict) and seen.get("capa") == _capa(folder, pack)):
+                pack["pendencias"] = [*pack["pendencias"], CONFERIR_CAPA]      # a imagem é outra: precisa ser olhada de novo
+            _gravar_pacote(folder, pack)
+            code = codigo(folder)
+            (folder / APROVACAO).unlink(missing_ok=True)
+    plan = publish.ensaiar(folder, registro)
+    record = set(publish.NA_FICHA.values())      # canal, nota e gancho são da ficha: impedem o envio, não o pacote
+    stops = [f for f in [plan["recusa"], *plan["faltas"]] if f and f != SEM_APROVACAO and f not in record]
+    return {"plano": plan, "codigo": code[:12], "impede": stops, "da_ficha": [f for f in plan["faltas"] if f in record],
+            "aprovado": SEM_APROVACAO not in plan["faltas"], "caiu": fell}
+
+
+def aprovar(folder: Path, visto: str, registro: Path | None = None) -> dict:
+    """Registra o APROVO do Founder. `visto` é o código da página que ele leu; se algo mudou desde então, não vale."""
+    now = conferir(folder, registro)
+    if now["impede"]:
+        raise ValueError("não dá para aprovar ainda:\n" + "\n".join("- " + f for f in now["impede"]))
+    if visto != now["codigo"]:
+        raise ValueError("o pacote mudou depois da página que você viu. Rode conferir, leia a página nova e aprove de novo")
+    if not now["aprovado"]:
+        when = datetime.now(BRASILIA).isoformat(timespec="seconds")
+        (folder / APROVACAO).write_text(json.dumps({"aprovado_em": when, "codigo": codigo(folder),
+                                                       "capa": _capa(folder, _ler_pacote(folder))}, indent=1), encoding="utf-8")
+        _gravar_pacote(folder, _ler_pacote(folder) | {"aprovado_em": when})
+    return conferir(folder, registro)
