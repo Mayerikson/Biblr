@@ -77,6 +77,7 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 - **Gosto não é medido.** O motor sabe recusar defeito, não sabe se o vídeo prende. A nota continua sendo do fundador.
 - **Mixkit fica fora da automação:** os termos proíbem baixar por robô em massa. **Pexels** não estava emitindo chave nova em 30/12. O que usar quando uma fonte cai: [fontes de imagem](FONTES-DE-IMAGEM.md).
 - **Wikipédia é fonte secundária.** Saúde, dinheiro, política e notícia exigem revisão humana antes de publicar.
+- **Voz Puck: só para teste, por enquanto.** Consulta de 31/12/2026: os [termos do Gemini](https://ai.google.dev/gemini-api/terms) não reivindicam a propriedade do que é gerado, mas não achamos autorização clara para vídeo monetizado na cota gratuita. Não publicar com ela antes de resolver isso. Na cota gratuita, o Google pode usar o texto enviado e o áudio para melhorar os produtos dele.
 - **Imagem gerada** aparece marcada no relatório e no dossiê, para o aviso de conteúdo sintético.
 - O tema digitado aparece no registro público do GitHub. Não usar assunto confidencial.
 
