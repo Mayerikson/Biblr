@@ -39,11 +39,11 @@ def test_assunto_claramente_errado_reprova_e_duvida_so_avisa():
     assert c.assunto(p, views(p), fine)[0] == c.OK
 
 
-def test_tema_sem_animal_precisa_de_duas_provas():
+def test_tema_sem_animal_so_avisa():
     p = piece("Por que o céu fica vermelho?", titulo="O céu vermelho")
     rows = {s["n"]: SAME for s in p["cenas"]}
     assert c.assunto(p, views(p), rows | {1: SAME | {"picture": "different"}})[0] == c.AVISO
-    assert c.assunto(p, views(p), rows | {1: SAME | {"picture": "different", "file": "different"}})[0] == c.REPROVA
+    assert c.assunto(p, views(p), rows | {1: SAME | {"picture": "different", "file": "different"}})[0] == c.AVISO   # três alarmes falsos na folha do céu vermelho
 
 
 def test_cena_que_ninguem_viu_nao_passa():

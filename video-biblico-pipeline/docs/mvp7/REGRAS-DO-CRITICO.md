@@ -24,7 +24,7 @@ As cinco primeiras vieram do teste do Raio-X (ideia I15, FD-041) em 30/12/2026; 
 
 | Regra | Pode | Quando dispara | De onde veio |
 | --- | --- | --- | --- |
-| Assunto certo | **Reprovar** | O nome do arquivo diz outro bicho; ou dois olhares da IA veem com certeza um bicho sem parentesco; ou, em tema sem bicho, a imagem e o arquivo são de outro assunto. Dúvida só avisa | Guepardo no vídeo do gato |
+| Assunto certo | **Reprovar** em tema com animal; **avisar** nos outros | O nome do arquivo diz outro bicho, ou dois olhares da IA veem com certeza um bicho sem parentesco. Dúvida só avisa. Em tema sem animal reprovava no primeiro teste; o Founder rebaixou em 31/12, depois de três alarmes falsos | Guepardo no vídeo do gato |
 | Personagem principal igual | **Reprovar** | O personagem fixo muda, ou o mesmo bicho vira desenho animado só em parte do vídeo. Misturar filmagem, foto e animação pode | Gato do Antares, um vídeo só; ajuste do Founder em 30/12 |
 | Imagem faz o que a fala diz | Avisar | A fala descreve uma ação visível e a imagem mostra outra | Raio-X |
 | Resposta só depois da pergunta | Avisar | Uma frase antes da pergunta já explica | Raio-X |
@@ -63,11 +63,13 @@ Regras do commit `cf728fe`, de 30/12 às 23h05, sem mudança depois. Só a memó
 | Regras de fala | — | — | **Não provado:** os salmos não têm voz |
 | Personagem que muda | — | — | **Não provado:** nenhum vídeo do teste tem personagem fixo |
 
+**O crítico entra como ajudante. Quem decide a prova é o Founder** (decisão de 31/12/2026).
+
 **A tarefa não atingiu o critério de pronto:** o polvo devia ser reprovado e passou. Nenhum vídeo com nota 3 ou menos foi testado, porque o arquivo do gato esnobe não está guardado.
 
 **O que o teste mostrou sobre cada regra:**
 
-- **Assunto em tema sem bicho:** as três reprovações da folha vieram só da IA e parecem erradas. A regra ficou como foi fixada; rebaixar para aviso depende do Founder.
+- **Assunto em tema sem bicho:** as três reprovações da folha vieram só da IA e parecem erradas. Durante o teste a regra ficou como foi fixada; depois dele, o Founder a rebaixou para aviso. Com a regra nova, a folha não seria reprovada: ficaria em "não consegui conferir", porque a cena 10 ainda não tem imagem.
 - **Tela congelada:** disparou 11 vezes no Salmo 91 e 14 no 121, os dois com nota 4. Não pode virar reprovação com esse limite.
 - **Promessa do título:** leu "O Roubo do Azul" ao pé da letra e pediu a cena do roubo. Aviso falso.
 - **Imagem parada:** avisou no gato e no polvo, mas nenhuma nota aponta isso como o defeito.

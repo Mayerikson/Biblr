@@ -1,7 +1,7 @@
 """Crítico do motor: confere a folha de cenas ou o vídeo final e diz em português simples se passou, qual cena, por quê e o que fazer.
 
-As regras e os limites foram fixados antes do primeiro teste (docs/mvp7/REGRAS-DO-CRITICO.md); a da câmera veio depois, das notas de 30/12/2026. Só duas reprovam: assunto claramente errado e
-personagem principal que muda de aparência ou de estilo. As outras avisam até existirem notas do Founder que provem o contrário.
+As regras e os limites foram fixados antes do primeiro teste (docs/mvp7/REGRAS-DO-CRITICO.md); a da câmera veio depois, das notas de 30/12/2026. Só duas reprovam: assunto claramente errado,
+em tema com animal, e personagem principal que muda de aparência ou de estilo. As outras avisam até existirem notas do Founder que provem o contrário.
 
 A IA descreve cada imagem sem saber o tema, a fala nem o que era esperado. Só depois uma segunda pergunta, sem a imagem, compara a descrição com a fala.
 """
@@ -333,7 +333,8 @@ def _troque(piece: dict, n: int) -> str:
 
 
 def assunto(piece: dict, looks: dict, compared: dict) -> tuple[str, list[dict]]:
-    """Reprova só com prova forte: o arquivo diz outro bicho, dois olhares cegos concordam, ou imagem e arquivo apontam para outro assunto."""
+    """Em tema com animal, reprova com prova forte: o arquivo diz outro bicho ou dois olhares cegos concordam. Em tema sem animal só avisa:
+    no primeiro teste, a IA reprovou três cenas boas de céu, e o Founder rebaixou a regra em 31/12/2026."""
     wanted, found, missing = revisor.assunto(piece), [], []
     names = lambda animals: ", ".join(sorted(animals))
     for s in piece["cenas"]:
@@ -346,8 +347,6 @@ def assunto(piece: dict, looks: dict, compared: dict) -> tuple[str, list[dict]]:
             found.append(achado("assunto", n, f"o arquivo é de {names(file)}, e o vídeo é de {names(wanted)}", _troque(piece, n), REPROVA))
         elif sure:
             found.append(achado("assunto", n, f"a imagem mostra {names(set.union(*blind))}, e o vídeo é de {names(wanted)}", _troque(piece, n), REPROVA))
-        elif not wanted and row.get("picture") == "different" and row.get("file") == "different":
-            found.append(achado("assunto", n, f"a imagem e o nome do arquivo são de outro assunto: {views[0]['mostra']}", _troque(piece, n), REPROVA))
         elif any(blind) or row.get("picture") == "different":
             found.append(achado("assunto", n, f"a imagem pode ser de outro assunto: {views[0]['mostra']}", f"Olhe a cena. Se estiver errada: {_troque(piece, n)}"))
         elif not views or not row:
