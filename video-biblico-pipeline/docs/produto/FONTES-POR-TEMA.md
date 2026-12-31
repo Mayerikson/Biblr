@@ -51,6 +51,26 @@ Uma linha por fonte usada em cada vídeo. É isto que decide manter, trocar ou p
 | --- | --- | --- | --- | --- | --- | --- |
 | Céu vermelho, folha do MVP11 | Todas as fontes do radar | 36 olhadas ou tentadas | 7 | Nenhuma: sem vídeo | R$ 0 | sem nota |
 | Polvo e Lua | 3D do Sandeco | não se aplica | não se aplica | todas | R$ 0 em imagem | sem nota separada; os dois vídeos tiveram 4 |
+| Coruja, folha do MVP11, 31/12 | Pixabay | 95 servem no papel, 40 abertas | 15 | Nenhuma: sem vídeo | R$ 0 | sem nota |
+| Coruja, folha do MVP11, 31/12 | Wikimedia | 57 servem no papel, 57 abertas | 5 | Nenhuma: sem vídeo | R$ 0 | sem nota |
+| Coruja, folha do MVP11, 31/12 | Internet Archive (Flickr) | 12 servem no papel, 12 abertas | 1 | Nenhuma: sem vídeo | R$ 0 | sem nota |
+| Coruja, folha do MVP11, 31/12 | NASA | 0 | 0 | Nenhuma: sem vídeo | R$ 0 | sem nota |
+
+### Contagem de cinco temas, 31/12/2026
+
+"No papel" é o que passou por licença, tamanho, posição e duração; muita coisa ali não mostra o tema. "Boas" é o que foi visto na amostra.
+
+| Tema | Wikimedia, no papel | Internet Archive | Pixabay | NASA | Boas na amostra | De onde vieram | Recomendação |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Arco-íris | 153 | 16 | 94 | 3 | 5 de 10 | Wikimedia 2, Internet Archive 2, Pixabay 1 | **Filmagem** |
+| Trovão e raio | 393, resposta incompleta | 25 | 95 | 23 | 2 de 9 | Wikimedia 1, Pixabay 1 | **3D**, com filmagem de apoio |
+| Flamingo | 24 | 2 | 49 | 0 | 5 de 10 | Pixabay 4, Wikimedia 1 | **Filmagem** |
+| Vaga-lume | 25, resposta incompleta | 1 | 43 | 13 | 0 de 10 | nenhuma | **3D** |
+| Gato que cai em pé | 246, resposta incompleta | 0 | 114 | 0 | 0 de 10 mostram a queda | nenhuma; há gato parado ou andando | **3D** |
+
+Execuções, na ordem: 53049439285, 53049457292, 53049476308, 53049494513 e 53049511011. O Pixabay lê só os 50 primeiros de cada busca. Coverr: sem chave, não medido.
+
+**NASA:** sete vídeos abertos em três temas e nenhum bom. Pela regra de corte abaixo, sai da busca; o Founder decide, porque Lua e espaço não foram medidos.
 
 **Regra de corte:** com três temas medidos, a fonte que não entregou nenhuma cena boa sai da busca.
 

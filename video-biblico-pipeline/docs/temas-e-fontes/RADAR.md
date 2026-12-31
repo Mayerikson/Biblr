@@ -59,3 +59,20 @@ Cada rodada busca só nos países do nosso idioma e do idioma sugerido: até 40 
 1. Depois de publicar, guardar CTR e retenção de cada tema sugerido e comparar com os escolhidos por gosto.
 2. Novas listas de assunto, uma por vez. Música, anime, K-pop e novela atraem público, mas usam obra de terceiros: exigem fatos e desenho próprio, sem trecho, foto ou música original.
 3. Buscas de outros países com API oficial: Naver (Coreia) e Yandex Wordstat (Rússia). Falta conferir custo e cadastro.
+
+## Folha de quadros de um tema
+
+Serve para qualquer assunto. Em **Run workflow**, preencha só **buscas**, separadas por ponto e vírgula:
+
+- `pt:arco-íris` avisa que a busca está em português; `rainbow`, sem nada, é inglês.
+- `categoria:Videos of rainbows` lê a categoria do Wikimedia Commons, que responde mesmo com a busca ocupada.
+- **amostra**: `10` conta tudo e abre só dez vídeos. Vazio, abre todos até o limite de cada fonte.
+
+Sai um rascunho com a folha, os quadros e a tabela por fonte. Uma fonte que cai aparece como **CAIU** e "não sei", nunca como zero. Nenhum vídeo é guardado.
+
+| Fonte | Chave | Regra |
+| --- | --- | --- |
+| Wikimedia Commons, NASA | Não | Domínio público, CC0 e CC BY |
+| Internet Archive | Não | Só o que veio do Flickr, com a licença lida na ficha de cada item |
+| Pixabay | `PIXABAY_API_KEY` | [Licença](https://pixabay.com/service/license-summary/) e [termos](https://pixabay.com/service/terms/), lidos em 31/12/2026: uso comercial dentro do nosso vídeo, sem crédito obrigatório; proibido distribuir o clipe solto ou copiar em massa. Quatro buscas por tema, até 40 vídeos abertos, resposta guardada por 24 horas |
+| Coverr, opcional | `COVERR_API_KEY` | Exige o crédito "Videos by Coverr". Nunca testado com chave |

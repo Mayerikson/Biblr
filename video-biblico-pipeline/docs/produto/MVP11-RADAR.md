@@ -65,6 +65,19 @@ O programa da conferência com IA saiu; ficou `scripts/folha_filmagens.py`, que 
 - **Situação:** testado só sem rede. Sem PR.
 - **Próximo passo:** só com decisão do Founder, rodar a busca até o fim.
 
+### Coruja em várias fontes, 31/12/2026: PODE
+
+Folha com cinco fontes, no botão do [radar](../temas-e-fontes/RADAR.md#folha-de-quadros-de-um-tema).
+
+- **Resultado:** 21 boas, e o mínimo era 9: Pixabay 15, Wikimedia 5, Internet Archive 1. 16 giram a cabeça ([lista](filmagens/coruja.json), execução 53049420361). Mais [cinco temas contados](FONTES-POR-TEMA.md#contagem-de-cinco-temas-31122026).
+- **Qualidade:** sem nota, porque não há vídeo. Pior defeito: a busca traz muita coisa fora do tema, como cachoeira e desenho; sem alguém olhando, a contagem no papel engana.
+- **Aprendemos:** a categoria do Commons responde quando a busca dele está ocupada. O Pixabay deu 15 das 21.
+- **Não funcionou:** esperar a busca do Commons; a primeira rodada passou de 25 minutos e foi cancelada. O Pixabay só respondeu na segunda, porque a chave ainda chegava vazia.
+- **Limites:** 55 vídeos do Pixabay não foram abertos. Os quadros têm cerca de um segundo entre si. O Coverr está escrito, mas nunca foi testado com chave.
+- **Uso da IA:** NÃO MEDIDO. A folha não usa IA; quem olhou os quadros foi o Claude, na conversa.
+- **Serve para:** MVP7, se o Founder religar o motor.
+- **Próximo passo:** o Founder decide se o motor volta com a coruja.
+
 ## Fora daqui
 
 Escrever roteiro, mexer no motor, publicar, traduzir vídeo, calcular métrica com dado público do YouTube (a política proíbe) e copiar vídeo de concorrente.
