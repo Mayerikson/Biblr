@@ -181,4 +181,6 @@ O vídeo do Sandeco, sem passar pelo motor, atravessou o pacote e o ensaio **sem
 3. Criar a ficha de novo com `ficha_video.py criar`, repetindo os dados da antiga; nota e pior defeito são os que o Founder der ao vídeo novo.
 4. Conferir se o quadro da capa, em 5,733 s, continua igual, e rodar `pacote.py conferir` e `publicar.py ensaio`. A única falta deve ser o APROVO.
 
-**Próximo:** o Founder responde APROVO ou veta. Depois do APROVO, ele cria o canal e posta à mão.
+**APROVO do Founder em 31/12/2026,** registrado por `pacote.py aprovar`. O ensaio passou a PRONTO. Nada foi enviado.
+
+**Próximo:** o Founder cria o canal Turma do Polvo e programa o vídeo à mão, com o `COMO-POSTAR.txt`.
