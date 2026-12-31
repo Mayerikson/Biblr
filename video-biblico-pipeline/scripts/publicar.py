@@ -1,10 +1,12 @@
-"""Ensaio de publicação e leitura de resultados, sem conta e sem envio. Escopo: docs/produto/MVP13-PUBLICACAO.md
+"""Ensaio de publicação, leitura de resultados e diagnóstico, sem conta e sem envio. Escopo: docs/produto/MVP13-PUBLICACAO.md
 
     python scripts/publicar.py ensaio PASTA [--enviados workspace/enviados.json]
     python scripts/publicar.py resultados PASTA ARQUIVO --janela 7d --de 2027-01-05 --ate 2027-01-11
+    python scripts/publicar.py diagnostico PASTA CANAL --janela 7d
 
 ensaio: PASTA é a do motor mais pacote.json e a capa escolhida. Grava ensaio.html e ensaio.json.
 resultados: ARQUIVO é o .csv ou .zip exportado do YouTube Studio. Preenche ficha.json e grava resultados.json e resultados.html.
+diagnostico: CANAL é a pasta que guarda as pastas dos vídeos já lidos. Compara com a mediana e grava diagnostico.html em PASTA.
 Sai com 0 se deu certo e com 1 se falta algo ou se foi recusado. Não existe comando de envio aqui.
 """
 from __future__ import annotations
@@ -143,6 +145,59 @@ def pagina_resultados(record: dict, data: dict, recusa: str | None, avisos: list
             f"<title>Resultados do vídeo</title><style>{CSS}{extra}</style></head><body><main>{''.join(parts)}</main></body></html>\n")
 
 
+CAUSA = {"tema": "Tema ou alcance", "capa": "Capa ou título", "abertura": "Abertura", "ritmo": "Ritmo", "abertura ou ritmo": "Abertura ou ritmo"}
+COMPARADO = {"ABAIXO": "abaixo", "NORMAL": "normal", "ACIMA": "acima", "SEM_DADO": "sem comparação", "POUCO_PUBLICO": "pouca gente para concluir"}
+
+
+def pagina_diagnostico(record: dict, diag: dict) -> str:
+    e, state = html.escape, diag["situacao"]
+    days, short = int(diag["janela"][:-1]), diag["formato"] == "short"
+    kind, head, note = {
+        "CEDO": ("falta", "Ainda é cedo para concluir", f"Temos {diag['videos']} de {resultados.MINIMO} vídeos deste formato lidos em {days} dias."),
+        "SEM_DADO": ("falta", "Faltam números para comparar", "O arquivo não trouxe as medidas, ou pouca gente viu o vídeo."),
+        "PROBLEMA": ("recusa", f"Provável problema: {CAUSA.get(diag['problema'], '').lower()}", "É uma pista, não uma prova: um vídeo sozinho pode variar."),
+        "NORMAL": ("ok", "Dentro do normal do canal", "Nenhuma medida ficou bem abaixo da mediana."),
+        "ACIMA": ("ok", "Acima do normal do canal", "Todas as medidas ficaram bem acima da mediana."),
+    }[state]
+    parts = [f'<header class="{kind}"><p class="marca">Diagnóstico do vídeo. Página privada, não publique.</p><h1>{e(head)}</h1><p>{e(note)}</p></header>',
+             f'<p><strong>{e(str(record.get("titulo") or "Sem título"))}</strong><br><span class="leve">{"Short" if short else "Vídeo longo"}, '
+             f'canal {e(str(record.get("canal")))}, {days} dias</span></p>',
+             f'<h2>Próximo passo</h2><p>{e(diag["proximo"])}</p>']
+    if diag["medidas"]:
+        body = "".join(f'<tr><th scope="row">{e(resultados.NOMES[m["medida"]])}</th><td>{_valor(m["medida"], m["valor"])}</td>'
+                       f'<td>{_valor(m["medida"], m["mediana"]) if m["mediana"] is not None else "sem base"}</td>'
+                       f'<td class="{m["situacao"].lower()}">{COMPARADO[m["situacao"]]}</td></tr>' for m in diag["medidas"])
+        parts.append('<h2>Comparação</h2><div class="rolar"><table><thead><tr><td></td><th scope="col">Este vídeo</th><th scope="col">Mediana</th>'
+                     f'<th scope="col">Situação</th></tr></thead><tbody>{body}</tbody></table></div>')
+    if diag["avisos"]:
+        parts.append("<h2>Avisos</h2><ul>" + "".join(f"<li>{e(a[0].upper() + a[1:])}.</li>" for a in diag["avisos"]) + "</ul>")
+    if diag["medidas"]:
+        notes = [f"Mediana dos outros {diag['videos'] - 1} vídeos do canal, no mesmo formato e na mesma janela.",
+                 f"Diferença menor que {resultados.MARGEM:.0%} conta como normal. Esse limite é escolha nossa e ainda não foi provado."]
+        if short:
+            notes.append("Em Shorts, impressões e CTR ficam fora da conta, porque podem cobrir só parte do público.")
+        parts.append("<h2>Como ler</h2><ul>" + "".join(f"<li>{n}</li>" for n in notes) + "</ul>")
+    extra = (".rolar{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:10px 6px;border-bottom:1px solid var(--linha);"
+             "text-align:right;vertical-align:top}thead th{font-size:14px}th[scope=row]{text-align:left;font-weight:400}.abaixo{color:var(--recusa);font-weight:700}.acima{color:var(--ok);font-weight:700}")
+    return ('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f"<title>Diagnóstico do vídeo</title><style>{CSS}{extra}</style></head><body><main>{''.join(parts)}</main></body></html>\n")
+
+
+def diagnostico(args: argparse.Namespace) -> int:
+    """Na tela só sai a situação: a causa provável e os números ficam na página, que é privada."""
+    try:
+        resultados.fora_do_git(args.pasta)
+        diag = resultados.diagnosticar(args.pasta, args.canal, args.janela)
+    except resultados.Recusa as error:
+        print(f"DIAGNOSTICO: RECUSADO\n{error}")
+        return 1
+    record, _ = resultados.carregar(args.pasta)
+    (args.pasta / resultados.DIAGNOSTICO).write_text(pagina_diagnostico(record, diag), encoding="utf-8")
+    print(f"DIAGNOSTICO: {'CEDO, ' + str(diag['videos']) + ' de ' + str(resultados.MINIMO) + ' vídeos' if diag['situacao'] == 'CEDO' else 'PRONTO'}. "
+          f"Abra {resultados.DIAGNOSTICO}.")
+    return 0
+
+
 def ensaio(args: argparse.Namespace) -> int:
     plan = publish.ensaiar(args.pasta, args.enviados)
     if not args.enviados.exists():
@@ -194,10 +249,16 @@ def main(argv: list[str] | None = None) -> int:
     two.add_argument("--publicado-em", type=date.fromisoformat, help="só se o arquivo não disser")
     two.add_argument("--coluna", action="append", default=[], type=_coluna, metavar='MEDIDA="NOME"', help="explica uma coluna desconhecida")
     two.add_argument("--corrigir", action="store_true", help="troca uma leitura diferente e guarda a anterior")
+    three = actions.add_parser("diagnostico", help="compara o vídeo com a mediana do canal")
+    three.add_argument("pasta", type=Path)
+    three.add_argument("canal", type=Path, help="pasta que guarda as pastas dos vídeos do canal")
+    three.add_argument("--janela", required=True, choices=tuple(resultados.JANELAS))
     args = parser.parse_args(argv)
     if not args.pasta.is_dir():
         parser.error(f"a pasta não existe: {args.pasta}")
-    return ensaio(args) if args.acao == "ensaio" else leitura(args)
+    if args.acao == "diagnostico" and not args.canal.is_dir():
+        parser.error(f"a pasta não existe: {args.canal}")
+    return {"ensaio": ensaio, "resultados": leitura, "diagnostico": diagnostico}[args.acao](args)
 
 
 if __name__ == "__main__":

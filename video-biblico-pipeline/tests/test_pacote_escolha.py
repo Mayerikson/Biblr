@@ -61,9 +61,10 @@ def caiu(folder):
     assert pacote.SEM_APROVACAO in publish.ensaiar(folder)["faltas"]      # o MVP13 também vê
 
 
-def test_nothing_is_chosen_until_the_founder_answers(pasta):
+def test_only_the_title_comes_chosen_when_no_cover_has_points(pasta):
     pack = ler(pasta)
-    assert [pack[k] for k in ("titulo_escolhido", "capa_escolhida", "infantil", "aprovado_em")] == [None] * 4
+    assert pack["titulo_escolhido"] == pack["titulos"][0]
+    assert [pack[k] for k in ("capa_escolhida", "infantil", "aprovado_em")] == [None] * 3
     assert {pacote.CONFERIR_CAPA, pacote.ACEITAR_HORARIO, pacote.CONFIRMAR_AVISO} == set(pack["pendencias"])      # sugestão não vale como resposta
     pacote.escolher(pasta, infantil=True)
     assert ler(pasta) == pack | {"infantil": True}
@@ -163,7 +164,7 @@ def test_building_again_stops_and_only_starts_over_when_asked(aprovada):
         pacote.montar(*args)
     assert ler(aprovada) == before
     pacote.montar(*args, refazer=True)
-    assert ler(aprovada)["titulo_escolhido"] is None
+    assert ler(aprovada)["capa_escolhida"] is None and ler(aprovada)["infantil"] is None
     caiu(aprovada)
 
 

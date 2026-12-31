@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Turma do Polvo">
+  <circle cx="256" cy="256" r="248" fill="#FFD21F"/>
+  <g fill="none" stroke="#5B2BB5" stroke-width="40" stroke-linecap="round">
+    <path d="M176 300C140 330 96 318 84 278"/>
+    <path d="M190 322C168 374 118 386 88 358"/>
+    <path d="M214 336C206 396 172 424 136 420"/>
+    <path d="M240 340C242 400 228 436 204 452"/>
+    <path d="M272 340C270 400 284 436 308 452"/>
+    <path d="M298 336C306 396 340 424 376 420"/>
+    <path d="M322 322C344 374 394 386 424 358"/>
+    <path d="M336 300C372 330 416 318 428 278"/>
+  </g>
+  <path d="M256 62C346 62 392 130 380 212C374 256 356 290 346 322C330 366 182 366 166 322C156 290 138 256 132 212C120 130 166 62 256 62Z" fill="#7A45E0"/>
+  <ellipse cx="206" cy="118" rx="34" ry="18" fill="#A885F2" transform="rotate(-32 206 118)"/>
+  <circle cx="206" cy="226" r="46" fill="#fff"/><circle cx="306" cy="226" r="46" fill="#fff"/>
+  <circle cx="214" cy="230" r="25" fill="#22123F"/><circle cx="298" cy="230" r="25" fill="#22123F"/>
+  <circle cx="223" cy="220" r="9" fill="#fff"/><circle cx="307" cy="220" r="9" fill="#fff"/>
+  <path d="M222 294Q256 326 290 294" fill="none" stroke="#22123F" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="174" cy="284" r="14" fill="#FF8FB8"/><circle cx="338" cy="284" r="14" fill="#FF8FB8"/>
+</svg>
