@@ -17,6 +17,8 @@ Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar.
 
 **Trocar cenas** (`vbp/motor/troca.py`): olha primeiro o que já foi baixado, em todos os quadros guardados, e recusa imagem escura, barra preta, outro astro e lugar repetido. Se nada servir, faz uma busca curta só para aquela cena. Sem opção boa, a cena antiga fica e a folha avisa. O código compara cada cena antes e depois por SHA-256 e para se outra tiver mudado. A folha antiga deixa de valer: `video` com o número dela é recusado e informa qual vale.
 
+**Dizer o que quer ver** (campo *pedido*, opcional): número da cena, dois pontos e o que buscar; ponto e vírgula entre cenas. Exemplo: `7: sunset over sea, senão desenhar; 13: cortar`. `cortar` tira a barra preta e mantém a filmagem. `senão desenhar` deixa a IA desenhar só se a busca falhar; o desenho aparece na folha e é o mesmo que vai para o vídeo. Com pedido, a busca traz filmagem e foto, e a IA julga pelo que foi pedido, não pelo plano do roteiro. Termos de 2 ou 3 palavras trazem mais opções. Português é traduzido.
+
 | Etapa | O que faz | Com o quê |
 | --- | --- | --- |
 | 1. Pesquisa | Lê a Wikipédia em português e inglês e separa fatos. Fato sem a frase exata da fonte é descartado | Gemma 4 12B e código |
@@ -49,7 +51,7 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 
 ## Limites conhecidos
 
-- **A troca depende do que sobrou da busca.** Na prova de 30/12/2026, com o céu vermelho, trocou 2 das 5 cenas pedidas (3 e 8) em 9,6 min. Na segunda rodada, 7, 12 e 13 continuaram sem opção: as sobras não combinavam, e nenhuma candidata da busca nova chegou a ser olhada dentro do limite de 440 s.
+- **Sem pedido, a troca depende do que sobrou da busca.** Prova de 30/12/2026, com o céu vermelho: sem pedido, 2 de 5 cenas trocadas em duas rodadas; com pedido, as 4 restantes em 9,1 min. A cena 3 pediu céu azul e recebeu um pôr do sol nublado: só vieram 3 candidatas para o termo, e a IA aceitou uma que não era azul. O desenho no lugar da busca só foi provado em teste automático.
 - **Um animal só é uma pista forte, não uma prova:** mesmo autor e mesma pelagem. Dois irmãos iguais passariam.
 - **A busca acerta a gata, não a ação.** Na prova de 30/12/2026 ([execução](https://github.com/Mayerikson/Biblr/actions/runs/52811673385)) o motor achou sozinho 40 vídeos da mesma gata e as nove cenas passaram no revisor, mas "miando" e "rolando" vieram com ela parada.
 - **O roteiro ainda não nasce das cenas.** No vídeo da gata Lumpa (nota 4), as falas foram escritas a partir do que ela fazia na filmagem; o motor ainda escreve antes e procura depois.

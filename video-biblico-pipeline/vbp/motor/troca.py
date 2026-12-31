@@ -346,7 +346,7 @@ def folha(board: dict, folder: Path) -> Path:
         if number in record["trocadas"]:
             page.text("Desenho da IA" if new.get("gerada") else f"{'Filmagem' if new['tipo'] == 'video' else 'Foto'}: {new['titulo'][:60]}", 17, color=page.SOFT, x=615, width=size[0])
         for note in new["avisos"]:
-            page.text(note, 22, color=page.RED)
+            page.text(note, 22, color=page.RED, x=615, width=size[0])
         page.y += 22
     return page.save(folder / "trocas.png")
 
