@@ -44,7 +44,9 @@ Tem tema aberto: bicho, céu, corpo e mar cabem no mesmo personagem, que já tev
 **1. Nome:** `Turma do Polvo` · **Identificador:** `@turmadopolvo`
 
 - YouTube: o endereço @turmadopolvo não existia em 31/12/2026. Parecido: "Turma do polvinho" (3 inscritos).
-- Marca: nome novo sem busca na internet. **Base do INPI: NÃO CONFERIDO.**
+- Marca: **INPI conferido em 31/12/2026** (base até 29/12): "Turma do Polvo" não aparece, nem na busca exata nem por radical, em todas as classes. Isso não garante registro, porque o INPI faz a própria análise. Pedido próximo na classe 41: "Otto - O Polvo Sabido" (942630009, em exame); por isso, não usar "Oito" como nome do canal nem na marca.
+- YouTube, busca de canais no mesmo dia: existe "Turma do Polvo Pike" (`@TurmaDoPike`), infantil, com 7 vídeos de 0 a 18 visualizações. Não achamos marca "Polvo Pike" no INPI. Risco: confusão; usar desenho e cores próprios.
+- Registro, se o Founder quiser: [R$ 880 por classe, ou R$ 440 com desconto](https://www.gov.br/inpi/pt-br/servicos/custos-e-pagamento/NovaTabeladeRetribuiesINPI_MARCAS_Final_20_dez_25.pdf), com descrição pré-aprovada. Não é exigido para abrir o canal. Nenhum gasto autorizado.
 
 **2. Descrição**
 
