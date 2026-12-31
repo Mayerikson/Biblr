@@ -18,10 +18,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from . import firme, revisor
+from . import corpo, firme, revisor
 from .texto import AGENT, ask, get_json
 
 W, H = 1920, 1080
+REDESENHOS = 2   # vezes que um desenho com corpo defeituoso é refeito
 THIRD_PARTY = re.compile(r"courtesy|copyright|©|getty|\bESA\b|\bJAXA\b|shutterstock|all rights reserved", re.I)
 BAD_TITLE = re.compile(r"\b(diagram|chart|map|logo|schematic|poster|stamp|coat of arms|flag|icon|painting|drawing|engraving|illustration|screenshot|interview|briefing|"
                        r"press conference|podcast|lecture|this week|episode|trailer|live)\b", re.I)
@@ -488,19 +489,54 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
     return {**row, "baixado_de": row["arquivo"], "trecho": n, "origem": "acervo", "arquivo": final.name, "sha256": hashlib.sha256(final.read_bytes()).hexdigest(), "olhadas": seen}
 
 
-def draw(script: dict, n: int, folder: Path, server: str = "http://127.0.0.1:7860", tries: int = 2) -> dict:
-    """Sem cena real, desenha com o FLUX.2 klein local do Estúdio. Fica marcada como gerada."""
-    part, target, views = script["trechos"][n], folder / f"trecho-{n:02d}.png", []
+def draw(script: dict, n: int, folder: Path, server: str = "http://127.0.0.1:7860", tries: int = 2, body=corpo.conferir) -> dict:
+    """Sem cena real, desenha com o FLUX.2 klein local do Estúdio. Fica marcada como gerada.
+
+    Desenho com corpo defeituoso é refeito, no máximo duas vezes. Desenho só feio continua com uma segunda chance, como antes.
+    """
+    part, target, views, kept = script["trechos"][n], folder / f"trecho-{n:02d}.png", [], None
     prompt = f"{part['mostrar']}. {STYLE}"
-    for seed in range(tries):
-        body = {"prompt": prompt, "steps": 4, "width": 1152, "height": 640, "cfg_scale": 1, "seed": 11 + n * 10 + seed}
-        request = urllib.request.Request(server + "/sdapi/v1/txt2img", json.dumps(body).encode(), {"Content-Type": "application/json"})
+    for seed in range(1 + REDESENHOS):
+        request = {"prompt": prompt, "steps": 4, "width": 1152, "height": 640, "cfg_scale": 1, "seed": 11 + n * 10 + seed}
+        request = urllib.request.Request(server + "/sdapi/v1/txt2img", json.dumps(request).encode(), {"Content-Type": "application/json"})
         with urllib.request.urlopen(request, timeout=2400) as reply:
-            target.write_bytes(base64.b64decode(json.loads(reply.read())["images"][0].split(",")[-1]))
-        view = approve(part, script["tema"], target)
-        views.append(view)
-        print(f"trecho {n + 1} gerada {view}", flush=True)
-        if accepted(view):
+            data = base64.b64decode(json.loads(reply.read())["images"][0].split(",")[-1])
+        target.write_bytes(data)
+        view, checked = approve(part, script["tema"], target), body(target)
+        views.append(view | {"corpo": {k: checked[k] for k in ("situacao", "motivos")}})
+        print(f"trecho {n + 1} gerada {view} corpo: {checked['situacao']} {checked['motivos']}", flush=True)
+        sound = checked["situacao"] != corpo.DEFEITO
+        if sound or kept is None or not kept[3]:   # um desenho inteiro nunca é trocado por um defeituoso
+            kept = (data, view, checked, sound)
+        if sound and (accepted(view) or sum(v["corpo"]["situacao"] != corpo.DEFEITO for v in views) >= tries):
             break
-    return {"trecho": n, "origem": "gerada", "tipo": "image", "arquivo": target.name, "sha256": hashlib.sha256(target.read_bytes()).hexdigest(), "situacao": "GENERATED",
-            "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0", "modelo": "FLUX.2-klein-4B Q4_0", "aprovada": accepted(views[-1]), "vistas": views}
+    data, view, checked, sound = kept
+    target.write_bytes(data)
+    return {"trecho": n, "origem": "gerada", "tipo": "image", "arquivo": target.name, "sha256": hashlib.sha256(data).hexdigest(), "situacao": "GENERATED",
+            "licenca": "imagem gerada; FLUX.2 klein 4B, Apache-2.0", "modelo": "FLUX.2-klein-4B Q4_0", "aprovada": sound and accepted(view), "vistas": [*views, view], "corpo": checked}
+
+
+def reservas(script: dict, options: list[list[dict]], n: int, kind: str) -> tuple[dict, list[dict]]:
+    """Filmagem ou foto real do mesmo bicho que sobrou das outras cenas. Cada cena olha uma parte da lista, para duas não escolherem a mesma."""
+    wanted = revisor.bichos(kind) & revisor.assunto(script)
+    chosen, rows = {o[0]["id"] for o in options if o and (o[0].get("aprovada") or len(o) == 1)}, {}
+    for row in (r for o in options for r in o):
+        if wanted and not row.get("gerada") and row["id"] not in chosen and revisor.bichos(f"{row.get('titulo')} . {row.get('descricao')}") & wanted:
+            rows.setdefault(row["id"], {k: v for k, v in row.items() if k != "aprovada"})
+    found = sorted(rows.values(), key=lambda r: r["tipo"] != "video")
+    part = script["trechos"][n] | {"mostrar": f"A real {kind}, whole animal, in any natural pose", "fala": f"(qualquer fala)"}
+    return part, found[n % len(options)::len(options)][:5]
+
+
+def cobrir(script: dict, options: list[list[dict]], n: int, folder: Path, need: float, drawn: dict) -> dict:
+    """O desenho continuou com defeito: usa cena real do acervo. Sem nenhuma, devolve o desenho, e a montagem para até o Founder decidir."""
+    if not corpo.defeito(drawn):
+        return drawn
+    part, rows = reservas(script, options, n, str((drawn["corpo"]["olhares"] or [{}])[0].get("kind") or ""))
+    parts = [part if k == n else p for k, p in enumerate(script["trechos"])]
+    real = pick({**script, "trechos": parts}, [rows if k == n else [] for k in range(len(options))], n, folder, need) if rows else {"origem": "gerar"}
+    if real["origem"] == "gerar":
+        return drawn
+    if drawn["arquivo"] != real["arquivo"]:
+        (folder / drawn["arquivo"]).unlink(missing_ok=True)
+    return real | {"no_lugar_do_desenho": corpo.defeito(drawn)}

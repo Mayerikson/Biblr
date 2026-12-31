@@ -9,7 +9,7 @@ import base64
 import io
 from pathlib import Path
 
-from . import revisor
+from . import revisor, texto
 
 OK, DEFEITO, SEM_CORPO, NAO_CONFERIDO = "OK", "DEFEITO", "SEM CORPO", "NÃO CONFERIDO"
 AVES = {"coruja", "aguia", "corvo", "pinguim", "flamingo", "pato", "galinha", "papagaio", "beija-flor"}
@@ -74,7 +74,21 @@ def cortado(body: list[float]) -> bool:
     return min(body[:2]) <= BORDA or max(body[2:]) >= 1000 - BORDA
 
 
-def conferir(path: Path, ask) -> dict:
+def perguntar(question: str, image: str) -> dict | None:
+    try:
+        seen = texto.ask(question, 0, [image], 700)
+    except RuntimeError:
+        return None
+    return seen if isinstance(seen, dict) else None
+
+
+def defeito(row: dict | None) -> str:
+    """O que há de errado num desenho já conferido, em português, ou vazio."""
+    seen = (row or {}).get("corpo") or {}
+    return ", ".join(seen["motivos"]) if seen.get("situacao") == DEFEITO else ""
+
+
+def conferir(path: Path, ask=perguntar) -> dict:
     """`ask(pergunta, imagem)` devolve o JSON da IA, ou None se ela não respondeu."""
     first = ask(PARTES, imagem(path))
     if not isinstance(first, dict) or not first.get("kind"):
