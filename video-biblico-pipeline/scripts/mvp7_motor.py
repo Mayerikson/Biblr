@@ -13,6 +13,7 @@
     python scripts/mvp7_motor.py desenhar PASTA --parte 0/6
     python scripts/mvp7_motor.py montar PASTA             # o revisor reprova animal errado e excesso de imagem parada
     python scripts/mvp7_motor.py revisar PASTA_COM_DOSSIE # confere um vídeo que já existe
+    python scripts/mvp7_motor.py criticar PASTA           # crítico: folha ou vídeo final. Com --lacrar, guarda o resultado até a nota
 
 Nada é publicado. A nota do vídeo é do Founder.
 """
@@ -133,7 +134,7 @@ def assemble(folder: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("etapa", choices=("previa", "ilustrar", "roteiro", "storyboard", "trocar", "desenhar-troca", "aprovar", "resumo", "voz", "buscar", "cenas", "desenhar", "montar", "revisar"))
+    parser.add_argument("etapa", choices=("previa", "ilustrar", "roteiro", "storyboard", "trocar", "desenhar-troca", "aprovar", "resumo", "voz", "buscar", "cenas", "desenhar", "montar", "revisar", "criticar"))
     parser.add_argument("pasta", type=Path)
     parser.add_argument("--tema", default="")
     parser.add_argument("--jeito", choices=("misterio", "mito", "analogia"), default="misterio", help="jeito de contar a história")
@@ -144,6 +145,7 @@ def main() -> int:
     parser.add_argument("--origem", default="", help="execução que gerou a folha, para o registro da troca")
     parser.add_argument("--desde", type=int, default=0, help="hora de início da etapa, em segundos, para medir o tempo")
     parser.add_argument("--execucao", default="", help="número da execução, para as instruções do resumo")
+    parser.add_argument("--lacrar", action="store_true", help="guarda o parecer do crítico sem mostrar, até o Founder dar a nota")
     parser.add_argument("--zonos", type=Path)
     parser.add_argument("--parte", default="0/1")
     parser.add_argument("--um-so", action="store_true", help="um animal só do começo ao fim (por enquanto, gato)")
@@ -188,6 +190,17 @@ def main() -> int:
         from vbp.motor import previa
         (folder / "resumo.md").write_text(previa.resumo(folder, (time.time() - args.desde) / 60 if args.desde else 0, args.execucao), encoding="utf-8")
         return 0
+    if args.etapa == "criticar":
+        from vbp.motor import critico
+        review = critico.criticar(folder)
+        if args.lacrar:
+            words = critico.lacrar(review, folder, args.origem)
+        else:
+            write(folder / "critica.json", review)
+            words = critico.relatorio(review, args.origem)
+        (folder / "critica.md").write_text(words, encoding="utf-8")
+        print(words)
+        return 0   # "NÃO PASSOU" é resposta, não falha da máquina
     if args.etapa == "revisar":
         # Confere um vídeo já pronto pelo dossiê: PASTA precisa ter dossie.json. O tempo por cena sai do trecho usado ou da média.
         from vbp.motor import revisor
