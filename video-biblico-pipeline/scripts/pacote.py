@@ -56,6 +56,8 @@ def pagina(out: Path, pack: dict, textos: dict, capas: dict | None) -> str:
             best, points = row["capa"] == capas["capa_recomendada"], row["pontos"]
             total = f'{points["total"]} de 100' if points["total"] is not None else "sem pontos completos"
             notes = "; ".join(f'{name} {round((points["criterios"][k]["medido"] or 0) + (points["criterios"][k]["julgado"] or 0), 1)}/{points["criterios"][k]["maximo"]}' for k, name in CRITERIOS.items())
+            if row["vetada"]:
+                total = "Barrada: não entra no pacote"
             parts.append(f'<div class="item{" sugerido" if best else ""}">' + ('<p class="selo">Sugerida pela IA</p>' if best else "")
                          + f'<strong>Capa {row["capa"]}</strong>{imagem(out / row["horizontal"]["arquivo"], "Capa " + str(row["capa"]))}<p class="leve">Imagem original (cena {e(row["cena"])}):</p>'
                          + imagem(out / row["original"], "Imagem original")
@@ -88,7 +90,7 @@ def textos(args, out: Path) -> None:
     gravar(out / "textos.json", data)
     for n, row in enumerate(data["titulos"], 1):
         print(f"{n}. {row['titulo']}")
-    print("descrição:", f"({data['descricao_origem']})", data["descricao"], "|", data["palavras_chave"], data["hashtags"])
+    print("descrição:", data["descricao"], "|", data["palavras_chave"], data["hashtags"])
     try:
         ideas = pacote.sugerir_capas(folder, data["titulos"][0]["titulo"], ler(out / "recortes.json"), pacote.recortes_prontos(out))
         gravar(out / "ideias.json", {"julgado_por": None, **ideas})
