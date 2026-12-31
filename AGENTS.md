@@ -41,7 +41,7 @@ Mandatory for every video of every MVP, channel, tool and agent, whether made by
   4. **Por que esta ferramenta:** choose in this order: a button or script without AI; a free tool; a smaller or included model; the strongest model only when the others fail the quality bar. Confirm that a free tool is free and works today before recommending it.
   5. **Como sei que terminou:** what appears on screen and what to bring back.
 
-  Prefer a fresh chat with a short handoff over a long one: rereading the conversation is most of the usage measured so far. Record in "Uso da IA" which tool was used, so the savings can be compared.
+  Start every instruction with ABA NOVA, MESMA ABA or SEM IA, and say why in one sentence. When a task ends, the subject changes or the chat was compacted, tell him to open a new chat and give the text to paste. Prefer a fresh chat with a short handoff over a long one: rereading the conversation is most of the usage measured so far. Record in "Uso da IA" which tool was used, so the savings can be compared.
 
 ## Required preflight and handoff
 
