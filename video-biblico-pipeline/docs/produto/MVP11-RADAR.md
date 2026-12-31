@@ -31,6 +31,18 @@ Falta o aceite do Founder. No reconhecimento, ICS e PIA não foram conferidos. C
 - **Serve para:** MVP7, que recebe o tema, e MVP13, que pode ligar o resultado à origem do tema.
 - **Próximo passo:** o Founder faz o merge e testa o botão na `main`.
 
+### Tarefa 2, 31/12/2026: não fechada, sem PR
+
+`scripts/conferir_tema.py` no ramo `lab/radar-conferir-tema`. À espera da decisão do Founder.
+
+- **Resultado:** obsidiana deu NÃO DEU PARA CONFERIR, 4 confirmadas (execução 52957998690). Céu vermelho deu SERVE COM RISCO, 8 confirmadas (52963816489). Dodô deu NÃO SERVE, na rodada anterior (52900331245).
+- **Qualidade:** sem nota. Pior defeito: a IA recusa filmagem boa. Na obsidiana, recusou o único vídeo de obsidiana olhado e três de lava. Conferido quadro a quadro.
+- **Aprendemos:** cada vídeo olhado consome cerca de 0,2 GB, e soltar o modelo devolve. Mínimo medido: 4,85 GB livres, sem parada. Sem soltar, a conta dá memória cheia perto do vídeo 28; as duas paradas com registro foram depois do 26 e do 29. Reforça a suspeita, não prova.
+- **Não funcionou:** olhar 36 vídeos no tempo. Foram 21 em 42 minutos de trabalho e 24 em 33. Com o título do arquivo na comparação, a IA aceita engano; sem ele, recusa filmagem boa.
+- **Uso da IA:** NÃO MEDIDO na construção. As conferências usam só modelo aberto no GitHub, a R$ 0.
+- **Serve para:** MVP7, que pode aproveitar a medida de memória.
+- **Próximo passo:** o Founder decide se passa a julgar as miniaturas.
+
 ## Fora daqui
 
 Escrever roteiro, mexer no motor, publicar, traduzir vídeo, calcular métrica com dado público do YouTube (a política proíbe) e copiar vídeo de concorrente.
