@@ -1,0 +1,39 @@
+name: Lab câmera do gato
+# Ramo de laboratório, não vai para a main. Reaproveita os arquivos da execução 52753286676; nenhuma imagem, voz ou música é gerada.
+on:
+  push:
+    branches: ["lab/camera-gato"]
+permissions:
+  contents: read
+  actions: read
+env: {ORIGEM: "52753286676"}
+jobs:
+  remontar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write   # cria um rascunho, visível só a quem tem acesso
+      actions: read
+    defaults:
+      run: {shell: bash, working-directory: video-biblico-pipeline}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v5
+        with: {name: roteiro, path: video-biblico-pipeline/pasta, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v5
+        with: {name: voz, path: video-biblico-pipeline/pasta/voz, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v5
+        with: {pattern: "cenas-*", merge-multiple: true, path: video-biblico-pipeline/pasta/cenas, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v5
+        with: {name: video, path: video-biblico-pipeline/antes, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
+          pip install -q numpy opencv-python-headless Pillow soundfile
+          python scripts/lab_camera_gato.py
+          python scripts/ficha_video.py criar depois/video.mp4 projeto=MVP7 metodo="motor do Biblr" idioma=pt-BR estilo_visual="cenas reais e imagens de IA" mudanca_testada="câmera calma"
+          cat depois/relatorio.md >> "$GITHUB_STEP_SUMMARY"
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release create "camera-gato-$GITHUB_RUN_ID" --draft --title "Gato com a câmera nova" --notes-file depois/relatorio.md depois/video.mp4 depois/antes-e-depois.mp4 depois/ficha.json depois/dossie.json depois/legendas.srt depois/camera.json
