@@ -12,6 +12,7 @@ Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.gi
 | `storyboard` | Em *origem*, o número da prévia que você aprovou | Uma folha com miniatura, fala, duração estimada e avisos de cada cena |
 | `trocar` (opcional) | Em *origem*, o número da folha; em *cenas*, os números das cenas ruins, como `3, 7` | A folha nova inteira e o antes e depois. Só as cenas pedidas podem mudar |
 | `video` | Em *origem*, o número da última folha que você aprovou | O vídeo, em rascunho |
+| `criticar` (opcional) | Em *origem*, o número de uma folha ou de um vídeo | PASSOU, NÃO PASSOU ou NÃO CONSEGUI CONFERIR, com a cena, o motivo e o que fazer |
 
 Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar. A folha aparece na página da execução e em Releases, como rascunho visível só para quem tem acesso. Nada é publicado. Se roteiro ou cenas mudarem depois da aprovação, voz, cenas e montagem não rodam (`vbp/motor/previa.py`). Cena aprovada não é trocada pela IA; só cai se não baixar inteira ou ficar tremida demais.
 
@@ -30,6 +31,8 @@ Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar.
 | 7. Revisor | Reprova o vídeo com animal errado, câmera tremida, troca de personagem (no modo de um animal só), mais de 40% de imagem parada ou mais de 6 s seguidos sem filmagem. Não monta o que reprovou | Código e Gemma 4 12B, sem contar à IA qual animal era esperado |
 | 8. Montagem | Câmera calma, legenda, trilha e volume. Foto se aproxima até 4% por cena, sempre no mesmo sentido; filmagem não recebe zoom; o corte não dá tranco | Python e FFmpeg |
 | 9. Conferência | Direitos, fala entendida no arquivo final e volume. Falha para o vídeo | Código |
+
+**Crítico** (`vbp/motor/critico.py`): não aprova, não troca e não monta nada. A folha leva cerca de 10 minutos; o vídeo, de 15 a 35. A IA descreve cada imagem sem saber o que era esperado, e só depois a descrição é comparada com a fala. Só reprova animal errado e personagem que muda; o resto avisa. É um ajudante: a decisão é do Founder. Marque *lacrar* para dar a nota antes de ver o resultado. As [regras, os limites e o primeiro teste](REGRAS-DO-CRITICO.md) dizem o que ainda não foi provado. O revisor da etapa 7 continua igual e barra a montagem por conta própria.
 
 ## Jeito de contar e ângulo
 
