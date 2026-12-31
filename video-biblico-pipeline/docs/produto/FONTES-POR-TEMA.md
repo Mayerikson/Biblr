@@ -52,6 +52,41 @@ Uma linha por fonte usada em cada vídeo. É isto que decide manter, trocar ou p
 | Céu vermelho, folha do MVP11 | Todas as fontes do radar | 36 olhadas ou tentadas | 7 | Nenhuma: sem vídeo | R$ 0 | sem nota |
 | Polvo e Lua | 3D do Sandeco | não se aplica | não se aplica | todas | R$ 0 em imagem | sem nota separada; os dois vídeos tiveram 4 |
 
+### Folhas de 31/12/2026 • MVP11
+
+[Critérios, páginas originais, autores, licenças e execuções](MVP11-FILMAGENS.md). Só houve pesquisa e leitura de quadros. Todas as linhas custaram R$ 0, sem produção, uso em vídeo ou nota do Founder. O Coverr ficou desligado.
+
+**Achadas** conta candidatas por fonte nos limites de cada consulta, antes de verificar se mostram a ação. **Vistas** conta as sequências que abriram. **Boas** conta só as aprovadas entre as vistas. Um traço significa que não houve amostra visual. O asterisco indica busca parcial. A Wikimedia ficou ocupada em parte das consultas. Falhas não entram como zero.
+
+| Pauta | Fonte | Achadas | Vistas | Boas |
+| --- | --- | ---: | ---: | ---: |
+| Coruja | Pixabay | 40 | 10 | 7 |
+| Coruja | Wikimedia | 26* | 23 | 10 |
+| Coruja | Internet Archive | 4 | 3 | 0 |
+| Coruja | NASA | 0 | — | — |
+| Arco-íris | Pixabay | 40 | 4 | 2 |
+| Arco-íris | Wikimedia | falhou | — | — |
+| Arco-íris | Internet Archive | 7 | 2 | 1 |
+| Arco-íris | NASA | 3 | 1 | 0 |
+| Trovão e raio | Pixabay | 40 | 3 | 2 |
+| Trovão e raio | Wikimedia | 16* | 3 | 1 |
+| Trovão e raio | Internet Archive | 15 | 1 | 0 |
+| Trovão e raio | NASA | 18 | 2 | 0 |
+| Flamingo | Pixabay | 40 | 5 | 5 |
+| Flamingo | Wikimedia | 9* | 3 | 1 |
+| Flamingo | Internet Archive | 0 | — | — |
+| Flamingo | NASA | 0 | — | — |
+| Vaga-lume | Pixabay | 1 | 1 | 0 |
+| Vaga-lume | Wikimedia | 11* | 5 | 0 |
+| Vaga-lume | Internet Archive | 0 | — | — |
+| Vaga-lume | NASA | 12 | 3 | 0 |
+| Gato que cai em pé | Pixabay | 39 | 10 | 0 |
+| Gato que cai em pé | Wikimedia | falhou | — | — |
+| Gato que cai em pé | Internet Archive | 0 | — | — |
+| Gato que cai em pé | NASA | 0 | — | — |
+
+Em arco-íris, três arquivos passaram de 120 MB. O mesmo ocorreu com dois de flamingo e um de vaga-lume. Um de raio não rendeu quadros. Por isso, das 50 tentativas nessas cinco pautas, 43 puderam ser avaliadas. As duas cópias de um mesmo plano nunca contam como duas boas.
+
 **Regra de corte:** com três temas medidos, a fonte que não entregou nenhuma cena boa sai da busca.
 
 ## Regra de entrada
