@@ -36,6 +36,7 @@ O Facebook está nos destinos aprovados do `BIBLR_AI_HANDOFF.md` desde o começo
 
 - **Voz com respiro:** cerca de 0,6 s entre frases e 0,85 s depois de pergunta. A criança precisa de tempo para pensar.
 - **Convite na tela:** botão "Inscreva-se" sendo apertado, junto com a fala. Em canal infantil, sem sino.
+- **Convite no meio, não só no fim (hipótese):** no fim, parte das pessoas já saiu. Testar falado no meio a partir do vídeo 3 e olhar na retenção se as pessoas saem nesse ponto.
 - **Em canal que não for infantil:** convite falado, botão, sino e "compartilhe", com um cursor clicando.
 
 A partir do segundo vídeo, iguais nos 12. A história, a piada e as cenas mudam sempre, para não parecer produção em massa.
