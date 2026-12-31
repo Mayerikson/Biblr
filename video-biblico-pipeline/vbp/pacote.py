@@ -742,7 +742,10 @@ def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, fal
     if size > MAX_DESCRICAO:
         issues.append(f"a descrição com os créditos tem {size} letras; o YouTube aceita {MAX_DESCRICAO}")
     rows = [r for r in capas_feitas["capas"] if not r["vetada"]] if capas_feitas else []
-    issues.append(CONFERIR_CAPA if rows else f"{SEM_CAPA}: {falha or 'não foi feita'}")
+    if not rows:
+        issues.append(f"{SEM_CAPA}: {falha or 'não foi feita'}")
+    elif not _corpo_ok(out, rows, _da_regua(rows)):
+        issues.append(CONFERIR_CAPA)
     if horarios:
         issues.append(ACEITAR_HORARIO)
     else:
@@ -763,7 +766,7 @@ def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, fal
 # --- Escolha e aprovação do Founder (tarefa 4). A conferência é a do MVP13: aqui só se registra --------------------
 
 APROVACAO = "aprovacao-pacote.json"      # só do MVP12: guarda o código do que o Founder viu. Não faz parte do contrato
-CONFERIR_CAPA = "conferir na imagem original se a capa tem defeito de corpo: a IA não aprova capa"
+CONFERIR_CAPA = "conferir na imagem original se a capa tem defeito de corpo: a régua não confirmou esta"
 ACEITAR_HORARIO = "horário: é só sugestão; aceite ou troque"
 CONFIRMAR_AVISO = "aviso de IA: sugerido como sim, porque há imagem gerada; confirme"
 CAMPOS = ("titulos", "titulo_escolhido", "capas", "capa_escolhida", "infantil", "aviso_ia", "horario_sugerido", "pendencias", "aprovado_em")
@@ -790,6 +793,13 @@ def _da_regua(rows: list[dict] | None) -> str | None:
     return next((r["horizontal"]["arquivo"] for r in rows or [] if r["capa"] == best), None)
 
 
+def _corpo_ok(out: Path, rows: list[dict] | None, name: str | None) -> bool:
+    """A régua conferiu esta mesma imagem e achou o corpo inteiro. Sem bicho reconhecido ou imagem trocada, alguém precisa olhar."""
+    row = next((r for r in rows or [] if r["horizontal"]["arquivo"] == name), None)
+    return bool(row and (row.get("corpo") or {}).get("situacao") == "OK" and (out / name).is_file()
+                and row["horizontal"].get("sha256") == sha256_file(out / name))
+
+
 def _tem_escolha(out: Path, pack: dict) -> bool:
     """O que o Founder já respondeu ou trocou. O que a régua escolheu sozinha não conta."""
     issues = pack.get("pendencias") or []
@@ -810,10 +820,11 @@ def trocar_capas(out: Path, rows: list[dict] | None) -> None:
     names = [r["horizontal"]["arquivo"] for r in rows or [] if not r["vetada"]]
     # capa vetada que não era a escolhida: a escolha fica, só a aprovação cai
     keep = pack["capa_escolhida"] if pack["capa_escolhida"] in names and rows is not None else None
-    checked = keep is not None and CONFERIR_CAPA not in pack["pendencias"]
+    chosen = keep or _da_regua(rows)
+    checked = (keep is not None and CONFERIR_CAPA not in pack["pendencias"]) or _corpo_ok(out, rows, chosen)
     if not checked:
         left.append(CONFERIR_CAPA if names else f"{SEM_CAPA}: " + ("todas foram barradas ou vetadas" if rows else "as capas estão sendo refeitas"))
-    pack |= {"capas": names, "capa_escolhida": keep or _da_regua(rows), "pendencias": left, "aprovado_em": None}
+    pack |= {"capas": names, "capa_escolhida": chosen, "pendencias": left, "aprovado_em": None}
     _gravar_pacote(out, pack)
     (out / APROVACAO).unlink(missing_ok=True)
 
@@ -836,8 +847,10 @@ def escolher(folder: Path, titulo: int | None = None, capa: int | None = None, i
             raise ValueError(f"a capa {capa} não está no pacote; há: {', '.join(pack['capas']) or 'nenhuma'}")
         if not (folder / name).is_file():
             raise ValueError(f"a imagem {name} não está na pasta")
-        if name != pack["capa_escolhida"] and CONFERIR_CAPA not in issues:
-            issues.append(CONFERIR_CAPA)
+        if name != pack["capa_escolhida"]:
+            path = folder / "capas.json"
+            rows = json.loads(path.read_text(encoding="utf-8"))["capas"] if path.is_file() else None
+            issues = [i for i in issues if i != CONFERIR_CAPA] + ([] if _corpo_ok(folder, rows, name) else [CONFERIR_CAPA])
         pack["capa_escolhida"] = name
     if capa_conferida:
         if not pack["capa_escolhida"]:

@@ -11,6 +11,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from test_pacote_escolha import ler, linhas, mudar, pasta, textos  # noqa: E402, F401
 
 from vbp import pacote  # noqa: E402
+from vbp.state import sha256_file  # noqa: E402
 
 POLVO = {"kind": "octopus", "body": [100, 400, 900, 900], "eyes": 1, "ears": 0, "muzzle": False, "head": None, "heads": 1, "legs": 5, "tails": 0, "merged": False}
 GATO = POLVO | {"kind": "cat", "ears": 2, "muzzle": True, "head": [120, 500, 300, 700], "legs": 4, "tails": 1}
@@ -59,7 +60,7 @@ def julgada(folder, looks, tipo="foco"):
     for n in (1, 2, 3):
         Image.new("RGB", (1280, 720), (n * 60, 40, 90)).save(folder / f"capa-{n}.jpg")
         rows.append({"capa": n, "quadro": float(n), "texto": "Sangue azul", "vetada": False, "avisos": [], "pontos": {}, "tipo": tipo, "original": f"original-{n}.jpg",
-                     "horizontal": facts | {"arquivo": f"capa-{n}.jpg"}})
+                     "horizontal": facts | {"arquivo": f"capa-{n}.jpg", "sha256": sha256_file(folder / f"capa-{n}.jpg")}})
     mudar(folder, "capas.json", capas=rows, rodada=1)
     (folder / "recortes.json").write_text(json.dumps([{"quadro": float(n), "recusada": None} for n in (1, 2, 3)]), encoding="utf-8")
     grades, seen = iter([7, 9, 5]), iter(looks)
@@ -73,6 +74,7 @@ def test_defect_and_doubt_eliminate_even_the_highest_score(pasta):  # noqa: F811
     assert data["capa_recomendada"] == 1 and not data["nenhuma_passou"]
     pack = ler(pasta)
     assert pack["capas"] == ["capa-1.jpg"] and pack["capa_escolhida"] == "capa-1.jpg" and pack["aprovado_em"] is None
+    assert pacote.CONFERIR_CAPA not in pack["pendencias"]      # corpo conferido pela régua
     assert [r["recusada"] is None for r in ler(pasta, "recortes.json")] == [True, False, False]      # a cena ruim não volta
 
 
@@ -120,3 +122,13 @@ def test_a_vetoed_cover_without_points_does_not_stop_the_rule():
     rows = linhas(2)
     rows[0]["pontos"]["total"], rows[2]["pontos"]["total"] = 60, 70
     assert pacote.recomendar(rows) == 3
+
+
+def test_cover_without_a_known_animal_or_swapped_still_needs_eyes(pasta):  # noqa: F811
+    julgada(pasta, [POLVO, {"kind": "none"}, POLVO])
+    assert ler(pasta)["capa_escolhida"] == "capa-2.jpg" and pacote.CONFERIR_CAPA in ler(pasta)["pendencias"]
+    pacote.escolher(pasta, capa=1)
+    assert pacote.CONFERIR_CAPA not in ler(pasta)["pendencias"]
+    (pasta / "capa-3.jpg").write_bytes(b"outra")
+    pacote.escolher(pasta, capa=3)
+    assert pacote.CONFERIR_CAPA in ler(pasta)["pendencias"]
