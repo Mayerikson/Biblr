@@ -254,7 +254,7 @@ jobs:
       - name: Guardar a voz compilada
         id: guardado
         uses: actions/cache/restore@v4
-        with: {path: video-biblico-pipeline/zonos, key: "zonos-${{ env.ZONOS }}"}
+        with: {path: video-biblico-pipeline/zonos, key: "zonos-geral-${{ env.ZONOS }}"}
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg cmake > /dev/null
           pip install -q numpy soundfile praat-parselmouth faster-whisper huggingface_hub
@@ -266,11 +266,12 @@ jobs:
           git fetch -q --depth 1 origin "$ZONOS" && git checkout -q FETCH_HEAD
           git submodule update -q --init --depth 1 servers/ggml/ggml third_party/zyphra-textnorm
           cd servers/ggml
-          cmake -B build -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build -j4 2>&1 | tail -2
+          # o programa guardado roda em outra máquina: sem GGML_NATIVE=OFF ele só serve ao processador que o compilou (SIGILL na 52998952967)
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF > /dev/null && cmake --build build -j4 2>&1 | tail -2
           hf download Zyphra/ZONOS3-Mini gguf/backbone-ptq.gguf gguf/zac.gguf --local-dir . > /dev/null
       - if: steps.guardado.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
-        with: {path: video-biblico-pipeline/zonos, key: "zonos-${{ env.ZONOS }}"}
+        with: {path: video-biblico-pipeline/zonos, key: "zonos-geral-${{ env.ZONOS }}"}
       - run: python scripts/mvp7_motor.py voz pasta --zonos zonos/servers/ggml
       - uses: actions/upload-artifact@v4
         with: {name: voz, path: video-biblico-pipeline/pasta/voz, retention-days: 14}
