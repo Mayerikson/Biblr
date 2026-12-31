@@ -41,15 +41,18 @@ def privado(url, headers):
 def resposta(url, params, key, cache=None, *, get=privado):
     """A chave só entra no pedido em memória. Nunca cachear erros ou credenciais refletidas."""
     query = url + "?" + urllib.parse.urlencode(params)
+    cached = False
     if cache is not None:
         cache.mkdir(mode=0o700, parents=True, exist_ok=True)
         path = cache / (hashlib.sha256(query.encode()).hexdigest() + ".json")
         for old in cache.glob("*.json"):
             if not 0 <= time.time() - old.stat().st_mtime < DIA:
                 old.unlink(missing_ok=True)
-        if path.is_file():
-            return json.loads(path.read_text(encoding="utf-8"))
-        data = get(query + "&" + urllib.parse.urlencode({"key": key}), {})
+        cached = path.is_file()
+        if cached:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        else:
+            data = get(query + "&" + urllib.parse.urlencode({"key": key}), {})
     else:
         data = get(query, {"x-api-key": key})
     raw = json.dumps(data, ensure_ascii=False)
@@ -57,7 +60,7 @@ def resposta(url, params, key, cache=None, *, get=privado):
         raise ValueError
     if data.get("error") or not isinstance(data.get("total"), int) or (data["total"] and not data["hits"]):
         raise ValueError
-    if cache is not None:
+    if cache is not None and not cached:
         tmp = path.with_suffix(".tmp")
         tmp.write_text(raw, encoding="utf-8")
         tmp.replace(path)
@@ -93,7 +96,8 @@ def pixabay(term, lang, key, cache, *, get=privado):
 def coverr(term, key, *, get=privado):
     params = dict(query=term, urls="true", page_size=20, filter="is_premium:false,is_vertical:false,is_ai_generated:false")
     for item in resposta("https://api.coverr.co/videos", params, key, get=get)["hits"]:
-        if item.get("is_premium") is not False or item.get("is_ai_generated") is not False:
+        # O filtro da API é obrigatório. A resposta documentada pode omitir esses dois campos.
+        if item.get("is_premium", False) is not False or item.get("is_ai_generated", False) is not False:
             continue
         w, h = item["max_width"], item["max_height"]
         if hd(w, h):

@@ -98,17 +98,13 @@ jobs:
     name: Conferir filmagens sem motor
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/codex/mvp11-folha-multifonte' &&
-      contains(github.event.head_commit.message, '[folha-canal]'))
+      contains(github.event.head_commit.message, '[folha-pix]'))
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 2
       matrix:
         include:
-          - {id: arco, q: "rainbow;arco-íris"}
-          - {id: raio, q: "lightning;thunderstorm;raio tempestade"}
-          - {id: flamingo, q: "flamingo;flamingos"}
-          - {id: vaga, q: "fireflies;firefly;vaga-lume"}
-          - {id: gato, q: "cat landing;cat righting reflex;cat lands on feet;gato cai em pé"}
+          - {id: pix, q: "owl"}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -138,7 +134,7 @@ jobs:
           extra=()
           if [[ "$COVERR" == true ]]; then extra+=(--coverr); fi
           python scripts/folha_filmagens.py --saida "$RUNNER_TEMP/folha" --cache "$RUNNER_TEMP/pixabay" \
-            --buscas="$BUSCAS" --idioma="$IDIOMA" --confirm-network "${extra[@]}"
+            --fonte Pixabay --buscas="$BUSCAS" --idioma="$IDIOMA" --confirm-network "${extra[@]}"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

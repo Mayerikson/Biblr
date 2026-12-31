@@ -147,7 +147,7 @@ def coletar(source, request):
     return rows, {"estado": status, "achadas": len(rows) if rows or not gaps else None, "avisos": gaps}
 
 
-def juntar(queries, lang, cache, coverr=False):
+def juntar(queries, lang, cache, coverr=False, somente=None):
     """Uma busca no Pixabay por tema, sem paginação, mesmo quando há sinônimos."""
     pix = os.environ.pop("PIXABAY_API_KEY", "").strip()
     cov = os.environ.pop("COVERR_API_KEY", "").strip()
@@ -165,6 +165,11 @@ def juntar(queries, lang, cache, coverr=False):
         sources["Coverr"] = lambda g: fontes.coverr(queries[0], cov)
     else:
         status["Coverr"] = {"estado": "sem chave" if coverr else "desligado", "achadas": None}
+    if somente:
+        sources = {k: v for k, v in sources.items() if k == somente}
+        status = {k: v for k, v in status.items() if k == somente}
+    for name, info in status.items():
+        log(name, info["estado"])
     rows = []
     with ThreadPoolExecutor(max_workers=5) as pool:
         jobs = {pool.submit(coletar, name, request): name for name, request in sources.items()}
@@ -292,11 +297,11 @@ def olhar(row, folder, get=baixar):
         light.unlink(missing_ok=True)
 
 
-def montar(queries, folder, lang, cache, limit, coverr, seen=()):
+def montar(queries, folder, lang, cache, limit, coverr, seen=(), somente=None):
     (folder / "detalhe").mkdir(parents=True)
     work = folder / "trabalho"
     work.mkdir()
-    rows, status = juntar(queries, lang, cache, coverr)
+    rows, status = juntar(queries, lang, cache, coverr, somente)
     sample = amostra([r for r in rows if r["id"] not in seen], queries, limit)
     strips = []
     for n, row in enumerate(sample, 1):
@@ -322,11 +327,15 @@ def montar(queries, folder, lang, cache, limit, coverr, seen=()):
         entry["folha"] = opened or None
     data = {"buscas": queries, "fontes": status, "ids": [r["id"] for r in rows], "videos": [{k: v for k, v in r.items() if k in fields} for r in sample]}
     (folder / "filmagens.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    lines = ["# Folha de quadros", "", f"{len(strips)} sequências para revisão visual. Nenhuma aprovação automática.", ""]
+    summary = f"{len(strips)} sequências para revisão visual." if strips else "Sem quadros para conferir. Consulte o estado das fontes."
+    lines = ["# Folha de quadros", "", summary, ""]
     for name, entry in sorted(status.items()):
         count = entry["achadas"]
         value = "sem medição" if count is None else f"{count} candidatas"
-        lines.append(f"- {name} — {entry['estado']} · {value}. " + ", ".join(entry.get("avisos", [])))
+        notes = list(entry.get("avisos", []))
+        if entry.get("falhas_de_leitura"):
+            notes.append("falha de leitura nos itens " + ", ".join(map(str, entry["falhas_de_leitura"])))
+        lines.append(f"- {name} — {entry['estado']} · {value}. " + ", ".join(notes))
     lines += ["", "| Nº | Fonte | Autor | Resolução | Licença | Leitura |", "|---|---|---|---|---|---|"]
     for row in sample:
         author = re.sub(r"[|<>\[\]]", " ", row["autor"])
@@ -344,6 +353,8 @@ def main(argv=None):
     parser.add_argument("--cache", type=Path, default=Path.home() / ".cache/biblr-pixabay")
     parser.add_argument("--limite", type=int, default=10)
     parser.add_argument("--anterior", type=Path, help="filmagens.json da mesma pauta para pular itens já vistos")
+    parser.add_argument("--fonte", choices=("Pixabay", "Wikimedia", "NASA", "Internet Archive", "Coverr"),
+                        help="medir só esta fonte, por exemplo quando a chave chegar depois")
     parser.add_argument("--coverr", action="store_true")
     parser.add_argument("--confirm-network", action="store_true")
     args = parser.parse_args(argv)
@@ -351,11 +362,13 @@ def main(argv=None):
     if not (1 <= len(queries) <= 4 and all(len(q) <= 100 for q in queries) and 1 <= args.limite <= 36
             and args.confirm_network and not args.saida.exists() and not args.cache.resolve().is_relative_to(args.saida.resolve())):
         parser.error("informe 1 a 4 termos, limite de 1 a 36, --confirm-network, saída nova e cache separado")
+    if args.fonte == "Coverr" and not args.coverr:
+        parser.error("Coverr requer também --coverr")
     seen = set()
     if args.anterior:
         previous = json.loads(args.anterior.read_text(encoding="utf-8"))
         seen = {v["id"] for v in previous["videos"] if not v.get("problema")}
-    data = montar(queries, args.saida, args.idioma, args.cache, args.limite, args.coverr, seen)
+    data = montar(queries, args.saida, args.idioma, args.cache, args.limite, args.coverr, seen, args.fonte)
     return 0 if any(s["achadas"] is not None for s in data["fontes"].values()) else 1
 
 

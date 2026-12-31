@@ -169,3 +169,25 @@ class Folha(unittest.TestCase):
         _, status = folha.coletar("Internet Archive", lambda g: fontes.archive(["owl"], g, get))
         self.assertIsNone(status["achadas"])
         self.assertIn("TimeoutError", status["avisos"][0])
+
+    def test_cache_invalido_nao_vira_zero(self):
+        get = lambda *_: {"total": 1, "hits": [hit(1)]}
+        list(fontes.pixabay("owl", "en", "chave-teste", self.folder, get=get))
+        file, = self.folder.iterdir()
+        file.write_text('{"error":"sem acesso","hits":[],"total":0}')
+        _, status = folha.coletar("Pixabay", lambda _: fontes.pixabay(
+            "owl", "en", "chave-teste", self.folder, get=get))
+        self.assertEqual(status["estado"], "falhou")
+        self.assertIsNone(status["achadas"])
+
+    def test_todas_indisponiveis_deixa_relatorio_e_falha(self):
+        states = {"Wikimedia": {"estado": "falhou", "achadas": None},
+                  "Pixabay": {"estado": "sem chave", "achadas": None}}
+        with patch.object(folha, "juntar", return_value=([], states)):
+            code = folha.main(["--saida", str(self.folder / "saida"), "--buscas", "coruja;owl",
+                               "--idioma", "pt", "--confirm-network"])
+        self.assertEqual(code, 1)
+        page = (self.folder / "saida/folha.md").read_text(encoding="utf-8")
+        self.assertIn("Wikimedia — falhou", page)
+        self.assertIn("Pixabay — sem chave", page)
+        self.assertNotIn("0 candidatas", page)
