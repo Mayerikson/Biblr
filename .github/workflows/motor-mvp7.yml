@@ -127,7 +127,7 @@ jobs:
     name: Storyboard
     needs: [roteiro, busca]
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 180   # além de olhar as miniaturas, baixa e mede cada arquivo
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
@@ -135,9 +135,13 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/download-artifact@v5
         with: {name: busca, path: video-biblico-pipeline/pasta}
-      - run: bash scripts/studio-setup.sh base llm
+      - run: |
+          pip install -q numpy opencv-python-headless
+          bash scripts/studio-setup.sh base llm
         env: {OLLAMA_CONTEXT_LENGTH: "8192"}
-      - run: python scripts/mvp7_motor.py storyboard pasta
+      - run: |
+          python scripts/mvp7_motor.py storyboard pasta
+          python scripts/mvp7_motor.py provar pasta
       - run: |
           python scripts/mvp7_motor.py resumo pasta --desde "${{ needs.roteiro.outputs.inicio }}" --execucao "$GITHUB_RUN_ID"
           cat pasta/resumo.md >> "$GITHUB_STEP_SUMMARY"
@@ -162,6 +166,7 @@ jobs:
       - name: Preparar a IA local
         run: |
           (pip install -q --target "$RUNNER_TEMP/olhos" Pillow transformers sentencepiece protobuf torch torchvision --extra-index-url https://download.pytorch.org/whl/cpu; echo $? > "$RUNNER_TEMP/olhos.fim") > "$RUNNER_TEMP/olhos.log" 2>&1 &
+          pip install -q numpy opencv-python-headless
           bash scripts/studio-setup.sh base llm
           while [ ! -f "$RUNNER_TEMP/olhos.fim" ]; do sleep 2; done
           [ "$(cat "$RUNNER_TEMP/olhos.fim")" = 0 ] || { tail -5 "$RUNNER_TEMP/olhos.log"; exit 1; }
@@ -171,6 +176,8 @@ jobs:
         run: |
           PYTHONPATH="$RUNNER_TEMP/olhos" python scripts/mvp7_motor.py trocar pasta --cenas "$CENAS" --origem "$ORIGEM" --pedido "$PEDIDO"
           python3 -c "import json;print('desenhar=%s' % str(bool(json.load(open('pasta/storyboard.json'))['trocas'][-1]['desenhar'])).lower())" >> "$GITHUB_OUTPUT"
+      - name: Conferir os arquivos da folha
+        run: python scripts/mvp7_motor.py provar pasta   # antes do desenho, que ocupa a memória da máquina
       - name: Desenhar as que ficaram sem filmagem
         if: steps.troca.outputs.desenhar == 'true'
         run: |
@@ -180,6 +187,7 @@ jobs:
           OLLAMA_KEEP_ALIVE=0 OLLAMA_CONTEXT_LENGTH=8192 nohup ollama serve > /tmp/ollama.log 2>&1 &   # solta a memória: o desenho usa a mesma máquina
           bash scripts/studio-setup.sh images
           python scripts/mvp7_motor.py desenhar-troca pasta
+          python scripts/mvp7_motor.py provar pasta
       - name: Resumir
         id: fim
         run: |
@@ -214,7 +222,7 @@ jobs:
     name: Registrar a aprovação do storyboard
     if: inputs.etapa == 'video'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Recusar folha que já foi trocada
         working-directory: ${{ github.workspace }}
@@ -234,6 +242,7 @@ jobs:
       - uses: actions/download-artifact@v5
         with: {name: storyboard, path: video-biblico-pipeline/pasta, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
       - run: |
+          pip install -q numpy opencv-python-headless Pillow
           python scripts/mvp7_motor.py aprovar pasta --por "$GITHUB_ACTOR"
           rm -rf pasta/miniaturas
       - uses: actions/upload-artifact@v4
@@ -276,47 +285,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: voz, path: video-biblico-pipeline/pasta/voz, retention-days: 14}
 
-  cenas:
-    name: Escolha de cenas
-    needs: voz
-    runs-on: ubuntu-24.04
-    timeout-minutes: 150
-    strategy:
-      fail-fast: false
-      matrix: {parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]}
-    steps:
-      - uses: actions/checkout@v5
-        with: {persist-credentials: false}
-      - uses: actions/setup-python@v6
-        with: {python-version: "3.12"}
-      - uses: actions/download-artifact@v5
-        with: {name: roteiro, path: video-biblico-pipeline/pasta}
-      - uses: actions/download-artifact@v5
-        with: {name: voz, path: video-biblico-pipeline/pasta/voz}
-      - name: Este trecho existe?
-        id: ha
-        run: python3 -c "import json;print('sim=%s' % str(${{ matrix.parte }} < len(json.load(open('pasta/roteiro.json'))['trechos'])).lower())" >> "$GITHUB_OUTPUT"
-      - if: steps.ha.outputs.sim == 'true'
-        run: |
-          pip install -q numpy opencv-python-headless
-          bash scripts/studio-setup.sh base eyes
-      - if: steps.ha.outputs.sim == 'true'
-        run: python scripts/mvp7_motor.py cenas pasta --parte "${{ matrix.parte }}/17"
-      - name: Desenhar o que não existe em acervo
-        if: steps.ha.outputs.sim == 'true'
-        run: |
-          if grep -lq '"origem": "gerar"' pasta/cenas/trecho-*.json; then
-            sudo systemctl stop ollama 2>/dev/null || true
-            bash scripts/studio-setup.sh images
-            python scripts/mvp7_motor.py desenhar pasta --parte "${{ matrix.parte }}/17"
-          fi
-      - uses: actions/upload-artifact@v4
-        if: steps.ha.outputs.sim == 'true'
-        with: {name: "cenas-${{ matrix.parte }}", path: video-biblico-pipeline/pasta/cenas, retention-days: 14}
-
   montagem:
     name: Montagem e conferência
-    needs: cenas
+    needs: voz
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -328,8 +299,6 @@ jobs:
         with: {name: roteiro, path: video-biblico-pipeline/pasta}
       - uses: actions/download-artifact@v5
         with: {name: voz, path: video-biblico-pipeline/pasta/voz}
-      - uses: actions/download-artifact@v5
-        with: {pattern: "cenas-*", merge-multiple: true, path: video-biblico-pipeline/pasta/cenas}
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q numpy opencv-python-headless Pillow soundfile faster-whisper
