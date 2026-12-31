@@ -737,4 +737,4 @@ def test_video_montado_nao_da_tranco_no_corte(tmp_path):
         frames.append(cv2.cvtColor(got[1][:700], cv2.COLOR_BGR2GRAY).astype(np.float32))
     cut = done["cortes"][1]
     change = [float(np.abs(b - a).mean()) for a, b in zip(frames[cut:cut + 14], frames[cut + 1:cut + 15])]
-    assert max(change[:3]) < 1.5 * float(np.median(change[8:]))   # logo depois do corte, a imagem muda no mesmo passo do resto da cena
+    assert max(change[:3]) < 3 * float(np.median(change[8:]))   # mesmo passo do resto da cena; o tranco antigo dava 19 vezes, e a compressão oscila até 1,5
