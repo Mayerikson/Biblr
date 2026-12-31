@@ -117,7 +117,7 @@ A ordem é a mesma, mas isso não é prova independente: quem julgou já conheci
 | ICS | Só orientação para criativos e definição de CTR | Nada a reaproveitar |
 | PIA | Nada sobre capa | Nada |
 
-## Tarefa 2: título e textos sem o Claude, à espera do Founder
+## Tarefa 2: título e textos sem o Claude
 
 O Gemma 4 12B (`gemma4:12b`, Apache 2.0), grátis e rodando na máquina do GitHub, lê o `dossie.json`, escreve e se confere numa segunda pergunta. O código barra o que consegue provar. O Founder aprova.
 
@@ -152,7 +152,11 @@ Sai `pacote.json`, no contrato `biblr.pacote.v1`, e `pagina.html`, com a imagem 
 
 **Resultado com gato e polvo:** cinco títulos cada, sem promessa falsa na leitura feita pelo Claude; 12 créditos no polvo e 1 no gato. No ensaio do MVP13, faltam só decisões do Founder; uma cópia com escolhas de exemplo deu PRONTO.
 
-**Capas, na segunda e última tentativa:** duas válidas por vídeo; a terceira foi barrada por frase falsa ("Vê tudo" e "Só rasteja"). A trava dessas palavras veio depois. Falta uma rodada em que o Gemma, já com ela, entregue três capas válidas, e falta a nota do Founder.
+**Capas, na segunda e última tentativa:** duas válidas por vídeo; a terceira foi barrada por frase falsa ("Vê tudo" e "Só rasteja"). A trava dessas palavras veio depois. Falta uma rodada em que o Gemma, já com ela, entregue três capas válidas.
+
+**Notas do Founder para as capas do Gemma:** gato 1, nota 4; gato 3, nota 2; polvo 1, nota 3; polvo 2, nota 4. Os dois vídeos têm uma capa com nota 4. No polvo, a IA sugeriu a 1 (83,3) e o Founder deu nota maior à 2 (82,9): os pontos continuam só como sugestão.
+
+**Lado a lado, sem dizer qual era qual:** o Founder preferiu a capa 2 da tarefa 1 ("Tem um sensor aqui") à sugerida pelo Gemma ("Cai em pé?"). Prova fraca, porque ele já conhecia a primeira.
 
 **Procurado antes de criar (FD-035), por palavra-chave**
 
