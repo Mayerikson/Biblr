@@ -143,3 +143,23 @@ Retenção, CTR, ficaram no Short, inscritos, curtidas, comentários e compartil
 - Não achei regra oficial do YouTube que permita ou proíba comparar e guardar o arquivo exportado pelo dono. As de [métrica derivada](https://developers.google.com/youtube/terms/developer-policies) falam de dados da API: na tarefa 4, não misturar os dois.
 
 **Reaproveitado:** `ficha.anotar`; do ICS, desconhecido não vira zero, repetir não duplica e conflito não apaga; da PR #206, seção 12, janela, origem e cobertura de cada número.
+
+## Passo 2B: ensaio com o polvo de voz final, 31/12/2026
+
+O vídeo do Sandeco, sem passar pelo motor, atravessou o pacote e o ensaio **sem mudar código**. Única falta no ensaio: o APROVO do Founder. Vídeo, capa, dossiê e pacote não estão no GitHub.
+
+| Item | Resultado |
+| --- | --- |
+| `dossie.json` | Escrito à parte, a partir da legenda: 9 falas, 9 cenas 3D (`GENERATED`), voz e Antares com as ressalvas do ROTEIRO |
+| Capa | Três feitas por `pacote.py`, uma entregue: 77,9 de 100. Parte dos pontos foi julgada pelo Claude, não às cegas |
+| Textos | Escritos pelo Claude, sem o Gemma. A tarefa 2 do MVP12 não foi testada aqui |
+| Horário | Domingo, 03/01/2027, 10h de Brasília. Hipótese |
+
+**Limites**
+
+- O Sandeco não gera `dossie.json`. Sem ele, o ensaio bloqueia; no próximo vídeo será preciso escrever outro.
+- O ensaio não confere licença de voz nem se o fato é verdadeiro.
+- **Fato em aberto na fala 6:** "carrega menos oxigênio que o nosso. Por isso, ter mais corações ajuda muito". A reportagem da [Live Science](https://www.livescience.com/how-many-hearts-does-an-octopus-have) trata essa ligação como engano comum, e o biólogo ouvido explica os três corações pela pressão do sangue. O Founder decide se troca a fala antes de publicar.
+- **Conferir a fonte antes de gravar a voz**, não depois: aqui o problema só apareceu ao escrever a descrição.
+
+**Próximo:** o Founder decide a fala 6 e responde ao pacote.
