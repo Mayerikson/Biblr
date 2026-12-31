@@ -16,6 +16,8 @@ As datas são metas, não prazos. **Estamos no passo 1.**
 
 **Mudança do Founder, 31/12/2026: o primeiro vídeo público será o polvo do Sandeco (nota 4,5), sem esperar o motor.** O pacote e a publicação precisam de um vídeo bom, não de um motor específico. A prova do MVP7 continua em paralelo, com a mesma régua. Isto não escolhe o motor principal: a escolha continua depois da prova e do relatório comparativo.
 
+**Canal para crianças, decisão do Founder em 31/12/2026.** Os vídeos serão marcados como feitos para crianças. No YouTube, isso desliga comentários, sininho, telas finais e anúncio personalizado. Falta escolher nome, promessa e idade do público (passo 2A). A régua da prova do MVP7 não muda.
+
 ## As quatro regras para terminar
 
 1. **Um passo por vez.** Dentro do passo 1, os MVPs 7, 11, 12 e 13 andam juntos. Depois dele, uma frente só. Única exceção: o passo 2, com o polvo do Sandeco, pode andar enquanto a prova do motor roda.
@@ -32,7 +34,7 @@ Quem fecha uma tarefa atualiza esta lista. É por ela que uma conversa nova come
 - **MVP12:** tarefas 1 a 3 prontas (#446 e #449 na `main`); gato 1 e polvo 2 do motor tiveram nota 4. **Próximo: tarefa 4, conferência e escolha,** para qualquer pasta que siga o contrato. Falta uma rodada completa com três capas válidas.
 - **MVP13:** tarefas 1 e 2 prontas. Volta no ensaio com o polvo do Sandeco.
 - **Voz:** a Puck (#448, rascunho) espera a prova terminar. Não publicar com ela sem confirmar a licença.
-- **Polvo do Sandeco:** falta conferir a pasta no computador do Founder: vídeo, legenda, licenças e o que é preciso para o `dossie.json`. O código do Antares não entra no GitHub.
+- **Polvo do Sandeco:** pasta conferida pelo relatório da conversa do Sandeco; a central não viu os arquivos. Usar a versão deitada. Faltam `legendas.srt`, `ficha.json` e `dossie.json`. **Trava: a voz é a Puck, sem uso comercial confirmado.** Próximo: ouvir até três vozes com licença clara. O dossiê vem depois, porque trocar a voz muda o arquivo do vídeo. O ensaio do MVP13 não confere a licença da voz: um PRONTO não libera a voz. O código do Antares não entra no GitHub.
 - **Conversa central:** falta o relatório Sandeco contra motor, depois da prova.
 
 ## Gastar menos tokens
@@ -86,15 +88,18 @@ Textos prontos em [PROMPTS.md](PROMPTS.md), cada um com a condição **só use q
 **2A. Escolher o canal.** Conversa nova:
 
 ```text
-Passo 2A do roteiro do Biblr: escolher o canal. Só pesquisa e recomendação, sem código.
+COMEÇAR PASSO 2, só a parte 2A do roteiro do Biblr: escolher o canal. Só pesquisa e recomendação, sem código.
+Já decidi: o canal é para crianças, e o primeiro vídeo é o polvo do Sandeco, se a voz for liberada.
 Leia video-biblico-pipeline/docs/produto/ROTEIRO.md e README.md. No AVP, leia docs/ideias/ESTUDIO-ESTILOS-E-CANAIS.md. Confira o que já foi pesquisado antes de ir à internet.
 
-Traga três opções de canal que o motor consegue produzir com nota 4. Para cada uma:
-- nome livre no YouTube, público e uma frase de promessa;
+Traga três opções de canal infantil em que o polvo caiba. Para cada uma:
+- nome livre no YouTube, idade das crianças e uma frase de promessa para elas e para os pais;
+- quem produz: Sandeco, com personagem 3D, ou motor do MVP7, com filmagem real; e o que isso custa em 12 vídeos, com os números já medidos;
 - por que alguém assinaria, e não só veria um vídeo;
-- dez temas com filmagem livre suficiente;
+- dez temas; se for o motor, com filmagem livre suficiente;
 - três canais parecidos, o que fazem bem e o que falta neles;
-- riscos de direitos, de conteúdo repetido e de público infantil.
+- riscos de direitos e de conteúdo repetido.
+Traga também, com link oficial, as regras do YouTube para conteúdo infantil: o que a marcação desliga, como fica a receita e o que derruba um canal infantil. Diga se a tabela de horários do MVP12 serve para crianças.
 Recomende uma e diga o que faria você mudar de ideia. Até duas páginas. Não crie conta. Eu escolho.
 ```
 
