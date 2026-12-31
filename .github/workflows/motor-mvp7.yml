@@ -12,6 +12,7 @@ on:
       tema: {description: "Tema do vídeo, em uma frase (só na prévia)", default: "Por que o polvo tem três corações?"}
       origem: {description: "Número da execução anterior (storyboard, trocar e video)", default: ""}
       cenas: {description: "Números das cenas a trocar, com vírgula. Exemplo: 3, 7, 12 (só em trocar)", default: ""}
+      pedido: {description: "Opcional: o que quer ver. Exemplo: 7: pôr do sol no mar, senão desenhar; 13: cortar (só em trocar)", default: ""}
       jeito: {description: "Jeito de contar. Mito só quando a fonte cita o erro comum (só na prévia)", type: choice, options: [misterio, mito, analogia], default: misterio}
       angulo: {description: "O seu olhar sobre o tema, em uma frase (opcional, só na prévia)", default: ""}
       um_so: {description: "Um animal só do começo ao fim (por enquanto, gato; só no storyboard)", type: boolean, default: false}
@@ -31,6 +32,7 @@ env:
   ANGULO: ${{ inputs.angulo || '' }}
   ORIGEM: ${{ inputs.origem || '' }}
   CENAS: ${{ inputs.cenas || '' }}
+  PEDIDO: ${{ inputs.pedido || '' }}
   FOLHA: ${{ inputs.etapa == 'trocar' && 'storyboard' || inputs.etapa || 'previa' }}   # a troca devolve uma folha de storyboard completa
   UM_SO: ${{ inputs.um_so && '--um-so' || '' }}
   ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2
@@ -143,7 +145,7 @@ jobs:
     name: Trocar cenas da folha
     if: inputs.etapa == 'trocar'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - run: echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
         working-directory: ${{ github.workspace }}
@@ -164,14 +166,27 @@ jobs:
       - name: Trocar
         id: troca
         run: |
-          PYTHONPATH="$RUNNER_TEMP/olhos" python scripts/mvp7_motor.py trocar pasta --cenas "$CENAS" --origem "$ORIGEM"
+          PYTHONPATH="$RUNNER_TEMP/olhos" python scripts/mvp7_motor.py trocar pasta --cenas "$CENAS" --origem "$ORIGEM" --pedido "$PEDIDO"
+          python3 -c "import json;print('desenhar=%s' % str(bool(json.load(open('pasta/storyboard.json'))['trocas'][-1]['desenhar'])).lower())" >> "$GITHUB_OUTPUT"
+      - name: Desenhar as que ficaram sem filmagem
+        if: steps.troca.outputs.desenhar == 'true'
+        run: |
+          sudo systemctl stop ollama 2>/dev/null || true
+          pkill ollama || true
+          sleep 3
+          OLLAMA_KEEP_ALIVE=0 OLLAMA_CONTEXT_LENGTH=8192 nohup ollama serve > /tmp/ollama.log 2>&1 &   # solta a memória: o desenho usa a mesma máquina
+          bash scripts/studio-setup.sh images
+          python scripts/mvp7_motor.py desenhar-troca pasta
+      - name: Resumir
+        id: fim
+        run: |
           python scripts/mvp7_motor.py resumo pasta --desde "$INICIO" --execucao "$GITHUB_RUN_ID"
           cat pasta/resumo.md >> "$GITHUB_STEP_SUMMARY"
           python3 -c "import json;print('mudou=%s' % str(bool(json.load(open('pasta/storyboard.json'))['trocas'][-1]['trocadas'])).lower())" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: {name: storyboard, path: video-biblico-pipeline/pasta, retention-days: 30}
       - name: Marcar a folha antiga como substituída
-        if: steps.troca.outputs.mudou == 'true'
+        if: steps.fim.outputs.mudou == 'true'
         uses: actions/upload-artifact@v4
         with: {name: "substitui-${{ env.ORIGEM }}", path: video-biblico-pipeline/pasta/resumo.md, retention-days: 30}
 

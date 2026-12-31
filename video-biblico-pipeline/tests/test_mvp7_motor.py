@@ -1,4 +1,5 @@
 """Motor do MVP 7: regras de fato, licença, tempo de fala e procedência. Sem rede e sem modelo."""
+import hashlib
 import json
 import shutil
 import subprocess
@@ -555,7 +556,7 @@ def test_troca_so_a_cena_pedida_com_o_que_ja_foi_baixado(tmp_path):
     (tmp_path / "candidatas.json").write_text(json.dumps(options), encoding="utf-8")
     (tmp_path / "storyboard.json").write_text(json.dumps(board), encoding="utf-8")
     marks, words = troca.impressao(tmp_path), (tmp_path / "roteiro.json").read_bytes()
-    done = troca.trocar(tmp_path, "1", "99", OlhosFalsos(), lambda *a: dict(BOA), lambda *a: pytest.fail("não busca se a baixada serve"))
+    done = troca.trocar(tmp_path, "1", "99", "", OlhosFalsos(), lambda *a: dict(BOA), lambda *a: pytest.fail("não busca se a baixada serve"))
     new = json.loads((tmp_path / "storyboard.json").read_text(encoding="utf-8"))
     assert done["trocadas"] == [1] == done["das_baixadas"]
     assert new["cenas"][0]["escolhida"] == "boa" and new["cenas"][0]["em"] == 9.5   # o quadro preto perdeu para outro do mesmo vídeo
@@ -582,7 +583,7 @@ def test_troca_recusa_escura_e_lua_e_so_busca_quando_falta(tmp_path):
         looked.append(image.name)
         return {"fit": 9, "beauty": 8, "wrong_subject": True, "other_world": True}
 
-    done = troca.trocar(tmp_path, "3", "99", OlhosFalsos(), look, lambda script, n, folder, turn, queries, skip: searched.append((n, queries, "c1" in skip)) or [], lambda part, theme: ["red sky"])
+    done = troca.trocar(tmp_path, "3", "99", "", OlhosFalsos(), look, lambda script, n, folder, turn, queries, skip, kinds: searched.append((n, queries, "c1" in skip)) or [], lambda part, theme: ["red sky"])
     assert "q8.jpg" not in looked and "q7.jpg" not in looked and "c0009-9.5.jpg" in looked and searched == [(2, ["red sky"], True)]
     assert done["trocadas"] == [] and all(a == b for a, b in done["prova"]["cenas"].values())
     assert "não achei cena melhor para 3" in "\n".join(troca.texto_resumo(json.loads((tmp_path / "storyboard.json").read_text(encoding="utf-8"))))
@@ -602,14 +603,14 @@ def test_troca_para_se_algo_mais_mudar_ou_se_o_numero_nao_existe(tmp_path, monke
         return honest(n, part, row, view, theme, folder)
     monkeypatch.setattr(previa, "cena", careless)
     with pytest.raises(ValueError, match="não devia"):
-        troca.trocar(tmp_path, "1", "99", OlhosFalsos(), lambda *a: dict(BOA), lambda *a: [])
+        troca.trocar(tmp_path, "1", "99", "", OlhosFalsos(), lambda *a: dict(BOA), lambda *a: [])
 
 
 def test_segunda_troca_nao_repete_recusada_e_compara_com_a_folha_original(tmp_path):
     from vbp.motor import troca
     folha_para_trocar(tmp_path)
     marks = troca.impressao(tmp_path)
-    go = lambda which, look: troca.trocar(tmp_path, which, "99", OlhosFalsos(), look, lambda *a: [], lambda *a: ["x"])
+    go = lambda which, look: troca.trocar(tmp_path, which, "99", "", OlhosFalsos(), look, lambda *a: [], lambda *a: ["x"])
     bad = go("3", lambda *a: {"fit": 2, "beauty": 8})
     assert [r["titulo"] for r in bad["recusadas"]["3"]] == ["Red dusk"]
     assert go("3", lambda *a: pytest.fail("esta já foi olhada e recusada"))["trocadas"] == []
@@ -626,3 +627,70 @@ def test_fluxo_da_troca_nao_refaz_nada_e_derruba_a_folha_antiga():
     assert "substitui-${{ env.ORIGEM }}" in swap
     gate = flow[flow.index("  aprovacao:\n"):flow.index("  voz:\n")]
     assert gate.index("substitui-$vale") < gate.index("mvp7_motor.py aprovar")
+
+
+def test_pedido_do_founder_vira_busca_corte_ou_desenho(monkeypatch):
+    from vbp.motor import troca
+    got = troca.pedidos('7: "orange sunset sky timelapse", "sunset over sea", senão desenhar; 13: cortar', [6, 12])
+    assert got == {6: {"termos": ["orange sunset sky timelapse", "sunset over sea"], "cortar": False, "desenhar": True}, 12: {"termos": [], "cortar": True, "desenhar": False}}
+    assert troca.pedidos("céu azul", [2])[2]["termos"] == ["céu azul"] and troca.pedidos("", [2]) == {}
+    for bad, asked in (("céu azul", [1, 2]), ("9: mar", [2])):
+        with pytest.raises(ValueError):
+            troca.pedidos(bad, asked)
+    monkeypatch.setattr(cenas, "ask", lambda *a, **k: {"buscas": ["blue sky"]})
+    assert troca.ingles(["céu azul"]) == ["blue sky"]
+    monkeypatch.setattr(cenas, "ask", lambda *a, **k: pytest.fail("inglês vai como foi escrito"))
+    assert troca.ingles(["sunset clouds horizon"]) == ["sunset clouds horizon"]
+    assert troca.FEITO.search("Raindrop Sizes: Animation") and troca.FEITO.search("Full Moon at KSC") and not troca.FEITO.search("Sunset clouds")
+
+
+def test_pedido_corta_barra_busca_o_que_ele_disse_e_desenha_se_falhar(tmp_path):
+    from PIL import Image
+    from vbp.motor import troca
+    previa = folha_para_trocar(tmp_path)
+    bars = Image.new("RGB", (448, 252), (0, 0, 0))
+    bars.paste((90, 120, 200), (24, 0, 424, 252))
+    bars.save(tmp_path / "miniaturas" / "q1.jpg", quality=95)
+    marks, words, searched, judged = troca.impressao(tmp_path), (tmp_path / "roteiro.json").read_bytes(), [], []
+
+    def search(script, n, folder, turn, queries, skip, kinds):
+        searched.append((n, queries, kinds))
+        Image.new("RGB", (448, 252), (240, 110, 90)).save(folder / "miniaturas" / "c0001-2.0.jpg")
+        return [{"id": "nova", "tipo": "video", "titulo": "Fake dusk", "autor": "Ana", "licenca": "CC0", "pagina": "https://c", "em": 2.0, "quadro": "c0001-2.0.jpg", "miniatura": ""}]
+
+    def look(part, theme, image):
+        judged.append(part["mostrar"])
+        return {"fit": 9, "beauty": 8, "wrong_subject": True, "animated": True}
+    done = troca.trocar(tmp_path, "1, 3", "99", "1: cortar; 3: red sky, senão desenhar", OlhosFalsos(), look, search)
+    assert done["cortadas"] == [1] == done["trocadas"] and done["desenhar"] == [3] and done["achadas"] == {"3": 1}
+    assert searched == [(2, ["red sky"], ("video", "image"))] and "red sky" in judged[0]   # julgada pelo pedido, não pelo plano do roteiro
+    row = json.loads((tmp_path / "candidatas.json").read_text(encoding="utf-8"))[0][0]
+    assert row["id"] == "c1" and .05 <= row["corte"][0] <= .07 and .93 <= row["corte"][2] <= .95 and row["corte"][1::2] == [0.0, 1.0]
+    assert troca.faixas(tmp_path / "miniaturas" / row["quadro"]) is None
+
+    def draw(script, n, folder):
+        assert script["trechos"][n]["mostrar"] == "red sky"
+        Image.new("RGB", (1152, 640), (230, 80, 60)).save(folder / "trecho-02.png")
+        return {"trecho": n, "origem": "gerada", "tipo": "image", "arquivo": "trecho-02.png", "sha256": hashlib.sha256((folder / "trecho-02.png").read_bytes()).hexdigest(), "situacao": "GENERATED", "licenca": "x", "modelo": "m", "aprovada": True, "vistas": [dict(BOA)]}
+    drawn = troca.desenhar(tmp_path, draw)
+    assert drawn["trocadas"] == [1, 3] and drawn["desenhadas"] == [3] and drawn["desenhar"] == []
+    now = troca.impressao(tmp_path)
+    assert now[1] == marks[1] and now[0] != marks[0] and now[2] != marks[2] and (tmp_path / "roteiro.json").read_bytes() == words
+    assert [a == b for a, b in drawn["prova"]["cenas"].values()] == [False, True, False]
+    board = json.loads((tmp_path / "storyboard.json").read_text(encoding="utf-8"))
+    assert "Desenho da IA, parado." in board["cenas"][2]["avisos"] and troca.folha(board, tmp_path).is_file() and "desenho da IA" in previa.resumo(tmp_path, 1, "5")
+    previa.aprovar(tmp_path, "Mayerikson")
+    options = json.loads((tmp_path / "candidatas.json").read_text(encoding="utf-8"))
+    got = cenas.pick(json.loads(words), options, 2, tmp_path / "cenas", 3.0)   # o desenho aprovado é o que vai para o vídeo
+    assert got["origem"] == "gerada" and got["sha256"] == options[2][0]["sha256"] and (tmp_path / "cenas" / got["arquivo"]).is_file()
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="precisa do FFmpeg")
+def test_corte_da_barra_vale_tambem_no_video(tmp_path):
+    source, still = tmp_path / "barras.mp4", tmp_path / "f.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=0x5080c8:s=1140x720:r=30:d=6", "-vf", "noise=alls=40:allf=t,pad=1280:720:70:0:black", "-c:v", "libx264", str(source)], check=True)
+    row = {"tipo": "video", "arquivo": str(source), "duracao": 6.0, "em": 3.0, "corte": [.06, 0, .94, 1]}
+    file = cenas.download(row, tmp_path / "t", 2.0)
+    assert cenas.frame(str(file), 1, still, 448)
+    from vbp.motor import troca
+    assert troca.faixas(still) is None and file.stat().st_size > 20_000
