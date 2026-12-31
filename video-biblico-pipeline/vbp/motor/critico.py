@@ -48,6 +48,7 @@ MESMA_COR = 20.0        # e a diferença média de cor (0 a 255) tem de ser meno
 FINAL_FALA = .4         # segundos entre a última palavra e o fim
 FINAL_SOM = -30.0       # dB nos últimos 0,25 s: acima disso, a trilha foi cortada em vez de sumir
 MOLDES = (r"^o segredo\b",)   # cinco dos cinco rascunhos do motor começavam assim
+RESPOSTA = 700          # tamanho máximo de cada resposta da IA: sem isto, uma resposta sem fim prende a máquina por 40 minutos
 FAIXA_LEGENDA, FAIXA_NUMERO = .75, .30   # partes da tela escondidas da IA, para a legenda não contar o que era esperado
 # Bichos que a IA já confundiu, ou da mesma família: um olhar cego sozinho não reprova entre eles.
 PARENTES = ({"gato", "gato-selvagem", "guepardo", "leao", "tigre", "onca", "leopardo", "puma", "lince"}, {"polvo", "lula"}, {"cachorro", "lobo", "raposa"}, {"golfinho", "baleia", "tubarao"},
@@ -207,7 +208,7 @@ CEGO = ("Describe this picture. You are not told what it is for. Answer JSON onl
 def olhar(image: Path) -> dict | None:
     from . import cenas
     try:
-        seen = texto.ask(CEGO, 0, [cenas.picture(image)])
+        seen = texto.ask(CEGO, 0, [cenas.picture(image)], RESPOSTA)
     except (RuntimeError, OSError):
         return None
     if not isinstance(seen, dict) or not str(seen.get("shows") or "").strip():
@@ -216,9 +217,26 @@ def olhar(image: Path) -> dict | None:
     return {"mostra": str(seen["shows"]), "acao": str(seen.get("doing") or "none"), "animais": [str(a) for a in animals], "certeza": seen.get("sure") is True, "desenho": seen.get("cartoon_character") is True, "aparencia": str(seen.get("look") or "none")}
 
 
+def folego() -> None:
+    """Tira o modelo da memória. Ele guarda cada imagem que vê, e a máquina gratuita parou no meio de três vídeos em 30/12/2026."""
+    import urllib.request
+    try:
+        body = json.dumps({"model": texto.MODEL, "keep_alive": 0}).encode()
+        urllib.request.urlopen(urllib.request.Request(texto.OLLAMA.removesuffix("/v1") + "/api/generate", body, {"Content-Type": "application/json"}), timeout=60).read()
+    except OSError:
+        pass
+
+
+def memoria() -> str:
+    try:
+        return re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text())[1][:-6] + " GB livres"
+    except (OSError, TypeError):
+        return "memória não lida"
+
+
 def perguntar(prompt: str) -> dict | None:
     try:
-        answer = texto.ask(prompt, 0)
+        answer = texto.ask(prompt, 0, None, RESPOSTA)
     except (RuntimeError, OSError):
         return None
     return answer if isinstance(answer, dict) else None
@@ -457,7 +475,9 @@ def criticar(folder: Path, look=olhar, ask=perguntar) -> dict:
         views = [v for p in files if (v := look(p))]
         if views:
             looks[s["n"]] = views
-        print("cena", s["n"], "vista", len(views), "vez(es)", flush=True)
+        print("cena", s["n"], "vista", len(views), "vez(es);", memoria(), flush=True)
+        if look is olhar and s["n"] % 4 == 0:
+            folego()
     compared = comparar(piece, looks, ask)
     edges = tentar(lambda: cortes(video)) if video else []
     measured = lambda value, rule: (NAO_CONFERIDO, []) if value is None else rule(value)
