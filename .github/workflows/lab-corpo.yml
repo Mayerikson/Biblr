@@ -1,0 +1,37 @@
+name: Lab corpo
+# Ramo de laboratório, não vai para a main. Só olha imagens que já existem; nenhuma é gerada.
+on:
+  push:
+    branches: ["lab/corpo-gato"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  olhar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write   # guarda o resultado num rascunho, visível só a quem tem acesso
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nome: gato, origem: "52753286676"}
+          - {nome: polvo, origem: "52683778516"}
+    defaults:
+      run: {shell: bash, working-directory: video-biblico-pipeline}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v5
+        with: {pattern: "cenas-*", merge-multiple: true, path: video-biblico-pipeline/cenas, run-id: "${{ matrix.origem }}", github-token: "${{ github.token }}"}
+      - run: bash scripts/studio-setup.sh base llm
+        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
+      - run: |
+          python scripts/lab_corpo.py ${{ matrix.nome }}
+          mkdir ver && for f in cenas/trecho-*.png; do ffmpeg -v error -i "$f" -vf scale=640:-2 "ver/${{ matrix.nome }}-$(basename "$f" .png).jpg"; done
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release create "corpo-${{ matrix.nome }}-$GITHUB_RUN_ID" --draft --title "Lab corpo (${{ matrix.nome }})" --notes "Conferência do corpo em imagens que já existiam." corpo-*.json ver/*.jpg
