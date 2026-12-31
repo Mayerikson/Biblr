@@ -8,9 +8,8 @@
     python scripts/mvp7_motor.py storyboard PASTA             # folha com todas as cenas. O Founder decide se segue
     python scripts/mvp7_motor.py trocar PASTA --cenas "3, 7"  # troca só essas cenas da folha e prova que o resto não mudou
     python scripts/mvp7_motor.py desenhar-troca PASTA         # desenha as que ficaram sem filmagem, se o pedido permitir
-    python scripts/mvp7_motor.py aprovar PASTA --por NOME     # sem isto, voz, cenas e montagem não rodam
-    python scripts/mvp7_motor.py cenas PASTA --parte 0/6      # olha as candidatas; "desenhar" cobre o que faltou
-    python scripts/mvp7_motor.py desenhar PASTA --parte 0/6
+    python scripts/mvp7_motor.py provar PASTA                 # baixa e mede os arquivos da folha. São eles que vão para o vídeo
+    python scripts/mvp7_motor.py aprovar PASTA --por NOME     # sem isto, voz e montagem não rodam. Para se um arquivo falhar
     python scripts/mvp7_motor.py montar PASTA             # o revisor reprova animal errado e excesso de imagem parada
     python scripts/mvp7_motor.py revisar PASTA_COM_DOSSIE # confere um vídeo que já existe
     python scripts/mvp7_motor.py criticar PASTA           # crítico: folha ou vídeo final. Com --lacrar, guarda o resultado até a nota
@@ -40,14 +39,6 @@ def read(path: Path):
 def write(path: Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-
-
-def share(count: int, part: str) -> list[int]:
-    """Trechos que cabem a esta máquina: "1/4" é a segunda de quatro."""
-    here, machines = (int(x) for x in part.split("/"))
-    if not 0 <= here < machines:
-        raise ValueError("parte inválida")
-    return [n for n in range(count) if n % machines == here]
 
 
 def srt(rows: list) -> str:
@@ -90,16 +81,19 @@ def barrar_defeito(scenes: list[dict]) -> None:
 def assemble(folder: Path) -> dict:
     import soundfile
     from vbp.asset_registry import add_asset, validate_registry
-    from vbp.motor import montagem, revisor, voz
+    from vbp.motor import cenas, montagem, revisor, voz
     script, voice = read(folder / "roteiro.json"), read(folder / "voz/voz.json")
     scenes = [read(folder / f"cenas/trecho-{n:02d}.json") for n in range(len(script["trechos"]))]
     files = [folder / "cenas" / s["arquivo"] for s in scenes]
+    approved, seconds = read(folder / "aprovacao.json").get("arquivos_sha256", {}), montagem.needs(script, voice)
     barrar_defeito(scenes)
     registry = folder / "assets_registry.json"
     registry.unlink(missing_ok=True)
     for scene, file in zip(scenes, files):
         if hashlib.sha256(file.read_bytes()).hexdigest() != scene["sha256"]:
             raise ValueError(f"{file.name} mudou depois da conferência")
+        if approved.get(str(scene["trecho"])) != scene["sha256"]:
+            raise ValueError(f"cena {scene['trecho'] + 1}: o arquivo não é o que foi aprovado na folha")
         generated = scene["origem"] != "acervo"
         add_asset(folder, file=f"cenas/{file.name}", kind=scene["tipo"], license_name=scene["licenca"], evidence=scene.get("pagina") or "gerada nesta execução", rights_status=scene["situacao"],
                   source_url="" if generated else scene["pagina"], creator=scene.get("autor", ""), generated_by="Biblr, motor MVP7" if generated else "", model=scene.get("modelo", ""))
@@ -108,8 +102,11 @@ def assemble(folder: Path) -> dict:
         raise ValueError("direitos: " + "; ".join(problems[:4]))
     out = folder / "final"
     out.mkdir(exist_ok=True)
-    review = revisor.revisar(script, scenes, montagem.needs(script, voice), folder / "cenas")
+    review = revisor.revisar(script, scenes, seconds, folder / "cenas")
     write(out / "revisao.json", review)
+    print(*review["cenas"], sep="\n", flush=True)   # a medida de cada cena fica no registro, mesmo se o vídeo for barrado
+    if short := [n for n, (s, file, need) in enumerate(zip(scenes, files, seconds), 1) if s["tipo"] == "video" and cenas.duration(str(file)) < need - .4]:
+        raise ValueError(f"a fala ficou maior que a filmagem aprovada nas cenas {', '.join(map(str, short))}")
     if not review["aprovado"]:   # não gasta montagem num vídeo reprovado
         raise ValueError("REPROVADO pelo revisor: " + "; ".join(review["motivos"]))
     audio, _ = soundfile.read(folder / "voz" / voice["arquivo"])
@@ -134,7 +131,7 @@ def assemble(folder: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("etapa", choices=("previa", "ilustrar", "roteiro", "storyboard", "trocar", "desenhar-troca", "aprovar", "resumo", "voz", "buscar", "cenas", "desenhar", "montar", "revisar", "criticar"))
+    parser.add_argument("etapa", choices=("previa", "ilustrar", "roteiro", "storyboard", "trocar", "desenhar-troca", "provar", "aprovar", "resumo", "voz", "buscar", "montar", "revisar", "criticar"))
     parser.add_argument("pasta", type=Path)
     parser.add_argument("--tema", default="")
     parser.add_argument("--jeito", choices=("misterio", "mito", "analogia"), default="misterio", help="jeito de contar a história")
@@ -147,7 +144,6 @@ def main() -> int:
     parser.add_argument("--execucao", default="", help="número da execução, para as instruções do resumo")
     parser.add_argument("--lacrar", action="store_true", help="guarda o parecer do crítico sem mostrar, até o Founder dar a nota")
     parser.add_argument("--zonos", type=Path)
-    parser.add_argument("--parte", default="0/1")
     parser.add_argument("--um-so", action="store_true", help="um animal só do começo ao fim (por enquanto, gato)")
     args = parser.parse_args()
     folder = args.pasta
@@ -175,16 +171,25 @@ def main() -> int:
         previa.folha_previa(data, folder)
         return 0
     if args.etapa in ("trocar", "desenhar-troca"):
-        from vbp.motor import previa, troca
-        done = troca.trocar(folder, args.cenas, args.origem, args.pedido) if args.etapa == "trocar" else troca.desenhar(folder)
+        from vbp.motor import previa, provas, troca
+        done = troca.trocar(folder, args.cenas, args.origem, args.pedido, prove=provas.testar) if args.etapa == "trocar" else troca.desenhar(folder)
         board = read(folder / "storyboard.json")
         previa.folha_storyboard(board, folder)
         troca.folha(board, folder)
         print(json.dumps({k: done[k] for k in ("pedidas", "trocadas", "das_baixadas", "desenhar", "desenhadas", "segundos")}, ensure_ascii=False))
         return 0
+    if args.etapa == "provar":
+        from vbp.motor import previa, provas, troca
+        review = provas.provar(folder)
+        board = read(folder / "storyboard.json")
+        previa.folha_storyboard(board, folder)
+        if board.get("trocas"):
+            troca.folha(board, folder)
+        print("\n".join(provas.frase(review)), *review["cenas"], sep="\n")
+        return 0   # folha reprovada também é resposta: o Founder vê o que trocar
     if args.etapa == "aprovar":
-        from vbp.motor import previa
-        print(json.dumps(previa.aprovar(folder, args.por), ensure_ascii=False))
+        from vbp.motor import previa, provas
+        print(json.dumps(previa.aprovar(folder, args.por, provas.exigir(folder)), ensure_ascii=False))
         return 0
     if args.etapa == "resumo":
         from vbp.motor import previa
@@ -210,7 +215,7 @@ def main() -> int:
         review = revisor.revisar(old["roteiro"], old["cenas"], [total * w / sum(words) for w in words])
         print(json.dumps({k: v for k, v in review.items() if k != "cenas"}, ensure_ascii=False, indent=1))
         return 0 if review["aprovado"] else 1
-    if args.etapa in ("voz", "cenas", "desenhar", "montar"):
+    if args.etapa in ("voz", "montar"):
         from vbp.motor import previa
         previa.exigir(folder)
     if args.etapa == "montar":
@@ -235,25 +240,11 @@ def main() -> int:
         for n, items in enumerate(options, 1):
             print(n, [(o["titulo"][:40], o["tipo"], o["semelhanca"]) for o in items])
     if args.etapa == "storyboard":
-        from vbp.motor import cenas, previa
+        from vbp.motor import cenas, previa, provas
         hook = read(folder / "previa.json")["gancho"] if (folder / "previa.json").is_file() else ""
-        board = previa.montar(script, read(folder / "candidatas.json"), folder, cenas.approve, hook)
+        board = previa.montar(script, read(folder / "candidatas.json"), folder, cenas.approve, hook, provas.testar)
         write(folder / "storyboard.json", board)
         previa.folha_storyboard(board, folder)
-    if args.etapa == "cenas":
-        from vbp.motor import cenas, montagem
-        wanted = montagem.needs(script, read(folder / "voz/voz.json"))
-        for n in share(len(script["trechos"]), args.parte):
-            write(folder / f"cenas/trecho-{n:02d}.json", cenas.pick(script, read(folder / "candidatas.json"), n, folder / "cenas", wanted[n] + .1))
-    if args.etapa == "desenhar":
-        from vbp.motor import cenas, montagem
-        wanted = montagem.needs(script, read(folder / "voz/voz.json"))
-        for n in share(len(script["trechos"]), args.parte):
-            path = folder / f"cenas/trecho-{n:02d}.json"
-            scene = read(path)
-            if scene["origem"] == "gerar":
-                made = cenas.cobrir(script, read(folder / "candidatas.json"), n, folder / "cenas", wanted[n] + .1, cenas.draw(script, n, folder / "cenas"))
-                write(path, made | {"olhadas": scene["olhadas"] + made.get("olhadas", [])})
     return 0
 
 

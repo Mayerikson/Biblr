@@ -371,7 +371,7 @@ def approve(part: dict, theme: str, image: Path) -> dict:
 
 def accepted(view: dict) -> bool:
     try:
-        return float(view["fit"]) >= 7 and float(view["beauty"]) >= 6 and not any(view.get(k) is True for k in ("text", "face", "wrong_subject"))
+        return not view.get("reprovada") and float(view["fit"]) >= 7 and float(view["beauty"]) >= 6 and not any(view.get(k) is True for k in ("text", "face", "wrong_subject"))
     except (KeyError, TypeError, ValueError):
         return False
 
@@ -420,8 +420,8 @@ def value(row: dict, view: dict) -> float:
     return float(view["beauty"]) + .7 * float(view["fit"]) + (2 if row["tipo"] == "video" else 0)
 
 
-def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: float) -> dict:
-    """Olha as candidatas do trecho e fica com a melhor das que passam. Para antes se achar uma excelente."""
+def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: float, good=accepted) -> dict:
+    """Olha as candidatas do trecho e fica com a melhor das que passam por `good`. Para antes se achar uma excelente."""
     part, seen, best, wanted = script["trechos"][n], [], None, revisor.assunto(script)
     folder.mkdir(parents=True, exist_ok=True)
     if options[n] and options[n][0].get("gerada") and options[n][0].get("aprovada"):   # o desenho que o Founder viu na folha é o que vai para o vídeo
@@ -454,11 +454,11 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
                 raise ValueError("sem quadro")
             shown = still if row["tipo"] == "video" else file
             view, blind = approve(part, script["tema"], shown), None
-            if accepted(view) and wanted:
+            if good(view) and wanted:
                 blind = revisor.olhar_cego(shown, ask, picture)
                 if wrong := revisor.conferir_cena(wanted, row, view, blind):
                     view["wrong_subject"], view["revisor"] = True, wrong
-            if accepted(view) and row["tipo"] == "video":
+            if good(view) and row["tipo"] == "video":
                 row["firmeza"] = firme.estabilizar(file)
                 if row["firmeza"]["depois"] > firme.MAX_TREMIDO:
                     raise ValueError(f"tremida demais: {row['firmeza']['depois']}")
@@ -469,7 +469,7 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
             if file:
                 file.unlink(missing_ok=True)
             continue
-        ok = accepted(view)
+        ok = good(view)
         print(name.format("serve" if ok else "recusa"), view, flush=True)
         seen.append({"id": row["id"], "visto": view, "cego": blind, "aceita": ok})
         if ok and (best is None or value(row, view) > best[0]):

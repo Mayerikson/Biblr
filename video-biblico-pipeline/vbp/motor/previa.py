@@ -99,8 +99,8 @@ def ilustrar(data: dict, folder: Path, eyes=None) -> dict:
 
 
 # ---------------------------------------------------------------- storyboard
-def montar(script: dict, options: list[list[dict]], folder: Path, look=None, hook: str = "") -> dict:
-    """Escolhe uma cena por fala e diz o que há de errado com cada uma. `look` é o olhar da IA sobre a miniatura."""
+def montar(script: dict, options: list[list[dict]], folder: Path, look=None, hook: str = "", prove=None) -> dict:
+    """Escolhe uma cena por fala e diz o que há de errado com cada uma. `look` é o olhar da IA sobre a miniatura; `prove` confere o arquivo."""
     from . import cenas
     wanted, scenes, used = revisor.assunto(script), [], {}
     for n, (part, rows) in enumerate(zip(script["trechos"], options)):
@@ -108,6 +108,8 @@ def montar(script: dict, options: list[list[dict]], folder: Path, look=None, hoo
         rows = [r for r in rows if not revisor.conferir_cena(wanted, r)]
         for row in rows[:3] if look else []:
             view = look(part, script["tema"], folder / "miniaturas" / row["quadro"])
+            if prove and cenas.accepted(view) and (why := prove(folder, script, n, row, part)):
+                view = view | {"reprovada": why}
             seen.append((row, view))
             print(f"cena {n + 1}", row["titulo"][:50], view, flush=True)
             if cenas.accepted(view):
@@ -133,7 +135,7 @@ def cena(n: int, part: dict, row: dict | None, view: dict, theme: str, folder: P
     from . import cenas
     seconds, notes = round(len(part["fala"]) / LETRAS_POR_SEGUNDO, 1), []
     if not row:
-        notes.append("Sem cena real. A IA vai desenhar.")
+        notes.append(f"Sem cena real. Use a etapa trocar; para a IA desenhar, escreva no pedido: {n + 1}: desenhar.")
     else:
         if view and not cenas.accepted(view):
             notes.append("A IA não gostou: " + motivo(view) + ".")
@@ -168,13 +170,13 @@ def gerais(scenes: list[dict]) -> list[str]:
 
 def nota(view: dict) -> float:
     try:
-        return 0.0 if view.get("text") is True or view.get("wrong_subject") is True else float(view["fit"])
+        return 0.0 if view.get("reprovada") or view.get("text") is True or view.get("wrong_subject") is True else float(view["fit"])
     except (KeyError, TypeError, ValueError):
         return 0.0
 
 
 def motivo(view: dict) -> str:
-    said = [name for key, name in (("wrong_subject", "mostra outra coisa"), ("other_world", "parece outro planeta ou a Lua"), ("dark", "escura demais"), ("animated", "é animação"), ("text", "tem texto na imagem"), ("face", "tem pessoa em destaque")) if view.get(key) is True]
+    said = ([view["reprovada"]] if view.get("reprovada") else []) + [name for key, name in (("wrong_subject", "mostra outra coisa"), ("other_world", "parece outro planeta ou a Lua"), ("dark", "escura demais"), ("animated", "é animação"), ("text", "tem texto na imagem"), ("face", "tem pessoa em destaque")) if view.get(key) is True]
     try:
         said += ["combina pouco com a fala"] * (float(view["fit"]) < 7) + ["imagem fraca"] * (float(view["beauty"]) < 6)
     except (KeyError, TypeError, ValueError):
@@ -214,7 +216,7 @@ def marca(options: list[list[dict]]) -> str:
 
 
 # ---------------------------------------------------------------- aprovação
-def aprovar(folder: Path, who: str) -> dict:
+def aprovar(folder: Path, who: str, files: dict | None = None) -> dict:
     """Registra o sim do Founder e põe a cena aprovada na frente. Reaproveita a marca de conteúdo do gate do Estúdio."""
     load = lambda name: json.loads((folder / name).read_text(encoding="utf-8"))
     if not who.strip():
@@ -226,8 +228,8 @@ def aprovar(folder: Path, who: str) -> dict:
         raise ValueError("o conteúdo mudou depois do storyboard; gere a folha de novo")
     for scene, rows in zip(board["cenas"], options):
         chosen = [r | {"aprovada": True} for r in rows if r["id"] == scene["escolhida"]]
-        rows[:] = chosen + [r for r in rows if r["id"] != scene["escolhida"]] if chosen else []   # sem cena na folha: vai ser desenhada, como avisado
-    done = {"por": who.strip(), "em": datetime.now(timezone.utc).isoformat(timespec="seconds"), "conteudo_sha256": content_hash(folder), "opcoes_sha256": marca(options)}
+        rows[:] = chosen + [r for r in rows if r["id"] != scene["escolhida"]] if chosen else []
+    done = {"por": who.strip(), "em": datetime.now(timezone.utc).isoformat(timespec="seconds"), "conteudo_sha256": content_hash(folder), "opcoes_sha256": marca(options), "arquivos_sha256": files or {}}
     (folder / "candidatas.json").write_text(json.dumps(options, ensure_ascii=False, indent=1), encoding="utf-8")
     (folder / "aprovacao.json").write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
     return done
@@ -315,9 +317,12 @@ def folha_previa(data: dict, folder: Path) -> Path:
 
 
 def folha_storyboard(board: dict, folder: Path) -> Path:
+    from . import provas
     page, size = Folha(), (400, 225)
     page.text(board["titulo"], 40, True)
     page.text(f"{len(board['cenas'])} cenas, cerca de {board['duracao_estimada']:.0f} segundos. A duração é estimada: a voz ainda não foi gravada.", 24, color=Folha.SOFT)
+    for k, note in enumerate(provas.frase(board["prova"]) if board.get("prova") else []):
+        page.text(note, 26, k == 0, page.INK if board["prova"]["aprovado"] and not board["prova"]["perto_do_limite"] else page.RED)
     for note in board["avisos"]:
         page.text("Aviso: " + note, 24, color=Folha.RED)
     page.y += 16
@@ -333,7 +338,7 @@ def folha_storyboard(board: dict, folder: Path) -> Path:
             page.text(note, 22, color=Folha.RED, x=470, width=690)
         start += scene["segundos"]
         page.y = max(page.y, top + size[1]) + 22
-    page.text("Gostou? Rode a etapa “video” com o número desta execução: isso vale como a sua aprovação.", 22, color=Folha.SOFT)
+    page.text("Rode a etapa “trocar” com as cenas reprovadas antes do vídeo." if board.get("prova") and not board["prova"]["aprovado"] else "Gostou? Rode a etapa “video” com o número desta execução: isso vale como a sua aprovação.", 22, color=Folha.SOFT)
     return page.save(folder / "storyboard.png")
 
 
@@ -343,12 +348,15 @@ def resumo(folder: Path, minutes: float, run: str) -> str:
     if (folder / "storyboard.json").is_file():
         board = json.loads((folder / "storyboard.json").read_text(encoding="utf-8"))
         out = [f"# Storyboard: {board['titulo']}", "", f"{len(board['cenas'])} cenas, cerca de {board['duracao_estimada']:.0f} segundos (estimativa, antes da voz)."]
-        out += ["", *[f"> **Aviso:** {a}" for a in board["avisos"]], "", "| Nº | Cena | Fala | Tempo | Avisos |", "| --- | --- | --- | --- | --- |"]
+        from . import provas
+        proof = board.get("prova")
+        out += ["", *[f"> **{a}**" for a in (provas.frase(proof) if proof else [])], *[f"> **Aviso:** {a}" for a in board["avisos"]], "", "| Nº | Cena | Fala | Tempo | Avisos |", "| --- | --- | --- | --- | --- |"]
         out += [f"| {s['trecho'] + 1} | {show(s, 'cena')} | {s['fala']} | {s['segundos']:.1f} s | {' '.join(s['avisos']) or 'nenhum'} |" for s in board["cenas"]]
         if board.get("trocas"):
             from . import troca
             out += troca.texto_resumo(board)
-        after = f"**Trocar cenas:** etapa **trocar**, origem **{run}** e os números em *cenas*. **Aprovar:** rode de novo com etapa **video** e origem **{run}**. **Recusar:** não faça nada. Nenhuma voz ou montagem foi gasta."
+        approve = "**Aprovar:** só depois da troca." if proof and not proof["aprovado"] else f"**Aprovar:** rode de novo com etapa **video** e origem **{run}**."
+        after = f"**Trocar cenas:** etapa **trocar**, origem **{run}** e os números em *cenas*. {approve} **Recusar:** não faça nada. Nenhuma voz ou montagem foi gasta."
     else:
         data = json.loads((folder / "previa.json").read_text(encoding="utf-8"))
         out = [f"# Prévia: {data['tema']}", "", f"**O que é:** {data['o_que_e']}", "", f"**Para quem é:** {data['para_quem']}", "", f"**Ângulo:** {data['angulo']}", "", f"**Gancho:** “{data['gancho']}”", ""]
