@@ -38,6 +38,25 @@ Vem do que já foi medido até 31/12/2026. É palpite até o passo 3 confirmar.
 | 2 | **Testar o que mais pesa.** Escolher as duas tarefas mais caras ou mais fracas e comparar IAs às cegas | Cada uma com titular e reserva |
 | 3 | **Ligar a regra** ao formulário, com motivo e estimativa | Acerta a escolha em dez casos já conhecidos |
 | 4 | **Gastar menos tokens no Sandeco.** Personagens e cenários prontos; o Claude escreve só o que muda | Um vídeo com nota 4 e metade dos tokens |
+| 5 | **Depender menos do Claude e do Sandeco.** Tirar uma etapa por vez, na ordem da escada abaixo | Um vídeo com nota 4 ou mais feito sem o Claude e sem o computador do Founder |
+
+## Depender menos, uma etapa por vez
+
+Pedido do Founder em 31/12/2026: pensar como empresa. Primeiro o produto funciona; depois se olha a margem e se corta custo. **Margem = o que o vídeo rende menos o que ele custa.** Gasto fixo, como assinatura de voz, é dividido pelos vídeos aprovados do mês.
+
+Baratear e depender menos são metas diferentes: uma ferramenta barata que só funciona com o Claude continua sendo dependência.
+
+| Degrau | O que sai do Claude | Quem assume |
+| --- | --- | --- |
+| 1 | O que se repete igual: montagem, legenda e ficha | Programa comum, sem IA |
+| 2 | Personagens e cenários refeitos a cada vídeo | Biblioteca de peças prontas, com código próprio |
+| 3 | Roteiro e escolha das peças | IA gratuita ou local, com nota mínima |
+| 4 | Rodar no computador do Founder | Máquina gratuita na nuvem |
+
+- **Só sobe um degrau** se a nota continuar em 4 ou mais. Se cair, volta ao anterior.
+- Os degraus 2 e 3 são a [junção](README.md#sandeco-ou-motor), ainda não testada. O código do Antares não é copiado.
+- **O Claude pode continuar** para construir e consertar. O que ele não pode é ser necessário para cada vídeo.
+- **O Founder continua** aprovando antes de publicar.
 
 ## Reaproveitar, sem reabrir MVP
 

@@ -183,6 +183,7 @@ Seja crítico. Até uma página, com um único próximo passo e o texto pronto p
 | Passo 2, antes de publicar | Conferir a licença de voz, música e imagens, e o aviso de voz artificial. O ensaio não confere isso | Ponto de parada, nesta página |
 | Passo 3, ao escrever cada roteiro | **Teste do final previsível:** mostrar à IA os últimos roteiros e o começo do novo, sem o final. Se ela adivinhar, a história está repetida: mudar o tipo de história ou o final. Só avisa | AVP, `docs/ideias/2026-12-31-lote-videos-youtube-ia.md` |
 | Passo 3, quando a imagem ficar feia | Comparar por números com uma referência: luz, sombra e cor. Não pedir opinião à IA | O mesmo arquivo |
+| Passo 3, ao fechar cada vídeo | Anotar o que o Claude e o Founder fizeram à mão e em quantos minutos. Sem isso, o passo 4 não sabe o que cortar primeiro | [Depender menos](MVP14-CUSTO.md#depender-menos-uma-etapa-por-vez) |
 | Passo 4, MVP14 | Auditor semanal de uso de IA (I12) e teste de duas IAs em dupla, três vezes de cada jeito | AVP, `docs/ideias/2026-12-31-lote-agentes-e-eficiencia.md` |
 | Passo 5, ao escolher o caminho | Ideias guardadas: canal "E se..." e banda de paródias (I10) | AVP, `portfolio/BACKLOG.md` e `docs/ideias` |
 
