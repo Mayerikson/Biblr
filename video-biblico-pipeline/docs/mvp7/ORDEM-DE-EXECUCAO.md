@@ -12,7 +12,7 @@
 | Tempo | Vídeo do gato, 48 s: roteiro 27 min, busca 40, escolha e desenho 46, montagem 3 |
 | Duração | Roteiro preso entre 62 e 125 palavras e 10 a 17 trechos (`vbp/motor/texto.py`). Não faz vídeo longo |
 | Prévia e storyboard | Existem e param para o Founder ([como usar](MOTOR.md)). Prova de 30/12 com o céu vermelho: prévia em 21 e 30 min, contra a meta de 10; folha completa em 78 min, com 12 de 13 cenas filmadas |
-| Reaproveitamento | A etapa seguinte continua da aprovada, pelo campo `origem`. A etapa `trocar` muda só as cenas pedidas, em cerca de 10 min, com prova de que as outras ficaram iguais. O Founder pode escrever o que quer ver. Prova de 30/12: as 5 cenas pedidas foram trocadas; a 3 não saiu com o céu azul pedido |
+| Reaproveitamento | A etapa seguinte continua da aprovada, pelo campo `origem`. A etapa `trocar` muda só as cenas pedidas, em cerca de 10 min, com prova de que as outras ficaram iguais. O Founder pode escrever o que quer ver. Prova de 30/12: as 5 cenas pedidas foram trocadas, em quatro rodadas de cerca de 9 min; folha final na execução 52874496009 |
 | Revisor | Animal errado, imagem parada e tremida. Outros assuntos não têm conferência equivalente |
 | Fontes | Só Wikipédia em português e inglês. Não serve para jogo recente ou notícia |
 | Estilo | Documentário com fatos. Não faz humor, diálogo nem personagem fixo |
@@ -25,7 +25,7 @@
 | Nº | Tarefa | Aproveitar antes de criar | Pronto quando |
 | --- | --- | --- | --- |
 | 1 | **Prévia e storyboard. Aprovada pelo Founder em 30/12 (PR #432), com a IA atual.** Explicar o tema, o público, o ângulo e o gancho, com três imagens. Depois, uma folha com miniatura, fala, duração e avisos de cada cena. Parar e esperar a aprovação | `candidatas.json` e miniaturas de `vbp/motor/cenas.py`; parada em `roteiro` do `studio.yml`; `vbp/approval.py` | O Founder aprova ou recusa sem esperar o vídeo. Meta da prévia: 15 min, decidida pelo Founder em 30/12 |
-| 2 | **Refazer só o que falhou. Pronta para o Founder conferir na folha 52869889890; a cena 3 não é o céu azul pedido.** Trocar uma cena e manter roteiro, voz e cenas aprovadas | Campo `origem` do `motor-mvp7.yml`; conferência por SHA-256 já usada na montagem | Uma cena trocada sem refazer as outras |
+| 2 | **Refazer só o que falhou. Concluída em 30/12, à espera do merge da PR #434. Folha 52874496009: 7, 12 e 13 aprovadas pelo Founder; a 3 agora é filmagem de céu azul e espera a conferência dele.** Trocar uma cena e manter roteiro, voz e cenas aprovadas | Campo `origem` do `motor-mvp7.yml`; conferência por SHA-256 já usada na montagem | Uma cena trocada sem refazer as outras |
 | 3 | **Crítico para qualquer tema.** Começar pelas [cinco regras já levantadas](REGRAS-DO-CRITICO.md). Roda no storyboard e no vídeo final: assunto errado, repetição, começo lento, silêncio longo, tela parada e final brusco | `vbp/motor/revisor.py`, `vbp/art_review.py`, `vbp/frame_inspector.py`, `vbp/retention.py`, `vbp/audio_pauses.py` | Reprova os vídeos que o Founder deu 3 ou menos e aprova os de 4 |
 | 4 | **Prova.** Três vídeos de cerca de 1 minuto, temas diferentes, só pelo motor | Tarefas 1 a 3 | Dois com nota 4 ou mais. **Se não der, parar e decidir** |
 | 5 | **Pacote de postagem.** Três capas, cinco títulos, descrição, palavras-chave, hashtags, créditos e sugestão de dia e horário no fuso do público | `vbp/thumbnail.py`, `vbp/packaging.py`, `vbp/compliance.py`; tabela de horários do escopo | O vídeo sai com tudo pronto para postar |

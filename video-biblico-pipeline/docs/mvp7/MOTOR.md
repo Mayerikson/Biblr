@@ -51,7 +51,7 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 
 ## Limites conhecidos
 
-- **Sem pedido, a troca depende do que sobrou da busca.** Prova de 30/12/2026, com o céu vermelho: sem pedido, 2 de 5 cenas trocadas em duas rodadas; com pedido, as 4 restantes em 9,1 min. A cena 3 pediu céu azul e recebeu um pôr do sol nublado: só vieram 3 candidatas para o termo, e a IA aceitou uma que não era azul. O desenho no lugar da busca só foi provado em teste automático.
+- **Sem pedido, a troca depende do que sobrou da busca.** Prova de 30/12/2026, com o céu vermelho: sem pedido, 2 de 5 cenas trocadas em duas rodadas; com pedido, as 4 restantes em 9,1 min. A cena 3 pediu céu azul e recebeu um pôr do sol nublado: só vieram 3 candidatas para o termo longo, e a IA aceitou uma que não era azul. Com `blue sky, white clouds` vieram 41, e o código passou a medir a cor quando o pedido diz "blue": saiu filmagem de céu azul em 8,9 min. O desenho no lugar da busca só foi provado em teste automático.
 - **Um animal só é uma pista forte, não uma prova:** mesmo autor e mesma pelagem. Dois irmãos iguais passariam.
 - **A busca acerta a gata, não a ação.** Na prova de 30/12/2026 ([execução](https://github.com/Mayerikson/Biblr/actions/runs/52811673385)) o motor achou sozinho 40 vídeos da mesma gata e as nove cenas passaram no revisor, mas "miando" e "rolando" vieram com ela parada.
 - **O roteiro ainda não nasce das cenas.** No vídeo da gata Lumpa (nota 4), as falas foram escritas a partir do que ela fazia na filmagem; o motor ainda escreve antes e procura depois.
