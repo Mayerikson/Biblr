@@ -29,7 +29,7 @@ def pasta(tmp_path):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=640x360:r=30:d=3",
                     str(tmp_path / "video.mp4")], check=True)
     (tmp_path / "legendas.srt").write_text(SRT, encoding="utf-8")
-    dossier = {"roteiro": {"trechos": [{"fala": FALA}]},
+    dossier = {"roteiro": {"titulo": "O gato que voa", "trechos": [{"fala": FALA}]},
                "cenas": [{"trecho": 0, "arquivo": "trecho-00.png", "origem": "gerada", "licenca": "Apache-2.0"}]}
     (tmp_path / "dossie.json").write_text(json.dumps(dossier), encoding="utf-8")
     return tmp_path
@@ -65,6 +65,8 @@ def test_three_covers_both_formats_and_measured(pasta, tmp_path):
     ({"texto": "Olha aqui"}, "mesmo texto"),
     ({"tipo": "foco"}, "uma de cada tipo"),
     ({"quadro": .5}, "legenda gravada"),
+    ({"julgamento": {"curiosidade": 11}}, "julgamento inválido em curiosidade"),
+    ({"julgamento": {"leitura": 10}}, "julgamento inválido em leitura"),      # o que se mede não se julga
 ])
 def test_bad_idea_is_blocked_with_the_reason(pasta, tmp_path, change, message):
     with pytest.raises(ValueError, match=message):
@@ -100,6 +102,57 @@ def test_text_never_goes_under_the_duration_badge_or_out_of_the_cover():
                 left, top, right, bottom = facts["caixa"]
                 assert 0 <= left and 0 <= top and right <= size[0] and bottom <= size[1]
                 assert size[1] > size[0] or right <= thumbnail.SELO[0] or bottom <= thumbnail.SELO[1]
+
+
+def julgadas(*grades):
+    return [{**idea, "julgamento": dict.fromkeys(pacote.JULGADOS, grade)} for idea, grade in zip(IDEIAS, grades)]
+
+
+def test_weights_are_the_mvp2_table():
+    assert {k: sum(v) for k, v in pacote.CRITERIOS.items()} == {
+        "leitura": 20, "composicao": 20, "complementa_titulo": 15, "curiosidade": 15, "diferente": 10,
+        "contraste_letra": 10, "publico": 10}
+
+
+def test_points_split_measured_from_judged():
+    facts = {"letra_no_celular_px": 14, "assunto_pct": 15, "contraste": 7}
+    points = pacote.pontuar(facts, "O gato gira", "Por que o gato cai", 20, dict.fromkeys(pacote.JULGADOS, 10))
+    rows = points["criterios"]
+    assert rows["leitura"] == {"maximo": 20, "medido": 20.0, "julgado": None}
+    assert rows["composicao"] == {"maximo": 20, "medido": 5.0, "julgado": 10.0}
+    assert rows["complementa_titulo"]["medido"] == 2.5      # "gato" repete o título, "gira" não
+    assert rows["curiosidade"] == {"maximo": 15, "medido": None, "julgado": 15.0}
+    assert points["total"] == 92.5
+
+
+def test_without_judgement_nothing_is_recommended(pasta, tmp_path):
+    data = pacote.capas(pasta, IDEIAS, tmp_path / "saida", recorte)
+    assert data["capa_recomendada"] is None
+    assert all(c["pontos"]["total"] is None and set(c["pontos"]["falta_julgar"]) == set(pacote.JULGADOS) for c in data["capas"])
+
+
+def test_recommends_one_and_founder_veto_moves_to_the_next(pasta, tmp_path):
+    out = tmp_path / "saida"
+    data = pacote.capas(pasta, julgadas(5, 10, 0), out, recorte, julgado_por="teste")
+    assert data["capa_recomendada"] == 2 and data["julgado_por"] == "teste" and data["capa_escolhida"] is None
+    assert pacote.vetar(out, 2)["capa_recomendada"] == 1
+    assert pacote.vetar(out, 1)["capa_recomendada"] == 3
+    assert pacote.vetar(out, 3)["capa_recomendada"] is None
+    with pytest.raises(ValueError, match="não existe capa 9"):
+        pacote.vetar(out, 9)
+
+
+def test_close_up_without_subject_only_loses_points(pasta, tmp_path):
+    ideas = [IDEIAS[0], {**IDEIAS[1], "quadro": 1.0}, IDEIAS[2]]
+    calls = iter([recorte(None), ValueError("sem assunto")])
+
+    def cut(_):
+        result = next(calls)      # o mesmo quadro só é recortado uma vez
+        if isinstance(result, Exception):
+            raise result
+        return result
+    data = pacote.capas(pasta, ideas, tmp_path / "saida", cut)
+    assert data["capas"][1]["horizontal"]["assunto_pct"] == 0
 
 
 def test_word_too_long_is_refused_instead_of_shrinking():

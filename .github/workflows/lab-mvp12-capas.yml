@@ -1,0 +1,34 @@
+name: Teste das capas (MVP12)
+
+# Só nesta branch de teste: mede memória e tempo do recorte. Não publica e não guarda imagem.
+# ficha-video: dispensada, só lê um rascunho que já existe e não cria vídeo
+
+on:
+  push:
+    branches: [lab/mvp12-capas-actions]
+
+permissions:
+  contents: write   # ler rascunho de Release exige esta permissão; nada é gravado
+
+jobs:
+  capas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: video-biblico-pipeline
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: free -m && nproc && sudo apt-get update -q && sudo apt-get install -yq ffmpeg time
+      - run: pip install -q pillow "rembg[cpu]==2.0.100" "onnxruntime==1.29.0"
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release download motor-52753286676 --dir "$RUNNER_TEMP/video" --pattern video.mp4 --pattern dossie.json --pattern legendas.srt
+      - name: Baixar o modelo de recorte
+        run: python -c "from vbp import pacote; pacote._sessao()"
+      - name: Fazer as três capas
+        run: |
+          /usr/bin/time -f 'MEMORIA %M KB  TEMPO %e s' python scripts/pacote.py capas "$RUNNER_TEMP/video" tests/fixtures/mvp12_ideias_gato.json --saida "$RUNNER_TEMP/capas"
+          python -c "import json,sys; [print(c['capa'], c['pontos']['medido'], c['pontos']['total'], c['horizontal']['assunto_pct']) for c in json.load(open(sys.argv[1]))['capas']]" "$RUNNER_TEMP/capas/capas.json"

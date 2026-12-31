@@ -10,12 +10,13 @@ import json
 import re
 import subprocess
 import zipfile
+from functools import lru_cache
 from pathlib import Path
 
 from . import thumbnail
 from .state import sha256_file
 
-SCHEMA = "biblr.capas.v1"
+SCHEMA = "biblr.capas.v2"
 TIPOS = ("acao", "foco", "explicacao")
 MAX_PALAVRAS = 5
 MIN_CONTRASTE = 4.5
@@ -23,6 +24,11 @@ CELULAR = (168, 94)          # capa pequena, na lista de sugeridos
 MIN_LETRA_CELULAR = 11       # altura da letra, em pixels, na capa pequena
 # O modelo padrão do rembg (BRIA) não permite uso comercial; este é MIT. Nunca deixar em branco.
 MODELO_RECORTE = "birefnet-general-lite"
+
+# Tabela de docs/checkpoints/MVP2-THUMBNAIL-FIRST-2026-12-22.md. Cada critério: (pontos medidos aqui, pontos julgados).
+CRITERIOS = {"leitura": (20, 0), "composicao": (10, 10), "complementa_titulo": (5, 10), "curiosidade": (0, 15),
+             "diferente": (5, 5), "contraste_letra": (10, 0), "publico": (0, 10)}
+JULGADOS = tuple(name for name, (_, judged) in CRITERIOS.items() if judged)
 
 
 def _segundos(value: str) -> float:
@@ -69,11 +75,13 @@ class Pasta:
         dossier = folder / "dossie.json"
         self.dossie = json.loads(dossier.read_text(encoding="utf-8")) if dossier.is_file() else None
         if self.dossie:
+            self.titulo = self.dossie["roteiro"].get("titulo", "")
             self.fala = " ".join(p["fala"] for p in self.dossie["roteiro"]["trechos"])
             self.fps, self.duracao = _medir(self.video)
             self.limpos = instantes_limpos((folder / "legendas.srt").read_text(encoding="utf-8"), self.fps, self.duracao)
         elif (folder / "quadros.zip").is_file() and (folder / "roteiro.md").is_file():
             self.fala = (folder / "roteiro.md").read_text(encoding="utf-8")
+            self.titulo = next((x[2:].strip() for x in self.fala.splitlines() if x.startswith("# ")), "")
         else:
             raise ValueError("a pasta precisa ter dossie.json (motor) ou quadros.zip e roteiro.md (Estúdio)")
 
@@ -109,14 +117,25 @@ def _registros(value):
             yield from _registros(item)
 
 
-def recortar(image):
-    """Separa o assunto do fundo com modelo local e livre para uso comercial."""
+@lru_cache(maxsize=1)
+def _sessao():
     try:
-        from rembg import new_session, remove
+        from onnxruntime import SessionOptions
+        from rembg import new_session
     except ImportError as exc:
         raise RuntimeError('falta o recorte: pip install "rembg[cpu]"') from exc
-    cut = remove(image, session=new_session(MODELO_RECORTE)).convert("RGBA")
-    return aparar(cut)
+    options = SessionOptions()
+    # sem a reserva de memória, o mesmo recorte cai de 12,5 GB para 7 GB e cabe na máquina gratuita do GitHub
+    options.enable_cpu_mem_arena = options.enable_mem_pattern = False
+    return new_session(MODELO_RECORTE, sess_opts=options)
+
+
+def recortar(image):
+    """Separa o assunto do fundo com modelo local e livre para uso comercial."""
+    session = _sessao()
+    from rembg import remove
+
+    return aparar(remove(image, session=session).convert("RGBA"))
 
 
 def aparar(cut):
@@ -154,8 +173,60 @@ def conferir_ideias(ideias: list[dict], fala: str) -> None:
         proof = _normal(str(ideia.get("prova", "")))
         if not proof or proof not in _normal(fala):
             errors.append(f"capa {number}: a prova não é um trecho da narração")
+        grades = ideia.get("julgamento") or {}
+        wrong = [k for k in grades if k not in JULGADOS]
+        wrong += [k for k in JULGADOS if k in grades and not (isinstance(grades[k], (int, float)) and 0 <= grades[k] <= 10)]
+        if wrong:
+            errors.append(f"capa {number}: julgamento inválido em {', '.join(wrong)}; use de 0 a 10")
     if errors:
         raise ValueError("; ".join(errors))
+
+
+def _faixa(value: float, zero: float, full: float) -> float:
+    return min(1.0, max(0.0, (value - zero) / (full - zero)))
+
+
+def pontuar(facts: dict, texto: str, titulo: str, distancia: int, julgamento: dict | None) -> dict:
+    """Pontos dos sete critérios, separando o que o código mediu do que alguém julgou. Não prevê clique."""
+    words = {w for w in _normal(texto).split() if len(w) > 3}
+    repeated = len(words & set(_normal(titulo).split())) / len(words) if words else 0
+    measured = {
+        "leitura": _faixa(facts["letra_no_celular_px"], 7, 14),      # 7 px não se lê; 14 é o dobro
+        "composicao": _faixa(facts["assunto_pct"], 5, 25),           # um assunto que enche a capa
+        "complementa_titulo": 1 - repeated,                          # não repete as palavras do título
+        "diferente": _faixa(distancia, 5, 20),                       # só entre as três; concorrente não foi medido
+        "contraste_letra": _faixa(facts["contraste"], 2, 7),         # 7 é o nível mais exigente da WCAG
+    }
+    rows = {}
+    for name, (top, judged) in CRITERIOS.items():
+        grade = (julgamento or {}).get(name)
+        rows[name] = {"maximo": top + judged, "medido": round(top * measured[name], 1) if top else None,
+                      "julgado": round(judged * grade / 10, 1) if judged and grade is not None else None}
+    missing = [name for name in JULGADOS if rows[name]["julgado"] is None]
+    total = None if missing else round(sum((r["medido"] or 0) + (r["julgado"] or 0) for r in rows.values()), 1)
+    return {"criterios": rows, "medido": round(sum(r["medido"] or 0 for r in rows.values()), 1),
+            "falta_julgar": missing, "total": total}
+
+
+def recomendar(rows: list[dict]) -> int | None:
+    """A capa de maior total que o Founder não vetou. Sem julgamento completo, não recomenda."""
+    if any(r["pontos"]["total"] is None for r in rows):
+        return None
+    free = [r for r in rows if not r["vetada"]]
+    return max(free, key=lambda r: (r["pontos"]["total"], -r["capa"]))["capa"] if free else None
+
+
+def vetar(out: Path, capa: int) -> dict:
+    """O Founder veta uma capa; o sistema passa para a próxima."""
+    path = out / "capas.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    row = next((r for r in data["capas"] if r["capa"] == capa), None)
+    if not row:
+        raise ValueError(f"não existe capa {capa}")
+    row["vetada"] = True
+    data["capa_recomendada"] = recomendar(data["capas"])
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    return data
 
 
 def _compor(ideia: dict, image, size, cut):
@@ -166,7 +237,7 @@ def _compor(ideia: dict, image, size, cut):
     return thumbnail.cover_steps(cut, ideia["texto"], size, tuple(ideia.get("giros", (180, -65, 0))))
 
 
-def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar) -> dict:
+def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado_por: str | None = None) -> dict:
     """Grava capa-1 a capa-3, deitadas e em pé, a folha de celular e o capas.json com as medidas."""
     pasta = Pasta(folder)
     conferir_ideias(ideias, pasta.fala)
@@ -174,14 +245,22 @@ def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar) -> dict
     rows, prints, cuts = [], [], {}
     for number, ideia in enumerate(ideias, 1):
         image, credit = pasta.cena(ideia)
-        cut = None
-        if ideia["tipo"] != "foco":
-            key = ideia["quadro"]
-            cut = cuts[key] = cuts.get(key) or recorte(image)
+        key = ideia["quadro"]
+        if key not in cuts:
+            try:
+                cuts[key] = recorte(image)
+            except ValueError:
+                if ideia["tipo"] != "foco":
+                    raise
+                cuts[key] = None      # a capa de perto usa a cena inteira; sem assunto, só perde pontos
+        cut = cuts[key]
         row = {"capa": number, "tipo": ideia["tipo"], "texto": ideia["texto"], "prova": ideia["prova"],
-               "quadro": ideia["quadro"], "credito": credit, "avisos": []}
+               "quadro": ideia["quadro"], "credito": credit, "avisos": [], "vetada": False}
         for name, size in (("", thumbnail.HORIZONTAL), ("-vertical", thumbnail.VERTICAL)):
             picture, facts = _compor(ideia, image, size, cut)
+            if ideia["tipo"] == "foco":
+                # quanto da cena o assunto ocupa; a capa mostra quase a cena toda
+                facts["assunto_pct"] = thumbnail.coverage(cut, cut.width, image.size) if cut else 0.0
             path = out / f"capa-{number}{name}.jpg"
             picture.save(path, quality=92, subsampling=0)
             if facts["contraste"] < MIN_CONTRASTE:
@@ -199,8 +278,14 @@ def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar) -> dict
                 prints.append(mark)
             row["vertical" if name else "horizontal"] = {"arquivo": path.name, "sha256": sha256_file(path), **facts}
         rows.append(row)
+    for i, (row, ideia) in enumerate(zip(rows, ideias)):
+        gap = min((prints[i] ^ other).bit_count() for j, other in enumerate(prints) if j != i)
+        row["pontos"] = pontuar(row["horizontal"], ideia["texto"], pasta.titulo, gap, ideia.get("julgamento"))
+        row["pontos"]["motivo"] = ideia.get("motivo")
     folha(out).save(out / "folha-celular.png")
-    data = {"schema": SCHEMA, "video_sha256": sha256_file(pasta.video), "capas": rows, "capa_escolhida": None,
+    data = {"schema": SCHEMA, "video_sha256": sha256_file(pasta.video), "titulo": pasta.titulo or None, "capas": rows,
+            "capa_recomendada": recomendar(rows), "capa_escolhida": None, "julgado_por": julgado_por,
+            "aviso": "pontos não preveem clique; quem prova é o CTR do MVP13",
             "recorte": MODELO_RECORTE + " (MIT)", "fonte": "Montserrat, OFL", "ctr": "NOT_ASSESSED"}
     (out / "capas.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     return data

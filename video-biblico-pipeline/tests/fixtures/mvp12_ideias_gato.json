@@ -1,0 +1,54 @@
+{
+ "capas": [
+  {
+   "tipo": "acao",
+   "texto": "Nunca cai de cara?",
+   "prova": "Gatos quase nunca caem de cara no chão",
+   "quadro": 2.867,
+   "trecho": 1,
+   "julgamento": {
+    "composicao": 8,
+    "complementa_titulo": 8,
+    "curiosidade": 6,
+    "diferente": 6,
+    "publico": 7
+   },
+   "motivo": "Um gato só, bem separado do fundo; a pergunta é meio conhecida."
+  },
+  {
+   "tipo": "foco",
+   "texto": "Tem um sensor aqui",
+   "prova": "Eles usam a visão e o ouvido interno para se guiar",
+   "quadro": 7.033,
+   "trecho": 2,
+   "alvo": [
+    0.26,
+    0.17
+   ],
+   "julgamento": {
+    "composicao": 9,
+    "complementa_titulo": 8,
+    "curiosidade": 8,
+    "diferente": 4,
+    "publico": 8
+   },
+   "motivo": "Rosto e seta no mesmo ponto; \"sensor\" abre uma dúvida. Rosto de perto é comum em vídeo de gato."
+  },
+  {
+   "tipo": "explicacao",
+   "texto": "Gira no ar",
+   "prova": "um reflexo instintivo para girar o corpo no ar",
+   "quadro": 2.867,
+   "trecho": 1,
+   "julgamento": {
+    "composicao": 5,
+    "complementa_titulo": 5,
+    "curiosidade": 4,
+    "diferente": 7,
+    "publico": 7
+   },
+   "motivo": "Três figuras dividem a atenção e a frase já entrega a resposta; o desenho do giro é menos comum."
+  }
+ ],
+ "julgado_por": "Claude, depois de ver a nota do Founder e os totais da auditoria (não foi às cegas)"
+}
