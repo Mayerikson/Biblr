@@ -14,22 +14,25 @@
 
 As datas são metas, não prazos. **Estamos no passo 1.**
 
+**Mudança do Founder, 31/12/2026: o primeiro vídeo público será o polvo do Sandeco (nota 4,5), sem esperar o motor.** O pacote e a publicação precisam de um vídeo bom, não de um motor específico. A prova do MVP7 continua em paralelo, com a mesma régua. Isto não escolhe o motor principal: a escolha continua depois da prova e do relatório comparativo.
+
 ## As quatro regras para terminar
 
-1. **Um passo por vez.** Dentro do passo 1, os MVPs 7, 11, 12 e 13 andam juntos. Depois dele, uma frente só.
+1. **Um passo por vez.** Dentro do passo 1, os MVPs 7, 11, 12 e 13 andam juntos. Depois dele, uma frente só. Única exceção: o passo 2, com o polvo do Sandeco, pode andar enquanto a prova do motor roda.
 2. **Ideia nova vai para o banco do AVP** e só é lida na reauditoria. A pergunta é: "isto ajuda a terminar o passo atual?". Se não, espera.
 3. **Terminar é o Founder ver, usar ou publicar.** PR aprovada não conta como fim de passo.
-4. **O passo 2 não espera perfeição.** Se o motor não passar na prova, publica-se um vídeo do Sandeco com nota 4 ou mais, no tema do canal.
+4. **O passo 2 não espera o motor.** Começa com um vídeo do Sandeco já pronto e com nota 4 ou mais. Não se faz vídeo novo do Sandeco para isso. Antes de publicar: licença da voz, da música e das imagens confirmada, canal escolhido e autorização do Founder.
 
-## Ponto de parada, 31/12/2026 às 9h30
+## Ponto de parada, 31/12/2026 às 9h45
 
 Quem fecha uma tarefa atualiza esta lista. É por ela que uma conversa nova começa, sem reler as antigas.
 
-- **MVP7:** tarefas 1 a 3 prontas; câmera calma, crítico (#440) e conferência de corpo (#445) na `main`. O crítico só ajuda. A conferência pega cabeça que falta, mas corpo torcido e braço a mais ainda passam. **Próximo: tarefa 4, a prova, um vídeo por vez.** Céu vermelho: folha 52874496009; o crítico não achou imagem na cena 10, conferir antes do vídeo. Coruja: prévia 52881512619. Obsidiana: à espera do MVP11. Notas: gato e polvo do motor, 3,5.
-- **MVP11:** tarefa 1 pronta; tarefa 2 parada, à espera do Founder, no ramo `lab/radar-conferir-tema`, sem PR. A obsidiana não teve resposta em três rodadas. Em duas paradas com registro, a máquina caiu enquanto a IA olhava os vídeos ou logo depois. Suspeita, não provada: memória cheia, como no crítico, que passou a soltar o modelo a cada quatro cenas e a limitar a resposta (`folego` e `RESPOSTA` em `vbp/motor/critico.py`).
-- **MVP12:** tarefas 1 e 2 prontas (#446 na `main`); gato 1 e polvo 2 tiveram nota 4. Tarefa 3, horário, feita: vale quando a PR dela entrar na `main`. **Próximo: tarefa 4, conferência e escolha.** Duas capas válidas por vídeo; falta uma rodada completa com três. O título "O coração do polvo para ao nadar" é impreciso: só o coração principal para.
-- **MVP13:** tarefas 1 e 2 prontas. Parado até o passo 2.
-- **Voz:** testar a Puck no céu vermelho, contra a atual, que o Founder achou "mais ou menos".
+- **MVP7:** tarefas 1 a 3 prontas (#440 e #445 na `main`). O crítico só ajuda; corpo torcido e braço a mais ainda passam. **Em andamento: tarefa 4, a prova, um vídeo por vez.** Céu vermelho: folha 52957337523, vídeo com a voz Thiago na execução 52959571761, à espera da nota. Coruja: prévia 52881512619; o vídeo espera a nota do céu vermelho. Terceiro tema: trocar a obsidiana, se o Founder concordar. Notas: gato e polvo do motor, 3,5.
+- **MVP11:** tarefa 1 pronta; tarefa 2 no ramo `lab/radar-conferir-tema`, sem PR. Na última rodada da obsidiana (52957998690) a máquina não caiu, com a memória solta a cada quatro vídeos. A resposta foi NÃO DEU PARA CONFERIR: 21 de 36 vídeos olhados em 34 minutos, 4 confirmados e nenhum de obsidiana. Defeito visto: recusou um vídeo cujo título diz "Obsidian rock formation". Céu vermelho em conferência (52963816489). Depois dela, para: o Founder não quer mais trabalho nesta parte agora.
+- **MVP12:** tarefas 1 a 3 prontas (#446 e #449 na `main`); gato 1 e polvo 2 do motor tiveram nota 4. **Próximo: tarefa 4, conferência e escolha,** para qualquer pasta que siga o contrato. Falta uma rodada completa com três capas válidas.
+- **MVP13:** tarefas 1 e 2 prontas. Volta no ensaio com o polvo do Sandeco.
+- **Voz:** a Puck (#448, rascunho) espera a prova terminar. Não publicar com ela sem confirmar a licença.
+- **Polvo do Sandeco:** falta conferir a pasta no computador do Founder: vídeo, legenda, licenças e o que é preciso para o `dossie.json`. O código do Antares não entra no GitHub.
 - **Conversa central:** falta o relatório Sandeco contra motor, depois da prova.
 
 ## Gastar menos tokens
@@ -64,7 +67,7 @@ Quem fecha uma tarefa atualiza esta lista. É por ela que uma conversa nova come
 | 3 | Tabela de IA por tarefa, com nota mínima e reserva | Passo 4, MVP14 |
 | 3 | Salmos desenhados | Passo 5, como estilo |
 | 4 | Pessoas em movimento | Passo 5, como estilo |
-| Sandeco | Personagem 3D | Passo 2, se o motor falhar; depois, vídeo especial |
+| Sandeco | Personagem 3D | Passo 2, primeiro vídeo; depois, conforme o relatório comparativo |
 
 MVP8 (idiomas), MVP9 (música) e MVP10 (Maria Faz a Conta) esperam o passo 5.
 
@@ -74,7 +77,7 @@ Textos prontos em [PROMPTS.md](PROMPTS.md), cada um com a condição **só use q
 
 - **MVP7:** os três vídeos da prova.
 - **MVP11:** conferir tema digitado. As tarefas 3 e 4 esperam o passo 3.
-- **MVP12:** textos sem o Claude, horário e conferência. O botão pode esperar o passo 2.
+- **MVP12:** conferência e escolha. O botão pode esperar o passo 2.
 - **MVP13:** parado; volta no passo 2.
 - **Conversa central:** relatório que compara Sandeco e motor, como manda o [mapa](README.md#sandeco-ou-motor).
 
