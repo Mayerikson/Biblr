@@ -14,7 +14,11 @@ Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.gi
 | `video` | Em *origem*, o número da última folha que você aprovou | O vídeo, em rascunho |
 | `criticar` (opcional) | Em *origem*, o número de uma folha ou de um vídeo | PASSOU, NÃO PASSOU ou NÃO CONSEGUI CONFERIR, com a cena, o motivo e o que fazer |
 
-Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar. A folha aparece na página da execução e em Releases, como rascunho visível só para quem tem acesso. Nada é publicado. Se roteiro ou cenas mudarem depois da aprovação, voz, cenas e montagem não rodam (`vbp/motor/previa.py`). Cena aprovada não é trocada pela IA; só cai se não baixar inteira ou ficar tremida demais.
+Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar. A folha aparece na página da execução e em Releases, como rascunho visível só para quem tem acesso. Nada é publicado. Se roteiro ou cenas mudarem depois da aprovação, voz, cenas e montagem não rodam (`vbp/motor/previa.py`). Cena aprovada não é trocada nem desenhada depois do seu sim.
+
+**A folha confere os arquivos de verdade** (`vbp/motor/provas.py`): baixa cada filmagem, com folga para a voz, e passa pelas conferências da produção: corte, tamanho, tremido, movimento, texto, pessoa e assunto. No alto aparece PODE IR PARA O VÍDEO ou AINDA NÃO PODE, com a imagem parada medida. Cena recusada fica marcada e precisa da etapa `trocar`; para a IA desenhar, escreva no pedido `13: desenhar`. A etapa `video` usa exatamente os arquivos guardados na folha, conferidos por SHA-256, e para antes da voz se um faltar, mudar ou estourar um limite. Folha feita antes desta mudança é recusada: rode `trocar` para gerar outra.
+
+O movimento é medido, mas o tempo de cada cena ainda é estimado até a voz existir. Por isso a folha avisa quando está perto do limite, e o revisor confere de novo antes da montagem.
 
 **Trocar cenas** (`vbp/motor/troca.py`): olha primeiro o que já foi baixado, em todos os quadros guardados, e recusa imagem escura, barra preta, outro astro e lugar repetido. Se nada servir, faz uma busca curta só para aquela cena. Sem opção boa, a cena antiga fica e a folha avisa. O código compara cada cena antes e depois por SHA-256 e para se outra tiver mudado. A folha antiga deixa de valer: `video` com o número dela é recusado e informa qual vale.
 
@@ -26,8 +30,8 @@ Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar.
 | 2. Roteiro | Segue o [formato de retenção](ROTEIRO-RETENCAO.md): a resposta só aparece depois de 60%. Preenche a história em passos, compara duas versões e conserta o que o checador recusa. Número fora dos fatos é recusado | Gemma 4 12B e código |
 | 3. Voz | Quatro tomadas da voz Thiago; fica a mais clara e limpa | ZONOS3-Mini, faster-whisper e Praat |
 | 4. Busca | Procura vídeos e fotos; só entram domínio público, CC0 e CC BY | Wikimedia, NASA, iNaturalist, Openverse e SigLIP 2 |
-| 5. Escolha | Uma IA olha as candidatas, recusa texto, rosto, assunto errado e corte no meio, e fica com a mais bonita. Vídeo vem antes de foto e é estabilizado; se continuar tremido, é recusado | Gemma 4 12B, com visão, e FFmpeg |
-| 6. Desenho | Gera a imagem do trecho que ficou sem cena real e confere o corpo do bicho ou da pessoa. Com defeito, refaz até duas vezes; depois procura cena real entre as que sobraram | FLUX.2 klein 4B, Gemma 4 12B e código |
+| 5. Escolha, na folha | Uma IA olha as candidatas, recusa texto, rosto, assunto errado e corte no meio, e fica com a mais bonita. Vídeo vem antes de foto e é estabilizado; se continuar tremido, é recusado | Gemma 4 12B, com visão, e FFmpeg |
+| 6. Desenho, na troca | Quando o pedido permite, gera a imagem do trecho que ficou sem cena real e confere o corpo do bicho ou da pessoa. Com defeito, refaz até duas vezes; depois procura cena real entre as que sobraram | FLUX.2 klein 4B, Gemma 4 12B e código |
 | 7. Revisor | Reprova o vídeo com animal errado, câmera tremida, troca de personagem (no modo de um animal só), mais de 40% de imagem parada ou mais de 6 s seguidos sem filmagem. Não monta o que reprovou | Código e Gemma 4 12B, sem contar à IA qual animal era esperado |
 | 8. Montagem | Câmera calma, legenda, trilha e volume. Foto se aproxima até 4% por cena, sempre no mesmo sentido; filmagem não recebe zoom; o corte não dá tranco | Python e FFmpeg |
 | 9. Conferência | Direitos, fala entendida no arquivo final e volume. Falha para o vídeo | Código |

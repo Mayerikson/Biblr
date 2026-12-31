@@ -19,6 +19,26 @@ Conferido em 30/12/2026. Motivo: o Pexels parou de dar chaves novas e travou o t
 
 Fora da automação: Mixkit (proíbe robô) e Pexels (não emite chave nova).
 
+## Auditoria transversal de 31/12/2026
+
+Pedido do Founder: a falta de filmagem é o maior gargalo, e o motor não pode depender de um fornecedor. Buscamos nos arquivos da `main` do Biblr e do AVP, nos outros ramos (no Biblr, só o código) e nas PRs do Biblr; depois, fora.
+
+**Dentro de casa:** no motor, só Wikimedia e NASA entregam **vídeo**; iNaturalist e Openverse são usados só para foto. Não achamos código de Pixabay, Coverr ou Internet Archive na `main` nem nos ramos.
+
+| Fonte de vídeo | Chave | O que foi visto | Limite e regra |
+| --- | --- | --- | --- |
+| Pixabay | Sim, grátis; o Founder já tem | Busca ainda não testada | [100 pedidos por minuto](https://pixabay.com/api/docs/), guardar a resposta por 24 h, proibido baixar em massa ou mandar muitas buscas automáticas. Uso comercial permitido e crédito opcional, segundo resumo de busca dos termos; a página da licença não abriu aqui |
+| Internet Archive, só a coleção vinda do Flickr (`identifier:Flickr-*`) | Não | Busca real: 4.928 vídeos marcados CC BY ou domínio público; 4 com "owl" no título; também leão-marinho, urso e polvo. Qualidade não olhada | Conferir a licença item a item |
+| Internet Archive, resto | Não | **Não usar.** A busca trouxe desenho da Disney marcado como domínio público | Quem envia escolhe a licença, sem conferência |
+| Coverr | Sim, grátis | Poucas corujas, cerca de 2 segundo resumo de busca | [50 pedidos por hora](https://api.coverr.co/docs/start/); crédito "Videos by Coverr" no plano grátis |
+| USFWS, governo dos EUA | Não | Páginas de [aves](https://www.fws.gov/NCTC-american-bird-b-rolls) e [animais](https://www.fws.gov/NCTC-wildlife-b-rolls): nenhuma coruja no texto. Sem API achada | Pede crédito |
+| Pexels | Fechado | [Não emite chave nova](https://www.pexels.com/api/) | Rever de tempos em tempos |
+| Storyblocks | Paga | API só no plano de empresa, segundo sites de terceiros | O plano comum não automatiza |
+
+**Projetos abertos para reaproveitar a ideia:** [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) (MIT) busca em Pexels, Pixabay e Coverr; [footage-scout](https://github.com/W-jiesen/footage-scout) (MIT) junta Pixabay e Internet Archive e guarda a licença de cada clipe. Nenhum foi instalado ou testado.
+
+**Regra nova:** buscar em todas as fontes ligadas, avisar qual caiu e seguir com as outras. O vídeo aprovado guarda os arquivos que usou, com página e licença, fora do repositório público.
+
 ## O que já foi feito e não deve ser refeito
 
 - **LTX 2B e Wan 2.2 5B no Colab grátis:** funcionaram tecnicamente e nenhum foi aprovado na qualidade. O Wan levou cerca de 8 minutos por execução e perdeu objetos no meio da cena. Ver [MVP2-BENCHMARK-FIRST](../../../docs/ideias/MVP2-BENCHMARK-FIRST-2026-12-23.md) e as PRs #316 e #338 (#338 fechada sem merge).

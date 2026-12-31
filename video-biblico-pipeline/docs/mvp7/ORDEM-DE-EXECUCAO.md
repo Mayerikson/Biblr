@@ -1,5 +1,7 @@
 # MVP 7: ordem de execução
 
+> **MOTOR PARADO pelo Founder em 31/12/2026.** Não rodar nem continuar tarefa daqui sem decisão nova. [Relatório da parada](RELATORIO-PARADA.md).
+
 **Leia antes de qualquer tarefa do MVP 7.** O [escopo](MVP7-PRODUCT-SCOPE.md) diz o que o produto será. Esta página diz o que fazer agora, em que ordem e quando parar. Auditoria feita em 30/12/2026 sobre a `main` em `72eeaa4c`; não refaça, só atualize o que mudou.
 
 > **Desde a FD-042 do AVP, o MVP7 é só o motor.** Radar, pacote, publicação e resultados viraram os MVPs 11, 12 e 13, em [O produto em quatro partes](../produto/README.md). Aqui ficam as tarefas 3 e 4 e, depois da prova, a 7. O MVP7 fecha na tarefa 4.
@@ -41,6 +43,14 @@
 O formulário do GitHub Actions serve de botão até a tarefa 4. A tela da etapa 3 do escopo vem depois do ensaio que junta as quatro partes.
 
 **Temas da prova, aprovados pelo Founder em 30/12:** céu vermelho, que aproveita a folha 52874496009; coruja; e obsidiana do Minecraft na vida real, com filmagem de lava e rocha. O terceiro só começa depois de contar as filmagens livres. Público: adolescentes e adultos.
+
+**Placar da prova, decisão do Founder em 31/12/2026:**
+
+| Vídeo | Situação |
+| --- | --- |
+| 1. Céu vermelho | **Encerrado: tentativa sem nota 4.** Nenhum vídeo saiu. O revisor barrou duas montagens (52959571761 e 53000383254) por excesso de imagem parada, e uma parou na voz (52998952967). Cerca de 7 h de máquina, R$ 0; tokens não medidos |
+| 2. Coruja | **Parada pelo Founder, sem vídeo.** A folha 53021102928 deu 98% de imagem parada; a contagem de filmagens não terminou |
+| 3. Tema a escolher | Não começou |
 
 ## Peças prontas do MVP 4
 

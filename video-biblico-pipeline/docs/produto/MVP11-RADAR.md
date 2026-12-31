@@ -17,6 +17,8 @@ Uma página com poucos temas, o motivo de cada um e a prova. Ele escolhe um e o 
 | 3 | **Mais assuntos.** Uma lista nova por vez, começando por natureza e ciência | A lista nova traz pelo menos três temas com filmagem suficiente |
 | 4 | **Aprender.** Ler `resultados` da ficha e comparar tema sugerido com tema escolhido por gosto. Procurar antes: Biblr PR #206, fechada sem merge, seção 12, sobre CTR, retenção e experimentos | Usa os números reais do MVP13. Com menos de 12 vídeos, mostra "ainda não dá para concluir" |
 
+**Escopo ampliado pelo Founder em 31/12/2026:** nenhum tema entra no calendário sem duas fontes ou um caminho em 3D ou desenho. O mapa, as fontes pagas e o histórico ficam em [fontes por tema](FONTES-POR-TEMA.md); a tarefa 2 atualiza esse histórico.
+
 **Pode ir sozinho:** 1 a 3. A 4 usa fichas de exemplo no teste e só fecha com vídeo publicado.
 
 ### Fechamento da tarefa 1, 31/12/2026

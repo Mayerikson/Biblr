@@ -200,6 +200,7 @@ def gravar(folder: Path, board: dict, options: list, changed: list[int], before:
     for scene in board["cenas"]:   # o aviso "Parecida com a cena 8" perde o sentido quando a 8 muda
         scene["avisos"] = [a for a in scene["avisos"] if not any(a == f"Parecida com a cena {n + 1}." for n in changed)]
     board["avisos"] = previa.gerais(board["cenas"]) + [a for a in board["avisos"] if a.startswith("O gancho mudou")]
+    board.pop("prova", None)   # a conta era da folha anterior
     board["opcoes_sha256"] = previa.marca(options)
     for name, data in (("candidatas.json", options), ("storyboard.json", board)):
         (folder / name).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -217,7 +218,7 @@ def desejada(part: dict, wish: dict | None) -> dict:
     return part | {"mostrar": "real camera picture taken on Earth: " + ", or ".join(wish["buscas"]), "alvos": wish["buscas"]} if wish and wish.get("buscas") else part
 
 
-def trocar(folder: Path, which: str, origin: str = "", wishes: str = "", eyes=None, look=olhar, search=procurar, words=termos, limit: float | None = None) -> dict:
+def trocar(folder: Path, which: str, origin: str = "", wishes: str = "", eyes=None, look=olhar, search=procurar, words=termos, limit: float | None = None, prove=None) -> dict:
     """Troca as cenas pedidas e grava a folha nova. Devolve o registro da troca, com a prova de que o resto não mudou."""
     began = time.monotonic()
     board, options, script = ler(folder)
@@ -227,7 +228,7 @@ def trocar(folder: Path, which: str, origin: str = "", wishes: str = "", eyes=No
     wanted = pedidos(wishes, asked)
     for wish in wanted.values():
         wish["buscas"] = ingles(wish["termos"])
-    limit = limit or (1500 if any(w["buscas"] for w in wanted.values()) else 440)
+    limit = limit or (1500 if any(w["buscas"] for w in wanted.values()) else 440) * (2 if prove else 1)   # baixar e medir leva mais ou menos o mesmo que olhar
     before, told = impressao(folder), (folder / "roteiro.json").read_bytes()
     history = board.setdefault("trocas", [])
     refused = {s["escolhida"] for t in history for s in t["antes"].values()} | {scenes[n]["escolhida"] for n in asked}
@@ -259,6 +260,8 @@ def trocar(folder: Path, which: str, origin: str = "", wishes: str = "", eyes=No
             if time.monotonic() - began > limit:
                 break
             view = look(parts[n], script["tema"], image(row))
+            if prove and cenas.accepted(view) and (why := prove(folder, script, n, row, parts[n])):   # a miniatura agradou, mas o arquivo não serve
+                view = view | {"reprovada": why}
             seen.append((row, view))
             print(f"cena {n + 1}", row["titulo"][:50], row["em"], row["semelhanca"], view, flush=True)
             if cenas.accepted(view):
