@@ -1,12 +1,12 @@
 # Passo 2A: três opções de canal infantil
 
-**Escolha do Founder, 31/12/2026: CANAL 1, Oito Porquês.** As outras duas ficam só como registro. A escolha não autoriza criar conta, publicar nem produzir vídeo novo. Nenhuma conta foi criada. Páginas do YouTube lidas no mesmo dia.
+**Escolha do Founder, 31/12/2026: CANAL 1, agora com o nome Turma do Polvo.** O nome anterior, Oito Porquês, saiu no mesmo dia: difícil de falar, de lembrar e de escrever para uma criança. Tema, idade e personagem não mudaram; o polvo continua se chamando Oito. As outras duas ficam só como registro. A escolha não autoriza criar conta, publicar nem produzir vídeo novo. Nenhuma conta foi criada. Páginas do YouTube lidas no mesmo dia.
 
 **Idade: 6 a 9 anos, concordo.** É a faixa "Junior Kids" do [ADR-025](../arquitetura/ADR-025-MULTI-EDITORIAL-ARCHITECTURE.md), que é só proposta. O "porquê" com explicação serve a essa idade; de 2 a 5 anos, o formato pede música e repetição. Do ADR também vêm: não dizer que serve de 2 a 9, personagem próprio, revisão humana e nenhum dado de criança.
 
 ## Comparação
 
-| | CANAL 1: Oito Porquês | CANAL 2: Bicho Faz o Quê? | CANAL 3: Pergunta pro Polvo |
+| | CANAL 1: Turma do Polvo | CANAL 2: Bicho Faz o Quê? | CANAL 3: Pergunta pro Polvo |
 | --- | --- | --- | --- |
 | Ideia | Um polvo 3D responde porquês de tudo | Bichos de verdade e o que cada um sabe fazer | Adivinha do mar, com pausa para responder |
 | Quem produz | Sandeco | Motor do MVP7 | Sandeco |
@@ -39,17 +39,17 @@ Tem tema aberto: bicho, céu, corpo e mar cabem no mesmo personagem, que já tev
 
 ---
 
-## CANAL 1: Oito Porquês
+## CANAL 1: Turma do Polvo
 
-**1. Nome:** `Oito Porquês` · **Identificador:** `@oitoporques`
+**1. Nome:** `Turma do Polvo` · **Identificador:** `@turmadopolvo`
 
-- YouTube: o endereço @oitoporques não existe hoje. Não achei nome igual. Parecidos: "PORQUE OiTO" (238 inscritos), Mar de Porquês (580) e Clube dos Porquês (4).
-- Marca: busca comum na internet, nada igual. **Base do INPI: NÃO CONFERIDO.**
+- YouTube: o endereço @turmadopolvo não existia em 31/12/2026. Parecido: "Turma do polvinho" (3 inscritos).
+- Marca: nome novo sem busca na internet. **Base do INPI: NÃO CONFERIDO.**
 
 **2. Descrição**
 
 ```text
-Um porquê de cada vez, explicado pelo Oito, um polvo muito curioso.
+Aqui a Turma do Polvo descobre o porquê das coisas, com o Oito, um polvo muito curioso.
 Vídeos de cerca de 1 minuto para crianças de 6 a 9 anos: bichos, céu, mar e corpo humano.
 Para os pais: fatos com fonte na descrição e nenhuma propaganda de brinquedo feita por nós.
 Usamos voz artificial e ferramentas de IA para criar os vídeos. Uma pessoa revisa cada um antes de publicar.
@@ -65,7 +65,7 @@ porquês, curiosidades para crianças, ciência para crianças, vídeo educativo
 **4. Imagens**
 
 - **Foto:** rosto do Oito bem de perto, olhos grandes, um braço dobrado em ponto de interrogação, fundo amarelo liso. Sem texto.
-- **Capa:** o Oito no centro, cada braço segurando um assunto: lua, gota, osso, folha, raio, concha, pena e estrela. Texto: "Um porquê de cada vez".
+- **Capa:** o Oito no centro, cada braço segurando um assunto: lua, gota, osso, folha, raio, concha, pena e estrela. Texto: "Turma do Polvo".
 
 **5. Três primeiros títulos**
 
