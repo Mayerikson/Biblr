@@ -33,7 +33,7 @@ from vbp.motor.texto import ask, patient  # noqa: E402
 
 SERVE, RISCO, NAO, SEM = "SERVE", "SERVE COM RISCO", "NÃO SERVE", "NÃO DEU PARA CONFERIR"
 MINIMO, BOM, POR_CENA = 6, 12, 2   # 6 é o mínimo do radar e 60% de um vídeo de 10 cenas; o motor aceita até 40% de imagem parada
-OLHAR = 12                         # vídeos olhados por cena
+OLHAR = 36                         # vídeos olhados por tema, divididos entre as cenas
 TEMPO = 1080.0                     # segundos para olhar; o que sobrar aparece como não olhado
 REAL = "real"
 
@@ -86,7 +86,7 @@ def search(scenes: list[dict], sources=(cenas.commons, cenas.nasa), pause: float
         again = []
         for n, query, source in tasks:
             try:
-                for row in source(query, "video", 40 if source.__name__ == "commons" else 10):
+                for row in source(query, "video", 40 if source.__name__ == "commons" else 5):
                     pool.setdefault(row["id"], row | {"buscada": n})
             except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
                 again.append((n, query, source))
@@ -101,10 +101,10 @@ def search(scenes: list[dict], sources=(cenas.commons, cenas.nasa), pause: float
     return list(pool.values()), failed
 
 
-def queue(rows: list[dict], scenes: int, each: int = OLHAR) -> list[dict]:
-    """Uma de cada cena por vez, para o tempo não acabar todo na primeira."""
-    lines = [[r for r in rows if r["buscada"] == n][:each] for n in range(scenes)]
-    return [line[k] for k in range(each) for line in lines if k < len(line)]
+def queue(rows: list[dict], scenes: list[dict], total: int = OLHAR) -> list[dict]:
+    """Uma de cada cena por vez, começando pelos arquivos cujo título já cita a cena."""
+    lines = [sorted((r for r in rows if r["buscada"] == n), key=lambda r: not named(s, r["titulo"])) for n, s in enumerate(scenes)]
+    return [line[k] for k in range(max(map(len, lines), default=0)) for line in lines if k < len(line)][:total]
 
 
 def sheet(row: dict, target: Path) -> bool:
@@ -168,28 +168,30 @@ def judge(scenes: list[dict], rows: list[dict], think=ask) -> None:
             row["recusa"] = {"animation": "é animação, desenho ou jogo", "text": "é texto, mapa ou gráfico", "person": "é alguém falando para a câmera"}.get(row["olhar"]["tipo"], "a IA não soube dizer se é filmagem")
         else:
             ready.append(row)
-    for at in range(0, len(ready), 6):
-        part = ready[at:at + 6]
-        videos = "\n".join(f"{n}. SEEN: {r['olhar']['ve']} THINGS: {', '.join(r['olhar']['coisas'])}. FILE TITLE: {r['titulo'][:120]}" for n, r in enumerate(part, 1))
+    for at in range(0, len(ready), 4):
+        part = ready[at:at + 4]
+        videos = "\n".join(f"{n}. SEEN: {r['olhar']['ve']} THINGS: {', '.join(r['olhar']['coisas'])}." for n, r in enumerate(part, 1))
         try:
             answer = think(f"Scenes wanted:\n{listed}\n\nVideos, described by someone who did not know what was wanted:\n{videos}\n\n"
-                           "For each video, say which scene it can illustrate. Trust SEEN over FILE TITLE: a title with the right word is not enough when the picture shows something else. "
-                           "FILE TITLE only helps to name what is seen, for example which rock it is. Use 0 when what is seen is not the thing of any scene. Be strict.\n"
-                           "Answer JSON only: {\"videos\": [{\"n\": number, \"scene\": number or 0, \"why\": \"motivo curto, em português\"}]}", 0)
+                           "For each video, list every scene it can illustrate. The thing of the scene, with its color and light when the scene asks for them, must be in SEEN; do not guess what is not written there. "
+                           "A satellite image or a map never illustrates a scene on the ground. Use an empty list when no scene fits. Be strict.\n"
+                           "Answer JSON only: {\"videos\": [{\"n\": number, \"scenes\": [scene numbers], \"why\": \"o que aparece e por que não serve, curto, em português\"}]}", 0)
             by = {int(v["n"]): v for v in answer["videos"] if isinstance(v, dict) and str(v.get("n", "")).isdigit()}
         except Exception:  # noqa: BLE001 - sem julgamento não é recusa
             by = {}
         for n, row in enumerate(part, 1):
             item = by.get(n)
-            pick = int(item["scene"]) if item and str(item.get("scene", "")).isdigit() else None
-            if pick is None or pick > len(scenes):
+            if not item or not isinstance(item.get("scenes"), list):
                 row["sem_resposta"] = True
-            elif pick == 0:
-                row["recusa"] = clean(item.get("why"), 160) or "não mostra nenhuma das cenas"
-            elif not named(scenes[pick - 1], row["olhar"]["ve"], " . ".join(row["olhar"]["coisas"]), row["titulo"], row.get("descricao")):
-                row["recusa"] = f"parece {scenes[pick - 1]['nome']}, mas nem a imagem nem o arquivo confirmam"
+                continue
+            picks = sorted({int(p) - 1 for p in item["scenes"] if str(p).isdigit() and 0 < int(p) <= len(scenes)})
+            sure = [p for p in picks if named(scenes[p], row["olhar"]["ve"], " . ".join(row["olhar"]["coisas"]), row["titulo"], row.get("descricao"))]
+            if sure:
+                row["cenas"] = sure
+            elif picks:
+                row["recusa"] = f"parece {scenes[picks[0]]['nome']}, mas nem a imagem nem o arquivo confirmam"
             else:
-                row["cena"] = pick - 1
+                row["recusa"] = clean(item.get("why"), 160) or "não mostra nenhuma das cenas"
 
 
 def look(rows: list[dict], folder: Path, limit: float = TEMPO, see=blind, make=sheet, clock=time.monotonic) -> None:
@@ -246,8 +248,8 @@ def demand(cfg: dict, article: str, now: datetime, source=None, find=patient) ->
 
 def verdict(scenes: list[dict], rows: list[dict], failed: list[str], brand: str | None, wanted: dict) -> tuple[str, list[str]]:
     """Regra fixa, sem IA. Devolve a resposta e os motivos, do mais importante para o menos."""
-    count = Counter(r["cena"] for r in rows if "cena" in r)
-    total, lost = sum(count.values()), sum(bool(r.get("sem_resposta") or r.get("nao_olhado")) for r in rows)
+    count = Counter(n for r in rows for n in r.get("cenas", []))   # um vídeo pode servir a duas cenas, mas entra uma vez no total
+    total, lost = sum("cenas" in r for r in rows), sum(bool(r.get("sem_resposta") or r.get("nao_olhado")) for r in rows)
     main = [n for n, s in enumerate(scenes) if s["principal"]]
     why = []
     if not sum(count[n] for n in main):
@@ -271,7 +273,7 @@ def verdict(scenes: list[dict], rows: list[dict], failed: list[str], brand: str 
 
 
 def warnings(rows: list[dict], failed: list[str], wanted: dict) -> list[str]:
-    out, good = [], [r for r in rows if "cena" in r]
+    out, good = [], [r for r in rows if "cenas" in r]
     if good and (top := Counter(r["autor"] for r in good).most_common(1)[0])[1] > .6 * len(good) and len(good) >= MINIMO:
         out.append(f"{top[1]} das {len(good)} são do mesmo autor ({top[0][:60]}). Podem ser parecidas.")
     if not wanted["erro"] and "pt" not in wanted["leitura"]:
@@ -287,11 +289,11 @@ def warnings(rows: list[dict], failed: list[str], wanted: dict) -> list[str]:
 def page(data: dict, theme_page: str) -> str:
     cell = lambda t: str(t or "").replace("|", "/").replace("<", "&lt;").replace("\n", " ")
     rows, read = data["videos"], data["procura"]
-    good, bad = [r for r in rows if "cena" in r], [r for r in rows if "recusa" in r]
+    good, bad = [r for r in rows if "cenas" in r], [r for r in rows if "recusa" in r]
     lang = {"pt": "português", "en": "inglês"}
     out = [f"# {data['resposta']}", "", f"**Tema:** {cell(data['tema'])}", "", *[f"- {w}" for w in data["motivos"]], "",
            f"**Filmagens livres confirmadas: {len(good)}.** Encontradas com licença livre: {data['encontradas']}. Olhadas: {len(good) + len(bad)}. Recusadas: {len(bad)}.", "",
-           "| Cena | Confirmadas |", "| --- | --- |", *[f"| {cell(s['nome'])}{' (principal)' if s['principal'] else ''} | {sum(r['cena'] == n for r in good)} |" for n, s in enumerate(data["cenas"])], "",
+           "| Cena | Confirmadas |", "| --- | --- |", *[f"| {cell(s['nome'])}{' (principal)' if s['principal'] else ''} | {sum(n in r['cenas'] for r in good)} |" for n, s in enumerate(data["cenas"])], "",
            "## Procura", ""]
     if read["erro"]:
         out.append(f"- Não medida: {read['erro']}.")
@@ -307,7 +309,7 @@ def page(data: dict, theme_page: str) -> str:
     image = lambda r: f"<img src=\"{r['miniatura']}\" width=\"200\" alt=\"{r['n']}\">" if str(r.get("miniatura", "")).startswith("https://") and '"' not in r["miniatura"] else "sem miniatura"
     if good:
         out += ["## Confirmadas", "", "| Nº | Vídeo | Cena | O que a IA viu | Licença e endereço |", "| --- | --- | --- | --- | --- |"]
-        out += [f"| {r['n']} | {image(r)} | {cell(data['cenas'][r['cena']]['nome'])} | {cell(r['olhar']['ve'])} | {cell(r['licenca'])}. <{r['pagina']}> |" for r in good] + [""]
+        out += [f"| {r['n']} | {image(r)} | {cell(', '.join(data['cenas'][n]['nome'] for n in r['cenas']))} | {cell(r['olhar']['ve'])} | {cell(r['licenca'])}. <{r['pagina']}> |" for r in good] + [""]
     if bad:
         out += ["## Recusadas", "", "| Nº | Vídeo | Por quê | O que a IA viu | Endereço |", "| --- | --- | --- | --- | --- |"]
         out += [f"| {r['n']} | {image(r)} | {cell(r['recusa'])} | {cell(r['olhar']['ve'])} | <{r['pagina']}> |" for r in bad] + [""]
@@ -326,7 +328,7 @@ def board(rows: list[dict], folder: Path, target: Path) -> None:
     pen = ImageDraw.Draw(whole)
     for k, row in enumerate(seen):
         x, y = k % line * wide, k // line * tall
-        pen.rectangle((x + 2, y + 2, x + wide - 3, y + tall - 3), fill="#1b7f3b" if "cena" in row else "#b3261e")
+        pen.rectangle((x + 2, y + 2, x + wide - 3, y + tall - 3), fill="#1b7f3b" if "cenas" in row else "#b3261e")
         with Image.open(folder / f"{row['n']:03d}.jpg") as image:
             whole.paste(image.resize((224, round(image.height / 2))), (x + 6, y + 24))
         pen.text((x + 8, y + 7), f"{row['n']} {'confirmada' if 'cena' in row else 'recusada'}", fill="white")
@@ -342,17 +344,17 @@ def check(cfg: dict, theme: dict, wanted: list[str], folder: Path, now: datetime
     idea = plan(theme["tema"], wanted, think)
     step("cenas: " + "; ".join(f"{s['nome']} {s['buscas']}{'*' if s['principal'] else ''}" for s in idea["cenas"]))
     found, failed = search(idea["cenas"], sources, pause)
-    rows = queue(found, len(idea["cenas"]))
+    rows = queue(found, idea["cenas"])
     step(f"busca: {len(found)} vídeos, {len(rows)} para olhar, {len(failed)} falhas {failed}")
     look(rows, folder / "quadros", limit, lambda image: blind(image, think), make)
     judge(idea["cenas"], [r for r in rows if "olhar" in r], think)
     step("comparação")
     asked = read(cfg, idea["artigo"], now)
     answer, why = verdict(idea["cenas"], rows, failed, idea["marca"], asked)
-    good = [r for r in rows if "cena" in r]
+    good = [r for r in rows if "cenas" in r]
     data = {"versao": 1, "tema": theme["tema"], "resposta": answer, "motivos": why, "avisos": warnings(rows, failed, asked), "cenas": idea["cenas"], "marca": idea["marca"], "encontradas": len(found),
             "confirmadas": len(good), "procura": asked, "falhas": failed, "minutos": round((time.monotonic() - began) / 60, 1),
-            "videos": [{k: r[k] for k in ("n", "id", "titulo", "autor", "licenca", "pagina", "duracao", "miniatura", "olhar", "cena", "recusa", "sem_resposta", "nao_olhado") if k in r} for r in rows]}
+            "videos": [{k: r[k] for k in ("n", "id", "titulo", "autor", "licenca", "pagina", "duracao", "miniatura", "olhar", "cenas", "recusa", "sem_resposta", "nao_olhado") if k in r} for r in rows]}
     text = ""
     if answer in (SERVE, RISCO):
         view = asked["leitura"].get("pt")

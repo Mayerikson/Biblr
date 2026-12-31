@@ -21,7 +21,7 @@ def video(n, title, scene=0):
 
 
 def answers(per_scene, failed=0, lost=0):
-    rows = [{"cena": n, "autor": f"a{n}{k}"} for n, total in enumerate(per_scene) for k in range(total)] + [{"sem_resposta": True}] * lost + [{"recusa": "x"}]
+    rows = [{"cenas": [n], "autor": f"a{n}{k}"} for n, total in enumerate(per_scene) for k in range(total)] + [{"sem_resposta": True}] * lost + [{"recusa": "x"}]
     return conferir.verdict(SCENES, rows, ["commons: lava (Busy)"] * failed, None, NO_DEMAND)[0]
 
 
@@ -33,7 +33,7 @@ def test_answer_follows_the_fixed_rule_and_silence_is_never_zero(counts, failed,
 
 
 def test_brand_makes_a_good_theme_risky():
-    rows = [{"cena": n % 2, "autor": "a"} for n in range(20)]
+    rows = [{"cenas": [n % 2], "autor": "a"} for n in range(20)]
     answer, why = conferir.verdict(SCENES, rows, [], "Minecraft", NO_DEMAND)
     assert answer == "SERVE COM RISCO" and "Minecraft" in why[0]
 
@@ -52,8 +52,8 @@ def test_similar_word_is_not_enough_and_the_blind_look_never_hears_the_theme(tmp
     seen = [("a colorful lamp", "real"), ("shiny black rock", "real"), ("shiny black rock", "real"), ("purple blocks", "animation"), ("glowing lava", "real")]
     for row, (text, kind) in zip(rows, seen):
         row["olhar"] = {"ve": text, "coisas": [], "tipo": kind}
-    conferir.judge(SCENES, rows, lambda *a: {"videos": [{"n": 1, "scene": 0, "why": "é um abajur"}, {"n": 2, "scene": 1}, {"n": 3, "scene": 1}, {"n": 4, "scene": 2}]})
-    assert [r.get("cena") for r in rows] == [None, 0, None, None, 1]
+    conferir.judge(SCENES, rows, lambda *a: {"videos": [{"n": 1, "scenes": [], "why": "é um abajur"}, {"n": 2, "scenes": [1]}, {"n": 3, "scenes": [1]}, {"n": 4, "scenes": [2, 9]}]})
+    assert [r.get("cenas") for r in rows] == [None, [0], None, None, [1]]
     assert rows[0]["recusa"] == "é um abajur" and "nem o arquivo confirmam" in rows[2]["recusa"] and "jogo" in rows[3]["recusa"]
     image, prompts = tmp_path / "a.jpg", []
     from PIL import Image
@@ -65,7 +65,7 @@ def test_similar_word_is_not_enough_and_the_blind_look_never_hears_the_theme(tmp
 def test_missing_judgement_is_silence_not_refusal():
     row = video(1, "Obsidian") | {"olhar": {"ve": "rock", "coisas": [], "tipo": "real"}}
     conferir.judge(SCENES, [row], lambda *a: {"videos": []})
-    assert row["sem_resposta"] and "recusa" not in row and "cena" not in row
+    assert row["sem_resposta"] and "recusa" not in row and "cenas" not in row
 
 
 def test_search_counts_each_video_once_and_records_a_silent_archive():
@@ -76,7 +76,8 @@ def test_search_counts_each_video_once_and_records_a_silent_archive():
         raise OSError("fora do ar")
     rows, failed = conferir.search(SCENES, (commons, nasa), 0)
     assert len(rows) == 3 and len(failed) == 2 and failed[0].startswith("nasa: obsidian")
-    assert [r["buscada"] for r in conferir.queue([video(k, "x", k // 5) for k in range(10)], 2, 2)] == [0, 1, 0, 1]
+    assert [r["buscada"] for r in conferir.queue([video(k, "x", k // 5) for k in range(10)], SCENES, 4)] == [0, 1, 0, 1]
+    assert conferir.queue([video(1, "Sofa"), video(2, "Obsidian")], SCENES, 1)[0]["titulo"] == "Obsidian"
 
 
 def fake(accept):
@@ -85,7 +86,7 @@ def fake(accept):
             return {"cenas": SCENES, "artigo": "Obsidiana", "marca": ""}
         if images:
             return {"see": "obsidian and lava rock", "things": ["rock"], "kind": "real"}
-        return {"videos": [{"n": n, "scene": (n % 2 + 1) if accept else 0, "why": "outra coisa"} for n in range(1, 7)]}
+        return {"videos": [{"n": n, "scenes": [n % 2 + 1] if accept else [], "why": "outra coisa"} for n in range(1, 7)]}
     return think
 
 
@@ -155,3 +156,10 @@ def test_busy_search_is_tried_again_at_the_end(monkeypatch):
         return [video(1, query)]
     rows, failed = conferir.search(SCENES, (commons,))
     assert calls == ["obsidian", "lava", "obsidian"] and failed == [] and len(rows) == 2
+
+
+def test_the_file_title_never_reaches_the_comparison_and_one_video_can_serve_two_scenes():
+    row, prompts = video(1, "Fish Trap farm") | {"olhar": {"ve": "lava over obsidian", "coisas": [], "tipo": "real"}}, []
+    conferir.judge(SCENES, [row], lambda prompt, *a: prompts.append(prompt) or {"videos": [{"n": 1, "scenes": [1, 2]}]})
+    assert "Fish Trap" not in prompts[0] and row["cenas"] == [0, 1]
+    assert "Só 1 filmagem" in conferir.verdict(SCENES, [row], [], None, NO_DEMAND)[1][0]
