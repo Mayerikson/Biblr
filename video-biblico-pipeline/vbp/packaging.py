@@ -101,7 +101,7 @@ RESPOSTA = 1800                              # sem limite, uma resposta sem fim 
 # Palavra absoluta só entra se a narração também a disser.
 ABSOLUTAS = {"nunca", "sempre", "unico", "unica", "impossivel", "maior", "melhor", "pior", "ninguem", "todos", "todas",
              "proibido", "chocante", "inacreditavel", "incrivel", "milagre", "perfeito", "perfeita"}
-GERAIS = {"curiosidades", "animais", "natureza", "ciencia"}      # assunto geral, verdadeiro sem estar na narração
+GERAIS = {"curiosidades", "curiosidade", "animais", "natureza", "ciencia", "biologia", "mundoanimal", "reinoanimal"}      # assunto geral, verdadeiro sem estar na narração
 
 ESCREVER = """Você escreve títulos de vídeos curtos de curiosidades para o YouTube, em português do Brasil, como um brasileiro falaria.
 
@@ -111,14 +111,14 @@ TEMA: {TEMA}
 NARRAÇÃO:
 {NARRACAO}
 
-Escreva 8 títulos, dois de cada jeito:
+Escreva 10 títulos, dois ou três de cada jeito:
 - pergunta: o que a pessoa digitaria na busca, e que o vídeo responde;
 - surpresa: um fato da narração que parece estranho;
 - contraste: duas coisas da narração que não combinam;
 - detalhe: uma parte concreta que quase ninguém nota.
 Exemplos de tom, de outro assunto: "Por que o flamingo dorme em uma perna só?", "O flamingo nasce cinza e muda de cor", "Come camarão e fica rosa: a dieta do flamingo", "O joelho do flamingo não é um joelho".
 Regras:
-- De 20 a 60 letras. Frase completa, com artigo e verbo. Só a primeira palavra e nomes próprios com maiúscula.
+- De 20 a 60 letras. Todo título cita o assunto do vídeo. Frase completa, com artigo e verbo. Só a primeira palavra e nomes próprios com maiúscula.
 - Dê vontade de saber mais. Não copie a frase da narração.
 - Não comece mais de dois títulos com a mesma palavra.
 - Não use "segredo", "incrível", nem palavra absoluta que a narração não diga.
@@ -155,6 +155,7 @@ Para cada frase, compare com a narração, palavra por palavra:
 - "frase": copie da narração, letra por letra, o pedaço que a cumpre. Vazio se não houver.
 - "porque": até 8 palavras, só quando não for "sim" e "natural"; senão, vazio.
 Pergunta cumpre a promessa quando a narração traz a resposta.
+Entre colchetes estão as palavras que a narração não usa. Se uma delas traz fato novo ou troca um fato por outro parecido, responda "exagera".
 Responda só JSON: {"frases": [{"numero": 1, "cumpre": "sim", "portugues": "natural", "frase": "...", "porque": "..."}]}"""
 
 RECOMENDAR = """Estes títulos já foram conferidos: todos dizem a verdade sobre o vídeo.
@@ -190,6 +191,18 @@ def perguntar(prompt: str, temperature: float = 0, images: list[str] | None = No
     raise RuntimeError(f"o modelo local não respondeu em JSON: {error}")
 
 
+def soltar_memoria() -> None:
+    """Tira o modelo da memória. Ele guarda cada imagem que vê, e a máquina gratuita chegou a 15 dos 16 GB."""
+    import urllib.request
+
+    from .motor import texto
+    body = json.dumps({"model": texto.MODEL, "keep_alive": 0}).encode()
+    try:
+        urllib.request.urlopen(urllib.request.Request(texto.OLLAMA.removesuffix("/v1") + "/api/generate", body, {"Content-Type": "application/json"}), timeout=60).read()
+    except OSError:
+        pass
+
+
 def _fold(text: str) -> str:
     from .motor.texto import fold
 
@@ -204,7 +217,11 @@ def _numeros(text: str) -> set[int]:
     from .motor.texto import NUMEROS
 
     words = _fold(text).split()
-    return {int(w) for w in words if w.isdigit()} | {NUMEROS[w] for w in words if w in NUMEROS and w not in ("um", "uma")}
+    found = {int(w) for w in words if w.isdigit()} | {NUMEROS[w] for w in words if w in NUMEROS and w not in ("um", "uma")}
+    for tens, link, unit in zip(words, words[1:], words[2:]):      # noventa e sete também é 97
+        if link == "e" and NUMEROS.get(tens, 0) in range(20, 91, 10) and NUMEROS.get(unit, 0) in range(1, 10):
+            found.add(NUMEROS[tens] + NUMEROS[unit])
+    return found
 
 
 def tem_trecho(proof: object, spoken: str) -> bool:
@@ -224,7 +241,7 @@ def exageros(text: str, spoken: str) -> list[str]:
     return problems
 
 
-def conferir_titulo(title: str, proof: object, spoken: str, chosen: list[str]) -> list[str]:
+def conferir_titulo(title: str, proof: object, spoken: str, chosen: list[str], theme: str = "") -> list[str]:
     """Motivos para barrar um título. Lista vazia: passou pelo código e ainda falta a conferência da promessa."""
     from .ptbr import unknown_words
 
@@ -236,6 +253,9 @@ def conferir_titulo(title: str, proof: object, spoken: str, chosen: list[str]) -
     terms = _raizes(title)
     if len(terms & _raizes(spoken)) * 2 < len(terms) or not terms:
         problems.append("usa mais palavras de fora do que da narração")
+    subject = _raizes(theme) & _raizes(spoken)
+    if subject and not terms & subject:
+        problems.append("não cita o assunto do vídeo")
     if sum(c.isupper() for c in title) > max(3, len(title) / 5):
         problems.append("maiúsculas demais")
     said = set(_fold(spoken).split())
@@ -262,9 +282,15 @@ def conferir_descricao(text: str, spoken: str) -> list[str]:
     return problems
 
 
+def novas(text: str, spoken: str) -> list[str]:
+    """Palavras que a narração não usa. Não são erro sozinhas, mas é nelas que um fato trocado aparece."""
+    known = _raizes(spoken)
+    return [w for w in re.findall(r"\w+", text.lower()) if len(w) > 4 and not _raizes(w) & known]
+
+
 def _promessa(frases: list[str], spoken: str, ask, literal: bool = True) -> list[str | None]:
     """Segunda pergunta, separada de quem escreveu. Sem resposta clara e trecho de verdade, a frase não passa."""
-    listed = "\n".join(f"{n}. {f}" for n, f in enumerate(frases, 1))
+    listed = "\n".join(f"{n}. {f}" + (f" [a narração não usa: {', '.join(new)}]" if (new := novas(f, spoken)) else "") for n, f in enumerate(frases, 1))
     rows = ask(render_template(CONFERIR, {"NARRACAO": spoken, "FRASES": listed}), 0).get("frases")
     by_number = {str(r.get("numero")): r for r in rows if isinstance(r, dict)} if isinstance(rows, list) else {}
     out = []
@@ -315,7 +341,7 @@ def _escrever_titulos(theme: str, spoken: str, ask, bad: list[dict]) -> list[dic
             if not isinstance(item, dict) or not isinstance(item.get("titulo"), str):
                 continue
             title = " ".join(item["titulo"].split()).rstrip(".")
-            problems = conferir_titulo(title, item.get("prova"), spoken, [g["titulo"] for g in good + waiting])
+            problems = conferir_titulo(title, item.get("prova"), spoken, [g["titulo"] for g in good + waiting], theme)
             if problems:
                 _recusar(bad, title, "; ".join(problems), "código")
             else:

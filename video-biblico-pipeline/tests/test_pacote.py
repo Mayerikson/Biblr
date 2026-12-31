@@ -63,7 +63,7 @@ def test_three_covers_both_formats_and_measured(pasta, tmp_path):
     ({"prova": ""}, "não é um trecho da narração"),
     ({"texto": "um texto longo demais para a capa"}, "palavras"),
     ({"texto": "Olha aqui"}, "mesmo texto"),
-    ({"tipo": "foco"}, "uma de cada tipo"),
+    ({"tipo": "foco"}, "ou acao e dois focos"),
     ({"quadro": .5}, "legenda gravada"),
     ({"julgamento": {"curiosidade": 11}}, "julgamento inválido em curiosidade"),
     ({"julgamento": {"leitura": 10}}, "julgamento inválido em leitura"),      # o que se mede não se julga

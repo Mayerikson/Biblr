@@ -305,10 +305,10 @@ def cover_focus(image, target: tuple[float, float] | None, text: str, size: tupl
     face = ImageOps.fit(source, (round(w * zoom), round(h * zoom)), Image.Resampling.LANCZOS)
     shift = round(w * .17)
     picture = Image.new("RGB", size, INK)
-    edge = face.crop((0, 0, 40, face.height)).resize((shift + 60, face.height)).filter(ImageFilter.GaussianBlur(30))
+    edge = face.crop((0, 0, 40, face.height)).resize((shift + 256, face.height)).filter(ImageFilter.GaussianBlur(30))
     picture.paste(edge, (0, 0))
     mask = Image.new("L", (face.width, 1))
-    mask.putdata([min(255, x * 3) for x in range(face.width)])
+    mask.putdata([min(255, x) for x in range(face.width)])
     picture.paste(face, (shift, 0), mask.resize(face.size))
     picture = _fade(picture, "esquerda", .62)
     point = (shift + target[0] * face.width, target[1] * face.height)
@@ -326,10 +326,7 @@ def cover_focus(image, target: tuple[float, float] | None, text: str, size: tupl
 
 
 def cover_steps(subject, text: str, size: tuple[int, int], turns=(180, -65, 0), colors=((92, 38, 214), (8, 84, 196))):
-    """Idea 3: a small drawing that explains, repeating the cut-out along the movement.
-
-    With a list of three cut-outs, each one is a step of a sequence and nothing is rotated.
-    """
+    """Idea 3: a small drawing that explains, repeating the cut-out along the movement."""
     from PIL import Image, ImageOps
 
     w, h = size
@@ -337,14 +334,8 @@ def cover_steps(subject, text: str, size: tuple[int, int], turns=(180, -65, 0), 
     ramp.putdata([round(255 * y / h) for y in range(h)])
     picture = Image.composite(Image.new("RGB", size, colors[1]), Image.new("RGB", size, colors[0]), ramp.resize(size))
     # Virado de cabeça para baixo sem trocar o lado para onde olha.
-    figures = [_vivid_rgba(s) for s in (subject if isinstance(subject, list) else [subject])]
-    figure = figures[0]
-    if len(figures) > 1:      # cenas diferentes: todas com a mesma área, para nenhuma sumir
-        area = figure.width * figure.height
-        poses = [f.resize((round(f.width * k), round(f.height * k)), Image.Resampling.LANCZOS)
-                 for f in figures for k in [(area / (f.width * f.height)) ** .5]]
-    else:
-        poses = [ImageOps.flip(figure) if t == 180 else figure.rotate(t, Image.Resampling.BICUBIC, expand=True) for t in turns]
+    figure = _vivid_rgba(subject)
+    poses = [ImageOps.flip(figure) if t == 180 else figure.rotate(t, Image.Resampling.BICUBIC, expand=True) for t in turns]
     poses = [p.crop(p.getbbox()) for p in poses]
     area = figure.width * figure.height
     if h > w:

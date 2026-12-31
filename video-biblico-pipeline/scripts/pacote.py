@@ -1,14 +1,15 @@
 """Pacote de postagem (MVP12): textos e capas. Não publica nada e não aprova nada.
 
-python scripts/pacote.py textos PASTA --saida X [--sem-cenas 6,8]   títulos, descrição e ideias de capa, pelo modelo local
+python scripts/pacote.py recortar PASTA --saida X [--sem-cenas 6,8] recorta e mede as cenas que podem virar capa
+python scripts/pacote.py textos PASTA --saida X                     títulos, descrição e ideias de capa, pelo modelo local
 python scripts/pacote.py capas PASTA [IDEIAS.json] --saida X        faz as três capas, pontua e sugere uma
 python scripts/pacote.py julgar PASTA --saida X                     o modelo local olha as capas prontas e dá os pontos
 python scripts/pacote.py montar PASTA --saida X                     grava pacote.json e pagina.html para o Founder
 python scripts/pacote.py quadros PASTA                              lista os instantes sem legenda gravada
 python scripts/pacote.py vetar SAIDA 2                              veta a capa 2 e sugere a próxima
 
-textos e julgar usam o Ollama local (scripts/studio-setup.sh base llm). capas usa o recorte: pip install "rembg[cpu]".
-O modelo e o recorte não cabem juntos na memória da máquina do GitHub: desligue o Ollama antes de capas.
+recortar usa pip install "rembg[cpu]". textos e julgar usam o Ollama local (scripts/studio-setup.sh base llm).
+Os dois não cabem juntos na memória da máquina do GitHub. Rode recortar antes: ele termina e libera a memória.
 """
 from __future__ import annotations
 
@@ -55,10 +56,9 @@ def pagina(out: Path, pack: dict, textos: dict, capas: dict | None) -> str:
             best, points = row["capa"] == capas["capa_recomendada"], row["pontos"]
             total = f'{points["total"]} de 100' if points["total"] is not None else "sem pontos completos"
             notes = "; ".join(f'{name} {round((points["criterios"][k]["medido"] or 0) + (points["criterios"][k]["julgado"] or 0), 1)}/{points["criterios"][k]["maximo"]}' for k, name in CRITERIOS.items())
-            scenes = ", ".join(map(str, row["cenas"] or []))
             parts.append(f'<div class="item{" sugerido" if best else ""}">' + ('<p class="selo">Sugerida pela IA</p>' if best else "")
-                         + f'<strong>Capa {row["capa"]}</strong>{imagem(out / row["horizontal"]["arquivo"], "Capa " + str(row["capa"]))}<p class="leve">Imagem original (cena {e(scenes)}):</p>'
-                         + "".join(imagem(out / name, "Imagem original") for name in row["originais"])
+                         + f'<strong>Capa {row["capa"]}</strong>{imagem(out / row["horizontal"]["arquivo"], "Capa " + str(row["capa"]))}<p class="leve">Imagem original (cena {e(row["cena"])}):</p>'
+                         + imagem(out / row["original"], "Imagem original")
                          + f'<p class="leve">O vídeo diz: “{e(row["prova"])}”</p><p class="leve">{e(total)}. {e(notes)}</p>'
                          + ("<ul>" + "".join(f"<li>{e(a)}</li>" for a in row["avisos"]) + "</ul>" if row["avisos"] else "") + "</div>")
     else:
@@ -90,13 +90,13 @@ def textos(args, out: Path) -> None:
         print(f"{n}. {row['titulo']}")
     print("descrição:", data["descricao"], "|", data["palavras_chave"], data["hashtags"])
     try:
-        ideas = pacote.sugerir_capas(folder, data["titulos"][0]["titulo"], {int(n) for n in args.sem_cenas.split(",") if n.strip()})
+        ideas = pacote.sugerir_capas(folder, data["titulos"][0]["titulo"], ler(out / "recortes.json"), pacote.recortes_prontos(out))
         gravar(out / "ideias.json", {"julgado_por": None, **ideas})
         for row in ideas["cenas_vistas"]:
             print("cena", row["cena"], row["recusada"] or "ok", "-", row.get("mostra"))
         for idea in ideas["capas"]:
             print("ideia", json.dumps(idea, ensure_ascii=False))
-    except (ValueError, RuntimeError) as error:      # sem capa, os textos continuam valendo
+    except (OSError, ValueError, RuntimeError) as error:      # sem capa, os textos continuam valendo
         gravar(out / "capas-falha.json", {"motivo": str(error)})
         print("SEM CAPA:", error)
 
@@ -111,7 +111,7 @@ def mostrar(data: dict) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("acao", choices=("textos", "capas", "julgar", "montar", "quadros", "vetar"))
+    parser.add_argument("acao", choices=("recortar", "textos", "capas", "julgar", "montar", "quadros", "vetar"))
     parser.add_argument("pasta", type=Path)
     parser.add_argument("ideias", nargs="?", help="arquivo de ideias ou, em vetar, o número da capa")
     parser.add_argument("--saida", type=Path)
@@ -129,11 +129,15 @@ def main() -> int:
             print(" ".join(map(str, free)) if free else "quadros.zip já vem sem legenda: use o número da cena")
         elif args.acao == "vetar":
             mostrar(pacote.vetar(args.pasta, int(args.ideias)))
+        elif args.acao == "recortar":
+            for row in pacote.recortar_cenas(pacote.Pasta(args.pasta), out, {int(n) for n in args.sem_cenas.split(",") if n.strip()}):
+                print("cena", row["cena"], row["recusada"] or "serve para " + " e ".join(row["serve"]), row.get("assunto_pct"), row.get("borda"))
         elif args.acao == "textos":
             textos(args, out)
         elif args.acao == "capas":
             ideas = ler(Path(args.ideias) if args.ideias else out / "ideias.json")
-            mostrar(pacote.capas(args.pasta, ideas["capas"], out, julgado_por=ideas.get("julgado_por")))
+            mostrar(pacote.capas(args.pasta, ideas["capas"], out, julgado_por=ideas.get("julgado_por"),
+                                 prontos=pacote.recortes_prontos(out)))
         elif args.acao == "julgar":
             written = ler(out / "textos.json")
             mostrar(pacote.julgar(out, written["titulos"][0]["titulo"], pacote.Pasta(args.pasta).fala, written["modelo"]))
