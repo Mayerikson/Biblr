@@ -43,6 +43,18 @@ Falta o aceite do Founder. No reconhecimento, ICS e PIA não foram conferidos. C
 - **Serve para:** MVP7, que pode aproveitar a medida de memória.
 - **Próximo passo:** o Founder decide se passa a julgar as miniaturas.
 
+### Tarefa 2, retomada em 31/12/2026: não passou, sem PR
+
+Duas mudanças: segundo olhar quando o título cita a cena, e duas máquinas com metade dos vídeos cada. Uma rodada por tema.
+
+- **Resultado:** obsidiana deu NÃO SERVE, 0 confirmadas, 0 sem olhar (53027993715), e a recusa está errada. Céu vermelho deu SERVE COM RISCO, 9 confirmadas, 1 vídeo que não abriu (53032228657).
+- **Qualidade:** sem nota. Pior defeito: recusou pelo menos 6 vídeos com lava de verdade. No céu, 2 das 9 confirmadas são céu azul ou branco. Conferido quadro a quadro.
+- **Aprendemos:** duas máquinas resolvem o tempo: 31 e 36 minutos no total, com mais de 5 GB livres na obsidiana.
+- **Não funcionou:** o programa exige uma palavra-chave que a IA escolhe, e a lista da cena "lava" veio sem "lava"; por isso o segundo olhar nem foi chamado. O vídeo "Obsidian rock formation" não veio na busca desta vez. Suspeita: o Commons respondeu pela metade, e `cenas.commons` só avisa quando falha tudo.
+- **Uso da IA:** NÃO MEDIDO na construção. As conferências usam só modelo aberto no GitHub, a R$ 0.
+- **Serve para:** qualquer parte que precise olhar muitos vídeos: dividir em duas máquinas funciona.
+- **Próximo passo:** o Founder decide se passa a julgar as miniaturas.
+
 ## Fora daqui
 
 Escrever roteiro, mexer no motor, publicar, traduzir vídeo, calcular métrica com dado público do YouTube (a política proíbe) e copiar vídeo de concorrente.
