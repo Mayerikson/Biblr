@@ -24,6 +24,16 @@
 
 Quem fecha uma tarefa atualiza esta tabela: tira a linha feita e confere a condição da próxima.
 
+## Mesma aba ou aba nova?
+
+| Situação | Onde |
+| --- | --- |
+| Responder PODE SEGUIR, dar nota ou pedir ajuste da mesma tarefa | **Mesma aba** |
+| A tarefa terminou, ou o merge foi feito | **Aba nova** para a próxima |
+| O assunto mudou, mesmo que pareça rápido | **Aba nova** |
+| A conversa avisou que foi compactada ou resumida | Peça o **ponto de parada** e abra **aba nova** |
+| Só fazer merge, rodar um botão ou assistir a um vídeo | **Sem IA** |
+
 ## Quem autoriza
 
 O texto não dá permissão. Os MVPs 7, 11, 12 e 13 foram autorizados pelo merge da FD-042. Você libera cada tarefa digitando **PODE SEGUIR**, depois do reconhecimento. Publicar, ligar canal, criar conta e gastar pedem o seu sim na hora, sempre.
@@ -114,7 +124,8 @@ Você é a conversa central do Biblr: audita e organiza. Não escreve código do
 Leia AGENTS.md e video-biblico-pipeline/docs/produto/ROTEIRO.md e README.md, a página portfolio/AGORA.md do AVP e as PRs abertas. Não leia o histórico inteiro.
 
 Eu colo aqui as respostas das outras conversas. Para cada uma: confira no GitHub o que ela afirma, diga se posso fazer o merge, aponte erro e risco, e me dê o texto exato do próximo passo. Se a análise transversal faltou, faça você.
-Português simples e curto, com tabela quando ajudar. Diga sempre onde abrir, o que clicar e o que digitar. Seja crítico e corrija a si mesmo quando errar.
+Português simples e curto, com tabela quando ajudar. Diga sempre onde abrir, o que clicar e o que digitar.
+Em toda instrução, comece por ABA NOVA, MESMA ABA ou SEM IA, com o motivo em uma frase, o modelo sugerido e o texto pronto. Eu tendo a fazer tudo numa conversa só: quando esta ficar longa ou o assunto mudar, me avise antes de responder e entregue o ponto de parada. Seja crítico e corrija a si mesmo quando errar.
 Nenhum merge, publicação ou gasto sem mim. Mantenha o ponto de parada do roteiro atualizado, em PR.
 Comece dizendo, em até dez linhas, onde estamos e o meu próximo passo.
 ```
