@@ -38,11 +38,12 @@ jobs:
           nohup bash -c 'while true; do echo "$(date +%s) $(free -m | awk "/Mem:/{print \$3}")"; sleep 2; done' > /tmp/mem.log 2>&1 &
       - name: Recortar as cenas
         run: |
+          bash scripts/studio-setup.sh base
           pip install -q "rembg[cpu]==2.0.100" "onnxruntime==1.29.0"
           python -u scripts/pacote.py recortar "$V" --saida "$S" --sem-cenas "${{ matrix.proibidas }}"
           echo "PICO recortar: $(sort -k2 -n /tmp/mem.log | tail -1 | cut -d' ' -f2) MB"; : > /tmp/mem.log
       - name: Instalar o modelo de texto
-        run: bash scripts/studio-setup.sh base llm && sudo apt-get install -yq time > /dev/null
+        run: bash scripts/studio-setup.sh llm
         env: {OLLAMA_CONTEXT_LENGTH: "8192"}
       - name: Escrever os textos e sugerir as capas
         run: python -u scripts/pacote.py textos "$V" --saida "$S"

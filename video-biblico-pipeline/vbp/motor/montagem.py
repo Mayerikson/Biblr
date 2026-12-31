@@ -77,11 +77,12 @@ def grade(img, sat=1.1, con=1.07):
     return np.clip((g + (x - g) * sat - 110) * con + 108, 0, 255).astype(np.uint8)
 
 
-def move(n: int, still: bool) -> tuple:
-    """Movimento da câmera, alternado para duas cenas seguidas nunca andarem igual."""
-    if not still:
-        return ((.5, .5), (.5, .5), 1, .94) if n % 2 else ((.5, .5), (.5, .5), .94, 1)
-    return [((.42, .55), (.56, .47), 1, .80), ((.60, .45), (.46, .52), .80, .98), ((.5, .70), (.5, .34), .92, .92), ((.35, .5), (.65, .5), .84, .84)][n % 4]
+ZOOM_MAX = .04   # quanto uma foto cresce do começo ao fim da cena; pedido do Founder em 30/12/2026, depois da vertigem no gato e no polvo
+
+
+def move(p: float, still: bool) -> float:
+    """Parte da largura que aparece no ponto p da cena (0 a 1). Foto: aproximação lenta, sempre no mesmo sentido. Filmagem: sem zoom, porque já se move."""
+    return (1 + ZOOM_MAX) ** -p if still else 1.0
 
 
 def frames(path: Path, need: int):
@@ -156,11 +157,9 @@ def render(script: dict, voice: dict, files: list[Path], target: Path) -> dict:
                             "-color_trc", "bt709", str(target)], stdin=subprocess.PIPE)
     for n, file in enumerate(files):
         need = cuts[n + 1] - cuts[n]
-        c0, c1, z0, z1 = move(n, file.suffix != ".mp4")
         for k, source in enumerate(frames(file, need)):
             t, p = (cuts[n] + k) / FPS, k / max(1, need - 1)
-            punch = 1 - .05 * np.exp(-k / 2.6) if n else 1
-            image = grade(view(source, [c0[j] + (c1[j] - c0[j]) * p for j in (0, 1)], z0 * (z1 / z0) ** p * punch))
+            image = grade(view(source, (.5, .5), move(p, file.suffix != ".mp4")))
             image = (image * shade).astype(np.uint8)
             if n in cards:
                 blend(image, cards[n], 20, min(1, k / 5), .9 + .1 * ease(min(1, k / 7)))
