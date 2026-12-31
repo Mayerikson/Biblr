@@ -315,6 +315,9 @@ def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado
                     row["avisos"].append(f"{path.name}: parecida demais com outra capa")
                 prints.append(mark)
             row["vertical" if name else "horizontal"] = {"arquivo": path.name, "sha256": sha256_file(path), **facts}
+        if false := exageros(ideia["texto"], pasta.fala):
+            row["vetada"] = True
+            row["avisos"].append("a frase promete demais: " + "; ".join(false))
         rows.append(row)
     for i, (row, ideia) in enumerate(zip(rows, ideias)):
         gap = min((prints[i] ^ other).bit_count() for j, other in enumerate(prints) if j != i)
@@ -604,7 +607,7 @@ def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, fal
     issues = list(textos["pendencias"])
     if size > MAX_DESCRICAO:
         issues.append(f"a descrição com os créditos tem {size} letras; o YouTube aceita {MAX_DESCRICAO}")
-    rows = capas_feitas["capas"] if capas_feitas else []
+    rows = [r for r in capas_feitas["capas"] if not r["vetada"]] if capas_feitas else []
     issues.append("conferir na imagem original se a capa tem defeito de corpo: a IA não aprova capa" if rows else f"capa sem o Claude: {falha or 'não foi feita'}")
     data = {"schema": PACOTE, "video_sha256": textos["video_sha256"], "idioma": language, "plataforma": "youtube",
             "titulos": [t["titulo"] for t in textos["titulos"]], "titulo_escolhido": None,

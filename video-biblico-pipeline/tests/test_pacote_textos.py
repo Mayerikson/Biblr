@@ -49,7 +49,7 @@ class Modelo:
             return {"capas": self.ideias.pop(0) if len(self.ideias) > 1 else self.ideias[0]}
         if prompt.startswith("Você escreve títulos"):
             return self.escritas.pop(0) if len(self.escritas) > 1 else self.escritas[0]
-        if prompt.startswith("Escreva o texto"):
+        if prompt.startswith("Um vídeo curto do YouTube diz"):
             return self.textos.pop(0) if len(self.textos) > 1 else self.textos[0]
         if prompt.startswith("Você é um conferente"):
             lines = [x.split(". ", 1) for x in prompt.split("FRASES:\n")[1].split("\n\n")[0].splitlines()]
@@ -122,7 +122,7 @@ def test_only_one_secret_and_no_three_equal_beginnings():
 ])
 def test_second_question_blocks_and_the_model_rewrites(verdict, reason):
     bad = TITULOS[4][0]
-    extra = ("Por que o polvo prefere o fundo do mar?", "ele prefere rastejar pelo fundo do mar")
+    extra = ("O fundo do mar é onde o polvo rasteja", "ele prefere rastejar pelo fundo do mar")
     model = Modelo([resposta(), resposta([extra])], {bad: verdict})
     data = packaging.escrever_textos(dossie(), model)
     assert bad not in [t["titulo"] for t in data["titulos"]] and extra[0] in [t["titulo"] for t in data["titulos"]]
@@ -144,19 +144,23 @@ def test_compound_numbers_and_missing_subject():
     assert any("assunto" in p for p in packaging.conferir_titulo("Cai a noventa e sete por hora", spoken, spoken, [], "Como o gato cai"))
 
 
-def test_description_is_checked_sentence_by_sentence_without_redoing_titles():
-    false = "Isso faz dele o animal mais forte do mar."
-    model = Modelo(textos=[texto(DESCRICAO + " " + false), texto()], promessas={false: {"cumpre": "nao", "porque": "inventa"}})
-    data = packaging.escrever_textos(dossie(), model)
-    assert data["descricao"] == DESCRICAO and any(false in r["motivo"] for r in data["recusados"])
-    assert sum(p.startswith("Você escreve títulos") for p in model.perguntas) == 1
-    data = packaging.escrever_textos(dossie(), Modelo(textos=[texto("Curta.")]))      # sem saída boa, usa a própria narração
-    assert data["descricao"] == FALA and "narração" in data["descricao_origem"] and data["palavras_chave"]
+def test_description_is_the_narration_and_never_the_model():
+    data = packaging.escrever_textos(dossie(), Modelo(textos=[texto("O polvo voa.")]))
+    assert data["descricao"] == FALA
+    assert len(packaging._da_narracao(FALA * 9)) <= 400
 
 
-@pytest.mark.parametrize("text", [DESCRICAO + " #polvo", DESCRICAO + " Inscreva-se!", "Curta.", DESCRICAO + " São 9 cérebros."])
-def test_bad_description_is_blocked(text):
-    assert packaging.conferir_descricao(text, FALA)
+def test_why_question_needs_the_cause_in_the_proof():
+    spoken = "O polvo tem três corações. O sangue do polvo tem cor azulada. O polvo rasteja para poupar energia."
+    check = lambda title, proof: [p for p in packaging.conferir_titulo(title, proof, spoken, [], "Por que o polvo tem três corações?") if "porquê" in p]  # noqa: E731
+    assert check("Por que o sangue do polvo é azul?", "O sangue do polvo tem cor azulada")
+    assert not check("Por que o polvo rasteja no mar?", "O polvo rasteja para poupar energia")
+    assert not check("Por que o polvo tem três corações?", "O polvo tem três corações")
+
+
+def test_so_que_does_not_allow_so():
+    assert packaging.exageros("Só rasteja", "Só que ele prefere rastejar.") and packaging.exageros("Vê tudo", "Ele usa a visão.")
+    assert not packaging.exageros("Só rasteja", "Ele só rasteja.")
 
 
 # --- capas ----------------------------------------------------------------------------------------------------
@@ -299,6 +303,14 @@ def test_rehearsal_accepts_the_package_and_only_founder_decisions_are_missing(pa
 def test_without_covers_the_texts_still_go_out_with_the_pending_item(pasta):
     _, pack = montar(pasta, None)
     assert pack["capas"] == [] and pack["pendencias"] == ["capa sem o Claude: motivo da falha"] and len(pack["titulos"]) == 5
+
+
+def test_cover_with_false_phrase_is_shown_but_stays_out_of_the_package(pasta):
+    ideas = sugerir(pasta, pasta, Modelo())["capas"]
+    ideas[1]["texto"] = "Vê tudo"
+    data = pacote.capas(pasta, ideas, pasta, recorte)
+    _, pack = montar(pasta, data)
+    assert data["capas"][1]["vetada"] and pack["capas"] == ["capa-1.jpg", "capa-3.jpg"]
 
 
 def test_page_shows_the_original_image_and_escapes_text(pasta):

@@ -1,0 +1,247 @@
+{
+ "julgado_por": null,
+ "cenas_vistas": [
+  {
+   "cena": 1,
+   "trecho": 0,
+   "quadro": 0.167,
+   "serve": [
+    "foco"
+   ],
+   "recusada": null,
+   "assunto_pct": 49.9,
+   "borda": 0.289,
+   "assunto": "polvo camuflado",
+   "mostra": "um polvo camuflado no fundo do mar",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": true
+  },
+  {
+   "cena": 2,
+   "trecho": 1,
+   "quadro": 6.3,
+   "serve": [
+    "acao"
+   ],
+   "recusada": null,
+   "assunto_pct": 19.7,
+   "borda": 0.0,
+   "assunto": "polvo no fundo do mar",
+   "mostra": "um polvo camuflado no fundo arenoso",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 3,
+   "trecho": 2,
+   "quadro": 6.567,
+   "serve": [
+    "foco"
+   ],
+   "recusada": null,
+   "assunto_pct": 37.1,
+   "borda": 0.256,
+   "assunto": "polvo",
+   "mostra": "um polvo sobre o fundo do mar",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 4,
+   "trecho": 3,
+   "quadro": 10.033,
+   "serve": [
+    "foco"
+   ],
+   "recusada": "a IA viu: sem cabeça",
+   "assunto_pct": 52.1,
+   "borda": 0.379,
+   "assunto": "tentáculo de polvo",
+   "mostra": "tentáculos estendidos na água",
+   "cabeca": false,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 5,
+   "trecho": 4,
+   "quadro": 15.967,
+   "serve": [
+    "foco"
+   ],
+   "recusada": "não entrou nas maiores",
+   "assunto_pct": 26.3,
+   "borda": 0.142
+  },
+  {
+   "cena": 6,
+   "trecho": 5,
+   "quadro": 20.133,
+   "serve": [
+    "acao"
+   ],
+   "recusada": "não entrou nas maiores",
+   "assunto_pct": 10.0,
+   "borda": 0.026
+  },
+  {
+   "cena": 7,
+   "trecho": 6,
+   "quadro": 23.5,
+   "serve": [
+    "acao"
+   ],
+   "recusada": null,
+   "assunto_pct": 12.1,
+   "borda": 0.012,
+   "assunto": "um polvo",
+   "mostra": "um polvo sobre o fundo do mar",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 8,
+   "trecho": 7,
+   "quadro": 26.633,
+   "serve": [
+    "acao"
+   ],
+   "recusada": null,
+   "assunto_pct": 17.4,
+   "borda": 0.0,
+   "assunto": "polvo",
+   "mostra": "um polvo flutuando na água",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": true
+  },
+  {
+   "cena": 9,
+   "trecho": 8,
+   "quadro": 26.767,
+   "serve": [
+    "foco"
+   ],
+   "recusada": null,
+   "assunto_pct": 68.6,
+   "borda": 0.269,
+   "assunto": "um polvo",
+   "mostra": "um polvo próximo à câmera em um ambiente subaquático",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": true
+  },
+  {
+   "cena": 10,
+   "trecho": 9,
+   "quadro": 31.567,
+   "serve": [
+    "acao",
+    "foco"
+   ],
+   "recusada": null,
+   "assunto_pct": 31.2,
+   "borda": 0.027,
+   "assunto": "um polvo",
+   "mostra": "um polvo sobre o fundo do mar",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 11,
+   "trecho": 10,
+   "quadro": 34.233,
+   "serve": [
+    "acao",
+    "foco"
+   ],
+   "recusada": null,
+   "assunto_pct": 32.4,
+   "borda": 0.027,
+   "assunto": "polvo",
+   "mostra": "um polvo camuflado entre rochas e algas",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 12,
+   "trecho": 11,
+   "quadro": 37.7,
+   "serve": [
+    "foco"
+   ],
+   "recusada": "não entrou nas maiores",
+   "assunto_pct": 29.2,
+   "borda": 0.077
+  },
+  {
+   "cena": 13,
+   "trecho": 12,
+   "quadro": 41.367,
+   "serve": [
+    "foco"
+   ],
+   "recusada": null,
+   "assunto_pct": 71.9,
+   "borda": 0.582,
+   "assunto": "polvo na areia",
+   "mostra": "um polvo deitado na areia",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  }
+ ],
+ "recusadas": [
+  "Fica exausto: palavra comprida demais: a letra fica pequena no celular",
+  "Sente cansaço: palavra comprida demais: a letra fica pequena no celular",
+  "Cor estranha: palavra comprida demais: a letra fica pequena no celular",
+  "Cor de azul: promessa: exagera (Troca 'cor azulada' por 'cor de azul')",
+  "Não nada: promessa: exagera (Generaliza; ele nada, mas prefere rastejar)",
+  "Pára de nadar: repete a cena ou o fato de outra capa"
+ ],
+ "capas": [
+  {
+   "tipo": "acao",
+   "texto": "Cansa muito",
+   "prova": "O esforço de bombear é exaustivo demais",
+   "quadro": 26.633,
+   "trecho": 7,
+   "apontar": "corpo do polvo",
+   "alvo": null
+  },
+  {
+   "tipo": "foco",
+   "texto": "Sangue azul",
+   "prova": "o sangue dele tem uma cor azulada",
+   "quadro": 26.767,
+   "trecho": 8,
+   "apontar": "cor do corpo",
+   "alvo": null
+  },
+  {
+   "tipo": "foco",
+   "texto": "Só rasteja",
+   "prova": "Ele prefere rastejar para não perder energia",
+   "quadro": 41.367,
+   "trecho": 12,
+   "apontar": "tentáculos no chão",
+   "alvo": null
+  }
+ ]
+}

@@ -1,0 +1,204 @@
+{
+ "julgado_por": null,
+ "cenas_vistas": [
+  {
+   "cena": 1,
+   "trecho": 0,
+   "quadro": 0.167,
+   "serve": [
+    "acao"
+   ],
+   "recusada": null,
+   "assunto_pct": 16.6,
+   "borda": 0.0,
+   "assunto": "um gato laranja",
+   "mostra": "deitado no gramado",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 2,
+   "trecho": 1,
+   "quadro": 2.867,
+   "serve": [
+    "acao"
+   ],
+   "recusada": null,
+   "assunto_pct": 23.3,
+   "borda": 0.038,
+   "assunto": "um gato pulando",
+   "mostra": "um gato saltando no ar em um ambiente externo",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 3,
+   "trecho": 2,
+   "quadro": 7.033,
+   "serve": [
+    "foco"
+   ],
+   "recusada": null,
+   "assunto_pct": 61.5,
+   "borda": 0.389,
+   "assunto": "gato abanã",
+   "mostra": "close do rosto de um gato em ambiente externo",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": true
+  },
+  {
+   "cena": 4,
+   "trecho": 3,
+   "quadro": 14.0,
+   "serve": [
+    "foco"
+   ],
+   "recusada": null,
+   "assunto_pct": 29.8,
+   "borda": 0.268,
+   "assunto": "um gato",
+   "mostra": "um gato sentado em uma floresta",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 5,
+   "trecho": 4,
+   "quadro": 17.133,
+   "serve": [
+    "acao",
+    "foco"
+   ],
+   "recusada": null,
+   "assunto_pct": 28.2,
+   "borda": 0.008,
+   "assunto": "gato dormindo",
+   "mostra": "um gato deitado de lado no chão de madeira",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 6,
+   "trecho": 5,
+   "quadro": 21.767,
+   "serve": [],
+   "recusada": "proibida pelo Founder"
+  },
+  {
+   "cena": 7,
+   "trecho": 6,
+   "quadro": 21.967,
+   "serve": [
+    "acao"
+   ],
+   "recusada": null,
+   "assunto_pct": 22.2,
+   "borda": 0.005,
+   "assunto": "um gato malhado",
+   "mostra": "um gato em pé sobre uma cerca de madeira",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 8,
+   "trecho": 7,
+   "quadro": 24.867,
+   "serve": [],
+   "recusada": "proibida pelo Founder"
+  },
+  {
+   "cena": 10,
+   "trecho": 9,
+   "quadro": 29.967,
+   "serve": [
+    "foco"
+   ],
+   "recusada": "a IA viu: sem cabeça",
+   "assunto_pct": 72.0,
+   "borda": 0.35,
+   "assunto": "gato listrado",
+   "mostra": "deitado de lado em uma superfície",
+   "cabeca": false,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": false
+  },
+  {
+   "cena": 12,
+   "trecho": 11,
+   "quadro": 43.033,
+   "serve": [
+    "acao"
+   ],
+   "recusada": "não entrou nas maiores",
+   "assunto_pct": 14.4,
+   "borda": 0.0
+  },
+  {
+   "cena": 13,
+   "trecho": 12,
+   "quadro": 47.167,
+   "serve": [
+    "acao"
+   ],
+   "recusada": null,
+   "assunto_pct": 20.1,
+   "borda": 0.013,
+   "assunto": "um gato laranja",
+   "mostra": "um gato sentado em uma rocha com montanhas ao fundo",
+   "cabeca": true,
+   "membros_estranhos": false,
+   "nitida": true,
+   "olha_para_camera": true
+  }
+ ],
+ "recusadas": [
+  "Pulo mestre: promessa: exagera (não menciona maestria, apenas reflexo)",
+  "Pulo raro: promessa: nao (não menciona raridade)",
+  "Gira no ar: repete o título",
+  "Ouvido atento: repete a cena ou o fato de outra capa",
+  "Olhar fixo: promessa: exagera (O vídeo não diz que o olhar é fixo.)",
+  "Giro rápido: repete a cena ou o fato de outra capa"
+ ],
+ "capas": [
+  {
+   "tipo": "acao",
+   "texto": "Cai em pé?",
+   "prova": "cair em pé",
+   "quadro": 2.867,
+   "trecho": 1,
+   "apontar": "corpo do gato no ar",
+   "alvo": null
+  },
+  {
+   "tipo": "foco",
+   "texto": "Vê tudo",
+   "prova": "Eles usam a visão e o ouvido interno",
+   "quadro": 7.033,
+   "trecho": 2,
+   "apontar": "rosto do gato",
+   "alvo": null
+  },
+  {
+   "tipo": "explicacao",
+   "texto": "Corpo dobra",
+   "prova": "Eles dobram o corpo para girar as partes em sentidos opostos.",
+   "quadro": 2.867,
+   "trecho": 1,
+   "apontar": "corpo do gato em rotação",
+   "alvo": null
+  }
+ ]
+}
