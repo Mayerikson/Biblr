@@ -11,7 +11,7 @@
 
 **Não sabe o próximo passo?** [Roteiro](ROTEIRO.md). **Para começar uma conversa:** [textos prontos para colar](PROMPTS.md).
 
-Números já ocupados: MVP8 é idiomas e mercados; MVP9, música; MVP10, Maria Faz a Conta. Os três seguem na fila, sem começar.
+Números já ocupados: MVP8 é idiomas e mercados; MVP9, música; MVP10, Maria Faz a Conta. Os três seguem na fila, sem começar. Reservados: [MVP14](MVP14-CUSTO.md), custo e eficiência; MVP15, segurança de todos os projetos, com o plano no AVP.
 
 ## O que uma parte entrega para a outra
 

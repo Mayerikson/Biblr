@@ -39,6 +39,24 @@ Vem do que já foi medido até 31/12/2026. É palpite até o passo 3 confirmar.
 | 3 | **Ligar a regra** ao formulário, com motivo e estimativa | Acerta a escolha em dez casos já conhecidos |
 | 4 | **Gastar menos tokens no Sandeco.** Personagens e cenários prontos; o Claude escreve só o que muda | Um vídeo com nota 4 e metade dos tokens |
 | 5 | **Depender menos do Claude e do Sandeco.** Tirar uma etapa por vez, na ordem da escada abaixo | Um vídeo com nota 4 ou mais feito sem o Claude e sem o computador do Founder |
+| 6 | **Vigia de limite das IAs.** Programa sem IA que avisa, para e retoma, como descrito abaixo | Num teste com limite simulado, a tarefa para antes de estourar, informa quando volta e continua sem refazer o que estava pronto |
+| 7 | **Central em uma página.** Custo, eficiência e margem por vídeo, e a nota de cada IA por tarefa | O Founder responde em um minuto: qual IA gasta mais, qual acerta mais e se o canal dá lucro. Receita e margem ficam fora deste repositório, que é público |
+
+## Vigia de limite das IAs
+
+Pedido do Founder em 31/12/2026: a produção continuar no ar mesmo quando o limite de uma IA acaba.
+
+1. **Antes de cada chamada,** ver quanto resta de tokens, chamadas e reais, com folga para terminar a etapa.
+2. **Perto do fim,** não começar etapa nova: salvar o ponto e avisar "use outra ou espere; renova às __h".
+3. **Trocar** só para a reserva já aprovada naquela tarefa, com nota mínima e licença. Sem reserva, esperar.
+4. **Quando renovar,** conferir com uma chamada pequena e retomar de onde parou, com número máximo de tentativas.
+5. **Registrar** consumo, pausas, trocas e nota do resultado, para a central da tarefa 7.
+
+- **Reaproveitar:** `vbp/budget.py` já para no limite; `config/rotas-mvp3.toml` tem nota mínima por tarefa, mas o motor ainda não lê. Falta o horário de renovação e a retomada.
+- **Quando a IA não informa a renovação,** mostrar "estimado" ou "não sei". Nunca inventar horário.
+- **Crédito pago que acabou não renova com o tempo.** Parar e avisar; nunca comprar sozinho.
+- **Não somar contas grátis** para passar do limite: pode violar as regras do serviço.
+- **Assinatura e API são contas separadas.** O uso do ChatGPT e do Claude no plano mensal é medido à parte.
 
 ## Depender menos, uma etapa por vez
 
