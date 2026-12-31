@@ -1,0 +1,389 @@
+#!/usr/bin/env python3
+"""Confere um tema digitado antes de gastar horas de motor: SERVE, SERVE COM RISCO, NÃO SERVE ou NÃO DEU PARA CONFERIR.
+
+    python scripts/conferir_tema.py --saida PASTA --tema "Por que o céu fica vermelho?" [--cenas "pôr do sol, nuvens"] --confirm-network
+
+A IA local (a mesma do motor) divide o tema em cenas, olha três quadros de cada vídeo SEM saber o que era esperado e só depois
+compara o que viu com as cenas. Conta apenas o que foi confirmado. Busca, licença e quadros vêm de vbp/motor/cenas.py; a procura
+vem do radar. Não baixa vídeo inteiro, não julga beleza e não usa chave. Falta de resposta nunca vira zero.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import re
+import sys
+import time
+import urllib.parse
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+spec = importlib.util.spec_from_file_location("radar", ROOT / "scripts" / "radar.py")
+radar = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(radar)
+
+from vbp.motor import cenas  # noqa: E402
+from vbp.motor.revisor import simples  # noqa: E402
+from vbp.motor.texto import ask, patient  # noqa: E402
+
+SERVE, RISCO, NAO, SEM = "SERVE", "SERVE COM RISCO", "NÃO SERVE", "NÃO DEU PARA CONFERIR"
+MINIMO, BOM, POR_CENA = 6, 12, 2   # 6 é o mínimo do radar e 60% de um vídeo de 10 cenas; o motor aceita até 40% de imagem parada
+OLHAR = 12                         # vídeos olhados por cena
+TEMPO = 1080.0                     # segundos para olhar; o que sobrar aparece como não olhado
+REAL = "real"
+
+
+def clean(value: object, size: int) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip()[:size]
+
+
+# ---------------------------------------------------------------- plano
+def typed_scenes(text: str) -> list[str]:
+    names = [clean(n, 80) for n in text.split(",") if n.strip()]
+    if len(names) > 6 or any(len(n) < 3 for n in names):
+        raise ValueError("em cenas, escreva até 6 nomes separados por vírgula")
+    return names
+
+
+def plan(theme: str, wanted: list[str], think=ask) -> dict:
+    """Divide o tema em coisas que uma câmera consegue filmar."""
+    rule = (f"Use exatamente estas cenas, nesta ordem, com estes nomes: {json.dumps(wanted, ensure_ascii=False)}.\n" if wanted else
+            "Escolha de 3 a 4 cenas diferentes, cada uma com uma coisa concreta que uma câmera filma. Nada de ideia abstrata, desenho ou gráfico.\n")
+    answer = think(f"Um documentário curto vai responder a este tema: \"{theme}\". Preciso saber se existe filmagem real para ele.\n{rule}"
+                   "Responda só JSON: {\"cenas\": [{\"nome\": \"nome curto em português\", \"buscas\": [2 buscas em inglês, de 1 a 3 palavras, a primeira só com o nome da coisa], "
+                   "\"mostra\": \"em inglês, o que precisa aparecer na imagem, em uma frase\", \"palavras\": [3 a 6 nomes em inglês dessa coisa, no singular, com sinônimos], "
+                   "\"principal\": true só na cena que mostra a própria coisa de que o tema fala}], "
+                   "\"artigo\": \"título do artigo da Wikipédia em português sobre o assunto do tema\", "
+                   "\"marca\": \"nome de jogo, filme, empresa ou personagem com dono citado no tema, ou vazio\"}\n"
+                   "Se o tema fala de um ser ou objeto, a cena principal é ele vivo ou real, não uma estátua, um esqueleto ou um desenho.", .1)
+    rows = []
+    for n, item in enumerate((answer.get("cenas") if isinstance(answer, dict) else None) or []):
+        if not isinstance(item, dict):
+            continue
+        row = {"nome": wanted[n] if n < len(wanted) else clean(item.get("nome"), 80), "buscas": [clean(q, 60) for q in item.get("buscas") or [] if clean(q, 60)][:2],
+               "mostra": clean(item.get("mostra"), 240), "palavras": [clean(w, 40) for w in item.get("palavras") or [] if clean(w, 40)][:8], "principal": item.get("principal") is True}
+        if row["nome"] and row["buscas"] and row["mostra"] and row["palavras"]:
+            rows.append(row)
+    rows = rows[:len(wanted) or 4]
+    if len(rows) < (len(wanted) or 2):
+        raise RuntimeError("a IA local não conseguiu dividir o tema em cenas")
+    if not any(r["principal"] for r in rows):
+        rows[0]["principal"] = True
+    brand = clean(answer.get("marca"), 60)
+    return {"cenas": rows, "artigo": clean(answer.get("artigo"), 120), "marca": brand if brand and simples(brand) in simples(theme) else None}   # marca que o tema não cita é invenção
+
+
+# ---------------------------------------------------------------- busca
+def search(scenes: list[dict], sources=(cenas.commons, cenas.nasa), pause: float = 1.5) -> tuple[list[dict], list[str]]:
+    """Vídeos com licença livre, cada um uma vez. Acervo sem resposta é tentado de novo e, se continuar, fica registrado."""
+    pool, failed = {}, []
+    for n, scene in enumerate(scenes):
+        for query in dict.fromkeys(scene["buscas"]):
+            for source in sources:
+                for last in (False, True):
+                    try:
+                        found = source(query, "video", 40 if source.__name__ == "commons" else 10)
+                    except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
+                        if last:
+                            failed.append(f"{source.__name__}: {query} ({type(exc).__name__})")
+                        time.sleep(pause * 4)
+                        continue
+                    for row in found:
+                        pool.setdefault(row["id"], row | {"buscada": n})
+                    break
+                time.sleep(pause)
+    return list(pool.values()), failed
+
+
+def queue(rows: list[dict], scenes: int, each: int = OLHAR) -> list[dict]:
+    """Uma de cada cena por vez, para o tempo não acabar todo na primeira."""
+    lines = [[r for r in rows if r["buscada"] == n][:each] for n in range(scenes)]
+    return [line[k] for k in range(each) for line in lines if k < len(line)]
+
+
+def sheet(row: dict, target: Path) -> bool:
+    """Três quadros do vídeo, um embaixo do outro, em uma imagem só."""
+    from PIL import Image
+    source = row.get("minima") or row["leve"]
+    length = row.get("duracao") or cenas.duration(source)
+    if length < 4:
+        return False
+    row["duracao"], shots = length, []
+    for part in (.2, .5, .8):
+        shot = target.with_name(f"{target.stem}-{int(part * 10)}.jpg")
+        if cenas.frame(source, length * part, shot):
+            shots.append(shot)
+    if len(shots) < 2:
+        return False
+    images = [Image.open(s).convert("RGB").resize((448, 252)) for s in shots]
+    whole = Image.new("RGB", (448, 252 * len(images)))
+    for n, image in enumerate(images):
+        whole.paste(image, (0, 252 * n))
+    whole.save(target, "JPEG", quality=88)
+    for shot in shots:
+        shot.unlink()
+    return True
+
+
+# ---------------------------------------------------------------- olhar e comparar
+def blind(image: Path, think=ask) -> dict:
+    """A pergunta não conta o tema nem o título, para não induzir a resposta."""
+    answer = think("These frames come from one video, top to bottom. Say only what is clearly visible; do not guess what the video is about.\n"
+                   "Answer JSON only: {\"see\": \"one sentence with the main things visible\", \"things\": [\"up to 6 common English nouns, main one first\"], "
+                   "\"kind\": \"real\" if it is camera footage of the real world, \"animation\" for computer graphics, drawing or game, \"text\" for slides, maps, charts or title cards, "
+                   "\"person\" if someone talking to the camera is the main thing}", 0, [cenas.picture(image)])
+    answer = answer if isinstance(answer, dict) else {}
+    things = answer.get("things") if isinstance(answer.get("things"), list) else []
+    return {"ve": clean(answer.get("see"), 300), "coisas": [clean(t, 40) for t in things[:6]], "tipo": clean(answer.get("kind"), 20).lower()}
+
+
+def named(scene: dict, *texts: object) -> bool:
+    plain = simples(" . ".join(str(t or "") for t in texts))
+    return any(re.search(rf" {re.escape(simples(w).strip())}(s|es)? ", plain) for w in scene["palavras"] if simples(w).strip())
+
+
+def judge(scenes: list[dict], rows: list[dict], think=ask) -> None:
+    """Compara só as descrições. O vídeo precisa das duas coisas: a imagem combinar e o nome aparecer no que foi visto ou no próprio arquivo."""
+    listed = "\n".join(f"{n}. {s['mostra']}" for n, s in enumerate(scenes, 1))
+    ready = []
+    for row in rows:
+        if row["olhar"]["tipo"] != REAL:
+            row["recusa"] = {"animation": "é animação, desenho ou jogo", "text": "é texto, mapa ou gráfico", "person": "é alguém falando para a câmera"}.get(row["olhar"]["tipo"], "a IA não soube dizer se é filmagem")
+        else:
+            ready.append(row)
+    for at in range(0, len(ready), 6):
+        part = ready[at:at + 6]
+        videos = "\n".join(f"{n}. SEEN: {r['olhar']['ve']} THINGS: {', '.join(r['olhar']['coisas'])}. FILE TITLE: {r['titulo'][:120]}" for n, r in enumerate(part, 1))
+        try:
+            answer = think(f"Scenes wanted:\n{listed}\n\nVideos, described by someone who did not know what was wanted:\n{videos}\n\n"
+                           "For each video, say which scene it can illustrate. Trust SEEN over FILE TITLE: a title with the right word is not enough when the picture shows something else. "
+                           "FILE TITLE only helps to name what is seen, for example which rock it is. Use 0 when what is seen is not the thing of any scene. Be strict.\n"
+                           "Answer JSON only: {\"videos\": [{\"n\": number, \"scene\": number or 0, \"why\": \"motivo curto, em português\"}]}", 0)
+            by = {int(v["n"]): v for v in answer["videos"] if isinstance(v, dict) and str(v.get("n", "")).isdigit()}
+        except Exception:  # noqa: BLE001 - sem julgamento não é recusa
+            by = {}
+        for n, row in enumerate(part, 1):
+            item = by.get(n)
+            pick = int(item["scene"]) if item and str(item.get("scene", "")).isdigit() else None
+            if pick is None or pick > len(scenes):
+                row["sem_resposta"] = True
+            elif pick == 0:
+                row["recusa"] = clean(item.get("why"), 160) or "não mostra nenhuma das cenas"
+            elif not named(scenes[pick - 1], row["olhar"]["ve"], " . ".join(row["olhar"]["coisas"]), row["titulo"], row.get("descricao")):
+                row["recusa"] = f"parece {scenes[pick - 1]['nome']}, mas nem a imagem nem o arquivo confirmam"
+            else:
+                row["cena"] = pick - 1
+
+
+def look(rows: list[dict], folder: Path, limit: float = TEMPO, see=blind, make=sheet, clock=time.monotonic) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    began = clock()
+
+    def prepare(item):
+        n, row = item
+        if clock() - began > limit:
+            return None
+        try:
+            return make(row, folder / f"{n:03d}.jpg")
+        except Exception:  # noqa: BLE001 - vídeo fora do ar
+            return False
+    with ThreadPoolExecutor(2) as pool:
+        for (n, row), ready in zip(enumerate(rows, 1), pool.map(prepare, enumerate(rows, 1))):
+            row["n"] = n
+            if ready is None or clock() - began > limit:
+                row["nao_olhado"] = True
+                continue
+            if not ready:
+                row["sem_resposta"] = True
+                continue
+            try:
+                row["olhar"] = see(folder / f"{n:03d}.jpg")
+            except Exception:  # noqa: BLE001
+                row["sem_resposta"] = True
+                continue
+            print(f"[{clock() - began:4.0f} s] {n}/{len(rows)} {row['olhar']['tipo']}: {row['olhar']['ve'][:90]}", file=sys.stderr, flush=True)
+
+
+# ---------------------------------------------------------------- procura e resposta
+def demand(cfg: dict, article: str, now: datetime, source=None, find=patient) -> dict:
+    """Leitura do assunto na Wikipédia em português e inglês e buscas em alta. Reusa as contas do radar."""
+    out = {"artigos": {}, "leitura": {}, "em_alta": [], "erro": None}
+    try:
+        base = "https://pt.wikipedia.org/w/api.php?format=json&action=query&"
+        hits = find(base + "list=search&srlimit=1&srsearch=" + urllib.parse.quote(article))["query"]["search"] if article else []
+        if not hits:
+            return out | {"erro": "nenhum artigo em português"}
+        names = {"tema": {"pt": {"artigo": hits[0]["title"], "nome": hits[0]["title"]}}}
+        page = next(iter(find(base + "prop=langlinks&lllang=en&titles=" + urllib.parse.quote(hits[0]["title"]))["query"]["pages"].values()))
+        for link in page.get("langlinks", [])[:1]:
+            names["tema"]["en"] = {"artigo": link["*"], "nome": link["*"]}
+        small = cfg | {"idiomas": {k: v for k, v in cfg["idiomas"].items() if k in names["tema"]}, "paises": [p for p in cfg["paises"] if p["idioma"] in names["tema"]]}
+        source = source or radar.market.Recorder(radar.MAX_REQUESTS)
+        seen = radar.attention(small, source, names, now)
+        hot, _ = radar.rising(small, source, names)
+    except Exception as exc:  # noqa: BLE001 - a procura informa, não decide
+        return out | {"erro": f"sem resposta ({type(exc).__name__})"}
+    return out | {"artigos": {k: f"https://{cfg['idiomas'][k]['projeto']}.org/wiki/" + urllib.parse.quote(v["artigo"].replace(" ", "_")) for k, v in names["tema"].items()},
+                  "leitura": {k: v["tema"] for k, v in seen.items() if "tema" in v}, "em_alta": hot.get("tema", [])}
+
+
+def verdict(scenes: list[dict], rows: list[dict], failed: list[str], brand: str | None, wanted: dict) -> tuple[str, list[str]]:
+    """Regra fixa, sem IA. Devolve a resposta e os motivos, do mais importante para o menos."""
+    count = Counter(r["cena"] for r in rows if "cena" in r)
+    total, lost = sum(count.values()), sum(bool(r.get("sem_resposta") or r.get("nao_olhado")) for r in rows)
+    main = [n for n, s in enumerate(scenes) if s["principal"]]
+    why = []
+    if not sum(count[n] for n in main):
+        why.append(f"Nenhuma filmagem confirmada do assunto principal: {', '.join(scenes[n]['nome'] for n in main)}.")
+    if total < MINIMO:
+        why.append(f"Só {total} filmagem(ns) confirmada(s); o mínimo é {MINIMO}.")
+    if why:
+        if failed or lost > len(rows) / 3:
+            return SEM, [f"Faltou resposta: {len(failed)} busca(s) e {lost} vídeo(s). Rode de novo antes de desistir do tema."] + why
+        return NAO, why
+    weak = [s["nome"] for n, s in enumerate(scenes) if count[n] < POR_CENA]
+    if weak:
+        why.append(f"Pouca filmagem para: {', '.join(weak)}. O motor teria de desenhar essas partes.")
+    if total < BOM:
+        why.append(f"{total} filmagens confirmadas; o confortável é {BOM}.")
+    if brand:
+        why.append(f"Cita {brand}, que tem dono. Pode citar o nome, mas não usar imagem, som ou logotipo dele. Imagem de {brand} não entrou na conta.")
+    if why:
+        return RISCO, why
+    return SERVE, [f"{total} filmagens confirmadas, com pelo menos {POR_CENA} em cada cena."]
+
+
+def warnings(rows: list[dict], failed: list[str], wanted: dict) -> list[str]:
+    out, good = [], [r for r in rows if "cena" in r]
+    if good and (top := Counter(r["autor"] for r in good).most_common(1)[0])[1] > .6 * len(good) and len(good) >= MINIMO:
+        out.append(f"{top[1]} das {len(good)} são do mesmo autor ({top[0][:60]}). Podem ser parecidas.")
+    if not wanted["erro"] and "pt" not in wanted["leitura"]:
+        out.append("Procura baixa em português: menos de 10 leituras por dia na Wikipédia, ou sem dado.")
+    if skipped := sum(bool(r.get("nao_olhado")) for r in rows):
+        out.append(f"{skipped} vídeo(s) não foram olhados porque o tempo acabou.")
+    if failed:
+        out.append(f"{len(failed)} busca(s) sem resposta do acervo; o número real pode ser maior.")
+    return out
+
+
+# ---------------------------------------------------------------- página
+def page(data: dict, theme_page: str) -> str:
+    cell = lambda t: str(t or "").replace("|", "/").replace("<", "&lt;").replace("\n", " ")
+    rows, read = data["videos"], data["procura"]
+    good, bad = [r for r in rows if "cena" in r], [r for r in rows if "recusa" in r]
+    lang = {"pt": "português", "en": "inglês"}
+    out = [f"# {data['resposta']}", "", f"**Tema:** {cell(data['tema'])}", "", *[f"- {w}" for w in data["motivos"]], "",
+           f"**Filmagens livres confirmadas: {len(good)}.** Encontradas com licença livre: {data['encontradas']}. Olhadas: {len(good) + len(bad)}. Recusadas: {len(bad)}.", "",
+           "| Cena | Confirmadas |", "| --- | --- |", *[f"| {cell(s['nome'])}{' (principal)' if s['principal'] else ''} | {sum(r['cena'] == n for r in good)} |" for n, s in enumerate(data["cenas"])], "",
+           "## Procura", ""]
+    if read["erro"]:
+        out.append(f"- Não medida: {read['erro']}.")
+    for code, url in read["artigos"].items():
+        view = read["leitura"].get(code)
+        move = "" if not view or view["mudanca"] is None else f", {view['mudanca']:+d}% em relação às 4 semanas anteriores"
+        out.append(f"- **Wikipédia em {lang[code]}:** " + (f"{view['por_dia']:.0f} leituras por dia{move}" if view else "menos de 10 leituras por dia ou sem dado") + f". Artigo: <{url}>")
+    if not read["erro"]:
+        out.append("- **Em alta no Google hoje:** " + ("; ".join(f"{h['pais']} (“{cell(h['busca'])}”)" for h in read["em_alta"]) or "não apareceu") + ".")
+    out += ["- É leitura, não procura por vídeo. Confira se o artigo é mesmo o assunto.", ""]
+    if data["avisos"]:
+        out += ["## Avisos", "", *[f"- {w}" for w in data["avisos"]], ""]
+    image = lambda r: f"<img src=\"{r['miniatura']}\" width=\"200\" alt=\"{r['n']}\">" if str(r.get("miniatura", "")).startswith("https://") and '"' not in r["miniatura"] else "sem miniatura"
+    if good:
+        out += ["## Confirmadas", "", "| Nº | Vídeo | Cena | O que a IA viu | Licença e endereço |", "| --- | --- | --- | --- | --- |"]
+        out += [f"| {r['n']} | {image(r)} | {cell(data['cenas'][r['cena']]['nome'])} | {cell(r['olhar']['ve'])} | {cell(r['licenca'])}. <{r['pagina']}> |" for r in good] + [""]
+    if bad:
+        out += ["## Recusadas", "", "| Nº | Vídeo | Por quê | O que a IA viu | Endereço |", "| --- | --- | --- | --- | --- |"]
+        out += [f"| {r['n']} | {image(r)} | {cell(r['recusa'])} | {cell(r['olhar']['ve'])} | <{r['pagina']}> |" for r in bad] + [""]
+    out += [f"Os três quadros que a IA olhou em cada vídeo estão em `quadros.jpg`, com o mesmo número. Tempo: {data['minutos']} minutos. Custo: R$ 0. IA aberta, no GitHub.", ""]
+    return "\n".join(out) + ("\n" + theme_page if theme_page else "\nEste tema não foi enviado ao motor: sem `tema.json` e sem frase para copiar.\n")
+
+
+def board(rows: list[dict], folder: Path, target: Path) -> None:
+    """Todos os quadros olhados em uma imagem: borda verde nas confirmadas, vermelha nas recusadas."""
+    from PIL import Image, ImageDraw
+    seen = [r for r in rows if "olhar" in r]
+    if not seen:
+        return
+    wide, tall, line = 236, 412, 8
+    whole = Image.new("RGB", (wide * line, tall * -(-len(seen) // line)), "white")
+    pen = ImageDraw.Draw(whole)
+    for k, row in enumerate(seen):
+        x, y = k % line * wide, k // line * tall
+        pen.rectangle((x + 2, y + 2, x + wide - 3, y + tall - 3), fill="#1b7f3b" if "cena" in row else "#b3261e")
+        with Image.open(folder / f"{row['n']:03d}.jpg") as image:
+            whole.paste(image.resize((224, round(image.height / 2))), (x + 6, y + 24))
+        pen.text((x + 8, y + 7), f"{row['n']} {'confirmada' if 'cena' in row else 'recusada'}", fill="white")
+    whole.save(target, "JPEG", quality=85)
+
+
+# ---------------------------------------------------------------- execução
+def check(cfg: dict, theme: dict, wanted: list[str], folder: Path, now: datetime, run_id: str = "", think=ask, sources=(cenas.commons, cenas.nasa), make=sheet,
+          read=demand, limit: float = TEMPO, pause: float = 1.5) -> dict:
+    began = time.monotonic()
+    step = lambda what: print(f"[{time.monotonic() - began:4.0f} s] {what}", file=sys.stderr, flush=True)
+    cenas.patience["resta"] = 300.0
+    idea = plan(theme["tema"], wanted, think)
+    step("cenas: " + "; ".join(f"{s['nome']} {s['buscas']}{'*' if s['principal'] else ''}" for s in idea["cenas"]))
+    found, failed = search(idea["cenas"], sources, pause)
+    rows = queue(found, len(idea["cenas"]))
+    step(f"busca: {len(found)} vídeos, {len(rows)} para olhar, {len(failed)} falhas {failed}")
+    look(rows, folder / "quadros", limit, lambda image: blind(image, think), make)
+    judge(idea["cenas"], [r for r in rows if "olhar" in r], think)
+    step("comparação")
+    asked = read(cfg, idea["artigo"], now)
+    answer, why = verdict(idea["cenas"], rows, failed, idea["marca"], asked)
+    good = [r for r in rows if "cena" in r]
+    data = {"versao": 1, "tema": theme["tema"], "resposta": answer, "motivos": why, "avisos": warnings(rows, failed, asked), "cenas": idea["cenas"], "marca": idea["marca"], "encontradas": len(found),
+            "confirmadas": len(good), "procura": asked, "falhas": failed, "minutos": round((time.monotonic() - began) / 60, 1),
+            "videos": [{k: r[k] for k in ("n", "id", "titulo", "autor", "licenca", "pagina", "duracao", "miniatura", "olhar", "cena", "recusa", "sem_resposta", "nao_olhado") if k in r} for r in rows]}
+    text = ""
+    if answer in (SERVE, RISCO):
+        view = asked["leitura"].get("pt")
+        theme |= {"motivo": f"{answer}: {len(good)} filmagens livres confirmadas" + (f" e {view['por_dia']:.0f} leituras por dia na Wikipédia em português." if view else "."),
+                  "provas": [*asked["artigos"].values(), *(r["pagina"] for r in good)], "filmagens_livres": len(good), "risco": " ".join(why) if answer == RISCO else None,
+                  "origem": "digitado" + (f", conferido na execução {run_id}" if run_id else "")}
+        (folder / "tema.json").write_text(json.dumps(theme, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        text = radar.handoff_page(cfg, theme | {"provas": []})
+    (folder / "conferencia.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (folder / "tema.md").write_text(page(data, text), encoding="utf-8")
+    if (folder / "quadros").is_dir():
+        board(rows, folder / "quadros", folder / "quadros.jpg")
+    return data
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--saida", type=Path, required=True)
+    parser.add_argument("--tema", required=True)
+    parser.add_argument("--cenas", default="", help="o que precisa aparecer, separado por vírgula; vazio, a IA local propõe")
+    parser.add_argument("--execucao", default="", help="número desta execução, para o registro")
+    parser.add_argument("--valendo", action="store_true", help="registra a data da escolha; sem isto é ensaio")
+    parser.add_argument("--so-validar", action="store_true", help="confere os campos sem usar a rede")
+    parser.add_argument("--confirm-network", action="store_true")
+    args = parser.parse_args(argv)
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    try:
+        if not args.tema.strip():
+            raise ValueError("escreva o tema")
+        cfg, wanted = radar.config(), typed_scenes(args.cenas)
+        theme = radar.handoff(cfg, now, typed=args.tema, real=args.valendo)
+        if args.so_validar:
+            return 0
+        if not args.confirm_network or args.saida.exists():
+            raise ValueError("use --confirm-network e uma pasta nova")
+        args.saida.mkdir(parents=True)
+        data = check(cfg, theme, wanted, args.saida, now, args.execucao)
+    except (ValueError, OSError, KeyError, RuntimeError) as exc:
+        print(f"conferir: {str(exc)[:300]}", file=sys.stderr)
+        return 2
+    print(json.dumps({"resposta": data["resposta"], "confirmadas": data["confirmadas"], "minutos": data["minutos"]}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

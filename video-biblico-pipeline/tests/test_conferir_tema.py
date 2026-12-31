@@ -1,0 +1,122 @@
+import importlib.util
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("conferir_tema", ROOT / "scripts" / "conferir_tema.py")
+conferir = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(conferir)
+NOW = datetime(2026, 12, 31, 12, tzinfo=timezone.utc)
+SCENES = [{"nome": "obsidiana", "buscas": ["obsidian"], "mostra": "black volcanic glass", "palavras": ["obsidian", "volcanic glass"], "principal": True},
+          {"nome": "lava", "buscas": ["lava"], "mostra": "flowing molten lava", "palavras": ["lava"], "principal": False}]
+NO_DEMAND = {"artigos": {}, "leitura": {}, "em_alta": [], "erro": None}
+
+
+def video(n, title, scene=0):
+    return {"id": f"commons:{title}{n}", "titulo": title, "autor": f"autor {n}", "licenca": "CC BY 4.0", "pagina": f"https://commons.wikimedia.org/wiki/File:{n}.webm", "descricao": "",
+            "miniatura": "https://upload.wikimedia.org/x.jpg", "leve": "https://x/y.webm", "duracao": 20.0, "buscada": scene}
+
+
+def answers(per_scene, failed=0, lost=0):
+    rows = [{"cena": n, "autor": f"a{n}{k}"} for n, total in enumerate(per_scene) for k in range(total)] + [{"sem_resposta": True}] * lost + [{"recusa": "x"}]
+    return conferir.verdict(SCENES, rows, ["commons: lava (Busy)"] * failed, None, NO_DEMAND)[0]
+
+
+@pytest.mark.parametrize("counts,failed,lost,expected", [((6, 6), 0, 0, "SERVE"), ((2, 10), 0, 0, "SERVE"), ((1, 11), 0, 0, "SERVE COM RISCO"), ((3, 3), 0, 0, "SERVE COM RISCO"), ((3, 2), 0, 0, "NÃO SERVE"),
+                                                         ((0, 30), 0, 0, "NÃO SERVE"), ((0, 0), 0, 0, "NÃO SERVE"), ((0, 0), 1, 0, "NÃO DEU PARA CONFERIR"), ((1, 1), 0, 5, "NÃO DEU PARA CONFERIR"),
+                                                         ((6, 6), 1, 5, "SERVE")])
+def test_answer_follows_the_fixed_rule_and_silence_is_never_zero(counts, failed, lost, expected):
+    assert answers(counts, failed, lost) == expected
+
+
+def test_brand_makes_a_good_theme_risky():
+    rows = [{"cena": n % 2, "autor": "a"} for n in range(20)]
+    answer, why = conferir.verdict(SCENES, rows, [], "Minecraft", NO_DEMAND)
+    assert answer == "SERVE COM RISCO" and "Minecraft" in why[0]
+
+
+def test_brand_must_be_in_the_theme_and_founder_scenes_keep_their_names():
+    reply = {"cenas": [SCENES[0] | {"nome": "outro", "principal": False}, SCENES[1]], "artigo": "Obsidiana", "marca": "Minecraft"}
+    got = conferir.plan("Obsidiana do Minecraft na vida real", ["pedra preta", "lava"], lambda *a: reply)
+    assert [s["nome"] for s in got["cenas"]] == ["pedra preta", "lava"] and got["marca"] == "Minecraft" and got["cenas"][0]["principal"]
+    assert conferir.plan("Como nasce a obsidiana", [], lambda *a: reply)["marca"] is None
+    with pytest.raises(RuntimeError):
+        conferir.plan("Como nasce a obsidiana", ["a b c", "lava", "cinza"], lambda *a: reply)
+
+
+def test_similar_word_is_not_enough_and_the_blind_look_never_hears_the_theme(tmp_path):
+    rows = [video(1, "Lava lamp"), video(2, "Obsidian flow"), video(3, "Black rock"), video(4, "Minecraft obsidian"), video(5, "Lava at Kilauea")]
+    seen = [("a colorful lamp", "real"), ("shiny black rock", "real"), ("shiny black rock", "real"), ("purple blocks", "animation"), ("glowing lava", "real")]
+    for row, (text, kind) in zip(rows, seen):
+        row["olhar"] = {"ve": text, "coisas": [], "tipo": kind}
+    conferir.judge(SCENES, rows, lambda *a: {"videos": [{"n": 1, "scene": 0, "why": "é um abajur"}, {"n": 2, "scene": 1}, {"n": 3, "scene": 1}, {"n": 4, "scene": 2}]})
+    assert [r.get("cena") for r in rows] == [None, 0, None, None, 1]
+    assert rows[0]["recusa"] == "é um abajur" and "nem o arquivo confirmam" in rows[2]["recusa"] and "jogo" in rows[3]["recusa"]
+    image, prompts = tmp_path / "a.jpg", []
+    from PIL import Image
+    Image.new("RGB", (20, 20)).save(image)
+    conferir.blind(image, lambda prompt, *a: prompts.append(prompt) or {"see": "x", "kind": "real"})
+    assert not any(w in prompts[0].lower() for w in ("obsidian", "lava", "theme", "title:"))
+
+
+def test_missing_judgement_is_silence_not_refusal():
+    row = video(1, "Obsidian") | {"olhar": {"ve": "rock", "coisas": [], "tipo": "real"}}
+    conferir.judge(SCENES, [row], lambda *a: {"videos": []})
+    assert row["sem_resposta"] and "recusa" not in row and "cena" not in row
+
+
+def test_search_counts_each_video_once_and_records_a_silent_archive():
+    def commons(query, kind, limit):
+        return [video(1, "A"), video(2, query)]
+
+    def nasa(query, kind, limit):
+        raise OSError("fora do ar")
+    rows, failed = conferir.search(SCENES, (commons, nasa), 0)
+    assert len(rows) == 3 and len(failed) == 2 and failed[0].startswith("nasa: obsidian")
+    assert [r["buscada"] for r in conferir.queue([video(k, "x", k // 5) for k in range(10)], 2, 2)] == [0, 1, 0, 1]
+
+
+def fake(accept):
+    def think(prompt, temperature=0, images=None):
+        if "documentário curto" in prompt:
+            return {"cenas": SCENES, "artigo": "Obsidiana", "marca": ""}
+        if images:
+            return {"see": "obsidian and lava rock", "things": ["rock"], "kind": "real"}
+        return {"videos": [{"n": n, "scene": (n % 2 + 1) if accept else 0, "why": "outra coisa"} for n in range(1, 7)]}
+    return think
+
+
+@pytest.mark.parametrize("accept,answer", [(True, "SERVE"), (False, "NÃO SERVE")])
+def test_whole_check_hands_the_theme_over_only_when_it_works(tmp_path, accept, answer):
+    from PIL import Image
+
+    def make(row, target):
+        Image.new("RGB", (448, 756)).save(target)
+        return True
+    cfg = conferir.radar.config()
+    theme = conferir.radar.handoff(cfg, NOW, typed="Como nasce a obsidiana?")
+    keys = list(theme)
+    read = lambda *a: NO_DEMAND | {"artigos": {"pt": "https://pt.wikipedia.org/wiki/Obsidiana"}, "leitura": {"pt": {"por_dia": 120, "por_milhao": 5, "mudanca": 10}}}
+    data = conferir.check(cfg, theme, [], tmp_path, NOW, "99", fake(accept), (lambda q, k, n: [video(i, q) for i in range(8)],), make, read, pause=0)
+    text = (tmp_path / "tema.md").read_text(encoding="utf-8")
+    assert data["resposta"] == answer and text.startswith(f"# {answer}\n") and "120 leituras por dia" in text and (tmp_path / "quadros.jpg").is_file()
+    assert (tmp_path / "tema.json").exists() is accept and ("```text" in text) is accept
+    if accept:
+        saved = json.loads((tmp_path / "tema.json").read_text(encoding="utf-8"))
+        assert list(saved) == keys and saved["filmagens_livres"] == data["confirmadas"] == 16 and "execução 99" in saved["origem"] and saved["risco"] is None
+
+
+def test_time_limit_leaves_the_rest_marked(tmp_path):
+    rows, ticks = [video(n, "x") for n in range(4)], iter(range(0, 10_000, 100))
+    conferir.look(rows, tmp_path / "q", 50, lambda i: {}, lambda r, t: True, lambda: next(ticks))
+    assert all(r["nao_olhado"] for r in rows)
+
+
+def test_fields_are_checked_before_any_network(tmp_path, capsys):
+    assert conferir.main(["--saida", str(tmp_path / "a"), "--tema", "oi", "--so-validar"]) == 2
+    assert conferir.main(["--saida", str(tmp_path / "a"), "--tema", "Um tema bom", "--cenas", "a,b,c,d,e,f,g", "--so-validar"]) == 2
+    assert conferir.main(["--saida", str(tmp_path / "a"), "--tema", "Um tema bom", "--cenas", "lava, rocha", "--so-validar"]) == 0
+    assert conferir.main(["--saida", str(tmp_path / "a"), "--tema", "Um tema bom"]) == 2 and "confirm-network" in capsys.readouterr().err
