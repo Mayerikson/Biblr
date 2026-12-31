@@ -21,13 +21,13 @@ As datas são metas, não prazos. **Estamos no passo 1.**
 3. **Terminar é o Founder ver, usar ou publicar.** PR aprovada não conta como fim de passo.
 4. **O passo 2 não espera perfeição.** Se o motor não passar na prova, publica-se um vídeo do Sandeco com nota 4 ou mais, no tema do canal.
 
-## Ponto de parada, 31/12/2026 à 1h30
+## Ponto de parada, 31/12/2026 às 8h35
 
 Quem fecha uma tarefa atualiza esta lista. É por ela que uma conversa nova começa, sem reler as antigas.
 
-- **MVP7:** prévia, folha e troca de cena prontas; câmera calma na `main`. Abertos: PR #440, crítico que só ajuda, e a conferência de corpo de animal. Prova: céu vermelho com folha pronta (52874496009), coruja com prévia pronta (52881512619) e obsidiana à espera do MVP11. Notas: gato e polvo do motor, 3,5.
-- **MVP11:** tarefa 1 pronta; tarefa 2 em teste.
-- **MVP12:** tarefa 1 pronta; tarefa 2, textos sem o Claude, em teste.
+- **MVP7:** tarefas 1 a 3 prontas; câmera calma, crítico (#440) e conferência de corpo (#445) na `main`. O crítico só ajuda. A conferência pega cabeça que falta, mas corpo torcido e braço a mais ainda passam. **Próximo: tarefa 4, a prova, um vídeo por vez.** Céu vermelho: folha 52874496009; o crítico não achou imagem na cena 10, conferir antes do vídeo. Coruja: prévia 52881512619. Obsidiana: à espera do MVP11. Notas: gato e polvo do motor, 3,5.
+- **MVP11:** tarefa 1 pronta; tarefa 2 parada, à espera do Founder, no ramo `lab/radar-conferir-tema`, sem PR. A obsidiana não teve resposta em três rodadas. Em duas paradas com registro, a máquina caiu enquanto a IA olhava os vídeos ou logo depois. Suspeita, não provada: memória cheia, como no crítico, que passou a soltar o modelo a cada quatro cenas e a limitar a resposta (`folego` e `RESPOSTA` em `vbp/motor/critico.py`).
+- **MVP12:** tarefa 1 pronta; tarefa 2 na PR #446, à espera da escolha e das notas do Founder. Duas capas válidas por vídeo; falta uma rodada completa com três. O título "O coração do polvo para ao nadar" é impreciso: só o coração principal para.
 - **MVP13:** tarefas 1 e 2 prontas. Parado até o passo 2.
 - **Voz:** testar a Puck no céu vermelho, contra a atual, que o Founder achou "mais ou menos".
 - **Conversa central:** falta o relatório Sandeco contra motor, depois da prova.
@@ -72,7 +72,7 @@ MVP8 (idiomas), MVP9 (música) e MVP10 (Maria Faz a Conta) esperam o passo 5.
 
 Textos prontos em [PROMPTS.md](PROMPTS.md), cada um com a condição **só use quando**. O que falta:
 
-- **MVP7:** corpo de animal, ajuste do crítico e os três vídeos da prova.
+- **MVP7:** os três vídeos da prova.
 - **MVP11:** conferir tema digitado. As tarefas 3 e 4 esperam o passo 3.
 - **MVP12:** textos sem o Claude, horário e conferência. O botão pode esperar o passo 2.
 - **MVP13:** parado; volta no passo 2.
