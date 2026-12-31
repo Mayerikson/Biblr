@@ -1,6 +1,6 @@
 # Vídeo 2: Por que a Lua muda de forma?
 
-**Roteiro APROVADO pelo Founder em 31/12/2026.** Voz e vídeo só com o polvo no ar e o COMEÇAR PASSO 3. Escrito no mesmo dia, com o sim dele para usar gancho, sinais fixos e formato para Reels. Não inicia o passo 3, não gera voz nem vídeo. Fontes oficiais, sem material de curso.
+**Roteiro APROVADO pelo Founder em 31/12/2026.** Produção liberada por ele no mesmo dia, sem esperar o polvo (FD-046, no AVP). Publicar pede outra autorização. Escrito no mesmo dia, com o sim dele para usar gancho, sinais fixos e formato para Reels. Fontes oficiais, sem material de curso.
 
 ## Falas e cenas
 
@@ -15,6 +15,22 @@
 | 7 | Descobri! A Lua não muda de forma. Ela é sempre uma bola! O que muda é o pedaço claro que você vê. | As formas da Lua em fila; todas mostram a bola inteira. Terceiro braço sobe |
 | 8 | De uma Lua cheia até a outra, passa quase um mês. | Calendário com a Lua mudando a cada noite |
 | 9 | E hoje, que forma a Lua tem aí na sua janela? Peça a um adulto para se inscrever! | O Oito na janela; toque do canal, logo e `@TurmadoPolvo` |
+
+## Voz e tempos
+
+Voz Leticia gerada no plano pago (S0) em 31/12/2026: 704 letras, cerca de US$ 0,01 pelo preço de tabela. Sem nota do Founder ainda. Áudio de 57,8 s, -16,1 LUFS; não fica no repositório. Toque do canal em 3,85 s e 56,03 s.
+
+| Cena | Imagem começa (s) | Imagem termina (s) | Fala começa (s) | Fala termina (s) |
+| --- | --- | --- | --- | --- |
+| 1 | 0,00 | 5,55 | 0,30 | 3,80 |
+| 2 | 5,55 | 13,50 | 5,55 | 13,10 |
+| 3 | 13,50 | 18,98 | 13,50 | 18,57 |
+| 4 | 18,98 | 25,43 | 18,98 | 25,03 |
+| 5 | 25,43 | 29,16 | 25,43 | 28,76 |
+| 6 | 29,16 | 38,60 | 29,16 | 38,20 |
+| 7 | 38,60 | 46,53 | 38,60 | 46,12 |
+| 8 | 46,53 | 50,24 | 46,53 | 49,84 |
+| 9 | 50,24 | 57,78 | 50,24 | 55,88 |
 
 ## Fatos
 
