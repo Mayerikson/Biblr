@@ -346,7 +346,7 @@ def handoff_page(cfg: dict, theme: dict) -> str:
            "1. Copie a frase acima.", "2. Abra o [Motor MVP 7](https://github.com/Mayerikson/Biblr/actions/workflows/motor-mvp7.yml) → Run workflow.",
            "3. Em **etapa**, deixe `previa`. Em **tema**, apague o exemplo e cole a frase. Não mude o resto.", "4. Run workflow. A prévia demora de 14 a 30 minutos.", "",
            f"- **Motivo:** {theme['motivo'] or 'escolha do Founder; o radar não mediu'}",
-           f"- **Filmagens livres:** {'não conferidas' if footage is None else str(footage) + (', pela contagem do radar, que varia de uma rodada para outra' if theme['origem'].startswith('radar') else ', olhadas uma a uma pela IA local')}.",
+           f"- **Filmagens livres:** {'não conferidas' if footage is None else f'{footage}, pela contagem do radar, que varia de uma rodada para outra'}.",
            f"- **Risco:** {theme['risco'] or ('não avaliado' if footage is None else 'nenhum sinal nos dados')}",
            f"- **Origem:** {theme['origem']}."]
     if any(phrase(t["nome"]).rstrip("?") == theme["tema"].rstrip("?") for t in cfg["lista"] if t["id"] in cfg["ja_feitos"]):

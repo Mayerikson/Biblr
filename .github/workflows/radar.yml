@@ -4,12 +4,12 @@ name: Radar de temas
 # O agendamento só vale depois do merge na main. Guia: video-biblico-pipeline/docs/temas-e-fontes/RADAR.md
 
 on:
-  workflow_dispatch:       # tudo vazio: roda o radar. Com número: entrega o tema.json. Com tema: confere antes e só entrega se servir
+  workflow_dispatch:       # tudo vazio: roda o radar. Com número ou tema: só entrega o tema.json para o motor. Com buscas: monta a folha de quadros
     inputs:
       numero: {description: "Para escolher uma sugestão: o número dela. Vazio, o radar roda de novo", default: ""}
       execucao: {description: "Número da execução do radar em que ela apareceu. Está no fim da página do radar", default: ""}
-      tema: {description: "Ou o seu próprio tema, em uma frase, com os dois campos de cima vazios. Confere se há filmagem", default: ""}
-      cenas: {description: "Opcional, só com tema: o que precisa aparecer. Exemplo: lava, rocha vulcânica, obsidiana", default: ""}
+      tema: {description: "Ou o seu próprio tema, em uma frase, com os dois campos de cima vazios", default: ""}
+      buscas: {description: "Folha de quadros, sem os outros campos: buscas separadas por ponto e vírgula", default: ""}
   schedule:
     - cron: "17 10 * * 1"     # segunda, 7h17 em Brasília
   push:
@@ -18,12 +18,12 @@ on:
 permissions:
   contents: read
 
-concurrency: {group: "radar-${{ github.ref }}-${{ (inputs.numero || inputs.execucao || inputs.tema || inputs.cenas) && github.run_id || 'semana' }}", cancel-in-progress: false}
+concurrency: {group: "radar-${{ github.ref }}-${{ (inputs.numero || inputs.execucao || inputs.tema || inputs.buscas) && github.run_id || 'semana' }}", cancel-in-progress: false}
 
 jobs:
   radar:
     name: Comparar e sugerir
-    if: ${{ !(inputs.numero || inputs.execucao || inputs.tema || inputs.cenas) }}
+    if: ${{ !(inputs.numero || inputs.execucao || inputs.tema || inputs.buscas) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -62,7 +62,7 @@ jobs:
 
   escolher:
     name: Passar o tema adiante
-    if: inputs.numero || inputs.execucao || (inputs.cenas && !inputs.tema)
+    if: inputs.numero || inputs.execucao || inputs.tema
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -83,10 +83,8 @@ jobs:
             [[ "$EXECUCAO" =~ ^[0-9]+$ ]] || pare "Falta o número da execução do radar. Ele está no fim da página do radar e no nome do rascunho, depois de radar-."
             gh run download "$EXECUCAO" -n radar -D "$RUNNER_TEMP/radar" || pare "Não achei a página do radar na execução $EXECUCAO. Confira o número; ela fica guardada por 90 dias."
             extra+=(--radar "$RUNNER_TEMP/radar/radar.json")
-          elif [ -z "$EXECUCAO" ]; then
-            pare "O campo cenas só vale junto com o tema."
-          else
-            pare "Falta o número da sugestão. Para conferir um tema seu, deixe execucao vazio."
+          elif [ -z "$TEMA" ]; then
+            pare "Falta o número da sugestão."
           fi
           python scripts/radar.py --saida "$RUNNER_TEMP/tema" --numero="$NUMERO" --execucao="$EXECUCAO" --tema="$TEMA" "${extra[@]}" 2> "$RUNNER_TEMP/erro" || pare "$(tail -1 "$RUNNER_TEMP/erro")"
           cat "$RUNNER_TEMP/tema/tema.md" >> "$GITHUB_STEP_SUMMARY"
@@ -94,104 +92,38 @@ jobs:
         with: {name: tema, path: "${{ runner.temp }}/tema", retention-days: 90}
       - run: gh release create "tema-$GITHUB_RUN_ID" --draft --title "Tema para o motor" --notes-file "$RUNNER_TEMP/tema/tema.md" "$RUNNER_TEMP/tema/tema.json"
 
-  # Um tema digitado passa por três etapas. Duas máquinas olham metade cada uma: cabe no tempo, e se uma parar a outra metade fica.
-  procurar:
-    name: Procurar filmagem do tema digitado
-    if: inputs.tema && !inputs.numero && !inputs.execucao
+  folha:
+    name: Montar a folha de quadros
+    if: inputs.buscas && !inputs.numero && !inputs.execucao && !inputs.tema
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    env: {TEMA: "${{ inputs.tema }}", CENAS: "${{ inputs.cenas }}"}
-    defaults:
-      run:
-        shell: bash
-        working-directory: video-biblico-pipeline
+    timeout-minutes: 120
+    env: {BUSCAS: "${{ inputs.buscas }}"}
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
-      - name: Conferir os campos
-        run: |
-          python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --so-validar 2> "$RUNNER_TEMP/erro" || {
-            erro="$(tail -1 "$RUNNER_TEMP/erro")"; echo "::error::$erro"; echo "**Nada foi conferido.** $erro" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
-      - name: Preparar a IA local
-        run: bash scripts/studio-setup.sh base llm
-      - name: Dividir em cenas e procurar
-        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --etapa procurar --confirm-network
-      - uses: actions/upload-artifact@v4
-        with: {name: conferir-busca, path: "${{ runner.temp }}/tema", retention-days: 30}
-
-  olhar:
-    name: Olhar a metade ${{ matrix.parte }}
-    needs: procurar
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix: {parte: [1, 2]}   # não aumentar: o Commons pede no máximo dois downloads ao mesmo tempo
-    env: {TEMA: "${{ inputs.tema }}", CENAS: "${{ inputs.cenas }}"}
-    defaults:
-      run:
-        shell: bash
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q Pillow numpy
+      - name: Buscar, filtrar a licença e tirar os quadros
         working-directory: video-biblico-pipeline
-    steps:
-      - uses: actions/checkout@v5
-        with: {persist-credentials: false}
-      - uses: actions/setup-python@v6
-        with: {python-version: "3.12"}
-      - uses: actions/download-artifact@v5
-        with: {name: conferir-busca, path: "${{ runner.temp }}/tema"}
-      - name: Preparar a IA local
-        run: bash scripts/studio-setup.sh base llm
-      - name: Olhar e comparar
-        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --etapa olhar --parte "${{ matrix.parte }}/2" --confirm-network
-      - uses: actions/upload-artifact@v4
-        with:
-          name: conferir-parte-${{ matrix.parte }}
-          path: |
-            ${{ runner.temp }}/tema/parte-*.json
-            ${{ runner.temp }}/tema/quadros
-          retention-days: 30
+        run: python scripts/folha_filmagens.py --saida "$RUNNER_TEMP/folha" --buscas="$BUSCAS" --confirm-network
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: folha, path: "${{ runner.temp }}/folha", retention-days: 90}
 
-  juntar:
-    name: Responder
-    needs: [procurar, olhar]
-    if: always() && needs.procurar.result == 'success'   # com uma metade só, responde com o que chegou
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env: {TEMA: "${{ inputs.tema }}", CENAS: "${{ inputs.cenas }}"}
-    defaults:
-      run:
-        shell: bash
-        working-directory: video-biblico-pipeline
-    steps:
-      - uses: actions/checkout@v5
-        with: {persist-credentials: false}
-      - uses: actions/setup-python@v6
-        with: {python-version: "3.12"}
-      - uses: actions/download-artifact@v5
-        with: {pattern: "conferir-*", merge-multiple: true, path: "${{ runner.temp }}/tema"}
-      - run: pip install -q -e ".[imagens]"
-      - name: Juntar e responder
-        run: |
-          extra=(); [ "$GITHUB_REF" != refs/heads/main ] || extra+=(--valendo)   # fora da main é ensaio
-          python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --etapa juntar --execucao "$GITHUB_RUN_ID" --confirm-network "${extra[@]}"
-          cat "$RUNNER_TEMP/tema/tema.md" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with: {name: tema, path: "${{ runner.temp }}/tema", retention-days: 90}
-
-  responder:
-    name: Guardar a resposta para o Founder
-    needs: juntar
-    if: always() && needs.juntar.result == 'success'
+  guardar-folha:
+    name: Guardar a folha
+    needs: folha
+    if: always() && needs.folha.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write   # só este trabalho; cria um release em rascunho, visível apenas a quem tem acesso
     steps:
       - uses: actions/download-artifact@v5
-        with: {name: tema, path: tema}
+        with: {name: folha, path: folha}
       - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
         run: |
-          files=(tema/conferencia.json); for f in tema/tema.json tema/quadros.jpg; do [ ! -f "$f" ] || files+=("$f"); done
-          gh release create "tema-$GITHUB_RUN_ID" --draft --title "Tema conferido: $(head -1 tema/tema.md | cut -c3-)" --notes-file tema/tema.md "${files[@]}"
+          (cd folha && zip -qr quadros.zip detalhe nitido)
+          files=(folha/filmagens.json folha/quadros.zip); for f in folha/folha-*.jpg; do [ ! -f "$f" ] || files+=("$f"); done
+          gh release create "folha-$GITHUB_RUN_ID" --draft --title "Folha de quadros" --notes-file folha/folha.md "${files[@]}"
