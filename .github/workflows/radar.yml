@@ -10,10 +10,12 @@ on:
       execucao: {description: "Número da execução do radar em que ela apareceu. Está no fim da página do radar", default: ""}
       tema: {description: "Ou o seu próprio tema, em uma frase, com os dois campos de cima vazios", default: ""}
       buscas: {description: "Folha de quadros, sem os outros campos: buscas separadas por ponto e vírgula", default: ""}
+      idioma: {description: "Idioma do primeiro termo da folha", type: choice, options: [pt, en], default: pt}
+      coverr: {description: "Incluir Coverr Demo, somente gratuitos", type: boolean, default: false}
   schedule:
     - cron: "17 10 * * 1"     # segunda, 7h17 em Brasília
   push:
-    branches: ["lab/radar-**"]
+    branches: ["lab/radar-**", "codex/mvp11-folha-multifonte"]
 
 permissions:
   contents: read
@@ -23,7 +25,7 @@ concurrency: {group: "radar-${{ github.ref }}-${{ (inputs.numero || inputs.execu
 jobs:
   radar:
     name: Comparar e sugerir
-    if: ${{ !(inputs.numero || inputs.execucao || inputs.tema || inputs.buscas) }}
+    if: ${{ github.ref != 'refs/heads/codex/mvp11-folha-multifonte' && !(inputs.numero || inputs.execucao || inputs.tema || inputs.buscas) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -93,20 +95,53 @@ jobs:
       - run: gh release create "tema-$GITHUB_RUN_ID" --draft --title "Tema para o motor" --notes-file "$RUNNER_TEMP/tema/tema.md" "$RUNNER_TEMP/tema/tema.json"
 
   folha:
-    name: Montar a folha de quadros
-    if: inputs.buscas && !inputs.numero && !inputs.execucao && !inputs.tema
+    name: Conferir filmagens sem motor
+    if: >-
+      (inputs.buscas && !inputs.numero && !inputs.execucao && !inputs.tema) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/codex/mvp11-folha-multifonte' &&
+      contains(github.event.head_commit.message, '[folha-coruja]'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    env: {BUSCAS: "${{ inputs.buscas }}"}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q Pillow numpy
-      - name: Buscar, filtrar a licença e tirar os quadros
+      - run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          fi
+          python -m pip install -q Pillow
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/pixabay
+          key: mvp11-pix-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: mvp11-pix-v1-
+      - name: Buscar e extrair quadros
         working-directory: video-biblico-pipeline
-        run: python scripts/folha_filmagens.py --saida "$RUNNER_TEMP/folha" --buscas="$BUSCAS" --confirm-network
+        env:
+          BUSCAS: ${{ inputs.buscas }}
+          IDIOMA: ${{ inputs.idioma }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          COVERR_API_KEY: ${{ inputs.coverr && secrets.COVERR_API_KEY || '' }}
+          COVERR: ${{ inputs.coverr }}
+        run: |
+          extra=()
+          if [[ "$COVERR" == true ]]; then extra+=(--coverr); fi
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            BUSCAS="owl;coruja;Strix aluco;Bubo bubo"
+            IDIOMA=en
+            extra+=(--limite 33)
+          fi
+          python scripts/folha_filmagens.py --saida "$RUNNER_TEMP/folha" --cache "$RUNNER_TEMP/pixabay" \
+            --buscas="$BUSCAS" --idioma="$IDIOMA" --confirm-network "${extra[@]}"
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: folha, path: "${{ runner.temp }}/folha", retention-days: 1}
+        with:
+          name: folha
+          retention-days: 1
+          path: |
+            ${{ runner.temp }}/folha/filmagens.json
+            ${{ runner.temp }}/folha/folha.md
+            ${{ runner.temp }}/folha/folha-*.jpg
+            ${{ runner.temp }}/folha/detalhe/*.jpg

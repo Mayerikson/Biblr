@@ -3,16 +3,17 @@
 
     python scripts/folha_filmagens.py --saida PASTA --buscas "owl head turning; Bubo bubo" --confirm-network
 
-Procura no Wikimedia Commons até a última página de cada busca e na NASA. A regra de licença é a do motor (domínio público, CC0 e CC BY).
-Aceita também vídeo que só existe no arquivo original de 1280x720. O que o acervo não respondeu fica escrito: silêncio nunca vira zero.
-
-Sai: folha-NN.jpg (4 quadros por vídeo, para triagem), detalhe/NNN.jpg (até 30 quadros com o tempo), nitido/NNN.jpg (um quadro do arquivo bom),
-filmagens.json e folha.md.
+Wikimedia, NASA, Pixabay, Internet Archive (Flickr) e Coverr opcional.
+Sai: folha-NN.jpg, detalhe/NNN.jpg, filmagens.json e folha.md. Sem vídeo.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from itertools import zip_longest
 import re
 import subprocess
 import sys
@@ -24,14 +25,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts import fontes_radar as fontes  # noqa: E402
 from vbp.motor import cenas  # noqa: E402
 from vbp.motor.texto import AGENT, get_json  # noqa: E402
 
 API = "https://commons.wikimedia.org/w/api.php?"
-ESPERAS = (10, 20, 40, 60, 90)     # segundos, quando o acervo diz que está ocupado
-POR_BUSCA, MAXIMO = 300, 170       # resultados lidos por busca; vídeos na folha
-MINIMO, LONGO = 5.0, 1500.0        # segundos de duração
-GRANDE = 500_000_000               # maior arquivo baixado para tirar quadros
+ESPERAS = (5,)     # segundos, quando o acervo diz que está ocupado
+POR_BUSCA = 50
+LONGO = 1500.0        # segundos de duração
+GRANDE = 120_000_000               # maior arquivo baixado para tirar quadros
 log = lambda *a: print(*a, file=sys.stderr, flush=True)
 
 
@@ -43,7 +45,7 @@ def pedir(params: dict, get=get_json, sleep=time.sleep) -> dict:
         try:
             data = get(API + urllib.parse.urlencode(params))
             notes = json.dumps(data.get("warnings") or {}).lower()
-            if "error" not in data and "partial" not in notes and "timed out" not in notes:
+            if "error" not in data and ("query" in data or "batchcomplete" in data) and "partial" not in notes and "timed out" not in notes:
                 return data
             problem = str((data.get("error") or {}).get("code") or "resposta pela metade")
             if "error" in data and not any(w in problem for w in ("busy", "timeout", "maxlag", "ratelimited", "unavailable", "backend")):
@@ -93,12 +95,12 @@ def ficha(page: dict) -> tuple[dict | None, str]:
         return None, "licença não serve"
     if wide < 1280 or tall < 720:
         return None, "menor que 1280x720"
-    if wide < tall * 1.15:
+    if wide <= tall:
         return None, "em pé"
-    if not MINIMO <= length <= LONGO:
-        return None, "duração fora de 5 s a 25 min"
+    if length > LONGO:
+        return None, "mais de 25 min"
     files = [d for d in info.get("derivatives", []) if d.get("height") and d.get("src") and "video" in d.get("type", "")]
-    good = sorted((d for d in files if d["height"] >= 720), key=lambda d: (abs(d["height"] - 1080), d.get("bandwidth", 0)))
+    good = sorted((d for d in files if d["height"] >= 720 and d.get("width", wide) >= 1280), key=lambda d: (abs(d["height"] - 1080), d.get("bandwidth", 0)))
     low = sorted((d for d in files if 340 <= d["height"] <= 480), key=lambda d: d["height"]) or sorted((d for d in files if d["height"] < 720), key=lambda d: -d["height"])
     clean = lambda key: cenas.clean((meta.get(key) or {}).get("value"))
     return {"id": "commons:" + title, "titulo": title, "autor": clean("Artist")[:160], "licenca": rights[1], "pagina": info.get("descriptionurl", ""), "descricao": clean("ImageDescription")[:400],
@@ -106,39 +108,75 @@ def ficha(page: dict) -> tuple[dict | None, str]:
             "leve": (low or good or [{"src": info["url"]}])[0]["src"], "so_original": not good, "titulo_barrado_no_motor": bool(cenas.BAD_TITLE.search(title))}, ""
 
 
-def juntar(queries: list[str], get=get_json, sleep=time.sleep, nasa=cenas.nasa) -> tuple[list[dict], dict, dict]:
-    """Junta todas as buscas, sem repetir arquivo. As que falharam são refeitas no fim."""
-    pages, missing, order = {}, {}, list(queries)
-    for again in (False, True):
-        for query in order:
-            found, gap = procurar(query, get, sleep)
-            for key, page in found.items():
-                if page.get("videoinfo") or key not in pages:
-                    pages[key] = page
-            missing.pop(query, None)
-            if gap:
-                missing[query] = gap
-            log(f"{query}: {len(found)} resultados, {len(pages)} no total" + (f"; FALTOU: {gap}" if gap else ""))
-            sleep(1)
-        order = [q for q, gap in missing.items() if not gap.startswith("lidos")]
-        if not order or again:
-            break
-        sleep(60)
-    rows, out, prints = [], {}, set()
+def commons(queries, gaps, get=get_json, sleep=time.sleep):
+    """Une as páginas por ID, sem descartar respostas anteriores quando uma busca falha."""
+    pages = {}
+    for query in queries:
+        found, gap = procurar(query, get, sleep)
+        for key, page in found.items():
+            if page.get("videoinfo") or key not in pages:
+                pages[key] = page
+        if gap:
+            gaps.append(gap)
+        sleep(1)
     for page in pages.values():
-        row, why = ficha(page)
-        if row and row["sha1"] in prints:
-            row, why = None, "arquivo idêntico"
-        if not row:
-            out[why] = out.get(why, 0) + 1
-            continue
-        prints.add(row["sha1"])
-        rows.append(row)
+        row, _ = ficha(page)
+        if row:
+            yield row
+
+
+def coletar(source, request):
+    rows, gaps, seen = [], [], set()
     try:
-        rows += [r | {"duracao": 0, "tamanho": "", "sha1": r["id"], "so_original": False, "categorias": "", "titulo_barrado_no_motor": False} for r in nasa("owl" if any("owl" in q for q in queries) else queries[0], "video", 20)]
-    except Exception as exc:  # noqa: BLE001 - a NASA fora do ar não apaga o Commons
-        missing["NASA"] = type(exc).__name__
-    return rows, out, missing
+        for row in request(gaps):
+            uid = row.get("sha1") or row["id"]
+            if uid not in seen and row["autor"] and row["pagina"]:
+                rows.append(row | {"fonte": source})
+                seen.add(uid)
+    except Exception as exc:
+        gaps.append(fontes.motivo(exc))
+    status = "parcial" if gaps and rows else "falhou" if gaps else "ok"
+    return rows, {"estado": status, "achadas": len(rows) if rows or not gaps else None, "avisos": gaps}
+
+
+def juntar(queries, lang, cache, coverr=False):
+    """Uma busca no Pixabay por tema, sem paginação, mesmo quando há sinônimos."""
+    pix = os.environ.pop("PIXABAY_API_KEY", "").strip()
+    cov = os.environ.pop("COVERR_API_KEY", "").strip()
+    sources = {
+        "Wikimedia": lambda g: commons(queries, g),
+        "NASA": lambda g: fontes.nasa(queries[:2], g),
+        "Internet Archive": lambda g: fontes.archive(queries, g),
+    }
+    status = {}
+    if pix:
+        sources["Pixabay"] = lambda g: fontes.pixabay(queries[0], lang, pix, cache)
+    else:
+        status["Pixabay"] = {"estado": "sem chave", "achadas": None}
+    if coverr and cov:
+        sources["Coverr"] = lambda g: fontes.coverr(queries[0], cov)
+    else:
+        status["Coverr"] = {"estado": "sem chave" if coverr else "desligado", "achadas": None}
+    rows = []
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        jobs = {pool.submit(coletar, name, request): name for name, request in sources.items()}
+        for future in as_completed(jobs):
+            source = jobs[future]
+            found, status[source] = future.result()
+            rows.extend(found)
+            log(source, status[source])
+    return rows, status
+
+
+def amostra(rows, queries, limit):
+    """Intercala fontes. O limite do Pixabay conta tentativas, incluindo prévias que falham."""
+    groups = []
+    for name, cap in (("Pixabay", 10), ("Wikimedia", 14), ("Internet Archive", 6), ("NASA", 3), ("Coverr", 3)):
+        group = ordenar([r for r in rows if r["fonte"] == name], queries)
+        groups.append(group[:cap])
+    return [r for batch in zip_longest(*groups) for r in batch if r][:limit]
+
+
 
 
 def ordenar(rows: list[dict], queries: list[str]) -> list[dict]:
@@ -155,7 +193,7 @@ def baixar(url: str, target: Path, sleep=time.sleep) -> str | None:
     problem = ""
     for wait in (*ESPERAS[:4], None):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=180) as reply, target.open("wb") as file:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=30) as reply, target.open("wb") as file:
                 size = 0
                 while block := reply.read(1 << 20):
                     size += len(block)
@@ -169,20 +207,12 @@ def baixar(url: str, target: Path, sleep=time.sleep) -> str | None:
             if exc.code not in (429, 500, 502, 503, 504):
                 break
             after = str(exc.headers.get("Retry-After") or "")
-            wait = max(wait, min(int(after), 300)) if wait and after.isdigit() else wait
-        except OSError as exc:
+            wait = max(wait, min(int(after), 20)) if wait and after.isdigit() else wait
+        except (OSError, ValueError) as exc:
             problem = type(exc).__name__
         if wait is not None:
             sleep(wait)
     return problem
-
-
-def movimento(source: Path) -> list[float]:
-    """Quanto a imagem muda a cada meio segundo, de 0 a 255. Corte aparece como pico; imagem parada, perto de zero."""
-    import numpy as np
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(source), "-vf", "fps=2,scale=96:54,format=gray", "-f", "rawvideo", "-"], capture_output=True, timeout=900).stdout
-    shots = np.frombuffer(raw[:len(raw) // 5184 * 5184], np.uint8).reshape(-1, 5184).astype("int16")
-    return [round(float(v), 1) for v in np.abs(np.diff(shots, axis=0)).mean(axis=1)] if len(shots) > 1 else []
 
 
 def grade(shots: list[tuple[str, Path]], target: Path, line: int, size: tuple[int, int], title: str = "") -> None:
@@ -198,91 +228,117 @@ def grade(shots: list[tuple[str, Path]], target: Path, line: int, size: tuple[in
             image = image.convert("RGB")
             image.thumbnail(size)
             whole.paste(image, (x, y))
+        if not label:
+            continue
         pen.rectangle((x, y, x + 8 + 6 * len(label), y + 13), fill="black")
         pen.text((x + 3, y + 1), label, fill="yellow")
     whole.save(target, "JPEG", quality=85)
 
 
-def olhar(row: dict, folder: Path, get=baixar, sleep=time.sleep) -> str | None:
-    """Tira os quadros de um vídeo e apaga o arquivo. Devolve o problema, ou None."""
+def medir(path):
+    cmd = ["ffprobe", "-v", "error", "-protocol_whitelist", "file,pipe", "-select_streams", "v:0",
+           "-show_entries", "stream=width,height:stream_side_data=rotation:format=duration", "-of", "json", str(path)]
+    data = json.loads(subprocess.run(cmd, capture_output=True, check=True, timeout=25).stdout)
+    video = data["streams"][0]
+    w, h = video["width"], video["height"]
+    if any(int(s.get("rotation", 0)) % 180 for s in video.get("side_data_list", [])):
+        w, h = h, w
+    return w, h, float(data["format"]["duration"])
+
+
+def olhar(row, folder, get=baixar):
+    """Somente quadros locais. No Pixabay usamos a menor prévia e a resolução HD da API."""
     name, work = f"{row['n']:03d}", folder / "trabalho"
-    work.mkdir(exist_ok=True)
     light = work / f"{name}.video"
     try:
-        if problem := get(row["leve"], light):
+        preview = row["fonte"] == "Pixabay"
+        url = row["leve"] if preview else row["arquivo"]
+        host = urllib.parse.urlsplit(url).hostname or ""
+        if not any(host == d or host.endswith("." + d) for d in ("wikimedia.org", "nasa.gov", "archive.org", "pixabay.com", "coverr.co")):
+            return "endereço de mídia inesperado"
+        if problem := get(url, light):
             return problem
-        length = row["duracao"] = round(row["duracao"] or cenas.duration(str(light)), 1)
-        if length < MINIMO:
-            return "menos de 5 segundos"
-        count = max(6, min(30, int(length)))
+        w, h, length = medir(light)
+        row["duracao"] = round(length, 2)
+        row["medida"] = "API (prévia)" if preview else "ffprobe"
+        if not preview:
+            row["tamanho"] = f"{w}x{h}"
+        if w <= h or not fontes.hd(*map(int, row["tamanho"].split("x"))):
+            return "fora do corte horizontal HD"
+        if not 0 < length <= LONGO:
+            return "duração fora do limite"
+        count = max(8, min(24, int(length * 2)))
         shots = []
         for k in range(count):
             at, path = length * (k + .5) / count, work / f"{name}-{k:02d}.jpg"
             if cenas.frame(str(light), at, path, 320):
-                shots.append((f"{at:.0f}s", path))
+                shots.append((f"{at:.1f}s", path))
         if len(shots) < 4:
             return "quadros não saíram"
-        row["movimento"] = movimento(light)
-        grade(shots, folder / "detalhe" / f"{name}.jpg", 6, (320, 180), f"{name} {length:.0f}s {row['titulo'][:150]}")
-        grade([(name, shots[int(len(shots) * p)][1]) for p in (.1, .35, .6, .85)], work / f"{name}.tira.jpg", 4, (236, 133))
-        good = light if row["arquivo"] == row["leve"] else row["arquivo"]
-        row["nitido"] = cenas.frame(str(good), length * .5, folder / "nitido" / f"{name}.jpg", 960)
-        if good is not light:
-            sleep(1)
-        return None
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        return type(exc).__name__
+        title = f"{name}   {row['fonte']}   {row['tamanho']}   {row['titulo'][:115]}"
+        grade(shots, folder / "detalhe" / f"{name}.jpg", 6, (320, 180), title)
+        grade([(name, shots[int(len(shots) * p)][1]) for p in (.05, .32, .62, .94)], work / f"{name}.tira.jpg", 4, (236, 133), title)
+    except Exception as exc:
+        return fontes.motivo(exc)
     finally:
         light.unlink(missing_ok=True)
 
 
-def montar(queries: list[str], folder: Path) -> dict:
-    began = time.monotonic()
-    for sub in ("detalhe", "nitido"):
-        (folder / sub).mkdir(parents=True, exist_ok=True)
-    rows, out, missing = juntar(queries)
-    rows, left = ordenar(rows, queries)[:MAXIMO], max(0, len(rows) - MAXIMO)
-    log(len(rows), "vídeos com licença livre para a folha;", left, "fora por excesso; fora pelo filtro:", out)
-    data = {"buscas": queries, "faltou": missing, "fora": out, "excesso": left, "videos": rows}
-    save = lambda: (folder / "filmagens.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    for n, row in enumerate(rows, 1):
+def montar(queries, folder, lang, cache, limit, coverr):
+    (folder / "detalhe").mkdir(parents=True)
+    work = folder / "trabalho"
+    work.mkdir()
+    rows, status = juntar(queries, lang, cache, coverr)
+    sample = amostra(rows, queries, limit)
+    strips = []
+    for n, row in enumerate(sample, 1):
         row["n"] = n
-        if problem := olhar(row, folder):
+        problem = olhar(row, folder)
+        if problem:
             row["problema"] = problem
-        log(f"[{time.monotonic() - began:5.0f} s] {n}/{len(rows)} {row['titulo'][:70]}" + (f"; PROBLEMA: {problem}" if problem else ""))
-        save()
-    strips = [p for r in rows if (p := folder / "trabalho" / f"{r['n']:03d}.tira.jpg").is_file()]
-    for page, at in enumerate(range(0, len(strips), 28), 1):
-        grade([(p.name[:3], p) for p in strips[at:at + 28]], folder / f"folha-{page:02d}.jpg", 2, (950, 137))
-    for path in (folder / "trabalho").glob("*"):
-        path.unlink()
-    (folder / "trabalho").rmdir()
-    save()
-    bad = [r for r in rows if r.get("problema")]
-    text = ["# Folha de quadros", "", f"**{len(strips)} vídeos com licença livre, à espera de quem olhe.** Nenhuma IA decidiu nada aqui.", "",
-            "- **O que faltou:** " + ("; ".join(f"{q}: {g}" for q, g in missing.items()) or "nada; todas as buscas responderam até o fim") + ".",
-            "- **Vídeos que não abriram:** " + ("; ".join(f"{r['titulo'][:60]} ({r['problema']})" for r in bad) or "nenhum") + ".",
-            "- **Fora pelo filtro:** " + ("; ".join(f"{k}: {v}" for k, v in out.items()) or "nenhum") + (f"; {left} por excesso" if left else "") + ".", "",
-            "| Nº | Vídeo | Segundos | Licença |", "| --- | --- | --- | --- |",
-            *[f"| {r['n']} | [{r['titulo'][:80].replace('|', '/').replace('[', '(').replace(']', ')')}](<{r['pagina']}>) | {r['duracao']:.0f} | {r['licenca']} |" for r in rows if not r.get("problema")], ""]
-    (folder / "folha.md").write_text("\n".join(text), encoding="utf-8")
+            if problem != "fora do corte horizontal HD":
+                status[row["fonte"]].setdefault("falhas_de_leitura", []).append(n)
+        else:
+            strips.append(("", work / f"{n:03d}.tira.jpg"))
+        log(n, row["fonte"], problem or "quadros prontos")
+    for page, at in enumerate(range(0, len(strips), 14), 1):
+        grade(strips[at:at + 14], folder / f"folha-{page:02d}.jpg", 1, (950, 156))
+    shutil.rmtree(work)
+
+    # Só dados de crédito e conferência. URLs de entrega e tokens nunca vão para a folha.
+    fields = {"n", "fonte", "id", "titulo", "autor", "pagina", "licenca", "duracao", "tamanho", "medida", "problema"}
+    data = {"buscas": queries, "fontes": status, "videos": [{k: v for k, v in r.items() if k in fields} for r in sample]}
+    (folder / "filmagens.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    lines = ["# Folha de quadros", "", f"{len(strips)} sequências para revisão visual. Nenhuma aprovação automática.", ""]
+    for name, entry in sorted(status.items()):
+        count = entry["achadas"]
+        value = "não medido" if count is None else str(count)
+        lines.append(f"- {name} — {entry['estado']} · {value} candidatas. " + ", ".join(entry.get("avisos", [])))
+    lines += ["", "| Nº | Fonte | Autor | Resolução | Licença | Leitura |", "|---|---|---|---|---|---|"]
+    for row in sample:
+        author = re.sub(r"[|<>\[\]]", " ", row["autor"])
+        lines.append(f"| {row['n']} | [{row['fonte']}](<{row['pagina']}>) | {author} | {row['tamanho']} "
+                     f"| {row['licenca']} | {row.get('problema', 'conferir')} |")
+    (folder / "folha.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return data
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--saida", type=Path, required=True)
-    parser.add_argument("--buscas", required=True, help="separadas por ponto e vírgula")
+    parser.add_argument("--buscas", required=True, help="tema e termos alternativos separados por ponto e vírgula")
+    parser.add_argument("--idioma", choices=("pt", "en"), default="en", help="idioma do primeiro termo")
+    parser.add_argument("--cache", type=Path, default=Path.home() / ".cache/biblr-pixabay")
+    parser.add_argument("--limite", type=int, default=10)
+    parser.add_argument("--coverr", action="store_true")
     parser.add_argument("--confirm-network", action="store_true")
     args = parser.parse_args(argv)
     queries = list(dict.fromkeys(q.strip() for q in args.buscas.split(";") if q.strip()))
-    if not queries or len(queries) > 80 or not args.confirm_network or args.saida.exists():
-        log("folha: informe de 1 a 80 buscas, --confirm-network e uma pasta nova")
-        return 2
-    args.saida.mkdir(parents=True)
-    data = montar(queries, args.saida)
-    log(len(data["videos"]), "vídeos na folha; faltou:", data["faltou"] or "nada")
-    return 0
+    if not (1 <= len(queries) <= 4 and all(len(q) <= 100 for q in queries) and 1 <= args.limite <= 36
+            and args.confirm_network and not args.saida.exists() and not args.cache.resolve().is_relative_to(args.saida.resolve())):
+        parser.error("informe 1 a 4 termos, limite de 1 a 36, --confirm-network, saída nova e cache separado")
+    data = montar(queries, args.saida, args.idioma, args.cache, args.limite, args.coverr)
+    return 0 if any(s["achadas"] is not None for s in data["fontes"].values()) else 1
 
 
 if __name__ == "__main__":
