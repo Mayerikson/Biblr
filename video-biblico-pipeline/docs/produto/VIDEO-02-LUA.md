@@ -54,6 +54,8 @@ Convite: em 63,72 s, junto com "Peça a um adulto para se inscrever!", o Oito ap
 
 **Vídeo da versão 2: nota 4 do Founder em 31/12/2026.** Pior defeito: a boca do Oito parece um traço preto, em forma de sino. Também pediu mais tempo para o "Inscrito" e um convite no meio do vídeo. Última rodada, só de imagem e com o mesmo áudio: boca nova, botão mais cedo e aviso mudo na cena 5.
 
+**Vídeo da versão 3: nota 4,2 do Founder em 31/12/2026.** Boca aprovada. Pior defeito: o aviso "Inscreva-se" que aparece do nada antes do final. Decisão dele: tirar esse aviso e deixar só o convite do fim. A versão final muda apenas isso; depois segue para a capa.
+
 ## Fatos
 
 | Fala | Afirmação | Fonte |
