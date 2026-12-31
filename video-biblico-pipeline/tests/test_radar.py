@@ -114,6 +114,7 @@ def test_general_fall_is_not_a_risk_but_falling_more_than_the_others_is():
     assert radar.risks(cfg, row, 40) == []
     row["la"]["frente_aos_outros"] = -25
     assert "mais do que os outros" in radar.risks(cfg, row, 40)[0]
+    assert "outro artigo principal" in " ".join(radar.risks(cfg, row | {"comparados": 20, "aqui": view | {"posicao": 20}}, 40))
 
 
 def test_missing_sources_are_reported_and_do_not_stop_the_rest(tmp_path):

@@ -208,6 +208,9 @@ def risks(cfg: dict, row: dict, footage: int) -> list[str]:
         out.append("Perdeu interesse mais do que os outros temas no último mês.")
     if (strong["mudanca"] or 0) >= 100:
         out.append("Subiu muito de repente. Pode ser notícia passageira.")
+    weak = row["la"] if row["tipo"] == "levar" else row["aqui"]
+    if weak["posicao"] >= row.get("comparados", 99) - 1:
+        out.append("Ficou quase em último do lado fraco. Pode ser engano: confira se o animal tem outro artigo principal naquele idioma.")
     if row["tipo"] == "levar":
         out.append("Precisa de revisão de alguém fluente antes de publicar.")
     return out
