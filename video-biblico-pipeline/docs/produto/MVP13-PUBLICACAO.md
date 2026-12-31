@@ -22,9 +22,9 @@ Ele aprova o pacote, o vídeo fica agendado no canal e, dias depois, uma página
 
 ## O que já foi conferido em 30/12/2026
 
-- **CTR e impressões da capa saem pela API oficial**, no [relatório de alcance](https://developers.google.com/youtube/reporting/v1/reports/channel_reports#reach-reports). É um arquivo por dia, pedido com antecedência; por isso, ligar o pedido antes do primeiro vídeo. Confirmar a demora, se vale para Shorts e se a consulta direta também já traz esses números: a documentação está confusa.
-- **Envio pela API** não fica mais preso como privado desde 02/11/2026, segundo o escopo do MVP7.
-- **Armadilha:** com o aplicativo do Google em modo de teste, a permissão vence em 7 dias. Há relatos de dificuldade para sair desse modo em uso pessoal. Resolver antes de prometer piloto automático.
+- **CTR e impressões da capa saem pela API oficial**, no [relatório de alcance](https://developers.google.com/youtube/reporting/v1/reports/channel_reports#reach-reports). **Não precisa estar ligado antes do primeiro vídeo** (corrigido em 31/12/2026): ao ligar, o YouTube também [gera os 30 dias anteriores](https://developers.google.com/youtube/reporting/v1/reports#historical-data). Veja a tarefa 4.
+- **Envio pela API** não fica mais preso como privado desde [02/11/2026](https://developers.google.com/youtube/v3/revision_history), confirmado na página oficial.
+- **Armadilha:** com o aplicativo do Google em modo de teste, a permissão vence em 7 dias. O [modo pessoal](https://support.google.com/cloud/answer/15549945?hl=en) não tem esse vencimento.
 - **Views mudaram em agosto de 2026** e contam desde o primeiro quadro. Para comparar, usar também as visualizações engajadas.
 
 ## Cuidados
@@ -32,8 +32,8 @@ Ele aprova o pacote, o vídeo fica agendado no canal e, dias depois, uma página
 - Nenhum envio sem o Founder. O padrão continua sendo ensaio.
 - **O repositório é público:** chave e número do canal não aparecem em registro de execução nem em anexo. A página de resultados sai em rascunho de Release, visível só para quem tem acesso.
 - Conferir na política do YouTube por quanto tempo os dados do próprio canal podem ser guardados.
-- O aviso de IA e a marcação infantil vêm do `pacote.json`. Hoje `publish.py` marca sempre "não é para crianças" e "tem IA": corrigir.
-- Teste A/B de título e capa é feito no YouTube Studio. Confirmar se já existe pela API antes de prometer.
+- O aviso de IA e a marcação infantil vêm do `pacote.json`. O envio antigo marcava sempre "não é para crianças"; corrigido em 31/12/2026.
+- **Teste A/B de título e capa não existe para o nosso canal:** o YouTube [não permite](https://support.google.com/youtube/answer/16391400?hl=en) em vídeo infantil nem em Short. Trocar a capa no vídeo seguinte.
 - TikTok: postagem à mão. Instagram: depois do YouTube.
 
 ## Fora daqui
@@ -89,12 +89,6 @@ Exemplo: `tests/fixtures/publicar/pacote.json`.
 | ICS, `tests/python/test_commerce_results.py` | Importa resultado; o que não se sabe não vira zero | Mesma regra na tarefa 2 |
 | PIA | Só sincronização do GitHub sem duplicar | Não serve |
 
-**Antes das tarefas 2 e 3, ler na página oficial** (a rede da sessão de 31/12/2026 só permitiu a busca):
-
-- comparar com a mediana do canal pode contar como [métrica derivada](https://developers.google.com/youtube/terms/derived-metrics-policy), que depende de aceite do Google;
-- estatística guardada na ficha por mais de 30 dias depende do mesmo aceite;
-- o [modo pessoal](https://support.google.com/cloud/answer/15544987?hl=en) do Google evitaria a permissão que vence em 7 dias. Falta confirmar se serve para o YouTube e para o canal escolhido.
-
 ## Tarefa 2: leitor de resultados, esperando a conferência do Founder
 
 Lê o arquivo que o dono do canal exporta do YouTube Studio. Não conecta conta nem usa a API, que fica para a tarefa 4.
@@ -143,3 +137,54 @@ Retenção, CTR, ficaram no Short, inscritos, curtidas, comentários e compartil
 - Não achei regra oficial do YouTube que permita ou proíba comparar e guardar o arquivo exportado pelo dono. As de [métrica derivada](https://developers.google.com/youtube/terms/developer-policies) falam de dados da API: na tarefa 4, não misturar os dois.
 
 **Reaproveitado:** `ficha.anotar`; do ICS, desconhecido não vira zero, repetir não duplica e conflito não apaga; da PR #206, seção 12, janela, origem e cobertura de cada número.
+
+## Tarefa 3: diagnóstico, esperando a conferência do Founder
+
+```bash
+python scripts/publicar.py diagnostico PASTA CANAL --janela 7d
+```
+
+`CANAL` é a pasta que guarda as pastas dos vídeos já lidos na tarefa 2. Grava `diagnostico.html` na pasta do vídeo. Só foi testado com números inventados.
+
+**Como decide**
+
+- Compara com a mediana dos **outros** vídeos do mesmo canal, formato e janela. **Com menos de 5 vídeos, contando este, diz que é cedo** e não mostra comparação.
+- Abaixo é 20% ou mais sob a mediana. O limite é escolha nossa, sem prova; rever com os 12 primeiros vídeos.
+- Aponta uma causa provável e uma única mudança para o próximo vídeo.
+- Com menos de 100 views ou impressões, não julga CTR nem retenção. A Ajuda do YouTube diz que eles [variam muito](https://support.google.com/youtube/answer/7628154?hl=en) nessa faixa.
+- Número que falta não vira zero nem problema.
+
+| Medida abaixo | Vídeo longo | Short |
+| --- | --- | --- |
+| Impressões | Tema ou alcance | Não usa: cobre só parte do público |
+| CTR | Capa ou título | Não usa |
+| Views engajadas | Não usa | Tema ou alcance |
+| Ficaram no Short | Não existe | Abertura |
+| Retenção | Abertura ou ritmo | Ritmo |
+
+**Duas regras contra conclusão errada:** alcance baixo só é a causa quando capa e retenção estão normais, porque pode ser consequência delas; e CTR menor com alcance bem maior não culpa a capa.
+
+**Limites**
+
+- O arquivo do Studio não traz a curva de retenção. No vídeo longo, a página manda abrir o gráfico para separar abertura de ritmo.
+- Só aceita leitura do arquivo do Studio. Número da API tem [regra própria](https://developers.google.com/youtube/terms/derived-metrics-policy): medida nova e guarda por mais de 30 dias pedem aceite dos termos do Google.
+- Um vídeo contra poucos não prova causa. É pista para o próximo teste.
+
+## Tarefa 4: preparada, nada ligado
+
+Passo a passo do Founder: [CONECTAR-O-CANAL.md](CONECTAR-O-CANAL.md). Conferido nas páginas oficiais em 31/12/2026:
+
+| Pergunta | Resposta |
+| --- | --- |
+| O relatório de capa precisa ser ligado antes de 03/01? | Não. Ele traz os 30 dias anteriores: ligado até 02/02/2027, alcança o dia 03/01. Meta com folga: 20/01 |
+| Quanto tempo o arquivo fica disponível? | O dos 30 dias anteriores, [30 dias](https://developers.google.com/youtube/reporting/v1/reports#historical-data); o diário, 60. Por isso, fazer o botão que baixa antes de ligar |
+| E se não ligar? | O arquivo do Studio traz CTR e impressões sem conta e sem prazo. **É o caminho recomendado para os primeiros vídeos** |
+| O que exige? | Projeto no Google e permissão só de leitura, `yt-analytics.readonly` |
+| Vídeo enviado pela API fica privado? | Não mais. Uma [página de ajuda antiga](https://support.google.com/youtube/answer/7300965?hl=en) ainda diz que sim; valem a [mudança de 02/11/2026](https://developers.google.com/youtube/v3/revision_history) e a descrição atual da API |
+| A permissão vence em 7 dias? | Só no modo de teste. No modo pessoal, não |
+
+**Marcação infantil:** o envio antigo (`--live`) agora lê `infantil` e `aviso_ia` do `pacote.json` deste exato vídeo. Sem decisão, o envio é bloqueado. O ensaio já fazia certo.
+
+**Trava:** a FD-046 do AVP não deixa ligar o canal antes de o Founder ler a tarefa 1 do MVP15 (contas e chaves).
+
+**Falta para a tarefa 4, com autorização:** o botão que lê os números, o botão que envia e o registro contra repetição. O envio novo deve pedir só `youtube.upload`; o antigo ainda pede uma permissão que apaga vídeos e não deve ser usado com o canal.
