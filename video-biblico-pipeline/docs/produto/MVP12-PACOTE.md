@@ -6,7 +6,7 @@
 
 ## O que o Founder espera ver
 
-Uma página com três capas em tamanho de celular, cinco títulos, o texto pronto e o horário. Ele escolhe uma capa e um título, ou pede outros. No fim, copia e cola ou manda para o MVP13.
+Uma página com **uma** capa e **um** título, já escolhidos pela [régua](#régua-automática-uma-capa-e-um-título), o texto pronto e o horário. Ele só veta, e aí entra o próximo. No fim, copia e cola ou manda para o MVP13.
 
 ## Tarefas
 
@@ -22,7 +22,7 @@ Uma página com três capas em tamanho de celular, cinco títulos, o texto pront
 
 ## Cuidados
 
-- **A nota da capa não prevê clique.** Serve para barrar letra pequena, promessa falsa e capa igual à outra. Quem decide é o Founder; quem prova é o CTR do MVP13.
+- **A nota da capa não prevê clique.** Serve para barrar letra pequena, promessa falsa e capa igual à outra. A régua escolhe, o Founder veta e aprova o pacote; quem prova é o CTR do MVP13.
 - Capa com quadro do vídeo ou imagem livre. Sem logotipo, personagem de terceiro, rosto real gerado ou cópia de concorrente.
 - "Minecraft" pode aparecer no título como assunto; não pode parecer produto oficial.
 - Vídeo feito para crianças precisa ser marcado assim, e a marcação desliga comentários e anúncio personalizado. O Founder decide; o sistema avisa.
@@ -70,7 +70,7 @@ São os sete critérios de [MVP2-THUMBNAIL-FIRST](../checkpoints/MVP2-THUMBNAIL-
 
 | Critério | Vale | Medido pelo código | Julgado, nota de 0 a 10 |
 | --- | --- | --- | --- |
-| Leitura | 20 | 20: altura da letra na capa pequena | |
+| Leitura | 20 | 15: altura da letra na capa pequena; 5: até três palavras (quatro valem 3; cinco, nada) | |
 | Composição | 20 | 10: quanto da capa o maior assunto ocupa | 10 |
 | Complementa o título | 15 | 5: não repete as palavras do título | 10 |
 | Curiosidade | 15 | | 15 |
@@ -97,7 +97,7 @@ A ordem é a mesma, mas isso não é prova independente: quem julgou já conheci
 
 **Limites**
 
-- Ideias, frases, quadro e alvo foram escolhidos pelo Claude. **O MVP12 só fecha quando um modelo gratuito escolher frase e quadro, e julgar os pontos, sem o Claude.**
+- Na tarefa 1, ideias, frases, quadro e alvo foram escolhidos pelo Claude; a tarefa 2 trata disso. **O MVP12 só fecha quando um modelo gratuito escolher frase e quadro, e julgar os pontos, sem o Claude.**
 - A trava confere se a prova existe na narração, não se o texto da capa diz a mesma coisa. Isso é do Founder.
 - A ideia 3 só serve quando há movimento para explicar. No farol ela ficou fraca.
 - O recorte cabe na máquina gratuita do GitHub, um vídeo por vez. [Medido em 31/12](https://github.com/Mayerikson/Biblr/actions/runs/52894504387): 7,2 GB dos 16 GB, 31 s para as três capas e 2 min 11 s ao todo. Sem o ajuste de memória, o mesmo recorte chegou a 12,5 GB em outra máquina.
@@ -116,3 +116,162 @@ A ordem é a mesma, mas isso não é prova independente: quem julgou já conheci
 | 6 PRs do AVP fechadas sem merge | Nada sobre capa | Nada |
 | ICS | Só orientação para criativos e definição de CTR | Nada a reaproveitar |
 | PIA | Nada sobre capa | Nada |
+
+## Tarefa 2: título e textos sem o Claude
+
+O Gemma 4 12B (`gemma4:12b`, Apache 2.0), grátis e rodando na máquina do GitHub, lê o `dossie.json`, escreve e se confere numa segunda pergunta. O código barra o que consegue provar. O Founder aprova.
+
+```bash
+python scripts/pacote.py recortar PASTA --saida SAIDA --sem-cenas 6,8
+python scripts/pacote.py textos PASTA --saida SAIDA
+python scripts/pacote.py capas PASTA --saida SAIDA
+python scripts/pacote.py julgar PASTA --saida SAIDA
+python scripts/pacote.py montar PASTA --saida SAIDA
+```
+
+Sai `pacote.json`, no contrato `biblr.pacote.v1`, e `pagina.html`, com a imagem original ao lado de cada capa. `--sem-cenas` conta a partir de 1 e proíbe cenas em capa. O recorte e o Gemma não cabem juntos na memória: rode `recortar` com o Ollama desligado.
+
+| Parte | Quem faz | O que barra |
+| --- | --- | --- |
+| Cinco títulos | Gemma | Prova fora da narração, número ou palavra absoluta que o vídeo não diz, "por que" sem o porquê, títulos parecidos, mais de um "segredo" |
+| Descrição | Código, com as primeiras frases da narração | |
+| Palavras-chave e hashtags | Gemma | O que não tem relação com a narração |
+| Créditos e fontes | Código, do dossiê | Cena sem licença |
+| Frase, cena e prova da capa | Gemma, só entre cenas medidas | Assunto pequeno ou cortado, sem cabeça, frase falsa, letra pequena |
+| Corpo e pontos da capa | Gemma olha, código decide | Corpo com defeito ou em dúvida. Os pontos só ordenam |
+
+**O que o teste ensinou**
+
+- **A segunda pergunta não basta.** O Gemma aprovou "Vê tudo", "Só rasteja" e "Por que o sangue do polvo é azul?", que o vídeo não sustenta. Agora o código barra esses casos, mas outros podem passar: o Founder precisa ler.
+- **Descrição escrita pelo Gemma trocou fatos nos dois vídeos**, e a conferência aprovou. Por isso ela sai da narração.
+- Pedir conferência palavra por palavra piorou: recusou "freia" porque a narração diz "frear".
+- Seta só quando a frase ou a prova cita a parte do corpo. Na primeira tentativa, ela apontou o olho do polvo com a frase do coração.
+- O Gemma não vê todo defeito de corpo: já deu nota 9 a um gato sem cabeça. A nota não serve para isso; a conferência do corpo é outra pergunta, na [régua](#régua-automática-uma-capa-e-um-título).
+
+**Medido no GitHub em 31/12** ([rodada completa](https://github.com/Mayerikson/Biblr/actions/runs/52912209202)): 37 min por vídeo, com pico de 12,7 GB dos 16 GB. O recorte leva de 4 a 5 min, os textos e as ideias de capa 26 min, e o julgamento das capas de 5 a 6 min. Na [última rodada](https://github.com/Mayerikson/Biblr/actions/runs/52917264678), só com os textos refeitos, eles levaram de 4 a 9 min.
+
+**Resultado com gato e polvo:** cinco títulos cada, sem promessa falsa na leitura feita pelo Claude; 12 créditos no polvo e 1 no gato. No ensaio do MVP13, faltam só decisões do Founder; uma cópia com escolhas de exemplo deu PRONTO.
+
+**Capas, na segunda e última tentativa:** duas válidas por vídeo; a terceira foi barrada por frase falsa ("Vê tudo" e "Só rasteja"). A trava dessas palavras veio depois. Falta uma rodada em que o Gemma, já com ela, entregue três capas válidas.
+
+**Notas do Founder para as capas do Gemma:** gato 1, nota 4; gato 3, nota 2; polvo 1, nota 3; polvo 2, nota 4. Os dois vídeos têm uma capa com nota 4. No polvo, a IA sugeriu a 1 (83,3) e o Founder deu nota maior à 2 (82,9): os pontos continuam só como sugestão.
+
+**Lado a lado, sem dizer qual era qual:** o Founder preferiu a capa 2 da tarefa 1 ("Tem um sensor aqui") à sugerida pelo Gemma ("Cai em pé?"). Prova fraca, porque ele já conhecia a primeira.
+
+**Procurado antes de criar (FD-035), por palavra-chave**
+
+| Onde | Achado | Decisão |
+| --- | --- | --- |
+| `vbp/packaging.py` | Tamanho, isca, acento e apoio no roteiro | Reaproveitado; antes só avisava |
+| `prompts/titulos.md` | Regras de título | Regras reaproveitadas no pedido novo |
+| `build_description`, em `vbp/publish.py` | Lê a pasta antiga e corta o texto | Não usado; créditos vêm de `direitos` e `montar_descricao`, do MVP13 |
+| MVP7, `vbp/motor` | Gemma no GitHub | Reaproveitado |
+| MVP3, sessão 4 | Trecho que sustenta cada título | Ideia reaproveitada |
+| MVP2, MVP4, PIA, ICS e PRs do Biblr fechadas sem merge | Nada para título e descrição | Nada |
+| AVP | Só governança | Nada |
+
+**Pago, só sugestão:** Gemini 3.1 Flash-Lite, US$ 0,25 por milhão de tokens de entrada e US$ 1,50 de saída. Não usado.
+
+## Tarefa 3: dia e horário, sem IA
+
+O comando `montar` já preenche `horario_sugerido`, com fuso, e a página mostra duas opções no fuso do público e no de Brasília. **É hipótese, não medida no canal, e as duas fontes da tabela, Buffer e SocialPilot, discordam entre si.** Quem decide é o Founder.
+
+| Parte | Regra |
+| --- | --- |
+| Linha da tabela | Em pé ou quadrado, até 3 minutos: Shorts. O resto: vídeo longo |
+| Fuso | Pelo idioma da ficha: `pt-BR`, `en-US` (costa leste), `es-MX` (região central), `es-ES` e `zh-TW`. Sem ficha, vale `pt-BR`, como já era |
+| Idioma sem país, como `en` | Fica vazio e vira pendência |
+| Qual opção vem primeiro | A mais próxima, com pelo menos 24 horas para revisar. Nunca no passado |
+| Horário de verão | Convertido pelo Python, sem conta à mão |
+
+**Limites:** não conhece feriado, e por isso a página diz "Confira se é feriado" ao lado de cada data. Se a data passar, monte o pacote de novo; o MVP13 recusa data vencida. Não alterna horários nem aprende com resultado.
+
+**Conferido em 31/12** com os dados reais de gato e polvo: o ensaio do MVP13 aceitou o horário nos dois, sem mudar nada lá. Exemplo simulado para os Estados Unidos: 15h lá, 17h em Brasília.
+
+**Procurado antes de criar (FD-035), por palavra-chave**
+
+| Onde | Achado | Decisão |
+| --- | --- | --- |
+| Escopo do MVP7 | Tabela "Melhor dia e horário" | Reaproveitada |
+| `vbp/resultados.py`, `vbp/ficha.py` e `scripts/publicar.py`, do MVP13 e de uso comum | Regra do que é Short, medida do vídeo e data em português | Reaproveitados, sem alterar |
+| Resto do Biblr | Nenhum cálculo de melhor horário | Criado em `vbp/pacote.py` |
+| Banco de ideias do AVP | Nada sobre melhor dia ou horário. Busca feita pela conversa central | Nada |
+
+## Tarefa 4: conferência e escolha
+
+A conferência é o ensaio do MVP13, sem mudança. O MVP12 só registra o que o Founder responder. Serve para qualquer pasta que siga o contrato, do motor ou do Sandeco, com vídeo, `dossie.json`, `ficha.json`, `pacote.json` e capas `capa-1` a `capa-3` juntos.
+
+```bash
+python scripts/pacote.py escolher PASTA --titulo 1 --capa 1 --infantil sim --aviso-ia sim --horario aceito --capa-conferida
+python scripts/pacote.py conferir PASTA
+python scripts/pacote.py aprovar PASTA --codigo CODIGO
+```
+
+O primeiro grava só o que foi dito. O segundo mostra `conferencia.html`, com o ensaio e um código. O terceiro só roda depois que o Founder digitar **APROVO**, com o código da página que ele viu.
+
+| Regra | Como funciona |
+| --- | --- |
+| O que já vem escolhido | Título e capa, pela régua. Infantil sai vazio. Horário e aviso de IA vêm sugeridos e ficam pendentes até a resposta |
+| Número da capa | É o escrito na página, mesmo quando outra foi barrada |
+| O que impede aprovar | Tudo que o ensaio apontar, como licença ou crédito em falta. Canal, nota e gancho são da ficha: impedem só o envio |
+| Quando a aprovação cai | Trocar escolha, vetar ou refazer capa, ou mudar vídeo, legenda, dossiê, texto ou imagem da capa |
+| Montar de novo | Para e avisa. `--refazer` apaga as escolhas e a aprovação |
+
+O `pacote.json` não ganhou campo. O código do que foi aprovado fica em `aprovacao-pacote.json`, só do MVP12.
+
+**Limites**
+
+- Arquivo trocado à mão depois do APROVO só é percebido ao rodar `conferir`. O ensaio do MVP13, sozinho, não vê. **Rode `conferir` antes de postar.**
+- **Voz e música: licença não conferida.** A página avisa, mas não bloqueia.
+- O sistema não sabe quem digitou o comando. Quem opera só pode usar `aprovar` depois do APROVO do Founder.
+- Nenhuma pasta do Sandeco foi testada: ainda falta o `dossie.json` dele. Sem esse arquivo, o ensaio bloqueia.
+
+**Conferido em 31/12** com o polvo do motor (`motor-52707366129`): capas idênticas às que receberam nota, e cópias sem licença e sem crédito bloqueadas com o motivo.
+
+**Procurado antes de criar (FD-035), por palavra-chave**
+
+| Onde | Achado | Decisão |
+| --- | --- | --- |
+| `ensaiar` e `direitos`, em `vbp/publish.py`, e a página de `scripts/publicar.py` | Conferência completa das cenas e dos campos | Reaproveitados, sem alterar |
+| `aprovar` e `exigir`, em `vbp/motor/previa.py` | Aprovação presa ao conteúdo visto | Ideia reaproveitada; o código é preso ao storyboard |
+| `choose`, em `vbp/packaging.py`, e `vbp/approval.py` | Escolha de título e aprovação do motor antigo | Não usados: dependem do banco de dados e da pasta antiga |
+| PRs do Biblr fechadas sem merge | Nada nas três buscas feitas | Nada |
+
+## Régua automática: uma capa e um título
+
+Pedido do Founder em 31/12/2026: a escolha não depende do gosto dele. **Ele só veta e, no fim, digita APROVO.**
+
+| Ordem | Regra | Quem faz |
+| --- | --- | --- |
+| 1. Título | Promessa falsa já caiu na tarefa 2. Ganha o que mais diz o bicho e a curiosidade do vídeo; no empate, o mais curto | Código, sem IA |
+| 2. Eliminação da capa | Frase falsa, cena sem licença e corpo com defeito **ou em dúvida** | Código e Gemma |
+| 3. Nota | Entre as que sobram, a maior dos 100 pontos | Código e Gemma |
+| 4. Veto | `vetar PASTA 2` ou `vetar PASTA titulo` põe o próximo | Founder |
+| 5. Nenhuma passou | `julgar` pede mais uma rodada, sem as cenas ruins. Na segunda, para e avisa | Código |
+
+**Corpo.** Reaproveita `vbp/motor/corpo.py`, do MVP7, sem alterar. Lá, dois olhares precisam concordar para reprovar; na capa, um olhar em dúvida sobre a cabeça basta. Também cai a capa em que a IA vê olhos e não reconhece o bicho, e a de polvo ou parecido quase sem braços à vista. A capa que repete o bicho três vezes é conferida na cena original. Só o corpo confirmado dispensa a conferência manual: capa sem bicho reconhecido ou com imagem trocada continua pendente.
+
+### Teste de aceite, com o Gemma no GitHub
+
+| Capa, três rodadas cada | Esperado | [1ª tentativa](https://github.com/Mayerikson/Biblr/actions/runs/53009621514) | [2ª tentativa](https://github.com/Mayerikson/Biblr/actions/runs/53014721371) |
+| --- | --- | --- | --- |
+| Gato sem cabeça, 2 capas montadas para o teste | Eliminar | 1 de 2 | **2 de 2** |
+| Polvo, capa 2 | Eliminar | Passou | **Eliminada** |
+| Polvo, capa 3 | Passar | Passou | **Passou** |
+| Outras 7 sem defeito | Passar | 2 barradas por engano | **Nenhuma barrada** |
+| 10 cenas sem defeito que não entraram na 1ª, uma rodada | Passar | Não testadas | **Nenhuma barrada** |
+
+A resposta não mudou entre as três rodadas da mesma máquina. Entre as duas execuções, mudaram detalhes: na primeira, a IA disse ver orelhas no gato sem cabeça; na segunda, não.
+
+**O que isto não prova**
+
+- A regra foi ajustada olhando as mesmas capas. As cenas novas só medem engano em imagem boa; **nenhum defeito novo foi testado**.
+- São dois bichos. Pata torta, pose impossível e braço a mais podem passar, como já avisa o [motor](../mvp7/MOTOR.md#corpo-nos-desenhos).
+- A capa 2 do polvo é foto real. Caiu porque a IA não reconheceu o bicho, não porque falte uma parte.
+- O título do polvo "O coração do polvo para ao nadar" é impreciso (só o principal para), passou nas travas da tarefa 2 e seria o segundo da fila, se o primeiro fosse vetado.
+- "Só rasteja", outro polvo de perto, passou no corpo; quem a barra é a frase.
+- No polvo, a régua escolheria a capa 1 (84,9), que teve nota 3 do Founder, e não a 3 (83,4), que ele aprovou. **A nota ainda não acompanha o gosto dele.**
+
+**Hipótese, não prova.** Poucas palavras, cabeça e olhos visíveis e cores alegres vieram de 17 vídeos infantis de 14 canais, contados a olho em 31/12, sem saber se são os mais vistos. Nenhum dado do YouTube entra na nota. Rever quando houver CTR.
+
+**Tempo:** a conferência do corpo leva de 40 s a 2 min 40 s por capa.
