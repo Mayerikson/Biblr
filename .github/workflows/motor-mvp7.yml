@@ -148,7 +148,7 @@ jobs:
     name: Trocar cenas da folha
     if: inputs.etapa == 'trocar'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 300   # cada desenho leva cerca de 23 min, e um com defeito é refeito até duas vezes
     steps:
       - run: echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
         working-directory: ${{ github.workspace }}

@@ -79,6 +79,14 @@ def report(script: dict, voice: dict, scenes: list[dict], checks: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def barrar_defeito(scenes: list[dict]) -> None:
+    """Nem o redesenho nem o acervo resolveram: quem decide é o Founder, na folha. O desenho que ele já aprovou lá passa."""
+    from vbp.motor import corpo
+    broken = [f"cena {n}: {why}" for n, s in enumerate(scenes, 1) if (why := corpo.defeito(s)) and not s.get("aprovada")]
+    if broken:
+        raise ValueError("DESENHO COM DEFEITO: " + "; ".join(broken) + ". Rode a etapa trocar na folha com essas cenas e diga no pedido o que quer ver")
+
+
 def assemble(folder: Path) -> dict:
     import soundfile
     from vbp.asset_registry import add_asset, validate_registry
@@ -86,6 +94,7 @@ def assemble(folder: Path) -> dict:
     script, voice = read(folder / "roteiro.json"), read(folder / "voz/voz.json")
     scenes = [read(folder / f"cenas/trecho-{n:02d}.json") for n in range(len(script["trechos"]))]
     files = [folder / "cenas" / s["arquivo"] for s in scenes]
+    barrar_defeito(scenes)
     registry = folder / "assets_registry.json"
     registry.unlink(missing_ok=True)
     for scene, file in zip(scenes, files):
@@ -237,12 +246,14 @@ def main() -> int:
         for n in share(len(script["trechos"]), args.parte):
             write(folder / f"cenas/trecho-{n:02d}.json", cenas.pick(script, read(folder / "candidatas.json"), n, folder / "cenas", wanted[n] + .1))
     if args.etapa == "desenhar":
-        from vbp.motor import cenas
+        from vbp.motor import cenas, montagem
+        wanted = montagem.needs(script, read(folder / "voz/voz.json"))
         for n in share(len(script["trechos"]), args.parte):
             path = folder / f"cenas/trecho-{n:02d}.json"
             scene = read(path)
             if scene["origem"] == "gerar":
-                write(path, cenas.draw(script, n, folder / "cenas") | {"olhadas": scene["olhadas"]})
+                made = cenas.cobrir(script, read(folder / "candidatas.json"), n, folder / "cenas", wanted[n] + .1, cenas.draw(script, n, folder / "cenas"))
+                write(path, made | {"olhadas": scene["olhadas"] + made.get("olhadas", [])})
     return 0
 
 
