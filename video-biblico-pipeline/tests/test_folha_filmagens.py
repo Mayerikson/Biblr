@@ -35,7 +35,17 @@ def test_busy_and_half_answers_are_tried_again_and_every_page_is_read():
     waits, urls = [], []
     found, gap = folha.procurar("owl", lambda u: urls.append(u) or next(answers), waits.append)
     assert set(found) == {"1", "2", "3"} and gap is None and all(p["videoinfo"] for p in found.values())
-    assert waits[:2] == [10, 20] and "gsroffset=25" in urls[-1]
+    assert waits[:2] == [5, 10] and "gsroffset=25" in urls[-1]
+
+
+def test_a_category_is_read_with_the_ones_inside_it():
+    def get(url):
+        if "list=categorymembers" in url:
+            return {"query": {"categorymembers": [{"title": "Category:Videos of barn owls"}] if "of+owls" in url else []}}
+        return {"query": {"pages": {"1": page(1)} if "of+owls" in url else {"2": page(2)}}} if "nada" not in url else {}
+    found, gap = folha.procurar("categoria:Videos of owls", get, quiet)
+    assert set(found) == {"1", "2"} and gap is None
+    assert folha.procurar("categoria:nada", get, quiet) == ({}, "categoria vazia ou com outro nome")
 
 
 def owl(n, rights="https://creativecommons.org/licenses/by/2.0/", wide="1280", tall="720"):

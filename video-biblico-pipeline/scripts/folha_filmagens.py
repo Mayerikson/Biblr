@@ -3,6 +3,7 @@
 
     python scripts/folha_filmagens.py --saida PASTA --buscas "pt:coruja; owl head turning; Bubo bubo" --confirm-network
 
+"categoria:Videos of owls" lê a categoria do Commons e as de dentro dela, sem usar a busca, que vive ocupada.
 Serve para qualquer tema. "pt:" na frente avisa que a busca está em português; sem nada, é inglês ou nome científico.
 Fontes: Wikimedia Commons, NASA, Internet Archive (só o que veio do Flickr), Pixabay (com PIXABAY_API_KEY) e Coverr (com COVERR_API_KEY; opcional).
 Cada fonte responde sozinha. Se uma cair, a folha diz qual foi e segue com as outras: silêncio nunca vira zero.
@@ -32,7 +33,7 @@ from vbp.motor import cenas  # noqa: E402
 from vbp.motor.texto import AGENT, get_json  # noqa: E402
 
 API = "https://commons.wikimedia.org/w/api.php?"
-ESPERAS = (10, 20, 40, 60, 90)     # segundos, quando o acervo diz que está ocupado
+ESPERAS = (5, 10, 20, 40)     # segundos, quando o acervo diz que está ocupado
 POR_BUSCA, MAXIMO = 300, 170       # resultados lidos por busca; vídeos na folha
 MINIMO, LONGO = 5.0, 1500.0        # segundos de duração
 GRANDE = 500_000_000               # maior arquivo baixado para tirar quadros
@@ -69,7 +70,39 @@ def pedir(params: dict, get=get_json, sleep=time.sleep) -> dict:
 
 def procurar(query: str, get=get_json, sleep=time.sleep) -> tuple[dict, str | None]:
     """Todas as páginas de uma busca. Devolve o que veio e, se faltou algo, o quê."""
-    base = {"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 25, "gsrsearch": f"{query} filetype:video",
+    if query.lower().startswith("categoria:"):
+        return categoria(query[10:].strip(), get, sleep)
+    return ler({"generator": "search", "gsrnamespace": 6, "gsrlimit": 25, "gsrsearch": f"{query} filetype:video"}, get, sleep)
+
+
+def categoria(name: str, get, sleep, most: int = 40) -> tuple[dict, str | None]:
+    """Os arquivos de uma categoria e das que estão dentro dela, até três níveis."""
+    pages, line, seen, gaps = {}, [(name, 0)], {name}, []
+    while line:
+        here, depth = line.pop(0)
+        found, gap = ler({"generator": "categorymembers", "gcmtitle": "Category:" + here, "gcmtype": "file", "gcmlimit": 25}, get, sleep)
+        pages |= found
+        if gap:
+            gaps.append(f"{here}: {gap}")
+        try:
+            inside = pedir({"action": "query", "format": "json", "list": "categorymembers", "cmtitle": "Category:" + here, "cmtype": "subcat", "cmlimit": 100}, get, sleep)["query"]["categorymembers"] if depth < 3 else []
+        except (cenas.Busy, KeyError) as exc:
+            gaps.append(f"{here}: categorias de dentro não lidas ({exc})")
+            if not found:
+                break
+            continue
+        for title in (i["title"].split(":", 1)[1] for i in inside):
+            if title not in seen and len(seen) < most:
+                seen.add(title)
+                line.append((title, depth + 1))
+        if here == name and not found and not inside and not gap:
+            return {}, "categoria vazia ou com outro nome"
+        sleep(.5)
+    return pages, "; ".join(gaps) or None
+
+
+def ler(source: dict, get, sleep) -> tuple[dict, str | None]:
+    base = {"action": "query", "format": "json", **source,
             "prop": "videoinfo", "viprop": "url|size|mime|extmetadata|derivatives|sha1", "viurlwidth": 640, "vilimit": 50}
     pages, more = {}, {}
     while True:
@@ -85,6 +118,7 @@ def procurar(query: str, get=get_json, sleep=time.sleep) -> tuple[dict, str | No
         if len(pages) >= POR_BUSCA and "vicontinue" not in more:
             return pages, f"lidos só os {len(pages)} primeiros"
         sleep(1)
+    pages = {k: p for k, p in pages.items() if not (p.get("videoinfo") and str(p["videoinfo"][0].get("mime", "")).startswith(("image", "audio")))}
     blank = sum(not p.get("videoinfo") for p in pages.values())
     return pages, f"{blank} resultado(s) sem os dados do vídeo" if blank else None
 
@@ -171,10 +205,10 @@ def do_commons(queries, get, sleep):
             missing.pop(query, None)
             if gap:
                 missing[query] = gap
-            silent = silent + 1 if gap and not found else 0
+            silent = silent + 1 if gap and not found and not gap.startswith("categoria") else 0
             log(f"commons, {query}: {len(found)} resultados, {len(pages)} no total" + (f"; FALTOU: {gap}" if gap else ""))
             sleep(1)
-        order = [q for q, gap in missing.items() if not gap.startswith("lidos")]
+        order = [q for q, gap in missing.items() if not gap.startswith(("lidos", "categoria vazia"))]
         if not order or again:
             break
         silent = 0
@@ -373,7 +407,7 @@ def juntar(queries: list[str], get=get_json, sleep=time.sleep, keys: dict | None
             found, out, missing, read = ask(queries, get, sleep)
         except Exception as exc:  # noqa: BLE001 - defeito numa fonte não derruba as outras; só o tipo, porque a mensagem pode ter a chave
             found, out, missing, read = [], {}, {"tudo": type(exc).__name__}, 0
-        failed = {q: gap for q, gap in missing.items() if not gap.startswith(("lid", "tamanho"))}
+        failed = {q: gap for q, gap in missing.items() if not gap.startswith(("lid", "tamanho", "categoria vazia"))}
         fresh = []
         for row in found:
             if row["flickr"] and row["flickr"] in photos:
