@@ -98,7 +98,7 @@ jobs:
     name: Conferir o tema digitado
     if: inputs.tema && !inputs.numero && !inputs.execucao
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
     env: {TEMA: "${{ inputs.tema }}", CENAS: "${{ inputs.cenas }}"}
     defaults:
       run:
@@ -116,7 +116,28 @@ jobs:
       - name: Preparar a IA local
         run: bash scripts/studio-setup.sh base llm
         env: {OLLAMA_CONTEXT_LENGTH: "8192"}
-      - name: Procurar, olhar e responder
+      # Em partes: se a máquina parar, o que já foi enviado chega ao Founder. Ela já parou no meio três vezes.
+      - name: Planejar e procurar
+        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --ate 0 --confirm-network
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with: {name: parcial, path: "${{ runner.temp }}/tema/parcial.*", overwrite: true, retention-days: 30}
+      - name: Olhar os vídeos 1 a 12
+        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --ate 12 --confirm-network
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with: {name: parcial, path: "${{ runner.temp }}/tema/parcial.*", overwrite: true, retention-days: 30}
+      - name: Olhar os vídeos 13 a 24
+        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --ate 24 --confirm-network
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with: {name: parcial, path: "${{ runner.temp }}/tema/parcial.*", overwrite: true, retention-days: 30}
+      - name: Olhar os vídeos 25 a 36
+        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --ate 36 --confirm-network
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with: {name: parcial, path: "${{ runner.temp }}/tema/parcial.*", overwrite: true, retention-days: 30}
+      - name: Comparar e responder
         run: |
           extra=(); [ "$GITHUB_REF" != refs/heads/main ] || extra+=(--valendo)   # fora da main é ensaio
           python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --execucao "$GITHUB_RUN_ID" --confirm-network "${extra[@]}"
@@ -127,14 +148,19 @@ jobs:
   responder:
     name: Guardar a resposta para o Founder
     needs: conferir
+    if: always() && needs.conferir.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write   # só este trabalho; cria um release em rascunho, visível apenas a quem tem acesso
     steps:
       - uses: actions/download-artifact@v5
-        with: {name: tema, path: tema}
+        with: {path: tudo}   # tema, se terminou; parcial, se a máquina parou
       - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
         run: |
-          files=(tema/conferencia.json); for f in tema/tema.json tema/quadros.jpg; do [ ! -f "$f" ] || files+=("$f"); done
+          if [ ! -f tudo/tema/tema.md ]; then
+            [ -f tudo/parcial/parcial.md ] || { echo "Nada foi guardado."; exit 0; }
+            gh release create "tema-$GITHUB_RUN_ID" --draft --title "Conferência interrompida" --notes-file tudo/parcial/parcial.md tudo/parcial/parcial.json; exit 0
+          fi
+          cd tudo; files=(tema/conferencia.json); for f in tema/tema.json tema/quadros.jpg; do [ ! -f "$f" ] || files+=("$f"); done
           gh release create "tema-$GITHUB_RUN_ID" --draft --title "Tema conferido: $(head -1 tema/tema.md | cut -c3-)" --notes-file tema/tema.md "${files[@]}"

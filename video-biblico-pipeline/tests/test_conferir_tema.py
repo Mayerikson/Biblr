@@ -101,7 +101,7 @@ def test_whole_check_hands_the_theme_over_only_when_it_works(tmp_path, accept, a
     theme = conferir.radar.handoff(cfg, NOW, typed="Como nasce a obsidiana?")
     keys = list(theme)
     read = lambda *a: NO_DEMAND | {"artigos": {"pt": "https://pt.wikipedia.org/wiki/Obsidiana"}, "leitura": {"pt": {"por_dia": 120, "por_milhao": 5, "mudanca": 10}}}
-    data = conferir.check(cfg, theme, [], tmp_path, NOW, "99", fake(accept), (lambda q, k, n: [video(i, q) for i in range(8)],), make, read, pause=0)
+    data = conferir.check(cfg, theme, [], tmp_path, NOW, "99", fake(accept), (lambda q, k, n: [video(i, q) for i in range(8)],), make, read, pause=0, rest=lambda: None)
     text = (tmp_path / "tema.md").read_text(encoding="utf-8")
     assert data["resposta"] == answer and text.startswith(f"# {answer}\n") and "120 leituras por dia" in text and (tmp_path / "quadros.jpg").is_file()
     assert (tmp_path / "tema.json").exists() is accept and ("```text" in text) is accept
@@ -163,3 +163,42 @@ def test_the_file_title_never_reaches_the_comparison_and_one_video_can_serve_two
     conferir.judge(SCENES, [row], lambda prompt, *a: prompts.append(prompt) or {"videos": [{"n": 1, "scenes": [1, 2]}]})
     assert "Fish Trap" not in prompts[0] and row["cenas"] == [0, 1]
     assert "Só 1 filmagem" in conferir.verdict(SCENES, [row], [], None, NO_DEMAND)[1][0]
+
+
+def test_a_stopped_check_continues_from_what_was_saved(tmp_path):
+    from PIL import Image
+    looks, rests = [], []
+
+    def make(row, target):
+        Image.new("RGB", (448, 756)).save(target)
+        return True
+
+    def think(prompt, temperature=0, images=None):
+        looks.extend([1] if images else [])
+        return fake(True)(prompt, temperature, images)
+    cfg = conferir.radar.config()
+    theme = conferir.radar.handoff(cfg, NOW, typed="Como nasce a obsidiana?")
+    go = lambda until: conferir.check(cfg, theme, [], tmp_path, NOW, "99", think, (lambda q, k, n: [video(i, q) for i in range(8)],), make, lambda *a: NO_DEMAND, pause=0, until=until, rest=lambda: rests.append(len(looks)))
+    assert go(0) is None and looks == [] and (tmp_path / "parcial.json").is_file()
+    assert go(9) is None and len(looks) == 9 and rests == [0, 4, 8]
+    half = json.loads((tmp_path / "parcial.json").read_text(encoding="utf-8"))
+    assert sum("olhar" in r for r in half["videos"]) == 9 and half["videos"][0]["memoria"] and "Olhados: 9 de 16" in (tmp_path / "parcial.md").read_text(encoding="utf-8")
+    data = go(None)
+    assert len(looks) == 16 and rests == [0, 4, 8, 12, 16, 16] and data["confirmadas"] == 16 and data["memoria_minima"] > 0
+    assert not list(tmp_path.glob("parcial*"))
+    with pytest.raises(ValueError):
+        go(0) and None
+        conferir.check(cfg, theme | {"tema": "Outro tema"}, [], tmp_path, NOW, think=think, until=0)
+
+
+def test_every_answer_has_a_size_limit_and_memory_keeps_the_lowest_reading(monkeypatch):
+    sizes = []
+    monkeypatch.setattr(conferir, "ask", lambda prompt, t, images, limit: sizes.append(limit) or {})
+    conferir.curto("compare")
+    conferir.curto("Um documentário curto vai responder")
+    assert sizes == [conferir.critico.RESPOSTA, conferir.critico.RESPOSTA * 2]
+    values = iter([5.0, 1.5, 4.0, 6.0])
+    memory = conferir.Memoria(lambda: next(values))
+    memory.sample()
+    memory.sample()
+    assert memory.take() == 1.5 and memory.take() == 6.0
