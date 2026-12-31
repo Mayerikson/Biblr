@@ -97,7 +97,7 @@ A ordem é a mesma, mas isso não é prova independente: quem julgou já conheci
 
 **Limites**
 
-- Ideias, frases, quadro e alvo foram escolhidos pelo Claude. **O MVP12 só fecha quando um modelo gratuito escolher frase e quadro, e julgar os pontos, sem o Claude.**
+- Na tarefa 1, ideias, frases, quadro e alvo foram escolhidos pelo Claude; a tarefa 2 trata disso. **O MVP12 só fecha quando um modelo gratuito escolher frase e quadro, e julgar os pontos, sem o Claude.**
 - A trava confere se a prova existe na narração, não se o texto da capa diz a mesma coisa. Isso é do Founder.
 - A ideia 3 só serve quando há movimento para explicar. No farol ela ficou fraca.
 - O recorte cabe na máquina gratuita do GitHub, um vídeo por vez. [Medido em 31/12](https://github.com/Mayerikson/Biblr/actions/runs/52894504387): 7,2 GB dos 16 GB, 31 s para as três capas e 2 min 11 s ao todo. Sem o ajuste de memória, o mesmo recorte chegou a 12,5 GB em outra máquina.
@@ -116,3 +116,58 @@ A ordem é a mesma, mas isso não é prova independente: quem julgou já conheci
 | 6 PRs do AVP fechadas sem merge | Nada sobre capa | Nada |
 | ICS | Só orientação para criativos e definição de CTR | Nada a reaproveitar |
 | PIA | Nada sobre capa | Nada |
+
+## Tarefa 2: título e textos sem o Claude
+
+O Gemma 4 12B (`gemma4:12b`, Apache 2.0), grátis e rodando na máquina do GitHub, lê o `dossie.json`, escreve e se confere numa segunda pergunta. O código barra o que consegue provar. O Founder aprova.
+
+```bash
+python scripts/pacote.py recortar PASTA --saida SAIDA --sem-cenas 6,8
+python scripts/pacote.py textos PASTA --saida SAIDA
+python scripts/pacote.py capas PASTA --saida SAIDA
+python scripts/pacote.py julgar PASTA --saida SAIDA
+python scripts/pacote.py montar PASTA --saida SAIDA
+```
+
+Sai `pacote.json`, no contrato `biblr.pacote.v1`, e `pagina.html`, com a imagem original ao lado de cada capa. `--sem-cenas` conta a partir de 1 e proíbe cenas em capa. O recorte e o Gemma não cabem juntos na memória: rode `recortar` com o Ollama desligado.
+
+| Parte | Quem faz | O que barra |
+| --- | --- | --- |
+| Cinco títulos | Gemma | Prova fora da narração, número ou palavra absoluta que o vídeo não diz, "por que" sem o porquê, títulos parecidos, mais de um "segredo" |
+| Descrição | Código, com as primeiras frases da narração | |
+| Palavras-chave e hashtags | Gemma | O que não tem relação com a narração |
+| Créditos e fontes | Código, do dossiê | Cena sem licença |
+| Frase, cena e prova da capa | Gemma, só entre cenas medidas | Assunto pequeno ou cortado, sem cabeça, frase falsa, letra pequena |
+| Pontos da capa | Medidos pelo código e julgados pelo Gemma | Nada: são sugestão e nunca aprovam capa |
+
+**O que o teste ensinou**
+
+- **A segunda pergunta não basta.** O Gemma aprovou "Vê tudo", "Só rasteja" e "Por que o sangue do polvo é azul?", que o vídeo não sustenta. Agora o código barra esses casos, mas outros podem passar: o Founder precisa ler.
+- **Descrição escrita pelo Gemma trocou fatos nos dois vídeos**, e a conferência aprovou. Por isso ela sai da narração.
+- Pedir conferência palavra por palavra piorou: recusou "freia" porque a narração diz "frear".
+- Seta só quando a frase ou a prova cita a parte do corpo. Na primeira tentativa, ela apontou o olho do polvo com a frase do coração.
+- O Gemma não vê todo defeito de corpo: já deu nota 9 a um gato sem cabeça. Por isso a página mostra a imagem original.
+
+**Medido no GitHub em 31/12** ([rodada completa](https://github.com/Mayerikson/Biblr/actions/runs/52912209202)): 37 min por vídeo, com pico de 12,7 GB dos 16 GB. O recorte leva de 4 a 5 min, os textos e as ideias de capa 26 min, e o julgamento das capas de 5 a 6 min. Na [última rodada](https://github.com/Mayerikson/Biblr/actions/runs/52917264678), só com os textos refeitos, eles levaram de 4 a 9 min.
+
+**Resultado com gato e polvo:** cinco títulos cada, sem promessa falsa na leitura feita pelo Claude; 12 créditos no polvo e 1 no gato. No ensaio do MVP13, faltam só decisões do Founder; uma cópia com escolhas de exemplo deu PRONTO.
+
+**Capas, na segunda e última tentativa:** duas válidas por vídeo; a terceira foi barrada por frase falsa ("Vê tudo" e "Só rasteja"). A trava dessas palavras veio depois. Falta uma rodada em que o Gemma, já com ela, entregue três capas válidas.
+
+**Notas do Founder para as capas do Gemma:** gato 1, nota 4; gato 3, nota 2; polvo 1, nota 3; polvo 2, nota 4. Os dois vídeos têm uma capa com nota 4. No polvo, a IA sugeriu a 1 (83,3) e o Founder deu nota maior à 2 (82,9): os pontos continuam só como sugestão.
+
+**Lado a lado, sem dizer qual era qual:** o Founder preferiu a capa 2 da tarefa 1 ("Tem um sensor aqui") à sugerida pelo Gemma ("Cai em pé?"). Prova fraca, porque ele já conhecia a primeira.
+
+**Procurado antes de criar (FD-035), por palavra-chave**
+
+| Onde | Achado | Decisão |
+| --- | --- | --- |
+| `vbp/packaging.py` | Tamanho, isca, acento e apoio no roteiro | Reaproveitado; antes só avisava |
+| `prompts/titulos.md` | Regras de título | Regras reaproveitadas no pedido novo |
+| `build_description`, em `vbp/publish.py` | Lê a pasta antiga e corta o texto | Não usado; créditos vêm de `direitos` e `montar_descricao`, do MVP13 |
+| MVP7, `vbp/motor` | Gemma no GitHub | Reaproveitado |
+| MVP3, sessão 4 | Trecho que sustenta cada título | Ideia reaproveitada |
+| MVP2, MVP4, PIA, ICS e PRs do Biblr fechadas sem merge | Nada para título e descrição | Nada |
+| AVP | Só governança | Nada |
+
+**Pago, só sugestão:** Gemini 3.1 Flash-Lite, US$ 0,25 por milhão de tokens de entrada e US$ 1,50 de saída. Não usado.

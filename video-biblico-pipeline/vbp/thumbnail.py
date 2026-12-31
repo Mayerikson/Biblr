@@ -271,12 +271,15 @@ def cover_action(image, subject, text: str, size: tuple[int, int]):
     return picture, {**facts, "assunto_pct": coverage(subject, wide, size)}
 
 
-def cover_focus(image, target: tuple[float, float], text: str, size: tuple[int, int]):
-    """Idea 2: one detail very close, with an arrow to the exact point the script talks about."""
+def cover_focus(image, target: tuple[float, float] | None, text: str, size: tuple[int, int]):
+    """Idea 2: one detail very close, with an arrow to the exact point the script talks about.
+
+    Without a target there is no arrow: pointing at the wrong place is worse than not pointing.
+    """
     from PIL import Image, ImageFilter, ImageOps
 
     w, h = size
-    source = _vivid(image)
+    source, pointed, target = _vivid(image), target is not None, target or (.5, .5)
     if h > w:
         picture = ImageOps.fit(source, size, Image.Resampling.LANCZOS)
         # A cena é deitada: encosta embaixo e continua para cima com a própria cor.
@@ -293,6 +296,8 @@ def cover_focus(image, target: tuple[float, float], text: str, size: tuple[int, 
         ratio = max(face.width / source.width, face.height / source.height)
         point = ((target[0] - left) * source.width * ratio, top + target[1] * source.height * ratio)
         facts = lettering(picture, text, (70, 170, w - 70, round(h * .39)), 300)
+        if not pointed:
+            return picture, facts
         start = (w * .5, max(facts["caixa"][3] + 20, point[1] - h * .22))
         arrow(picture, [start, (start[0] - 30, (start[1] + point[1]) / 2), point], width=20)
         return picture, facts
@@ -300,14 +305,16 @@ def cover_focus(image, target: tuple[float, float], text: str, size: tuple[int, 
     face = ImageOps.fit(source, (round(w * zoom), round(h * zoom)), Image.Resampling.LANCZOS)
     shift = round(w * .17)
     picture = Image.new("RGB", size, INK)
-    edge = face.crop((0, 0, 40, face.height)).resize((shift + 60, face.height)).filter(ImageFilter.GaussianBlur(30))
+    edge = face.crop((0, 0, 40, face.height)).resize((shift + 256, face.height)).filter(ImageFilter.GaussianBlur(30))
     picture.paste(edge, (0, 0))
     mask = Image.new("L", (face.width, 1))
-    mask.putdata([min(255, x * 3) for x in range(face.width)])
+    mask.putdata([min(255, x) for x in range(face.width)])
     picture.paste(face, (shift, 0), mask.resize(face.size))
     picture = _fade(picture, "esquerda", .62)
     point = (shift + target[0] * face.width, target[1] * face.height)
     facts = lettering(picture, text, (44, 180, round(w * .47), h - 40))
+    if not pointed:
+        return picture, facts
     left, top, right, bottom = facts["caixa"]
     if point[1] < top:      # alvo acima do texto: a seta sai por cima; senão, sai pelo lado
         start = (w * .16, top - 14)

@@ -1,52 +1,158 @@
-"""Pacote de postagem (MVP12). Hoje faz as capas; não publica nada.
+"""Pacote de postagem (MVP12): textos e capas. Não publica nada e não aprova nada.
 
-python scripts/pacote.py quadros PASTA                      lista os instantes sem legenda gravada
-python scripts/pacote.py capas PASTA IDEIAS.json --saida X  faz as três capas, pontua e recomenda uma
-python scripts/pacote.py vetar SAIDA 2                      veta a capa 2 e recomenda a próxima
+python scripts/pacote.py recortar PASTA --saida X [--sem-cenas 6,8] recorta e mede as cenas que podem virar capa
+python scripts/pacote.py textos PASTA --saida X                     títulos, descrição e ideias de capa, pelo modelo local
+python scripts/pacote.py capas PASTA [IDEIAS.json] --saida X        faz as três capas, pontua e sugere uma
+python scripts/pacote.py julgar PASTA --saida X                     o modelo local olha as capas prontas e dá os pontos
+python scripts/pacote.py montar PASTA --saida X                     grava pacote.json e pagina.html para o Founder
+python scripts/pacote.py quadros PASTA                              lista os instantes sem legenda gravada
+python scripts/pacote.py vetar SAIDA 2                              veta a capa 2 e sugere a próxima
 
-O recorte usa um modelo livre e local: pip install "rembg[cpu]" (baixa 224 MB na primeira vez).
+recortar usa pip install "rembg[cpu]". textos e julgar usam o Ollama local (scripts/studio-setup.sh base llm).
+Os dois não cabem juntos na memória da máquina do GitHub. Rode recortar antes: ele termina e libera a memória.
 """
 from __future__ import annotations
 
 import argparse
+import base64
+import html
 import json
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from vbp import pacote  # noqa: E402
+from vbp import packaging, pacote  # noqa: E402
+
+CRITERIOS = {"leitura": "Leitura", "composicao": "Composição", "complementa_titulo": "Complementa o título", "curiosidade": "Curiosidade",
+             "diferente": "Diferente", "contraste_letra": "Contraste e letra", "publico": "Público"}
+CSS = """:root{color-scheme:light dark;--fundo:#f6f6f4;--papel:#fff;--tinta:#1c1c1a;--leve:#63635e;--linha:#dcdcd6;--marca:#17663a}
+@media(prefers-color-scheme:dark){:root{--fundo:#171716;--papel:#222220;--tinta:#efefea;--leve:#a9a9a2;--linha:#3b3b37;--marca:#7fd3a0}}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.5 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:24px 16px 48px}
+h1{font-size:24px;line-height:1.25;margin:4px 0}h2{font-size:19px;margin:36px 0 10px}.leve{color:var(--leve);font-size:14px;margin:4px 0}
+.item{background:var(--papel);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:10px 0;overflow-wrap:anywhere}.item strong{font-size:18px}
+.sugerido{border:2px solid var(--marca)}.selo{color:var(--marca);font-weight:700;font-size:14px;margin:0}img{display:block;width:100%;border-radius:8px;margin:6px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0}ul{padding-left:20px;margin:6px 0}"""
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("acao", choices=("quadros", "capas", "vetar"))
-    parser.add_argument("pasta", type=Path)
-    parser.add_argument("ideias", nargs="?", help="arquivo de ideias ou, em vetar, o número da capa")
-    parser.add_argument("--saida", type=Path)
-    args = parser.parse_args()
-    if args.acao == "capas" and not args.ideias:
-        parser.error("informe o arquivo de ideias")
-    if args.acao == "vetar" and not str(args.ideias).isdigit():
-        parser.error("informe o número da capa")
+def e(value: object) -> str:
+    return html.escape(str(value))
+
+
+def imagem(path: Path, alt: str) -> str:
+    return f'<img alt="{e(alt)}" src="data:image/jpeg;base64,{base64.b64encode(path.read_bytes()).decode()}">'
+
+
+def pagina(out: Path, pack: dict, textos: dict, capas: dict | None) -> str:
+    parts = [f'<p class="leve">Pacote de postagem. Nada foi publicado nem aprovado.</p><h1>{e(textos["titulos"][0]["titulo"])}</h1>',
+             "<h2>Títulos</h2>"]
+    for n, row in enumerate(textos["titulos"], 1):
+        first = f'<p class="selo">Recomendado: {e(textos["motivo_do_primeiro"])}</p>' if n == 1 else ""
+        parts.append(f'<div class="item{" sugerido" if n == 1 else ""}">{first}<strong>{n}. {e(row["titulo"])}</strong><p class="leve">O vídeo diz: “{e(row["prova"])}”</p></div>')
+    parts.append("<h2>Capas</h2>")
+    if capas:
+        parts.append('<p class="leve">Compare cada capa com a imagem original: procure cabeça, pata ou braço faltando. Os pontos são só sugestão da IA.</p>')
+        for row in capas["capas"]:
+            best, points = row["capa"] == capas["capa_recomendada"], row["pontos"]
+            total = f'{points["total"]} de 100' if points["total"] is not None else "sem pontos completos"
+            notes = "; ".join(f'{name} {round((points["criterios"][k]["medido"] or 0) + (points["criterios"][k]["julgado"] or 0), 1)}/{points["criterios"][k]["maximo"]}' for k, name in CRITERIOS.items())
+            if row["vetada"]:
+                total = "Barrada: não entra no pacote"
+            parts.append(f'<div class="item{" sugerido" if best else ""}">' + ('<p class="selo">Sugerida pela IA</p>' if best else "")
+                         + f'<strong>Capa {row["capa"]}</strong>{imagem(out / row["horizontal"]["arquivo"], "Capa " + str(row["capa"]))}<p class="leve">Imagem original (cena {e(row["cena"])}):</p>'
+                         + imagem(out / row["original"], "Imagem original")
+                         + f'<p class="leve">O vídeo diz: “{e(row["prova"])}”</p><p class="leve">{e(total)}. {e(notes)}</p>'
+                         + ("<ul>" + "".join(f"<li>{e(a)}</li>" for a in row["avisos"]) + "</ul>" if row["avisos"] else "") + "</div>")
+    else:
+        parts.append(f'<div class="item">{e(pack["pendencias"][-1])}</div>')
+    full = pacote.montar_descricao(pack["descricao"], pack["hashtags"], pack["creditos"])
+    parts.append(f'<h2>Descrição, com fontes, créditos e hashtags</h2><div class="item"><pre>{e(full)}</pre></div>')
+    parts.append(f'<h2>Palavras-chave</h2><div class="item">{e(", ".join(pack["palavras_chave"]))}</div>')
+    todo = [*pack["pendencias"], "título e capa: escolher, trocar ou vetar", "feito para crianças: sim ou não", "horário: tarefa 3"]
+    parts.append("<h2>O que falta</h2><ul>" + "".join(f"<li>{e(i)}</li>" for i in todo) + "</ul>")
+    return ('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f"<title>Pacote de postagem</title><style>{CSS}</style></head><body><main>{''.join(parts)}</main></body></html>\n")
+
+
+def ler(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def gravar(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def textos(args, out: Path) -> None:
+    folder = pacote.Pasta(args.pasta)
+    if not folder.dossie:
+        raise ValueError("os textos precisam do dossie.json do motor")
+    data = packaging.escrever_textos(folder.dossie)
+    gravar(out / "textos.json", data)
+    for n, row in enumerate(data["titulos"], 1):
+        print(f"{n}. {row['titulo']}")
+    print("descrição:", data["descricao"], "|", data["palavras_chave"], data["hashtags"])
     try:
-        if args.acao == "quadros":
-            free = getattr(pacote.Pasta(args.pasta), "limpos", None)
-            print(" ".join(map(str, free)) if free else "quadros.zip já vem sem legenda: use o número da cena")
-            return 0
-        if args.acao == "vetar":
-            data = pacote.vetar(args.pasta, int(args.ideias))
-        else:
-            ideas = json.loads(Path(args.ideias).read_text(encoding="utf-8"))
-            data = pacote.capas(args.pasta, ideas["capas"], args.saida or args.pasta, julgado_por=ideas.get("julgado_por"))
-    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
-        print(f"BLOQUEADO\n{error}")
-        return 1
+        ideas = pacote.sugerir_capas(folder, data["titulos"][0]["titulo"], ler(out / "recortes.json"), pacote.recortes_prontos(out))
+        gravar(out / "ideias.json", {"julgado_por": None, **ideas})
+        for row in ideas["cenas_vistas"]:
+            print("cena", row["cena"], row["recusada"] or "ok", "-", row.get("mostra"))
+        for idea in ideas["capas"]:
+            print("ideia", json.dumps(idea, ensure_ascii=False))
+    except (OSError, ValueError, RuntimeError) as error:      # sem capa, os textos continuam valendo
+        gravar(out / "capas-falha.json", {"motivo": str(error)})
+        print("SEM CAPA:", error)
+
+
+def mostrar(data: dict) -> None:
     for row in data["capas"]:
         points = row["pontos"]
         total = f"{points['total']} de 100" if points["total"] is not None else f"{points['medido']} de 50 medidos, falta julgar"
         print(f"capa {row['capa']} ({row['tipo']}): {total}; " + ("; ".join(row["avisos"]) or "ok") + ("; vetada" if row["vetada"] else ""))
-    print(f"recomendada: {data['capa_recomendada'] or 'nenhuma'} (não prevê clique; o Founder pode vetar)")
+    print(f"sugerida: {data['capa_recomendada'] or 'nenhuma'} (não aprova e não prevê clique; quem aprova é o Founder)")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("acao", choices=("recortar", "textos", "capas", "julgar", "montar", "quadros", "vetar"))
+    parser.add_argument("pasta", type=Path)
+    parser.add_argument("ideias", nargs="?", help="arquivo de ideias ou, em vetar, o número da capa")
+    parser.add_argument("--saida", type=Path)
+    parser.add_argument("--sem-cenas", default="", help="cenas proibidas em capa, contadas a partir de 1. Exemplo: 6,8")
+    args = parser.parse_args()
+    if args.acao == "vetar" and not str(args.ideias).isdigit():
+        parser.error("informe o número da capa")
+    if not all(n.strip().isdigit() for n in args.sem_cenas.split(",") if n.strip()):
+        parser.error("em --sem-cenas, use números separados por vírgula")
+    out = args.saida or args.pasta
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+        if args.acao == "quadros":
+            free = getattr(pacote.Pasta(args.pasta), "limpos", None)
+            print(" ".join(map(str, free)) if free else "quadros.zip já vem sem legenda: use o número da cena")
+        elif args.acao == "vetar":
+            mostrar(pacote.vetar(args.pasta, int(args.ideias)))
+        elif args.acao == "recortar":
+            for row in pacote.recortar_cenas(pacote.Pasta(args.pasta), out, {int(n) for n in args.sem_cenas.split(",") if n.strip()}):
+                print("cena", row["cena"], row["recusada"] or "serve para " + " e ".join(row["serve"]), row.get("assunto_pct"), row.get("borda"))
+        elif args.acao == "textos":
+            textos(args, out)
+        elif args.acao == "capas":
+            ideas = ler(Path(args.ideias) if args.ideias else out / "ideias.json")
+            mostrar(pacote.capas(args.pasta, ideas["capas"], out, julgado_por=ideas.get("julgado_por"),
+                                 prontos=pacote.recortes_prontos(out)))
+        elif args.acao == "julgar":
+            written = ler(out / "textos.json")
+            mostrar(pacote.julgar(out, written["titulos"][0]["titulo"], pacote.Pasta(args.pasta).fala, written["modelo"]))
+        else:
+            written = ler(out / "textos.json")
+            covers = ler(out / "capas.json") if (out / "capas.json").is_file() else None
+            failure = ler(out / "capas-falha.json")["motivo"] if (out / "capas-falha.json").is_file() else None
+            pack = pacote.montar(args.pasta, out, written, covers, failure)
+            (out / "pagina.html").write_text(pagina(out, pack, written, covers), encoding="utf-8")
+            print("pendências:", *("- " + p for p in pack["pendencias"]), sep="\n")
+    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
+        print(f"BLOQUEADO\n{error}")
+        return 1
     return 0
 
 

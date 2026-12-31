@@ -1,10 +1,11 @@
-"""MVP12: pacote de postagem a partir da pasta do vídeo. Por enquanto só as capas (tarefa 1).
+"""MVP12: pacote de postagem a partir da pasta do vídeo: capas (tarefa 1) e, com os textos de packaging.py, o pacote.json (tarefa 2).
 
 Lê o que os motores já entregam (video.mp4, legendas.srt e dossie.json, ou quadros.zip e roteiro.md do Estúdio)
 e um arquivo de ideias. Não prevê clique: barra letra pequena, promessa sem prova, imagem sem licença e capa repetida.
 """
 from __future__ import annotations
 
+import base64
 import io
 import json
 import re
@@ -14,14 +15,19 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import thumbnail
+from .packaging import _promessa, _raizes, exageros, perguntar, soltar_memoria, tem_trecho
+from .publish import MAX_DESCRICAO, PACOTE, montar_descricao
+from .script import render_template
 from .state import sha256_file
 
 SCHEMA = "biblr.capas.v2"
 TIPOS = ("acao", "foco", "explicacao")
+SEM_GIRO = ("acao", "foco", "foco")      # sem movimento para explicar, a terceira é outro detalhe de perto
 MAX_PALAVRAS = 5
 MIN_CONTRASTE = 4.5
 CELULAR = (168, 94)          # capa pequena, na lista de sugeridos
 MIN_LETRA_CELULAR = 11       # altura da letra, em pixels, na capa pequena
+MIN_LETRA_SUGESTAO = 9       # frase da IA abaixo disso nem é montada; entre 9 e 11, sai com aviso
 # O modelo padrão do rembg (BRIA) não permite uso comercial; este é MIT. Nunca deixar em branco.
 MODELO_RECORTE = "birefnet-general-lite"
 
@@ -44,6 +50,31 @@ def instantes_limpos(srt: str, fps: float, duracao: float) -> list[float]:
     cues = [(_segundos(a) - .04, _segundos(b) - .04) for a, b in re.findall(r"([\d:,]+) --> ([\d:,]+)", srt)]
     frames = (n / fps for n in range(int((duracao - .6) * fps)))
     return [round(t, 3) for t in frames if not any(start - 1e-6 <= t < end - 1e-6 for start, end in cues)]
+
+
+def quadros_por_cena(falas: list[str], srt: str, limpos: list[float], duracao: float) -> dict[int, float]:
+    """Um quadro sem legenda para cada cena que tiver algum. A chave é o trecho, a partir de 0.
+
+    O motor troca de cena 0,12 s antes da primeira palavra do trecho, e a legenda nunca mistura dois trechos.
+    """
+    cues = [(_segundos(a), t.split()) for a, t in re.findall(r"([\d:,]+) --> [\d:,]+\r?\n(.*?)(?:\r?\n\r?\n|\Z)", srt, re.S)]
+    starts = []
+    for fala in falas:
+        if not cues:
+            return {}
+        starts.append(cues[0][0] - .12 if starts else 0.0)
+        left = len(fala.split())
+        while left > 0 and cues:
+            left -= len(cues.pop(0)[1])
+        if left:
+            return {}      # legenda e roteiro não batem: melhor nenhum quadro que o quadro da cena errada
+    starts.append(duracao)
+    out = {}
+    for n, (start, end) in enumerate(zip(starts, starts[1:])):
+        free = [t for t in limpos if start + .04 <= t < end - .04]
+        if free:
+            out[n] = free[len(free) // 2]
+    return out
 
 
 def _medir(video: Path) -> tuple[float, float]:
@@ -78,7 +109,9 @@ class Pasta:
             self.titulo = self.dossie["roteiro"].get("titulo", "")
             self.fala = " ".join(p["fala"] for p in self.dossie["roteiro"]["trechos"])
             self.fps, self.duracao = _medir(self.video)
-            self.limpos = instantes_limpos((folder / "legendas.srt").read_text(encoding="utf-8"), self.fps, self.duracao)
+            srt = (folder / "legendas.srt").read_text(encoding="utf-8")
+            self.limpos = instantes_limpos(srt, self.fps, self.duracao)
+            self.livres = quadros_por_cena([p["fala"] for p in self.dossie["roteiro"]["trechos"]], srt, self.limpos, self.duracao)
         elif (folder / "quadros.zip").is_file() and (folder / "roteiro.md").is_file():
             self.fala = (folder / "roteiro.md").read_text(encoding="utf-8")
             self.titulo = next((x[2:].strip() for x in self.fala.splitlines() if x.startswith("# ")), "")
@@ -162,8 +195,10 @@ def _normal(text: str) -> str:
 
 def conferir_ideias(ideias: list[dict], fala: str) -> None:
     errors = []
-    if sorted(i.get("tipo", "") for i in ideias) != sorted(TIPOS):
-        errors.append("são três capas, uma de cada tipo: " + ", ".join(TIPOS))
+    if sorted(str(i.get("tipo")) for i in ideias) not in (sorted(TIPOS), sorted(SEM_GIRO)):
+        errors.append("são três capas: acao, foco e explicacao, ou acao e dois focos")
+    if len({i.get("quadro") for i in ideias if i.get("tipo") == "foco"}) < sum(i.get("tipo") == "foco" for i in ideias):
+        errors.append("dois focos na mesma cena")
     if len({_normal(i.get("texto", "")) for i in ideias}) != len(ideias):
         errors.append("duas capas com o mesmo texto")
     for number, ideia in enumerate(ideias, 1):
@@ -233,16 +268,17 @@ def _compor(ideia: dict, image, size, cut):
     if ideia["tipo"] == "acao":
         return thumbnail.cover_action(image, cut, ideia["texto"], size)
     if ideia["tipo"] == "foco":
-        return thumbnail.cover_focus(image, tuple(ideia["alvo"]), ideia["texto"], size)
+        return thumbnail.cover_focus(image, tuple(ideia["alvo"]) if ideia.get("alvo") else None, ideia["texto"], size)
     return thumbnail.cover_steps(cut, ideia["texto"], size, tuple(ideia.get("giros", (180, -65, 0))))
 
 
-def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado_por: str | None = None) -> dict:
+def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado_por: str | None = None,
+          prontos: dict | None = None) -> dict:
     """Grava capa-1 a capa-3, deitadas e em pé, a folha de celular e o capas.json com as medidas."""
     pasta = Pasta(folder)
     conferir_ideias(ideias, pasta.fala)
     out.mkdir(parents=True, exist_ok=True)
-    rows, prints, cuts = [], [], {}
+    rows, prints, cuts = [], [], dict(prontos or {})
     for number, ideia in enumerate(ideias, 1):
         image, credit = pasta.cena(ideia)
         key = ideia["quadro"]
@@ -254,8 +290,10 @@ def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado
                     raise
                 cuts[key] = None      # a capa de perto usa a cena inteira; sem assunto, só perde pontos
         cut = cuts[key]
+        image.save(out / f"original-{number}.jpg", quality=88)
         row = {"capa": number, "tipo": ideia["tipo"], "texto": ideia["texto"], "prova": ideia["prova"],
-               "quadro": ideia["quadro"], "credito": credit, "avisos": [], "vetada": False}
+               "quadro": ideia["quadro"], "credito": credit, "avisos": [], "vetada": False,
+               "original": f"original-{number}.jpg", "cena": ideia["trecho"] + 1 if "trecho" in ideia else None}
         for name, size in (("", thumbnail.HORIZONTAL), ("-vertical", thumbnail.VERTICAL)):
             picture, facts = _compor(ideia, image, size, cut)
             if ideia["tipo"] == "foco":
@@ -277,6 +315,9 @@ def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado
                     row["avisos"].append(f"{path.name}: parecida demais com outra capa")
                 prints.append(mark)
             row["vertical" if name else "horizontal"] = {"arquivo": path.name, "sha256": sha256_file(path), **facts}
+        if false := exageros(ideia["texto"], pasta.fala):
+            row["vetada"] = True
+            row["avisos"].append("a frase promete demais: " + "; ".join(false))
         rows.append(row)
     for i, (row, ideia) in enumerate(zip(rows, ideias)):
         gap = min((prints[i] ^ other).bit_count() for j, other in enumerate(prints) if j != i)
@@ -285,7 +326,7 @@ def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado
     folha(out).save(out / "folha-celular.png")
     data = {"schema": SCHEMA, "video_sha256": sha256_file(pasta.video), "titulo": pasta.titulo or None, "capas": rows,
             "capa_recomendada": recomendar(rows), "capa_escolhida": None, "julgado_por": julgado_por,
-            "aviso": "pontos não preveem clique; quem prova é o CTR do MVP13",
+            "aviso": "pontos são sugestão: não aprovam capa e não preveem clique. Quem aprova é o Founder; quem prova é o CTR do MVP13",
             "recorte": MODELO_RECORTE + " (MIT)", "fonte": "Montserrat, OFL", "ctr": "NOT_ASSESSED"}
     (out / "capas.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     return data
@@ -312,3 +353,267 @@ def folha(out: Path):
                 draw.text((right - 17 * scale, bottom - 8 * scale), "0:00", font=ImageFont.truetype(str(thumbnail.CAPA_FONT), 10 * scale),
                           fill=(255, 255, 255), anchor="mm")
     return page.crop((0, 0, page.width, 606 * scale))
+
+
+# --- Capas sem o Claude: o código escolhe as cenas que servem, o modelo local sugere e julga --------------------
+
+BORDA_ACAO, MIN_ACAO, MIN_FOCO = .05, 10, 25      # medido em 24 cenas: acima disso, o recorte sai com corte reto
+GIRO = {"gira", "giram", "girar", "vira", "viram", "virar", "rodar", "roda"}
+
+OLHAR = """Descreva só o que está visível nesta imagem. Não adivinhe o que está fora dela ou escondido.
+Responda só JSON: {"assunto": "o que é, em até 4 palavras", "mostra": "uma frase curta com a pose e o lugar", "cabeca": true se a cabeça do animal ou da pessoa aparece claramente, false se não aparece, null se não há animal nem pessoa, "membros_estranhos": true se falta, sobra ou está torta alguma parte do corpo, "nitida": true ou false, "olha_para_camera": true ou false}"""
+
+IDEAR = """Você escreve a frase da capa de vídeos curtos para o YouTube, em português do Brasil.
+A NARRAÇÃO é tudo o que o vídeo diz. A capa só pode prometer o que ela entrega.
+
+NARRAÇÃO:
+{NARRACAO}
+
+TÍTULO QUE VAI AO LADO DA CAPA: {TITULO}
+
+Crie três capas, cada uma sobre um fato diferente da narração:
+{PEDIDOS}
+
+Para cada capa, escreva 3 frases possíveis:
+- De 2 a 4 palavras curtas, de no máximo 7 letras cada. Fala de gente, não de livro.
+- Mostra um pedaço estranho do fato e deixa a dúvida no ar. Não entrega a explicação.
+- Não repete as palavras do título.
+Exemplos de tom, de um vídeo sobre flamingo: "Isso não é joelho", "Ele nasceu cinza", "Dorme assim?".
+- "prova": copie da narração, letra por letra, o pedaço que sustenta as frases.
+{CORRIGIR}
+Responda só JSON: {"capas": [{"capa": 1, "cena": número da cena, "prova": "...", "frases": ["...", "...", "..."], "apontar": "parte visível do corpo que a frase cita, ou vazio"}]}"""
+
+APONTAR = """Ache nesta imagem: {PARTE}. Responda só JSON: {"box_2d": [ymin, xmin, ymax, xmax]}, de 0 a 1000. Se não aparecer, responda {"box_2d": null}."""
+
+JULGAR = """Você é um crítico exigente de capas do YouTube. Olhe a capa em anexo, como quem passa o dedo no celular.
+TÍTULO AO LADO: {TITULO}
+O VÍDEO DIZ: {NARRACAO}
+
+Dê nota de 0 a 10. Capa comum merece 5; 8 ou mais é só para a que se destaca.
+- "composicao": um assunto claro, grande e sem poluição.
+- "complementa_titulo": soma informação ao título, sem repetir nem entregar a resposta.
+- "curiosidade": dá vontade de saber a resposta.
+- "diferente": foge da capa comum desse assunto.
+- "publico": combina com quem gosta de curiosidades sobre o tema.
+Procure também defeito: parte do corpo faltando, sobrando ou cortada, recorte malfeito, seta apontando para o lugar errado.
+Responda só JSON: {"composicao": 0, "complementa_titulo": 0, "curiosidade": 0, "diferente": 0, "publico": 0, "defeito": "o defeito, ou vazio", "motivo": "o que mais ajuda e o que mais atrapalha, em uma frase"}"""
+
+
+def _foto(image, side: int = 768) -> str:
+    small = image.convert("RGB")
+    small.thumbnail((side, side))
+    data = io.BytesIO()
+    small.save(data, "JPEG", quality=88)
+    return "data:image/jpeg;base64," + base64.b64encode(data.getvalue()).decode("ascii")
+
+
+def medir_recorte(cut) -> dict:
+    """Quanto da cena o assunto ocupa e quanto do contorno dele está cortado pela borda da cena."""
+    from PIL import ImageStat
+
+    solid = cut.getchannel("A").point(lambda v: 255 * (v > 128))
+    box, (w, h) = solid.getbbox(), solid.size
+    if not box:
+        return {"assunto_pct": 0.0, "borda": 0.0}
+    sides = ((0, 0, 2, h), (w - 2, 0, w, h), (0, 0, w, 2), (0, h - 2, w, h))
+    touching = sum(ImageStat.Stat(solid.crop(side)).sum[0] for side in sides) / 255 / 2
+    return {"assunto_pct": round(100 * ImageStat.Stat(solid).mean[0] / 255, 1),
+            "borda": round(touching / (2 * (box[2] - box[0] + box[3] - box[1])), 3)}
+
+
+def recortar_cenas(pasta: Pasta, out: Path, sem_cenas: set[int], cortar=None) -> list[dict]:
+    """Recorta todas as cenas antes de tudo, para o modelo só receber as que rendem capa. Conta as cenas a partir de 1."""
+    if cortar is None:
+        from rembg import remove
+
+        session = _sessao()
+
+        def cortar(image):
+            return remove(image, session=session).convert("RGBA")
+
+    (out / "recortes").mkdir(parents=True, exist_ok=True)
+    rows = []
+    for trecho, instante in pasta.livres.items():
+        row = {"cena": trecho + 1, "trecho": trecho, "quadro": instante, "serve": [], "recusada": None}
+        rows.append(row)
+        if trecho + 1 in sem_cenas:
+            row["recusada"] = "proibida pelo Founder"
+            continue
+        try:
+            image, _ = pasta.cena(row)
+            cut = cortar(image)
+            row |= medir_recorte(cut)
+            aparar(cut).save(out / "recortes" / f"{trecho}.png")
+        except ValueError as error:
+            row["recusada"] = str(error)
+            continue
+        if row["borda"] <= BORDA_ACAO and row["assunto_pct"] >= MIN_ACAO:
+            row["serve"].append("acao")
+        if row["assunto_pct"] >= MIN_FOCO:
+            row["serve"].append("foco")
+        if not row["serve"]:
+            row["recusada"] = "assunto pequeno ou cortado na borda"
+    (out / "recortes.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    return rows
+
+
+def recortes_prontos(out: Path) -> dict:
+    from PIL import Image
+
+    path = out / "recortes.json"
+    rows = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+    return {r["quadro"]: Image.open(out / "recortes" / f"{r['trecho']}.png").convert("RGBA") for r in rows
+            if (out / "recortes" / f"{r['trecho']}.png").is_file()}
+
+
+def olhar_cenas(pasta: Pasta, rows: list[dict], ask=perguntar) -> None:
+    """O modelo olha, sem saber o tema, as maiores de cada tipo. Só recusa; quem aprova é o Founder."""
+    big = sorted((r for r in rows if not r["recusada"]), key=lambda r: -r["assunto_pct"])
+    chosen = {r["cena"] for kind in ("acao", "foco") for r in [r for r in big if kind in r["serve"]][:5]}
+    subject = _raizes(f"{pasta.fala} {pasta.dossie['roteiro'].get('tema') or ''}")
+    for count, row in enumerate((r for r in rows if r["cena"] in chosen), 1):
+        seen = ask(OLHAR, 0, [_foto(pasta.cena(row)[0])], 400)
+        row |= {k: seen.get(k) for k in ("assunto", "mostra", "cabeca", "membros_estranhos", "nitida", "olha_para_camera")}
+        bad = [name for name, wrong in (("sem cabeça", seen.get("cabeca") is False), ("sem nitidez", seen.get("nitida") is False),
+                                        ("corpo estranho", seen.get("membros_estranhos") is True),
+                                        ("outro assunto", not _raizes(str(seen.get("assunto"))) & subject)) if wrong]
+        row["recusada"] = "a IA viu: " + ", ".join(bad) if bad else None
+        if count % 4 == 0 and ask is perguntar:
+            soltar_memoria()
+    for row in rows:
+        if row["cena"] not in chosen and not row["recusada"]:
+            row["recusada"] = "não entrou nas maiores"
+
+
+def sugerir_capas(pasta: Pasta, titulo: str, rows: list[dict], prontos: dict, ask=perguntar) -> dict:
+    """Três ideias no formato de capas(). A frase só vale se couber grande na capa e passar na conferência da promessa."""
+    olhar_cenas(pasta, rows, ask)
+    lists = {kind: {r["cena"]: r for r in rows if not r["recusada"] and kind in r["serve"]} for kind in ("acao", "foco")}
+    third = "explicacao" if GIRO & set(_normal(pasta.fala).split()) else "foco"
+    lists["explicacao"] = lists["acao"]
+    kinds = ("acao", "foco", third)
+    if not lists["acao"] or len(lists["foco"]) < 1 + (third == "foco"):
+        raise ValueError(f"faltam cenas que sirvam: {len(lists['acao'])} para ação e {len(lists['foco'])} para foco")
+    what = {"acao": "o assunto inteiro, recortado, em fundo vermelho", "foco": "um detalhe bem de perto",
+            "explicacao": "o assunto repetido três vezes, girando no ar, com setas"}
+    asked = "\n".join(f"Capa {n}: {what[kind]}. Cenas que servem: " + "; ".join(
+        f"{c} ({r.get('mostra')}{', olhando para a câmera' if r.get('olha_para_camera') else ''})" for c, r in lists[kind].items()) for n, kind in enumerate(kinds, 1))
+    done: dict[int, dict] = {}
+    refused: list[str] = []
+    for _ in range(3):
+        fix = "\nEstas frases foram recusadas. Não repita o erro:\n" + "\n".join("- " + r for r in refused[-9:]) if refused else ""
+        answer = ask(render_template(IDEAR, {"NARRACAO": pasta.fala, "TITULO": titulo, "PEDIDOS": asked, "CORRIGIR": fix}), .7).get("capas")
+        waiting = []
+        for item in answer if isinstance(answer, list) else []:
+            number = item.get("capa") if isinstance(item, dict) else None
+            if number not in (1, 2, 3) or number in done:
+                continue
+            kind, scene = kinds[number - 1], item.get("cena")
+            if type(scene) is not int or scene not in lists[kind]:
+                refused.append(f"capa {number}: a cena {scene} não serve para ela")
+                continue
+            for text in item.get("frases") if isinstance(item.get("frases"), list) else []:
+                text = " ".join(str(text).split()).rstrip(".")
+                row = {"tipo": kind, "texto": text, "prova": str(item.get("prova") or ""), "quadro": lists[kind][scene]["quadro"],
+                       "trecho": lists[kind][scene]["trecho"], "apontar": str(item.get("apontar") or ""), "alvo": None}
+                problems = _conferir_frase(row, pasta, titulo, prontos)
+                if problems:
+                    refused.append(f"{text}: {'; '.join(problems)}")
+                else:
+                    waiting.append((number, row))
+        for (number, row), problem in zip(waiting, _promessa([r["texto"] for _, r in waiting], pasta.fala, ask) if waiting else []):
+            clash = any(d["texto"].lower() == row["texto"].lower() or (d["tipo"] == row["tipo"] and d["quadro"] == row["quadro"])
+                        or _normal(d["prova"]) == _normal(row["prova"]) for d in done.values())
+            if problem or clash:
+                refused.append(f"{row['texto']}: {problem or 'repete a cena ou o fato de outra capa'}")
+            elif number not in done:
+                done[number] = row
+        if len(done) == 3:
+            break
+    for line in refused:
+        print("capa recusada:", line, flush=True)
+    if len(done) < 3:
+        raise ValueError(f"passaram {len(done)} de 3 capas. Últimas recusas: " + "; ".join(refused[-4:]))
+    for row in done.values():
+        # a seta só existe quando a frase ou a prova cita a parte: olho não é coração
+        if row["tipo"] == "foco" and _raizes(row["apontar"]) and _raizes(row["apontar"]) <= _raizes(row["texto"] + " " + row["prova"]):
+            row["alvo"] = _achar(pasta.cena(row)[0], row["apontar"], ask)
+    return {"cenas_vistas": rows, "recusadas": refused, "capas": [done[n] for n in (1, 2, 3)]}
+
+
+def _conferir_frase(row: dict, pasta: Pasta, titulo: str, prontos: dict) -> list[str]:
+    text = row["texto"]
+    problems = exageros(text, pasta.fala)
+    if not 2 <= len(text.split()) <= MAX_PALAVRAS:
+        problems.append(f"precisa ter de 2 a {MAX_PALAVRAS} palavras")
+    if not tem_trecho(row["prova"], pasta.fala):
+        problems.append("a prova não é um trecho da narração")
+    words = _raizes(text)
+    if words and len(words & _raizes(titulo)) * 2 > len(words):
+        problems.append("repete o título")
+    if not problems:      # monta de verdade, sem gravar, para medir a letra
+        try:
+            facts = _compor(row, pasta.cena(row)[0], thumbnail.HORIZONTAL, prontos.get(row["quadro"]))[1]
+            if facts["letra_px"] * .7 * CELULAR[0] / 1280 < MIN_LETRA_SUGESTAO:
+                problems.append("palavra comprida demais: a letra fica pequena no celular")
+        except ValueError as error:
+            problems.append(str(error))
+    return problems
+
+
+def _achar(image, parte: str, ask) -> list[float] | None:
+    """Centro da parte apontada, de 0 a 1. Resposta duvidosa tira a seta."""
+    box = ask(render_template(APONTAR, {"PARTE": parte}), 0, [_foto(image)], 200).get("box_2d")
+    if not (isinstance(box, list) and len(box) == 4 and all(isinstance(v, (int, float)) and 0 <= v <= 1000 for v in box)):
+        return None
+    top, left, bottom, right = (v / 1000 for v in box)
+    if not (0 < bottom - top and 0 < right - left and (bottom - top) * (right - left) < .4):
+        return None
+    return [round((left + right) / 2, 3), round((top + bottom) / 2, 3)]
+
+
+def julgar(out: Path, titulo: str, fala: str, modelo: str, ask=perguntar) -> dict:
+    """O modelo olha cada capa pronta, sozinha, sem ver as medidas nem outra nota. Só sugere; não aprova."""
+    from PIL import Image
+
+    path = out / "capas.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    prints = []
+    for row in data["capas"]:
+        with Image.open(out / row["horizontal"]["arquivo"]) as image:
+            prints.append(thumbnail.fingerprint(image))
+            seen = ask(render_template(JULGAR, {"TITULO": titulo, "NARRACAO": fala}), 0, [_foto(image)], 500)
+        row["julgamento"] = {k: seen[k] for k in JULGADOS if type(seen.get(k)) in (int, float) and 0 <= seen[k] <= 10}
+        row["pontos"]["motivo"] = str(seen.get("motivo") or "")[:240]
+        defect = str(seen.get("defeito") or "").strip()
+        if defect and _normal(defect) not in ("vazio", "nenhum", "não há", "sem defeito", "nenhum defeito"):
+            row["avisos"].append(f"a IA viu defeito: {defect[:160]}")
+    for i, row in enumerate(data["capas"]):
+        gap = min((prints[i] ^ other).bit_count() for j, other in enumerate(prints) if j != i)
+        row["pontos"] = {**pontuar(row["horizontal"], row["texto"], titulo, gap, row["julgamento"]), "motivo": row["pontos"]["motivo"]}
+    data |= {"titulo": titulo, "julgado_por": modelo + ", sem ver medidas nem a nota do Founder", "capa_recomendada": recomendar(data["capas"])}
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    return data
+
+
+def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, falha: str | None = None) -> dict:
+    """pacote.json no contrato biblr.pacote.v1. O que só o Founder decide sai nulo, e nada sai aprovado."""
+    record = folder / "ficha.json"
+    language = (json.loads(record.read_text(encoding="utf-8")).get("idioma") if record.is_file() else None) or "pt-BR"
+    text = textos["descricao"]
+    if textos["fontes"]:
+        text += "\n\nFontes:\n" + "\n".join("- " + url for url in textos["fontes"])
+    size = len(montar_descricao(text, textos["hashtags"], textos["creditos"]))
+    issues = list(textos["pendencias"])
+    if size > MAX_DESCRICAO:
+        issues.append(f"a descrição com os créditos tem {size} letras; o YouTube aceita {MAX_DESCRICAO}")
+    rows = [r for r in capas_feitas["capas"] if not r["vetada"]] if capas_feitas else []
+    issues.append("conferir na imagem original se a capa tem defeito de corpo: a IA não aprova capa" if rows else f"capa sem o Claude: {falha or 'não foi feita'}")
+    data = {"schema": PACOTE, "video_sha256": textos["video_sha256"], "idioma": language, "plataforma": "youtube",
+            "titulos": [t["titulo"] for t in textos["titulos"]], "titulo_escolhido": None,
+            "capas": [r["horizontal"]["arquivo"] for r in rows], "capa_escolhida": None, "descricao": text,
+            "palavras_chave": textos["palavras_chave"], "hashtags": textos["hashtags"], "creditos": textos["creditos"],
+            "aviso_ia": True if textos["imagem_gerada"] else None, "infantil": None, "horario_sugerido": None,
+            "pendencias": issues, "aprovado_em": None}
+    (out / "pacote.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    return data
