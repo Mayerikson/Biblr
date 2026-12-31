@@ -15,17 +15,19 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import thumbnail
-from .packaging import exageros, perguntar
+from .packaging import _promessa, _raizes, exageros, perguntar, soltar_memoria, tem_trecho
 from .publish import MAX_DESCRICAO, PACOTE, montar_descricao
 from .script import render_template
 from .state import sha256_file
 
 SCHEMA = "biblr.capas.v2"
 TIPOS = ("acao", "foco", "explicacao")
+SEM_GIRO = ("acao", "foco", "foco")      # sem movimento para explicar, a terceira é outro detalhe de perto
 MAX_PALAVRAS = 5
 MIN_CONTRASTE = 4.5
 CELULAR = (168, 94)          # capa pequena, na lista de sugeridos
 MIN_LETRA_CELULAR = 11       # altura da letra, em pixels, na capa pequena
+MIN_LETRA_SUGESTAO = 9       # frase da IA abaixo disso nem é montada; entre 9 e 11, sai com aviso
 # O modelo padrão do rembg (BRIA) não permite uso comercial; este é MIT. Nunca deixar em branco.
 MODELO_RECORTE = "birefnet-general-lite"
 
@@ -193,8 +195,10 @@ def _normal(text: str) -> str:
 
 def conferir_ideias(ideias: list[dict], fala: str) -> None:
     errors = []
-    if sorted(i.get("tipo", "") for i in ideias) != sorted(TIPOS):
-        errors.append("são três capas, uma de cada tipo: " + ", ".join(TIPOS))
+    if sorted(str(i.get("tipo")) for i in ideias) not in (sorted(TIPOS), sorted(SEM_GIRO)):
+        errors.append("são três capas: acao, foco e explicacao, ou acao e dois focos")
+    if len({i.get("quadro") for i in ideias if i.get("tipo") == "foco"}) < sum(i.get("tipo") == "foco" for i in ideias):
+        errors.append("dois focos na mesma cena")
     if len({_normal(i.get("texto", "")) for i in ideias}) != len(ideias):
         errors.append("duas capas com o mesmo texto")
     for number, ideia in enumerate(ideias, 1):
@@ -268,35 +272,28 @@ def _compor(ideia: dict, image, size, cut):
     return thumbnail.cover_steps(cut, ideia["texto"], size, tuple(ideia.get("giros", (180, -65, 0))))
 
 
-def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado_por: str | None = None) -> dict:
+def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado_por: str | None = None,
+          prontos: dict | None = None) -> dict:
     """Grava capa-1 a capa-3, deitadas e em pé, a folha de celular e o capas.json com as medidas."""
     pasta = Pasta(folder)
     conferir_ideias(ideias, pasta.fala)
     out.mkdir(parents=True, exist_ok=True)
-    rows, prints, cuts = [], [], {}
+    rows, prints, cuts = [], [], dict(prontos or {})
     for number, ideia in enumerate(ideias, 1):
         image, credit = pasta.cena(ideia)
-        sequence = ideia.get("sequencia") or [ideia]
-        found, originals = [], []
-        for part in sequence:
-            key = part["quadro"]
-            picture = image if key == ideia["quadro"] else pasta.cena(part)[0]
-            originals.append(picture)
-            if key not in cuts:
-                try:
-                    cuts[key] = recorte(picture)
-                except ValueError:
-                    if ideia["tipo"] != "foco":
-                        raise
-                    cuts[key] = None      # a capa de perto usa a cena inteira; sem assunto, só perde pontos
-            found.append(cuts[key])
-        cut = found if len(found) > 1 else found[0]
-        for i, picture in enumerate(originals):
-            picture.save(out / f"original-{number}{'' if not i else f'-{i + 1}'}.jpg", quality=88)
+        key = ideia["quadro"]
+        if key not in cuts:
+            try:
+                cuts[key] = recorte(image)
+            except ValueError:
+                if ideia["tipo"] != "foco":
+                    raise
+                cuts[key] = None      # a capa de perto usa a cena inteira; sem assunto, só perde pontos
+        cut = cuts[key]
+        image.save(out / f"original-{number}.jpg", quality=88)
         row = {"capa": number, "tipo": ideia["tipo"], "texto": ideia["texto"], "prova": ideia["prova"],
                "quadro": ideia["quadro"], "credito": credit, "avisos": [], "vetada": False,
-               "originais": [f"original-{number}{'' if not i else f'-{i + 1}'}.jpg" for i in range(len(originals))],
-               "cenas": [p["trecho"] + 1 for p in sequence if "trecho" in p] or None}
+               "original": f"original-{number}.jpg", "cena": ideia["trecho"] + 1 if "trecho" in ideia else None}
         for name, size in (("", thumbnail.HORIZONTAL), ("-vertical", thumbnail.VERTICAL)):
             picture, facts = _compor(ideia, image, size, cut)
             if ideia["tipo"] == "foco":
@@ -355,12 +352,15 @@ def folha(out: Path):
     return page.crop((0, 0, page.width, 606 * scale))
 
 
-# --- Capas sem o Claude: o modelo local sugere e julga ----------------------------------------------------------
+# --- Capas sem o Claude: o código escolhe as cenas que servem, o modelo local sugere e julga --------------------
+
+BORDA_ACAO, MIN_ACAO, MIN_FOCO = .05, 10, 25      # medido em 24 cenas: acima disso, o recorte sai com corte reto
+GIRO = {"gira", "giram", "girar", "vira", "viram", "virar", "rodar", "roda"}
 
 OLHAR = """Descreva só o que está visível nesta imagem. Não adivinhe o que está fora dela ou escondido.
-Responda só JSON: {"assunto": "o que é, em até 4 palavras", "mostra": "uma frase curta com a pose e o lugar", "cabeca": true se a cabeça do animal ou da pessoa aparece claramente, false se não aparece, null se não há animal nem pessoa, "olhos": quantos olhos aparecem, "membros_estranhos": true se falta, sobra ou está torta alguma parte do corpo, "nitida": true ou false, "olha_para_camera": true ou false}"""
+Responda só JSON: {"assunto": "o que é, em até 4 palavras", "mostra": "uma frase curta com a pose e o lugar", "cabeca": true se a cabeça do animal ou da pessoa aparece claramente, false se não aparece, null se não há animal nem pessoa, "membros_estranhos": true se falta, sobra ou está torta alguma parte do corpo, "nitida": true ou false, "olha_para_camera": true ou false}"""
 
-IDEAR = """Você cria capas de vídeos curtos para o YouTube, em português do Brasil.
+IDEAR = """Você escreve a frase da capa de vídeos curtos para o YouTube, em português do Brasil.
 A NARRAÇÃO é tudo o que o vídeo diz. A capa só pode prometer o que ela entrega.
 
 NARRAÇÃO:
@@ -368,20 +368,17 @@ NARRAÇÃO:
 
 TÍTULO QUE VAI AO LADO DA CAPA: {TITULO}
 
-CENAS QUE PODEM VIRAR CAPA:
-{CENAS}
+Crie três capas, cada uma sobre um fato diferente da narração:
+{PEDIDOS}
 
-Crie três capas com ideias diferentes, uma de cada tipo:
-- "acao": o assunto em movimento, recortado sobre fundo vermelho.
-- "foco": um detalhe bem de perto, que ocupe quase a tela. Em "apontar", diga em até 3 palavras a parte visível de que a frase fala, para uma seta.
-- "explicacao": três figuras com setas, mostrando um processo. "jeito" é "gira" quando o assunto vira no ar (use uma cena), ou "sequencia" para três cenas diferentes em ordem.
-Regras do texto da capa:
-- De 2 a 5 palavras, fácil de ler em um segundo. Frase que uma pessoa diria, sem ponto final.
-- Abre uma dúvida que o título não responde. Não repita as palavras do título.
-- Cada capa fala de um fato diferente da narração e usa cena diferente das outras.
-- "prova": copie da narração, letra por letra, o pedaço que sustenta a frase.
+Para cada capa, escreva 3 frases possíveis:
+- De 2 a 4 palavras curtas, de no máximo 7 letras cada. Fala de gente, não de livro.
+- Mostra um pedaço estranho do fato e deixa a dúvida no ar. Não entrega a explicação.
+- Não repete as palavras do título.
+Exemplos de tom, de um vídeo sobre flamingo: "Isso não é joelho", "Ele nasceu cinza", "Dorme assim?".
+- "prova": copie da narração, letra por letra, o pedaço que sustenta as frases.
 {CORRIGIR}
-Responda só JSON: {"capas": [{"tipo": "acao", "texto": "...", "prova": "...", "cena": 1, "motivo": "..."}, {"tipo": "foco", "texto": "...", "prova": "...", "cena": 2, "apontar": "...", "motivo": "..."}, {"tipo": "explicacao", "texto": "...", "prova": "...", "jeito": "sequencia", "cenas": [3, 4, 5], "motivo": "..."}]}"""
+Responda só JSON: {"capas": [{"capa": 1, "cena": número da cena, "prova": "...", "frases": ["...", "...", "..."], "apontar": "parte visível do corpo que a frase cita, ou vazio"}]}"""
 
 APONTAR = """Ache nesta imagem: {PARTE}. Responda só JSON: {"box_2d": [ymin, xmin, ymax, xmax]}, de 0 a 1000. Se não aparecer, responda {"box_2d": null}."""
 
@@ -407,89 +404,157 @@ def _foto(image, side: int = 768) -> str:
     return "data:image/jpeg;base64," + base64.b64encode(data.getvalue()).decode("ascii")
 
 
-def olhar_cenas(pasta: Pasta, sem_cenas: set[int], ask=perguntar) -> list[dict]:
-    """O que cada cena mostra de verdade, visto pelo modelo. As cenas são contadas a partir de 1, como na página."""
+def medir_recorte(cut) -> dict:
+    """Quanto da cena o assunto ocupa e quanto do contorno dele está cortado pela borda da cena."""
+    from PIL import ImageStat
+
+    solid = cut.getchannel("A").point(lambda v: 255 * (v > 128))
+    box, (w, h) = solid.getbbox(), solid.size
+    if not box:
+        return {"assunto_pct": 0.0, "borda": 0.0}
+    sides = ((0, 0, 2, h), (w - 2, 0, w, h), (0, 0, w, 2), (0, h - 2, w, h))
+    touching = sum(ImageStat.Stat(solid.crop(side)).sum[0] for side in sides) / 255 / 2
+    return {"assunto_pct": round(100 * ImageStat.Stat(solid).mean[0] / 255, 1),
+            "borda": round(touching / (2 * (box[2] - box[0] + box[3] - box[1])), 3)}
+
+
+def recortar_cenas(pasta: Pasta, out: Path, sem_cenas: set[int], cortar=None) -> list[dict]:
+    """Recorta todas as cenas antes de tudo, para o modelo só receber as que rendem capa. Conta as cenas a partir de 1."""
+    if cortar is None:
+        from rembg import remove
+
+        session = _sessao()
+
+        def cortar(image):
+            return remove(image, session=session).convert("RGBA")
+
+    (out / "recortes").mkdir(parents=True, exist_ok=True)
     rows = []
     for trecho, instante in pasta.livres.items():
-        row = {"cena": trecho + 1, "trecho": trecho, "quadro": instante, "recusada": None}
+        row = {"cena": trecho + 1, "trecho": trecho, "quadro": instante, "serve": [], "recusada": None}
         rows.append(row)
         if trecho + 1 in sem_cenas:
             row["recusada"] = "proibida pelo Founder"
             continue
         try:
             image, _ = pasta.cena(row)
+            cut = cortar(image)
+            row |= medir_recorte(cut)
+            aparar(cut).save(out / "recortes" / f"{trecho}.png")
         except ValueError as error:
             row["recusada"] = str(error)
             continue
-        seen = ask(OLHAR, 0, [_foto(image)], 400)
-        row |= {k: seen.get(k) for k in ("assunto", "mostra", "cabeca", "olhos", "membros_estranhos", "nitida", "olha_para_camera")}
-        if seen.get("cabeca") is False or seen.get("nitida") is False or seen.get("membros_estranhos") is True:
-            row["recusada"] = "a IA viu: " + ", ".join(n for n, bad in (("sem cabeça", seen.get("cabeca") is False), ("sem nitidez", seen.get("nitida") is False),
-                                                                         ("corpo estranho", seen.get("membros_estranhos") is True)) if bad)
+        if row["borda"] <= BORDA_ACAO and row["assunto_pct"] >= MIN_ACAO:
+            row["serve"].append("acao")
+        if row["assunto_pct"] >= MIN_FOCO:
+            row["serve"].append("foco")
+        if not row["serve"]:
+            row["recusada"] = "assunto pequeno ou cortado na borda"
+    (out / "recortes.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     return rows
 
 
-def sugerir_capas(pasta: Pasta, titulo: str, sem_cenas: set[int] = frozenset(), ask=perguntar) -> dict:
-    """Ideias no formato de capas(), escolhidas pelo modelo local entre as cenas que passaram."""
-    seen = olhar_cenas(pasta, set(sem_cenas), ask)
-    free = {r["cena"]: r for r in seen if not r["recusada"]}
-    if len(free) < 2:
-        raise ValueError(f"só {len(free)} cena serve para capa")
-    listed = "\n".join(f"{n}. {r.get('assunto')}: {r.get('mostra')}" + (" Olha para a câmera." if r.get("olha_para_camera") else "") for n, r in free.items())
-    fix, problems = "", []
-    for turn in range(3):
-        prompt = render_template(IDEAR, {"NARRACAO": pasta.fala, "TITULO": titulo, "CENAS": listed, "CORRIGIR": fix})
-        rows = ask(prompt, .6).get("capas")
-        ideas = [dict(r) for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
-        problems = _conferir_sugestao(ideas, free, pasta.fala, titulo)
-        if not problems:
+def recortes_prontos(out: Path) -> dict:
+    from PIL import Image
+
+    path = out / "recortes.json"
+    rows = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+    return {r["quadro"]: Image.open(out / "recortes" / f"{r['trecho']}.png").convert("RGBA") for r in rows
+            if (out / "recortes" / f"{r['trecho']}.png").is_file()}
+
+
+def olhar_cenas(pasta: Pasta, rows: list[dict], ask=perguntar) -> None:
+    """O modelo olha, sem saber o tema, as maiores de cada tipo. Só recusa; quem aprova é o Founder."""
+    big = sorted((r for r in rows if not r["recusada"]), key=lambda r: -r["assunto_pct"])
+    chosen = {r["cena"] for kind in ("acao", "foco") for r in [r for r in big if kind in r["serve"]][:5]}
+    subject = _raizes(f"{pasta.fala} {pasta.dossie['roteiro'].get('tema') or ''}")
+    for count, row in enumerate((r for r in rows if r["cena"] in chosen), 1):
+        seen = ask(OLHAR, 0, [_foto(pasta.cena(row)[0])], 400)
+        row |= {k: seen.get(k) for k in ("assunto", "mostra", "cabeca", "membros_estranhos", "nitida", "olha_para_camera")}
+        bad = [name for name, wrong in (("sem cabeça", seen.get("cabeca") is False), ("sem nitidez", seen.get("nitida") is False),
+                                        ("corpo estranho", seen.get("membros_estranhos") is True),
+                                        ("outro assunto", not _raizes(str(seen.get("assunto"))) & subject)) if wrong]
+        row["recusada"] = "a IA viu: " + ", ".join(bad) if bad else None
+        if count % 4 == 0 and ask is perguntar:
+            soltar_memoria()
+    for row in rows:
+        if row["cena"] not in chosen and not row["recusada"]:
+            row["recusada"] = "não entrou nas maiores"
+
+
+def sugerir_capas(pasta: Pasta, titulo: str, rows: list[dict], prontos: dict, ask=perguntar) -> dict:
+    """Três ideias no formato de capas(). A frase só vale se couber grande na capa e passar na conferência da promessa."""
+    olhar_cenas(pasta, rows, ask)
+    lists = {kind: {r["cena"]: r for r in rows if not r["recusada"] and kind in r["serve"]} for kind in ("acao", "foco")}
+    third = "explicacao" if GIRO & set(_normal(pasta.fala).split()) else "foco"
+    lists["explicacao"] = lists["acao"]
+    kinds = ("acao", "foco", third)
+    if not lists["acao"] or len(lists["foco"]) < 1 + (third == "foco"):
+        raise ValueError(f"faltam cenas que sirvam: {len(lists['acao'])} para ação e {len(lists['foco'])} para foco")
+    what = {"acao": "o assunto inteiro, recortado, em fundo vermelho", "foco": "um detalhe bem de perto",
+            "explicacao": "o assunto repetido três vezes, girando no ar, com setas"}
+    asked = "\n".join(f"Capa {n}: {what[kind]}. Cenas que servem: " + "; ".join(
+        f"{c} ({r.get('mostra')}{', olhando para a câmera' if r.get('olha_para_camera') else ''})" for c, r in lists[kind].items()) for n, kind in enumerate(kinds, 1))
+    done: dict[int, dict] = {}
+    refused: list[str] = []
+    for _ in range(3):
+        fix = "\nEstas frases foram recusadas. Não repita o erro:\n" + "\n".join("- " + r for r in refused[-9:]) if refused else ""
+        answer = ask(render_template(IDEAR, {"NARRACAO": pasta.fala, "TITULO": titulo, "PEDIDOS": asked, "CORRIGIR": fix}), .7).get("capas")
+        waiting = []
+        for item in answer if isinstance(answer, list) else []:
+            number = item.get("capa") if isinstance(item, dict) else None
+            if number not in (1, 2, 3) or number in done:
+                continue
+            kind, scene = kinds[number - 1], item.get("cena")
+            if type(scene) is not int or scene not in lists[kind]:
+                refused.append(f"capa {number}: a cena {scene} não serve para ela")
+                continue
+            for text in item.get("frases") if isinstance(item.get("frases"), list) else []:
+                text = " ".join(str(text).split()).rstrip(".")
+                row = {"tipo": kind, "texto": text, "prova": str(item.get("prova") or ""), "quadro": lists[kind][scene]["quadro"],
+                       "trecho": lists[kind][scene]["trecho"], "apontar": str(item.get("apontar") or ""), "alvo": None}
+                problems = _conferir_frase(row, pasta, titulo, prontos)
+                if problems:
+                    refused.append(f"{text}: {'; '.join(problems)}")
+                else:
+                    waiting.append((number, row))
+        for (number, row), problem in zip(waiting, _promessa([r["texto"] for _, r in waiting], pasta.fala, ask) if waiting else []):
+            clash = any(d["texto"].lower() == row["texto"].lower() or (d["tipo"] == row["tipo"] and d["quadro"] == row["quadro"])
+                        or _normal(d["prova"]) == _normal(row["prova"]) for d in done.values())
+            if problem or clash:
+                refused.append(f"{row['texto']}: {problem or 'repete a cena ou o fato de outra capa'}")
+            elif number not in done:
+                done[number] = row
+        if len(done) == 3:
             break
-        fix = "\nA resposta anterior foi recusada. Corrija:\n" + "\n".join("- " + p for p in problems)
-    if problems:
-        raise ValueError("o modelo não chegou a três capas válidas: " + "; ".join(problems))
-    out = []
-    for idea in sorted(ideas, key=lambda i: TIPOS.index(i["tipo"])):
-        numbers = idea["cenas"] if idea.get("jeito") == "sequencia" and idea["tipo"] == "explicacao" else [_cena(idea)]
-        parts = [{"quadro": free[n]["quadro"], "trecho": free[n]["trecho"]} for n in numbers]
-        row = {"tipo": idea["tipo"], "texto": idea["texto"], "prova": idea["prova"], **parts[0], "motivo": str(idea.get("motivo") or "")[:200]}
-        if len(parts) > 1:
-            row["sequencia"] = parts
-        if idea["tipo"] == "foco" and isinstance(idea.get("apontar"), str) and idea["apontar"].strip():
-            row |= {"apontar": idea["apontar"], "alvo": _achar(pasta.cena(row)[0], idea["apontar"], ask)}
-        out.append(row)
-    return {"cenas_vistas": seen, "capas": out}
+    for line in refused:
+        print("capa recusada:", line, flush=True)
+    if len(done) < 3:
+        raise ValueError(f"passaram {len(done)} de 3 capas. Últimas recusas: " + "; ".join(refused[-4:]))
+    for row in done.values():
+        # a seta só existe quando a frase ou a prova cita a parte: olho não é coração
+        if row["tipo"] == "foco" and _raizes(row["apontar"]) and _raizes(row["apontar"]) <= _raizes(row["texto"] + " " + row["prova"]):
+            row["alvo"] = _achar(pasta.cena(row)[0], row["apontar"], ask)
+    return {"cenas_vistas": rows, "recusadas": refused, "capas": [done[n] for n in (1, 2, 3)]}
 
 
-def _cena(idea: dict):
-    value = idea.get("cena") or (idea.get("cenas") or [None])[0]
-    return value if type(value) is int else None
-
-
-def _conferir_sugestao(ideas: list[dict], free: dict, fala: str, titulo: str) -> list[str]:
-    problems, used = [], set()
-    try:
-        conferir_ideias(ideas, fala)
-    except ValueError as error:
-        problems.append(str(error))
-    for idea in ideas:
-        text, kind = str(idea.get("texto") or ""), idea.get("tipo")
-        problems += [f"'{text}': {p}" for p in exageros(text, fala)]
-        words = {w for w in _normal(text).split() if len(w) > 3}
-        if words and len(words & set(_normal(titulo).split())) * 2 > len(words):
-            problems.append(f"'{text}' repete o título")
-        numbers = [_cena(idea)]
-        if kind == "explicacao" and idea.get("jeito") == "sequencia":
-            numbers = idea.get("cenas") if isinstance(idea.get("cenas"), list) else []
-            if len(numbers) != 3 or len(set(map(str, numbers))) != 3:
-                problems.append("a sequência precisa de três cenas diferentes")
-        elif kind == "explicacao" and idea.get("jeito") != "gira":
-            problems.append("jeito da explicação precisa ser gira ou sequencia")
-        if any(type(n) is not int or n not in free for n in numbers):
-            problems.append(f"'{text}' usa cena fora da lista: {numbers}")
-        if kind != "explicacao":
-            if numbers[0] in used:
-                problems.append("ação e foco usam a mesma cena")
-            used.add(numbers[0])
+def _conferir_frase(row: dict, pasta: Pasta, titulo: str, prontos: dict) -> list[str]:
+    text = row["texto"]
+    problems = exageros(text, pasta.fala)
+    if not 2 <= len(text.split()) <= MAX_PALAVRAS:
+        problems.append(f"precisa ter de 2 a {MAX_PALAVRAS} palavras")
+    if not tem_trecho(row["prova"], pasta.fala):
+        problems.append("a prova não é um trecho da narração")
+    words = _raizes(text)
+    if words and len(words & _raizes(titulo)) * 2 > len(words):
+        problems.append("repete o título")
+    if not problems:      # monta de verdade, sem gravar, para medir a letra
+        try:
+            facts = _compor(row, pasta.cena(row)[0], thumbnail.HORIZONTAL, prontos.get(row["quadro"]))[1]
+            if facts["letra_px"] * .7 * CELULAR[0] / 1280 < MIN_LETRA_SUGESTAO:
+                problems.append("palavra comprida demais: a letra fica pequena no celular")
+        except ValueError as error:
+            problems.append(str(error))
     return problems
 
 

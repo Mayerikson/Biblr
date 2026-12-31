@@ -45,19 +45,19 @@ class Modelo:
 
     def __call__(self, prompt, temperature=0, images=None, limit=0):
         self.perguntas.append(prompt)
-        if prompt.startswith("Você escreve"):
+        if prompt.startswith("Você escreve a frase da capa"):
+            return {"capas": self.ideias.pop(0) if len(self.ideias) > 1 else self.ideias[0]}
+        if prompt.startswith("Você escreve títulos"):
             return self.escritas.pop(0) if len(self.escritas) > 1 else self.escritas[0]
         if prompt.startswith("Escreva o texto"):
             return self.textos.pop(0) if len(self.textos) > 1 else self.textos[0]
         if prompt.startswith("Você é um conferente"):
-            lines = [x.split(". ", 1) for x in prompt.split("FRASES:\n")[1].split("\n\n")[0].splitlines()]
+            lines = [x.split(" [a narração")[0].split(". ", 1) for x in prompt.split("FRASES:\n")[1].split("\n\n")[0].splitlines()]
             return {"frases": [{"numero": int(n), "cumpre": "sim", "portugues": "natural", "frase": FALAS[0], "porque": ""} | self.promessas.get(t, {}) for n, t in lines]}
         if prompt.startswith("Estes títulos"):
             return {"ordem": [2, 1], "motivo": "Abre uma dúvida."}
         if prompt.startswith("Descreva só"):
             return self.vistas.pop(0) if self.vistas else {"assunto": "polvo", "mostra": "um polvo", "cabeca": True, "nitida": True, "membros_estranhos": False}
-        if prompt.startswith("Você cria capas"):
-            return {"capas": self.ideias.pop(0) if len(self.ideias) > 1 else self.ideias[0]}
         if prompt.startswith("Ache nesta"):
             return {"box_2d": list(self.caixa) if self.caixa else None}
         return self.notas.pop(0)
@@ -72,9 +72,9 @@ def texto(descricao=DESCRICAO):
 
 
 IDEIAS = [
-    {"tipo": "foco", "texto": "Ele para ao nadar", "prova": "para de bater quando ele nada", "cena": 2, "apontar": "olho"},
-    {"tipo": "acao", "texto": "Prefere rastejar", "prova": "ele prefere rastejar", "cena": 1},
-    {"tipo": "explicacao", "texto": "Dois levam o sangue", "prova": "Dois levam o sangue", "jeito": "sequencia", "cenas": [1, 2, 3]},
+    {"capa": 1, "cena": 2, "prova": "ele prefere rastejar", "frases": ["Fundo do mar", "Rastejar?"], "apontar": ""},
+    {"capa": 2, "cena": 1, "prova": "O polvo tem três corações", "frases": ["Ele tem três"], "apontar": "três corações"},
+    {"capa": 3, "cena": 3, "prova": "para de bater quando ele nada", "frases": ["Para quando nada"], "apontar": "olho"},
 ]
 
 
@@ -127,7 +127,7 @@ def test_second_question_blocks_and_the_model_rewrites(verdict, reason):
     data = packaging.escrever_textos(dossie(), model)
     assert bad not in [t["titulo"] for t in data["titulos"]] and extra[0] in [t["titulo"] for t in data["titulos"]]
     assert any(reason in r["motivo"] and r["quem"] == "segunda pergunta" for r in data["recusados"])
-    again = [p for p in model.perguntas if p.startswith("Você escreve")][1]
+    again = [p for p in model.perguntas if p.startswith("Você escreve títulos")][1]
     assert bad in again and TITULOS[0][0] in again      # o motivo e os aprovados voltam para o modelo
 
 
@@ -135,7 +135,13 @@ def test_gives_up_after_three_rounds_with_the_reason():
     model = Modelo([resposta(TITULOS[:2])])
     with pytest.raises(ValueError, match="passaram só 2 títulos"):
         packaging.escrever_textos(dossie(), model)
-    assert sum(p.startswith("Você escreve") for p in model.perguntas) == packaging.RODADAS
+    assert sum(p.startswith("Você escreve títulos") for p in model.perguntas) == packaging.RODADAS
+
+
+def test_compound_numbers_and_missing_subject():
+    spoken = "O gato cai a noventa e sete quilômetros por hora."
+    assert not any("número" in p for p in packaging.conferir_titulo("O gato cai a 97 por hora", spoken, spoken, [], "gato"))
+    assert any("assunto" in p for p in packaging.conferir_titulo("Cai a noventa e sete por hora", spoken, spoken, [], "Como o gato cai"))
 
 
 def test_description_is_checked_sentence_by_sentence_without_redoing_titles():
@@ -143,7 +149,7 @@ def test_description_is_checked_sentence_by_sentence_without_redoing_titles():
     model = Modelo(textos=[texto(DESCRICAO + " " + false), texto()], promessas={false: {"cumpre": "nao", "porque": "inventa"}})
     data = packaging.escrever_textos(dossie(), model)
     assert data["descricao"] == DESCRICAO and any(false in r["motivo"] for r in data["recusados"])
-    assert sum(p.startswith("Você escreve") for p in model.perguntas) == 1
+    assert sum(p.startswith("Você escreve títulos") for p in model.perguntas) == 1
     with pytest.raises(ValueError, match="nenhuma descrição"):
         packaging.escrever_textos(dossie(), Modelo(textos=[texto("Curta.")]))
 
@@ -168,9 +174,15 @@ def pasta(tmp_path):
 
 
 def recorte(image):
-    cut = Image.new("RGBA", (400, 240))
-    ImageDraw.Draw(cut).ellipse((0, 0, 399, 239), fill=(220, 140, 60, 255))
+    cut = Image.new("RGBA", image.size)
+    ImageDraw.Draw(cut).ellipse((image.width * .15, image.height * .1, image.width * .85, image.height * .9), fill=(220, 140, 60, 255))
     return cut
+
+
+def sugerir(pasta, out, model, sem_cenas=frozenset(), titulo="O polvo e o sangue"):
+    folder = pacote.Pasta(pasta)
+    rows = pacote.recortar_cenas(folder, out, set(sem_cenas), recorte)
+    return pacote.sugerir_capas(folder, titulo, rows, pacote.recortes_prontos(out), model)
 
 
 def test_each_scene_gets_its_own_clean_frame(pasta):
@@ -186,21 +198,37 @@ def test_captions_that_do_not_match_the_script_give_no_frame():
     assert pacote.quadros_por_cena(["O gato cai", "e gira"], srt, [0.1, 1.2], 2) == {}
 
 
-def test_scenes_refused_by_founder_or_with_body_defect_never_reach_the_model(pasta):
+def test_scenes_refused_by_founder_or_with_body_defect_never_reach_the_covers(pasta, tmp_path):
     fine = {"assunto": "polvo", "mostra": "x", "cabeca": True, "nitida": True, "membros_estranhos": False}
-    model = Modelo(vistas=[fine, {**fine, "cabeca": False}, {**fine, "membros_estranhos": True}])
-    rows = pacote.olhar_cenas(pacote.Pasta(pasta), {1}, model)
-    assert [r["recusada"] for r in rows] == ["proibida pelo Founder", None, "a IA viu: sem cabeça", "a IA viu: corpo estranho"]
+    model = Modelo(vistas=[{**fine, "cabeca": False}, {**fine, "membros_estranhos": True}, {**fine, "assunto": "guepardo"}])
+    folder = pacote.Pasta(pasta)
+    rows = pacote.recortar_cenas(folder, tmp_path / "s", {1}, recorte)
+    assert not (tmp_path / "s/recortes/0.png").exists()
+    pacote.olhar_cenas(folder, rows, model)
+    assert [r["recusada"] for r in rows] == ["proibida pelo Founder", "a IA viu: sem cabeça", "a IA viu: corpo estranho", "a IA viu: outro assunto"]
+    assert sum(p.startswith("Descreva só") for p in model.perguntas) == 3
+    with pytest.raises(ValueError, match="faltam cenas"):
+        pacote.sugerir_capas(folder, "x", rows, {}, Modelo(vistas=[{**fine, "cabeca": False}] * 3))
+
+
+@pytest.mark.parametrize("box, serves", [((96, 36, 544, 324), ["acao", "foco"]), ((0, 0, 639, 359), ["foco"]), ((260, 140, 380, 220), []),
+                                         ((180, 80, 460, 270), ["acao"])])
+def test_only_whole_and_big_subjects_become_covers(pasta, tmp_path, box, serves):
+    def cut(image):
+        out = Image.new("RGBA", image.size)
+        ImageDraw.Draw(out).rectangle(box, fill=(200, 100, 50, 255))
+        return out
+    rows = pacote.recortar_cenas(pacote.Pasta(pasta), tmp_path / "s", set(), cut)
+    assert all(r["serve"] == serves and bool(r["recusada"]) == (not serves) for r in rows)
 
 
 def test_suggested_covers_are_built_judged_and_never_approved(pasta, tmp_path):
     out = tmp_path / "saida"
-    folder = pacote.Pasta(pasta)
-    ideas = pacote.sugerir_capas(folder, "O polvo e o sangue", set(), Modelo())["capas"]
-    assert [i["tipo"] for i in ideas] == list(pacote.TIPOS) and ideas[1]["alvo"] == [.3, .2]
-    data = pacote.capas(pasta, ideas, out, recorte)
-    assert data["capas"][2]["cenas"] == [1, 2, 3] and len(data["capas"][2]["originais"]) == 3
-    assert all((out / name).is_file() for row in data["capas"] for name in row["originais"])
+    ideas = sugerir(pasta, out, Modelo())["capas"]
+    assert [i["tipo"] for i in ideas] == list(pacote.SEM_GIRO)
+    assert ideas[1]["alvo"] == [.3, .2] and ideas[2]["alvo"] is None      # olho não está na frase nem na prova
+    data = pacote.capas(pasta, ideas, out, recorte, prontos=pacote.recortes_prontos(out))
+    assert [row["cena"] for row in data["capas"]] == [2, 1, 3] and all((out / row["original"]).is_file() for row in data["capas"])
     note = dict.fromkeys(pacote.JULGADOS, 5) | {"defeito": "", "motivo": "m"}
     data = pacote.julgar(out, "O polvo e o sangue", FALA, "modelo", Modelo(notas=[note, note | {"curiosidade": 10, "defeito": "sem um braço"}, note | {"curiosidade": 99}]))
     assert any("sem um braço" in a for a in data["capas"][1]["avisos"])
@@ -208,18 +236,28 @@ def test_suggested_covers_are_built_judged_and_never_approved(pasta, tmp_path):
     assert data["capa_recomendada"] is None and data["capa_escolhida"] is None
 
 
-@pytest.mark.parametrize("change, reason", [
-    ({"cena": 9}, "fora da lista"), ({"cena": "2"}, "fora da lista"), ({"texto": "Polvo e sangue"}, "repete o título"),
-    ({"texto": "Ele sempre para"}, "não diz 'sempre'"), ({"cena": 1}, "mesma cena"), ({"prova": "inventada"}, "não é um trecho"),
+def test_turning_story_gets_the_explanation_cover(pasta, tmp_path, monkeypatch):
+    monkeypatch.setattr(pacote, "GIRO", {"nada"})
+    assert [i["tipo"] for i in sugerir(pasta, tmp_path / "s", Modelo())["capas"]] == list(pacote.TIPOS)
+
+
+@pytest.mark.parametrize("number, change, reason", [
+    (1, {"cena": 9}, "não serve"), (1, {"cena": "2"}, "não serve"), (1, {"frases": ["Polvo e sangue"]}, "repete o título"),
+    (1, {"frases": ["Ele sempre para"]}, "não diz 'sempre'"), (3, {"cena": 1}, "repete a cena"), (1, {"prova": "inventada"}, "não é um trecho"),
+    (1, {"frases": ["Rastejar"]}, "de 2 a"), (1, {"frases": ["Rastejando devagar"]}, "letra fica pequena"),
 ])
-def test_bad_suggestion_goes_back_and_then_gives_up(pasta, change, reason):
-    bad = [{**IDEIAS[0], **change}, *IDEIAS[1:]]
-    folder, title = pacote.Pasta(pasta), "O polvo e o sangue"
+def test_bad_suggestion_goes_back_and_then_gives_up(pasta, tmp_path, number, change, reason):
+    bad = [{**i, **change} if i["capa"] == number else i for i in IDEIAS]
     model = Modelo(ideias=[bad, IDEIAS])
-    assert len(pacote.sugerir_capas(folder, title, set(), model)["capas"]) == 3
-    assert reason in [p for p in model.perguntas if p.startswith("Você cria")][1]
-    with pytest.raises(ValueError, match="não chegou a três capas"):
-        pacote.sugerir_capas(folder, title, set(), Modelo(ideias=[bad]))
+    assert len(sugerir(pasta, tmp_path / "s", model)["capas"]) == 3
+    assert reason in [p for p in model.perguntas if p.startswith("Você escreve a frase")][1]
+    with pytest.raises(ValueError, match="passaram 2 de 3 capas"):
+        sugerir(pasta, tmp_path / "s", Modelo(ideias=[bad]))
+
+
+def test_phrase_that_overpromises_is_refused(pasta, tmp_path):
+    with pytest.raises(ValueError, match="exagera"):
+        sugerir(pasta, tmp_path / "s", Modelo(promessas={"Ele tem três": {"cumpre": "exagera", "porque": "troca"}}))
 
 
 @pytest.mark.parametrize("box", [None, (0, 0, 1000, 1000), (300, 300, 100, 100), (0, 0, 2000, 10)])
@@ -239,7 +277,7 @@ def montar(pasta, capas):
 def test_rehearsal_accepts_the_package_and_only_founder_decisions_are_missing(pasta, monkeypatch):
     monkeypatch.setattr(ficha, "medir", lambda _: {"duracao_s": 5, "formato": "horizontal"})
     record = ficha.criar(pasta / "video.mp4", projeto="MVP7", metodo="motor", idioma="pt-BR", estilo_visual="fotos", voz="Thiago")
-    ideas = pacote.sugerir_capas(pacote.Pasta(pasta), "O polvo e o sangue", set(), Modelo())["capas"]
+    ideas = sugerir(pasta, pasta, Modelo())["capas"]
     _, pack = montar(pasta, pacote.capas(pasta, ideas, pasta, recorte))
     assert set(pack) == set(json.loads((ROOT / "tests/fixtures/publicar/pacote.json").read_text(encoding="utf-8")))      # nenhum campo novo
     plan = publish.ensaiar(pasta)
@@ -267,9 +305,9 @@ def test_page_shows_the_original_image_and_escapes_text(pasta):
     sys.path.insert(0, str(ROOT / "scripts"))
     import pacote as cli
 
-    ideas = pacote.sugerir_capas(pacote.Pasta(pasta), "O polvo e o sangue", set(), Modelo())["capas"]
+    ideas = sugerir(pasta, pasta, Modelo())["capas"]
     covers = pacote.capas(pasta, ideas, pasta, recorte)
     texts, pack = montar(pasta, covers)
     texts["motivo_do_primeiro"] = "<b>x</b>"
     page = cli.pagina(pasta, pack, texts, covers)
-    assert page.count("<img") == 3 + 5 and "<b>x" not in page and CREDITO in page and "Recomendado" in page
+    assert page.count("<img") == 3 + 3 and "<b>x" not in page and CREDITO in page and "Recomendado" in page
