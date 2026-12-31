@@ -1,6 +1,6 @@
 # Vídeo 2: Por que a Lua muda de forma?
 
-**RASCUNHO, sem nota do Founder.** Escrito em 31/12/2026, com o sim dele para usar gancho, sinais fixos e formato para Reels. Não inicia o passo 3, não gera voz nem vídeo. Fontes oficiais, sem material de curso.
+**Roteiro APROVADO pelo Founder em 31/12/2026.** Voz e vídeo só com o polvo no ar e o COMEÇAR PASSO 3. Escrito no mesmo dia, com o sim dele para usar gancho, sinais fixos e formato para Reels. Não inicia o passo 3, não gera voz nem vídeo. Fontes oficiais, sem material de curso.
 
 ## Falas e cenas
 
@@ -36,7 +36,7 @@ Formato de retenção: APROVADO pelo `check_retention.py`, a 120, 140 e 160 pala
 - Corte sem pulo: cenas vizinhas mudam de lugar ou de ângulo; as 3 e 4 continuam o mesmo movimento.
 - Reels e Shorts: o Oito e o que importa ficam no meio, para a versão em pé caber sem refazer.
 - Marca: logo pequeno e `@TurmadoPolvo` o tempo todo.
-- O toque do canal ainda não existe: precisa ser próprio ou com licença.
+- Toque do canal: primeira versão própria, de 1,6 s, feita por síntese, sem gravação de terceiros. Entregue ao Founder no chat; espera o veto ou o sim dele.
 - Na cena 6, a lanterna e o lado claro da bola precisam combinar. Erro de luz aqui ensina errado.
 
 ## Depois de publicado
