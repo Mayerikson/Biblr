@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        capas: ["gatoX/capa-1 gatoX/capa-2", "polvoB/capa-2 polvoB/capa-3", "polvoB/capa-1 polvoA/capa-3", "gatoA/capa-1 gatoA/capa-2", "gatoA/capa-3 gatoB/capa-1", "gatoB/capa-2 gatoB/capa-3", "gatoX/capa-3"]
+        capas: ["gatoX/capa-1", "gatoX/capa-2", "polvoB/capa-2 polvoB/capa-3", "polvoB/capa-1 polvoA/capa-3", "gatoA/capa-1 gatoA/capa-2", "gatoA/original-3 gatoB/capa-1", "gatoB/capa-2 gatoB/original-3", "gatoX/capa-3", "nova/gato-0 nova/gato-3 nova/gato-4", "nova/gato-6 nova/gato-11 nova/gato-12", "nova/polvo-2 nova/polvo-4 nova/polvo-6 nova/polvo-11", "julgar polvoB", "julgar gatoA"]
     defaults: {run: {shell: bash, working-directory: video-biblico-pipeline}}
     steps:
       - uses: actions/checkout@v5
@@ -31,4 +31,7 @@ jobs:
           python lab-aceite/fazer.py "$RUNNER_TEMP/motor-52753286676" "$RUNNER_TEMP/motor-52707366129" lab-aceite/base.json "$RUNNER_TEMP/capas"
       - run: bash scripts/studio-setup.sh llm
         env: {OLLAMA_CONTEXT_LENGTH: "8192"}
-      - run: python -u lab-aceite/olhar.py "$RUNNER_TEMP/capas" ${{ matrix.capas }}
+      - run: |
+          set -- ${{ matrix.capas }}
+          if [ "$1" = julgar ]; then python -u lab-aceite/julgar.py "$RUNNER_TEMP/capas/$2" "$RUNNER_TEMP/$([ "$2" = gatoA ] && echo motor-52753286676 || echo motor-52707366129)"
+          else python -u lab-aceite/olhar.py "$RUNNER_TEMP/capas" "$@"; fi

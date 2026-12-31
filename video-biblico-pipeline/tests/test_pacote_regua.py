@@ -17,8 +17,8 @@ GATO = POLVO | {"kind": "cat", "ears": 2, "muzzle": True, "head": [120, 500, 300
 SEM_CABECA = GATO | {"eyes": 0, "ears": 0, "muzzle": False, "head": None}
 
 
-def olhar(seen):
-    return lambda question, _: {"parts": ["eye", "nose"]} if question.startswith("List") else seen
+def olhar(seen, parts=("eye", "nose")):
+    return lambda question, _: {"parts": list(parts)} if question.startswith("List") else seen
 
 
 @pytest.fixture
@@ -28,7 +28,7 @@ def capa(tmp_path):
 
 
 @pytest.mark.parametrize("seen, situation", [
-    (POLVO, "OK"), (GATO, "OK"), ({"kind": "none"}, "SEM CORPO"), (SEM_CABECA, "DEFEITO"),
+    (POLVO, "OK"), (GATO, "OK"), ({"kind": "none"}, "SEM CORPO"), ({"kind": "none", "eyes": 2}, "DEFEITO"), (SEM_CABECA, "DEFEITO"),
     (POLVO | {"legs": 0}, "DEFEITO"), (POLVO | {"legs": 12}, "DEFEITO"),      # massa sem braço; braço a mais
     (GATO | {"legs": 0}, "OK"),                                              # rosto de perto: pata não precisa aparecer
     (None, "NÃO CONFERIDO"),
@@ -38,13 +38,27 @@ def test_body_check(capa, seen, situation):
     assert row["situacao"] == situation and bool(row["motivos"]) == (situation in ("DEFEITO", "NÃO CONFERIDO"))
 
 
-def julgada(folder, looks):
+def test_one_doubtful_look_at_the_head_is_enough_on_a_cover(capa):
+    """O caso real do teste de aceite: a IA jurou que havia cabeça, e no pedaço apontado só havia pata e pelo."""
+    looks = iter([GATO, {"parts": ["paw", "fur"]}, GATO | {"head": None}])
+    row = pacote.conferir_corpo(capa, lambda *_: next(looks))
+    assert row["situacao"] == "DEFEITO" and "cabeça" in row["motivos"][0]
+
+
+def test_explanation_cover_is_checked_in_the_original_scene(pasta, monkeypatch):  # noqa: F811
+    seen = []
+    monkeypatch.setattr(pacote, "conferir_corpo", lambda path, _: seen.append(path.name) or {"situacao": "OK", "motivos": []})
+    julgada(pasta, [], tipo="explicacao")
+    assert seen == ["original-1.jpg", "original-2.jpg", "original-3.jpg"]
+
+
+def julgada(folder, looks, tipo="foco"):
     """Três capas com medidas iguais; a segunda com a maior nota."""
     facts = {"letra_no_celular_px": 14, "assunto_pct": 30, "contraste": 8}
     rows = []
     for n in (1, 2, 3):
         Image.new("RGB", (1280, 720), (n * 60, 40, 90)).save(folder / f"capa-{n}.jpg")
-        rows.append({"capa": n, "quadro": float(n), "texto": "Sangue azul", "vetada": False, "avisos": [], "pontos": {},
+        rows.append({"capa": n, "quadro": float(n), "texto": "Sangue azul", "vetada": False, "avisos": [], "pontos": {}, "tipo": tipo, "original": f"original-{n}.jpg",
                      "horizontal": facts | {"arquivo": f"capa-{n}.jpg"}})
     mudar(folder, "capas.json", capas=rows, rodada=1)
     (folder / "recortes.json").write_text(json.dumps([{"quadro": float(n), "recusada": None} for n in (1, 2, 3)]), encoding="utf-8")

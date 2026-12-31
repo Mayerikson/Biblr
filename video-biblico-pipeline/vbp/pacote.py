@@ -598,10 +598,10 @@ def _achar(image, parte: str, ask) -> list[float] | None:
 
 
 def conferir_corpo(path: Path, ask=None) -> dict:
-    """Olha o bicho na capa pronta, com a conferência do motor. Na dúvida, elimina.
+    """Olha o bicho na capa, com a conferência do motor. Na capa, a dúvida também elimina.
 
-    Bicho de cabeça clara precisa mostrar a cabeça: isso o motor já confere. No polvo e nos outros sem cabeça clara,
-    o que diz qual é o bicho são os braços: sem eles à vista, a capa parece uma massa estranha.
+    O motor só reprova um desenho quando dois olhares concordam. Aqui basta um olhar não achar a cabeça: há outras capas.
+    No polvo e nos outros sem cabeça clara, o que diz qual é o bicho são os braços. Sem eles, a capa parece uma massa estranha.
     """
     from .motor import corpo
 
@@ -609,9 +609,23 @@ def conferir_corpo(path: Path, ask=None) -> dict:
     looks, reasons = seen["olhares"], list(seen["motivos"])
     first = looks[0] if looks else {}
     limit, clear_head = corpo.tipo(first.get("kind"))
-    if seen["situacao"] == corpo.OK and limit and limit > 2 and not clear_head and corpo._conta(first, "legs") < MIN_BRACOS:
+    if seen["situacao"] == corpo.SEM_CORPO and (corpo.tem_rosto(first) or corpo._conta(first, "legs")):
+        reasons.append("há olhos ou patas, mas a IA não reconhece o bicho")
+    elif seen["situacao"] == corpo.OK and clear_head and not _cabeca_confirmada(looks):
+        reasons.append("a cabeça não aparece com certeza")
+    elif seen["situacao"] == corpo.OK and limit and limit > 2 and not clear_head and corpo._conta(first, "legs") < MIN_BRACOS:
         reasons.append("quase não aparecem braços ou patas: não dá para reconhecer o bicho")
-    return {"situacao": corpo.DEFEITO if reasons and seen["situacao"] == corpo.OK else seen["situacao"], "motivos": reasons, "olhares": looks}
+    fell = reasons and seen["situacao"] in (corpo.OK, corpo.SEM_CORPO)
+    return {"situacao": corpo.DEFEITO if fell else seen["situacao"], "motivos": reasons, "olhares": looks}
+
+
+def _cabeca_confirmada(looks: list[dict]) -> bool:
+    """O primeiro olhar viu rosto, e o pedaço que ele apontou como cabeça tem mesmo rosto."""
+    from .motor import corpo
+
+    close = looks[1].get("perto_da_cabeca") if len(looks) > 1 and isinstance(looks[1], dict) else None
+    parts = close.get("parts") if isinstance(close, dict) else None
+    return corpo.tem_rosto(looks[0]) and isinstance(parts, list) and bool({str(p).lower().rstrip("s") for p in parts} & corpo.ROSTO)
 
 
 def ordenar_titulos(titulos: list[dict], assunto: str) -> list[dict]:
@@ -625,8 +639,9 @@ def ordenar_titulos(titulos: list[dict], assunto: str) -> list[dict]:
 
 def julgar(out: Path, titulo: str, fala: str, modelo: str, ask=perguntar, olhar=None) -> dict:
     """O modelo olha cada capa pronta, sozinha, sem ver as medidas nem outra nota. Corpo com defeito ou em dúvida elimina."""
-    from .motor import corpo
     from PIL import Image
+
+    from .motor import corpo
 
     path = out / "capas.json"
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -635,7 +650,8 @@ def julgar(out: Path, titulo: str, fala: str, modelo: str, ask=perguntar, olhar=
         with Image.open(out / row["horizontal"]["arquivo"]) as image:
             prints.append(thumbnail.fingerprint(image))
             seen = ask(render_template(JULGAR, {"TITULO": titulo, "NARRACAO": fala}), 0, [_foto(image)], 500)
-        body = conferir_corpo(out / row["horizontal"]["arquivo"], olhar)
+        # a capa de explicação repete o bicho três vezes de propósito: nela, olha a cena de onde ele saiu
+        body = conferir_corpo(out / (row["original"] if row.get("tipo") == "explicacao" else row["horizontal"]["arquivo"]), olhar)
         row["corpo"] = {k: body[k] for k in ("situacao", "motivos")}
         if body["situacao"] not in (corpo.OK, corpo.SEM_CORPO):
             row["vetada"] = True

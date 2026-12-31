@@ -23,3 +23,8 @@ for name, ideas in sets.items():
             prontos[i["quadro"]] = cut(pacote.Pasta(v).cena(i)[0])
     d = pacote.capas(v, ideas, out / name, prontos=prontos)
     print(name, [(r["capa"], r["texto"], r["horizontal"]["sha256"][:12]) for r in d["capas"]], flush=True)
+# cenas que a régua nunca viu, sem defeito, rotuladas antes da segunda tentativa
+for name, v, ids in (("gato", gato, (0, 3, 4, 6, 11, 12)), ("polvo", polvo, (2, 4, 6, 11))):
+    p = pacote.Pasta(v); (out / "nova").mkdir(exist_ok=True)
+    for n in ids:
+        p.cena({"trecho": n, "quadro": p.livres[n]})[0].save(out / "nova" / f"{name}-{n}.jpg", quality=92)
