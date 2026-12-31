@@ -2,20 +2,22 @@ name: Motor MVP 7
 
 # Três etapas, e cada uma termina e espera o Founder: prévia do tema, storyboard com todas as cenas e vídeo.
 # Entre a folha e o vídeo, "trocar" muda só as cenas que ele recusou e gera uma folha nova, que precisa de aprovação própria.
+# "criticar" confere uma folha ou um vídeo que já existe. Não aprova, não troca e não monta nada.
 # Rodar a etapa seguinte com o número da anterior é o que vale como aprovação. A parte pesada não roda sem ela.
 # Só modelos abertos em máquinas gratuitas. Sem chave, sem custo, sem assistente. Não publica: guarda um rascunho.
 
 on:
   workflow_dispatch:
     inputs:
-      etapa: {description: "previa: ver o caminho. storyboard: ver todas as cenas. trocar: mudar só as cenas ruins da folha. video: aprovar a folha e produzir", type: choice, options: [previa, storyboard, trocar, video], default: previa}
+      etapa: {description: "previa: ver o caminho. storyboard: ver todas as cenas. trocar: mudar só as cenas ruins da folha. video: aprovar a folha e produzir. criticar: conferir uma folha ou um vídeo", type: choice, options: [previa, storyboard, trocar, video, criticar], default: previa}
       tema: {description: "Tema do vídeo, em uma frase (só na prévia)", default: "Por que o polvo tem três corações?"}
-      origem: {description: "Número da execução anterior (storyboard, trocar e video)", default: ""}
+      origem: {description: "Número da execução anterior (storyboard, trocar, video e criticar)", default: ""}
       cenas: {description: "Números das cenas a trocar, com vírgula. Exemplo: 3, 7, 12 (só em trocar)", default: ""}
       pedido: {description: "Opcional: o que quer ver. Exemplo: 7: pôr do sol no mar, senão desenhar; 13: cortar (só em trocar)", default: ""}
       jeito: {description: "Jeito de contar. Mito só quando a fonte cita o erro comum (só na prévia)", type: choice, options: [misterio, mito, analogia], default: misterio}
       angulo: {description: "O seu olhar sobre o tema, em uma frase (opcional, só na prévia)", default: ""}
       um_so: {description: "Um animal só do começo ao fim (por enquanto, gato; só no storyboard)", type: boolean, default: false}
+      lacrar: {description: "Esconder o resultado do crítico até você dar a nota (só em criticar)", type: boolean, default: false}
   push:
     branches: ["lab/motor-**"]
 
@@ -23,7 +25,7 @@ permissions:
   contents: read
   actions: read      # continua a partir da execução que o Founder aprovou
 
-concurrency: {group: "motor-${{ github.ref }}-${{ inputs.etapa || 'previa' }}", cancel-in-progress: false}   # uma prévia não espera um vídeo
+concurrency: {group: "motor-${{ github.ref }}-${{ inputs.etapa || 'previa' }}${{ inputs.etapa == 'criticar' && inputs.origem || '' }}", cancel-in-progress: false}   # uma prévia não espera um vídeo
 
 env:
   ETAPA: ${{ inputs.etapa || 'previa' }}
@@ -34,6 +36,7 @@ env:
   CENAS: ${{ inputs.cenas || '' }}
   PEDIDO: ${{ inputs.pedido || '' }}
   FOLHA: ${{ inputs.etapa == 'trocar' && 'storyboard' || inputs.etapa || 'previa' }}   # a troca devolve uma folha de storyboard completa
+  LACRAR: ${{ inputs.lacrar && '--lacrar' || '' }}
   UM_SO: ${{ inputs.um_so && '--um-so' || '' }}
   ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
@@ -349,3 +352,51 @@ jobs:
       - working-directory: ${{ github.workspace }}
         env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
         run: gh release create "motor-$GITHUB_RUN_ID" --draft --title "Rascunho do motor MVP 7" --notes-file video/relatorio.md video/video.mp4 video/legendas.srt video/relatorio.md video/dossie.json video/ficha.json
+
+  criticar:
+    name: Crítico
+    if: inputs.etapa == 'criticar'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Achar a folha ou o vídeo da origem
+        id: peca
+        working-directory: ${{ github.workspace }}
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          [[ "$ORIGEM" =~ ^[0-9]+$ ]] || { echo "::error::Preencha origem com o número da execução da folha ou do vídeo."; exit 1; }
+          nomes=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ORIGEM/artifacts?per_page=100" --jq '.artifacts[] | select(.expired | not) | .name')
+          for nome in video storyboard; do
+            if grep -qx "$nome" <<< "$nomes"; then echo "nome=$nome" >> "$GITHUB_OUTPUT"; exit 0; fi
+          done
+          echo "::error::A execução $ORIGEM não tem folha nem vídeo guardado. Eles ficam por 30 dias."; exit 1
+      - uses: actions/download-artifact@v5
+        with: {name: "${{ steps.peca.outputs.nome }}", path: video-biblico-pipeline/pasta, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
+      - run: |
+          pip install -q numpy opencv-python-headless "scenedetect==0.7.4"
+          bash scripts/studio-setup.sh base llm
+        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
+      - run: |
+          python scripts/mvp7_motor.py criticar pasta --origem "$ORIGEM" $LACRAR
+          cat pasta/critica.md >> "$GITHUB_STEP_SUMMARY"
+          mkdir critica && cp pasta/critica*.* critica/
+      - uses: actions/upload-artifact@v4
+        with: {name: critica, path: video-biblico-pipeline/critica, retention-days: 30}
+
+  parecer:
+    name: Guardar o parecer do crítico
+    needs: criticar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # só este trabalho; cria um release em rascunho, visível apenas a quem tem acesso
+    steps:
+      - uses: actions/download-artifact@v5
+        with: {name: critica, path: critica}
+      - working-directory: ${{ github.workspace }}
+        env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release create "criticar-$GITHUB_RUN_ID" --draft --title "Crítico do motor MVP 7${LACRAR:+ (lacrado)}" --notes-file critica/critica.md critica/*
