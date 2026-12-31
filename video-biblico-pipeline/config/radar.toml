@@ -5,9 +5,7 @@ temas = "br-youtube-animais"
 base = "pt"                       # idioma em que o canal produz hoje
 ja_feitos = ["gato"]              # não sugerir de novo
 dias = 28                         # janela atual; a anterior tem o mesmo tamanho
-dias_pais = 7
 minimo_filmagens = 6              # abaixo disso o tema não é sugerido
-topo = 10                         # "forte" = entre os 10 primeiros dos temas naquele idioma
 sugestoes = { trazer = 2, levar = 1, aposta = 1 }   # aposta = idiomas do grupo de experimento
 
 [idiomas]

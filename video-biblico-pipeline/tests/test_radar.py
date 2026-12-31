@@ -40,17 +40,11 @@ class Wiki:
             start, end = (datetime.strptime(b[:8], "%Y%m%d").date() for b in bits[-2:])
             value = 10_000_000 if "/aggregate/" in url else self.views(bits[bits.index("per-article") + 1][:2], unquote(bits[-4]))
             return {"items": [{"timestamp": f"{start + timedelta(days=i):%Y%m%d}00", "views": value} for i in range((end - start).days + 1)]}
-        if "/top-per-country/" in url:
-            code = part.path.split("/")[-5]
-            project = next(self.cfg["idiomas"][p["idioma"]]["projeto"] for p in self.cfg["paises"] if p["codigo"] == code)
-            return {"items": [{"articles": [{"article": "Ornitorrinco", "project": project, "rank": 7}, {"article": "Pessoa_X", "project": project, "rank": 1}]}]}
         names = query["titles"].split("|")
         if query["prop"] == "langlinks":
             return {"query": {"pages": [{"title": n, "langlinks": [{"title": f"{query['lllang']}:{n}"}]} for n in names]}}
         if query["prop"] == "info":
             return {"query": {"pages": [{"title": n, "varianttitles": {"zh-tw": "TW" + n}} for n in names]}}
-        if "description" in query["prop"]:
-            return {"query": {"pages": [{"title": n, "description": "Species of mammal" if n == "Ornitorrinco" else "American actor", "pageprops": {"wikibase_item": "Q1" + n}} for n in names]}}
         return {"query": {"pages": [{"title": n, "pageprops": {"disambiguation": ""}} if n == "es:Elefante" else {"title": n} for n in names]}}
 
 
@@ -80,7 +74,7 @@ def test_radar_brings_what_is_strong_abroad_and_takes_what_is_strong_here(tmp_pa
     assert len({r["tema"] for r in data["sugestoes"]}) == len(data["sugestoes"])
     assert len(src.rows) < radar.MAX_REQUESTS and data["pedidos"]["falhas"] == 0
     page = (tmp_path / "r" / "radar.md").read_text(encoding="utf-8")
-    assert "Austrália (“en:Formiga gigante”, 500+)" in page and "Ornitorrinco" in page and "Pessoa X" not in page
+    assert "Austrália (“en:Formiga gigante”, 500+)" in page
     assert "falta a chave" in page and not (tmp_path / "r" / "youtube").exists()
 
 
@@ -98,6 +92,15 @@ def test_silent_archive_is_not_counted_as_zero_footage(tmp_path):
     data = radar.run(radar.config(), tmp_path / "a", NOW, source(), busy)
     assert data["sugestoes"] == [] and all("sem resposta" in str(v) for v in data["filmagens"].values())
     assert "Sem sugestão nesta semana" in (tmp_path / "a" / "radar.md").read_text(encoding="utf-8")
+
+
+def test_theme_that_is_strong_on_both_sides_is_not_called_weak():
+    cfg, line = radar.config(), [t["id"] for t in radar.config()["lista"] if t["id"] != "gato"]
+    here = {k: {"por_milhao": 100 - n, "mudanca": 0, "frente_aos_outros": 0} for n, k in enumerate(line)}
+    there = {**here, line[3]: here[line[3]] | {"por_milhao": 999}, line[25]: here[line[25]] | {"por_milhao": 998}}
+    rows = [r for r in radar.compare(cfg, {"pt": here, "en": there}, {}) if r["tipo"] == "trazer"]
+    assert [r["tema"] for r in rows] == [line[25]]
+    assert radar.compare(cfg, {"pt": here, "en": dict(list(there.items())[:11])}, {}) == []
 
 
 def test_ambiguous_article_is_dropped_instead_of_looking_unpopular(tmp_path):
@@ -140,19 +143,12 @@ def test_youtube_is_separate_raw_and_never_changes_the_choice(tmp_path):
 
     plain = radar.run(radar.config(), tmp_path / "a", NOW, source(), many)
     full = radar.run(radar.config(), tmp_path / "b", NOW, source(), many, KEY, get)
-    assert full["sugestoes"] == plain["sugestoes"] and len(urls) == 12 * len(full["sugestoes"]) + 2
+    assert full["sugestoes"] == plain["sugestoes"] and len(urls) == sum('/search?' in u for u in urls) + 2 <= 42
     text = (tmp_path / "b" / "radar.json").read_text(encoding="utf-8") + (tmp_path / "b" / "radar.md").read_text(encoding="utf-8")
     clips = (tmp_path / "b" / "youtube" / "youtube.html").read_text(encoding="utf-8")
     assert "98765" not in text and KEY not in text + clips
     assert "98765" in clips and "432" in clips and "<b>x" not in clips and "Apague até 2027-01-24" in clips
-    taiwan = next(u for u in urls if "regionCode=TW" in u)
-    assert "zh-Hant" in taiwan and "TWzh" in unquote(taiwan)
-
-
-@pytest.mark.parametrize("text,animal", [("Species of mammal", True), ("espécie de peixe", True), ("especie de pez", True), ("raza de perro", True),
-                                         ("American actor", False), ("family of professional wrestlers", False), ("2026 film about birds", False)])
-def test_only_animals_become_discoveries(text, animal):
-    assert bool(radar.ANIMAL.search(text)) is animal
+    assert {"BR"} < {parse_qs(urlsplit(u).query)["regionCode"][0] for u in urls if "/search?" in u}
 
 
 @pytest.mark.parametrize("name,text,found", [("アリ", "アリの巣", True), ("アリ", "アリーナ 公演", False), ("코끼리", "아기코끼리", True), ("Ant", "Giant", False), ("Ants", "ants", True), ("Leão", "leões", False)])
