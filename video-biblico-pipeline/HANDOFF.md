@@ -1,3 +1,7 @@
+## 31/12/2026 — Turma do Polvo: primeiro vídeo programado e vídeo 2 preparado (documental, em revisão)
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE · sem gasto novo. O Founder programou o polvo para 03/01/2027 às 10h. Aprovou o [roteiro da Lua](docs/produto/VIDEO-02-LUA.md) e o toque do canal; o logo é proposta. Verificado: fatos em duas páginas da NASA; `check_retention.py` PASS a 120, 140 e 160 palavras por minuto; a receita do toque recria o arquivo idêntico. NOT_RUN: suíte completa local, voz e vídeo. `independent: false`. Rollback: reverter a PR. Próxima ação: conferir no domingo se o polvo entrou no ar.
+
 ## 30/12/2026 — Ficha obrigatória em todo vídeo (em revisão)
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido do Founder para todos os projetos · R$0. Todo vídeo leva `ficha.json`; fluxo sem ela reprova no teste, rascunho não é criado e o envio LIVE é bloqueado. Guia: [FICHA-DO-VIDEO.md](docs/FICHA-DO-VIDEO.md). NOT_RUN: fluxos reais depois da mudança. Limite: vídeo feito fora dos fluxos depende do agente. `independent: false`. Rollback: reverter a PR. Próxima ação única: conferir a ficha no próximo rascunho de vídeo.

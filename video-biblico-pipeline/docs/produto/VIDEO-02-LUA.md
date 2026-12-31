@@ -35,8 +35,8 @@ Formato de retenção: APROVADO pelo `check_retention.py`, a 120, 140 e 160 pala
 - Gancho: a pergunta do título é a primeira frase. A resposta só vem na fala 7.
 - Corte sem pulo: cenas vizinhas mudam de lugar ou de ângulo; as 3 e 4 continuam o mesmo movimento.
 - Reels e Shorts: o Oito e o que importa ficam no meio, para a versão em pé caber sem refazer.
-- Marca: logo pequeno e `@TurmadoPolvo` o tempo todo.
-- Toque do canal: primeira versão própria, de 1,6 s, feita por síntese, sem gravação de terceiros. Entregue ao Founder no chat; espera o veto ou o sim dele.
+- Marca: [logo](marca/logo-turma-do-polvo.png) pequeno e `@TurmadoPolvo` o tempo todo, no canto de cima à direita. Logo: PROPOSTA, espera o veto ou o sim do Founder.
+- Toque do canal: primeira versão própria, de 1,6 s, feita por síntese, sem gravação de terceiros. **Aprovado pelo Founder em 31/12/2026.** O `.wav` não entra no repositório; [esta receita](marca/gerar_toque.py) recria o mesmo arquivo.
 - Na cena 6, a lanterna e o lado claro da bola precisam combinar. Erro de luz aqui ensina errado.
 
 ## Depois de publicado
