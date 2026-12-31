@@ -70,7 +70,28 @@ Um ensaio com um vídeo real passa pelas quatro partes, sem ninguém corrigir ar
 | Estilo | Personagem 3D | Filmagem real |
 | Escala | Depende do computador e da janela aberta | Roda no GitHub |
 
-**Decisão depois da prova (tarefa 4 do MVP7).** Comparar três e três: nota, tempo do Founder, tempo de máquina e tokens.
+**Decisão depois da prova (tarefa 4 do MVP7), com relatório comparativo obrigatório.** Quem faz é a conversa central, sem o Founder precisar pedir. Pedido dele em 30/12/2026.
+
+| O que comparar | Como |
+| --- | --- |
+| Nota geral, imagem, som e roteiro | Notas do Founder, uma para cada item |
+| Tokens do Claude | Medidos; os de construir o motor ficam separados dos de fazer cada vídeo |
+| Tempo | Horas de máquina e minutos do Founder |
+| Trabalho à mão | O que foi preciso corrigir, trocar ou refazer |
+| Custo | R$ e serviços usados |
+| O que melhorar | Uma mudança por lado, com a prova |
+
+Céu vermelho serve para os dois lados, porque já tem versão do Sandeco. Usar também gato e polvo, sem fazer vídeo novo do Sandeco. Tema diferente, voz trocada e público diferente aparecem como limite da comparação.
+
+**Dois modos de uso, a confirmar pelo relatório:**
+
+| | Sem pressa | Urgente |
+| --- | --- | --- |
+| Exemplo | Documentário para daqui a um mês | Vídeo para hoje |
+| Quem faz | Motor, em máquina gratuita, por horas ou dias | Sandeco com o Claude |
+| Gasta | Tempo | Tokens do Claude |
+| Falta | Duração longa, dividir em partes e retomar de onde parou; hoje o motor só faz cerca de 1 minuto | Conferir a licença e a escala de vídeos longos |
+
 
 - Dois dos três do motor com 4 ou mais: o motor é o principal, e o Sandeco fica para vídeo especial.
 - Menos que isso: o motor para. O Founder escolhe entre o Sandeco como principal ou a junção dos dois.
