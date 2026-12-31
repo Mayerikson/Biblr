@@ -4,22 +4,24 @@
 - LIVE: exige --live na CLI, aprovação válida, licenças registradas, ficha completa e relatório do mesmo vídeo sem falha
   crítica; envia SEMPRE como 'private' (ou agendado com publishAt).
   O agendamento usa o próprio YouTube: não precisamos de servidor/cron (ver ADR-006).
+- ENSAIO (MVP13): `ensaiar` lê a pasta do motor novo com pacote.json e mostra o que seria enviado. Não tem caminho de envio.
 - Dependências opcionais: google-api-python-client, google-auth-oauthlib (requirements-optional.txt).
 """
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
 from . import ficha
-from .assets import check_licenses
+from .asset_registry import RIGHTS
+from .assets import FORBIDDEN, check_licenses
 from .obs import StageResult
 from .state import sha256_file
 
 
-def normalize_publish_at(value: str) -> str:
+def normalize_publish_at(value: str, now: datetime | None = None) -> str:
     """Valida o agendamento: ISO 8601 com fuso, no futuro. Devolve em UTC."""
     try:
         when = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
@@ -27,7 +29,7 @@ def normalize_publish_at(value: str) -> str:
         raise StageResult("BLOCKED", f"--publicar-em inválido: '{value}' (ex.: 2027-01-05T21:00:00Z)") from exc
     if when.tzinfo is None:
         raise StageResult("BLOCKED", "--publicar-em precisa de fuso (termine com Z ou -03:00)")
-    if when <= datetime.now(timezone.utc):
+    if when <= (now or datetime.now(timezone.utc)):
         raise StageResult("BLOCKED", f"--publicar-em está no passado: {value}")
     return when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -51,10 +53,10 @@ def build_description(ep_dir: Path, text: str, credits: list[str]) -> str:
 def build_metadata(ep_dir: Path, cfg, publish_at: str | None = None) -> dict:
     script = json.loads((ep_dir / "roteiro.json").read_text(encoding="utf-8"))
     _, credits = check_licenses(ep_dir)
-    status = {"privacyStatus": cfg.get_path("publicacao.privacidade", "private"), "selfDeclaredMadeForKids": False,
+    # sempre privado, mesmo que a configuração diga outra coisa: tornar público é decisão do Founder no YouTube
+    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
               "containsSyntheticMedia": True}  # transparência: conteúdo com imagens/voz geradas por IA
     if publish_at:
-        status["privacyStatus"] = "private"
         status["publishAt"] = normalize_publish_at(publish_at)
     return {
         "snippet": {"title": script["titulo"][:100], "description": build_description(ep_dir, script["descricao_youtube"], credits),
@@ -134,3 +136,185 @@ def publish(ep_dir: Path, cfg, live: bool, publish_at: str | None = None,
     plan["video_id"] = vid
     (ep_dir / "publish_plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     return plan
+
+
+# --- MVP13, tarefa 1: ensaio da pasta do motor novo -------------------------------------------------------------------
+
+PACOTE = "biblr.pacote.v1"
+ENVIADOS = "biblr.enviados.v1"
+MAX_TITULO, MAX_DESCRICAO, MAX_TAGS = 100, 5000, 500
+BRASILIA = timezone(timedelta(hours=-3), "Brasília")  # sem horário de verão desde 2019
+DO_PACOTE = {"falta capa", "falta horario"}  # a ficha pede; aqui quem informa é o pacote
+NA_FICHA = {"falta canal": "canal não escolhido", "falta tipo_de_gancho": "tipo de gancho não informado",
+            "falta nota_do_founder": "falta a sua nota para o vídeo"}
+
+
+def _ler(path: Path, faltas: list[str]) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+    except (OSError, ValueError):
+        pass
+    faltas.append(f"{path.name} ausente ou ilegível")
+    return {}
+
+
+def _texto(value: object) -> str:
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _lista(value: object) -> list[str]:
+    return [v.strip() for v in value if _texto(v)] if isinstance(value, list) else []
+
+
+def _escolha(value: object, options: list[str]) -> str:
+    """O que o Founder escolheu, pelo número (1 em diante) ou pelo próprio texto. Vazio se não estiver na lista."""
+    if type(value) is int:
+        return options[value - 1] if 1 <= value <= len(options) else ""
+    return _texto(value) if _texto(value) in options else ""
+
+
+def direitos(dossie: dict) -> tuple[list[str], list[str], bool]:
+    """(problemas, créditos, há imagem gerada), lidos das cenas que o motor registrou no dossiê."""
+    scenes = dossie.get("cenas")
+    if not isinstance(scenes, list) or not scenes or not all(isinstance(s, dict) for s in scenes):
+        return ["dossiê sem a lista de cenas: não dá para conferir licenças"], [], False
+    problems, credits, generated = [], [], False
+    for number, scene in enumerate(scenes, 1):
+        real = scene.get("origem") == "acervo"
+        generated |= not real
+        licence, author, page = (_texto(scene.get(k)) for k in ("licenca", "autor", "pagina"))
+        if not licence or scene.get("situacao") not in RIGHTS - {"NOT_CONFIRMED"}:
+            problems.append(f"cena {number}: sem licença confirmada")
+        elif FORBIDDEN.search(licence):
+            problems.append(f"cena {number}: a licença '{licence}' proíbe uso comercial ou mudança")
+        elif real and (not page or (scene["situacao"] == "CC_BY" and not author)):
+            problems.append(f"cena {number}: falta autor ou endereço para o crédito")
+        if real:
+            line = " — ".join((_texto(scene.get("titulo"))[:90] or "sem título", author or "autor não informado", licence, page))
+            if line not in credits:
+                credits.append(line)
+    return problems, credits, generated
+
+
+def ja_enviado(sha256: str, record: dict, registro: Path | None) -> str:
+    """Motivo da recusa, ou vazio. Registro ilegível também recusa: na dúvida, não se envia duas vezes."""
+    if _texto(record.get("endereco")):
+        return f"a ficha já tem endereço de publicação: {record['endereco']}"
+    if registro is None or not registro.exists():
+        return ""
+    try:
+        data = json.loads(registro.read_text(encoding="utf-8"))
+        if data["schema"] != ENVIADOS:
+            raise ValueError("modelo desconhecido")
+        for row in data["enviados"]:
+            if row["video_sha256"] == sha256:
+                return f"este mesmo arquivo já foi enviado em {row['enviado_em']}, para o canal {row['canal']}"
+    except (OSError, ValueError, KeyError, TypeError):
+        return f"não consegui ler o registro de envios ({registro.name}); sem ele, não dá para garantir que é a primeira vez"
+    return ""
+
+
+def montar_descricao(texto: str, hashtags: list[str], creditos: list[str]) -> str:
+    """Texto aprovado, créditos que ainda não estejam nele e hashtags. Não corta nada."""
+    missing = [c for c in creditos if c not in texto]
+    tags = " ".join(t for t in ("#" + h.lstrip("#") for h in hashtags) if t not in texto.split())
+    return "\n\n".join(p for p in (texto, "Créditos:\n" + "\n".join(f"- {c}" for c in missing) if missing else "", tags) if p)
+
+
+def ensaiar(folder: Path, registro: Path | None = None, agora: datetime | None = None) -> dict:
+    """O que seria enviado e o que impede o envio. Só lê a pasta: não usa rede, não entra em conta e não envia."""
+    agora = agora or datetime.now(timezone.utc)
+    faltas: list[str] = []
+    video = folder / "video.mp4"
+    sha = sha256_file(video) if video.is_file() else ""
+    if not sha:
+        faltas.append("video.mp4 ausente")
+    pacote, dossie, record = (_ler(folder / name, faltas) for name in ("pacote.json", "dossie.json", ficha.NOME))
+    if pacote:
+        if pacote.get("schema") != PACOTE:
+            faltas.append("pacote.json de outro modelo")
+        if "youtube" not in _texto(pacote.get("plataforma")).casefold():
+            faltas.append("o pacote não é para o YouTube")
+    for name, data in (("pacote.json", pacote), ("dossie.json", dossie)):
+        if sha and data and data.get("video_sha256") != sha:
+            faltas.append(f"{name} é de outro vídeo ou versão")
+    if sha and record:
+        faltas += [NA_FICHA.get(p, f"ficha: {p}") for p in ficha.problemas(video, para_publicar=True) if p not in DO_PACOTE]
+
+    title = _escolha(pacote.get("titulo_escolhido"), _lista(pacote.get("titulos")))
+    if not title:
+        faltas.append("título não escolhido entre as opções do pacote")
+    elif len(title) > MAX_TITULO or set("<>") & set(title):
+        faltas.append(f"o YouTube não aceita este título: máximo de {MAX_TITULO} letras, sem < ou >")
+
+    cover = _escolha(pacote.get("capa_escolhida"), _lista(pacote.get("capas")))
+    if not cover:
+        faltas.append("capa não escolhida entre as opções do pacote")
+    elif Path(cover).name != cover or Path(cover).suffix.lower() not in (".png", ".jpg", ".jpeg"):
+        faltas.append(f"capa com nome ou formato inválido: {cover}")
+        cover = ""
+    elif not (folder / cover).is_file():
+        faltas.append(f"a capa escolhida não está na pasta: {cover}")
+        cover = ""
+
+    problems, credits, generated = direitos(dossie) if dossie else ([], [], False)
+    faltas += problems
+    text = _texto(pacote.get("descricao"))
+    if not text:
+        faltas.append("descrição vazia")
+    credits = list(dict.fromkeys(credits + _lista(pacote.get("creditos"))))
+    description = montar_descricao(text, _lista(pacote.get("hashtags")), credits)
+    if len(description) > MAX_DESCRICAO:
+        faltas.append(f"descrição com créditos tem {len(description)} letras; o YouTube aceita {MAX_DESCRICAO}")
+    if set("<>") & set(description):
+        faltas.append("a descrição tem < ou >, que o YouTube não aceita")
+    tags = _lista(pacote.get("palavras_chave"))
+    if sum(len(t) + 2 * (" " in t) + 1 for t in tags) - 1 > MAX_TAGS:
+        faltas.append(f"palavras-chave passam de {MAX_TAGS} letras")
+
+    kids, ai = pacote.get("infantil"), pacote.get("aviso_ia")
+    if type(kids) is not bool:
+        faltas.append("falta decidir se o vídeo é feito para crianças")
+        kids = None
+    if type(ai) is not bool:
+        faltas.append("falta decidir o aviso de IA")
+        ai = None
+    elif generated and not ai:
+        faltas.append("o vídeo tem imagem gerada por IA, mas o pacote diz que não precisa de aviso")
+
+    when = None
+    try:
+        when = normalize_publish_at(_texto(pacote.get("horario_sugerido")), agora) if pacote.get("horario_sugerido") else None
+        if when is None:
+            faltas.append("horário não definido")
+    except StageResult:
+        faltas.append(f"horário inválido, sem fuso ou no passado: {pacote.get('horario_sugerido')}")
+
+    language = _texto(pacote.get("idioma"))
+    if not language:
+        faltas.append("idioma não informado no pacote")
+    elif record.get("idioma") and record["idioma"] != language:
+        faltas.append(f"idioma do pacote ({language}) diferente do da ficha ({record['idioma']})")
+    faltas += [f"pendência do pacote: {p}" for p in _lista(pacote.get("pendencias"))]
+    if not _texto(pacote.get("aprovado_em")):
+        faltas.append("o pacote ainda não foi aprovado por você")
+
+    captions = "legendas.srt" if (folder / "legendas.srt").is_file() else None
+    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": kids, "containsSyntheticMedia": ai}
+    if when:
+        status["publishAt"] = when
+    refused = ja_enviado(sha, record, registro) if sha else ""
+    return {
+        "modo": "ENSAIO", "enviado": False, "situacao": "RECUSADO" if refused else "FALTA" if faltas else "PRONTO",
+        "recusa": refused or None, "faltas": list(dict.fromkeys(faltas)),
+        "avisos": [] if captions else ["sem legendas.srt: o vídeo iria sem legenda"],
+        "canal": _texto(record.get("canal")) or None, "video": "video.mp4" if sha else None, "video_sha256": sha or None,
+        "capa": cover or None, "legendas": captions,
+        "horario": {"utc": when, "sugerido": pacote["horario_sugerido"],
+                    "brasilia": datetime.fromisoformat(when.replace("Z", "+00:00")).astimezone(BRASILIA).isoformat()} if when else None,
+        "imagem_gerada": generated, "creditos": credits,
+        "metadata": {"snippet": {"title": title, "description": description, "tags": tags, "categoryId": "27",
+                                 "defaultLanguage": language or None, "defaultAudioLanguage": language or None}, "status": status},
+    }
