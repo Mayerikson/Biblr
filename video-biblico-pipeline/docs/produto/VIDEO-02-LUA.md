@@ -18,7 +18,7 @@
 
 ## Voz e tempos
 
-Voz Leticia gerada no plano pago (S0) em 31/12/2026: 704 letras, cerca de US$ 0,01 pelo preço de tabela. Sem nota do Founder ainda. Áudio de 57,8 s, -16,1 LUFS; não fica no repositório. Toque do canal em 3,85 s e 56,03 s.
+Voz Leticia gerada no plano pago (S0) em 31/12/2026: 704 letras, cerca de US$ 0,01 pelo preço de tabela. **Nota 4 do Founder em 31/12/2026, sem defeito apontado.** Áudio de 57,8 s, -16,1 LUFS; não fica no repositório. Toque do canal em 3,85 s e 56,03 s.
 
 | Cena | Imagem começa (s) | Imagem termina (s) | Fala começa (s) | Fala termina (s) |
 | --- | --- | --- | --- | --- |
@@ -54,6 +54,8 @@ Formato de retenção: APROVADO pelo `check_retention.py`, a 120, 140 e 160 pala
 - Marca: [logo](marca/logo-turma-do-polvo.png) pequeno e `@TurmadoPolvo` o tempo todo, no canto de cima à direita. Logo aprovado pelo Founder em 31/12/2026; serve também de foto do canal.
 - Toque do canal: primeira versão própria, de 1,6 s, feita por síntese, sem gravação de terceiros. **Aprovado pelo Founder em 31/12/2026.** O `.wav` não entra no repositório; [esta receita](marca/gerar_toque.py) recria o mesmo arquivo.
 - Na cena 6, a lanterna e o lado claro da bola precisam combinar. Erro de luz aqui ensina errado.
+
+- Capa pela régua do MVP12: ela só foi testada com gato e polvo. Conferir à parte os oito braços e o lado claro da Lua, que ela não verifica.
 
 ## Depois de publicado
 
