@@ -1,6 +1,8 @@
 # MVP14: custo-benefício
 
-**Passo 4 do [roteiro](ROTEIRO.md). Reservado, ainda não começou.** Só começa com 12 vídeos publicados, decisão no AVP e o Founder dizendo COMEÇAR PASSO 4.
+**É o controle de custos da empresa (I12 no AVP), com os tokens como item principal.** Começa em 01/01/2027, sem esperar 12 vídeos publicados, depois do merge da FD-048 no AVP. A ordem da FD-048 vale sobre a tabela de tarefas abaixo.
+
+**O que os 12 vídeos ainda decidem:** confirmar ou corrigir a regra de escolha. Até lá, ela é hipótese, feita com os nossos números e com referências do mercado, sempre com a fonte.
 
 **Pergunta que responde:** para este vídeo, qual motor e qual IA usar para chegar à nota 4 gastando menos?
 

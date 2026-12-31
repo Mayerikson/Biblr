@@ -146,7 +146,7 @@ Não crie função nova. Resultado do canal não entra no repositório, que é p
 
 ## Passo 4: baratear
 
-Escopo e texto pronto em [MVP14-CUSTO.md](MVP14-CUSTO.md). Só começa com os números do passo 3. Antes disso, seria escolher por palpite.
+Escopo e texto pronto em [MVP14-CUSTO.md](MVP14-CUSTO.md). O controle de custos começa em 01/01/2027 (FD-048, depois do merge no AVP), como apoio e sem esperar o passo 3. A regra de escolha fica provisória até os números do passo 3 confirmarem.
 
 ## Passo 5: crescer, por um caminho só
 
