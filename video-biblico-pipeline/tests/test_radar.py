@@ -51,7 +51,7 @@ class Wiki:
             return {"query": {"pages": [{"title": n, "varianttitles": {"zh-tw": "TW" + n}} for n in names]}}
         if "description" in query["prop"]:
             return {"query": {"pages": [{"title": n, "description": "Species of mammal" if n == "Ornitorrinco" else "American actor", "pageprops": {"wikibase_item": "Q1" + n}} for n in names]}}
-        return {"query": {"pages": [{"title": n} for n in names]}}
+        return {"query": {"pages": [{"title": n, "pageprops": {"disambiguation": ""}} if n == "es:Elefante" else {"title": n} for n in names]}}
 
 
 def source(down=(), trends=None):
@@ -98,6 +98,19 @@ def test_silent_archive_is_not_counted_as_zero_footage(tmp_path):
     data = radar.run(radar.config(), tmp_path / "a", NOW, source(), busy)
     assert data["sugestoes"] == [] and all("sem resposta" in str(v) for v in data["filmagens"].values())
     assert "Sem sugestão nesta semana" in (tmp_path / "a" / "radar.md").read_text(encoding="utf-8")
+
+
+def test_ambiguous_article_is_dropped_instead_of_looking_unpopular(tmp_path):
+    data = radar.run(radar.config(), tmp_path / "a", NOW, source(), many)
+    assert "es" not in data["nomes"]["elefante"] and "en" in data["nomes"]["elefante"]
+
+
+def test_general_fall_is_not_a_risk_but_falling_more_than_the_others_is():
+    cfg, view = radar.config(), {"posicao": 1, "por_milhao": 1, "mudanca": -30}
+    row = {"tipo": "trazer", "aqui": view, "la": view | {"frente_aos_outros": -2}}
+    assert radar.risks(cfg, row, 40) == []
+    row["la"]["frente_aos_outros"] = -25
+    assert "mais do que os outros" in radar.risks(cfg, row, 40)[0]
 
 
 def test_missing_sources_are_reported_and_do_not_stop_the_rest(tmp_path):

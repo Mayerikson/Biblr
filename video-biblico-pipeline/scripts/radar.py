@@ -82,6 +82,11 @@ def titles(cfg: dict, source) -> dict[str, dict[str, dict]]:
             if page.get("langlinks") and page["title"] in owner:
                 found = page["langlinks"][0]["title"]
                 out[owner[page["title"]]][code] = {"artigo": found, "nome": found}
+        rows = {row[code]["artigo"]: key for key, row in out.items() if code in row}
+        data = ask(source, f"https://{lang['projeto']}.org/w/api.php?" + urlencode({"action": "query", "format": "json", "formatversion": "2", "prop": "pageprops", "ppprop": "disambiguation", "titles": "|".join(rows)})) if rows else None
+        for page in ((data or {}).get("query") or {}).get("pages", []):
+            if page.get("title") in rows and ("disambiguation" in page.get("pageprops", {}) or page.get("missing")):
+                del out[rows[page["title"]]][code]   # "Elefante" em espanhol é uma lista de sentidos, não o animal
         if lang.get("variante"):   # escrita usada no país, por exemplo chinês tradicional
             back = {row[code]["artigo"]: row[code] for row in out.values() if code in row}
             data = ask(source, f"https://{lang['projeto']}.org/w/api.php?" + urlencode({"action": "query", "format": "json", "formatversion": "2", "prop": "info", "inprop": "varianttitles", "titles": "|".join(back)})) if back else None
@@ -109,12 +114,15 @@ def attention(cfg: dict, source, names: dict, now: datetime) -> dict[str, dict[s
             data = ask(source, f"{METRICS}/per-article/{lang['projeto']}/all-access/user/{quote(row[code]['artigo'].replace(' ', '_'), safe='')}/daily/{start:%Y%m%d}/{last:%Y%m%d}")
             new = [i["views"] for i in (data or {}).get("items", []) if i["timestamp"][:8] >= split]
             old = [i["views"] for i in (data or {}).get("items", []) if i["timestamp"][:8] < split]
-            if len(new) < size // 2:
+            if len(new) < size // 2 or statistics.median(new) < 20:
                 continue
             view = {"por_dia": statistics.median(new), "por_milhao": round(statistics.median(new) / whole * 1e6, 2), "mudanca": None}
             if len(old) >= size // 2 and statistics.median(old) >= 20:
                 view["mudanca"] = round((statistics.median(new) / statistics.median(old) - 1) * 100)
             out[code][key] = view
+        shifts = [v["mudanca"] for v in out[code].values() if v["mudanca"] is not None]
+        for view in out[code].values():   # em dezembro quase tudo cai; o que interessa é mudar mais que os outros
+            view["frente_aos_outros"] = round(view["mudanca"] - statistics.median(shifts)) if view["mudanca"] is not None else None
         for place, key in enumerate(sorted(out[code], key=lambda k: (-out[code][k]["por_milhao"], k)), 1):
             out[code][key]["posicao"] = place
     return out
@@ -150,7 +158,7 @@ def rising(cfg: dict, source, names: dict) -> tuple[dict[str, list], dict[str, s
     return hits, state
 
 
-def discoveries(cfg: dict, source, now: datetime, top: int = 200) -> list[dict]:
+def discoveries(cfg: dict, source, now: datetime, top: int = 1000) -> list[dict]:
     """Animais fora da nossa lista entre os artigos mais lidos de cada país. Alimenta a lista de temas; não é sugestão."""
     found: dict[str, dict] = {}
     for land in cfg["paises"]:
@@ -163,7 +171,7 @@ def discoveries(cfg: dict, source, now: datetime, top: int = 200) -> list[dict]:
                 if row.get("project") == project and ":" not in row["article"]:
                     title = row["article"].replace("_", " ")
                     best[title] = min(best.get(title, 9999), row["rank"])
-        todo = sorted(best, key=best.get)[:200]
+        todo = sorted(best, key=best.get)[:600]
         for at in range(0, len(todo), 50):
             data = ask(source, f"https://{project}.org/w/api.php?" + urlencode({"action": "query", "format": "json", "formatversion": "2", "prop": "description|pageprops", "ppprop": "wikibase_item", "titles": "|".join(todo[at:at + 50])}))
             for page in ((data or {}).get("query") or {}).get("pages", []):
@@ -191,7 +199,7 @@ def compare(cfg: dict, seen: dict, hits: dict) -> list[dict]:
                 if strong["posicao"] <= cfg["topo"] and value > 0:
                     rows.append({"tema": theme["id"], "tipo": kind, "idioma": code, "diferenca": value, "aqui": here, "la": there, "em_alta": hits.get(theme["id"], [])})
     # empate: primeiro quem também está em alta no Google, depois quem cresce mais no idioma forte
-    grow = lambda r: (r["aqui"] if r["tipo"] == "levar" else r["la"])["mudanca"] or 0
+    grow = lambda r: (r["aqui"] if r["tipo"] == "levar" else r["la"])["frente_aos_outros"] or 0
     return sorted(rows, key=lambda r: (-r["diferenca"], -len(r["em_alta"]), -grow(r), r["tema"], r["idioma"]))
 
 
@@ -199,12 +207,12 @@ def choose(cfg: dict, rows: list[dict], footage) -> tuple[list[dict], dict[str, 
     """Percorre a fila e fica com os primeiros que têm filmagem livre bastante. Um tema aparece uma vez."""
     themes, count, picked = {t["id"]: t for t in cfg["lista"]}, {}, []
     for kind, wanted in cfg["sugestoes"].items():
-        got = 0
-        for row in (r for r in rows if r["tipo"] == kind):
+        got, line = 0, [r for r in rows if r["tipo"] == kind]
+        for fresh, row in [(True, r) for r in line] + [(False, r) for r in line]:   # primeiro um idioma de cada
             if got == wanted:
                 break
             key = row["tema"]
-            if key in {p["tema"] for p in picked}:
+            if key in {p["tema"] for p in picked} or fresh and row["idioma"] in {p["idioma"] for p in picked if p["tipo"] == kind}:
                 continue
             if key not in count:
                 try:
@@ -222,8 +230,8 @@ def risks(cfg: dict, row: dict, footage: int) -> list[str]:
     if footage < 2 * cfg["minimo_filmagens"]:
         out.append(f"Pouca filmagem livre: {footage}.")
     strong = row["aqui"] if row["tipo"] == "levar" else row["la"]
-    if (strong["mudanca"] or 0) <= -20:
-        out.append(f"O interesse caiu {-strong['mudanca']}% no último mês.")
+    if (strong["frente_aos_outros"] or 0) <= -20:
+        out.append("Perdeu interesse mais do que os outros temas no último mês.")
     if (strong["mudanca"] or 0) >= 100:
         out.append("Subiu muito de repente. Pode ser notícia passageira.")
     if row["tipo"] == "levar":
@@ -261,11 +269,12 @@ def page(cfg: dict, data: dict) -> str:
             "- A ordem é uma proposta e ainda não foi conferida com resultados nossos.", "",
             "## Cobertura", "", *[f"- **{lands[c]}:** Google Trends, {s}." for c, s in data["trends"].items()],
             *[f"- **{langs[c]}:** {data['temas_comparados'].get(c, 0)} de {len(cfg['lista'])} temas com dado na Wikipédia." for c in cfg["idiomas"]],
+            *([f"- **Sem resposta do acervo, fora da escolha:** {', '.join(quiet)}."] if (quiet := sorted(k for k, v in data["filmagens"].items() if not isinstance(v, int))) else []),
             f"- **YouTube:** {data['youtube']}.", f"- **Pedidos:** {data['pedidos']['ok']} com resposta, {data['pedidos']['falhas']} sem resposta, em {data['minutos']} minutos. Custo: R$ 0. Nenhuma IA usada.", ""]
     return "\n".join(out)
 
 
-def videos(cfg: dict, picked: list[dict], names: dict, now: datetime, key: str, get=youtube.http_get) -> dict:
+def videos(cfg: dict, picked: list[dict], names: dict, now: datetime, key: str, get=youtube.http_get, pause: float = 3.0) -> dict:
     """Vídeos recentes dos temas sugeridos, por país, como o YouTube devolve."""
     lands = cfg["paises"]
     api, opt = youtube.Api(key, len(lands) * len(picked), 20, get), cfg["youtube"]
@@ -279,6 +288,7 @@ def videos(cfg: dict, picked: list[dict], names: dict, now: datetime, key: str, 
                     continue
                 query = f"{name['nome']} {cfg['idiomas'][land['idioma']]['busca']}"
                 lang = cfg["idiomas"][land["idioma"]].get("variante", land["idioma"])
+                time.sleep(pause if get is youtube.http_get else 0)   # o YouTube recusa buscas em rajada
                 items = api.call("search", part="id", type="video", fields="items(id/videoId)", maxResults=opt["videos"], regionCode=land["codigo"],
                                  relevanceLanguage="zh-Hant" if lang == "zh-tw" else lang, safeSearch="moderate", order="viewCount", publishedAfter=since, q=query)
                 found.append({"tema": row["tema"], "pais": land["codigo"], "consulta": query, "videos": [i["id"]["videoId"] for i in items if i.get("id", {}).get("videoId")]})
@@ -319,10 +329,10 @@ def run(cfg: dict, folder: Path, now: datetime, source=None, footage=None, key: 
         source = market.Recorder(MAX_REQUESTS)
     if footage is None:
         from vbp.motor.cenas import commons, patience
-        patience["resta"] = 240.0   # o motor aceita esperar 25 minutos pelo acervo; o radar, 4
+        patience["resta"] = 480.0   # o motor aceita esperar 25 minutos pelo acervo; o radar, 8
 
         def footage(*args):
-            time.sleep(1)
+            time.sleep(2)
             return commons(*args)
     began, step = time.monotonic(), lambda what: print(f"[{time.monotonic() - began:5.0f} s] {what}: {len(source.rows)} pedidos", file=sys.stderr, flush=True)
     names = titles(cfg, source)
