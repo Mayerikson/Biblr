@@ -4,7 +4,7 @@
     python scripts/radar.py --saida PASTA --confirm-network     # PASTA nova
 
 Compara a posição de cada tema na Wikipédia de cada idioma, vê o que está em alta em cada país, conta a filmagem livre
-e sugere três temas, com motivo e risco. Reusa o gravador de market_signals.py, a leitura do Google Trends, a busca do
+e sugere três temas seguros e uma aposta, com motivo e risco. Reusa o gravador de market_signals.py, a leitura do Google Trends, a busca do
 motor no Wikimedia Commons e youtube_signals.py. Falta de dado aparece como falta, nunca como zero.
 
 O YouTube é opcional (YOUTUBE_API_KEY). Fica em arquivo separado e não entra na escolha: a política da API proíbe
@@ -42,9 +42,9 @@ market = youtube.market_signals
 trends = market.trend_intelligence
 
 METRICS = "https://wikimedia.org/api/rest_v1/metrics/pageviews"
-MAX_REQUESTS = 400
+MAX_REQUESTS = 650
 ANIMAL = re.compile(r"\b(species|genus|family|order|breed|mammal|bird|fish|insect|reptile|amphibian|dinosaur|esp[eé]cies?|g[eé]nero|familia|família|ordem|orden|ra[çz]a|mam[ií]fero|ave|peixe|pez|inse[c]?to|r[eé]ptil)\b.*"
-                    r"\b(animals?|mammals?|birds?|fish(es)?|insects?|reptiles?|amphibians?|cats?|dogs?|sharks?|whales?|snakes?|spiders?|dinosaurs?|cephalopods?|primates?|rodents?|animais|animal(es)?|mam[ií]feros?|aves?|peixes?|pez|peces|insetos?|insectos?|r[eé]p?teis|reptil(es)?|felinos?|c[ãa][ne][sio]*|perros?|gatos?|serpentes?|aranhas?|arañas?|tubar[õo]es|tiburones)\b|物種|物种|動物|动物", re.I)
+                    r"\b(animals?|mammals?|birds?|fish(es)?|insects?|reptiles?|amphibians?|cats?|dogs?|sharks?|whales?|snakes?|spiders?|dinosaurs?|cephalopods?|primates?|rodents?|animais|animal(es)?|mam[ií]feros?|aves?|peixes?|pez|peces|insetos?|insectos?|r[eé]p?teis|reptil(es)?|felinos?|c[ãa][ne][sio]*|perros?|gatos?|serpentes?|aranhas?|arañas?|tubar[õo]es|tiburones)\b|物種|物种|動物|动物|哺乳類|鳥類|魚類|동물|포유류|조류|어류|hayvan|memeli|kuş tür|balık tür|hewan|mamalia|spesies (?:burung|ikan)", re.I)
 
 
 def config(path: Path | None = None) -> dict:
@@ -120,6 +120,15 @@ def attention(cfg: dict, source, names: dict, now: datetime) -> dict[str, dict[s
     return out
 
 
+def word(name: str) -> str:
+    """Chinês, japonês e coreano não separam palavras com espaço. Em katakana, アリ (formiga) não pode achar アリーナ (arena)."""
+    if re.fullmatch(r"[ァ-ヶー]+", name):
+        return rf"(?<![ァ-ヶー]){re.escape(name)}(?![ァ-ヶー])"
+    if re.search(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]", name):
+        return re.escape(name)
+    return rf"(?<!\w){re.escape(name)}(?:s|es)?(?!\w)"
+
+
 def rising(cfg: dict, source, names: dict) -> tuple[dict[str, list], dict[str, str]]:
     """Buscas em alta no Google, por país, que citam um tema da lista."""
     hits, state = {}, {}
@@ -134,7 +143,7 @@ def rising(cfg: dict, source, names: dict) -> tuple[dict[str, list], dict[str, s
             name = (row.get(land["idioma"]) or {}).get("nome", "")
             if len(name) < 2:
                 continue
-            mark = re.escape(name) if land["idioma"] == "zh" else rf"(?<!\w){re.escape(name)}(?:s|es)?(?!\w)"
+            mark = word(name)
             for item in rows:
                 if re.search(mark, item["title"], re.I):
                     hits.setdefault(key, []).append({"pais": land["codigo"], "busca": item["title"], "volume": item["traffic_label"]})
@@ -177,11 +186,12 @@ def compare(cfg: dict, seen: dict, hits: dict) -> list[dict]:
             if code == base or not there:
                 continue
             gap = here["posicao"] - there["posicao"]
-            for kind, strong, value in (("trazer", there, gap), ("levar", here, -gap)):
+            bet = cfg["idiomas"][code].get("grupo") == "aposta"
+            for kind, strong, value in ((("aposta", there, gap),) if bet else (("trazer", there, gap), ("levar", here, -gap))):
                 if strong["posicao"] <= cfg["topo"] and value > 0:
                     rows.append({"tema": theme["id"], "tipo": kind, "idioma": code, "diferenca": value, "aqui": here, "la": there, "em_alta": hits.get(theme["id"], [])})
     # empate: primeiro quem também está em alta no Google, depois quem cresce mais no idioma forte
-    grow = lambda r: (r["la"] if r["tipo"] == "trazer" else r["aqui"])["mudanca"] or 0
+    grow = lambda r: (r["aqui"] if r["tipo"] == "levar" else r["la"])["mudanca"] or 0
     return sorted(rows, key=lambda r: (-r["diferenca"], -len(r["em_alta"]), -grow(r), r["tema"], r["idioma"]))
 
 
@@ -211,7 +221,7 @@ def risks(cfg: dict, row: dict, footage: int) -> list[str]:
     out = []
     if footage < 2 * cfg["minimo_filmagens"]:
         out.append(f"Pouca filmagem livre: {footage}.")
-    strong = row["la"] if row["tipo"] == "trazer" else row["aqui"]
+    strong = row["aqui"] if row["tipo"] == "levar" else row["la"]
     if (strong["mudanca"] or 0) <= -20:
         out.append(f"O interesse caiu {-strong['mudanca']}% no último mês.")
     if (strong["mudanca"] or 0) >= 100:
@@ -230,8 +240,8 @@ def page(cfg: dict, data: dict) -> str:
         out += ["**Sem sugestão nesta semana.** Faltou dado ou nenhum tema passou nas regras. Veja a cobertura no fim.", ""]
     for n, row in enumerate(data["sugestoes"], 1):
         there, total = langs[row["idioma"]], data["temas_comparados"]
-        head = f"Forte em {there}, fraco em {langs[cfg['base']]}: **fazer em {langs[cfg['base']]}**" if row["tipo"] == "trazer" else f"Forte em {langs[cfg['base']]}, fraco em {there}: **testar uma versão em {there}**"
-        out += [f"## {n}. {row['nome'][0].upper() + row['nome'][1:]}", "", head + ".", "",
+        head = f"Forte em {there}, fraco em {langs[cfg['base']]}: **fazer em {langs[cfg['base']]}**" if row["tipo"] != "levar" else f"Forte em {langs[cfg['base']]}, fraco em {there}: **testar uma versão em {there}**"
+        out += [f"## {n}. {'Aposta: ' if row['tipo'] == 'aposta' else ''}{row['nome'][0].upper() + row['nome'][1:]}", "", head + ".", "",
                 f"- **Lá ({there}):** {row['la']['posicao']}º entre {total[row['idioma']]} temas. {change(row['la'])}.",
                 f"- **Aqui ({langs[cfg['base']]}):** {row['aqui']['posicao']}º entre {total[cfg['base']]} temas. {change(row['aqui'])}.",
                 "- **Em alta no Google hoje:** " + ("; ".join(f"{lands[h['pais']]} (“{h['busca']}”, {h['volume'] or 'volume não informado'})" for h in row["em_alta"]) or "não apareceu") + ".",
@@ -251,7 +261,7 @@ def page(cfg: dict, data: dict) -> str:
             "- A ordem é uma proposta e ainda não foi conferida com resultados nossos.", "",
             "## Cobertura", "", *[f"- **{lands[c]}:** Google Trends, {s}." for c, s in data["trends"].items()],
             *[f"- **{langs[c]}:** {data['temas_comparados'].get(c, 0)} de {len(cfg['lista'])} temas com dado na Wikipédia." for c in cfg["idiomas"]],
-            f"- **YouTube:** {data['youtube']}.", f"- **Pedidos:** {data['pedidos']['ok']} com resposta, {data['pedidos']['falhas']} sem resposta. Custo: R$ 0. Nenhuma IA usada.", ""]
+            f"- **YouTube:** {data['youtube']}.", f"- **Pedidos:** {data['pedidos']['ok']} com resposta, {data['pedidos']['falhas']} sem resposta, em {data['minutos']} minutos. Custo: R$ 0. Nenhuma IA usada.", ""]
     return "\n".join(out)
 
 
@@ -308,20 +318,28 @@ def run(cfg: dict, folder: Path, now: datetime, source=None, footage=None, key: 
     if source is None:
         source = market.Recorder(MAX_REQUESTS)
     if footage is None:
-        from vbp.motor.cenas import commons
+        from vbp.motor.cenas import commons, patience
+        patience["resta"] = 240.0   # o motor aceita esperar 25 minutos pelo acervo; o radar, 4
 
         def footage(*args):
             time.sleep(1)
             return commons(*args)
+    began, step = time.monotonic(), lambda what: print(f"[{time.monotonic() - began:5.0f} s] {what}: {len(source.rows)} pedidos", file=sys.stderr, flush=True)
     names = titles(cfg, source)
+    step("nomes")
     seen = attention(cfg, source, names, now)
+    step("Wikipédia")
     hits, state = rising(cfg, source, names)
+    step("Google Trends")
     found = discoveries(cfg, source, now)
+    step("mais lidos por país")
     ours = {v["artigo"].casefold() for row in names.values() for v in row.values()}
     picked, count = choose(cfg, compare(cfg, seen, hits), footage)
+    step("filmagens")
     data = {"versao": 1, "data": now.date().isoformat(), "sugestoes": picked, "descobertas": [r for r in found if r["nome"].casefold() not in ours], "trends": state,
             "temas_comparados": {k: len(v) for k, v in seen.items()}, "posicoes": seen, "nomes": names, "filmagens": count,
             "pedidos": {"ok": sum(r["status"] == "OK" for r in source.rows), "falhas": sum(r["status"] != "OK" for r in source.rows)},
+            "minutos": round((time.monotonic() - began) / 60, 1),
             "falhas": sorted({f"{r['url'].split('/')[2]}: {r['status']}" for r in source.rows if r["status"] != "OK"})}
     folder.mkdir(parents=True)
     if key and picked:

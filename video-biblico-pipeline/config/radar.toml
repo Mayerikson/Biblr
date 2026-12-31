@@ -1,4 +1,5 @@
-# Radar de temas: países, idiomas e regras. Aprovado pelo Founder em 30/12/2026, com Taiwan, Austrália e Reino Unido.
+# Radar de temas: países, idiomas e regras. Aprovado pelo Founder em 30/12/2026, com Taiwan, Austrália, Reino Unido, Japão,
+# Coreia do Sul, Turquia e Indonésia. Estratégia dele: ir no seguro e experimentar nos outros.
 # Os temas vêm de config/mercados/<temas>.toml. O radar compara idiomas pela Wikipédia e países pelas buscas em alta.
 temas = "br-youtube-animais"
 base = "pt"                       # idioma em que o canal produz hoje
@@ -7,13 +8,17 @@ dias = 28                         # janela atual; a anterior tem o mesmo tamanho
 dias_pais = 7
 minimo_filmagens = 6              # abaixo disso o tema não é sugerido
 topo = 10                         # "forte" = entre os 10 primeiros dos temas naquele idioma
-sugestoes = { trazer = 2, levar = 1 }
+sugestoes = { trazer = 2, levar = 1, aposta = 1 }   # aposta = idiomas do grupo de experimento
 
 [idiomas]
 pt = { nome = "português", projeto = "pt.wikipedia", busca = "curiosidades" }
 en = { nome = "inglês", projeto = "en.wikipedia", busca = "facts" }
 es = { nome = "espanhol", projeto = "es.wikipedia", busca = "curiosidades" }
 zh = { nome = "chinês", projeto = "zh.wikipedia", busca = "知識", variante = "zh-tw" }
+ja = { nome = "japonês", projeto = "ja.wikipedia", busca = "豆知識", grupo = "aposta" }
+ko = { nome = "coreano", projeto = "ko.wikipedia", busca = "상식", grupo = "aposta" }
+tr = { nome = "turco", projeto = "tr.wikipedia", busca = "ilginç bilgiler", grupo = "aposta" }
+id = { nome = "indonésio", projeto = "id.wikipedia", busca = "fakta unik", grupo = "aposta" }
 
 [[paises]]
 codigo = "BR"
@@ -54,6 +59,26 @@ idioma = "es"
 codigo = "TW"
 nome = "Taiwan"
 idioma = "zh"
+
+[[paises]]
+codigo = "JP"
+nome = "Japão"
+idioma = "ja"
+
+[[paises]]
+codigo = "KR"
+nome = "Coreia do Sul"
+idioma = "ko"
+
+[[paises]]
+codigo = "TR"
+nome = "Turquia"
+idioma = "tr"
+
+[[paises]]
+codigo = "ID"
+nome = "Indonésia"
+idioma = "id"
 
 [youtube]                         # só roda com a chave; mostra os dados como vieram, sem conta própria
 videos = 5

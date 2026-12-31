@@ -25,6 +25,8 @@ class Wiki:
         place, last = self.order.index(title.split(":")[-1]), len(self.order)
         if title.endswith("Formiga"):
             return 50 if project == "pt" else 9000
+        if title.endswith("Morcego"):   # forte só no grupo de aposta
+            return 8000 if project in ("ko", "ja", "tr", "id") else 60
         if title.endswith("Leão"):
             return 9000 if project == "pt" else 50
         return 1000 + 10 * (last - place)
@@ -73,6 +75,8 @@ def test_radar_brings_what_is_strong_abroad_and_takes_what_is_strong_here(tmp_pa
     first = data["sugestoes"][0]
     assert (first["tema"], first["tipo"], first["la"]["posicao"], first["aqui"]["posicao"]) == ("formiga", "trazer", 1, 30)
     assert [r["tema"] for r in data["sugestoes"] if r["tipo"] == "levar"] == ["leao"]
+    bets = [r for r in data["sugestoes"] if r["tipo"] == "aposta"]
+    assert [r["tema"] for r in bets] == ["morcego"] and radar.config()["idiomas"][bets[0]["idioma"]]["grupo"] == "aposta"
     assert len({r["tema"] for r in data["sugestoes"]}) == len(data["sugestoes"])
     assert len(src.rows) < radar.MAX_REQUESTS and data["pedidos"]["falhas"] == 0
     page = (tmp_path / "r" / "radar.md").read_text(encoding="utf-8")
@@ -123,7 +127,7 @@ def test_youtube_is_separate_raw_and_never_changes_the_choice(tmp_path):
 
     plain = radar.run(radar.config(), tmp_path / "a", NOW, source(), many)
     full = radar.run(radar.config(), tmp_path / "b", NOW, source(), many, KEY, get)
-    assert full["sugestoes"] == plain["sugestoes"] and len(urls) == 8 * len(full["sugestoes"]) + 2
+    assert full["sugestoes"] == plain["sugestoes"] and len(urls) == 12 * len(full["sugestoes"]) + 2
     text = (tmp_path / "b" / "radar.json").read_text(encoding="utf-8") + (tmp_path / "b" / "radar.md").read_text(encoding="utf-8")
     clips = (tmp_path / "b" / "youtube" / "youtube.html").read_text(encoding="utf-8")
     assert "98765" not in text and KEY not in text + clips
@@ -136,6 +140,11 @@ def test_youtube_is_separate_raw_and_never_changes_the_choice(tmp_path):
                                          ("American actor", False), ("family of professional wrestlers", False), ("2026 film about birds", False)])
 def test_only_animals_become_discoveries(text, animal):
     assert bool(radar.ANIMAL.search(text)) is animal
+
+
+@pytest.mark.parametrize("name,text,found", [("アリ", "アリの巣", True), ("アリ", "アリーナ 公演", False), ("코끼리", "아기코끼리", True), ("Ant", "Giant", False), ("Ants", "ants", True), ("Leão", "leões", False)])
+def test_names_match_whole_words_in_each_script(name, text, found):
+    assert bool(radar.re.search(radar.word(name), text, radar.re.I)) is found
 
 
 def test_network_needs_explicit_permission_and_a_new_folder(tmp_path):
