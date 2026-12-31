@@ -39,3 +39,80 @@ Mudar o vídeo, enviar para plataforma, ler resultado e fazer outro idioma. O ca
 - Internet: regras atuais do YouTube para capa, título, capa de Shorts, aviso de IA e conteúdo infantil; modelo gratuito para português que possa ser usado comercialmente.
 
 **Parar se:** duas rodadas de capas ficarem abaixo de 4.
+
+## Tarefa 1: capas, aceita em 31/12/2026
+
+O Founder escolheu a capa 2 do gato, nota 4. As capas 1 e 3 ficaram sem nota. O gosto pessoal dele por gatos não é regra.
+
+**Como fazer as três capas de uma pasta**, com o recorte instalado (`pip install "rembg[cpu]"`):
+
+```bash
+python scripts/pacote.py quadros PASTA
+python scripts/pacote.py capas PASTA ideias.json --saida SAIDA
+```
+
+O primeiro comando lista os instantes sem legenda gravada. O segundo grava `capa-1` a `capa-3`, deitadas e em pé, `folha-celular.png` e `capas.json`, pontua e recomenda uma. Se o Founder não quiser a recomendada, `python scripts/pacote.py vetar SAIDA 2` passa para a próxima. Exemplo de ideia, usada no gato:
+
+```json
+{"julgado_por": "Claude, depois de ver a nota do Founder e os totais da auditoria (não foi às cegas)",
+ "capas": [
+  {"tipo": "acao", "texto": "Nunca cai de cara?", "prova": "Gatos quase nunca caem de cara no chão", "quadro": 2.867, "trecho": 1, "julgamento": {"composicao": 8, "complementa_titulo": 8, "curiosidade": 6, "diferente": 6, "publico": 7}, "motivo": "Um gato só, bem separado do fundo; a pergunta é meio conhecida."},
+  {"tipo": "foco", "texto": "Tem um sensor aqui", "prova": "Eles usam a visão e o ouvido interno para se guiar", "quadro": 7.033, "trecho": 2, "alvo": [0.26, 0.17], "julgamento": {"composicao": 9, "complementa_titulo": 8, "curiosidade": 8, "diferente": 4, "publico": 8}, "motivo": "Rosto e seta no mesmo ponto; \"sensor\" abre uma dúvida. Rosto de perto é comum em vídeo de gato."},
+  {"tipo": "explicacao", "texto": "Gira no ar", "prova": "um reflexo instintivo para girar o corpo no ar", "quadro": 2.867, "trecho": 1, "julgamento": {"composicao": 5, "complementa_titulo": 5, "curiosidade": 4, "diferente": 7, "publico": 7}, "motivo": "Três figuras dividem a atenção e a frase já entrega a resposta; o desenho do giro é menos comum."}
+]}
+```
+
+**Bloqueia:** prova que não está na narração, cena sem licença, quadro com legenda, texto repetido e palavra que não cabe. **Avisa:** contraste baixo, letra pequena no celular, capa parecida e texto sob o selo de duração.
+
+**Pontos: o sistema recomenda, o Founder só veta**
+
+São os sete critérios de [MVP2-THUMBNAIL-FIRST](../checkpoints/MVP2-THUMBNAIL-FIRST-2026-12-22.md). Os pontos não preveem clique: quem prova é o CTR do MVP13.
+
+| Critério | Vale | Medido pelo código | Julgado, nota de 0 a 10 |
+| --- | --- | --- | --- |
+| Leitura | 20 | 20: altura da letra na capa pequena | |
+| Composição | 20 | 10: quanto da capa o maior assunto ocupa | 10 |
+| Complementa o título | 15 | 5: não repete as palavras do título | 10 |
+| Curiosidade | 15 | | 15 |
+| Diferente | 10 | 5: distância entre as três | 5: em relação ao que é comum |
+| Contraste e letra | 10 | 10: contraste | |
+| Público | 10 | | 10 |
+
+Sem o julgamento, sai só a parte medida (até 50) e nenhuma capa é recomendada. Concorrentes não foram consultados.
+
+| Capa do gato | Medido | Julgado | Total | Auditoria central |
+| --- | --- | --- | --- | --- |
+| 1, Nunca cai de cara? | 37,8 | 35,0 | 72,8 | 77 |
+| **2, Tem um sensor aqui** | 41,4 | 39,0 | **80,4** | 89 |
+| 3, Gira no ar | 36,5 | 26,5 | 63,0 | 69 |
+
+A ordem é a mesma, mas isso não é prova independente: quem julgou já conhecia a nota do Founder e os totais da auditoria. A parte medida, sozinha, também põe a capa 2 na frente.
+
+**Hipótese a testar no MVP13, não regra:** capa com assunto grande, olhando para a câmera, tem CTR maior. Veio de uma capa só.
+
+**Aproveitado dos registros de 21/12**
+
+- [MVP2-VISUAL-THUMBNAIL-KNOWLEDGE](../checkpoints/MVP2-VISUAL-THUMBNAIL-KNOWLEDGE-2026-12-21.md), no Biblr: separar medido, julgado e hipótese, e não ligar desenho a CTR sem experimento.
+- `VISUAL-THUMBNAIL-2026-12-21`, no AVP: letra licenciada e com acento (F04), contraste medido (F05), conferência em tamanho pequeno (F11) e licença de cada imagem (F14). Cor como efeito garantido (F06) ficou de fora.
+
+**Limites**
+
+- Ideias, frases, quadro e alvo foram escolhidos pelo Claude. **O MVP12 só fecha quando um modelo gratuito escolher frase e quadro, e julgar os pontos, sem o Claude.**
+- A trava confere se a prova existe na narração, não se o texto da capa diz a mesma coisa. Isso é do Founder.
+- A ideia 3 só serve quando há movimento para explicar. No farol ela ficou fraca.
+- O recorte cabe na máquina gratuita do GitHub, um vídeo por vez. [Medido em 31/12](https://github.com/Mayerikson/Biblr/actions/runs/52894504387): 7,2 GB dos 16 GB, 31 s para as três capas e 2 min 11 s ao todo. Sem o ajuste de memória, o mesmo recorte chegou a 12,5 GB em outra máquina.
+- O modelo é o BiRefNet, versão leve (MIT; o autor permite uso comercial dos pesos); o padrão do `rembg` não permite. O menor testado, ISNet, usou 1 GB, mas cortou o rabo do gato e o arquivo do modelo não tem licença comercial clara.
+- O vídeo testado é deitado. A capa em pé é teste de formato, porque Shorts pede vídeo em pé ou quadrado.
+
+**Procurado antes de criar (FD-035), por palavra-chave**
+
+| Onde | Achado | Decisão |
+| --- | --- | --- |
+| MVP2, `docs/checkpoints/MVP2-THUMBNAIL-FIRST-2026-12-22.md` | Prévia pequena e área livre para o selo de duração | Reaproveitado |
+| MVP3, `docs/mvp3/sessions/SESSION-04-EDITORIAL.md` | Três ideias diferentes e capa que não repete o título | Regras reaproveitadas; os desenhos são do mapa de Abraão |
+| MVP4, `labs/mvp4/kaggle_flux_kernel.py`, só na branch `lab/animar-farol-001` | Cria imagem nova no Kaggle | Não usado: o quadro do vídeo bastou |
+| MVP2, `vbp/asset_preparation.py` | Aplica máscara pronta, não recorta | Não usado |
+| 48 PRs do Biblr fechadas sem merge | #206 pede registrar a hipótese da capa e o CTR | Fica para o MVP13 |
+| 6 PRs do AVP fechadas sem merge | Nada sobre capa | Nada |
+| ICS | Só orientação para criativos e definição de CTR | Nada a reaproveitar |
+| PIA | Nada sobre capa | Nada |

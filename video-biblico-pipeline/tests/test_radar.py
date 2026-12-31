@@ -160,3 +160,54 @@ def test_names_match_whole_words_in_each_script(name, text, found):
 def test_network_needs_explicit_permission_and_a_new_folder(tmp_path):
     assert radar.main(["--saida", str(tmp_path / "x")]) == 2
     assert radar.main(["--saida", str(tmp_path), "--confirm-network"]) == 2
+
+
+FIELDS = ["schema", "tema", "idioma", "pais", "publico", "infantil", "motivo", "provas", "filmagens_livres", "risco", "origem", "escolhido_em"]
+
+
+def saved_owl():
+    """Recorte da execução 52872556111: coruja para o português e elefante para o espanhol."""
+    view = {"por_dia": 1, "por_milhao": 1, "mudanca": 0, "frente_aos_outros": 0}
+    row = lambda tema, tipo, idioma, nome, la, aqui: {"tema": tema, "tipo": tipo, "idioma": idioma, "nome": nome, "comparados": 24, "la": view | {"posicao": la},
+                                                      "aqui": view | {"posicao": aqui}, "em_alta": [], "filmagens": 28, "riscos": []}
+    return {"versao": 1, "data": "2026-12-31", "nomes": {"coruja": {"pt": {"artigo": "Strigiformes"}, "zh": {"artigo": "貓頭鷹"}}, "elefante": {}},
+            "sugestoes": [row("coruja", "trazer", "zh", "por que a coruja gira a cabeça", 6, 20), row("elefante", "levar", "es", "elefante nunca esquece", 26, 5)]}
+
+
+def test_chosen_suggestion_becomes_the_exact_theme_for_the_engine():
+    theme = radar.handoff(radar.config(), NOW, "1", "52872556111", saved_owl(), real=True)
+    assert list(theme) == FIELDS
+    assert theme["tema"] == "Por que a coruja gira a cabeça?" and (theme["idioma"], theme["pais"]) == ("pt-BR", "BR")
+    assert theme["filmagens_livres"] == 28 and theme["infantil"] is None and theme["risco"] is None
+    assert theme["provas"][0].startswith("https://zh.wikipedia.org/wiki/%E8%B2%93") and "owl+filetype" in theme["provas"][2]
+    assert "52872556111, sugestão 1" in theme["origem"] and theme["escolhido_em"].startswith("2026-12-30T12")
+    assert "```text\nPor que a coruja gira a cabeça?\n```" in radar.handoff_page(radar.config(), theme)
+
+
+@pytest.mark.parametrize("number,typed,reason", [("2", "", "só fala português"), ("3", "", "não existe a de número 3"), ("0", "", "não existe"), ("-1", "", "não existe"),
+                                                  ("1", "Outro tema", "só um dos dois"), ("", "", "só um dos dois"), ("", "oi", "de 5 a 200"), ("", "x" * 201, "de 5 a 200")])
+def test_choice_that_the_engine_cannot_use_stops_with_a_reason(number, typed, reason):
+    with pytest.raises(ValueError, match=reason):
+        radar.handoff(radar.config(), NOW, number, "1", saved_owl(), typed)
+
+
+def test_typed_theme_keeps_the_words_and_leaves_the_unknown_empty(tmp_path):
+    assert radar.main(["--saida", str(tmp_path / "t"), "--tema", "  Obsidiana do Minecraft  na vida real "]) == 0
+    theme = json.loads((tmp_path / "t" / "tema.json").read_text(encoding="utf-8"))
+    assert list(theme) == FIELDS and theme["tema"] == "Obsidiana do Minecraft na vida real" and theme["origem"] == "digitado"
+    assert theme["provas"] == [] and all(theme[k] is None for k in ("publico", "infantil", "motivo", "filmagens_livres", "risco", "escolhido_em"))
+    page = (tmp_path / "t" / "tema.md").read_text(encoding="utf-8")
+    assert "não conferidas" in page and "Ensaio" in page
+    assert "já foi feito" in radar.handoff_page(radar.config(), radar.handoff(radar.config(), NOW, typed="Por que o gato sempre cai em pé?"))
+
+
+def test_every_theme_of_the_list_fits_the_engine_form():
+    texts = [radar.phrase(t["nome"]) for t in radar.config()["lista"]]
+    assert all(5 <= len(t) <= 200 and t[0].isupper() for t in texts) and "Elefante nunca esquece" in texts
+
+
+def test_radar_page_tells_how_to_choose(tmp_path, monkeypatch):
+    monkeypatch.setenv("GITHUB_RUN_ID", "777")
+    data = radar.run(radar.config(), tmp_path / "r", NOW, source(), many)
+    assert "Em **execucao**, `777`" in (tmp_path / "r" / "radar.md").read_text(encoding="utf-8")
+    assert radar.handoff(radar.config(), NOW, "1", "777", data)["tema"] == "Por que a formiga é tão forte?"

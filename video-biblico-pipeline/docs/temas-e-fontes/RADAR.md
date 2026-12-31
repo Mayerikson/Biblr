@@ -8,6 +8,22 @@ Compara países e idiomas toda semana e sugere **três temas seguros e uma apost
 - **Na hora:** GitHub → Actions → **Radar de temas** → Run workflow.
 - **Onde ler:** GitHub → Releases → rascunho **Radar de temas**. A página também aparece na execução.
 
+## Passar um tema ao motor
+
+GitHub → Actions → **Radar de temas** → Run workflow. Preencha de um destes jeitos:
+
+| Quero | numero | execucao | tema |
+| --- | --- | --- | --- |
+| Uma sugestão do radar | O número dela | O número no fim da página do radar | Vazio |
+| Um tema meu | Vazio | Vazio | A frase |
+| Rodar o radar de novo | Vazio | Vazio | Vazio |
+
+Em cerca de um minuto sai o rascunho **Tema para o motor**, em Releases, com o `tema.json` e a frase para colar no [Motor MVP 7](../mvp7/MOTOR.md). O número da execução é obrigatório porque a mesma posição muda de tema a cada rodada.
+
+- Sugestão para outro idioma é recusada: o motor só fala português.
+- Tema digitado sai com filmagens, procura e risco **não conferidos**.
+- Fora da `main` é ensaio, e `escolhido_em` fica vazio.
+
 ## Como escolhe
 
 1. Mede a leitura de cada tema na Wikipédia de cada idioma, por milhão de visitas. Assim um idioma grande não ganha só pelo tamanho.

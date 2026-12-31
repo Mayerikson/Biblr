@@ -4,7 +4,11 @@ name: Radar de temas
 # O agendamento só vale depois do merge na main. Guia: video-biblico-pipeline/docs/temas-e-fontes/RADAR.md
 
 on:
-  workflow_dispatch:
+  workflow_dispatch:       # tudo vazio: roda o radar. Com número ou tema: só entrega o tema.json para o motor
+    inputs:
+      numero: {description: "Para escolher uma sugestão: o número dela. Vazio, o radar roda de novo", default: ""}
+      execucao: {description: "Número da execução do radar em que ela apareceu. Está no fim da página do radar", default: ""}
+      tema: {description: "Ou o seu próprio tema, em uma frase, com os dois campos de cima vazios", default: ""}
   schedule:
     - cron: "17 10 * * 1"     # segunda, 7h17 em Brasília
   push:
@@ -13,11 +17,12 @@ on:
 permissions:
   contents: read
 
-concurrency: {group: "radar-${{ github.ref }}", cancel-in-progress: false}
+concurrency: {group: "radar-${{ github.ref }}-${{ (inputs.numero || inputs.execucao || inputs.tema) && github.run_id || 'semana' }}", cancel-in-progress: false}
 
 jobs:
   radar:
     name: Comparar e sugerir
+    if: ${{ !(inputs.numero || inputs.execucao || inputs.tema) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -43,7 +48,7 @@ jobs:
   entregar:
     name: Guardar a página para o Founder
     needs: radar
-    if: always() && needs.radar.result != 'cancelled'
+    if: always() && needs.radar.result != 'cancelled' && needs.radar.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -53,3 +58,35 @@ jobs:
         with: {name: radar, path: radar}
       - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
         run: gh release create "radar-$GITHUB_RUN_ID" --draft --title "Radar de temas" --notes-file radar/radar.md radar/radar.json
+
+  escolher:
+    name: Passar o tema adiante
+    if: inputs.numero || inputs.execucao || inputs.tema
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # cria um release em rascunho, visível apenas a quem tem acesso
+      actions: read     # lê a página do radar em que a sugestão apareceu
+    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", NUMERO: "${{ inputs.numero }}", EXECUCAO: "${{ inputs.execucao }}", TEMA: "${{ inputs.tema }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Gerar o tema.json
+        working-directory: video-biblico-pipeline
+        run: |
+          pare() { echo "::error::$1"; echo "**Nada foi escolhido.** $1" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          extra=(); [ "$GITHUB_REF" != refs/heads/main ] || extra+=(--valendo)   # fora da main é ensaio
+          if [ -n "$NUMERO" ]; then
+            [[ "$EXECUCAO" =~ ^[0-9]+$ ]] || pare "Falta o número da execução do radar. Ele está no fim da página do radar e no nome do rascunho, depois de radar-."
+            gh run download "$EXECUCAO" -n radar -D "$RUNNER_TEMP/radar" || pare "Não achei a página do radar na execução $EXECUCAO. Confira o número; ela fica guardada por 90 dias."
+            extra+=(--radar "$RUNNER_TEMP/radar/radar.json")
+          elif [ -z "$TEMA" ]; then
+            pare "Falta o número da sugestão."
+          fi
+          python scripts/radar.py --saida "$RUNNER_TEMP/tema" --numero="$NUMERO" --execucao="$EXECUCAO" --tema="$TEMA" "${extra[@]}" 2> "$RUNNER_TEMP/erro" || pare "$(tail -1 "$RUNNER_TEMP/erro")"
+          cat "$RUNNER_TEMP/tema/tema.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: tema, path: "${{ runner.temp }}/tema", retention-days: 90}
+      - run: gh release create "tema-$GITHUB_RUN_ID" --draft --title "Tema para o motor" --notes-file "$RUNNER_TEMP/tema/tema.md" "$RUNNER_TEMP/tema/tema.json"
