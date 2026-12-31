@@ -88,7 +88,7 @@ def textos(args, out: Path) -> None:
     gravar(out / "textos.json", data)
     for n, row in enumerate(data["titulos"], 1):
         print(f"{n}. {row['titulo']}")
-    print("descrição:", data["descricao"], "|", data["palavras_chave"], data["hashtags"])
+    print("descrição:", f"({data['descricao_origem']})", data["descricao"], "|", data["palavras_chave"], data["hashtags"])
     try:
         ideas = pacote.sugerir_capas(folder, data["titulos"][0]["titulo"], ler(out / "recortes.json"), pacote.recortes_prontos(out))
         gravar(out / "ideias.json", {"julgado_por": None, **ideas})

@@ -135,7 +135,7 @@ TEMA: {TEMA}
 NARRAÇÃO:
 {NARRACAO}
 
-- "descricao": 2 ou 3 frases simples, de 120 a 400 letras ao todo. A primeira diz do que o vídeo trata e cita o assunto. Sem hashtag, endereço, pedido de inscrição ou palavra como "incrível".
+- "descricao": 2 ou 3 frases simples, de 120 a 400 letras ao todo. Conte os fatos direto, sem "este vídeo mostra". A primeira cita o assunto. Sem hashtag, endereço, pedido de inscrição ou palavra como "incrível".
 - "palavras_chave": de 6 a 10 buscas curtas que levariam a este vídeo.
 - "hashtags": 3, sem espaço, ligadas ao assunto.
 {CORRIGIR}
@@ -149,13 +149,13 @@ NARRAÇÃO, tudo o que o vídeo diz:
 FRASES:
 {FRASES}
 
-Para cada frase, compare com a narração, palavra por palavra:
-- "cumpre": "sim" se quem clicar por causa dela recebe exatamente isso; "exagera" se aumenta, generaliza ou troca a causa; "nao" se o vídeo não diz.
+Para cada frase, compare o sentido com a narração. Palavra diferente com o mesmo sentido está certa: "o gato freia" cumpre "abrem o corpo para frear", e "poupar energia" cumpre "não perder energia".
+- "cumpre": "sim" se quem clicar por causa dela recebe exatamente isso; "exagera" se muda um fato: aumenta, generaliza, troca a causa ou troca uma parte por outra; "nao" se o vídeo não diz.
 - "portugues": "natural" se um brasileiro falaria assim; "estranho" se soa traduzida, incompleta ou sem sentido.
 - "frase": copie da narração, letra por letra, o pedaço que a cumpre. Vazio se não houver.
 - "porque": até 8 palavras, só quando não for "sim" e "natural"; senão, vazio.
 Pergunta cumpre a promessa quando a narração traz a resposta.
-Entre colchetes estão as palavras que a narração não usa. Se uma delas traz fato novo ou troca um fato por outro parecido, responda "exagera".
+Reprove só quando puder dizer qual fato mudou.
 Responda só JSON: {"frases": [{"numero": 1, "cumpre": "sim", "portugues": "natural", "frase": "...", "porque": "..."}]}"""
 
 RECOMENDAR = """Estes títulos já foram conferidos: todos dizem a verdade sobre o vídeo.
@@ -282,15 +282,9 @@ def conferir_descricao(text: str, spoken: str) -> list[str]:
     return problems
 
 
-def novas(text: str, spoken: str) -> list[str]:
-    """Palavras que a narração não usa. Não são erro sozinhas, mas é nelas que um fato trocado aparece."""
-    known = _raizes(spoken)
-    return [w for w in re.findall(r"\w+", text.lower()) if len(w) > 4 and not _raizes(w) & known]
-
-
 def _promessa(frases: list[str], spoken: str, ask, literal: bool = True) -> list[str | None]:
     """Segunda pergunta, separada de quem escreveu. Sem resposta clara e trecho de verdade, a frase não passa."""
-    listed = "\n".join(f"{n}. {f}" + (f" [a narração não usa: {', '.join(new)}]" if (new := novas(f, spoken)) else "") for n, f in enumerate(frases, 1))
+    listed = "\n".join(f"{n}. {f}" for n, f in enumerate(frases, 1))
     rows = ask(render_template(CONFERIR, {"NARRACAO": spoken, "FRASES": listed}), 0).get("frases")
     by_number = {str(r.get("numero")): r for r in rows if isinstance(r, dict)} if isinstance(rows, list) else {}
     out = []
@@ -357,9 +351,20 @@ def _escrever_titulos(theme: str, spoken: str, ask, bad: list[dict]) -> list[dic
     raise ValueError(f"em {RODADAS} rodadas passaram só {len(good)} títulos. Últimas recusas: " + "; ".join(f"{b['texto']}: {b['motivo']}" for b in bad[-4:]))
 
 
+def _da_narracao(spoken: str, limit: int = 400) -> str:
+    """Saída segura: as primeiras frases da própria narração, que nunca prometem demais."""
+    out = ""
+    for phrase in re.split(r"(?<=[.!?])\s+", spoken):
+        if out and len(out) + len(phrase) + 1 > limit:
+            break
+        out = f"{out} {phrase[:1].upper()}{phrase[1:]}".strip()
+    return out
+
+
 def _escrever_descricao(theme: str, spoken: str, ask, bad: list[dict]) -> dict:
     mine: list[dict] = []
-    for _ in range(RODADAS):
+    data: dict = {}
+    for _ in range(2):
         data = ask(render_template(DESCREVER, {"TEMA": theme, "NARRACAO": spoken, "CORRIGIR": _corrigir(mine)}), .4)
         text = " ".join(str(data.get("descricao") or "").split())
         reason, who = "; ".join(conferir_descricao(text, spoken)), "código"
@@ -367,10 +372,10 @@ def _escrever_descricao(theme: str, spoken: str, ask, bad: list[dict]) -> dict:
             phrases, who = re.split(r"(?<=[.!?])\s+", text), "segunda pergunta"
             reason = "; ".join(f"'{f}' {p}" for f, p in zip(phrases, _promessa(phrases, spoken, ask, literal=False)) if p)
         if not reason:
-            return {**data, "descricao": text}
+            return {**data, "descricao": text, "origem": "modelo"}
         _recusar(mine, text, reason, who)
         bad.append(mine[-1])
-    raise ValueError(f"nenhuma descrição passou em {RODADAS} tentativas. Última recusa: {mine[-1]['motivo']}")
+    return {**data, "descricao": _da_narracao(spoken), "origem": "começo da narração, porque nenhuma escrita pelo modelo passou"}
 
 
 def escrever_textos(dossie: dict, ask=perguntar) -> dict:
@@ -391,7 +396,7 @@ def escrever_textos(dossie: dict, ask=perguntar) -> dict:
     sources = [s["url"] for s in script.get("fontes") or [] if isinstance(s, dict) and s.get("url")]
     base = f"{spoken} {theme}"
     return {"schema": TEXTOS, "video_sha256": dossie["video_sha256"], "modelo": MODEL, "titulos": [good[n - 1] for n in order][:QUANTOS],
-            "motivo_do_primeiro": str(ranking.get("motivo") or "")[:200], "descricao": extra["descricao"],
+            "motivo_do_primeiro": str(ranking.get("motivo") or "")[:200], "descricao": extra["descricao"], "descricao_origem": extra["origem"],
             "fontes": list(dict.fromkeys(sources)), "palavras_chave": _termos(extra.get("palavras_chave"), base, 10),
             "hashtags": _termos(extra.get("hashtags"), base, 3, tag=True), "creditos": credits, "imagem_gerada": generated,
             "pendencias": problems, "recusados": bad}
