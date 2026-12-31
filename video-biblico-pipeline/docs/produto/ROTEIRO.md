@@ -1,0 +1,162 @@
+# Roteiro: o que fazer, em que ordem
+
+**Leia quando não souber o próximo passo.** São cinco passos, um por vez. Terminou um, reaudita e vai para o seguinte. Pedido do Founder em 31/12/2026: "eu começo a desenvolver uma coisa, depois penso e desenvolvo outra, e nunca termino".
+
+**Destino:** um canal no ar que produz com nota 4, a um custo conhecido, e melhora com os próprios números.
+
+| Passo | O que acontece | Terminou quando | Meta |
+| --- | --- | --- | --- |
+| **1. Provar** | Fechar motor, radar e pacote | Dois de três vídeos do motor com nota 4 ou mais | 3 de janeiro |
+| **2. Pôr no ar** | Escolher o canal e publicar o primeiro vídeo | Um vídeo público, com pacote e ficha | 10 de janeiro |
+| **3. Repetir** | 12 vídeos na mesma linha, sem criar peça nova | 12 publicados e lidos em 7 dias | 4 a 6 semanas |
+| **4. Baratear** | Escolher IA e motor por custo e nota (MVP14) | Regra única em uso, com a nota mantida | 1 semana |
+| **5. Crescer** | Escolher **um** caminho, com os números | Um caminho provado | Decidir na hora |
+
+As datas são metas, não prazos. **Estamos no passo 1.**
+
+## As quatro regras para terminar
+
+1. **Um passo por vez.** Dentro do passo 1, os MVPs 7, 11, 12 e 13 andam juntos. Depois dele, uma frente só.
+2. **Ideia nova vai para o banco do AVP** e só é lida na reauditoria. A pergunta é: "isto ajuda a terminar o passo atual?". Se não, espera.
+3. **Terminar é o Founder ver, usar ou publicar.** PR aprovada não conta como fim de passo.
+4. **O passo 2 não espera perfeição.** Se o motor não passar na prova, publica-se um vídeo do Sandeco com nota 4 ou mais, no tema do canal.
+
+## Ponto de parada, 31/12/2026 à 1h30
+
+Quem fecha uma tarefa atualiza esta lista. É por ela que uma conversa nova começa, sem reler as antigas.
+
+- **MVP7:** prévia, folha e troca de cena prontas; câmera calma na `main`. Abertos: PR #440, crítico que só ajuda, e a conferência de corpo de animal. Prova: céu vermelho com folha pronta (52874496009), coruja com prévia pronta (52881512619) e obsidiana à espera do MVP11. Notas: gato e polvo do motor, 3,5.
+- **MVP11:** tarefa 1 pronta; tarefa 2 em teste.
+- **MVP12:** tarefa 1 pronta; tarefa 2, textos sem o Claude, em teste.
+- **MVP13:** tarefas 1 e 2 prontas. Parado até o passo 2.
+- **Voz:** testar a Puck no céu vermelho, contra a atual, que o Founder achou "mais ou menos".
+- **Conversa central:** falta o relatório Sandeco contra motor, depois da prova.
+
+## Gastar menos tokens
+
+1. **Uma conversa por tarefa.** Terminou, fecha. A próxima começa pelo ponto de parada, não pelo chat antigo.
+2. **Conversa que passou de muitas idas e vindas:** peça o ponto de parada e abra outra.
+3. **Escolha o modelo ao abrir a conversa e não troque no meio.** Trocar faz o Claude reler tudo a preço cheio.
+4. **Opus** para motor, crítico e auditoria. **Sonnet** para teste em tarefa simples e bem descrita. Se precisar refazer, a economia acabou: volte ao Opus.
+5. **Sem corrente de várias IAs por enquanto.** Quem revisa já é outra conversa, a central. Cada IA a mais relê do zero e dá mais trabalho ao Founder.
+
+**Como a conta funciona:** reler custa [um décimo](https://platform.claude.com/docs/en/about-claude/pricing) do preço de ler pela primeira vez na maioria dos modelos. Numa rodada do MVP7, 98% dos tokens eram releitura, mas isso dá cerca de 70% do custo pela tabela da API. Continua sendo o maior gasto. No plano mensal, o peso exato não foi confirmado.
+
+## Como cada crítica de 31/12 se resolve
+
+| Crítica | Onde se resolve | Prova |
+| --- | --- | --- |
+| Nada publicado | Passo 2 | Endereço do vídeo público |
+| Canal sem nome, público e promessa | Passo 2 | Uma frase aprovada pelo Founder |
+| Mais peças começadas do que terminadas | Regras 1 e 2 | Nenhuma frente nova no passo 3 |
+| Custo por vídeo não medido | Relatório do passo 1 e MVP14 | Tokens, reais, horas de máquina e minutos do Founder, por vídeo aprovado |
+| Só o Founder avalia | Passo 3 | CTR, retenção e quem ficou no Short |
+
+## O que fazer com os MVPs antigos
+
+**Não reabrir nenhum.** Cada um vira peça de um passo:
+
+| MVP | O que serve | Onde entra |
+| --- | --- | --- |
+| 1 | Aprovação por etapa e ficha | Já em uso |
+| 2 | Regras de capa e retenção | Já em uso nos MVPs 7 e 12 |
+| 2 | Teste que compara IAs e limite de gasto | Passo 4, MVP14 |
+| 3 | Tabela de IA por tarefa, com nota mínima e reserva | Passo 4, MVP14 |
+| 3 | Salmos desenhados | Passo 5, como estilo |
+| 4 | Pessoas em movimento | Passo 5, como estilo |
+| Sandeco | Personagem 3D | Passo 2, se o motor falhar; depois, vídeo especial |
+
+MVP8 (idiomas), MVP9 (música) e MVP10 (Maria Faz a Conta) esperam o passo 5.
+
+## Passo 1: provar
+
+Textos prontos em [PROMPTS.md](PROMPTS.md), cada um com a condição **só use quando**. O que falta:
+
+- **MVP7:** corpo de animal, ajuste do crítico e os três vídeos da prova.
+- **MVP11:** conferir tema digitado. As tarefas 3 e 4 esperam o passo 3.
+- **MVP12:** textos sem o Claude, horário e conferência. O botão pode esperar o passo 2.
+- **MVP13:** parado; volta no passo 2.
+- **Conversa central:** relatório que compara Sandeco e motor, como manda o [mapa](README.md#sandeco-ou-motor).
+
+## Passo 2: pôr no ar
+
+**2A. Escolher o canal.** Conversa nova:
+
+```text
+Passo 2A do roteiro do Biblr: escolher o canal. Só pesquisa e recomendação, sem código.
+Leia video-biblico-pipeline/docs/produto/ROTEIRO.md e README.md. No AVP, leia docs/ideias/ESTUDIO-ESTILOS-E-CANAIS.md. Confira o que já foi pesquisado antes de ir à internet.
+
+Traga três opções de canal que o motor consegue produzir com nota 4. Para cada uma:
+- nome livre no YouTube, público e uma frase de promessa;
+- por que alguém assinaria, e não só veria um vídeo;
+- dez temas com filmagem livre suficiente;
+- três canais parecidos, o que fazem bem e o que falta neles;
+- riscos de direitos, de conteúdo repetido e de público infantil.
+Recomende uma e diga o que faria você mudar de ideia. Até duas páginas. Não crie conta. Eu escolho.
+```
+
+**2B. Ensaio com as quatro partes.** Conversa nova, depois do canal escolhido:
+
+```text
+Passo 2B do roteiro do Biblr: um vídeo passa pelas quatro partes sem ninguém corrigir arquivo à mão.
+Leia AGENTS.md e video-biblico-pipeline/docs/produto/ROTEIRO.md, README.md, MVP12-PACOTE.md e MVP13-PUBLICACAO.md.
+
+Use um vídeo com nota 4 ou mais: tema.json, vídeo, pacote.json e ensaio de publicação. Conserte só o que impedir a passagem, em PRs pequenas, e liste cada conserto. Não crie função nova.
+Entregue a pasta pronta para eu postar à mão, com título, capa, descrição, créditos e horário, e um passo a passo com cliques. Quem publica sou eu.
+Primeiro mostre o que vai fazer, em até meia página, e espere eu digitar PODE SEGUIR. R$ 0, sem merge.
+```
+
+O primeiro vídeo é postado **à mão**. Ligar a conta (MVP13, tarefa 4) só vale quando postar à mão cansar.
+
+## Passo 3: repetir
+
+**Três vídeos por semana, por quatro semanas.** Mesma linha, mesmo formato, uma mudança por vez. Só se programa o que impedir a próxima postagem.
+
+Uma vez por semana, conversa nova:
+
+```text
+Passo 3 do roteiro do Biblr: semana de publicação número __.
+Leia video-biblico-pipeline/docs/produto/ROTEIRO.md. Anexei o arquivo exportado do YouTube Studio e as minhas notas.
+
+1. Leia os resultados de 7 dias dos vídeos que já fecharam. O que não souber fica vazio.
+2. Diga em cinco linhas: o que foi melhor, o que foi pior e a causa provável. Com menos de cinco vídeos, diga que é cedo para concluir.
+3. Sugira os três temas da semana e uma única mudança para testar.
+4. Registre por vídeo: nota, tokens, reais, horas de máquina e meus minutos.
+Não crie função nova. Resultado do canal não entra no repositório, que é público.
+```
+
+**Parar se:** seis vídeos seguidos ficarem abaixo de 4. Nesse caso, reauditar antes de continuar.
+
+## Passo 4: baratear
+
+Escopo e texto pronto em [MVP14-CUSTO.md](MVP14-CUSTO.md). Só começa com os números do passo 3. Antes disso, seria escolher por palpite.
+
+## Passo 5: crescer, por um caminho só
+
+| Se os 12 vídeos mostrarem | Caminho |
+| --- | --- |
+| Boa retenção e gente assinando | Vídeos longos, por capítulos (motor, versão 2) |
+| Boa retenção e pouco ganho por visualização | Outro idioma (MVP8) |
+| Público que pergunta por produto | Afiliado (MVP10) |
+| Capa boa e retenção ruim | Nenhum. Melhorar roteiro e voz primeiro |
+| Poucas impressões | Nenhum. Trocar tema ou linha e repetir o passo 3 |
+
+## Reauditoria, no fim de cada passo
+
+Na conversa central, ou em uma nova:
+
+```text
+Reauditoria do roteiro do Biblr: terminei o passo __.
+Leia video-biblico-pipeline/docs/produto/ROTEIRO.md, a página AGORA do AVP, o banco de ideias e as PRs abertas e fechadas desde o último passo.
+
+1. O passo terminou mesmo? Mostre a prova que eu posso ver. Se não, o que falta?
+2. O que aprendemos, o que não repetir e quanto custou: tokens, reais, horas de máquina e meu tempo.
+3. O que existe e não está sendo usado? Reaproveitar, guardar ou apagar?
+4. Alguma ideia do banco ajuda no próximo passo? No máximo uma.
+5. O próximo passo continua certo? Se mudar, diga por quê e atualize o ROTEIRO.md em uma PR, sem merge.
+Seja crítico. Até uma página, com um único próximo passo e o texto pronto para colar.
+```
+
+## Quando cada passo começa
+
+O merge desta página aprova a **ordem**, não o início. Cada passo começa quando o Founder disser **COMEÇAR PASSO N**. Conta nova, publicação e gasto continuam pedindo autorização na hora. O passo 4 e o passo 5 pedem uma decisão no AVP, porque a FD-042 só cobre os MVPs 7, 11, 12 e 13.
