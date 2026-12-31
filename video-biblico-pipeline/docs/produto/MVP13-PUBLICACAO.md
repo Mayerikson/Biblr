@@ -188,4 +188,4 @@ Passo a passo do Founder: [CONECTAR-O-CANAL.md](CONECTAR-O-CANAL.md). Conferido 
 
 **Trava:** a FD-046 do AVP não deixa ligar o canal antes de o Founder ler a tarefa 1 do MVP15 (contas e chaves).
 
-**Falta para a tarefa 4, com autorização:** o botão que lê os números, o botão que envia e o registro contra repetição. O envio novo deve pedir só `youtube.upload`; o antigo ainda pede uma permissão que apaga vídeos e não deve ser usado com o canal.
+**Falta para a tarefa 4, com autorização:** o botão que lê os números, o botão que envia e o registro contra repetição. O envio novo mantém as travas do antigo: só `youtube.upload`, desligado por padrão, um por dia e legenda à mão.
