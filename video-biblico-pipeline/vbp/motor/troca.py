@@ -108,6 +108,21 @@ def escura(path: Path) -> bool:
     return sum(tones[:28]) / sum(tones) > ESCURO
 
 
+def azul(path: Path) -> bool:
+    """Azul de dia como cor principal: pelo menos 40% da imagem azul e clara, e quase nada de laranja. Céu cinza e pôr do sol não passam."""
+    import colorsys
+    from PIL import Image
+    try:
+        with Image.open(path) as image:
+            data = image.convert("RGB").resize((80, 45)).tobytes()
+    except OSError:
+        return False
+    tones = [colorsys.rgb_to_hsv(*(c / 255 for c in data[i:i + 3])) for i in range(0, len(data), 3)]
+    blue = sum(.5 <= h <= .7 and s >= .25 and v >= .4 for h, s, v in tones) / len(tones)
+    warm = sum((h <= .14 or h >= .92) and s >= .3 and v >= .4 for h, s, v in tones) / len(tones)
+    return blue >= .4 and warm <= .08
+
+
 def quadros(row: dict, folder: Path) -> list[dict]:
     """A mesma candidata em todos os quadros que a busca guardou dela (c0012-33.4.jpg é o segundo 33,4 do vídeo 12)."""
     name = Path(row["quadro"])
@@ -137,6 +152,8 @@ def ordenar(part: dict, theme: str, rows: list[dict], others: list[Path], folder
     planned = f"{part['mostrar']} {theme}"
     shots = [s for row in rows if not previa.estranha(row, planned) and not FEITO.search(str(row.get("titulo"))) for s in quadros(row, folder)]
     shots = [s for s in shots if not escura(folder / "miniaturas" / s["quadro"]) and not previa.barras(folder / "miniaturas" / s["quadro"])]
+    if any(re.search(r"\bblue\b", a, re.I) for a in part.get("alvos") or []):   # ele pediu azul: a cor é medida, não opinada
+        shots = [s for s in shots if azul(folder / "miniaturas" / s["quadro"])]
     if not shots:
         return []
     wanted = eyes.texts(part.get("alvos") or [part["mostrar"]])

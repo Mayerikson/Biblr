@@ -694,3 +694,19 @@ def test_corte_da_barra_vale_tambem_no_video(tmp_path):
     assert cenas.frame(str(file), 1, still, 448)
     from vbp.motor import troca
     assert troca.faixas(still) is None and file.stat().st_size > 20_000
+
+
+def test_pedido_de_azul_recusa_por_do_sol_e_ceu_cinza(tmp_path):
+    from PIL import Image
+    from vbp.motor import troca
+    sky = Image.new("RGB", (448, 252), (70, 130, 210))
+    sky.paste((240, 240, 245), (0, 0, 448, 100))   # nuvem branca não atrapalha
+    dusk = Image.new("RGB", (448, 252), (70, 130, 210))
+    dusk.paste((250, 150, 60), (0, 0, 448, 60))
+    for name, image in (("azul", sky), ("tarde", dusk), ("cinza", Image.new("RGB", (448, 252), (140, 145, 155))), ("noite", Image.new("RGB", (448, 252), (10, 20, 60)))):
+        image.save(tmp_path / f"{name}.png")
+    assert [troca.azul(tmp_path / f"{n}.png") for n in ("azul", "tarde", "cinza", "noite")] == [True, False, False, False]
+    (tmp_path / "miniaturas").mkdir()
+    dusk.save(tmp_path / "miniaturas" / "d.png")
+    row = {"id": "d", "tipo": "image", "titulo": "Sea Sky", "quadro": "d.png"}
+    assert troca.ordenar({"mostrar": "x", "alvos": ["blue sky"]}, "céu", [row], [], tmp_path, None) == []
