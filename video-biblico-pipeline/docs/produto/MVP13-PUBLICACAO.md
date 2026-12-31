@@ -143,3 +143,33 @@ Retenção, CTR, ficaram no Short, inscritos, curtidas, comentários e compartil
 - Não achei regra oficial do YouTube que permita ou proíba comparar e guardar o arquivo exportado pelo dono. As de [métrica derivada](https://developers.google.com/youtube/terms/developer-policies) falam de dados da API: na tarefa 4, não misturar os dois.
 
 **Reaproveitado:** `ficha.anotar`; do ICS, desconhecido não vira zero, repetir não duplica e conflito não apaga; da PR #206, seção 12, janela, origem e cobertura de cada número.
+
+## Passo 2B: ensaio com o polvo de voz final, 31/12/2026
+
+O vídeo do Sandeco, sem passar pelo motor, atravessou o pacote e o ensaio **sem mudar código**. Única falta no ensaio: o APROVO do Founder. Vídeo, capa, dossiê e pacote não estão no GitHub.
+
+| Item | Resultado |
+| --- | --- |
+| `dossie.json` | Escrito à parte, a partir da legenda: 9 falas, 9 cenas 3D (`GENERATED`), voz e Antares com as ressalvas do ROTEIRO |
+| Capa | Três feitas por `pacote.py`, uma entregue: 77,9 de 100. Parte dos pontos foi julgada pelo Claude, não às cegas |
+| Textos | Escritos pelo Claude, sem o Gemma. A tarefa 2 do MVP12 não foi testada aqui |
+| Horário | Domingo, 03/01/2027, 10h de Brasília. Hipótese |
+
+**Limites**
+
+- O Sandeco não gera `dossie.json`. Sem ele, o ensaio bloqueia; no próximo vídeo será preciso escrever outro.
+- O ensaio não confere licença de voz nem se o fato é verdadeiro.
+- **Fala 6 trocada pelo Founder em 31/12:** "O sangue azul leva menos oxigênio que o nosso. Ele perde força, e o coração grande dá outro empurrão!". A antiga dizia que o sangue fraco era o motivo dos três corações, ligação que a [Live Science](https://www.livescience.com/how-many-hearts-does-an-octopus-have) trata como engano comum.
+- **As nove falas foram conferidas, sem outro erro.** Fontes: Live Science, [Universidade Estadual de Washington](https://askdruniverse.wsu.edu/2018/10/05/dr-universe-happen-3-hearts-one-stopped/) e, para "menos oxigênio", o resumo de um [estudo de 1965](https://journals.physiology.org/doi/abs/10.1152/ajplegacy.1965.209.5.991?journalCode=ajplegacy): cerca de 3 ml por 100 ml de sangue; no nosso, cerca de 20.
+- **Conferir a fonte antes de gravar a voz**, não depois: aqui o problema só apareceu ao escrever a descrição.
+
+**Falta:** o vídeo novo, `polvo-leticia-2.mp4`, não chegou à sessão em duas tentativas. O ensaio acima é do vídeo antigo e não vale para o novo.
+
+**Para refazer com o arquivo novo**, em `workspace/`, que o Git ignora:
+
+1. Pôr na mesma pasta o vídeo, como `video.mp4`, e a legenda nova. Do `postar-polvo.zip` do Founder, usar `dossie.json`, `pacote.json`, `ficha.json` e `capa.jpg`, renomeada para `capa-2.jpg`.
+2. No dossiê, trocar a fala 6 e o `video_sha256`. No pacote, só o `video_sha256`.
+3. Criar a ficha de novo com `ficha_video.py criar`, repetindo os dados da antiga; nota e pior defeito são os que o Founder der ao vídeo novo.
+4. Conferir se o quadro da capa, em 5,733 s, continua igual, e rodar `pacote.py conferir` e `publicar.py ensaio`. A única falta deve ser o APROVO.
+
+**Próximo:** o Founder anexa o vídeo novo, a legenda e o zip em uma conversa nova.
