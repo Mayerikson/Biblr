@@ -4,11 +4,12 @@ name: Radar de temas
 # O agendamento só vale depois do merge na main. Guia: video-biblico-pipeline/docs/temas-e-fontes/RADAR.md
 
 on:
-  workflow_dispatch:       # tudo vazio: roda o radar. Com número ou tema: só entrega o tema.json para o motor
+  workflow_dispatch:       # tudo vazio: roda o radar. Com número ou tema: só entrega o tema.json para o motor. Com buscas: monta a folha de quadros
     inputs:
       numero: {description: "Para escolher uma sugestão: o número dela. Vazio, o radar roda de novo", default: ""}
       execucao: {description: "Número da execução do radar em que ela apareceu. Está no fim da página do radar", default: ""}
       tema: {description: "Ou o seu próprio tema, em uma frase, com os dois campos de cima vazios", default: ""}
+      buscas: {description: "Folha de quadros, sem os outros campos: buscas separadas por ponto e vírgula", default: ""}
   schedule:
     - cron: "17 10 * * 1"     # segunda, 7h17 em Brasília
   push:
@@ -17,12 +18,12 @@ on:
 permissions:
   contents: read
 
-concurrency: {group: "radar-${{ github.ref }}-${{ (inputs.numero || inputs.execucao || inputs.tema) && github.run_id || 'semana' }}", cancel-in-progress: false}
+concurrency: {group: "radar-${{ github.ref }}-${{ (inputs.numero || inputs.execucao || inputs.tema || inputs.buscas) && github.run_id || 'semana' }}", cancel-in-progress: false}
 
 jobs:
   radar:
     name: Comparar e sugerir
-    if: ${{ !(inputs.numero || inputs.execucao || inputs.tema) }}
+    if: ${{ !(inputs.numero || inputs.execucao || inputs.tema || inputs.buscas) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -90,3 +91,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: tema, path: "${{ runner.temp }}/tema", retention-days: 90}
       - run: gh release create "tema-$GITHUB_RUN_ID" --draft --title "Tema para o motor" --notes-file "$RUNNER_TEMP/tema/tema.md" "$RUNNER_TEMP/tema/tema.json"
+
+  folha:
+    name: Montar a folha de quadros
+    if: inputs.buscas && !inputs.numero && !inputs.execucao && !inputs.tema
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env: {BUSCAS: "${{ inputs.buscas }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q Pillow numpy
+      - name: Buscar, filtrar a licença e tirar os quadros
+        working-directory: video-biblico-pipeline
+        run: python scripts/folha_filmagens.py --saida "$RUNNER_TEMP/folha" --buscas="$BUSCAS" --confirm-network
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: folha, path: "${{ runner.temp }}/folha", retention-days: 1}
