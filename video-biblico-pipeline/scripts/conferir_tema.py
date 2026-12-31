@@ -331,7 +331,7 @@ def board(rows: list[dict], folder: Path, target: Path) -> None:
         pen.rectangle((x + 2, y + 2, x + wide - 3, y + tall - 3), fill="#1b7f3b" if "cenas" in row else "#b3261e")
         with Image.open(folder / f"{row['n']:03d}.jpg") as image:
             whole.paste(image.resize((224, round(image.height / 2))), (x + 6, y + 24))
-        pen.text((x + 8, y + 7), f"{row['n']} {'confirmada' if 'cena' in row else 'recusada'}", fill="white")
+        pen.text((x + 8, y + 7), f"{row['n']} {'confirmada' if 'cenas' in row else 'recusada'}", fill="white")
     whole.save(target, "JPEG", quality=85)
 
 
