@@ -15,13 +15,13 @@ Uma página com poucos temas, o motivo de cada um e a prova. Ele escolhe um e o 
 | 1 | **Escolher e passar adiante.** O Founder informa o número da sugestão, ou digita um tema dele, e sai o `tema.json` com o texto exato para o formulário do motor | O tema escolhido entra no motor sem reescrever nada. Testado com coruja |
 | 2 | **Conferir tema digitado.** Dizer se há filmagem livre, procura e risco, antes de gastar horas de motor | Responde sobre "obsidiana do Minecraft na vida real" e "céu vermelho" com número de filmagens e endereço |
 | 3 | **Mais assuntos.** Uma lista nova por vez, começando por natureza e ciência | A lista nova traz pelo menos três temas com filmagem suficiente |
-| 4 | **Aprender.** Ler `resultados` da ficha e comparar tema sugerido com tema escolhido por gosto | Usa os números reais do MVP13. Com menos de 12 vídeos, mostra "ainda não dá para concluir" |
+| 4 | **Aprender.** Ler `resultados` da ficha e comparar tema sugerido com tema escolhido por gosto. Procurar antes: Biblr PR #206, fechada sem merge, seção 12, sobre CTR, retenção e experimentos | Usa os números reais do MVP13. Com menos de 12 vídeos, mostra "ainda não dá para concluir" |
 
 **Pode ir sozinho:** 1 a 3. A 4 usa fichas de exemplo no teste e só fecha com vídeo publicado.
 
 ### Fechamento da tarefa 1, 31/12/2026
 
-Falta o aceite do Founder. Como usar: [Passar um tema ao motor](../temas-e-fontes/RADAR.md#passar-um-tema-ao-motor).
+Falta o aceite do Founder. No reconhecimento, ICS e PIA não foram conferidos. Como usar: [Passar um tema ao motor](../temas-e-fontes/RADAR.md#passar-um-tema-ao-motor).
 
 - **Resultado:** a frase da coruja saiu do `tema.json` (execução 52881320524) e entrou na prévia do motor sem edição (52881512619).
 - **Qualidade:** sem nota. Pior defeito: o Founder ainda copia e cola a frase.
@@ -29,7 +29,7 @@ Falta o aceite do Founder. Como usar: [Passar um tema ao motor](../temas-e-fonte
 - **Não funcionou:** o YouTube parou por limite de pedidos em todas as rodadas; não contar com essa página.
 - **Uso da IA:** NÃO MEDIDO na construção. O radar não usa IA; a prévia usou só modelo aberto no GitHub, 13,5 min.
 - **Serve para:** MVP7, que recebe o tema, e MVP13, que pode ligar o resultado à origem do tema.
-- **Próximo passo:** o Founder testa o botão e decide o merge.
+- **Próximo passo:** o Founder faz o merge e testa o botão na `main`.
 
 ## Fora daqui
 
