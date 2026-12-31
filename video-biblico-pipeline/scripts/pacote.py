@@ -1,12 +1,13 @@
-"""Pacote de postagem (MVP12): textos, capas, horário sugerido e as escolhas do Founder. Não publica e não escolhe nada.
+"""Pacote de postagem (MVP12): textos, capas, horário sugerido e as escolhas do Founder. A régua escolhe uma capa e um título; o Founder só veta. Não publica e não aprova.
 
 python scripts/pacote.py recortar PASTA --saida X [--sem-cenas 6,8] recorta e mede as cenas que podem virar capa
 python scripts/pacote.py textos PASTA --saida X                     títulos, descrição e ideias de capa, pelo modelo local
 python scripts/pacote.py capas PASTA [IDEIAS.json] --saida X        faz as três capas, pontua e sugere uma
-python scripts/pacote.py julgar PASTA --saida X                     o modelo local olha as capas prontas e dá os pontos
+python scripts/pacote.py julgar PASTA --saida X                     o modelo local elimina corpo com defeito e dá os pontos
 python scripts/pacote.py montar PASTA --saida X                     grava pacote.json e pagina.html para o Founder
 python scripts/pacote.py quadros PASTA                              lista os instantes sem legenda gravada
-python scripts/pacote.py vetar SAIDA 2                              veta a capa 2 e sugere a próxima
+python scripts/pacote.py vetar SAIDA 2                              veta a capa 2 e passa para a próxima
+python scripts/pacote.py vetar PASTA titulo                         veta o título e passa para o próximo
 
 Depois de montar na própria pasta do vídeo, só com o que o Founder responder:
 python scripts/pacote.py escolher PASTA --titulo 1 --capa 1 --infantil sim --aviso-ia sim --horario aceito --capa-conferida
@@ -79,38 +80,44 @@ def quadro_de_horario(horarios: dict | None) -> str:
 
 
 def pagina(out: Path, pack: dict, textos: dict, capas: dict | None, horarios: dict | None = None) -> str:
-    parts = [f'<p class="leve">Pacote de postagem. Nada foi publicado nem aprovado.</p><h1>{e(textos["titulos"][0]["titulo"])}</h1>',
-             "<h2>Títulos</h2>"]
-    for n, row in enumerate(textos["titulos"], 1):
-        first = f'<p class="selo">Recomendado: {e(textos["motivo_do_primeiro"])}</p>' if n == 1 else ""
-        parts.append(f'<div class="item{" sugerido" if n == 1 else ""}">{first}<strong>{n}. {e(row["titulo"])}</strong><p class="leve">O vídeo diz: “{e(row["prova"])}”</p></div>')
-    parts.append("<h2>Capas</h2>")
-    if capas:
-        parts.append('<p class="leve">Compare cada capa com a imagem original: procure cabeça, pata ou braço faltando. Os pontos são só sugestão da IA.</p>')
-        for row in capas["capas"]:
-            best, points = row["capa"] == capas["capa_recomendada"], row["pontos"]
-            total = f'{points["total"]} de 100' if points["total"] is not None else "sem pontos completos"
-            notes = "; ".join(f'{name} {round((points["criterios"][k]["medido"] or 0) + (points["criterios"][k]["julgado"] or 0), 1)}/{points["criterios"][k]["maximo"]}' for k, name in CRITERIOS.items())
-            if row["vetada"]:
-                total = "Barrada: não entra no pacote"
-            parts.append(f'<div class="item{" sugerido" if best else ""}">' + ('<p class="selo">Sugerida pela IA</p>' if best else "")
-                         + f'<strong>Capa {row["capa"]}</strong>{imagem(out / row["horizontal"]["arquivo"], "Capa " + str(row["capa"]))}<p class="leve">Imagem original (cena {e(row["cena"])}):</p>'
-                         + imagem(out / row["original"], "Imagem original")
-                         + f'<p class="leve">O vídeo diz: “{e(row["prova"])}”</p><p class="leve">{e(total)}. {e(notes)}</p>'
-                         + ("<ul>" + "".join(f"<li>{e(a)}</li>" for a in row["avisos"]) + "</ul>" if row["avisos"] else "") + "</div>")
+    """Em cima, uma capa e um título. O resto fica fechado, só para quando o Founder vetar."""
+    rows = capas["capas"] if capas else []
+    chosen = next((r for r in rows if r["horizontal"]["arquivo"] == pack["capa_escolhida"]), None)
+    title = pack["titulo_escolhido"] or "Título não escolhido"
+    parts = ['<p class="leve">Pacote de postagem. Nada foi publicado nem aprovado.</p>', f"<h1>{e(title)}</h1>"]
+    if pack["titulo_escolhido"] == textos["titulos"][0]["titulo"]:
+        parts.append(f'<p class="leve">Por que este título: {e(textos["motivo_do_primeiro"])}.</p>')
+    if chosen:
+        best = chosen["capa"] == capas["capa_recomendada"]
+        parts.append(f'<div class="item sugerido"><p class="selo">Capa {chosen["capa"]}, escolhida {"pela régua" if best else "por você"}</p>{imagem(out / chosen["horizontal"]["arquivo"], "Capa escolhida")}'
+                     + (f'<p class="leve">Por que esta capa: {e(pacote.motivo(chosen))}.</p>' if best else "")
+                     + f'<p class="leve">Imagem original (cena {e(chosen["cena"])}):</p>{imagem(out / chosen["original"], "Imagem original")}</div>')
+    elif capas:
+        parts.append('<div class="item"><strong>Nenhuma capa escolhida.</strong> Faltam os pontos ou nenhuma passou na régua.</div>')
     else:
         parts.append(f'<div class="item">{e(next(p for p in pack["pendencias"] if p.startswith(pacote.SEM_CAPA)))}</div>')
+    parts.append('<details><summary>Outros títulos e capas</summary><p class="leve">Só para o caso de veto. Os pontos são hipótese: quem prova é o CTR.</p>')
+    for n, row in enumerate(textos["titulos"], 1):
+        parts.append(f'<div class="item"><strong>{n}. {e(row["titulo"])}</strong><p class="leve">O vídeo diz: “{e(row["prova"])}”</p></div>')
+    for row in rows:
+        points = row["pontos"]
+        total = "Eliminada ou vetada" if row["vetada"] else f'{points["total"]} de 100' if points["total"] is not None else "sem pontos completos"
+        notes = "; ".join(f'{name} {round((points["criterios"][k]["medido"] or 0) + (points["criterios"][k]["julgado"] or 0), 1)}/{points["criterios"][k]["maximo"]}' for k, name in CRITERIOS.items())
+        parts.append(f'<div class="item"><strong>Capa {row["capa"]}</strong>' + ("" if row is chosen else imagem(out / row["horizontal"]["arquivo"], "Capa " + str(row["capa"])))
+                     + f'<p class="leve">O vídeo diz: “{e(row["prova"])}”</p><p class="leve">{e(total)}. {e(notes)}</p>'
+                     + ("<ul>" + "".join(f"<li>{e(a)}</li>" for a in row["avisos"]) + "</ul>" if row["avisos"] else "") + "</div>")
+    parts.append("</details>")
     full = pacote.montar_descricao(pack["descricao"], pack["hashtags"], pack["creditos"])
     parts.append(f'<h2>Descrição, com fontes, créditos e hashtags</h2><div class="item"><pre>{e(full)}</pre></div>')
     parts.append(f'<h2>Palavras-chave</h2><div class="item">{e(", ".join(pack["palavras_chave"]))}</div>')
     parts.append(quadro_de_horario(horarios))
-    todo = [*pack["pendencias"], "título e capa: escolher, trocar ou vetar",
+    todo = [*pack["pendencias"], "título e capa: já escolhidos pela régua; você só veta, se quiser",
             "feito para crianças: sim ou não. O seu canal é para crianças (decisão de 31/12), mas o campo fica vazio até você responder"]
     if pack["aviso_ia"] is None:
         todo.append(VOZ_IA)
     parts.append("<h2>O que falta</h2><ul>" + "".join(f"<li>{e(i)}</li>" for i in todo) + "</ul>")
-    parts.append(f'<h2>Como responder</h2><div class="item">Exemplo, troque pelos seus números: <strong>título 1, capa 1, infantil sim, aviso de IA sim, horário aceito, capa conferida</strong>'
-                 f'<p class="leve">Nada foi escolhido ainda. Depois da resposta, você vê o ensaio e só então digita APROVO.</p></div><p><strong>{SEM_AUDIO}</strong></p>')
+    parts.append(f'<h2>Como responder</h2><div class="item">Se não gostar, escreva <strong>veto a capa</strong> ou <strong>veto o título</strong>: entra o próximo. Se gostar, responda, por exemplo: <strong>infantil sim, aviso de IA sim, horário aceito</strong>'
+                 f'<p class="leve">Depois da resposta, você vê o ensaio e só então digita APROVO.</p></div><p><strong>{SEM_AUDIO}</strong></p>')
     return ('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f"<title>Pacote de postagem</title><style>{CSS}</style></head><body><main>{''.join(parts)}</main></body></html>\n")
 
@@ -153,6 +160,8 @@ def textos(args, out: Path) -> None:
     if not folder.dossie:
         raise ValueError("os textos precisam do dossie.json do motor")
     data = packaging.escrever_textos(folder.dossie)
+    data["titulos"] = pacote.ordenar_titulos(data["titulos"], f"{folder.dossie['roteiro'].get('tema') or folder.dossie.get('tema') or ''} {folder.titulo}")
+    data["motivo_do_primeiro"] = "diz o bicho e a curiosidade do vídeo; no empate, é o mais curto"
     gravar(out / "textos.json", data)
     for n, row in enumerate(data["titulos"], 1):
         print(f"{n}. {row['titulo']}")
@@ -174,7 +183,7 @@ def mostrar(data: dict) -> None:
         points = row["pontos"]
         total = f"{points['total']} de 100" if points["total"] is not None else f"{points['medido']} de 50 medidos, falta julgar"
         print(f"capa {row['capa']} ({row['tipo']}): {total}; " + ("; ".join(row["avisos"]) or "ok") + ("; vetada" if row["vetada"] else ""))
-    print(f"sugerida: {data['capa_recomendada'] or 'nenhuma'} (não aprova e não prevê clique; quem aprova é o Founder)")
+    print(f"escolhida pela régua: {data['capa_recomendada'] or 'nenhuma'} (não aprova e não prevê clique; quem aprova é o Founder)")
 
 
 def main() -> int:
@@ -197,8 +206,8 @@ def main() -> int:
         parser.error("use a pasta do vídeo, com o pacote.json dentro, sem --saida")
     if args.acao == "aprovar" and not args.codigo:
         parser.error("informe o --codigo da página que o Founder viu")
-    if args.acao == "vetar" and not str(args.ideias).isdigit():
-        parser.error("informe o número da capa")
+    if args.acao == "vetar" and not str(args.ideias).isdigit() and args.ideias != "titulo":
+        parser.error("informe o número da capa ou a palavra titulo")
     if not all(n.strip().isdigit() for n in args.sem_cenas.split(",") if n.strip()):
         parser.error("em --sem-cenas, use números separados por vírgula")
     out = args.saida or args.pasta
@@ -207,6 +216,8 @@ def main() -> int:
         if args.acao == "quadros":
             free = getattr(pacote.Pasta(args.pasta), "limpos", None)
             print(" ".join(map(str, free)) if free else "quadros.zip já vem sem legenda: use o número da cena")
+        elif args.acao == "vetar" and args.ideias == "titulo":
+            print("título agora:", pacote.vetar_titulo(args.pasta))
         elif args.acao == "vetar":
             mostrar(pacote.vetar(args.pasta, int(args.ideias)))
         elif args.acao == "escolher":
@@ -229,7 +240,12 @@ def main() -> int:
                                  prontos=pacote.recortes_prontos(out)))
         elif args.acao == "julgar":
             written = ler(out / "textos.json")
-            mostrar(pacote.julgar(out, written["titulos"][0]["titulo"], pacote.Pasta(args.pasta).fala, written["modelo"]))
+            data = pacote.julgar(out, written["titulos"][0]["titulo"], pacote.Pasta(args.pasta).fala, written["modelo"])
+            mostrar(data)
+            if data["nenhuma_passou"]:
+                first = data["rodada"] == 1
+                print("NENHUMA CAPA PASSOU. " + ("Faça mais uma rodada: textos, capas e julgar." if first else "Foi a segunda rodada: pare e avise o Founder."))
+                return 2 if first else 1
         else:
             written = ler(out / "textos.json")
             covers = ler(out / "capas.json") if (out / "capas.json").is_file() else None

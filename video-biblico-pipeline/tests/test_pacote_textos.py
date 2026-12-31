@@ -235,7 +235,7 @@ def test_suggested_covers_are_built_judged_and_never_approved(pasta, tmp_path):
     data = pacote.capas(pasta, ideas, out, recorte, prontos=pacote.recortes_prontos(out))
     assert [row["cena"] for row in data["capas"]] == [2, 1, 3] and all((out / row["original"]).is_file() for row in data["capas"])
     note = dict.fromkeys(pacote.JULGADOS, 5) | {"defeito": "", "motivo": "m"}
-    data = pacote.julgar(out, "O polvo e o sangue", FALA, "modelo", Modelo(notas=[note, note | {"curiosidade": 10, "defeito": "sem um braço"}, note | {"curiosidade": 99}]))
+    data = pacote.julgar(out, "O polvo e o sangue", FALA, "modelo", Modelo(notas=[note, note | {"curiosidade": 10, "defeito": "sem um braço"}, note | {"curiosidade": 99}]), olhar=lambda *_: {"kind": "none"})
     assert any("sem um braço" in a for a in data["capas"][1]["avisos"])
     assert data["capas"][2]["pontos"]["falta_julgar"] == ["curiosidade"]      # nota fora da escala não vale
     assert data["capa_recomendada"] is None and data["capa_escolhida"] is None
@@ -287,7 +287,7 @@ def test_rehearsal_accepts_the_package_and_only_founder_decisions_are_missing(pa
     assert set(pack) == set(json.loads((ROOT / "tests/fixtures/publicar/pacote.json").read_text(encoding="utf-8")))      # nenhum campo novo
     plan = publish.ensaiar(pasta)
     text = " | ".join(plan["faltas"])
-    assert "título não escolhido" in text and "defeito de corpo" in text and "ainda não foi aprovado" in text
+    assert "título não escolhido" not in text and "capa não escolhida" in text and "defeito de corpo" in text and "ainda não foi aprovado" in text
     assert set(pack["pendencias"]) == {pacote.CONFERIR_CAPA, pacote.ACEITAR_HORARIO, pacote.CONFIRMAR_AVISO}
     assert not [f for f in plan["faltas"] if not f.startswith("pendência do pacote") and any(w in f for w in ("outro", "letras", "licença", "aviso de IA", "idioma", "descrição"))]
     assert plan["metadata"]["snippet"]["description"].count(CREDITO) == 1
@@ -324,7 +324,11 @@ def test_page_shows_the_original_image_and_escapes_text(pasta):
     texts, pack = montar(pasta, covers)
     texts["motivo_do_primeiro"] = "<b>x</b>"
     page = cli.pagina(pasta, pack, texts, covers)
-    assert page.count("<img") == 3 + 3 and "<b>x" not in page and CREDITO in page and "Recomendado" in page
+    assert page.count("<img") == 3 and "Nenhuma capa escolhida" in page and "<b>x" not in page and CREDITO in page      # sem pontos, a régua não escolhe
+    covers |= {"capa_recomendada": 1}
+    covers["capas"][0]["pontos"]["total"] = 80
+    page = cli.pagina(pasta, pack | {"capa_escolhida": "capa-1.jpg"}, texts, covers)
+    assert page.count("<img") == 3 + 1 and "escolhida pela régua" in page and "80 de 100" in page and "veto a capa" in page
 
 
 # --- horário ----------------------------------------------------------------------------------------------------
