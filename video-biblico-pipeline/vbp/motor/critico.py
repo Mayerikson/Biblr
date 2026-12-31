@@ -1,6 +1,6 @@
 """Crítico do motor: confere a folha de cenas ou o vídeo final e diz em português simples se passou, qual cena, por quê e o que fazer.
 
-As regras e os limites foram fixados antes do primeiro teste (docs/mvp7/REGRAS-DO-CRITICO.md). Só duas reprovam: assunto claramente errado e
+As regras e os limites foram fixados antes do primeiro teste (docs/mvp7/REGRAS-DO-CRITICO.md); a da câmera veio depois, das notas de 30/12/2026. Só duas reprovam: assunto claramente errado e
 personagem principal que muda de aparência ou de estilo. As outras avisam até existirem notas do Founder que provem o contrário.
 
 A IA descreve cada imagem sem saber o tema, a fala nem o que era esperado. Só depois uma segunda pergunta, sem a imagem, compara a descrição com a fala.
@@ -31,6 +31,7 @@ REGRAS = {
     "silencio": ("Sem silêncio longo na fala", AVISO, True),
     "parada": ("Pouca imagem parada", AVISO, False),
     "ritmo": ("Muda algo na tela a cada 6 s", AVISO, False),
+    "camera": ("Câmera calma", AVISO, False),
     "final": ("Final sem corte brusco", AVISO, False),
     "molde": ("Título fora do molde gasto", AVISO, False),
 }
@@ -47,6 +48,8 @@ IGUAIS = 6              # bits diferentes, de 64, para duas cenas parecerem a me
 MESMA_COR = 20.0        # e a diferença média de cor (0 a 255) tem de ser menor que isto: dois céus lisos têm a mesma forma
 FINAL_FALA = .4         # segundos entre a última palavra e o fim
 FINAL_SOM = -30.0       # dB nos últimos 0,25 s: acima disso, a trilha foi cortada em vez de sumir
+# Câmera: nos salmos de nota 4 ela fica parada (a medida deu até 1,6% de zoom, 0,3% de deslocamento e nenhum tranco). O teto é o pedido do Founder, 4%, mais 1% de folga.
+CAMERA_ZOOM, CAMERA_ANDA, CAMERA_TRANCO = .05, .05, .01
 MOLDES = (r"^o segredo\b",)   # cinco dos cinco rascunhos do motor começavam assim
 RESPOSTA = 700          # tamanho máximo de cada resposta da IA: sem isto, uma resposta sem fim prende a máquina por 40 minutos
 FAIXA_LEGENDA, FAIXA_NUMERO = .75, .30   # partes da tela escondidas da IA, para a legenda não contar o que era esperado
@@ -198,6 +201,64 @@ def mesmice(video: Path, edges: list[float]) -> list[tuple[float, float]]:
     return out
 
 
+def camera(video: Path, scenes: list[dict]) -> list[dict | None]:
+    """Movimento da câmera em cada cena, medido no próprio vídeo: quanto a imagem cresce ou encolhe, quanto anda e o tranco logo depois do corte.
+
+    Segue pontos da imagem de um quadro a outro e fica com o movimento comum a quase todos, para um bicho ou uma chuva não contarem como câmera.
+    """
+    import cv2
+    import numpy as np
+    clip, out = cv2.VideoCapture(str(video)), []
+    fps = clip.get(cv2.CAP_PROP_FPS) or 30.0
+
+    def small(image):
+        return cv2.resize(cv2.cvtColor(image[:int(image.shape[0] * FAIXA_LEGENDA)], cv2.COLOR_BGR2GRAY), (960, 405))
+
+    def step(a, b):
+        """Escala e deslocamento do centro, em parte da largura, entre dois quadros."""
+        points = cv2.goodFeaturesToTrack(a, 400, .01, 8)
+        if points is None or len(points) < 12:
+            return None
+        moved, ok, _ = cv2.calcOpticalFlowPyrLK(a, b, points, None, winSize=(31, 31), maxLevel=4)
+        good = ok.ravel() == 1
+        if good.sum() < 12:
+            return None
+        matrix, kept = cv2.estimateAffinePartial2D(points[good], moved[good], method=cv2.RANSAC, ransacReprojThreshold=1.0)
+        if matrix is None or kept.mean() < .5:
+            return None
+        middle = matrix @ np.array([480, 202.5, 1]) - (480, 202.5)
+        return float(np.hypot(matrix[0, 0], matrix[1, 0])), middle / 960
+    for scene in scenes:
+        first, last = max(0, round((scene["inicio"] - .5) * fps)), round((scene["fim"] - .25) * fps)
+        clip.set(cv2.CAP_PROP_POS_FRAMES, first)
+        frames = []
+        for n in range(first, last):
+            ok, image = clip.read()
+            if not ok:
+                break
+            frames.append(small(image))
+        near = min(len(frames) - 1, round(fps))   # o corte fica perto do começo da fala; o maior salto entre quadros diz onde
+        jumps = [float(np.abs(b[::4, ::4].astype(np.int16) - a[::4, ::4]).mean()) for a, b in zip(frames[:near], frames[1:near + 1])]
+        cut = int(np.argmax(jumps)) + 1 if jumps and first and max(jumps) > 8 and max(jumps) > 3 * float(np.median(jumps)) else 0
+        frames = frames[cut:]
+        hop, early = max(1, round(fps / 6)), round(fps / 3)
+        if len(frames) < early + 2 * hop:
+            out.append(None)
+            continue
+        steady = [step(frames[k], frames[k + hop]) for k in range(early, len(frames) - hop, hop)]
+        if sum(x is None for x in steady) > len(steady) / 3:
+            out.append(None)
+            continue
+        steady = [x for x in steady if x]
+        rate = float(np.median([x[0] for x in steady])) ** (early / hop)
+        start = step(frames[0], frames[early]) if cut or not first else None
+        moves, full = np.array([x[1] for x in steady]), len(frames) / (len(steady) * hop)   # a parte medida vira a cena inteira
+        out.append({"zoom": round(abs(float(np.prod([x[0] for x in steady])) ** full - 1), 4), "deslocamento": round(float(np.hypot(*moves.sum(0))) * full, 4),
+                    "tranco": round(abs(start[0] / rate - 1), 4) if start and cut else 0.0})
+    clip.release()
+    return out
+
+
 # ---------------------------------------------------------------- olhar da IA
 CEGO = ("Describe this picture. You are not told what it is for. Answer JSON only: {\"shows\": \"what is really visible, one short sentence\", \"doing\": \"the visible action, or none\", "
         "\"animals\": [\"common English name of each animal clearly visible, be specific about the species\"], \"sure\": true or false, "
@@ -291,8 +352,11 @@ def assunto(piece: dict, looks: dict, compared: dict) -> tuple[str, list[dict]]:
             found.append(achado("assunto", n, f"a imagem pode ser de outro assunto: {views[0]['mostra']}", f"Olhe a cena. Se estiver errada: {_troque(piece, n)}"))
         elif not views or not row:
             missing.append(n)
-    if missing:
-        found.append(achado("assunto", None, "não consegui ver " + ", ".join(f"a cena {n}" for n in missing), "Olhe essas cenas ou rode o crítico de novo.", NAO_CONFERIDO))
+    empty = [s["n"] for s in piece["cenas"] if s["n"] in missing and s["tipo"] is None]
+    for n in empty:
+        found.append(achado("assunto", n, "ainda não tem imagem; a IA só vai desenhar na hora do vídeo", f"Rode a etapa trocar com a cena {n} ou confira no vídeo final.", NAO_CONFERIDO))
+    if rest := [n for n in missing if n not in empty]:
+        found.append(achado("assunto", None, "não consegui ver " + ", ".join(f"a cena {n}" for n in rest), "Olhe essas cenas ou rode o crítico de novo.", NAO_CONFERIDO))
     return _pior(found), found
 
 
@@ -424,6 +488,21 @@ def ritmo(piece: dict, dull: list[tuple[float, float]]) -> tuple[str, list[dict]
     return _pior(found), found
 
 
+def camera_calma(piece: dict, moves: list[dict | None]) -> tuple[str, list[dict]]:
+    """Regra 8. Em filmagem, a câmera pode ser do próprio cinegrafista: ali só conta o tranco no corte, que é da montagem."""
+    rows = [(s, m) for s, m in zip(piece["cenas"], moves, strict=True) if m]
+    if len(rows) < len(moves) * 2 / 3:
+        return NAO_CONFERIDO, []
+    found = []
+    for key, limit, words, do in (("zoom", CAMERA_ZOOM, "a imagem cresce ou encolhe até {}", "Deixe a foto parada ou com zoom lento de até 4%."),
+                                  ("deslocamento", CAMERA_ANDA, "a imagem anda até {} da largura da tela", "Deixe a foto parada ou com movimento lento de até 4%, em uma direção só."),
+                                  ("tranco", CAMERA_TRANCO, "a imagem dá um tranco de até {} logo depois do corte", "Tire o tranco da montagem.")):
+        bad = [(s["n"], m[key]) for s, m in rows if m[key] > limit and (key == "tranco" or s["tipo"] != "video")]
+        if bad:
+            found.append(achado("camera", bad[0][0] if len(bad) == 1 else None, f"{words.format(f'{max(v for _, v in bad):.0%}')} ({'cena' if len(bad) == 1 else 'cenas'} {', '.join(str(n) for n, _ in bad)})", do))
+    return _pior(found), found
+
+
 def final(piece: dict, level: float) -> tuple[str, list[dict]]:
     found = []
     if piece["voz"] and piece["legendas"] and piece["total"] - piece["legendas"][-1][1] < FINAL_FALA:
@@ -480,6 +559,7 @@ def criticar(folder: Path, look=olhar, ask=perguntar) -> dict:
             folego()
     compared = comparar(piece, looks, ask)
     edges = tentar(lambda: cortes(video)) if video else []
+    moves = tentar(lambda: camera(video, piece["cenas"])) if video else None
     measured = lambda value, rule: (NAO_CONFERIDO, []) if value is None else rule(value)
     results = {
         "assunto": assunto(piece, looks, compared), "personagem": personagem(piece, looks) if looks else (NAO_CONFERIDO, []),
@@ -488,12 +568,13 @@ def criticar(folder: Path, look=olhar, ask=perguntar) -> dict:
         "silencio": measured(tentar(lambda: silencios(video)), lambda q: silencio(piece, q)) if video else (NAO_SE_APLICA, []),
         "parada": measured(tentar(lambda: congelados(video)) if video else [], lambda z: parada(piece, z)),
         "ritmo": measured(None if edges is None else tentar(lambda: mesmice(video, [0.0, *edges, piece["total"]])) if video else [], lambda d: ritmo(piece, d)),
+        "camera": measured(moves, lambda m: camera_calma(piece, m)) if video else (NAO_SE_APLICA, []),
         "final": measured(tentar(lambda: som_final(video, piece["total"])), lambda v: final(piece, v)) if video else (NAO_SE_APLICA, []),
         "molde": molde(piece),
     }
     if not piece["voz"]:   # as regras de fala não valem para vídeo sem voz, e a nota dele não prova nada sobre elas
         results |= {k: (NAO_SE_APLICA, []) for k, (_, _, spoken) in REGRAS.items() if spoken}
-    return parecer(piece, results, looks) | {"cortes_achados": None if edges is None else len(edges)}
+    return parecer(piece, results, looks) | {"cortes_achados": None if edges is None else len(edges), "camera": moves}
 
 
 def parecer(piece: dict, results: dict, looks: dict) -> dict:

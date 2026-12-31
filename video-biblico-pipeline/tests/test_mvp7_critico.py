@@ -89,6 +89,36 @@ def test_regras_de_medida_so_avisam():
         c.parecer(p, dict.fromkeys(c.REGRAS, (c.OK, [])) | {"ritmo": (c.REPROVA, [c.achado("ritmo", 1, "x", "y", c.REPROVA)])}, {})
 
 
+def test_camera_calma_avisa_e_filmagem_so_conta_o_tranco():
+    p, calm = piece(tipo="video"), {"zoom": .016, "deslocamento": .003, "tranco": 0.0}
+    for s in p["cenas"][:3]:
+        s["tipo"] = "image"
+    assert c.camera_calma(p, [calm] * 4) == (c.OK, [])
+    assert c.camera_calma(p, [calm | {"zoom": .04, "deslocamento": .04}] * 4)[0] == c.OK                   # o teto pedido pelo Founder
+    wild = calm | {"zoom": .24, "deslocamento": .21, "tranco": .049}
+    status, found = c.camera_calma(p, [wild, wild, calm, wild])
+    assert status == c.AVISO and len(found) == 3
+    assert "cenas 1, 2)" in found[0]["porque"] and "24%" in found[0]["porque"] and "cenas 1, 2, 4)" in found[2]["porque"]
+    assert c.camera_calma(p, [calm, None, None, calm])[0] == c.NAO_CONFERIDO
+
+
+def test_medida_da_camera_acha_zoom_deslocamento_e_tranco(tmp_path):
+    cv2 = pytest.importorskip("cv2")
+    import numpy as np
+    wall = lambda seed: cv2.resize(np.random.default_rng(seed).integers(0, 255, (54, 96, 3), dtype=np.uint8), (1280, 720), interpolation=cv2.INTER_CUBIC)
+    out = cv2.VideoWriter(str(tmp_path / "v.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 30, (640, 360))
+    for seed, grow, walk, jolt in ((1, 0, 0, 0), (2, .20, 0, .05), (3, 0, .10, 0)):
+        for k in range(90):
+            scale = .5 * (1 + grow * k / 89) * (1 + jolt * np.exp(-k / 2.6))
+            m = np.float32([[scale, 0, 320 - 640 * scale + walk * 640 * k / 89], [0, scale, 180 - 360 * scale]])
+            out.write(cv2.warpAffine(wall(seed), m, (640, 360), borderMode=cv2.BORDER_REFLECT))
+    out.release()
+    still, zoom, walk = c.camera(tmp_path / "v.mp4", [{"inicio": 3.0 * n + (.12 if n else 0), "fim": 3.0 * n + 3.12 * (n < 2) + 3.0 * (n == 2)} for n in range(3)])
+    assert still["zoom"] < .01 and still["deslocamento"] < .01 and still["tranco"] < .01
+    assert zoom["zoom"] == pytest.approx(.20, abs=.04) and zoom["tranco"] == pytest.approx(.05, abs=.015)
+    assert walk["deslocamento"] == pytest.approx(.10, abs=.02) and walk["zoom"] < .01 and walk["tranco"] < .01
+
+
 def test_imagem_repetida(tmp_path):
     from PIL import Image
     p = piece()
