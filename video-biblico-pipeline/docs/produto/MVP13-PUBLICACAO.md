@@ -94,3 +94,52 @@ Exemplo: `tests/fixtures/publicar/pacote.json`.
 - comparar com a mediana do canal pode contar como [métrica derivada](https://developers.google.com/youtube/terms/derived-metrics-policy), que depende de aceite do Google;
 - estatística guardada na ficha por mais de 30 dias depende do mesmo aceite;
 - o [modo pessoal](https://support.google.com/cloud/answer/15544987?hl=en) do Google evitaria a permissão que vence em 7 dias. Falta confirmar se serve para o YouTube e para o canal escolhido.
+
+## Tarefa 2: leitor de resultados, esperando a conferência do Founder
+
+Lê o arquivo que o dono do canal exporta do YouTube Studio. Não conecta conta nem usa a API, que fica para a tarefa 4.
+
+**No Studio:** Analytics (ou Insights) → Modo avançado → Conteúdo → escolher o período → "+ métrica" → Exportar → .csv. O período vai do dia da publicação ao 7º ou ao 28º dia, contando o da publicação. Exportar 3 dias depois do fim.
+
+```bash
+python scripts/ficha_video.py anotar PASTA/video.mp4 endereco=https://youtu.be/CODIGO
+```
+
+```bash
+python scripts/publicar.py resultados PASTA ARQUIVO --janela 7d --de 2027-01-05 --ate 2027-01-11
+```
+
+Preenche a `ficha.json` e grava `resultados.json` e `resultados.html` na pasta do vídeo. Aceita o `.csv` ou o `.zip` do Studio. Exemplo inventado: `tests/fixtures/publicar/studio-inventado.csv`.
+
+**`resultados.json`** (`biblr.resultados.v1`), aprovado pela conversa central em 31/12/2026:
+
+| Campo | O que guarda |
+| --- | --- |
+| `video_id`, `video_sha256`, `formato` | De qual vídeo é; `short`, `longo` ou nulo |
+| `leituras` | `24h`, `7d` e `28d`. Nulo é janela não lida |
+| `views`, `engajadas`, `impressoes`, em cada leitura | Número ou nulo. Views está também na ficha |
+| `periodo` | `de`, `ate` e `publicado_em` |
+| `origem` | Fonte, código do arquivo, datas de exportação e leitura, nome de cada coluna usada e o que não foi informado |
+| `anteriores` | Leitura trocada com `--corrigir`, com os números que a ficha tinha |
+
+Retenção, CTR, ficaram no Short, inscritos, curtidas, comentários e compartilhamentos ficam só na `ficha.json`, que não mudou de formato.
+
+**Regras**
+
+- Vazio, coluna ausente ou número de duplo sentido (`1.234`) fica nulo, nunca zero.
+- Coluna desconhecida aparece com o nome encontrado. O Founder diz o que ela é: `--coluna ficaram_pct="NOME"`.
+- As leituras são 7 e 28 dias. A de 24 horas fica nula até confirmarmos que o Studio a exporta.
+- Janela aberta ou período errado é recusado, com as datas certas. Dado recente demais recebe aviso.
+- Repetir o arquivo não muda nada. Número diferente é recusado; `--corrigir` troca e guarda o anterior.
+- Em Shorts, a medida principal é quantos ficaram. Impressões e CTR aparecem com o aviso de que podem cobrir só parte do público.
+- **Privacidade:** recusa gravar em pasta que o Git acompanha; usar `workspace/` ou fora do repositório. Os números não saem na tela, porque registro de execução pode ser público.
+
+**Limites**
+
+- Nunca leu um arquivo do nosso canal. Os nomes em inglês foram vistos em exportações reais de terceiros; os em português vêm de um [leitor aberto, MIT](https://github.com/Viprasol-Tech/claude-youtube-analytics-skills), e não foram confirmados. Só os nomes foram usados.
+- O nome da coluna de comentários não foi visto: fica nulo, com pedido de ajuda.
+- O arquivo não diz o período: vale o que o Founder informar em `--de` e `--ate`.
+- Os dias são de calendário, no fuso do Studio; o primeiro é parcial.
+- Não achei regra oficial do YouTube que permita ou proíba comparar e guardar o arquivo exportado pelo dono. As de [métrica derivada](https://developers.google.com/youtube/terms/developer-policies) falam de dados da API: na tarefa 4, não misturar os dois.
+
+**Reaproveitado:** `ficha.anotar`; do ICS, desconhecido não vira zero, repetir não duplica e conflito não apaga; da PR #206, seção 12, janela, origem e cobertura de cada número.

@@ -28,7 +28,7 @@ Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar.
 | 5. Escolha | Uma IA olha as candidatas, recusa texto, rosto, assunto errado e corte no meio, e fica com a mais bonita. Vídeo vem antes de foto e é estabilizado; se continuar tremido, é recusado | Gemma 4 12B, com visão, e FFmpeg |
 | 6. Desenho | Gera a imagem do trecho que ficou sem cena real e confere o corpo do bicho ou da pessoa. Com defeito, refaz até duas vezes; depois procura cena real entre as que sobraram | FLUX.2 klein 4B, Gemma 4 12B e código |
 | 7. Revisor | Reprova o vídeo com animal errado, câmera tremida, troca de personagem (no modo de um animal só), mais de 40% de imagem parada ou mais de 6 s seguidos sem filmagem. Não monta o que reprovou | Código e Gemma 4 12B, sem contar à IA qual animal era esperado |
-| 8. Montagem | Movimento, legenda, trilha e volume | Python e FFmpeg |
+| 8. Montagem | Câmera calma, legenda, trilha e volume. Foto se aproxima até 4% por cena, sempre no mesmo sentido; filmagem não recebe zoom; o corte não dá tranco | Python e FFmpeg |
 | 9. Conferência | Direitos, fala entendida no arquivo final e volume. Falha para o vídeo | Código |
 
 **Corpo no desenho** (`vbp/motor/corpo.py`): a IA descreve as partes sem saber o que se espera, e o código procura cabeça que não aparece, cabeça ou rabo a mais, patas acima do possível e partes grudadas. O defeito só vale quando dois olhares concordam. De costas ou cortado pelo enquadramento não é defeito. Se nada resolver, a troca marca a cena na folha com "DESENHO COM DEFEITO"; no vídeo, a montagem para e diz qual cena trocar. Aprovar a folha marcada libera o desenho.
