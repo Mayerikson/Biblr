@@ -132,17 +132,22 @@ def flickr_item(uid, get=get_json):
 
 def archive(terms, gaps, get=get_json):
     words = " OR ".join('"' + re.sub(r'["\\]', " ", t) + '"' for t in terms)
-    params = {"q": f"identifier:Flickr-* AND mediatype:movies AND title:({words})", "fl[]": "identifier",
+    licenses = "(licenseurl:http*by?2.0* OR licenseurl:http*by?3.0* OR licenseurl:http*by?4.0* OR licenseurl:http*publicdomain*)"
+    params = {"q": f"identifier:Flickr-* AND mediatype:movies AND title:({words}) AND {licenses}", "fl[]": "identifier",
               "rows": 30, "output": "json"}
     result = get(ARCHIVE + "advancedsearch.php?" + urllib.parse.urlencode(params))["response"]
     if result["numFound"] > len(result["docs"]):
         gaps.append("busca truncada no Archive")
+    rejected = 0
     for doc in result["docs"]:
         try:
             if row := flickr_item(doc["identifier"], get):
                 yield row
+            else:
+                rejected += 1
         except Exception as exc:
             gaps.append("ficha individual · " + motivo(exc))
+    print("Internet Archive · fichas:", len(result["docs"]), "recusadas:", rejected, flush=True)
 
 
 def nasa(terms, gaps):

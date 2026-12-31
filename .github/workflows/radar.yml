@@ -101,6 +101,9 @@ jobs:
       (github.event_name == 'push' && github.ref == 'refs/heads/codex/mvp11-folha-multifonte' &&
       contains(github.event.head_commit.message, '[folha-coruja]'))
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
@@ -112,6 +115,13 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           fi
           python -m pip install -q Pillow
+      - uses: actions/download-artifact@v5
+        if: github.event_name == 'push'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 53048401218
+          name: folha
+          path: ${{ runner.temp }}/anterior
       - uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/pixabay
@@ -129,9 +139,9 @@ jobs:
           extra=()
           if [[ "$COVERR" == true ]]; then extra+=(--coverr); fi
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            BUSCAS="owl;coruja;Strix aluco;Bubo bubo"
+            BUSCAS="owl;barn owl;snowy owl;burrowing owl"
             IDIOMA=en
-            extra+=(--limite 33)
+            extra+=(--limite 36 --anterior "$RUNNER_TEMP/anterior/filmagens.json")
           fi
           python scripts/folha_filmagens.py --saida "$RUNNER_TEMP/folha" --cache "$RUNNER_TEMP/pixabay" \
             --buscas="$BUSCAS" --idioma="$IDIOMA" --confirm-network "${extra[@]}"

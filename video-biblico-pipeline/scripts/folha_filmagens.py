@@ -31,7 +31,7 @@ from vbp.motor.texto import AGENT, get_json  # noqa: E402
 
 API = "https://commons.wikimedia.org/w/api.php?"
 ESPERAS = (5,)     # segundos, quando o acervo diz que está ocupado
-POR_BUSCA = 50
+POR_BUSCA = 100
 LONGO = 1500.0        # segundos de duração
 GRANDE = 120_000_000               # maior arquivo baixado para tirar quadros
 log = lambda *a: print(*a, file=sys.stderr, flush=True)
@@ -63,10 +63,11 @@ def pedir(params: dict, get=get_json, sleep=time.sleep) -> dict:
 
 
 def procurar(query: str, get=get_json, sleep=time.sleep) -> tuple[dict, str | None]:
-    """Todas as páginas de uma busca. Devolve o que veio e, se faltou algo, o quê."""
+    """Busca paginada até o limite declarado. Devolve o que veio e, se faltou algo, o quê."""
     base = {"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 25, "gsrsearch": f"{query} filetype:video",
             "prop": "videoinfo", "viprop": "url|size|mime|extmetadata|derivatives|sha1", "viurlwidth": 640, "vilimit": 50}
     pages, more = {}, {}
+    cursors = set()
     while True:
         try:
             data = pedir(base | more, get, sleep)
@@ -77,6 +78,10 @@ def procurar(query: str, get=get_json, sleep=time.sleep) -> tuple[dict, str | No
         more = data.get("continue") or {}
         if not more:
             break
+        cursor = json.dumps(more, sort_keys=True)
+        if cursor in cursors:
+            return pages, "paginação repetida"
+        cursors.add(cursor)
         if len(pages) >= POR_BUSCA and "vicontinue" not in more:
             return pages, f"lidos só os {len(pages)} primeiros"
         sleep(1)
@@ -120,9 +125,12 @@ def commons(queries, gaps, get=get_json, sleep=time.sleep):
             gaps.append(gap)
         sleep(1)
     for page in pages.values():
-        row, _ = ficha(page)
-        if row:
-            yield row
+        try:
+            row, _ = ficha(page)
+            if row:
+                yield row
+        except (ValueError, TypeError, KeyError) as exc:
+            gaps.append("ficha individual · " + fontes.motivo(exc))
 
 
 def coletar(source, request):
@@ -171,12 +179,10 @@ def juntar(queries, lang, cache, coverr=False):
 def amostra(rows, queries, limit):
     """Intercala fontes. O limite do Pixabay conta tentativas, incluindo prévias que falham."""
     groups = []
-    for name, cap in (("Pixabay", 10), ("Wikimedia", 14), ("Internet Archive", 6), ("NASA", 3), ("Coverr", 3)):
+    for name, cap in (("Pixabay", 10), ("Wikimedia", 20), ("Internet Archive", 6), ("NASA", 3), ("Coverr", 3)):
         group = ordenar([r for r in rows if r["fonte"] == name], queries)
         groups.append(group[:cap])
     return [r for batch in zip_longest(*groups) for r in batch if r][:limit]
-
-
 
 
 def ordenar(rows: list[dict], queries: list[str]) -> list[dict]:
@@ -191,7 +197,7 @@ def baixar(url: str, target: Path, sleep=time.sleep) -> str | None:
     """Um arquivo por vez. Devolve o problema, ou None quando deu certo."""
     url = urllib.parse.quote(url.replace("http://", "https://"), safe=":/~%?=&+,()'!*;@$")
     problem = ""
-    for wait in (*ESPERAS[:4], None):
+    for wait in (*ESPERAS, None):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=30) as reply, target.open("wb") as file:
                 size = 0
@@ -254,6 +260,8 @@ def olhar(row, folder, get=baixar):
         preview = row["fonte"] == "Pixabay"
         url = row["leve"] if preview else row["arquivo"]
         host = urllib.parse.urlsplit(url).hostname or ""
+        if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+            return "protocolo inesperado"
         if not any(host == d or host.endswith("." + d) for d in ("wikimedia.org", "nasa.gov", "archive.org", "pixabay.com", "coverr.co")):
             return "endereço de mídia inesperado"
         if problem := get(url, light):
@@ -284,12 +292,12 @@ def olhar(row, folder, get=baixar):
         light.unlink(missing_ok=True)
 
 
-def montar(queries, folder, lang, cache, limit, coverr):
+def montar(queries, folder, lang, cache, limit, coverr, seen=()):
     (folder / "detalhe").mkdir(parents=True)
     work = folder / "trabalho"
     work.mkdir()
     rows, status = juntar(queries, lang, cache, coverr)
-    sample = amostra(rows, queries, limit)
+    sample = amostra([r for r in rows if r["id"] not in seen], queries, limit)
     strips = []
     for n, row in enumerate(sample, 1):
         row["n"] = n
@@ -307,7 +315,11 @@ def montar(queries, folder, lang, cache, limit, coverr):
 
     # Só dados de crédito e conferência. URLs de entrega e tokens nunca vão para a folha.
     fields = {"n", "fonte", "id", "titulo", "autor", "pagina", "licenca", "duracao", "tamanho", "medida", "problema"}
-    data = {"buscas": queries, "fontes": status, "videos": [{k: v for k, v in r.items() if k in fields} for r in sample]}
+    for name, entry in status.items():
+        selected = [r for r in sample if r["fonte"] == name]
+        entry["tentadas"] = len(selected)
+        entry["folha"] = sum("problema" not in r for r in selected) if selected else None
+    data = {"buscas": queries, "fontes": status, "ids": [r["id"] for r in rows], "videos": [{k: v for k, v in r.items() if k in fields} for r in sample]}
     (folder / "filmagens.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lines = ["# Folha de quadros", "", f"{len(strips)} sequências para revisão visual. Nenhuma aprovação automática.", ""]
     for name, entry in sorted(status.items()):
@@ -330,6 +342,7 @@ def main(argv=None):
     parser.add_argument("--idioma", choices=("pt", "en"), default="en", help="idioma do primeiro termo")
     parser.add_argument("--cache", type=Path, default=Path.home() / ".cache/biblr-pixabay")
     parser.add_argument("--limite", type=int, default=10)
+    parser.add_argument("--anterior", type=Path, help="filmagens.json da mesma pauta para pular itens já vistos")
     parser.add_argument("--coverr", action="store_true")
     parser.add_argument("--confirm-network", action="store_true")
     args = parser.parse_args(argv)
@@ -337,7 +350,11 @@ def main(argv=None):
     if not (1 <= len(queries) <= 4 and all(len(q) <= 100 for q in queries) and 1 <= args.limite <= 36
             and args.confirm_network and not args.saida.exists() and not args.cache.resolve().is_relative_to(args.saida.resolve())):
         parser.error("informe 1 a 4 termos, limite de 1 a 36, --confirm-network, saída nova e cache separado")
-    data = montar(queries, args.saida, args.idioma, args.cache, args.limite, args.coverr)
+    seen = set()
+    if args.anterior:
+        previous = json.loads(args.anterior.read_text(encoding="utf-8"))
+        seen = {v["id"] for v in previous["videos"] if not v.get("problema")}
+    data = montar(queries, args.saida, args.idioma, args.cache, args.limite, args.coverr, seen)
     return 0 if any(s["achadas"] is not None for s in data["fontes"].values()) else 1
 
 
