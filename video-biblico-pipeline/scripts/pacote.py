@@ -1,4 +1,4 @@
-"""Pacote de postagem (MVP12): textos e capas. Não publica nada e não aprova nada.
+"""Pacote de postagem (MVP12): textos, capas e horário sugerido. Não publica nada e não aprova nada.
 
 python scripts/pacote.py recortar PASTA --saida X [--sem-cenas 6,8] recorta e mede as cenas que podem virar capa
 python scripts/pacote.py textos PASTA --saida X                     títulos, descrição e ideias de capa, pelo modelo local
@@ -19,10 +19,13 @@ import html
 import json
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from publicar import data_curta  # noqa: E402
 from vbp import packaging, pacote  # noqa: E402
+from vbp.publish import BRASILIA  # noqa: E402
 
 CRITERIOS = {"leitura": "Leitura", "composicao": "Composição", "complementa_titulo": "Complementa o título", "curiosidade": "Curiosidade",
              "diferente": "Diferente", "contraste_letra": "Contraste e letra", "publico": "Público"}
@@ -43,7 +46,26 @@ def imagem(path: Path, alt: str) -> str:
     return f'<img alt="{e(alt)}" src="data:image/jpeg;base64,{base64.b64encode(path.read_bytes()).decode()}">'
 
 
-def pagina(out: Path, pack: dict, textos: dict, capas: dict | None) -> str:
+def quadro_de_horario(horarios: dict | None) -> str:
+    """As duas opções da tabela, nos dois fusos. Sugere; quem decide é o Founder."""
+    if not horarios:
+        return '<h2>Dia e horário</h2><div class="item">Sem sugestão. O motivo está em “O que falta”.</div>'
+    parts = ['<h2>Dia e horário</h2><p class="leve"><strong>Hipótese, não medida neste canal. Quem decide é você.</strong></p>',
+             '<p class="leve">As duas fontes da tabela, Buffer e SocialPilot, discordam entre si'
+             + ("; a linha de Shorts vem só do SocialPilot" if horarios["formato"] == "short" else "")
+             + ". Tema, capa e retenção pesam mais que o horário.</p>"]
+    for n, value in enumerate(horarios["opcoes"]):
+        when = datetime.fromisoformat(value)
+        zone = f"{when:%z}"
+        first = '<p class="selo">Sugerido: o primeiro da tabela com pelo menos 24 h para você revisar</p>' if n == 0 else '<p class="leve">Outra opção</p>'
+        parts.append(f'<div class="item{" sugerido" if n == 0 else ""}">{first}<strong>{e(data_curta(value))}</strong> <span class="selo">Confira se é feriado</span>'
+                     f'<p class="leve">No fuso do público: {e(horarios["publico"])} ({zone[:3]}:{zone[3:]})</p>'
+                     f'<p>Em Brasília: {e(data_curta(when.astimezone(BRASILIA).isoformat()))}</p></div>')
+    parts.append('<p class="leve">Se a data passar, monte o pacote de novo.</p>')
+    return "".join(parts)
+
+
+def pagina(out: Path, pack: dict, textos: dict, capas: dict | None, horarios: dict | None = None) -> str:
     parts = [f'<p class="leve">Pacote de postagem. Nada foi publicado nem aprovado.</p><h1>{e(textos["titulos"][0]["titulo"])}</h1>',
              "<h2>Títulos</h2>"]
     for n, row in enumerate(textos["titulos"], 1):
@@ -68,7 +90,9 @@ def pagina(out: Path, pack: dict, textos: dict, capas: dict | None) -> str:
     full = pacote.montar_descricao(pack["descricao"], pack["hashtags"], pack["creditos"])
     parts.append(f'<h2>Descrição, com fontes, créditos e hashtags</h2><div class="item"><pre>{e(full)}</pre></div>')
     parts.append(f'<h2>Palavras-chave</h2><div class="item">{e(", ".join(pack["palavras_chave"]))}</div>')
-    todo = [*pack["pendencias"], "título e capa: escolher, trocar ou vetar", "feito para crianças: sim ou não", "horário: tarefa 3"]
+    parts.append(quadro_de_horario(horarios))
+    todo = [*pack["pendencias"], "título e capa: escolher, trocar ou vetar", "feito para crianças: sim ou não",
+            "horário: aceitar ou trocar" if horarios else "horário: definir"]
     parts.append("<h2>O que falta</h2><ul>" + "".join(f"<li>{e(i)}</li>" for i in todo) + "</ul>")
     return ('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f"<title>Pacote de postagem</title><style>{CSS}</style></head><body><main>{''.join(parts)}</main></body></html>\n")
@@ -147,8 +171,9 @@ def main() -> int:
             written = ler(out / "textos.json")
             covers = ler(out / "capas.json") if (out / "capas.json").is_file() else None
             failure = ler(out / "capas-falha.json")["motivo"] if (out / "capas-falha.json").is_file() else None
-            pack = pacote.montar(args.pasta, out, written, covers, failure)
-            (out / "pagina.html").write_text(pagina(out, pack, written, covers), encoding="utf-8")
+            times = pacote.horarios_da_pasta(args.pasta)
+            pack = pacote.montar(args.pasta, out, written, covers, failure, times)
+            (out / "pagina.html").write_text(pagina(out, pack, written, covers, times), encoding="utf-8")
             print("pendências:", *("- " + p for p in pack["pendencias"]), sep="\n")
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"BLOQUEADO\n{error}")

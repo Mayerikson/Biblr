@@ -171,3 +171,28 @@ Sai `pacote.json`, no contrato `biblr.pacote.v1`, e `pagina.html`, com a imagem 
 | AVP | Só governança | Nada |
 
 **Pago, só sugestão:** Gemini 3.1 Flash-Lite, US$ 0,25 por milhão de tokens de entrada e US$ 1,50 de saída. Não usado.
+
+## Tarefa 3: dia e horário, sem IA
+
+O comando `montar` já preenche `horario_sugerido`, com fuso, e a página mostra duas opções no fuso do público e no de Brasília. **É hipótese, não medida no canal, e as duas fontes da tabela, Buffer e SocialPilot, discordam entre si.** Quem decide é o Founder.
+
+| Parte | Regra |
+| --- | --- |
+| Linha da tabela | Em pé ou quadrado, até 3 minutos: Shorts. O resto: vídeo longo |
+| Fuso | Pelo idioma da ficha: `pt-BR`, `en-US` (costa leste), `es-MX` (região central), `es-ES` e `zh-TW`. Sem ficha, vale `pt-BR`, como já era |
+| Idioma sem país, como `en` | Fica vazio e vira pendência |
+| Qual opção vem primeiro | A mais próxima, com pelo menos 24 horas para revisar. Nunca no passado |
+| Horário de verão | Convertido pelo Python, sem conta à mão |
+
+**Limites:** não conhece feriado, e por isso a página diz "Confira se é feriado" ao lado de cada data. Se a data passar, monte o pacote de novo; o MVP13 recusa data vencida. Não alterna horários nem aprende com resultado.
+
+**Conferido em 31/12** com os dados reais de gato e polvo: o ensaio do MVP13 aceitou o horário nos dois, sem mudar nada lá. Exemplo simulado para os Estados Unidos: 15h lá, 17h em Brasília.
+
+**Procurado antes de criar (FD-035), por palavra-chave**
+
+| Onde | Achado | Decisão |
+| --- | --- | --- |
+| Escopo do MVP7 | Tabela "Melhor dia e horário" | Reaproveitada |
+| `vbp/resultados.py`, `vbp/ficha.py` e `scripts/publicar.py`, do MVP13 e de uso comum | Regra do que é Short, medida do vídeo e data em português | Reaproveitados, sem alterar |
+| Resto do Biblr | Nenhum cálculo de melhor horário | Criado em `vbp/pacote.py` |
+| Banco de ideias do AVP | Nada sobre melhor dia ou horário. Busca feita pela conversa central | Nada |

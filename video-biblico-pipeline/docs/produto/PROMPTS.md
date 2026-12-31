@@ -9,7 +9,6 @@
 | O que fazer | Só use quando | Texto |
 | --- | --- | --- |
 | **MVP7, tarefa 4:** prova dos três vídeos | O crítico (#440) e a conferência de corpo estiverem na `main` | [Prova](#mvp7-tarefa-4-a-prova) |
-| **MVP12, tarefa 3:** horário | A tarefa 2, dos textos, estiver na `main` | [Geral](#texto-geral-para-a-próxima-tarefa) |
 | **MVP12, tarefa 4:** conferência e escolha | A tarefa 3 estiver na `main` | [Geral](#texto-geral-para-a-próxima-tarefa) |
 | **MVP12, tarefa 5:** botão | O primeiro vídeo estiver publicado | [Geral](#texto-geral-para-a-próxima-tarefa) |
 | **Escolher o canal e ensaiar tudo** | A prova terminar, com o motor ou com o Sandeco | [Passo 2 do roteiro](ROTEIRO.md#passo-2-pôr-no-ar) |
