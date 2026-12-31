@@ -196,3 +196,43 @@ O comando `montar` já preenche `horario_sugerido`, com fuso, e a página mostra
 | `vbp/resultados.py`, `vbp/ficha.py` e `scripts/publicar.py`, do MVP13 e de uso comum | Regra do que é Short, medida do vídeo e data em português | Reaproveitados, sem alterar |
 | Resto do Biblr | Nenhum cálculo de melhor horário | Criado em `vbp/pacote.py` |
 | Banco de ideias do AVP | Nada sobre melhor dia ou horário. Busca feita pela conversa central | Nada |
+
+## Tarefa 4: conferência e escolha
+
+A conferência é o ensaio do MVP13, sem mudança. O MVP12 só registra o que o Founder responder. Serve para qualquer pasta que siga o contrato, do motor ou do Sandeco, com vídeo, `dossie.json`, `ficha.json`, `pacote.json` e capas `capa-1` a `capa-3` juntos.
+
+```bash
+python scripts/pacote.py escolher PASTA --titulo 1 --capa 1 --infantil sim --aviso-ia sim --horario aceito --capa-conferida
+python scripts/pacote.py conferir PASTA
+python scripts/pacote.py aprovar PASTA --codigo CODIGO
+```
+
+O primeiro grava só o que foi dito. O segundo mostra `conferencia.html`, com o ensaio e um código. O terceiro só roda depois que o Founder digitar **APROVO**, com o código da página que ele viu.
+
+| Regra | Como funciona |
+| --- | --- |
+| Nada vem escolhido | Título, capa e infantil saem vazios. Horário e aviso de IA vêm sugeridos e ficam pendentes até a resposta |
+| Número da capa | É o escrito na página, mesmo quando outra foi barrada |
+| O que impede aprovar | Tudo que o ensaio apontar, como licença ou crédito em falta. Canal, nota e gancho são da ficha: impedem só o envio |
+| Quando a aprovação cai | Trocar escolha, vetar ou refazer capa, ou mudar vídeo, legenda, dossiê, texto ou imagem da capa |
+| Montar de novo | Para e avisa. `--refazer` apaga as escolhas e a aprovação |
+
+O `pacote.json` não ganhou campo. O código do que foi aprovado fica em `aprovacao-pacote.json`, só do MVP12.
+
+**Limites**
+
+- Arquivo trocado à mão depois do APROVO só é percebido ao rodar `conferir`. O ensaio do MVP13, sozinho, não vê. **Rode `conferir` antes de postar.**
+- **Voz e música: licença não conferida.** A página avisa, mas não bloqueia.
+- O sistema não sabe quem digitou o comando. Quem opera só pode usar `aprovar` depois do APROVO do Founder.
+- Nenhuma pasta do Sandeco foi testada: ainda falta o `dossie.json` dele. Sem esse arquivo, o ensaio bloqueia.
+
+**Conferido em 31/12** com o polvo do motor (`motor-52707366129`): capas idênticas às que receberam nota, e cópias sem licença e sem crédito bloqueadas com o motivo.
+
+**Procurado antes de criar (FD-035), por palavra-chave**
+
+| Onde | Achado | Decisão |
+| --- | --- | --- |
+| `ensaiar` e `direitos`, em `vbp/publish.py`, e a página de `scripts/publicar.py` | Conferência completa das cenas e dos campos | Reaproveitados, sem alterar |
+| `aprovar` e `exigir`, em `vbp/motor/previa.py` | Aprovação presa ao conteúdo visto | Ideia reaproveitada; o código é preso ao storyboard |
+| `choose`, em `vbp/packaging.py`, e `vbp/approval.py` | Escolha de título e aprovação do motor antigo | Não usados: dependem do banco de dados e da pasta antiga |
+| PRs do Biblr fechadas sem merge | Nada nas três buscas feitas | Nada |

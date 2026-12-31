@@ -288,7 +288,8 @@ def test_rehearsal_accepts_the_package_and_only_founder_decisions_are_missing(pa
     plan = publish.ensaiar(pasta)
     text = " | ".join(plan["faltas"])
     assert "título não escolhido" in text and "defeito de corpo" in text and "ainda não foi aprovado" in text
-    assert not [f for f in plan["faltas"] if any(w in f for w in ("outro", "letras", "licença", "aviso de IA", "idioma", "descrição"))]
+    assert set(pack["pendencias"]) == {pacote.CONFERIR_CAPA, pacote.ACEITAR_HORARIO, pacote.CONFIRMAR_AVISO}
+    assert not [f for f in plan["faltas"] if not f.startswith("pendência do pacote") and any(w in f for w in ("outro", "letras", "licença", "aviso de IA", "idioma", "descrição"))]
     assert plan["metadata"]["snippet"]["description"].count(CREDITO) == 1
 
     for name, value in {"canal": "teste", "tipo_de_gancho": "pergunta", "nota_do_founder": "4"}.items():
@@ -303,7 +304,7 @@ def test_rehearsal_accepts_the_package_and_only_founder_decisions_are_missing(pa
 
 def test_without_covers_the_texts_still_go_out_with_the_pending_item(pasta):
     _, pack = montar(pasta, None)
-    assert pack["capas"] == [] and pack["pendencias"] == ["capa sem o Claude: motivo da falha"] and len(pack["titulos"]) == 5
+    assert pack["capas"] == [] and pack["pendencias"] == ["capa sem o Claude: motivo da falha", pacote.ACEITAR_HORARIO, pacote.CONFIRMAR_AVISO] and len(pack["titulos"]) == 5
 
 
 def test_cover_with_false_phrase_is_shown_but_stays_out_of_the_package(pasta):
