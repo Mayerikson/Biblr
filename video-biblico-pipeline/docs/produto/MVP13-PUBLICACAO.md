@@ -47,3 +47,50 @@ Criar canal, responder comentário, comprar anúncio, publicar sem aprovação e
 - Internet: documentação oficial da YouTube Data API, Analytics API e Reporting API.
 
 **Parar se:** a conexão com o canal exigir pagamento ou renovação toda semana. Nesse caso, manter a postagem à mão com o pacote pronto e ler os números por arquivo exportado.
+
+## Tarefa 1: ensaio, esperando a conferência do Founder
+
+```bash
+python scripts/publicar.py ensaio PASTA
+```
+
+Lê a pasta do motor com `pacote.json` e a capa, e grava `ensaio.html` e `ensaio.json` na própria pasta. Não tem comando de envio, não usa rede e não entra em conta. Situações: **pronto**, **falta** (com a lista) e **recusado** (o mesmo arquivo já foi enviado).
+
+**Como lê o contrato, sem mudar campo:**
+
+| Campo | Leitura |
+| --- | --- |
+| `titulo_escolhido`, `capa_escolhida` | O texto ou o número da opção, a partir de 1 |
+| `infantil`, `aviso_ia` | Verdadeiro ou falso. Nulo é falta |
+| `horario_sugerido` | Data ISO com fuso, como `2027-01-12T19:00:00+00:00` |
+| Canal | Vem da `ficha.json`; o pacote não tem esse campo |
+| Capa e horário | Valem os do pacote, mesmo que a ficha ainda não tenha |
+| Créditos e licenças | Vêm das cenas do `dossie.json`; crédito que faltar na descrição é acrescentado |
+
+Exemplo: `tests/fixtures/publicar/pacote.json`.
+
+**Limites**
+
+- O registro de envios (`workspace/enviados.json`) ainda não é escrito por ninguém e some da máquina do GitHub a cada execução. A tarefa 4 precisa gravá-lo antes de enviar, num lugar que não se perca, e conferir também no canal.
+- A trava reconhece o arquivo exato. O mesmo vídeo exportado de novo passa.
+- O envio antigo (`--live`) continua só para a pasta antiga. A única mudança nele: sai sempre privado, mesmo que a configuração diga outra coisa.
+- Conferido com o rascunho `motor-52753286676`; canal, nota, título e capa eram de exemplo.
+
+**Procurado antes de criar (FD-035), por palavra-chave**
+
+| Onde | Achado | Decisão |
+| --- | --- | --- |
+| MVP3, sessões 12 e 13 (publicação e aprendizado) | Nunca foram feitas | Nada a reaproveitar |
+| MVP3, `docs/mvp3/sessions/SESSION-02-YOUTUBE.md` | Regras do YouTube: guardar 30 dias e não criar métrica derivada | Usar nas tarefas 2 e 3 |
+| MVP4, `vbp/multimodal/ledger.py` | Registro contra repetição, com orçamento de IA | Só a ideia; é preso a gasto de IA |
+| 48 PRs do Biblr fechadas sem merge | #206: CTR, retenção e aprendizado depois de publicar | Só documento; ler na tarefa 3 |
+| 6 PRs do AVP fechadas sem merge | Nada sobre publicação | Nada |
+| ICS, `studio/openpost_workflow.py` | Recusa repetição; resultado incerto não é reenviado sozinho | Reaproveitar a regra na tarefa 4 |
+| ICS, `tests/python/test_commerce_results.py` | Importa resultado; o que não se sabe não vira zero | Mesma regra na tarefa 2 |
+| PIA | Só sincronização do GitHub sem duplicar | Não serve |
+
+**Antes das tarefas 2 e 3, ler na página oficial** (a rede da sessão de 31/12/2026 só permitiu a busca):
+
+- comparar com a mediana do canal pode contar como [métrica derivada](https://developers.google.com/youtube/terms/derived-metrics-policy), que depende de aceite do Google;
+- estatística guardada na ficha por mais de 30 dias depende do mesmo aceite;
+- o [modo pessoal](https://support.google.com/cloud/answer/15544987?hl=en) do Google evitaria a permissão que vence em 7 dias. Falta confirmar se serve para o YouTube e para o canal escolhido.

@@ -1,0 +1,19 @@
+{
+ "schema": "biblr.pacote.v1",
+ "video_sha256": "TROCAR pelo código do vídeo",
+ "idioma": "pt-BR",
+ "plataforma": "youtube",
+ "titulos": ["Por que o gato cai em pé?", "O giro secreto do gato", "Como o gato se vira no ar", "O segredo da queda do gato", "O gato que gira sem apoio"],
+ "titulo_escolhido": "Por que o gato cai em pé?",
+ "capas": ["capa-1.jpg", "capa-2.jpg", "capa-3.jpg"],
+ "capa_escolhida": "capa-1.jpg",
+ "descricao": "O gato vira o corpo no ar antes de tocar o chão. Neste vídeo, você vê como isso acontece.",
+ "palavras_chave": ["gato", "por que o gato cai em pé", "animais"],
+ "hashtags": ["#gatos", "#curiosidades"],
+ "creditos": [],
+ "aviso_ia": true,
+ "infantil": false,
+ "horario_sugerido": "2099-01-06T19:00:00-05:00",
+ "pendencias": [],
+ "aprovado_em": "2098-12-31T12:00:00-03:00"
+}
