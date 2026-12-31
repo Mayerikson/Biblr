@@ -25,7 +25,7 @@ As datas são metas, não prazos. **Estamos no passo 1.**
 3. **Terminar é o Founder ver, usar ou publicar.** PR aprovada não conta como fim de passo.
 4. **O passo 2 não espera o motor.** Começa com um vídeo do Sandeco já pronto e com nota 4 ou mais. Não se faz vídeo novo do Sandeco para isso. Antes de publicar: licença da voz, da música e das imagens confirmada, canal escolhido e autorização do Founder.
 
-## Ponto de parada, 31/12/2026 às 9h45
+## Ponto de parada, 31/12/2026 às 9h55
 
 Quem fecha uma tarefa atualiza esta lista. É por ela que uma conversa nova começa, sem reler as antigas.
 
@@ -33,7 +33,7 @@ Quem fecha uma tarefa atualiza esta lista. É por ela que uma conversa nova come
 - **MVP11:** tarefa 1 pronta; tarefa 2 no ramo `lab/radar-conferir-tema`, sem PR. Na última rodada da obsidiana (52957998690) a máquina não caiu, com a memória solta a cada quatro vídeos. A resposta foi NÃO DEU PARA CONFERIR: 21 de 36 vídeos olhados em 34 minutos, 4 confirmados e nenhum de obsidiana. Defeito visto: recusou um vídeo cujo título diz "Obsidian rock formation". Céu vermelho em conferência (52963816489). Depois dela, para: o Founder não quer mais trabalho nesta parte agora.
 - **MVP12:** tarefas 1 a 3 prontas (#446 e #449 na `main`); gato 1 e polvo 2 do motor tiveram nota 4. **Próximo: tarefa 4, conferência e escolha,** para qualquer pasta que siga o contrato. Falta uma rodada completa com três capas válidas.
 - **MVP13:** tarefas 1 e 2 prontas. Volta no ensaio com o polvo do Sandeco.
-- **Voz:** a Puck (#448, rascunho) espera a prova terminar. Não publicar com ela sem confirmar a licença.
+- **Voz:** a Puck (#448, rascunho) espera a prova terminar. Não publicar com ela sem confirmar a licença; o Founder a mantém como preferida, só para uso privado. Ela também existe no Google Cloud (`pt-BR-Chirp3-HD-Puck`), mas isso não resolve: os [termos](https://cloud.google.com/terms/service-terms), item 20(d), proíbem IA generativa em serviço dirigido a menores, e não dizem se vídeo conta. **Candidatas para publicar:** Azure no plano pago (S0), que um moderador da Microsoft [indicou para série infantil monetizada no YouTube](https://learn.microsoft.com/en-us/answers/questions/6045956/can-i-use-azure-tts-prebuilt-neural-voices-free-f0); o plano grátis (F0) não dá esse direito. Falta ler o contrato oficial, e conta e gasto pedem autorização do Founder. Reserva gratuita: Supertonic F2, com [licença lida](https://huggingface.co/supertone-oss-archive/supertonic-3/blob/main/LICENSE), aviso de IA obrigatório e origem da voz não confirmada. O adaptador da Azure já existe em `vbp/voices.py` (#342), bloqueado. **Próximo: o Founder ouvir as vozes da Azure.**
 - **Polvo do Sandeco:** pasta conferida pelo relatório da conversa do Sandeco; a central não viu os arquivos. Usar a versão deitada. Faltam `legendas.srt`, `ficha.json` e `dossie.json`. **Trava: a voz é a Puck, sem uso comercial confirmado.** Próximo: ouvir até três vozes com licença clara. O dossiê vem depois, porque trocar a voz muda o arquivo do vídeo. O ensaio do MVP13 não confere a licença da voz: um PRONTO não libera a voz. O código do Antares não entra no GitHub.
 - **Conversa central:** falta o relatório Sandeco contra motor, depois da prova.
 
