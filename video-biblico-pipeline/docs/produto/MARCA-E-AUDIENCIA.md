@@ -1,6 +1,6 @@
 # Marca e audiência: ser lembrado, não só produzir
 
-Pedido do Founder em 31/12/2026: qualidade, constância, gente assistindo e um canal que fique na mente. **PROPOSTA, não aprovada.** Não inicia trabalho nem muda a ordem do [ROTEIRO](ROTEIRO.md).
+Pedido do Founder em 31/12/2026: qualidade, constância, gente assistindo e um canal que fique na mente. **PROPOSTA; em 31/12/2026 o Founder aceitou usar no roteiro do segundo vídeo** ([rascunho](VIDEO-02-LUA.md)). Para os demais, decide depois de ver. Não inicia trabalho nem muda a ordem do [ROTEIRO](ROTEIRO.md).
 
 Método: busca por palavra nos documentos do Biblr e do AVP e nos títulos das PRs, mais pesquisa na internet. Não é leitura integral de cada PR.
 
