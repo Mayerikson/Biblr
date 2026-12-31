@@ -271,12 +271,15 @@ def cover_action(image, subject, text: str, size: tuple[int, int]):
     return picture, {**facts, "assunto_pct": coverage(subject, wide, size)}
 
 
-def cover_focus(image, target: tuple[float, float], text: str, size: tuple[int, int]):
-    """Idea 2: one detail very close, with an arrow to the exact point the script talks about."""
+def cover_focus(image, target: tuple[float, float] | None, text: str, size: tuple[int, int]):
+    """Idea 2: one detail very close, with an arrow to the exact point the script talks about.
+
+    Without a target there is no arrow: pointing at the wrong place is worse than not pointing.
+    """
     from PIL import Image, ImageFilter, ImageOps
 
     w, h = size
-    source = _vivid(image)
+    source, pointed, target = _vivid(image), target is not None, target or (.5, .5)
     if h > w:
         picture = ImageOps.fit(source, size, Image.Resampling.LANCZOS)
         # A cena é deitada: encosta embaixo e continua para cima com a própria cor.
@@ -293,6 +296,8 @@ def cover_focus(image, target: tuple[float, float], text: str, size: tuple[int, 
         ratio = max(face.width / source.width, face.height / source.height)
         point = ((target[0] - left) * source.width * ratio, top + target[1] * source.height * ratio)
         facts = lettering(picture, text, (70, 170, w - 70, round(h * .39)), 300)
+        if not pointed:
+            return picture, facts
         start = (w * .5, max(facts["caixa"][3] + 20, point[1] - h * .22))
         arrow(picture, [start, (start[0] - 30, (start[1] + point[1]) / 2), point], width=20)
         return picture, facts
@@ -308,6 +313,8 @@ def cover_focus(image, target: tuple[float, float], text: str, size: tuple[int, 
     picture = _fade(picture, "esquerda", .62)
     point = (shift + target[0] * face.width, target[1] * face.height)
     facts = lettering(picture, text, (44, 180, round(w * .47), h - 40))
+    if not pointed:
+        return picture, facts
     left, top, right, bottom = facts["caixa"]
     if point[1] < top:      # alvo acima do texto: a seta sai por cima; senão, sai pelo lado
         start = (w * .16, top - 14)
@@ -319,7 +326,10 @@ def cover_focus(image, target: tuple[float, float], text: str, size: tuple[int, 
 
 
 def cover_steps(subject, text: str, size: tuple[int, int], turns=(180, -65, 0), colors=((92, 38, 214), (8, 84, 196))):
-    """Idea 3: a small drawing that explains, repeating the cut-out along the movement."""
+    """Idea 3: a small drawing that explains, repeating the cut-out along the movement.
+
+    With a list of three cut-outs, each one is a step of a sequence and nothing is rotated.
+    """
     from PIL import Image, ImageOps
 
     w, h = size
@@ -327,8 +337,14 @@ def cover_steps(subject, text: str, size: tuple[int, int], turns=(180, -65, 0), 
     ramp.putdata([round(255 * y / h) for y in range(h)])
     picture = Image.composite(Image.new("RGB", size, colors[1]), Image.new("RGB", size, colors[0]), ramp.resize(size))
     # Virado de cabeça para baixo sem trocar o lado para onde olha.
-    figure = _vivid_rgba(subject)
-    poses = [ImageOps.flip(figure) if t == 180 else figure.rotate(t, Image.Resampling.BICUBIC, expand=True) for t in turns]
+    figures = [_vivid_rgba(s) for s in (subject if isinstance(subject, list) else [subject])]
+    figure = figures[0]
+    if len(figures) > 1:      # cenas diferentes: todas com a mesma área, para nenhuma sumir
+        area = figure.width * figure.height
+        poses = [f.resize((round(f.width * k), round(f.height * k)), Image.Resampling.LANCZOS)
+                 for f in figures for k in [(area / (f.width * f.height)) ** .5]]
+    else:
+        poses = [ImageOps.flip(figure) if t == 180 else figure.rotate(t, Image.Resampling.BICUBIC, expand=True) for t in turns]
     poses = [p.crop(p.getbbox()) for p in poses]
     area = figure.width * figure.height
     if h > w:

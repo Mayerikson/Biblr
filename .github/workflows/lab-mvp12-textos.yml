@@ -1,0 +1,63 @@
+name: Teste dos textos e capas (MVP12)
+
+# Só nesta branch de teste: o modelo local escreve, o recorte monta e o modelo julga. Não publica.
+# ficha-video: dispensada, só lê rascunhos que já existem e não cria vídeo
+
+on:
+  push:
+    branches: [lab/mvp12-textos-actions]
+
+permissions:
+  contents: write   # ler rascunho de Release exige esta permissão; nada é gravado
+
+jobs:
+  pacote:
+    name: ${{ matrix.nome }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nome: gato, rascunho: motor-52753286676, proibidas: "6,8"}
+          - {nome: polvo, rascunho: motor-52707366129, proibidas: ""}
+    env: {V: "/home/runner/work/_temp/video", S: "/home/runner/work/_temp/saida"}
+    defaults:
+      run:
+        shell: bash
+        working-directory: video-biblico-pipeline
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Instalar o modelo de texto
+        run: bash scripts/studio-setup.sh base llm && sudo apt-get install -yq time > /dev/null
+        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release download ${{ matrix.rascunho }} --dir "$V" --pattern video.mp4 --pattern dossie.json --pattern legendas.srt
+      - name: Medir a memória
+        run: |
+          nohup bash -c 'while true; do echo "$(date +%s) $(free -m | awk "/Mem:/{print \$3}")"; sleep 2; done' > /tmp/mem.log 2>&1 &
+      - name: Escrever os textos e sugerir as capas
+        run: python -u scripts/pacote.py textos "$V" --saida "$S" --sem-cenas "${{ matrix.proibidas }}"
+      - name: Montar as capas
+        run: |
+          echo "PICO texto: $(sort -k2 -n /tmp/mem.log | tail -1 | cut -d' ' -f2) MB"; : > /tmp/mem.log
+          sudo systemctl stop ollama 2>/dev/null || true; pkill ollama || true; sleep 3
+          [ -f "$S/ideias.json" ] || exit 0
+          pip install -q "rembg[cpu]==2.0.100" "onnxruntime==1.29.0"
+          python -u scripts/pacote.py capas "$V" --saida "$S"
+          echo "PICO capas: $(sort -k2 -n /tmp/mem.log | tail -1 | cut -d' ' -f2) MB"; : > /tmp/mem.log
+      - name: Julgar as capas
+        run: |
+          [ -f "$S/capas.json" ] || exit 0
+          OLLAMA_CONTEXT_LENGTH=8192 nohup ollama serve > /tmp/ollama.log 2>&1 &
+          for _ in $(seq 60); do curl -sf http://127.0.0.1:11434/api/version > /dev/null && break; sleep 1; done
+          python -u scripts/pacote.py julgar "$V" --saida "$S"
+          echo "PICO julgar: $(sort -k2 -n /tmp/mem.log | tail -1 | cut -d' ' -f2) MB"
+      - name: Montar o pacote e a página
+        run: python scripts/pacote.py montar "$V" --saida "$S"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "pacote-${{ matrix.nome }}", path: "${{ env.S }}", retention-days: 7}
