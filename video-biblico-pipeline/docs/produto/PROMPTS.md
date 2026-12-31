@@ -11,7 +11,7 @@
 | **MVP7, tarefa 4:** prova dos três vídeos | O crítico (#440) e a conferência de corpo estiverem na `main` | [Prova](#mvp7-tarefa-4-a-prova) |
 | **MVP12, tarefa 4:** conferência e escolha | A tarefa 3 estiver na `main` | [Geral](#texto-geral-para-a-próxima-tarefa) |
 | **MVP12, tarefa 5:** botão | O primeiro vídeo estiver publicado | [Geral](#texto-geral-para-a-próxima-tarefa) |
-| **Escolher o canal e ensaiar tudo** | A prova terminar, com o motor ou com o Sandeco | [Passo 2 do roteiro](ROTEIRO.md#passo-2-pôr-no-ar) |
+| **Escolher o canal e ensaiar tudo** | O Founder disser COMEÇAR PASSO 2. Para o ensaio, a tarefa 4 do MVP12 estiver na `main` e as licenças do polvo do Sandeco, confirmadas | [Passo 2 do roteiro](ROTEIRO.md#passo-2-pôr-no-ar) |
 | **MVP13, tarefa 3:** diagnóstico | Houver **cinco vídeos publicados** com leitura de 7 dias | [Diagnóstico](#mvp13-tarefa-3-diagnóstico) |
 | **MVP13, tarefa 4:** ligar ao canal | O canal existir e postar à mão estiver cansando | [Ligar ao canal](#mvp13-tarefa-4-ligar-ao-canal) |
 | **MVP13, tarefa 5:** agendar de verdade | A tarefa 4 estiver aceita | [Geral](#texto-geral-para-a-próxima-tarefa) |
