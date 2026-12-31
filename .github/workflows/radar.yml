@@ -97,14 +97,20 @@ jobs:
   folha:
     name: Conferir filmagens sem motor
     if: >-
-      (inputs.buscas && !inputs.numero && !inputs.execucao && !inputs.tema) ||
       (github.event_name == 'push' && github.ref == 'refs/heads/codex/mvp11-folha-multifonte' &&
-      contains(github.event.head_commit.message, '[folha-coruja]'))
+      contains(github.event.head_commit.message, '[folha-canal]'))
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - {id: arco, q: "rainbow;arco-íris"}
+          - {id: raio, q: "lightning;thunderstorm;raio tempestade"}
+          - {id: flamingo, q: "flamingo;flamingos"}
+          - {id: vaga, q: "fireflies;firefly;vaga-lume"}
+          - {id: gato, q: "cat landing;cat righting reflex;cat lands on feet;gato cai em pé"}
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
@@ -115,40 +121,28 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           fi
           python -m pip install -q Pillow
-      - uses: actions/download-artifact@v5
-        if: github.event_name == 'push'
-        with:
-          github-token: ${{ github.token }}
-          run-id: 53048401218
-          name: folha
-          path: ${{ runner.temp }}/anterior
       - uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/pixabay
-          key: mvp11-pix-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: mvp11-pix-v1-
+          key: mvp11-pix-v1-${{ matrix.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: mvp11-pix-v1-${{ matrix.id }}-
       - name: Buscar e extrair quadros
         working-directory: video-biblico-pipeline
         env:
-          BUSCAS: ${{ inputs.buscas }}
-          IDIOMA: ${{ inputs.idioma }}
+          BUSCAS: ${{ matrix.q }}
+          IDIOMA: en
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           COVERR_API_KEY: ${{ inputs.coverr && secrets.COVERR_API_KEY || '' }}
           COVERR: ${{ inputs.coverr }}
         run: |
           extra=()
           if [[ "$COVERR" == true ]]; then extra+=(--coverr); fi
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            BUSCAS="owl;barn owl;snowy owl;burrowing owl"
-            IDIOMA=en
-            extra+=(--limite 36 --anterior "$RUNNER_TEMP/anterior/filmagens.json")
-          fi
           python scripts/folha_filmagens.py --saida "$RUNNER_TEMP/folha" --cache "$RUNNER_TEMP/pixabay" \
             --buscas="$BUSCAS" --idioma="$IDIOMA" --confirm-network "${extra[@]}"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: folha
+          name: folha-${{ matrix.id }}
           retention-days: 1
           path: |
             ${{ runner.temp }}/folha/filmagens.json

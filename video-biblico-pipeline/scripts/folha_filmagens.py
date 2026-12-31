@@ -318,14 +318,15 @@ def montar(queries, folder, lang, cache, limit, coverr, seen=()):
     for name, entry in status.items():
         selected = [r for r in sample if r["fonte"] == name]
         entry["tentadas"] = len(selected)
-        entry["folha"] = sum("problema" not in r for r in selected) if selected else None
+        opened = sum("problema" not in r for r in selected)
+        entry["folha"] = opened or None
     data = {"buscas": queries, "fontes": status, "ids": [r["id"] for r in rows], "videos": [{k: v for k, v in r.items() if k in fields} for r in sample]}
     (folder / "filmagens.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lines = ["# Folha de quadros", "", f"{len(strips)} sequências para revisão visual. Nenhuma aprovação automática.", ""]
     for name, entry in sorted(status.items()):
         count = entry["achadas"]
-        value = "não medido" if count is None else str(count)
-        lines.append(f"- {name} — {entry['estado']} · {value} candidatas. " + ", ".join(entry.get("avisos", [])))
+        value = "sem medição" if count is None else f"{count} candidatas"
+        lines.append(f"- {name} — {entry['estado']} · {value}. " + ", ".join(entry.get("avisos", [])))
     lines += ["", "| Nº | Fonte | Autor | Resolução | Licença | Leitura |", "|---|---|---|---|---|---|"]
     for row in sample:
         author = re.sub(r"[|<>\[\]]", " ", row["autor"])

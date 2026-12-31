@@ -141,3 +141,31 @@ class Folha(unittest.TestCase):
         self.assertNotIn("oculto", json.dumps(result))
         self.assertEqual(status["Pixabay"]["falhas_de_leitura"], [1])
         self.assertFalse((self.folder / "trabalho").exists())
+
+    def test_folha_confere_rotacao_do_arquivo(self):
+        fake = {"format": {"duration": "4.5"}, "streams": [
+            {"width": 1920, "height": 1080, "side_data_list": [{"rotation": -90}]}]}
+        with patch.object(folha.subprocess, "run") as run:
+            run.return_value.stdout = json.dumps(fake)
+            self.assertEqual(folha.medir(self.folder / "x"), (1080, 1920, 4.5))
+
+    def test_tema_livre_e_ordem_de_amostra(self):
+        a = folha.ficha(page(1))[0] | {"fonte": "Wikimedia"}
+        rows = [a, a | {"titulo": "arco-íris"}, a | {"fonte": "NASA", "titulo": "Rainbow"}]
+        selected = folha.amostra(rows, ["arco-íris", "rainbow"], 2)
+        self.assertEqual([x["titulo"] for x in selected], ["arco-íris", "Rainbow"])
+
+    def test_nasa_falha_parcial(self):
+        with patch.object(folha.cenas, "nasa", side_effect=[[folha.ficha(page(1))[0]], OSError]):
+            rows, status = folha.coletar("NASA", lambda g: fontes.nasa(["owl", "coruja"], g))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(status["estado"], "parcial")
+
+    def test_pagina_ausente_no_archive_nao_e_zero(self):
+        def get(url):
+            if "advancedsearch" in url:
+                return {"response": {"numFound": 1, "docs": [{"identifier": "Flickr-1"}]}}
+            raise TimeoutError
+        _, status = folha.coletar("Internet Archive", lambda g: fontes.archive(["owl"], g, get))
+        self.assertIsNone(status["achadas"])
+        self.assertIn("TimeoutError", status["avisos"][0])
