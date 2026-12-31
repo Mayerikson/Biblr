@@ -148,7 +148,11 @@ Sai `pacote.json`, no contrato `biblr.pacote.v1`, e `pagina.html`, com a imagem 
 - Seta só quando a frase ou a prova cita a parte do corpo. Na primeira tentativa, ela apontou o olho do polvo com a frase do coração.
 - O Gemma não vê todo defeito de corpo: já deu nota 9 a um gato sem cabeça. Por isso a página mostra a imagem original.
 
-**Medido no GitHub em 31/12** ([rodada completa](https://github.com/Mayerikson/Biblr/actions/runs/52912209202)): 37 min por vídeo, com pico de 12,7 GB dos 16 GB. O recorte leva de 4 a 5 min, os textos e as ideias de capa 26 min, e o julgamento das capas de 5 a 6 min.
+**Medido no GitHub em 31/12** ([rodada completa](https://github.com/Mayerikson/Biblr/actions/runs/52912209202)): 37 min por vídeo, com pico de 12,7 GB dos 16 GB. O recorte leva de 4 a 5 min, os textos e as ideias de capa 26 min, e o julgamento das capas de 5 a 6 min. Na [última rodada](https://github.com/Mayerikson/Biblr/actions/runs/52917264678), só com os textos refeitos, eles levaram de 4 a 9 min.
+
+**Resultado com gato e polvo:** cinco títulos cada, sem promessa falsa na leitura feita pelo Claude; 12 créditos no polvo e 1 no gato. No ensaio do MVP13, faltam só decisões do Founder; uma cópia com escolhas de exemplo deu PRONTO.
+
+**Capas, na segunda e última tentativa:** duas válidas por vídeo; a terceira foi barrada por frase falsa ("Vê tudo" e "Só rasteja"). A trava dessas palavras veio depois. Falta uma rodada em que o Gemma, já com ela, entregue três capas válidas, e falta a nota do Founder.
 
 **Procurado antes de criar (FD-035), por palavra-chave**
 
