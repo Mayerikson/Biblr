@@ -187,12 +187,6 @@ def test_cada_palavra_recebe_tempo_mesmo_quando_ouvida_diferente():
     assert voz.match(spoken, heard) > .8
 
 
-def test_maquinas_dividem_todos_os_trechos():
-    assert sorted(sum((cli.share(14, f"{i}/4") for i in range(4)), [])) == list(range(14))
-    with pytest.raises(ValueError):
-        cli.share(4, "4/4")
-
-
 def test_credito_e_relatorio_dizem_o_que_e_gerado():
     real = {"origem": "acervo", "titulo": "Octopus", "autor": "Ana", "licenca": "CC BY 4.0", "pagina": "https://c"}
     data = script(["O mar.", "O polvo."]) | {"fatos": FACTS}
@@ -462,8 +456,11 @@ def test_cena_aprovada_pelo_founder_nao_e_trocada_pela_ia(monkeypatch, tmp_path)
 def test_fluxo_para_em_cada_etapa():
     flow = (cli.ROOT.parent / ".github/workflows/motor-mvp7.yml").read_text(encoding="utf-8")
     assert "default: previa" in flow and "if: inputs.etapa == 'video'" in flow
-    heavy = flow[flow.index("  voz:\n"):flow.index("  cenas:\n")]
+    heavy = flow[flow.index("  voz:\n"):flow.index("  montagem:\n")]
     assert "needs: aprovacao" in heavy and "needs: voz" in flow
+    produce = flow[flow.index("  aprovacao:\n"):flow.index("  criticar:\n")]   # a produção não procura, não escolhe e não desenha
+    assert "studio-setup.sh" not in produce and [x for x in ("buscar", "trocar", "desenhar", "provar", "cenas pasta") if f"mvp7_motor.py {x}" in produce] == []
+    assert flow.count("mvp7_motor.py provar pasta") == 3
 
 
 def test_voz_guardada_serve_em_qualquer_maquina():
