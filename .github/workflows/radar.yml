@@ -94,11 +94,12 @@ jobs:
         with: {name: tema, path: "${{ runner.temp }}/tema", retention-days: 90}
       - run: gh release create "tema-$GITHUB_RUN_ID" --draft --title "Tema para o motor" --notes-file "$RUNNER_TEMP/tema/tema.md" "$RUNNER_TEMP/tema/tema.json"
 
-  conferir:
-    name: Conferir o tema digitado
+  # Um tema digitado passa por três etapas. Duas máquinas olham metade cada uma: cabe no tempo, e se uma parar a outra metade fica.
+  procurar:
+    name: Procurar filmagem do tema digitado
     if: inputs.tema && !inputs.numero && !inputs.execucao
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 40
     env: {TEMA: "${{ inputs.tema }}", CENAS: "${{ inputs.cenas }}"}
     defaults:
       run:
@@ -115,52 +116,82 @@ jobs:
             erro="$(tail -1 "$RUNNER_TEMP/erro")"; echo "::error::$erro"; echo "**Nada foi conferido.** $erro" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
       - name: Preparar a IA local
         run: bash scripts/studio-setup.sh base llm
-        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
-      # Em partes: se a máquina parar, o que já foi enviado chega ao Founder. Ela já parou no meio três vezes.
-      - name: Planejar e procurar
-        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --ate 0 --confirm-network
+      - name: Dividir em cenas e procurar
+        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --etapa procurar --confirm-network
       - uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with: {name: parcial, path: "${{ runner.temp }}/tema/parcial.*", overwrite: true, retention-days: 30}
-      - name: Olhar os vídeos 1 a 12
-        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --ate 12 --confirm-network
+        with: {name: conferir-busca, path: "${{ runner.temp }}/tema", retention-days: 30}
+
+  olhar:
+    name: Olhar a metade ${{ matrix.parte }}
+    needs: procurar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: {parte: [1, 2]}   # não aumentar: o Commons pede no máximo dois downloads ao mesmo tempo
+    env: {TEMA: "${{ inputs.tema }}", CENAS: "${{ inputs.cenas }}"}
+    defaults:
+      run:
+        shell: bash
+        working-directory: video-biblico-pipeline
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v5
+        with: {name: conferir-busca, path: "${{ runner.temp }}/tema"}
+      - name: Preparar a IA local
+        run: bash scripts/studio-setup.sh base llm
+      - name: Olhar e comparar
+        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --etapa olhar --parte "${{ matrix.parte }}/2" --confirm-network
       - uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with: {name: parcial, path: "${{ runner.temp }}/tema/parcial.*", overwrite: true, retention-days: 30}
-      - name: Olhar os vídeos 13 a 24
-        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --ate 24 --confirm-network
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with: {name: parcial, path: "${{ runner.temp }}/tema/parcial.*", overwrite: true, retention-days: 30}
-      - name: Olhar os vídeos 25 a 36
-        run: python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --ate 36 --confirm-network
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with: {name: parcial, path: "${{ runner.temp }}/tema/parcial.*", overwrite: true, retention-days: 30}
-      - name: Comparar e responder
+        with:
+          name: conferir-parte-${{ matrix.parte }}
+          path: |
+            ${{ runner.temp }}/tema/parte-*.json
+            ${{ runner.temp }}/tema/quadros
+          retention-days: 30
+
+  juntar:
+    name: Responder
+    needs: [procurar, olhar]
+    if: always() && needs.procurar.result == 'success'   # com uma metade só, responde com o que chegou
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env: {TEMA: "${{ inputs.tema }}", CENAS: "${{ inputs.cenas }}"}
+    defaults:
+      run:
+        shell: bash
+        working-directory: video-biblico-pipeline
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v5
+        with: {pattern: "conferir-*", merge-multiple: true, path: "${{ runner.temp }}/tema"}
+      - run: pip install -q -e ".[imagens]"
+      - name: Juntar e responder
         run: |
           extra=(); [ "$GITHUB_REF" != refs/heads/main ] || extra+=(--valendo)   # fora da main é ensaio
-          python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --cenas="$CENAS" --execucao "$GITHUB_RUN_ID" --confirm-network "${extra[@]}"
+          python scripts/conferir_tema.py --saida "$RUNNER_TEMP/tema" --tema="$TEMA" --etapa juntar --execucao "$GITHUB_RUN_ID" --confirm-network "${extra[@]}"
           cat "$RUNNER_TEMP/tema/tema.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: {name: tema, path: "${{ runner.temp }}/tema", retention-days: 90}
 
   responder:
     name: Guardar a resposta para o Founder
-    needs: conferir
-    if: always() && needs.conferir.result != 'skipped'
+    needs: juntar
+    if: always() && needs.juntar.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write   # só este trabalho; cria um release em rascunho, visível apenas a quem tem acesso
     steps:
       - uses: actions/download-artifact@v5
-        with: {path: tudo}   # tema, se terminou; parcial, se a máquina parou
+        with: {name: tema, path: tema}
       - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
         run: |
-          if [ ! -f tudo/tema/tema.md ]; then
-            [ -f tudo/parcial/parcial.md ] || { echo "Nada foi guardado."; exit 0; }
-            gh release create "tema-$GITHUB_RUN_ID" --draft --title "Conferência interrompida" --notes-file tudo/parcial/parcial.md tudo/parcial/parcial.json; exit 0
-          fi
-          cd tudo; files=(tema/conferencia.json); for f in tema/tema.json tema/quadros.jpg; do [ ! -f "$f" ] || files+=("$f"); done
+          files=(tema/conferencia.json); for f in tema/tema.json tema/quadros.jpg; do [ ! -f "$f" ] || files+=("$f"); done
           gh release create "tema-$GITHUB_RUN_ID" --draft --title "Tema conferido: $(head -1 tema/tema.md | cut -c3-)" --notes-file tema/tema.md "${files[@]}"

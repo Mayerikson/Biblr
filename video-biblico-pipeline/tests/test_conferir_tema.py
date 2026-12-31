@@ -101,7 +101,9 @@ def test_whole_check_hands_the_theme_over_only_when_it_works(tmp_path, accept, a
     theme = conferir.radar.handoff(cfg, NOW, typed="Como nasce a obsidiana?")
     keys = list(theme)
     read = lambda *a: NO_DEMAND | {"artigos": {"pt": "https://pt.wikipedia.org/wiki/Obsidiana"}, "leitura": {"pt": {"por_dia": 120, "por_milhao": 5, "mudanca": 10}}}
-    data = conferir.check(cfg, theme, [], tmp_path, NOW, "99", fake(accept), (lambda q, k, n: [video(i, q) for i in range(8)],), make, read, pause=0, rest=lambda: None)
+    conferir.find(theme, [], tmp_path, fake(accept), (lambda q, k, n: [video(i, q) for i in range(8)],), 0)
+    conferir.see_part(tmp_path, 1, 1, fake(accept), make, rest=lambda: None)
+    data = conferir.join(cfg, theme, tmp_path, NOW, "99", read)
     text = (tmp_path / "tema.md").read_text(encoding="utf-8")
     assert data["resposta"] == answer and text.startswith(f"# {answer}\n") and "120 leituras por dia" in text and (tmp_path / "quadros.jpg").is_file()
     assert (tmp_path / "tema.json").exists() is accept and ("```text" in text) is accept
@@ -165,7 +167,7 @@ def test_the_file_title_never_reaches_the_comparison_and_one_video_can_serve_two
     assert "Só 1 filmagem" in conferir.verdict(SCENES, [row], [], None, NO_DEMAND)[1][0]
 
 
-def test_a_stopped_check_continues_from_what_was_saved(tmp_path):
+def test_two_machines_split_the_videos_and_a_lost_one_is_not_a_zero(tmp_path):
     from PIL import Image
     looks, rests = [], []
 
@@ -178,17 +180,36 @@ def test_a_stopped_check_continues_from_what_was_saved(tmp_path):
         return fake(True)(prompt, temperature, images)
     cfg = conferir.radar.config()
     theme = conferir.radar.handoff(cfg, NOW, typed="Como nasce a obsidiana?")
-    go = lambda until: conferir.check(cfg, theme, [], tmp_path, NOW, "99", think, (lambda q, k, n: [video(i, q) for i in range(8)],), make, lambda *a: NO_DEMAND, pause=0, until=until, rest=lambda: rests.append(len(looks)))
-    assert go(0) is None and looks == [] and (tmp_path / "parcial.json").is_file()
-    assert go(9) is None and len(looks) == 9 and rests == [0, 4, 8]
-    half = json.loads((tmp_path / "parcial.json").read_text(encoding="utf-8"))
-    assert sum("olhar" in r for r in half["videos"]) == 9 and half["videos"][0]["memoria"] and "Olhados: 9 de 16" in (tmp_path / "parcial.md").read_text(encoding="utf-8")
-    data = go(None)
-    assert len(looks) == 16 and rests == [0, 4, 8, 12, 16, 16] and data["confirmadas"] == 16 and data["memoria_minima"] > 0
-    assert not list(tmp_path.glob("parcial*"))
+    conferir.find(theme, [], tmp_path, think, (lambda q, k, n: [video(i, q) for i in range(8)],), 0)
+    see = lambda part: conferir.see_part(tmp_path, part, 2, think, make, rest=lambda: rests.append(len(looks)))
+    join = lambda: conferir.join(cfg, dict(theme), tmp_path, NOW, "99", lambda *a: NO_DEMAND)
+    assert join()["resposta"] == conferir.SEM   # nenhuma máquina voltou
+    assert len(see(1)) == 8 and rests == [4, 8, 8]
+    half = join()
+    assert half["confirmadas"] == 8 and sum(bool(v.get("nao_olhado")) for v in half["videos"]) == 8 and "8 vídeo(s) ficaram sem olhar" in " ".join(half["avisos"])
+    see(2)
+    data = join()
+    assert len(looks) == 16 and data["confirmadas"] == 16 and data["memoria_minima"] > 0 and [v["n"] for v in data["videos"]] == list(range(1, 17))
     with pytest.raises(ValueError):
-        go(0) and None
-        conferir.check(cfg, theme | {"tema": "Outro tema"}, [], tmp_path, NOW, think=think, until=0)
+        conferir.join(cfg, theme | {"tema": "Outro tema"}, tmp_path, NOW)
+
+
+def test_a_title_that_names_the_scene_earns_a_second_look_but_never_confirms_alone(tmp_path):
+    from PIL import Image
+    names = ("Obsidian rock formation", "Obsidian phone launch", "Mountain walk", "Obsidian map")
+    rows = [video(n, t) | {"n": n, "recusa": "x", "olhar": {"ve": "dark rock", "coisas": [], "tipo": "text" if "map" in t else "real"}} for n, t in enumerate(names, 1)]
+    for row in rows:
+        Image.new("RGB", (20, 20)).save(tmp_path / f"{row['n']:03d}.jpg")
+    asked = []
+
+    def think(prompt, temperature, images):
+        asked.append(prompt)
+        return {"visible": "x", "frames": 2 if "formation" in prompt else 1}
+    conferir.second_look(SCENES, rows, tmp_path, think)
+    assert len(asked) == 2 and rows[0]["cenas"] == [0] and "recusa" not in rows[0]
+    assert all("cenas" not in r and r["recusa"] == "x" for r in rows[1:])
+    conferir.second_look(SCENES, rows, tmp_path, lambda *a: {})
+    assert rows[1]["recusa"] == "x"
 
 
 def test_every_answer_has_a_size_limit_and_memory_keeps_the_lowest_reading(monkeypatch):

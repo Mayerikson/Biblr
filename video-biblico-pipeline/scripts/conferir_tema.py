@@ -4,8 +4,8 @@
     python scripts/conferir_tema.py --saida PASTA --tema "Por que o céu fica vermelho?" [--cenas "pôr do sol, nuvens"] --confirm-network
 
 A IA local (a mesma do motor) divide o tema em cenas, olha três quadros de cada vídeo SEM saber o que era esperado e só depois
-compara o que viu com as cenas. Conta apenas o que foi confirmado. Busca, licença e quadros vêm de vbp/motor/cenas.py; a procura
-vem do radar. Com --ate N, para depois do vídeo N e guarda parcial.json; a chamada seguinte, na mesma pasta, continua dali. Baixa só a versão mais leve de cada vídeo e apaga em seguida, não julga beleza e não usa chave. Falta de resposta nunca vira zero.
+compara o que viu com as cenas. Se recusou um vídeo cujo título cita a cena, olha de novo, já sabendo o título. Conta apenas o que foi confirmado. Busca, licença e quadros vêm de vbp/motor/cenas.py; a procura
+vem do radar. No GitHub roda em etapas, com duas máquinas olhando metade cada uma: --etapa procurar, --etapa olhar --parte 1/2 e 2/2, --etapa juntar. Baixa só a versão mais leve de cada vídeo e apaga em seguida, não julga beleza e não usa chave. Falta de resposta nunca vira zero.
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ from vbp.motor.texto import ask, patient  # noqa: E402
 SERVE, RISCO, NAO, SEM = "SERVE", "SERVE COM RISCO", "NÃO SERVE", "NÃO DEU PARA CONFERIR"
 MINIMO, BOM, POR_CENA = 6, 12, 2   # 6 é o mínimo do radar e 60% de um vídeo de 10 cenas; o motor aceita até 40% de imagem parada
 OLHAR = 36                         # vídeos olhados por tema, divididos entre as cenas
-TEMPO = 1600.0                     # segundos do começo até parar de olhar; o que sobrar aparece como não olhado. Deixa 5 a 6 minutos para comparar
+TEMPO = 1500.0                     # segundos para cada máquina olhar a parte dela; o que sobrar aparece como não olhado
 SOLTAR = 4                         # a cada quantos vídeos o modelo sai da memória, como no crítico do motor
 REAL = "real"
 
@@ -234,8 +234,33 @@ def judge(scenes: list[dict], rows: list[dict], think=ask) -> None:
                 row["recusa"] = clean(item.get("why"), 160) or "não mostra nenhuma das cenas"
 
 
-def look(rows: list[dict], folder: Path, limit: float = TEMPO, see=blind, make=sheet, clock=time.monotonic, save=lambda: None, memory=None, rest=lambda: None) -> None:
-    """Salva depois de cada vídeo e solta o modelo a cada SOLTAR vídeos."""
+def second_look(scenes: list[dict], rows: list[dict], folder: Path, think=ask, rest=lambda: None) -> None:
+    """O olhar cego não sabe dar nome a tudo: chamou obsidiana de rocha escura. Quando o título cita a cena, pergunta de novo, com a imagem.
+    O título sozinho nunca confirma: a coisa precisa aparecer em pelo menos dois dos três quadros."""
+    todo = [(r, wanted) for r in rows if "recusa" in r and r["olhar"]["tipo"] == REAL and (wanted := [n for n, s in enumerate(scenes) if named(s, r["titulo"])])]
+    for k, (row, wanted) in enumerate(todo, 1):
+        for n in wanted[:2]:
+            try:
+                answer = think(f"These frames come from one video, top to bottom. The file is titled {json.dumps(clean(row['titulo'], 140), ensure_ascii=False)}. A title often names something that is not visible, "
+                               "so the frames decide. The title only helps to give the right name to something you do see.\n"
+                               f"Wanted: {scenes[n]['mostra']} Filmed from the ground or from an aircraft, never a satellite image, a map or a drawing.\n"
+                               "Answer JSON only: {\"visible\": \"what the frames show, in one short sentence\", \"frames\": how many of the frames clearly show the wanted thing itself, from 0 to 3}", 0,
+                               [cenas.picture(folder / f"{row['n']:03d}.jpg")])
+                shown = int(answer["frames"])
+            except Exception:  # noqa: BLE001 - sem resposta não muda a recusa, que já tem motivo
+                continue
+            row["segundo_olhar"] = clean(answer.get("visible"), 200)
+            if shown >= 2:
+                row.setdefault("cenas", []).append(n)
+        if "cenas" in row:
+            row.pop("recusa")
+        print(f"segundo olhar, vídeo {row['n']}: {'confirmado' if 'cenas' in row else 'recusado'}; {row.get('segundo_olhar', 'sem resposta')[:90]}", file=sys.stderr, flush=True)
+        if k % SOLTAR == 0:
+            rest()
+
+
+def look(rows: list[dict], folder: Path, limit: float = TEMPO, see=blind, make=sheet, clock=time.monotonic, memory=None, rest=lambda: None) -> None:
+    """Solta o modelo a cada SOLTAR vídeos."""
     folder.mkdir(parents=True, exist_ok=True)
     began = clock()
 
@@ -249,7 +274,7 @@ def look(rows: list[dict], folder: Path, limit: float = TEMPO, see=blind, make=s
     with ThreadPoolExecutor(1) as pool:
         for n, row in enumerate(rows, 1):
             row.setdefault("n", n)
-        for row, ready in zip(rows, pool.map(prepare, rows)):
+        for k, (row, ready) in enumerate(zip(rows, pool.map(prepare, rows)), 1):
             if ready is None or clock() - began > limit:
                 row["nao_olhado"] = True
                 continue
@@ -261,8 +286,7 @@ def look(rows: list[dict], folder: Path, limit: float = TEMPO, see=blind, make=s
                 row["sem_resposta"] = True
             row["memoria"] = memory.take() if memory else None
             print(f"[{clock() - began:4.0f} s] vídeo {row['n']}; menor memória livre {row['memoria']} GB; " + (f"{row['olhar']['tipo']}: {row['olhar']['ve'][:80]}" if "olhar" in row else "sem resposta"), file=sys.stderr, flush=True)
-            save()
-            if row["n"] % SOLTAR == 0:
+            if k % SOLTAR == 0:
                 rest()
 
 
@@ -322,7 +346,7 @@ def warnings(rows: list[dict], failed: list[str], wanted: dict) -> list[str]:
     if not wanted["erro"] and "pt" not in wanted["leitura"]:
         out.append("Procura baixa em português: menos de 10 leituras por dia na Wikipédia, ou sem dado.")
     if skipped := sum(bool(r.get("nao_olhado")) for r in rows):
-        out.append(f"{skipped} vídeo(s) não foram olhados porque o tempo acabou.")
+        out.append(f"{skipped} vídeo(s) ficaram sem olhar: o tempo acabou ou uma das máquinas parou.")
     if failed:
         out.append(f"{len(failed)} busca(s) sem resposta do acervo; o número real pode ser maior.")
     return out
@@ -352,7 +376,7 @@ def page(data: dict, theme_page: str) -> str:
     image = lambda r: f"<img src=\"{r['miniatura']}\" width=\"200\" alt=\"{r['n']}\">" if str(r.get("miniatura", "")).startswith("https://") and '"' not in r["miniatura"] else "sem miniatura"
     if good:
         out += ["## Confirmadas", "", "| Nº | Vídeo | Cena | O que a IA viu | Licença e endereço |", "| --- | --- | --- | --- | --- |"]
-        out += [f"| {r['n']} | {image(r)} | {cell(', '.join(data['cenas'][n]['nome'] for n in r['cenas']))} | {cell(r['olhar']['ve'])} | {cell(r['licenca'])}. <{r['pagina']}> |" for r in good] + [""]
+        out += [f"| {r['n']} | {image(r)} | {cell(', '.join(data['cenas'][n]['nome'] for n in r['cenas']))} | {cell(r['olhar']['ve'])}{' Segundo olhar, já com o título: ' + cell(r['segundo_olhar']) if r.get('segundo_olhar') else ''} | {cell(r['licenca'])}. <{r['pagina']}> |" for r in good] + [""]
     if bad:
         out += ["## Recusadas", "", "| Nº | Vídeo | Por quê | O que a IA viu | Endereço |", "| --- | --- | --- | --- | --- |"]
         out += [f"| {r['n']} | {image(r)} | {cell(r['recusa'])} | {cell(r['olhar']['ve'])} | <{r['pagina']}> |" for r in bad] + [""]
@@ -379,70 +403,66 @@ def board(rows: list[dict], folder: Path, target: Path) -> None:
 
 
 # ---------------------------------------------------------------- execução
-def keep(state: dict, folder: Path) -> None:
-    """Resultado parcial, trocado de uma vez só: uma parada no meio da escrita não estraga o anterior."""
-    rows = state["videos"]
-    seen = [r for r in rows if "memoria" in r]
-    text = [f"# Conferência interrompida: {state['tema']}", "", "Ainda **sem resposta**: a comparação com as cenas não terminou.", "",
-            f"Vídeos encontrados: {state['encontradas']}. Olhados: {sum('olhar' in r for r in rows)} de {len(rows)}.", "", "| Vídeo | Menor memória livre (GB) | O que a IA viu |", "| --- | --- | --- |",
-            *[f"| {r['n']} | {r['memoria']} | {r.get('olhar', {}).get('ve', 'sem resposta').replace('|', '/').replace('<', '&lt;')} |" for r in seen], ""]
-    for name, body in (("parcial.json", json.dumps(state, ensure_ascii=False, indent=1) + "\n"), ("parcial.md", "\n".join(text))):
-        (folder / (name + ".novo")).write_text(body, encoding="utf-8")
-        (folder / (name + ".novo")).replace(folder / name)
+def write(path: Path, data: object) -> None:
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
-def check(cfg: dict, theme: dict, wanted: list[str], folder: Path, now: datetime, run_id: str = "", think=curto, sources=(cenas.commons, cenas.nasa), make=sheet,
-          read=demand, limit: float = TEMPO, pause: float = 1.5, until: int | None = None, rest=critico.folego) -> dict | None:
-    """Com until, para depois desse vídeo e devolve None; chamada de novo na mesma pasta, continua do parcial."""
-    memory, saved = Memoria().watch(), folder / "parcial.json"
-    state = json.loads(saved.read_text(encoding="utf-8")) if saved.is_file() else None
-    if state and state["tema"] != theme["tema"]:
-        raise ValueError("a pasta guarda a conferência de outro tema")
-    began = state["comeco"] if state else time.time()
-    step = lambda what: print(f"[{time.time() - began:4.0f} s] {what}; menor memória livre {memory.take()} GB", file=sys.stderr, flush=True)
-    if not state:
-        cenas.patience["resta"] = 420.0
-        idea = plan(theme["tema"], wanted, think)
-        step("cenas: " + "; ".join(f"{s['nome']} {s['buscas']}{'*' if s['principal'] else ''}" for s in idea["cenas"]))
-        rest()
-        found, failed = search(idea["cenas"], sources, pause)
-        rows = queue(found, idea["cenas"])
-        for n, row in enumerate(rows, 1):
-            row["n"] = n
-        state = {"tema": theme["tema"], "comeco": began, "plano": idea, "encontradas": len(found), "falhas": failed, "videos": rows}
-        keep(state, folder)
-        step(f"busca: {len(found)} vídeos, {len(rows)} para olhar, {len(failed)} falhas {failed}")
-    idea, rows, failed = state["plano"], state["videos"], state["falhas"]
-    todo = [r for r in rows if not {"olhar", "sem_resposta", "nao_olhado"} & set(r) and (until is None or r["n"] <= until)]
-    look(todo, folder / "quadros", limit - (time.time() - began), lambda image: blind(image, think), make, save=lambda: keep(state, folder), memory=memory, rest=rest)
-    keep(state, folder)
-    if until is not None:
-        return None
+def find(theme: dict, wanted: list[str], folder: Path, think=curto, sources=(cenas.commons, cenas.nasa), pause: float = 1.5) -> dict:
+    """Etapa 1: divide em cenas, procura e escolhe o que olhar. Guarda em busca.json."""
+    began = time.time()
+    step = lambda what: print(f"[{time.time() - began:4.0f} s] {what}", file=sys.stderr, flush=True)
+    cenas.patience["resta"] = 420.0
+    idea = plan(theme["tema"], wanted, think)
+    step("cenas: " + "; ".join(f"{s['nome']} {s['buscas']}{'*' if s['principal'] else ''}" for s in idea["cenas"]))
+    found, failed = search(idea["cenas"], sources, pause)
+    rows = [row | {"n": n} for n, row in enumerate(queue(found, idea["cenas"]), 1)]
+    step(f"busca: {len(found)} vídeos, {len(rows)} para olhar, {len(failed)} falhas {failed}")
+    state = {"tema": theme["tema"], "comeco": began, "plano": idea, "encontradas": len(found), "falhas": failed, "videos": rows}
+    write(folder / "busca.json", state)
+    return state
+
+
+def see_part(folder: Path, part: int = 1, parts: int = 1, think=curto, make=sheet, limit: float = TEMPO, rest=critico.folego) -> list[dict]:
+    """Etapa 2: olha e compara uma parte dos vídeos. Cada máquina pega um vídeo sim, outro não, para todas as cenas entrarem nas duas."""
+    state = json.loads((folder / "busca.json").read_text(encoding="utf-8"))
+    scenes, rows, frames_at, memory = state["plano"]["cenas"], state["videos"][part - 1::parts], folder / "quadros", Memoria().watch()
+    look(rows, frames_at, limit, lambda image: blind(image, think), make, memory=memory, rest=rest)
     rest()
-    step("modelo solto antes da comparação")
-    judge(idea["cenas"], [r for r in rows if "olhar" in r], think)
-    step("comparação")
+    seen = [r for r in rows if "olhar" in r]
+    judge(scenes, seen, think)
+    second_look(scenes, seen, frames_at, think, rest)
+    print(f"comparação pronta; menor memória livre {memory.take()} GB", file=sys.stderr, flush=True)
+    write(folder / f"parte-{part}.json", rows)
+    return rows
+
+
+def join(cfg: dict, theme: dict, folder: Path, now: datetime, run_id: str = "", read=demand) -> dict:
+    """Etapa 3, sem IA: junta as partes, mede a procura e responde. Parte que não chegou conta como não olhada, nunca como zero."""
+    state = json.loads((folder / "busca.json").read_text(encoding="utf-8"))
+    if state["tema"] != theme["tema"]:
+        raise ValueError("a pasta guarda a conferência de outro tema")
+    done = {r["n"]: r for f in sorted(folder.glob("parte-*.json")) for r in json.loads(f.read_text(encoding="utf-8"))}
+    idea, failed, began = state["plano"], state["falhas"], state["comeco"]
+    rows = [done.get(r["n"]) or r | {"nao_olhado": True} for r in state["videos"]]
     asked = read(cfg, idea["artigo"], now)
     answer, why = verdict(idea["cenas"], rows, failed, idea["marca"], asked)
     good = [r for r in rows if "cenas" in r]
     data = {"versao": 1, "tema": theme["tema"], "resposta": answer, "motivos": why, "avisos": warnings(rows, failed, asked), "cenas": idea["cenas"], "marca": idea["marca"], "encontradas": state["encontradas"],
             "confirmadas": len(good), "procura": asked, "falhas": failed, "minutos": round((time.time() - began) / 60, 1),
             "memoria_minima": min((r["memoria"] for r in rows if r.get("memoria") is not None), default=None),
-            "videos": [{k: r[k] for k in ("n", "id", "titulo", "autor", "licenca", "pagina", "duracao", "miniatura", "olhar", "cenas", "recusa", "sem_resposta", "nao_olhado", "memoria") if k in r} for r in rows]}
+            "videos": [{k: r[k] for k in ("n", "id", "titulo", "autor", "licenca", "pagina", "duracao", "miniatura", "olhar", "cenas", "recusa", "sem_resposta", "nao_olhado", "memoria", "segundo_olhar") if k in r} for r in rows]}
     text = ""
     if answer in (SERVE, RISCO):
         view = asked["leitura"].get("pt")
         theme |= {"motivo": f"{answer}: {len(good)} filmagens livres confirmadas" + (f" e {view['por_dia']:.0f} leituras por dia na Wikipédia em português." if view else "."),
                   "provas": [*asked["artigos"].values(), *(r["pagina"] for r in good)], "filmagens_livres": len(good), "risco": " ".join(why) if answer == RISCO else None,
                   "origem": "digitado" + (f", conferido na execução {run_id}" if run_id else "")}
-        (folder / "tema.json").write_text(json.dumps(theme, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        write(folder / "tema.json", theme)
         text = radar.handoff_page(cfg, theme | {"provas": []})
-    (folder / "conferencia.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    write(folder / "conferencia.json", data)
     (folder / "tema.md").write_text(page(data, text), encoding="utf-8")
     if (folder / "quadros").is_dir():
         board(rows, folder / "quadros", folder / "quadros.jpg")
-    for name in ("parcial.json", "parcial.md"):
-        (folder / name).unlink(missing_ok=True)
     return data
 
 
@@ -453,7 +473,8 @@ def main(argv=None) -> int:
     parser.add_argument("--cenas", default="", help="o que precisa aparecer, separado por vírgula; vazio, a IA local propõe")
     parser.add_argument("--execucao", default="", help="número desta execução, para o registro")
     parser.add_argument("--valendo", action="store_true", help="registra a data da escolha; sem isto é ensaio")
-    parser.add_argument("--ate", type=int, help="para depois deste vídeo e guarda o parcial; 0 só planeja e procura")
+    parser.add_argument("--etapa", choices=("tudo", "procurar", "olhar", "juntar"), default="tudo")
+    parser.add_argument("--parte", default="1/1", help="com --etapa olhar: qual metade desta máquina, como 1/2")
     parser.add_argument("--so-validar", action="store_true", help="confere os campos sem usar a rede")
     parser.add_argument("--confirm-network", action="store_true")
     args = parser.parse_args(argv)
@@ -465,12 +486,20 @@ def main(argv=None) -> int:
         theme = radar.handoff(cfg, now, typed=args.tema, real=args.valendo)
         if args.so_validar:
             return 0
-        if not args.confirm_network or args.saida.exists() and not (args.saida / "parcial.json").is_file():
-            raise ValueError("use --confirm-network e uma pasta nova, ou a de uma conferência pela metade")
+        part = re.fullmatch(r"([1-9])/([1-9])", args.parte)
+        if not part or int(part[1]) > int(part[2]):
+            raise ValueError("em parte, use por exemplo 1/2")
+        begins = args.etapa in ("tudo", "procurar")
+        if not args.confirm_network or begins and args.saida.exists() or not begins and not (args.saida / "busca.json").is_file():
+            raise ValueError("use --confirm-network e uma pasta nova; para olhar e juntar, a pasta que guarda a busca")
         args.saida.mkdir(parents=True, exist_ok=True)
-        data = check(cfg, theme, wanted, args.saida, now, args.execucao, until=args.ate)
-        if data is None:
+        if begins:
+            find(theme, wanted, args.saida)
+        if args.etapa in ("tudo", "olhar"):
+            see_part(args.saida, int(part[1]), int(part[2]))
+        if args.etapa not in ("tudo", "juntar"):
             return 0
+        data = join(cfg, theme, args.saida, now, args.execucao)
     except (ValueError, OSError, KeyError, RuntimeError) as exc:
         print(f"conferir: {str(exc)[:300]}", file=sys.stderr)
         return 2
