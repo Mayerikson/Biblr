@@ -173,6 +173,7 @@ Seja crítico. Até uma página, com um único próximo passo e o texto pronto p
 | Quando | Lembrar | Onde está |
 | --- | --- | --- |
 | Passo 1, ao mexer no crítico ou julgar um vídeo da prova | Aviso só vira reprovação com notas do Founder. Todo defeito que ele apontar vira exemplo escrito do que reprovar | [Regras do crítico](../mvp7/REGRAS-DO-CRITICO.md) |
+| Vídeo do Sandeco, em qualquer passo | A conversa roda no computador do Founder e não lê estas regras sozinha. Todo vídeo precisa de ficha e de voz que possa ser publicada. Código e material do Antares não entram no GitHub. Ao fechar, trazer um resumo para o ponto de parada | [Sandeco ou motor](README.md#sandeco-ou-motor) |
 | Passo 2, antes de publicar | Conferir a licença de voz, música e imagens, e o aviso de voz artificial. O ensaio não confere isso | Ponto de parada, nesta página |
 | Passo 3, ao escrever cada roteiro | **Teste do final previsível:** mostrar à IA os últimos roteiros e o começo do novo, sem o final. Se ela adivinhar, a história está repetida: mudar o tipo de história ou o final. Só avisa | AVP, `docs/ideias/2026-12-31-lote-videos-youtube-ia.md` |
 | Passo 3, quando a imagem ficar feia | Comparar por números com uma referência: luz, sombra e cor. Não pedir opinião à IA | O mesmo arquivo |
