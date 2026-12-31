@@ -2,6 +2,8 @@
 """Radar de temas: o que está forte em outro idioma e fraco no nosso, e o contrário. Sem IA e sem custo.
 
     python scripts/radar.py --saida PASTA --confirm-network     # PASTA nova
+    python scripts/radar.py --saida PASTA --numero 1 --execucao 52872556111 --radar radar.json   # escolher; sem rede
+    python scripts/radar.py --saida PASTA --tema "Por que o céu fica vermelho?"                  # tema do Founder; sem rede
 
 Compara a posição de cada tema na Wikipédia de cada idioma, vê o que está em alta em cada país, conta a filmagem livre
 e sugere três temas seguros e uma aposta, com motivo e risco. Reusa o gravador de market_signals.py, a leitura do Google Trends, a busca do
@@ -236,6 +238,8 @@ def page(cfg: dict, data: dict) -> str:
         out += ["## Como testar", "",
                 "Mesmo tema, mesma duração e mesmo estilo, uma versão por idioma. Mude uma coisa por vez. Leia CTR e retenção em 28 dias.",
                 "Só compare depois de seis vídeos em cada lado: um vídeo só não prova nada.", ""]
+        if data.get("execucao"):
+            out += ["## Para escolher", "", f"GitHub → Actions → **Radar de temas** → Run workflow. Em **numero**, o da sugestão. Em **execucao**, `{data['execucao']}`.", ""]
     out += ["## O que os números não dizem", "",
             "- A posição mede leitura na Wikipédia por **idioma**, não por país, e não é procura por vídeo.",
             "- O Google mostra só as buscas em alta no momento. Não aparecer não quer dizer falta de interesse.",
@@ -296,6 +300,63 @@ def videos_page(cfg: dict, data: dict, picked: list[dict]) -> str:
             f"Olhe se há canal com poucos inscritos e muitas visualizações. <a href='https://www.youtube.com/t/terms'>Termos do YouTube</a></p>{''.join(parts)}</html>")
 
 
+# ---------------------------------------------------------------- tema escolhido, para o motor
+def phrase(name: str) -> str:
+    """O nome da lista vira a frase do formulário: maiúscula e, se for pergunta, interrogação."""
+    text = name[0].upper() + name[1:]
+    return text + "?" if re.match(r"(por que|como|o que|qual|quem|quando|onde)\b", text, re.I) and text[-1] not in "?!." else text
+
+
+def handoff(cfg: dict, now: datetime, number: str = "", run_id: str = "", saved: dict | None = None, typed: str = "", real: bool = False) -> dict:
+    """tema.json (biblr.tema.v1, docs/produto/README.md). O que não se sabe fica nulo."""
+    number, typed = number.strip(), re.sub(r"\s+", " ", typed).strip()
+    if bool(number) == bool(typed):
+        raise ValueError("preencha o número da sugestão ou o tema, só um dos dois")
+    market_file = market.load_market(cfg["temas"])
+    place, known = market_file["mercado"], {t["id"]: t for t in cfg["lista"]}
+    out = {"schema": "biblr.tema.v1", "tema": typed, "idioma": place["idioma"], "pais": place["pais"], "publico": None, "infantil": None, "motivo": None,
+           "provas": [], "filmagens_livres": None, "risco": None, "origem": "digitado", "escolhido_em": now.isoformat(timespec="seconds") if real else None}
+    if typed:
+        if not 5 <= len(typed) <= 200:   # mesmo limite do formulário do motor
+            raise ValueError("o tema precisa ter de 5 a 200 letras")
+        same = lambda text: re.sub(r"\W+", " ", text.casefold()).strip()
+        found = next((t for t in cfg["lista"] if same(t["nome"]) == same(typed)), None)
+        return out | ({"publico": place["publico"]} if found else {})
+    rows = (saved or {}).get("sugestoes")
+    if not isinstance(rows, list):
+        raise ValueError("a execução informada não tem a página do radar")
+    if not re.fullmatch(r"[1-9]\d?", number) or int(number) > len(rows):
+        raise ValueError(f"a execução {run_id} tem {len(rows)} sugestão(ões); não existe a de número {number}")
+    row = rows[int(number) - 1]
+    base, other = cfg["idiomas"][cfg["base"]], cfg["idiomas"][row["idioma"]]
+    if row["tipo"] == "levar":
+        raise ValueError(f"a sugestão {number} ({row['nome']}) é para fazer em {other['nome']}, e o motor só fala {base['nome']}. Para fazer em {base['nome']}, digite o tema no campo tema")
+    names = saved["nomes"][row["tema"]]
+    proofs = [f"https://{lang['projeto']}.org/wiki/{quote(names[code]['artigo'].replace(' ', '_'))}" for code, lang in ((row["idioma"], other), (cfg["base"], base))]
+    if row["tema"] in known:
+        proofs.append("https://commons.wikimedia.org/w/index.php?" + urlencode({"search": known[row["tema"]]["acervo"] + " filetype:video", "ns6": "1"}))
+    return out | {"tema": phrase(row["nome"]), "publico": place["publico"], "provas": proofs, "filmagens_livres": row["filmagens"], "risco": " ".join(row["riscos"]) or None,
+                  "motivo": f"Forte em {other['nome']} ({row['la']['posicao']}º de {row['comparados']} temas) e fraco em {base['nome']} ({row['aqui']['posicao']}º), por leitura na Wikipédia em {saved['data']}.",
+                  "origem": f"radar, execução {run_id}, sugestão {number}"}
+
+
+def handoff_page(cfg: dict, theme: dict) -> str:
+    footage = theme["filmagens_livres"]
+    out = ["# Tema para o motor", "", "```text", theme["tema"], "```", "",
+           "1. Copie a frase acima.", "2. Abra o [Motor MVP 7](https://github.com/Mayerikson/Biblr/actions/workflows/motor-mvp7.yml) → Run workflow.",
+           "3. Em **etapa**, deixe `previa`. Em **tema**, apague o exemplo e cole a frase. Não mude o resto.", "4. Run workflow. A prévia demora de 20 a 30 minutos.", "",
+           f"- **Motivo:** {theme['motivo'] or 'escolha do Founder; o radar não mediu'}",
+           f"- **Filmagens livres:** {'não conferidas' if footage is None else f'{footage}, pela contagem do radar, que varia de uma rodada para outra'}.",
+           f"- **Risco:** {theme['risco'] or ('não avaliado' if footage is None else 'nenhum sinal nos dados')}",
+           f"- **Origem:** {theme['origem']}."]
+    if any(phrase(t["nome"]).rstrip("?") == theme["tema"].rstrip("?") for t in cfg["lista"] if t["id"] in cfg["ja_feitos"]):
+        out.append("- **Atenção:** este tema já foi feito.")
+    out += [f"- **Prova:** <{url}>" for url in theme["provas"]]
+    if not theme["escolhido_em"]:
+        out += ["", "**Ensaio:** rodou fora da `main`, então não vale como escolha e a data ficou vazia."]
+    return "\n".join(out) + "\n"
+
+
 # ---------------------------------------------------------------- execução
 def run(cfg: dict, folder: Path, now: datetime, source=None, footage=None, key: str = "", get=youtube.http_get) -> dict:
     if source is None:
@@ -319,7 +380,7 @@ def run(cfg: dict, folder: Path, now: datetime, source=None, footage=None, key: 
     data = {"versao": 1, "data": now.date().isoformat(), "sugestoes": picked, "trends": state,
             "temas_comparados": {k: len(v) for k, v in seen.items()}, "posicoes": seen, "nomes": names, "filmagens": count,
             "pedidos": {"ok": sum(r["status"] == "OK" for r in source.rows), "falhas": sum(r["status"] != "OK" for r in source.rows)},
-            "minutos": round((time.monotonic() - began) / 60, 1),
+            "minutos": round((time.monotonic() - began) / 60, 1), "execucao": os.environ.get("GITHUB_RUN_ID") or None,
             "falhas": sorted({f"{r['url'].split('/')[2]}: {r['status']}" for r in source.rows if r["status"] != "OK"})}
     folder.mkdir(parents=True)
     if key and picked:
@@ -338,7 +399,27 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--saida", type=Path, required=True)
     parser.add_argument("--confirm-network", action="store_true")
+    parser.add_argument("--numero", default="", help="número da sugestão escolhida")
+    parser.add_argument("--execucao", default="", help="execução do radar em que a sugestão apareceu")
+    parser.add_argument("--radar", type=Path, help="radar.json dessa execução")
+    parser.add_argument("--tema", default="", help="tema do Founder, em vez de uma sugestão")
+    parser.add_argument("--valendo", action="store_true", help="registra a data da escolha; sem isto é ensaio")
     args = parser.parse_args(argv)
+    if args.numero.strip() or args.tema.strip():
+        try:
+            if args.saida.exists():
+                raise ValueError("use uma pasta nova")
+            cfg = config()
+            saved = json.loads(args.radar.read_text(encoding="utf-8")) if args.radar else None
+            theme = handoff(cfg, datetime.now(timezone.utc), args.numero, args.execucao, saved, args.tema, args.valendo)
+        except (ValueError, OSError, KeyError) as exc:
+            print(f"radar: {str(exc)[:300]}", file=sys.stderr)
+            return 2
+        args.saida.mkdir(parents=True)
+        (args.saida / "tema.json").write_text(json.dumps(theme, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        (args.saida / "tema.md").write_text(handoff_page(cfg, theme), encoding="utf-8")
+        print(theme["tema"])
+        return 0
     if not args.confirm_network or args.saida.exists():
         print("radar: use --confirm-network e uma pasta nova", file=sys.stderr)
         return 2
