@@ -79,7 +79,6 @@ def barrar_defeito(scenes: list[dict]) -> None:
 
 
 def assemble(folder: Path) -> dict:
-    import soundfile
     from vbp.asset_registry import add_asset, validate_registry
     from vbp.motor import cenas, montagem, revisor, voz
     script, voice = read(folder / "roteiro.json"), read(folder / "voz/voz.json")
@@ -109,6 +108,7 @@ def assemble(folder: Path) -> dict:
         raise ValueError(f"a fala ficou maior que a filmagem aprovada nas cenas {', '.join(map(str, short))}")
     if not review["aprovado"]:   # não gasta montagem num vídeo reprovado
         raise ValueError("REPROVADO pelo revisor: " + "; ".join(review["motivos"]))
+    import soundfile   # só depois das conferências: elas não dependem do som
     audio, _ = soundfile.read(folder / "voz" / voice["arquivo"])
     details = montagem.render(script, voice, files, out / "imagem.mp4")
     montagem.sound(script, voice, audio, out / "som.wav")

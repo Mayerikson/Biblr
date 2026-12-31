@@ -42,6 +42,14 @@ O formulário do GitHub Actions serve de botão até a tarefa 4. A tela da etapa
 
 **Temas da prova, aprovados pelo Founder em 30/12:** céu vermelho, que aproveita a folha 52874496009; coruja; e obsidiana do Minecraft na vida real, com filmagem de lava e rocha. O terceiro só começa depois de contar as filmagens livres. Público: adolescentes e adultos.
 
+**Placar da prova, decisão do Founder em 31/12/2026:**
+
+| Vídeo | Situação |
+| --- | --- |
+| 1. Céu vermelho | **Encerrado: tentativa sem nota 4.** Nenhum vídeo saiu. O revisor barrou duas montagens (52959571761 e 53000383254) por excesso de imagem parada, e uma parou na voz (52998952967). Cerca de 7 h de máquina, R$ 0; tokens não medidos |
+| 2. Coruja | Precisa de nota 4 ou mais. **Se ficar abaixo, o motor para** |
+| 3. Tema a escolher | Precisa de nota 4 ou mais, e o tema só entra com filmagem confirmada pelo radar |
+
 ## Peças prontas do MVP 4
 
 O [relatório final](../mvp4/MVP4-RELATORIO-FINAL.md) lista o que já foi construído. O código está na branch `lab/animar-farol-001`, em `video-biblico-pipeline/labs/mvp4/`, e entra só por PR separada.
