@@ -47,3 +47,99 @@ Criar canal, responder comentário, comprar anúncio, publicar sem aprovação e
 - Internet: documentação oficial da YouTube Data API, Analytics API e Reporting API.
 
 **Parar se:** a conexão com o canal exigir pagamento ou renovação toda semana. Nesse caso, manter a postagem à mão com o pacote pronto e ler os números por arquivo exportado.
+
+## Tarefa 1: ensaio, esperando a conferência do Founder
+
+```bash
+python scripts/publicar.py ensaio PASTA
+```
+
+Lê a pasta do motor com `pacote.json` e a capa, e grava `ensaio.html` e `ensaio.json` na própria pasta. Não tem comando de envio, não usa rede e não entra em conta. Situações: **pronto**, **falta** (com a lista) e **recusado** (o mesmo arquivo já foi enviado).
+
+**Como lê o contrato, sem mudar campo:**
+
+| Campo | Leitura |
+| --- | --- |
+| `titulo_escolhido`, `capa_escolhida` | O texto ou o número da opção, a partir de 1 |
+| `infantil`, `aviso_ia` | Verdadeiro ou falso. Nulo é falta |
+| `horario_sugerido` | Data ISO com fuso, como `2027-01-12T19:00:00+00:00` |
+| Canal | Vem da `ficha.json`; o pacote não tem esse campo |
+| Capa e horário | Valem os do pacote, mesmo que a ficha ainda não tenha |
+| Créditos e licenças | Vêm das cenas do `dossie.json`; crédito que faltar na descrição é acrescentado |
+
+Exemplo: `tests/fixtures/publicar/pacote.json`.
+
+**Limites**
+
+- O registro de envios (`workspace/enviados.json`) ainda não é escrito por ninguém e some da máquina do GitHub a cada execução. A tarefa 4 precisa gravá-lo antes de enviar, num lugar que não se perca, e conferir também no canal.
+- A trava reconhece o arquivo exato. O mesmo vídeo exportado de novo passa.
+- O envio antigo (`--live`) continua só para a pasta antiga. A única mudança nele: sai sempre privado, mesmo que a configuração diga outra coisa.
+- Conferido com o rascunho `motor-52753286676`; canal, nota, título e capa eram de exemplo.
+
+**Procurado antes de criar (FD-035), por palavra-chave**
+
+| Onde | Achado | Decisão |
+| --- | --- | --- |
+| MVP3, sessões 12 e 13 (publicação e aprendizado) | Nunca foram feitas | Nada a reaproveitar |
+| MVP3, `docs/mvp3/sessions/SESSION-02-YOUTUBE.md` | Regras do YouTube: guardar 30 dias e não criar métrica derivada | Usar nas tarefas 2 e 3 |
+| MVP4, `vbp/multimodal/ledger.py` | Registro contra repetição, com orçamento de IA | Só a ideia; é preso a gasto de IA |
+| 48 PRs do Biblr fechadas sem merge | #206: CTR, retenção e aprendizado depois de publicar | Só documento; ler na tarefa 3 |
+| 6 PRs do AVP fechadas sem merge | Nada sobre publicação | Nada |
+| ICS, `studio/openpost_workflow.py` | Recusa repetição; resultado incerto não é reenviado sozinho | Reaproveitar a regra na tarefa 4 |
+| ICS, `tests/python/test_commerce_results.py` | Importa resultado; o que não se sabe não vira zero | Mesma regra na tarefa 2 |
+| PIA | Só sincronização do GitHub sem duplicar | Não serve |
+
+**Antes das tarefas 2 e 3, ler na página oficial** (a rede da sessão de 31/12/2026 só permitiu a busca):
+
+- comparar com a mediana do canal pode contar como [métrica derivada](https://developers.google.com/youtube/terms/derived-metrics-policy), que depende de aceite do Google;
+- estatística guardada na ficha por mais de 30 dias depende do mesmo aceite;
+- o [modo pessoal](https://support.google.com/cloud/answer/15544987?hl=en) do Google evitaria a permissão que vence em 7 dias. Falta confirmar se serve para o YouTube e para o canal escolhido.
+
+## Tarefa 2: leitor de resultados, esperando a conferência do Founder
+
+Lê o arquivo que o dono do canal exporta do YouTube Studio. Não conecta conta nem usa a API, que fica para a tarefa 4.
+
+**No Studio:** Analytics (ou Insights) → Modo avançado → Conteúdo → escolher o período → "+ métrica" → Exportar → .csv. O período vai do dia da publicação ao 7º ou ao 28º dia, contando o da publicação. Exportar 3 dias depois do fim.
+
+```bash
+python scripts/ficha_video.py anotar PASTA/video.mp4 endereco=https://youtu.be/CODIGO
+```
+
+```bash
+python scripts/publicar.py resultados PASTA ARQUIVO --janela 7d --de 2027-01-05 --ate 2027-01-11
+```
+
+Preenche a `ficha.json` e grava `resultados.json` e `resultados.html` na pasta do vídeo. Aceita o `.csv` ou o `.zip` do Studio. Exemplo inventado: `tests/fixtures/publicar/studio-inventado.csv`.
+
+**`resultados.json`** (`biblr.resultados.v1`), aprovado pela conversa central em 31/12/2026:
+
+| Campo | O que guarda |
+| --- | --- |
+| `video_id`, `video_sha256`, `formato` | De qual vídeo é; `short`, `longo` ou nulo |
+| `leituras` | `24h`, `7d` e `28d`. Nulo é janela não lida |
+| `views`, `engajadas`, `impressoes`, em cada leitura | Número ou nulo. Views está também na ficha |
+| `periodo` | `de`, `ate` e `publicado_em` |
+| `origem` | Fonte, código do arquivo, datas de exportação e leitura, nome de cada coluna usada e o que não foi informado |
+| `anteriores` | Leitura trocada com `--corrigir`, com os números que a ficha tinha |
+
+Retenção, CTR, ficaram no Short, inscritos, curtidas, comentários e compartilhamentos ficam só na `ficha.json`, que não mudou de formato.
+
+**Regras**
+
+- Vazio, coluna ausente ou número de duplo sentido (`1.234`) fica nulo, nunca zero.
+- Coluna desconhecida aparece com o nome encontrado. O Founder diz o que ela é: `--coluna ficaram_pct="NOME"`.
+- As leituras são 7 e 28 dias. A de 24 horas fica nula até confirmarmos que o Studio a exporta.
+- Janela aberta ou período errado é recusado, com as datas certas. Dado recente demais recebe aviso.
+- Repetir o arquivo não muda nada. Número diferente é recusado; `--corrigir` troca e guarda o anterior.
+- Em Shorts, a medida principal é quantos ficaram. Impressões e CTR aparecem com o aviso de que podem cobrir só parte do público.
+- **Privacidade:** recusa gravar em pasta que o Git acompanha; usar `workspace/` ou fora do repositório. Os números não saem na tela, porque registro de execução pode ser público.
+
+**Limites**
+
+- Nunca leu um arquivo do nosso canal. Os nomes em inglês foram vistos em exportações reais de terceiros; os em português vêm de um [leitor aberto, MIT](https://github.com/Viprasol-Tech/claude-youtube-analytics-skills), e não foram confirmados. Só os nomes foram usados.
+- O nome da coluna de comentários não foi visto: fica nulo, com pedido de ajuda.
+- O arquivo não diz o período: vale o que o Founder informar em `--de` e `--ate`.
+- Os dias são de calendário, no fuso do Studio; o primeiro é parcial.
+- Não achei regra oficial do YouTube que permita ou proíba comparar e guardar o arquivo exportado pelo dono. As de [métrica derivada](https://developers.google.com/youtube/terms/developer-policies) falam de dados da API: na tarefa 4, não misturar os dois.
+
+**Reaproveitado:** `ficha.anotar`; do ICS, desconhecido não vira zero, repetir não duplica e conflito não apaga; da PR #206, seção 12, janela, origem e cobertura de cada número.

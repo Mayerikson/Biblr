@@ -13,6 +13,7 @@
     python scripts/mvp7_motor.py desenhar PASTA --parte 0/6
     python scripts/mvp7_motor.py montar PASTA             # o revisor reprova animal errado e excesso de imagem parada
     python scripts/mvp7_motor.py revisar PASTA_COM_DOSSIE # confere um vídeo que já existe
+    python scripts/mvp7_motor.py criticar PASTA           # crítico: folha ou vídeo final. Com --lacrar, guarda o resultado até a nota
 
 Nada é publicado. A nota do vídeo é do Founder.
 """
@@ -78,6 +79,14 @@ def report(script: dict, voice: dict, scenes: list[dict], checks: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def barrar_defeito(scenes: list[dict]) -> None:
+    """Nem o redesenho nem o acervo resolveram: quem decide é o Founder, na folha. O desenho que ele já aprovou lá passa."""
+    from vbp.motor import corpo
+    broken = [f"cena {n}: {why}" for n, s in enumerate(scenes, 1) if (why := corpo.defeito(s)) and not s.get("aprovada")]
+    if broken:
+        raise ValueError("DESENHO COM DEFEITO: " + "; ".join(broken) + ". Rode a etapa trocar na folha com essas cenas e diga no pedido o que quer ver")
+
+
 def assemble(folder: Path) -> dict:
     import soundfile
     from vbp.asset_registry import add_asset, validate_registry
@@ -85,6 +94,7 @@ def assemble(folder: Path) -> dict:
     script, voice = read(folder / "roteiro.json"), read(folder / "voz/voz.json")
     scenes = [read(folder / f"cenas/trecho-{n:02d}.json") for n in range(len(script["trechos"]))]
     files = [folder / "cenas" / s["arquivo"] for s in scenes]
+    barrar_defeito(scenes)
     registry = folder / "assets_registry.json"
     registry.unlink(missing_ok=True)
     for scene, file in zip(scenes, files):
@@ -124,7 +134,7 @@ def assemble(folder: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("etapa", choices=("previa", "ilustrar", "roteiro", "storyboard", "trocar", "desenhar-troca", "aprovar", "resumo", "voz", "buscar", "cenas", "desenhar", "montar", "revisar"))
+    parser.add_argument("etapa", choices=("previa", "ilustrar", "roteiro", "storyboard", "trocar", "desenhar-troca", "aprovar", "resumo", "voz", "buscar", "cenas", "desenhar", "montar", "revisar", "criticar"))
     parser.add_argument("pasta", type=Path)
     parser.add_argument("--tema", default="")
     parser.add_argument("--jeito", choices=("misterio", "mito", "analogia"), default="misterio", help="jeito de contar a história")
@@ -135,6 +145,7 @@ def main() -> int:
     parser.add_argument("--origem", default="", help="execução que gerou a folha, para o registro da troca")
     parser.add_argument("--desde", type=int, default=0, help="hora de início da etapa, em segundos, para medir o tempo")
     parser.add_argument("--execucao", default="", help="número da execução, para as instruções do resumo")
+    parser.add_argument("--lacrar", action="store_true", help="guarda o parecer do crítico sem mostrar, até o Founder dar a nota")
     parser.add_argument("--zonos", type=Path)
     parser.add_argument("--parte", default="0/1")
     parser.add_argument("--um-so", action="store_true", help="um animal só do começo ao fim (por enquanto, gato)")
@@ -179,6 +190,17 @@ def main() -> int:
         from vbp.motor import previa
         (folder / "resumo.md").write_text(previa.resumo(folder, (time.time() - args.desde) / 60 if args.desde else 0, args.execucao), encoding="utf-8")
         return 0
+    if args.etapa == "criticar":
+        from vbp.motor import critico
+        review = critico.criticar(folder)
+        if args.lacrar:
+            words = critico.lacrar(review, folder, args.origem)
+        else:
+            write(folder / "critica.json", review)
+            words = critico.relatorio(review, args.origem)
+        (folder / "critica.md").write_text(words, encoding="utf-8")
+        print(words)
+        return 0   # "NÃO PASSOU" é resposta, não falha da máquina
     if args.etapa == "revisar":
         # Confere um vídeo já pronto pelo dossiê: PASTA precisa ter dossie.json. O tempo por cena sai do trecho usado ou da média.
         from vbp.motor import revisor
@@ -224,12 +246,14 @@ def main() -> int:
         for n in share(len(script["trechos"]), args.parte):
             write(folder / f"cenas/trecho-{n:02d}.json", cenas.pick(script, read(folder / "candidatas.json"), n, folder / "cenas", wanted[n] + .1))
     if args.etapa == "desenhar":
-        from vbp.motor import cenas
+        from vbp.motor import cenas, montagem
+        wanted = montagem.needs(script, read(folder / "voz/voz.json"))
         for n in share(len(script["trechos"]), args.parte):
             path = folder / f"cenas/trecho-{n:02d}.json"
             scene = read(path)
             if scene["origem"] == "gerar":
-                write(path, cenas.draw(script, n, folder / "cenas") | {"olhadas": scene["olhadas"]})
+                made = cenas.cobrir(script, read(folder / "candidatas.json"), n, folder / "cenas", wanted[n] + .1, cenas.draw(script, n, folder / "cenas"))
+                write(path, made | {"olhadas": scene["olhadas"] + made.get("olhadas", [])})
     return 0
 
 

@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..approval import content_hash
-from . import revisor, texto
+from . import corpo, revisor, texto
 
 LETRAS_POR_SEGUNDO = 13.3   # medido em cinco vídeos do motor (12,3 a 14,2), já com as pausas
 LENTA = 6.0                 # segundos; cena mais longa que isso cansa
@@ -139,6 +139,12 @@ def cena(n: int, part: dict, row: dict | None, view: dict, theme: str, folder: P
             notes.append("A IA não gostou: " + motivo(view) + ".")
         if row["tipo"] == "image":
             notes.append("Desenho da IA, parado." if row.get("gerada") else "Foto parada.")
+        if wrong := corpo.defeito(row.get("gerada")):
+            notes.insert(0, f"DESENHO COM DEFEITO: {wrong}. Troque a cena ou aprove a folha assim.")
+        elif row.get("gerada") and (row["gerada"].get("corpo") or {}).get("situacao") == corpo.NAO_CONFERIDO:
+            notes.append("Não consegui conferir o corpo no desenho.")
+        if row.get("no_lugar_do_desenho"):
+            notes.append(f"Cena real no lugar do desenho, que saiu com defeito: {row['no_lugar_do_desenho']}.")
         if other := estranha(row, f"{part['mostrar']} {theme}"):
             notes.append(f"O arquivo é sobre {other}. Confira.")
         if barras(folder / "miniaturas" / row["quadro"]):
