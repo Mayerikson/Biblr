@@ -35,6 +35,7 @@ Quem fecha uma tarefa atualiza esta lista. É por ela que uma conversa nova come
 - **MVP13:** tarefas 1 e 2 prontas. Volta no ensaio com o polvo do Sandeco.
 - **Voz:** a Puck (#448, rascunho) espera a prova terminar. Não publicar com ela sem confirmar a licença.
 - **Polvo do Sandeco:** pasta conferida pelo relatório da conversa do Sandeco; a central não viu os arquivos. Usar a versão deitada. Faltam `legendas.srt`, `ficha.json` e `dossie.json`. **Trava: a voz é a Puck, sem uso comercial confirmado.** Próximo: ouvir até três vozes com licença clara. O dossiê vem depois, porque trocar a voz muda o arquivo do vídeo. O ensaio do MVP13 não confere a licença da voz: um PRONTO não libera a voz. O código do Antares não entra no GitHub.
+- **Passo 2A:** três opções prontas em [CANAL-OPCOES.md](CANAL-OPCOES.md); recomendado o CANAL 1. **Próximo: o Founder digitar CANAL 1, CANAL 2, CANAL 3 ou NENHUM.** Marca no INPI e filmagem livre do CANAL 2 não foram conferidas.
 - **Conversa central:** falta o relatório Sandeco contra motor, depois da prova.
 
 ## Gastar menos tokens
