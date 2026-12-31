@@ -38,14 +38,17 @@ def dossie(sha="x"):
 class Modelo:
     """Responde pelo tipo de pergunta. As respostas de escrita saem na ordem dada."""
 
-    def __init__(self, escritas=None, promessas=None, ideias=None, vistas=None, caixa=(100, 200, 300, 400), notas=None):
+    def __init__(self, escritas=None, promessas=None, ideias=None, vistas=None, caixa=(100, 200, 300, 400), notas=None, textos=None):
         self.escritas, self.promessas, self.ideias = list(escritas or [resposta()]), promessas or {}, list(ideias or [IDEIAS])
+        self.textos = list(textos or [texto()])
         self.vistas, self.caixa, self.notas, self.perguntas = list(vistas or []), caixa, list(notas or []), []
 
     def __call__(self, prompt, temperature=0, images=None, limit=0):
         self.perguntas.append(prompt)
         if prompt.startswith("Você escreve"):
             return self.escritas.pop(0) if len(self.escritas) > 1 else self.escritas[0]
+        if prompt.startswith("Escreva o texto"):
+            return self.textos.pop(0) if len(self.textos) > 1 else self.textos[0]
         if prompt.startswith("Você é um conferente"):
             lines = [x.split(". ", 1) for x in prompt.split("FRASES:\n")[1].split("\n\n")[0].splitlines()]
             return {"frases": [{"numero": int(n), "cumpre": "sim", "portugues": "natural", "frase": FALAS[0], "porque": ""} | self.promessas.get(t, {}) for n, t in lines]}
@@ -60,9 +63,12 @@ class Modelo:
         return self.notas.pop(0)
 
 
-def resposta(titulos=TITULOS, descricao=DESCRICAO):
-    return {"titulos": [{"titulo": t, "prova": p, "hipotese": "h"} for t, p in titulos], "descricao": descricao,
-            "palavras_chave": ["polvo", "corações do polvo", "receita de bolo", "Polvo"], "hashtags": ["#Polvo", "#fundo do mar", "#viral", "#curiosidades"]}
+def resposta(titulos=TITULOS):
+    return {"titulos": [{"titulo": t, "prova": p} for t, p in titulos]}
+
+
+def texto(descricao=DESCRICAO):
+    return {"descricao": descricao, "palavras_chave": ["polvo", "corações do polvo", "receita de bolo", "Polvo"], "hashtags": ["#Polvo", "#fundo do mar", "#viral", "#curiosidades"]}
 
 
 IDEIAS = [
@@ -127,9 +133,19 @@ def test_second_question_blocks_and_the_model_rewrites(verdict, reason):
 
 def test_gives_up_after_three_rounds_with_the_reason():
     model = Modelo([resposta(TITULOS[:2])])
-    with pytest.raises(ValueError, match="passaram 2 títulos"):
+    with pytest.raises(ValueError, match="passaram só 2 títulos"):
         packaging.escrever_textos(dossie(), model)
     assert sum(p.startswith("Você escreve") for p in model.perguntas) == packaging.RODADAS
+
+
+def test_description_is_checked_sentence_by_sentence_without_redoing_titles():
+    false = "Isso faz dele o animal mais forte do mar."
+    model = Modelo(textos=[texto(DESCRICAO + " " + false), texto()], promessas={false: {"cumpre": "nao", "porque": "inventa"}})
+    data = packaging.escrever_textos(dossie(), model)
+    assert data["descricao"] == DESCRICAO and any(false in r["motivo"] for r in data["recusados"])
+    assert sum(p.startswith("Você escreve") for p in model.perguntas) == 1
+    with pytest.raises(ValueError, match="nenhuma descrição"):
+        packaging.escrever_textos(dossie(), Modelo(textos=[texto("Curta.")]))
 
 
 @pytest.mark.parametrize("text", [DESCRICAO + " #polvo", DESCRICAO + " Inscreva-se!", "Curta.", DESCRICAO + " São 9 cérebros."])
