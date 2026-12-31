@@ -19,6 +19,18 @@ Uma página com poucos temas, o motivo de cada um e a prova. Ele escolhe um e o 
 
 **Pode ir sozinho:** 1 a 3. A 4 usa fichas de exemplo no teste e só fecha com vídeo publicado.
 
+### Fechamento da tarefa 1, 31/12/2026
+
+Falta o aceite do Founder. Como usar: [Passar um tema ao motor](../temas-e-fontes/RADAR.md#passar-um-tema-ao-motor).
+
+- **Resultado:** a frase da coruja saiu do `tema.json` (execução 52881320524) e entrou na prévia do motor sem edição (52881512619).
+- **Qualidade:** sem nota. Pior defeito: o Founder ainda copia e cola a frase.
+- **Aprendemos:** o número da sugestão só vale junto com o da execução; a posição muda entre rodadas.
+- **Não funcionou:** o YouTube parou por limite de pedidos em todas as rodadas; não contar com essa página.
+- **Uso da IA:** NÃO MEDIDO na construção. O radar não usa IA; a prévia usou só modelo aberto no GitHub, 13,5 min.
+- **Serve para:** MVP7, que recebe o tema, e MVP13, que pode ligar o resultado à origem do tema.
+- **Próximo passo:** o Founder testa o botão e decide o merge.
+
 ## Fora daqui
 
 Escrever roteiro, mexer no motor, publicar, traduzir vídeo, calcular métrica com dado público do YouTube (a política proíbe) e copiar vídeo de concorrente.
