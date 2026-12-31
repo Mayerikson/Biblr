@@ -186,6 +186,7 @@ Seja crítico. Até uma página, com um único próximo passo e o texto pronto p
 | Passo 3, ao fechar cada vídeo | Anotar o que o Claude e o Founder fizeram à mão e em quantos minutos. Sem isso, o passo 4 não sabe o que cortar primeiro | [Depender menos](MVP14-CUSTO.md#depender-menos-uma-etapa-por-vez) |
 | Passo 4, MVP14 | Auditor semanal de uso de IA (I12) e teste de duas IAs em dupla, três vezes de cada jeito | AVP, `docs/ideias/2026-12-31-lote-agentes-e-eficiencia.md` |
 | Passo 5, ao escolher o caminho | Ideias guardadas: canal "E se..." e banda de paródias (I10) | AVP, `portfolio/BACKLOG.md` e `docs/ideias` |
+| Ligar conta, chave ou publicação automática, em qualquer passo | Segurança: menor permissão possível, chave só no cofre do GitHub e jeito de desligar. O MVP15, que revisa todos os projetos, está reservado e não começou | AVP, `docs/ideias/MVP15-SEGURANCA.md` |
 
 Ideia nova do Founder ganha uma linha aqui só se ajudar um passo. O resto fica no banco do AVP.
 
