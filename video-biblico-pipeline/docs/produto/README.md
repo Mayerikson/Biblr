@@ -9,7 +9,7 @@
 | **12** | Pacote: deixar pronto para postar | Vídeo | Capas, título, descrição, hashtags e horário | [MVP12](MVP12-PACOTE.md) |
 | **13** | Publicação e resultados | Pacote aprovado | Vídeo no ar, CTR e retenção | [MVP13](MVP13-PUBLICACAO.md) |
 
-**Para começar uma conversa:** [textos prontos para colar](PROMPTS.md).
+**Não sabe o próximo passo?** [Roteiro](ROTEIRO.md). **Para começar uma conversa:** [textos prontos para colar](PROMPTS.md).
 
 Números já ocupados: MVP8 é idiomas e mercados; MVP9, música; MVP10, Maria Faz a Conta. Os três seguem na fila, sem começar.
 
@@ -22,7 +22,7 @@ Números já ocupados: MVP8 é idiomas e mercados; MVP9, música; MVP10, Maria F
 | 11 → 7 | `tema.json` | Novo. O Founder escolhe, e o tema vai para o formulário do motor |
 | 7 → 12 | `video.mp4`, `legendas.srt`, `dossie.json`, `relatorio.md` e `ficha.json` | Já existe |
 | 12 → 13 | A pasta do vídeo mais `pacote.json` e `capa-1`, `capa-2` e `capa-3` | Novo |
-| 13 → 11 | `ficha.json` com `resultados` em 24 horas, 7 e 28 dias | O formato existe; falta quem preencha sozinho |
+| 13 → 11 | `ficha.json` com `resultados` em 24 horas, 7 e 28 dias, e `resultados.json` com engajadas, impressões, período e origem | O leitor do arquivo do Studio preenche; falta testar com arquivo real |
 
 **`tema.json`** (`biblr.tema.v1`): `tema`, `idioma`, `pais`, `publico`, `infantil`, `motivo`, `provas` (endereços), `filmagens_livres`, `risco`, `origem` e `escolhido_em`.
 
@@ -97,4 +97,4 @@ Céu vermelho serve para os dois lados, porque já tem versão do Sandeco. Usar 
 - Menos que isso: o motor para. O Founder escolhe entre o Sandeco como principal ou a junção dos dois.
 - **Junção:** personagens e cenários 3D prontos, com código próprio e biblioteca aberta. A IA gratuita escreve o roteiro e escolhe entre as peças; não desenha do zero. É hipótese, não foi testada e não começa antes da prova.
 
-Antes de publicar vídeo do Sandeco: conferir se a licença do curso permite uso comercial. O código dele não entra aqui.
+O Founder informou em 31/12/2026 que a licença do curso permite uso comercial dos vídeos. Guardar esse termo junto do primeiro vídeo publicado. O código dele não entra aqui.
