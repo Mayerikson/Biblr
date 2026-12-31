@@ -35,11 +35,14 @@ MIN_LETRA_CELULAR = 11       # altura da letra, em pixels, na capa pequena
 MIN_LETRA_SUGESTAO = 9       # frase da IA abaixo disso nem é montada; entre 9 e 11, sai com aviso
 # O modelo padrão do rembg (BRIA) não permite uso comercial; este é MIT. Nunca deixar em branco.
 MODELO_RECORTE = "birefnet-general-lite"
+PONTOS_PALAVRAS = {3: 5, 4: 3}  # até três palavras, 5 pontos; quatro, 3; cinco, nenhum
 MIN_BRACOS = 2               # polvo, aranha e parecidos: menos que isto à vista, não dá para reconhecer
 
 # Tabela de docs/checkpoints/MVP2-THUMBNAIL-FIRST-2026-12-22.md. Cada critério: (pontos medidos aqui, pontos julgados).
 CRITERIOS = {"leitura": (20, 0), "composicao": (10, 10), "complementa_titulo": (5, 10), "curiosidade": (0, 15),
              "diferente": (5, 5), "contraste_letra": (10, 0), "publico": (0, 10)}
+NOMES = {"leitura": "leitura", "composicao": "composição", "complementa_titulo": "complementar o título", "curiosidade": "curiosidade",
+         "diferente": "ser diferente", "contraste_letra": "contraste", "publico": "combinar com o público"}
 JULGADOS = tuple(name for name, (_, judged) in CRITERIOS.items() if judged)
 
 
@@ -232,7 +235,8 @@ def pontuar(facts: dict, texto: str, titulo: str, distancia: int, julgamento: di
     words = {w for w in _normal(texto).split() if len(w) > 3}
     repeated = len(words & set(_normal(titulo).split())) / len(words) if words else 0
     measured = {
-        "leitura": _faixa(facts["letra_no_celular_px"], 7, 14),      # 7 px não se lê; 14 é o dobro
+        # 15 pontos da letra (7 px não se lê; 14 é o dobro) e 5 das palavras. Poucas palavras é hipótese, não prova
+        "leitura": (15 * _faixa(facts["letra_no_celular_px"], 7, 14) + PONTOS_PALAVRAS.get(max(3, len(texto.split())), 0)) / 20,
         "composicao": _faixa(facts["assunto_pct"], 5, 25),           # um assunto que enche a capa
         "complementa_titulo": 1 - repeated,                          # não repete as palavras do título
         "diferente": _faixa(distancia, 5, 20),                       # só entre as três; concorrente não foi medido
@@ -250,10 +254,10 @@ def pontuar(facts: dict, texto: str, titulo: str, distancia: int, julgamento: di
 
 
 def recomendar(rows: list[dict]) -> int | None:
-    """A capa de maior total que o Founder não vetou. Sem julgamento completo, não recomenda."""
-    if any(r["pontos"]["total"] is None for r in rows):
-        return None
+    """A capa de maior total entre as que não foram eliminadas nem vetadas. Sem julgamento completo, não recomenda."""
     free = [r for r in rows if not r["vetada"]]
+    if any(r["pontos"]["total"] is None for r in free):
+        return None
     return max(free, key=lambda r: (r["pontos"]["total"], -r["capa"]))["capa"] if free else None
 
 
@@ -271,6 +275,16 @@ def vetar(out: Path, capa: int) -> dict:
     return data
 
 
+def vetar_titulo(folder: Path) -> str:
+    """O Founder veta o título escolhido; entra o próximo da ordem da régua."""
+    pack = _ler_pacote(folder)
+    now = pack["titulos"].index(pack["titulo_escolhido"]) if pack["titulo_escolhido"] in pack["titulos"] else -1
+    if now + 1 >= len(pack["titulos"]):
+        raise ValueError("não há outro título: escreva os textos de novo")
+    escolher(folder, titulo=now + 2)
+    return pack["titulos"][now + 1]
+
+
 def _compor(ideia: dict, image, size, cut):
     if ideia["tipo"] == "acao":
         return thumbnail.cover_action(image, cut, ideia["texto"], size)
@@ -285,6 +299,8 @@ def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado
     pasta = Pasta(folder)
     conferir_ideias(ideias, pasta.fala)
     out.mkdir(parents=True, exist_ok=True)
+    path = out / "capas.json"
+    again = path.is_file() and json.loads(path.read_text(encoding="utf-8")).get("nenhuma_passou")
     trocar_capas(out, None)      # antes de mexer nas imagens: se parar no meio, a aprovação já caiu
     rows, prints, cuts = [], [], dict(prontos or {})
     for number, ideia in enumerate(ideias, 1):
@@ -335,7 +351,7 @@ def capas(folder: Path, ideias: list[dict], out: Path, recorte=recortar, julgado
     data = {"schema": SCHEMA, "video_sha256": sha256_file(pasta.video), "titulo": pasta.titulo or None, "capas": rows,
             "capa_recomendada": recomendar(rows), "capa_escolhida": None, "julgado_por": julgado_por,
             "aviso": "pontos são sugestão: não aprovam capa e não preveem clique. Quem aprova é o Founder; quem prova é o CTR do MVP13",
-            "recorte": MODELO_RECORTE + " (MIT)", "fonte": "Montserrat, OFL", "ctr": "NOT_ASSESSED"}
+            "recorte": MODELO_RECORTE + " (MIT)", "fonte": "Montserrat, OFL", "ctr": "NOT_ASSESSED", "rodada": 2 if again else 1}
     (out / "capas.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     trocar_capas(out, rows)
     return data
@@ -399,11 +415,11 @@ TÍTULO AO LADO: {TITULO}
 O VÍDEO DIZ: {NARRACAO}
 
 Dê nota de 0 a 10. Capa comum merece 5; 8 ou mais é só para a que se destaca.
-- "composicao": um assunto claro, grande e sem poluição.
+- "composicao": um assunto claro e grande, com a cabeça e os olhos fáceis de ver, sem poluição.
 - "complementa_titulo": soma informação ao título, sem repetir nem entregar a resposta.
 - "curiosidade": dá vontade de saber a resposta.
 - "diferente": foge da capa comum desse assunto.
-- "publico": combina com quem gosta de curiosidades sobre o tema.
+- "publico": combina com crianças de 6 a 9 anos: cores alegres e nada assustador.
 Procure também defeito: parte do corpo faltando, sobrando ou cortada, recorte malfeito, seta apontando para o lugar errado.
 Responda só JSON: {"composicao": 0, "complementa_titulo": 0, "curiosidade": 0, "diferente": 0, "publico": 0, "defeito": "o defeito, ou vazio", "motivo": "o que mais ajuda e o que mais atrapalha, em uma frase"}"""
 
@@ -598,8 +614,18 @@ def conferir_corpo(path: Path, ask=None) -> dict:
     return {"situacao": corpo.DEFEITO if reasons and seen["situacao"] == corpo.OK else seen["situacao"], "motivos": reasons, "olhares": looks}
 
 
-def julgar(out: Path, titulo: str, fala: str, modelo: str, ask=perguntar) -> dict:
-    """O modelo olha cada capa pronta, sozinha, sem ver as medidas nem outra nota. Só sugere; não aprova."""
+def ordenar_titulos(titulos: list[dict], assunto: str) -> list[dict]:
+    """O primeiro é o escolhido pela régua: o que mais diz o bicho e a curiosidade do vídeo; no empate, o mais curto.
+
+    A promessa falsa já caiu antes, em packaging.py. Aqui não há IA: a mesma lista dá sempre a mesma ordem.
+    """
+    roots = _raizes(assunto)
+    return sorted(titulos, key=lambda t: (-len(_raizes(t["titulo"]) & roots), len(t["titulo"])))
+
+
+def julgar(out: Path, titulo: str, fala: str, modelo: str, ask=perguntar, olhar=None) -> dict:
+    """O modelo olha cada capa pronta, sozinha, sem ver as medidas nem outra nota. Corpo com defeito ou em dúvida elimina."""
+    from .motor import corpo
     from PIL import Image
 
     path = out / "capas.json"
@@ -609,6 +635,13 @@ def julgar(out: Path, titulo: str, fala: str, modelo: str, ask=perguntar) -> dic
         with Image.open(out / row["horizontal"]["arquivo"]) as image:
             prints.append(thumbnail.fingerprint(image))
             seen = ask(render_template(JULGAR, {"TITULO": titulo, "NARRACAO": fala}), 0, [_foto(image)], 500)
+        body = conferir_corpo(out / row["horizontal"]["arquivo"], olhar)
+        row["corpo"] = {k: body[k] for k in ("situacao", "motivos")}
+        if body["situacao"] not in (corpo.OK, corpo.SEM_CORPO):
+            row["vetada"] = True
+            row["avisos"].append("eliminada pelo corpo: " + "; ".join(body["motivos"]))
+        if ask is perguntar:
+            soltar_memoria()
         row["julgamento"] = {k: seen[k] for k in JULGADOS if type(seen.get(k)) in (int, float) and 0 <= seen[k] <= 10}
         row["pontos"]["motivo"] = str(seen.get("motivo") or "")[:240]
         defect = str(seen.get("defeito") or "").strip()
@@ -617,9 +650,30 @@ def julgar(out: Path, titulo: str, fala: str, modelo: str, ask=perguntar) -> dic
     for i, row in enumerate(data["capas"]):
         gap = min((prints[i] ^ other).bit_count() for j, other in enumerate(prints) if j != i)
         row["pontos"] = {**pontuar(row["horizontal"], row["texto"], titulo, gap, row["julgamento"]), "motivo": row["pontos"]["motivo"]}
-    data |= {"titulo": titulo, "julgado_por": modelo + ", sem ver medidas nem a nota do Founder", "capa_recomendada": recomendar(data["capas"])}
+    data |= {"titulo": titulo, "julgado_por": modelo + ", sem ver medidas nem a nota do Founder", "capa_recomendada": recomendar(data["capas"]),
+             "nenhuma_passou": all(r["vetada"] for r in data["capas"])}
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    _proibir_cenas(out, {r["quadro"] for r in data["capas"] if r["corpo"]["situacao"] not in (corpo.OK, corpo.SEM_CORPO)})
+    trocar_capas(out, data["capas"])
     return data
+
+
+def _proibir_cenas(out: Path, quadros: set[float]) -> None:
+    """Cena que rendeu capa com defeito não volta na rodada seguinte."""
+    path = out / "recortes.json"
+    if quadros and path.is_file():
+        rows = json.loads(path.read_text(encoding="utf-8"))
+        for row in rows:
+            if row["quadro"] in quadros:
+                row["recusada"] = "rendeu capa com defeito no corpo"
+        path.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def motivo(row: dict) -> str:
+    """Uma linha, tirada dos próprios pontos: onde a capa foi melhor."""
+    rows = row["pontos"]["criterios"]
+    best = sorted(rows, key=lambda k: -((rows[k]["medido"] or 0) + (rows[k]["julgado"] or 0)) / rows[k]["maximo"])[:2]
+    return f"maior nota entre as que passaram, {row['pontos']['total']} de 100; melhor em " + " e ".join(NOMES[k] for k in best)
 
 
 # --- Horário: hipótese da tabela "Melhor dia e horário" de docs/mvp7/MVP7-PRODUCT-SCOPE.md, sem IA ----------------
@@ -660,8 +714,8 @@ def horarios_da_pasta(folder: Path, agora: datetime | None = None) -> dict | Non
 
 def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, falha: str | None = None,
            horarios: dict | None = None, refazer: bool = False) -> dict:
-    """pacote.json no contrato biblr.pacote.v1. O que só o Founder decide sai nulo, e nada sai aprovado."""
-    if (out / "pacote.json").is_file() and not refazer and _tem_escolha(_ler_pacote(out)):
+    """pacote.json no contrato biblr.pacote.v1. A régua põe um título e uma capa; infantil sai nulo, e nada sai aprovado."""
+    if (out / "pacote.json").is_file() and not refazer and _tem_escolha(out, _ler_pacote(out)):
         raise ValueError("este pacote já tem escolhas suas. Montar de novo apaga as escolhas e a aprovação; se for isso mesmo, use --refazer")
     language = _idioma(folder)
     text = textos["descricao"]
@@ -680,8 +734,8 @@ def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, fal
     if textos["imagem_gerada"]:
         issues.append(CONFIRMAR_AVISO)
     data = {"schema": PACOTE, "video_sha256": textos["video_sha256"], "idioma": language, "plataforma": "youtube",
-            "titulos": [t["titulo"] for t in textos["titulos"]], "titulo_escolhido": None,
-            "capas": [r["horizontal"]["arquivo"] for r in rows], "capa_escolhida": None, "descricao": text,
+            "titulos": [t["titulo"] for t in textos["titulos"]], "titulo_escolhido": textos["titulos"][0]["titulo"],
+            "capas": [r["horizontal"]["arquivo"] for r in rows], "capa_escolhida": _da_regua(rows), "descricao": text,
             "palavras_chave": textos["palavras_chave"], "hashtags": textos["hashtags"], "creditos": textos["creditos"],
             "aviso_ia": True if textos["imagem_gerada"] else None, "infantil": None, "horario_sugerido": horarios["opcoes"][0] if horarios else None,
             "pendencias": issues, "aprovado_em": None}
@@ -714,15 +768,25 @@ def _gravar_pacote(folder: Path, data: dict) -> None:
     (folder / "pacote.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def _tem_escolha(pack: dict) -> bool:
+def _da_regua(rows: list[dict] | None) -> str | None:
+    """Arquivo da capa que a régua escolheu, ou nada."""
+    best = recomendar(rows or [])
+    return next((r["horizontal"]["arquivo"] for r in rows or [] if r["capa"] == best), None)
+
+
+def _tem_escolha(out: Path, pack: dict) -> bool:
+    """O que o Founder já respondeu ou trocou. O que a régua escolheu sozinha não conta."""
     issues = pack.get("pendencias") or []
-    return (any(pack.get(k) is not None for k in ("titulo_escolhido", "capa_escolhida", "infantil", "aprovado_em"))
+    path = out / "capas.json"
+    ruled = _da_regua(json.loads(path.read_text(encoding="utf-8"))["capas"]) if path.is_file() else None
+    return (pack.get("infantil") is not None or pack.get("aprovado_em") is not None
+            or pack.get("titulo_escolhido") not in (None, *pack["titulos"][:1]) or pack.get("capa_escolhida") not in (None, ruled)
             or (pack.get("horario_sugerido") is not None and ACEITAR_HORARIO not in issues)
             or (pack.get("aviso_ia") is not None and CONFIRMAR_AVISO not in issues))
 
 
 def trocar_capas(out: Path, rows: list[dict] | None) -> None:
-    """As capas mudaram: cai a aprovação e a capa volta a ser escolhida e conferida. Sem pacote na pasta, nada a fazer."""
+    """As capas mudaram: cai a aprovação, a régua põe a próxima e ela volta a ser conferida. Sem pacote na pasta, nada a fazer."""
     if not (out / "pacote.json").is_file():
         return
     pack = _ler_pacote(out)
@@ -733,7 +797,7 @@ def trocar_capas(out: Path, rows: list[dict] | None) -> None:
     checked = keep is not None and CONFERIR_CAPA not in pack["pendencias"]
     if not checked:
         left.append(CONFERIR_CAPA if names else f"{SEM_CAPA}: " + ("todas foram barradas ou vetadas" if rows else "as capas estão sendo refeitas"))
-    pack |= {"capas": names, "capa_escolhida": keep, "pendencias": left, "aprovado_em": None}
+    pack |= {"capas": names, "capa_escolhida": keep or _da_regua(rows), "pendencias": left, "aprovado_em": None}
     _gravar_pacote(out, pack)
     (out / APROVACAO).unlink(missing_ok=True)
 
