@@ -159,7 +159,17 @@ O vídeo do Sandeco, sem passar pelo motor, atravessou o pacote e o ensaio **sem
 
 - O Sandeco não gera `dossie.json`. Sem ele, o ensaio bloqueia; no próximo vídeo será preciso escrever outro.
 - O ensaio não confere licença de voz nem se o fato é verdadeiro.
-- **Fato em aberto na fala 6:** "carrega menos oxigênio que o nosso. Por isso, ter mais corações ajuda muito". A reportagem da [Live Science](https://www.livescience.com/how-many-hearts-does-an-octopus-have) trata essa ligação como engano comum, e o biólogo ouvido explica os três corações pela pressão do sangue. O Founder decide se troca a fala antes de publicar.
+- **Fala 6 trocada pelo Founder em 31/12:** "O sangue azul leva menos oxigênio que o nosso. Ele perde força, e o coração grande dá outro empurrão!". A antiga dizia que o sangue fraco era o motivo dos três corações, ligação que a [Live Science](https://www.livescience.com/how-many-hearts-does-an-octopus-have) trata como engano comum.
+- **As nove falas foram conferidas, sem outro erro.** Fontes: Live Science, [Universidade Estadual de Washington](https://askdruniverse.wsu.edu/2018/10/05/dr-universe-happen-3-hearts-one-stopped/) e, para "menos oxigênio", o resumo de um [estudo de 1965](https://journals.physiology.org/doi/abs/10.1152/ajplegacy.1965.209.5.991?journalCode=ajplegacy): cerca de 3 ml por 100 ml de sangue; no nosso, cerca de 20.
 - **Conferir a fonte antes de gravar a voz**, não depois: aqui o problema só apareceu ao escrever a descrição.
 
-**Próximo:** o Founder decide a fala 6 e responde ao pacote.
+**Falta:** o vídeo novo, `polvo-leticia-2.mp4`, não chegou à sessão em duas tentativas. O ensaio acima é do vídeo antigo e não vale para o novo.
+
+**Para refazer com o arquivo novo**, em `workspace/`, que o Git ignora:
+
+1. Pôr na mesma pasta o vídeo, como `video.mp4`, e a legenda nova. Do `postar-polvo.zip` do Founder, usar `dossie.json`, `pacote.json`, `ficha.json` e `capa.jpg`, renomeada para `capa-2.jpg`.
+2. No dossiê, trocar a fala 6 e o `video_sha256`. No pacote, só o `video_sha256`.
+3. Criar a ficha de novo com `ficha_video.py criar`, repetindo os dados da antiga; nota e pior defeito são os que o Founder der ao vídeo novo.
+4. Conferir se o quadro da capa, em 5,733 s, continua igual, e rodar `pacote.py conferir` e `publicar.py ensaio`. A única falta deve ser o APROVO.
+
+**Próximo:** o Founder anexa o vídeo novo, a legenda e o zip em uma conversa nova.
