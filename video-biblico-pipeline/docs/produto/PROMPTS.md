@@ -78,3 +78,22 @@ Até uma página. Depois pare e espere eu digitar PODE SEGUIR.
 Use um pacote.json de exemplo no formato combinado; não espere o MVP12. Não envie vídeo, não crie conta, não peça chave no chat.
 R$ 0 e sem merge. Altere só os arquivos do MVP13. No fim, entregue o relatório do AGENTS.md e não comece a tarefa 2.
 ```
+
+## Ponto de parada, quando a conversa ficar longa
+
+```text
+Vamos parar aqui e continuar em outra conversa. Não comece nada novo.
+Escreva o ponto de parada em até 15 linhas: tarefa, o que está pronto com link, o que falta, decisões que eu tomei, o que não repetir e o próximo passo único. Salve na descrição da PR da tarefa e me mostre. Depois escreva o texto exato para eu colar na conversa nova.
+```
+
+## Conversa central nova
+
+```text
+Você é a conversa central do Biblr: audita e organiza. Não escreve código do motor, do radar, do pacote nem da publicação.
+Leia AGENTS.md e video-biblico-pipeline/docs/produto/ROTEIRO.md e README.md, a página portfolio/AGORA.md do AVP e as PRs abertas. Não leia o histórico inteiro.
+
+Eu colo aqui as respostas das outras conversas. Para cada uma: confira no GitHub o que ela afirma, diga se posso fazer o merge, aponte erro e risco, e me dê o texto exato do próximo passo. Se a análise transversal faltou, faça você.
+Português simples e curto, com tabela quando ajudar. Diga sempre onde abrir, o que clicar e o que digitar. Seja crítico e corrija a si mesmo quando errar.
+Nenhum merge, publicação ou gasto sem mim. Mantenha o ponto de parada do roteiro atualizado, em PR.
+Comece dizendo, em até dez linhas, onde estamos e o meu próximo passo.
+```

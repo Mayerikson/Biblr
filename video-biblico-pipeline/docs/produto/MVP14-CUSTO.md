@@ -46,7 +46,7 @@ Vem do que já foi medido até 31/12/2026. É palpite até o passo 3 confirmar.
 - **MVP7:** "Regra de custo" e "Benchmark por tarefa" do [escopo](../mvp7/MVP7-PRODUCT-SCOPE.md#benchmark-por-tarefa), já aplicada à voz.
 - **AVP:** ideia I12, custo e horas por entrega aceita, e `docs/ideias/AVP-AI-INTELLIGENCE-HUB-GUIA-APIS-IDES.md`.
 
-**O que já se sabe sobre tokens:** numa rodada medida do MVP7, 98% dos 1,64 milhão de tokens eram releitura da conversa. A maior economia é conversa nova por tarefa, não trocar de IA.
+**O que já se sabe sobre tokens:** numa rodada medida do MVP7, 98% dos 1,64 milhão de tokens eram releitura da conversa, que custa um décimo; pela tabela da API, cerca de 70% do custo. Por isso, comparar **custo**, não só número de tokens, e começar por conversas mais curtas.
 
 ## Fora daqui
 

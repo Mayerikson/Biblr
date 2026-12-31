@@ -21,6 +21,27 @@ As datas são metas, não prazos. **Estamos no passo 1.**
 3. **Terminar é o Founder ver, usar ou publicar.** PR aprovada não conta como fim de passo.
 4. **O passo 2 não espera perfeição.** Se o motor não passar na prova, publica-se um vídeo do Sandeco com nota 4 ou mais, no tema do canal.
 
+## Ponto de parada, 31/12/2026 à 1h30
+
+Quem fecha uma tarefa atualiza esta lista. É por ela que uma conversa nova começa, sem reler as antigas.
+
+- **MVP7:** prévia, folha e troca de cena prontas; câmera calma na `main`. Abertos: PR #440, crítico que só ajuda, e a conferência de corpo de animal. Prova: céu vermelho com folha pronta (52874496009), coruja com prévia pronta (52881512619) e obsidiana à espera do MVP11. Notas: gato e polvo do motor, 3,5.
+- **MVP11:** tarefa 1 pronta; tarefa 2 em teste.
+- **MVP12:** tarefa 1 pronta; tarefa 2, textos sem o Claude, em teste.
+- **MVP13:** tarefas 1 e 2 prontas. Parado até o passo 2.
+- **Voz:** testar a Puck no céu vermelho, contra a atual, que o Founder achou "mais ou menos".
+- **Conversa central:** falta o relatório Sandeco contra motor, depois da prova.
+
+## Gastar menos tokens
+
+1. **Uma conversa por tarefa.** Terminou, fecha. A próxima começa pelo ponto de parada, não pelo chat antigo.
+2. **Conversa que passou de muitas idas e vindas:** peça o ponto de parada e abra outra.
+3. **Escolha o modelo ao abrir a conversa e não troque no meio.** Trocar faz o Claude reler tudo a preço cheio.
+4. **Opus** para motor, crítico e auditoria. **Sonnet** para teste em tarefa simples e bem descrita. Se precisar refazer, a economia acabou: volte ao Opus.
+5. **Sem corrente de várias IAs por enquanto.** Quem revisa já é outra conversa, a central. Cada IA a mais relê do zero e dá mais trabalho ao Founder.
+
+**Como a conta funciona:** reler custa [um décimo](https://platform.claude.com/docs/en/about-claude/pricing) do preço de ler pela primeira vez na maioria dos modelos. Numa rodada do MVP7, 98% dos tokens eram releitura, mas isso dá cerca de 70% do custo pela tabela da API. Continua sendo o maior gasto. No plano mensal, o peso exato não foi confirmado.
+
 ## Como cada crítica de 31/12 se resolve
 
 | Crítica | Onde se resolve | Prova |
