@@ -60,7 +60,9 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 | trecho-09, orelha numa ponta e focinho na outra | **Passou.** Provável defeito que ela não viu |
 | 13 desenhos do vídeo do polvo (52683778516) | Nenhum reprovado; um parece ter braços demais e **passou** |
 
-É um defeito só, de um bicho só: prova que pega cabeça que falta, não que pega tudo.
+| Redesenho da cena 6, só a imagem | O primeiro saiu igual ao do vídeo e foi reprovado; o segundo tem cabeça e foi aprovado, mas o corpo ficou torcido |
+
+**É um defeito só, de um bicho só:** prova que pega cabeça que falta. Pose impossível, braço de polvo a mais e corpo com duas frentes ainda passam. Cada desenho leva cerca de 23 minutos na máquina gratuita, então uma cena teimosa pode somar mais de uma hora.
 
 ## Limites conhecidos
 
