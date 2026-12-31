@@ -5,7 +5,7 @@
 
 A IA local (a mesma do motor) divide o tema em cenas, olha três quadros de cada vídeo SEM saber o que era esperado e só depois
 compara o que viu com as cenas. Conta apenas o que foi confirmado. Busca, licença e quadros vêm de vbp/motor/cenas.py; a procura
-vem do radar. Não baixa vídeo inteiro, não julga beleza e não usa chave. Falta de resposta nunca vira zero.
+vem do radar. Baixa só a versão mais leve de cada vídeo e apaga em seguida, não julga beleza e não usa chave. Falta de resposta nunca vira zero.
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ spec = importlib.util.spec_from_file_location("radar", ROOT / "scripts" / "radar
 radar = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(radar)
 
-from vbp.motor import cenas  # noqa: E402
+from vbp.motor import cenas, elenco  # noqa: E402
 from vbp.motor.revisor import simples  # noqa: E402
 from vbp.motor.texto import ask, patient  # noqa: E402
 
@@ -53,14 +53,14 @@ def typed_scenes(text: str) -> list[str]:
 def plan(theme: str, wanted: list[str], think=ask) -> dict:
     """Divide o tema em coisas que uma câmera consegue filmar."""
     rule = (f"Use exatamente estas cenas, nesta ordem, com estes nomes: {json.dumps(wanted, ensure_ascii=False)}.\n" if wanted else
-            "Escolha de 3 a 4 cenas diferentes, cada uma com uma coisa concreta que uma câmera filma. Nada de ideia abstrata, desenho ou gráfico.\n")
+            "Escolha de 3 a 4 cenas diferentes, cada uma com uma coisa concreta que uma câmera filma. Escolha coisas fáceis de filmar a olho nu. Nada de ideia abstrata, desenho, gráfico, reconstituição ou coisa invisível.\n")
     answer = think(f"Um documentário curto vai responder a este tema: \"{theme}\". Preciso saber se existe filmagem real para ele.\n{rule}"
                    "Responda só JSON: {\"cenas\": [{\"nome\": \"nome curto em português\", \"buscas\": [2 buscas em inglês, de 1 a 3 palavras, a primeira só com o nome da coisa], "
-                   "\"mostra\": \"em inglês, o que precisa aparecer na imagem, em uma frase\", \"palavras\": [3 a 6 nomes em inglês dessa coisa, no singular, com sinônimos], "
+                   "\"mostra\": \"em inglês, o que precisa aparecer na imagem, em uma frase\", \"palavras\": [2 a 5 nomes em inglês específicos dessa coisa, no singular; nunca palavra genérica como animal, bird, rock, nature, light ou thing], "
                    "\"principal\": true só na cena que mostra a própria coisa de que o tema fala}], "
                    "\"artigo\": \"título do artigo da Wikipédia em português sobre o assunto do tema\", "
                    "\"marca\": \"nome de jogo, filme, empresa ou personagem com dono citado no tema, ou vazio\"}\n"
-                   "Se o tema fala de um ser ou objeto, a cena principal é ele vivo ou real, não uma estátua, um esqueleto ou um desenho.", .1)
+                   "Se o tema fala de um ser ou objeto, a cena principal é ele vivo ou real. Estátua, esqueleto, reconstrução, animação e desenho não valem, mesmo que ele não exista mais.", .1)
     rows = []
     for n, item in enumerate((answer.get("cenas") if isinstance(answer, dict) else None) or []):
         if not isinstance(item, dict):
@@ -81,22 +81,23 @@ def plan(theme: str, wanted: list[str], think=ask) -> dict:
 # ---------------------------------------------------------------- busca
 def search(scenes: list[dict], sources=(cenas.commons, cenas.nasa), pause: float = 1.5) -> tuple[list[dict], list[str]]:
     """Vídeos com licença livre, cada um uma vez. Acervo sem resposta é tentado de novo e, se continuar, fica registrado."""
-    pool, failed = {}, []
-    for n, scene in enumerate(scenes):
-        for query in dict.fromkeys(scene["buscas"]):
-            for source in sources:
-                for last in (False, True):
-                    try:
-                        found = source(query, "video", 40 if source.__name__ == "commons" else 10)
-                    except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
-                        if last:
-                            failed.append(f"{source.__name__}: {query} ({type(exc).__name__})")
-                        time.sleep(pause * 4)
-                        continue
-                    for row in found:
-                        pool.setdefault(row["id"], row | {"buscada": n})
-                    break
-                time.sleep(pause)
+    pool, tasks, failed = {}, [(n, q, s) for n, scene in enumerate(scenes) for q in dict.fromkeys(scene["buscas"]) for s in sources], []
+    for last in (False, True):
+        again = []
+        for n, query, source in tasks:
+            try:
+                for row in source(query, "video", 40 if source.__name__ == "commons" else 10):
+                    pool.setdefault(row["id"], row | {"buscada": n})
+            except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
+                again.append((n, query, source))
+                if last:
+                    failed.append(f"{source.__name__}: {query} ({type(exc).__name__})")
+            time.sleep(pause)
+        if not again:
+            break
+        tasks = again
+        cenas.patience["resta"] = max(cenas.patience["resta"], 160.0)
+        time.sleep(pause * 10)   # as que falharam esperam o fim da fila
     return list(pool.values()), failed
 
 
@@ -108,8 +109,19 @@ def queue(rows: list[dict], scenes: int, each: int = OLHAR) -> list[dict]:
 
 def sheet(row: dict, target: Path) -> bool:
     """Três quadros do vídeo, um embaixo do outro, em uma imagem só."""
+    source, light = row.get("minima") or row["leve"], target.with_suffix(".video")
+    if elenco.baixar(source, light):   # um arquivo por vez: o Commons bloqueia muitos pedidos pequenos
+        source = str(light)
+    elif row["id"].startswith("commons:"):
+        return False
+    try:
+        return frames(row, source, target)
+    finally:
+        light.unlink(missing_ok=True)
+
+
+def frames(row: dict, source: str, target: Path) -> bool:
     from PIL import Image
-    source = row.get("minima") or row["leve"]
     length = row.get("duracao") or cenas.duration(source)
     if length < 4:
         return False
@@ -192,7 +204,7 @@ def look(rows: list[dict], folder: Path, limit: float = TEMPO, see=blind, make=s
             return make(row, folder / f"{n:03d}.jpg")
         except Exception:  # noqa: BLE001 - vídeo fora do ar
             return False
-    with ThreadPoolExecutor(2) as pool:
+    with ThreadPoolExecutor(1) as pool:
         for (n, row), ready in zip(enumerate(rows, 1), pool.map(prepare, enumerate(rows, 1))):
             row["n"] = n
             if ready is None or clock() - began > limit:
@@ -326,7 +338,7 @@ def check(cfg: dict, theme: dict, wanted: list[str], folder: Path, now: datetime
           read=demand, limit: float = TEMPO, pause: float = 1.5) -> dict:
     began = time.monotonic()
     step = lambda what: print(f"[{time.monotonic() - began:4.0f} s] {what}", file=sys.stderr, flush=True)
-    cenas.patience["resta"] = 300.0
+    cenas.patience["resta"] = 420.0
     idea = plan(theme["tema"], wanted, think)
     step("cenas: " + "; ".join(f"{s['nome']} {s['buscas']}{'*' if s['principal'] else ''}" for s in idea["cenas"]))
     found, failed = search(idea["cenas"], sources, pause)

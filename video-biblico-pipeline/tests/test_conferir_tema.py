@@ -120,3 +120,38 @@ def test_fields_are_checked_before_any_network(tmp_path, capsys):
     assert conferir.main(["--saida", str(tmp_path / "a"), "--tema", "Um tema bom", "--cenas", "a,b,c,d,e,f,g", "--so-validar"]) == 2
     assert conferir.main(["--saida", str(tmp_path / "a"), "--tema", "Um tema bom", "--cenas", "lava, rocha", "--so-validar"]) == 0
     assert conferir.main(["--saida", str(tmp_path / "a"), "--tema", "Um tema bom"]) == 2 and "confirm-network" in capsys.readouterr().err
+
+
+def test_commons_video_is_downloaded_once_and_erased(tmp_path, monkeypatch):
+    from PIL import Image
+    got, used = [], []
+
+    def baixar(url, target):
+        got.append(url)
+        target.write_bytes(b"x")
+        return True
+
+    def frame(source, at, target):
+        used.append(source)
+        Image.new("RGB", (448, 252)).save(target)
+        return True
+    monkeypatch.setattr(conferir.elenco, "baixar", baixar)
+    monkeypatch.setattr(conferir.cenas, "frame", frame)
+    assert conferir.sheet(video(1, "Lava"), tmp_path / "001.jpg")
+    assert len(got) == 1 and len(used) == 3 and not any(u.startswith("http") for u in used)
+    assert [p.name for p in tmp_path.iterdir()] == ["001.jpg"]
+    monkeypatch.setattr(conferir.elenco, "baixar", lambda *a: False)
+    assert conferir.sheet(video(1, "Lava"), tmp_path / "002.jpg") is False and len(used) == 3
+
+
+def test_busy_search_is_tried_again_at_the_end(monkeypatch):
+    monkeypatch.setattr(conferir.time, "sleep", lambda s: None)
+    calls = []
+
+    def commons(query, kind, limit):
+        calls.append(query)
+        if calls == ["obsidian"]:
+            raise conferir.cenas.Busy("busy")
+        return [video(1, query)]
+    rows, failed = conferir.search(SCENES, (commons,))
+    assert calls == ["obsidian", "lava", "obsidian"] and failed == [] and len(rows) == 2

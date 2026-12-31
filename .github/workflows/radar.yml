@@ -98,7 +98,7 @@ jobs:
     name: Conferir o tema digitado
     if: inputs.tema && !inputs.numero && !inputs.execucao
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     env: {TEMA: "${{ inputs.tema }}", CENAS: "${{ inputs.cenas }}"}
     defaults:
       run:
