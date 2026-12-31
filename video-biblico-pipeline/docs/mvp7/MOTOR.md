@@ -26,10 +26,21 @@ Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar.
 | 3. Voz | Quatro tomadas da voz Thiago; fica a mais clara e limpa | ZONOS3-Mini, faster-whisper e Praat |
 | 4. Busca | Procura vídeos e fotos; só entram domínio público, CC0 e CC BY | Wikimedia, NASA, iNaturalist, Openverse e SigLIP 2 |
 | 5. Escolha | Uma IA olha as candidatas, recusa texto, rosto, assunto errado e corte no meio, e fica com a mais bonita. Vídeo vem antes de foto e é estabilizado; se continuar tremido, é recusado | Gemma 4 12B, com visão, e FFmpeg |
-| 6. Desenho | Gera a imagem do trecho que ficou sem cena real | FLUX.2 klein 4B |
+| 6. Desenho | Gera a imagem do trecho que ficou sem cena real e confere o corpo do bicho ou da pessoa. Com defeito, refaz até duas vezes; depois procura cena real entre as que sobraram | FLUX.2 klein 4B, Gemma 4 12B e código |
 | 7. Revisor | Reprova o vídeo com animal errado, câmera tremida, troca de personagem (no modo de um animal só), mais de 40% de imagem parada ou mais de 6 s seguidos sem filmagem. Não monta o que reprovou | Código e Gemma 4 12B, sem contar à IA qual animal era esperado |
 | 8. Montagem | Movimento, legenda, trilha e volume | Python e FFmpeg |
 | 9. Conferência | Direitos, fala entendida no arquivo final e volume. Falha para o vídeo | Código |
+
+**Corpo no desenho** (`vbp/motor/corpo.py`): a IA descreve as partes sem saber o que se espera, e o código procura cabeça que não aparece, cabeça ou rabo a mais, patas acima do possível e partes grudadas. O defeito só vale quando dois olhares concordam. De costas ou cortado pelo enquadramento não é defeito. Se nada resolver, a troca marca a cena na folha com "DESENHO COM DEFEITO"; no vídeo, a montagem para e diz qual cena trocar. Aprovar a folha marcada libera o desenho.
+
+| Teste de 31/12/2026, uma tentativa | Resultado |
+| --- | --- |
+| Gato sem cabeça (trecho-05 da execução 52753286676) | Reprovado |
+| 10 imagens boas do gato, rotuladas a olho antes do teste | Nenhuma reprovada por engano |
+| trecho-09, orelha numa ponta e focinho na outra | **Passou.** Provável defeito que ela não viu |
+| 13 desenhos do vídeo do polvo (52683778516) | Nenhum reprovado; um parece ter braços demais e **passou** |
+
+É um defeito só, de um bicho só: prova que pega cabeça que falta, não que pega tudo.
 
 ## Jeito de contar e ângulo
 
