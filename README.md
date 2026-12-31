@@ -6,6 +6,7 @@
 
 | | |
 |---|---|
+| **Próximo passo** | [Roteiro](video-biblico-pipeline/docs/produto/ROTEIRO.md): cinco passos, um por vez, com os textos prontos |
 | **Em desenvolvimento** | [Um produto em quatro partes](video-biblico-pipeline/docs/produto/README.md): motor (MVP 7), radar (MVP 11), pacote (MVP 12), publicação e resultados (MVP 13) |
 | **Congelados** | MVP 1 e 2 (provas de conceito), MVP 3 (salmos desenhados) e MVP 4 (pessoas em movimento) |
 | **Decisões e prioridade** | [AVP, página Agora](https://github.com/Mayerikson/ai-venture-powerhouse/blob/main/portfolio/AGORA.md). Se houver diferença, vale o AVP |

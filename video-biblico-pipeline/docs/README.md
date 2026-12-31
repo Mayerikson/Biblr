@@ -1,6 +1,6 @@
 # Guia dos documentos
 
-**Comece pelo mapa:** [O produto em quatro partes](produto/README.md). Para o motor, bastam cinco:
+**Comece pelo [roteiro](produto/ROTEIRO.md)**, que diz o próximo passo, e pelo mapa: [O produto em quatro partes](produto/README.md). Para o motor, bastam cinco:
 
 1. [Ordem de execução do MVP 7](mvp7/ORDEM-DE-EXECUCAO.md)
 2. [Escopo do MVP 7](mvp7/MVP7-PRODUCT-SCOPE.md)
