@@ -29,7 +29,7 @@ Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar.
 | 5. Escolha | Uma IA olha as candidatas, recusa texto, rosto, assunto errado e corte no meio, e fica com a mais bonita. Vídeo vem antes de foto e é estabilizado; se continuar tremido, é recusado | Gemma 4 12B, com visão, e FFmpeg |
 | 6. Desenho | Gera a imagem do trecho que ficou sem cena real | FLUX.2 klein 4B |
 | 7. Revisor | Reprova o vídeo com animal errado, câmera tremida, troca de personagem (no modo de um animal só), mais de 40% de imagem parada ou mais de 6 s seguidos sem filmagem. Não monta o que reprovou | Código e Gemma 4 12B, sem contar à IA qual animal era esperado |
-| 8. Montagem | Movimento, legenda, trilha e volume | Python e FFmpeg |
+| 8. Montagem | Câmera calma, legenda, trilha e volume. Foto se aproxima até 4% por cena, sempre no mesmo sentido; filmagem não recebe zoom; o corte não dá tranco | Python e FFmpeg |
 | 9. Conferência | Direitos, fala entendida no arquivo final e volume. Falha para o vídeo | Código |
 
 **Crítico** (`vbp/motor/critico.py`): não aprova, não troca e não monta nada. A folha leva cerca de 10 minutos; o vídeo, de 15 a 35. A IA descreve cada imagem sem saber o que era esperado, e só depois a descrição é comparada com a fala. Só reprova animal errado e personagem que muda; o resto avisa. É um ajudante: a decisão é do Founder. Marque *lacrar* para dar a nota antes de ver o resultado. As [regras, os limites e o primeiro teste](REGRAS-DO-CRITICO.md) dizem o que ainda não foi provado. O revisor da etapa 7 continua igual e barra a montagem por conta própria.

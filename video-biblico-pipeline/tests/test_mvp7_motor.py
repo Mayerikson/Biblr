@@ -710,3 +710,31 @@ def test_pedido_de_azul_recusa_por_do_sol_e_ceu_cinza(tmp_path):
     dusk.save(tmp_path / "miniaturas" / "d.png")
     row = {"id": "d", "tipo": "image", "titulo": "Sea Sky", "quadro": "d.png"}
     assert troca.ordenar({"mostrar": "x", "alvos": ["blue sky"]}, "céu", [row], [], tmp_path, None) == []
+
+
+def test_camera_calma_na_foto_e_nenhum_zoom_na_filmagem():
+    """Notas de 30/12/2026: gato e polvo com 3,5, por zoom e deslocamento o tempo todo."""
+    from vbp.motor import montagem
+    steps = [1 / montagem.move(k / 89, True) for k in range(90)]
+    assert steps[0] == 1 and steps[-1] == pytest.approx(1.04) and all(0 < b - a < .001 for a, b in zip(steps, steps[1:]))   # um sentido só e nenhum salto
+    assert {montagem.move(k / 89, False) for k in range(90)} == {1.0}
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="precisa do FFmpeg")
+def test_video_montado_nao_da_tranco_no_corte(tmp_path):
+    import cv2
+    import numpy as np
+    from vbp.motor import montagem
+    files = []
+    for n in range(2):
+        wall = np.random.default_rng(n).integers(0, 255, (27, 48, 3), dtype=np.uint8)
+        files.append(tmp_path / f"{n}.png")
+        cv2.imwrite(str(files[-1]), cv2.resize(wall, (1920, 1080), interpolation=cv2.INTER_CUBIC))
+    word = lambda text, at: {"palavra": text, "inicio": at, "fim": at + .3}
+    done = montagem.render({"trechos": [{"fala": "um"}, {"fala": "dois"}]}, {"palavras": [[word("um", 0)], [word("dois", 1.2)]], "duracao": 1.6}, files, tmp_path / "v.mp4")
+    clip, frames = cv2.VideoCapture(str(tmp_path / "v.mp4")), []
+    while (got := clip.read())[0]:
+        frames.append(cv2.cvtColor(got[1][:700], cv2.COLOR_BGR2GRAY).astype(np.float32))
+    cut = done["cortes"][1]
+    change = [float(np.abs(b - a).mean()) for a, b in zip(frames[cut:cut + 14], frames[cut + 1:cut + 15])]
+    assert max(change[:3]) < 3 * float(np.median(change[8:]))   # mesmo passo do resto da cena; o tranco antigo dava 19 vezes, e a compressão oscila até 1,5
