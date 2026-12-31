@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -275,7 +276,7 @@ def test_doubtful_target_removes_the_arrow(box):
 
 def montar(pasta, capas):
     texts = packaging.escrever_textos(json.loads((pasta / "dossie.json").read_text(encoding="utf-8")), Modelo())
-    return texts, pacote.montar(pasta, pasta, texts, capas, "motivo da falha")
+    return texts, pacote.montar(pasta, pasta, texts, capas, "motivo da falha", pacote.horarios_da_pasta(pasta))
 
 
 def test_rehearsal_accepts_the_package_and_only_founder_decisions_are_missing(pasta, monkeypatch):
@@ -293,8 +294,8 @@ def test_rehearsal_accepts_the_package_and_only_founder_decisions_are_missing(pa
     for name, value in {"canal": "teste", "tipo_de_gancho": "pergunta", "nota_do_founder": "4"}.items():
         ficha.anotar(record, name, value)
     ficha.salvar(pasta / ficha.NOME, record)
-    pack |= {"titulo_escolhido": 1, "capa_escolhida": 2, "infantil": False, "pendencias": [],
-             "horario_sugerido": "2099-01-06T19:00:00-03:00", "aprovado_em": "2098-12-31T12:00:00-03:00"}
+    # o horário sugerido vai como saiu: o MVP13 precisa aceitar
+    pack |= {"titulo_escolhido": 1, "capa_escolhida": 2, "infantil": False, "pendencias": [], "aprovado_em": "2098-12-31T12:00:00-03:00"}
     (pasta / "pacote.json").write_text(json.dumps(pack), encoding="utf-8")
     plan = publish.ensaiar(pasta)
     assert plan["situacao"] == "PRONTO", plan["faltas"]
@@ -323,3 +324,54 @@ def test_page_shows_the_original_image_and_escapes_text(pasta):
     texts["motivo_do_primeiro"] = "<b>x</b>"
     page = cli.pagina(pasta, pack, texts, covers)
     assert page.count("<img") == 3 + 3 and "<b>x" not in page and CREDITO in page and "Recomendado" in page
+
+
+# --- horário ----------------------------------------------------------------------------------------------------
+
+QUINTA = datetime(2026, 12, 31, 12, 0, tzinfo=timezone.utc)      # 9h em Brasília
+
+
+@pytest.mark.parametrize("language, kind, now, expected", [
+    ("pt-BR", "longo", QUINTA, ["2027-01-01T15:00:00-03:00", "2027-01-03T10:00:00-03:00"]),
+    ("pt_br", "short", QUINTA, ["2027-01-01T12:00:00-03:00", "2027-01-01T18:00:00-03:00"]),
+    ("en-US", "longo", QUINTA, ["2027-01-01T15:00:00-05:00", "2027-01-03T10:00:00-05:00"]),
+    ("en-US", "longo", datetime(2027, 7, 1, 12, tzinfo=timezone.utc), ["2027-07-02T15:00:00-04:00", "2027-07-04T10:00:00-04:00"]),      # verão lá
+    ("en-US", "longo", datetime(2027, 3, 12, 21, tzinfo=timezone.utc), ["2027-03-14T10:00:00-04:00", "2027-03-15T15:00:00-04:00"]),      # muda no dia 14
+    ("zh-TW", "longo", datetime(2027, 1, 1, 20, tzinfo=timezone.utc), ["2027-01-03T10:00:00+08:00", "2027-01-04T15:00:00+08:00"]),      # lá já é sábado
+    ("pt-BR", "longo", datetime(2026, 12, 31, 18, tzinfo=timezone.utc), ["2027-01-01T15:00:00-03:00", "2027-01-03T10:00:00-03:00"]),      # 24 h exatas
+    ("pt-BR", "longo", datetime(2026, 12, 31, 18, 1, tzinfo=timezone.utc), ["2027-01-03T10:00:00-03:00", "2027-01-04T15:00:00-03:00"]),
+])
+def test_times_come_from_the_table_in_the_audience_zone(language, kind, now, expected):
+    assert pacote.sugerir_horarios(language, kind, now)["opcoes"] == expected
+
+
+def test_no_suggestion_is_ever_less_than_a_day_away():
+    for language in pacote.FUSOS:
+        for kind in pacote.HORARIOS:
+            for hour in range(0, 24 * 365, 7):
+                now = QUINTA + timedelta(hours=hour)
+                for value in pacote.sugerir_horarios(language, kind, now)["opcoes"]:
+                    assert timedelta(hours=24) <= datetime.fromisoformat(value) - now <= timedelta(days=9), (language, kind, now, value)
+
+
+@pytest.mark.parametrize("language, kind", [("en", "longo"), ("fr-FR", "longo"), ("pt-BR", None)])
+def test_unknown_audience_or_format_is_not_guessed(language, kind):
+    assert pacote.sugerir_horarios(language, kind) is None
+
+
+def test_language_without_country_leaves_the_time_empty_and_pending(pasta):
+    (pasta / "ficha.json").write_text('{"idioma": "en"}', encoding="utf-8")
+    _, pack = montar(pasta, None)
+    assert pack["horario_sugerido"] is None and any("não diz o país" in p for p in pack["pendencias"])
+
+
+def test_page_shows_both_zones_and_says_it_is_a_hypothesis():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import pacote as cli
+
+    text = cli.quadro_de_horario(pacote.sugerir_horarios("en-US", "longo", QUINTA))
+    assert "sexta, 01/01/2027 às 15:00" in text and "Em Brasília: sexta, 01/01/2027 às 17:00" in text and "(-05:00)" in text
+    assert "Hipótese" in text and "Quem decide é você" in text and "discordam entre si" in text
+    assert text.count("Confira se é feriado") == 2 and "Shorts" not in text
+    assert "só do SocialPilot" in cli.quadro_de_horario(pacote.sugerir_horarios("pt-BR", "short", QUINTA))
+    assert "Sem sugestão" in cli.quadro_de_horario(None)

@@ -1,4 +1,4 @@
-"""MVP12: pacote de postagem a partir da pasta do vídeo: capas (tarefa 1) e, com os textos de packaging.py, o pacote.json (tarefa 2).
+"""MVP12: pacote de postagem a partir da pasta do vídeo: capas (tarefa 1), textos de packaging.py no pacote.json (tarefa 2) e horário sugerido (tarefa 3).
 
 Lê o que os motores já entregam (video.mp4, legendas.srt e dossie.json, ou quadros.zip e roteiro.md do Estúdio)
 e um arquivo de ideias. Não prevê clique: barra letra pequena, promessa sem prova, imagem sem licença e capa repetida.
@@ -11,10 +11,12 @@ import json
 import re
 import subprocess
 import zipfile
+from datetime import datetime, time, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
-from . import thumbnail
+from . import ficha, resultados, thumbnail
 from .packaging import _promessa, _raizes, exageros, perguntar, soltar_memoria, tem_trecho
 from .publish import MAX_DESCRICAO, PACOTE, montar_descricao
 from .script import render_template
@@ -596,10 +598,46 @@ def julgar(out: Path, titulo: str, fala: str, modelo: str, ask=perguntar) -> dic
     return data
 
 
-def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, falha: str | None = None) -> dict:
-    """pacote.json no contrato biblr.pacote.v1. O que só o Founder decide sai nulo, e nada sai aprovado."""
+# --- Horário: hipótese da tabela "Melhor dia e horário" de docs/mvp7/MVP7-PRODUCT-SCOPE.md, sem IA ----------------
+
+UTEIS = (0, 1, 2, 3, 4)      # segunda é 0
+HORARIOS = {"longo": (((6,), 10), (UTEIS, 15)), "short": (((4,), 12), ((4,), 18))}      # dias e hora, no fuso do público
+# Só os públicos do escopo. Idioma sem país não diz o fuso: fica vazio, sem adivinhar.
+FUSOS = {"pt-br": ("Brasil", "America/Sao_Paulo"), "en-us": ("Estados Unidos, costa leste", "America/New_York"),
+         "es-mx": ("México, região central", "America/Mexico_City"), "es-es": ("Espanha", "Europe/Madrid"),
+         "zh-tw": ("Taiwan", "Asia/Taipei")}
+ANTECEDENCIA = timedelta(hours=24)      # tempo para o Founder revisar
+
+
+def sugerir_horarios(idioma: str, formato: str | None, agora: datetime | None = None) -> dict | None:
+    """Os dois horários da tabela, o mais próximo primeiro, com o fuso do público. Sem fuso ou formato, não sugere."""
+    audience = FUSOS.get(idioma.strip().lower().replace("_", "-"))
+    if not audience or formato not in HORARIOS:
+        return None
+    place, zone = audience[0], ZoneInfo(audience[1])
+    earliest = (agora or datetime.now(timezone.utc)).astimezone(timezone.utc) + ANTECEDENCIA
+    first_day = earliest.astimezone(zone).date()
+    found = []
+    for days, hour in HORARIOS[formato]:
+        options = (datetime.combine(first_day + timedelta(days=n), time(hour), zone) for n in range(8))
+        found.append(next(o for o in options if o.weekday() in days and o.astimezone(timezone.utc) >= earliest))
+    return {"publico": place, "formato": formato, "opcoes": [o.isoformat() for o in sorted(found)]}
+
+
+def _idioma(folder: Path) -> str:
     record = folder / "ficha.json"
-    language = (json.loads(record.read_text(encoding="utf-8")).get("idioma") if record.is_file() else None) or "pt-BR"
+    return (json.loads(record.read_text(encoding="utf-8")).get("idioma") if record.is_file() else None) or "pt-BR"
+
+
+def horarios_da_pasta(folder: Path, agora: datetime | None = None) -> dict | None:
+    """Mede o vídeo para saber a linha da tabela e lê o idioma na ficha."""
+    return sugerir_horarios(_idioma(folder), resultados.formato(ficha.medir(folder / "video.mp4")), agora)
+
+
+def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, falha: str | None = None,
+           horarios: dict | None = None) -> dict:
+    """pacote.json no contrato biblr.pacote.v1. O que só o Founder decide sai nulo, e nada sai aprovado."""
+    language = _idioma(folder)
     text = textos["descricao"]
     if textos["fontes"]:
         text += "\n\nFontes:\n" + "\n".join("- " + url for url in textos["fontes"])
@@ -609,11 +647,13 @@ def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, fal
         issues.append(f"a descrição com os créditos tem {size} letras; o YouTube aceita {MAX_DESCRICAO}")
     rows = [r for r in capas_feitas["capas"] if not r["vetada"]] if capas_feitas else []
     issues.append("conferir na imagem original se a capa tem defeito de corpo: a IA não aprova capa" if rows else f"capa sem o Claude: {falha or 'não foi feita'}")
+    if not horarios:
+        issues.append(f"horário sem sugestão: o idioma {language} não diz o país do público, ou ele não está na tabela")
     data = {"schema": PACOTE, "video_sha256": textos["video_sha256"], "idioma": language, "plataforma": "youtube",
             "titulos": [t["titulo"] for t in textos["titulos"]], "titulo_escolhido": None,
             "capas": [r["horizontal"]["arquivo"] for r in rows], "capa_escolhida": None, "descricao": text,
             "palavras_chave": textos["palavras_chave"], "hashtags": textos["hashtags"], "creditos": textos["creditos"],
-            "aviso_ia": True if textos["imagem_gerada"] else None, "infantil": None, "horario_sugerido": None,
+            "aviso_ia": True if textos["imagem_gerada"] else None, "infantil": None, "horario_sugerido": horarios["opcoes"][0] if horarios else None,
             "pendencias": issues, "aprovado_em": None}
     (out / "pacote.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     return data
