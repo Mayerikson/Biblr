@@ -1,0 +1,61 @@
+# Radar de temas: países, idiomas e regras. Aprovado pelo Founder em 30/12/2026, com Taiwan, Austrália e Reino Unido.
+# Os temas vêm de config/mercados/<temas>.toml. O radar compara idiomas pela Wikipédia e países pelas buscas em alta.
+temas = "br-youtube-animais"
+base = "pt"                       # idioma em que o canal produz hoje
+ja_feitos = ["gato"]              # não sugerir de novo
+dias = 28                         # janela atual; a anterior tem o mesmo tamanho
+dias_pais = 7
+minimo_filmagens = 6              # abaixo disso o tema não é sugerido
+topo = 10                         # "forte" = entre os 10 primeiros dos temas naquele idioma
+sugestoes = { trazer = 2, levar = 1 }
+
+[idiomas]
+pt = { nome = "português", projeto = "pt.wikipedia", busca = "curiosidades" }
+en = { nome = "inglês", projeto = "en.wikipedia", busca = "facts" }
+es = { nome = "espanhol", projeto = "es.wikipedia", busca = "curiosidades" }
+zh = { nome = "chinês", projeto = "zh.wikipedia", busca = "知識", variante = "zh-tw" }
+
+[[paises]]
+codigo = "BR"
+nome = "Brasil"
+idioma = "pt"
+
+[[paises]]
+codigo = "US"
+nome = "Estados Unidos"
+idioma = "en"
+
+[[paises]]
+codigo = "GB"
+nome = "Reino Unido"
+idioma = "en"
+
+[[paises]]
+codigo = "AU"
+nome = "Austrália"
+idioma = "en"
+
+[[paises]]
+codigo = "IN"
+nome = "Índia"
+idioma = "en"
+
+[[paises]]
+codigo = "MX"
+nome = "México"
+idioma = "es"
+
+[[paises]]
+codigo = "ES"
+nome = "Espanha"
+idioma = "es"
+
+[[paises]]
+codigo = "TW"
+nome = "Taiwan"
+idioma = "zh"
+
+[youtube]                         # só roda com a chave; mostra os dados como vieram, sem conta própria
+videos = 5
+dias_recentes = 90
+dias_de_guarda = 25

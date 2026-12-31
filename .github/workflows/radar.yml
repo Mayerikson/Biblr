@@ -1,0 +1,55 @@
+name: Radar de temas
+
+# Toda segunda compara países e idiomas e sugere três temas. Sem IA, sem custo, sem publicar. Quem escolhe é o Founder.
+# O agendamento só vale depois do merge na main. Guia: video-biblico-pipeline/docs/temas-e-fontes/RADAR.md
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 10 * * 1"     # segunda, 7h17 em Brasília
+  push:
+    branches: ["lab/radar-**"]
+
+permissions:
+  contents: read
+
+concurrency: {group: "radar-${{ github.ref }}", cancel-in-progress: false}
+
+jobs:
+  radar:
+    name: Comparar e sugerir
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: video-biblico-pipeline
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Rodar o radar
+        env: {YOUTUBE_API_KEY: "${{ secrets.YOUTUBE_API_KEY }}"}
+        run: python scripts/radar.py --saida "$RUNNER_TEMP/radar" --confirm-network
+      - if: always()
+        run: cat "$RUNNER_TEMP/radar/radar.md" >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: radar, path: "${{ runner.temp }}/radar/radar.*", retention-days: 90}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: radar-youtube, path: "${{ runner.temp }}/radar/youtube", retention-days: 25, if-no-files-found: ignore}   # a regra do YouTube manda apagar
+
+  entregar:
+    name: Guardar a página para o Founder
+    needs: radar
+    if: always() && needs.radar.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # só este trabalho; cria um release em rascunho, visível apenas a quem tem acesso
+    steps:
+      - uses: actions/download-artifact@v5
+        with: {name: radar, path: radar}
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release create "radar-$GITHUB_RUN_ID" --draft --title "Radar de temas" --notes-file radar/radar.md radar/radar.json
