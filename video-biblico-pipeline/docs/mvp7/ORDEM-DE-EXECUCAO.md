@@ -2,7 +2,9 @@
 
 **Leia antes de qualquer tarefa do MVP 7.** O [escopo](MVP7-PRODUCT-SCOPE.md) diz o que o produto será. Esta página diz o que fazer agora, em que ordem e quando parar. Auditoria feita em 30/12/2026 sobre a `main` em `72eeaa4c`; não refaça, só atualize o que mudou.
 
-**Resultado final:** o Founder digita tema e duração, aprova uma prévia e recebe um vídeo pronto para publicar, sem o Claude e a R$ 0.
+> **Desde a FD-042 do AVP, o MVP7 é só o motor.** Radar, pacote, publicação e resultados viraram os MVPs 11, 12 e 13, em [O produto em quatro partes](../produto/README.md). Aqui ficam as tarefas 3 e 4 e, depois da prova, a 7. O MVP7 fecha na tarefa 4.
+
+**Resultado final do produto:** o Founder digita tema e duração, aprova uma prévia e recebe um vídeo pronto para publicar, sem o Claude e a R$ 0.
 
 ## Onde o motor está
 
@@ -25,17 +27,19 @@
 | Nº | Tarefa | Aproveitar antes de criar | Pronto quando |
 | --- | --- | --- | --- |
 | 1 | **Prévia e storyboard. Aprovada pelo Founder em 30/12 (PR #432), com a IA atual.** Explicar o tema, o público, o ângulo e o gancho, com três imagens. Depois, uma folha com miniatura, fala, duração e avisos de cada cena. Parar e esperar a aprovação | `candidatas.json` e miniaturas de `vbp/motor/cenas.py`; parada em `roteiro` do `studio.yml`; `vbp/approval.py` | O Founder aprova ou recusa sem esperar o vídeo. Meta da prévia: 15 min, decidida pelo Founder em 30/12 |
-| 2 | **Refazer só o que falhou. Concluída em 30/12, à espera do merge da PR #434. Folha 52874496009: 7, 12 e 13 aprovadas pelo Founder; a 3 agora é filmagem de céu azul e espera a conferência dele.** Trocar uma cena e manter roteiro, voz e cenas aprovadas | Campo `origem` do `motor-mvp7.yml`; conferência por SHA-256 já usada na montagem | Uma cena trocada sem refazer as outras |
-| 3 | **Crítico para qualquer tema.** Começar pelas [cinco regras já levantadas](REGRAS-DO-CRITICO.md). Roda no storyboard e no vídeo final: assunto errado, repetição, começo lento, silêncio longo, tela parada e final brusco | `vbp/motor/revisor.py`, `vbp/art_review.py`, `vbp/frame_inspector.py`, `vbp/retention.py`, `vbp/audio_pauses.py` | Reprova os vídeos que o Founder deu 3 ou menos e aprova os de 4 |
+| 2 | **Refazer só o que falhou. Concluída e integrada em 30/12 (PR #434). Folha 52874496009: 3, 7, 8, 12 e 13 trocadas; a 3 agora é filmagem de céu azul.** Trocar uma cena e manter roteiro, voz e cenas aprovadas | Campo `origem` do `motor-mvp7.yml`; conferência por SHA-256 já usada na montagem | Uma cena trocada sem refazer as outras |
+| 3 | **Crítico para qualquer tema.** Começar pelas [sete regras já levantadas](REGRAS-DO-CRITICO.md). Roda no storyboard e no vídeo final: assunto errado, repetição, começo lento, silêncio longo, tela parada e final brusco | `vbp/motor/revisor.py`, `vbp/art_review.py`, `vbp/frame_inspector.py`, `vbp/retention.py`, `vbp/audio_pauses.py` | Reprova os vídeos que o Founder deu 3 ou menos e aprova os de 4 |
 | 4 | **Prova.** Três vídeos de cerca de 1 minuto, temas diferentes, só pelo motor | Tarefas 1 a 3 | Dois com nota 4 ou mais. **Se não der, parar e decidir** |
-| 5 | **Pacote de postagem.** Três capas, cinco títulos, descrição, palavras-chave, hashtags, créditos e sugestão de dia e horário no fuso do público | `vbp/thumbnail.py`, `vbp/packaging.py`, `vbp/compliance.py`; tabela de horários do escopo | O vídeo sai com tudo pronto para postar |
-| 6 | **Publicar e medir.** Primeiro o Founder posta à mão. Depois, ligar as APIs do YouTube: envio e agendamento, e leitura de views, retenção e CTR para a [ficha](../FICHA-DO-VIDEO.md). O horário passa a ser testado com esses números | `vbp/publish.py`, `ficha.json` | 12 vídeos na mesma linha editorial, com leitura em 24 h, 7 e 28 dias |
-| 7 | **Duração por capítulos.** O Founder escolhe de 1 a 90 minutos. Cada opção só aparece no botão depois de provada | `JEITOS` de `texto.py`; divisão de cenas em máquinas paralelas | Um vídeo com nota 4 em cada degrau da tabela abaixo |
-| 8 | **Tema automático.** Ligar as APIs de tendência, medir a procura dos temas que o Founder já listou e sugerir três, com motivo e risco. **Adiantado a pedido dele em 30/12:** o [radar](../temas-e-fontes/RADAR.md) já compara 12 países, sem mexer no motor. Falta aprender com os resultados | `scripts/market_signals.py`, `scripts/youtube_signals.py`; issue #201 | As sugestões superam a escolha manual |
-| 9 | **Idiomas.** Inglês e depois espanhol, um canal por idioma. Roteiro, voz, legenda, capa e hashtags refeitos no idioma, não só traduzidos | `vbp/localization.py`; seção de idiomas do escopo | Três vídeos em inglês aprovados também por alguém fluente; só então espanhol |
-| 10 | **Piloto automático com veto.** Escolhe, produz e agenda; o Founder pode cancelar antes | `vbp/autopilot.py`, `vbp/autonomy.py` | As condições do escopo cumpridas, incluindo 12 vídeos publicados sem problema grave |
+| 5 | **Foi para o [MVP12](../produto/MVP12-PACOTE.md).** Pacote de postagem: três capas, cinco títulos, descrição, palavras-chave, hashtags, créditos e sugestão de dia e horário no fuso do público | `vbp/thumbnail.py`, `vbp/packaging.py`, `vbp/compliance.py`; tabela de horários do escopo | O vídeo sai com tudo pronto para postar |
+| 6 | **Foi para o [MVP13](../produto/MVP13-PUBLICACAO.md).** Publicar e medir: primeiro o Founder posta à mão. Depois, ligar as APIs do YouTube: envio e agendamento, e leitura de views, retenção e CTR para a [ficha](../FICHA-DO-VIDEO.md). O horário passa a ser testado com esses números | `vbp/publish.py`, `ficha.json` | 12 vídeos na mesma linha editorial, com leitura em 24 h, 7 e 28 dias |
+| 7 | **Duração por capítulos. Versão 2 do motor, só depois da prova e com nova autorização.** O Founder escolhe de 1 a 90 minutos. Cada opção só aparece no botão depois de provada | `JEITOS` de `texto.py`; divisão de cenas em máquinas paralelas | Um vídeo com nota 4 em cada degrau da tabela abaixo |
+| 8 | **Foi para o [MVP11](../produto/MVP11-RADAR.md).** Tema automático: ligar as APIs de tendência, medir a procura dos temas que o Founder já listou e sugerir três, com motivo e risco. **Adiantado a pedido dele em 30/12:** o [radar](../temas-e-fontes/RADAR.md) já compara 12 países, sem mexer no motor. Falta aprender com os resultados | `scripts/market_signals.py`, `scripts/youtube_signals.py`; issue #201 | As sugestões superam a escolha manual |
+| 9 | **Fica para o MVP8, ainda não aberto.** Idiomas: inglês e depois espanhol, um canal por idioma. Roteiro, voz, legenda, capa e hashtags refeitos no idioma, não só traduzidos | `vbp/localization.py`; seção de idiomas do escopo | Três vídeos em inglês aprovados também por alguém fluente; só então espanhol |
+| 10 | **Só depois do ensaio que junta as quatro partes.** Piloto automático com veto: escolhe, produz e agenda; o Founder pode cancelar antes | `vbp/autopilot.py`, `vbp/autonomy.py` | As condições do escopo cumpridas, incluindo 12 vídeos publicados sem problema grave |
 
-O formulário do GitHub Actions serve de botão até a tarefa 4. A tela da etapa 3 do escopo vem depois da prova, junto da tarefa 5.
+O formulário do GitHub Actions serve de botão até a tarefa 4. A tela da etapa 3 do escopo vem depois do ensaio que junta as quatro partes.
+
+**Temas da prova, aprovados pelo Founder em 30/12:** céu vermelho, que aproveita a folha 52874496009; coruja; e obsidiana do Minecraft na vida real, com filmagem de lava e rocha. O terceiro só começa depois de contar as filmagens livres. Público: adolescentes e adultos.
 
 ## Peças prontas do MVP 4
 
@@ -80,7 +84,7 @@ Medir uma mudança por vez, no mesmo tema. Nenhuma foi testada ainda.
 
 ## Regras de cada janela
 
-1. **Uma tarefa por vez**, pelo número. Só um agente altera o código do motor; outro pode criticar sem alterar.
+1. **Uma tarefa por vez**, pelo número. Só um agente altera o código do motor; outro pode criticar sem alterar. Os MVPs 11, 12 e 13 andam ao mesmo tempo, cada um [nos próprios arquivos](../produto/README.md#quem-mexe-em-quê).
 2. Começar dizendo o número, o que será reaproveitado e como o Founder vai conferir.
 3. Terminar com algo que ele assista, use ou meça. Teste verde não é prova de vídeo bom.
 4. **Duas tentativas sem melhora: parar**, mostrar a causa provável e duas opções. Não tentar a terceira sem resposta.
