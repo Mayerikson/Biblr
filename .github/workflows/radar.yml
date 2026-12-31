@@ -1,6 +1,6 @@
 name: Radar de temas
 
-# Toda segunda compara países e idiomas e sugere três temas. Sem IA, sem custo, sem publicar. Quem escolhe é o Founder.
+# Toda segunda compara países e idiomas e sugere três temas seguros e uma aposta. Sem IA, sem custo, sem publicar. Quem escolhe é o Founder.
 # O agendamento só vale depois do merge na main. Guia: video-biblico-pipeline/docs/temas-e-fontes/RADAR.md
 
 on:
