@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -147,6 +148,7 @@ def main() -> int:
     parser.add_argument("--execucao", default="", help="número da execução, para as instruções do resumo")
     parser.add_argument("--lacrar", action="store_true", help="guarda o parecer do crítico sem mostrar, até o Founder dar a nota")
     parser.add_argument("--zonos", type=Path)
+    parser.add_argument("--voz", choices=("Thiago", "Puck"), default="Thiago", help="quem narra. Puck usa a chave GEMINI_API_KEY")
     parser.add_argument("--parte", default="0/1")
     parser.add_argument("--um-so", action="store_true", help="um animal só do começo ao fim (por enquanto, gato)")
     args = parser.parse_args()
@@ -219,6 +221,10 @@ def main() -> int:
     script = read(folder / "roteiro.json")
     if args.etapa == "voz":
         from vbp.motor import voz
+        if args.voz == "Puck":
+            takes, used = voz.speak_puck(script, os.environ.get("GEMINI_API_KEY", ""), folder / "voz")
+            voz.choose(script, takes, folder / "voz", voz.PUCK | {"uso": used})
+            return 0
         if not args.zonos:
             parser.error("--zonos é obrigatório")
         voz.choose(script, voz.speak(script, args.zonos.resolve(), folder / "voz"), folder / "voz")

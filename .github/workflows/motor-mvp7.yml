@@ -4,7 +4,7 @@ name: Motor MVP 7
 # Entre a folha e o vídeo, "trocar" muda só as cenas que ele recusou e gera uma folha nova, que precisa de aprovação própria.
 # "criticar" confere uma folha ou um vídeo que já existe. Não aprova, não troca e não monta nada.
 # Rodar a etapa seguinte com o número da anterior é o que vale como aprovação. A parte pesada não roda sem ela.
-# Só modelos abertos em máquinas gratuitas. Sem chave, sem custo, sem assistente. Não publica: guarda um rascunho.
+# Só modelos abertos em máquinas gratuitas. Sem chave (só a voz Puck, opcional, usa GEMINI_API_KEY na cota gratuita), sem custo, sem assistente. Não publica: guarda um rascunho.
 
 on:
   workflow_dispatch:
@@ -17,6 +17,7 @@ on:
       jeito: {description: "Jeito de contar. Mito só quando a fonte cita o erro comum (só na prévia)", type: choice, options: [misterio, mito, analogia], default: misterio}
       angulo: {description: "O seu olhar sobre o tema, em uma frase (opcional, só na prévia)", default: ""}
       um_so: {description: "Um animal só do começo ao fim (por enquanto, gato; só no storyboard)", type: boolean, default: false}
+      voz: {description: "Quem narra. Puck usa a cota gratuita do Gemini (só em video)", type: choice, options: [Thiago, Puck], default: Thiago}
       lacrar: {description: "Esconder o resultado do crítico até você dar a nota (só em criticar)", type: boolean, default: false}
   push:
     branches: ["lab/motor-**"]
@@ -36,6 +37,7 @@ env:
   CENAS: ${{ inputs.cenas || '' }}
   PEDIDO: ${{ inputs.pedido || '' }}
   FOLHA: ${{ inputs.etapa == 'trocar' && 'storyboard' || inputs.etapa || 'previa' }}   # a troca devolve uma folha de storyboard completa
+  VOZ: ${{ inputs.voz || 'Thiago' }}
   LACRAR: ${{ inputs.lacrar && '--lacrar' || '' }}
   UM_SO: ${{ inputs.um_so && '--um-so' || '' }}
   ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2
@@ -252,6 +254,7 @@ jobs:
       - uses: actions/download-artifact@v5
         with: {name: roteiro, path: video-biblico-pipeline/pasta}
       - name: Guardar a voz compilada
+        if: env.VOZ == 'Thiago'
         id: guardado
         uses: actions/cache/restore@v4
         with: {path: video-biblico-pipeline/zonos, key: "zonos-${{ env.ZONOS }}"}
@@ -259,7 +262,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg cmake > /dev/null
           pip install -q numpy soundfile praat-parselmouth faster-whisper huggingface_hub
       - name: Compilar a voz
-        if: steps.guardado.outputs.cache-hit != 'true'
+        if: env.VOZ == 'Thiago' && steps.guardado.outputs.cache-hit != 'true'
         run: |
           git init -q zonos && cd zonos
           git remote add origin https://github.com/Zyphra/ZONOS3.git
@@ -268,10 +271,15 @@ jobs:
           cd servers/ggml
           cmake -B build -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build -j4 2>&1 | tail -2
           hf download Zyphra/ZONOS3-Mini gguf/backbone-ptq.gguf gguf/zac.gguf --local-dir . > /dev/null
-      - if: steps.guardado.outputs.cache-hit != 'true'
+      - if: env.VOZ == 'Thiago' && steps.guardado.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with: {path: video-biblico-pipeline/zonos, key: "zonos-${{ env.ZONOS }}"}
-      - run: python scripts/mvp7_motor.py voz pasta --zonos zonos/servers/ggml
+      - if: env.VOZ == 'Thiago'
+        run: python scripts/mvp7_motor.py voz pasta --zonos zonos/servers/ggml
+      - name: Narrar com a Puck
+        if: env.VOZ == 'Puck'
+        env: {GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}"}   # só este passo vê a chave
+        run: python scripts/mvp7_motor.py voz pasta --voz Puck
       - uses: actions/upload-artifact@v4
         with: {name: voz, path: video-biblico-pipeline/pasta/voz, retention-days: 14}
 
@@ -351,7 +359,7 @@ jobs:
         with: {name: video, path: video}
       - working-directory: ${{ github.workspace }}
         env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
-        run: gh release create "motor-$GITHUB_RUN_ID" --draft --title "Rascunho do motor MVP 7" --notes-file video/relatorio.md video/video.mp4 video/legendas.srt video/relatorio.md video/dossie.json video/ficha.json
+        run: gh release create "motor-$GITHUB_RUN_ID" --draft --title "Rascunho do motor MVP 7 (voz $VOZ)" --notes-file video/relatorio.md video/video.mp4 video/legendas.srt video/relatorio.md video/dossie.json video/ficha.json
 
   criticar:
     name: Crítico

@@ -2,7 +2,7 @@
 
 > O que fazer agora e quando parar: [ordem de execução](ORDEM-DE-EXECUCAO.md).
 
-Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.github/workflows/motor-mvp7.yml`.
+Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Exceção opcional: a voz Puck usa a chave `GEMINI_API_KEY`, de um projeto do Google sem faturamento. Fluxo: `.github/workflows/motor-mvp7.yml`.
 
 **Usar:** GitHub → Actions → **Motor MVP 7** → Run workflow. São três etapas e uma correção opcional, e cada uma termina e espera:
 
@@ -24,7 +24,7 @@ Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar.
 | --- | --- | --- |
 | 1. Pesquisa | Lê a Wikipédia em português e inglês e separa fatos. Fato sem a frase exata da fonte é descartado | Gemma 4 12B e código |
 | 2. Roteiro | Segue o [formato de retenção](ROTEIRO-RETENCAO.md): a resposta só aparece depois de 60%. Preenche a história em passos, compara duas versões e conserta o que o checador recusa. Número fora dos fatos é recusado | Gemma 4 12B e código |
-| 3. Voz | Quatro tomadas da voz Thiago; fica a mais clara e limpa | ZONOS3-Mini, faster-whisper e Praat |
+| 3. Voz | Quatro tomadas da voz Thiago; fica a mais clara e limpa. Opcional: *voz* `Puck`, com duas tomadas | ZONOS3-Mini, faster-whisper e Praat; Gemini, na cota gratuita, só para a Puck |
 | 4. Busca | Procura vídeos e fotos; só entram domínio público, CC0 e CC BY | Wikimedia, NASA, iNaturalist, Openverse e SigLIP 2 |
 | 5. Escolha | Uma IA olha as candidatas, recusa texto, rosto, assunto errado e corte no meio, e fica com a mais bonita. Vídeo vem antes de foto e é estabilizado; se continuar tremido, é recusado | Gemma 4 12B, com visão, e FFmpeg |
 | 6. Desenho | Gera a imagem do trecho que ficou sem cena real e confere o corpo do bicho ou da pessoa. Com defeito, refaz até duas vezes; depois procura cena real entre as que sobraram | FLUX.2 klein 4B, Gemma 4 12B e código |
