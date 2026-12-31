@@ -12,7 +12,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import cenas, previa, revisor
+from . import cenas, corpo, previa, revisor
 
 OLHADAS = 2        # candidatas que a IA olha por cena, em cada busca
 OLHADAS_PEDIDO = 5 # quando o Founder diz o que quer ver, vale olhar mais
@@ -307,7 +307,7 @@ def trocar(folder: Path, which: str, origin: str = "", wishes: str = "", eyes=No
     return record
 
 
-def desenhar(folder: Path, draw=cenas.draw) -> dict:
+def desenhar(folder: Path, draw=cenas.draw, look=olhar) -> dict:
     """Desenha agora as cenas que ficaram sem filmagem, para o Founder aprovar vendo. O mesmo arquivo vai para o vídeo."""
     from PIL import Image
     began = time.monotonic()
@@ -315,12 +315,22 @@ def desenhar(folder: Path, draw=cenas.draw) -> dict:
     record, before, told = board["trocas"][-1], impressao(folder), (folder / "roteiro.json").read_bytes()
     numbers = [n - 1 for n in record["desenhar"]]
     (folder / "desenhos").mkdir(exist_ok=True)
+    covered = []
     for n in numbers:
         wish = record["pedidos"][str(n + 1)]
         part = script["trechos"][n]
         if wish["buscas"]:
             part = part | {"mostrar": re.sub(r"\s*\b(time-?lapse|footage|video)\b", "", ", ".join(wish["buscas"]), flags=re.I)}
         made = draw({**script, "trechos": [part if k == n else p for k, p in enumerate(script["trechos"])]}, n, folder / "desenhos")
+        if wrong := corpo.defeito(made):   # refeito duas vezes e ainda com defeito: antes de marcar a cena, procura uma real entre as que sobraram
+            generic, rows = cenas.reservas(script, options, n, str((made["corpo"]["olhares"] or [{}])[0].get("kind") or ""))
+            seen = ((row, look(generic, script["tema"], folder / "miniaturas" / row["quadro"])) for row in rows if (folder / "miniaturas" / row["quadro"]).is_file())
+            if real := next(((row, view) for row, view in seen if cenas.accepted(view)), None):
+                row = real[0] | {"no_lugar_do_desenho": wrong}
+                options[n] = [row] + [r for r in options[n] if r["id"] != row["id"]]
+                board["cenas"][n] = previa.cena(n, part, row, real[1], script["tema"], folder)
+                covered.append(n + 1)
+                continue
         name = f"desenho-{len(board['trocas'])}-{n + 1:02d}.jpg"
         with Image.open(folder / "desenhos" / made["arquivo"]) as picture:
             picture = picture.convert("RGB")
@@ -331,7 +341,7 @@ def desenhar(folder: Path, draw=cenas.draw) -> dict:
         gone = {s["escolhida"] for t in board["trocas"] for s in t["antes"].values()}
         options[n] = [row] + [r for r in options[n] if r["id"] not in gone]
         board["cenas"][n] = previa.cena(n, part, row, made["vistas"][-1], script["tema"], folder)
-    record |= {"desenhar": [], "desenhadas": record["desenhadas"] + [n + 1 for n in numbers], "trocadas": sorted({*record["trocadas"], *(n + 1 for n in numbers)}), "segundos": record["segundos"] + round(time.monotonic() - began)}
+    record |= {"desenhar": [], "desenhadas": record["desenhadas"] + [n + 1 for n in numbers if n + 1 not in covered], "cobertas": covered, "trocadas": sorted({*record["trocadas"], *(n + 1 for n in numbers)}), "segundos": record["segundos"] + round(time.monotonic() - began)}
     proof = gravar(folder, board, options, numbers, before, told)
     record["prova"]["cenas"] = {n: [a, proof["cenas"][n][1]] for n, (a, _) in record["prova"]["cenas"].items()}
     (folder / "storyboard.json").write_text(json.dumps(board, ensure_ascii=False, indent=1), encoding="utf-8")

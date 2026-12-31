@@ -12,6 +12,7 @@ Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.gi
 | `storyboard` | Em *origem*, o número da prévia que você aprovou | Uma folha com miniatura, fala, duração estimada e avisos de cada cena |
 | `trocar` (opcional) | Em *origem*, o número da folha; em *cenas*, os números das cenas ruins, como `3, 7` | A folha nova inteira e o antes e depois. Só as cenas pedidas podem mudar |
 | `video` | Em *origem*, o número da última folha que você aprovou | O vídeo, em rascunho |
+| `criticar` (opcional) | Em *origem*, o número de uma folha ou de um vídeo | PASSOU, NÃO PASSOU ou NÃO CONSEGUI CONFERIR, com a cena, o motivo e o que fazer |
 
 Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar. A folha aparece na página da execução e em Releases, como rascunho visível só para quem tem acesso. Nada é publicado. Se roteiro ou cenas mudarem depois da aprovação, voz, cenas e montagem não rodam (`vbp/motor/previa.py`). Cena aprovada não é trocada pela IA; só cai se não baixar inteira ou ficar tremida demais.
 
@@ -26,10 +27,12 @@ Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar.
 | 3. Voz | Quatro tomadas da voz Thiago; fica a mais clara e limpa | ZONOS3-Mini, faster-whisper e Praat |
 | 4. Busca | Procura vídeos e fotos; só entram domínio público, CC0 e CC BY | Wikimedia, NASA, iNaturalist, Openverse e SigLIP 2 |
 | 5. Escolha | Uma IA olha as candidatas, recusa texto, rosto, assunto errado e corte no meio, e fica com a mais bonita. Vídeo vem antes de foto e é estabilizado; se continuar tremido, é recusado | Gemma 4 12B, com visão, e FFmpeg |
-| 6. Desenho | Gera a imagem do trecho que ficou sem cena real | FLUX.2 klein 4B |
+| 6. Desenho | Gera a imagem do trecho que ficou sem cena real e confere o corpo do bicho ou da pessoa. Com defeito, refaz até duas vezes; depois procura cena real entre as que sobraram | FLUX.2 klein 4B, Gemma 4 12B e código |
 | 7. Revisor | Reprova o vídeo com animal errado, câmera tremida, troca de personagem (no modo de um animal só), mais de 40% de imagem parada ou mais de 6 s seguidos sem filmagem. Não monta o que reprovou | Código e Gemma 4 12B, sem contar à IA qual animal era esperado |
 | 8. Montagem | Câmera calma, legenda, trilha e volume. Foto se aproxima até 4% por cena, sempre no mesmo sentido; filmagem não recebe zoom; o corte não dá tranco | Python e FFmpeg |
 | 9. Conferência | Direitos, fala entendida no arquivo final e volume. Falha para o vídeo | Código |
+
+**Crítico** (`vbp/motor/critico.py`): não aprova, não troca e não monta nada. A folha leva cerca de 10 minutos; o vídeo, de 15 a 35. A IA descreve cada imagem sem saber o que era esperado, e só depois a descrição é comparada com a fala. Só reprova animal errado e personagem que muda; o resto avisa. É um ajudante: a decisão é do Founder. Marque *lacrar* para dar a nota antes de ver o resultado. As [regras, os limites e o primeiro teste](REGRAS-DO-CRITICO.md) dizem o que ainda não foi provado. O revisor da etapa 7 continua igual e barra a montagem por conta própria.
 
 ## Jeito de contar e ângulo
 
@@ -48,6 +51,21 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 **Um animal só:** marque *um_so* ao rodar. O motor procura nas categorias do Wikimedia um autor com muitos vídeos do mesmo bicho, separa os animais dele pela pelagem e usa um só. Se faltar filmagem, para em vez de misturar. Por enquanto, só gato.
 
 **Limite de tremido (3,0):** saiu de dois vídeos avaliados pelo Founder em 30/12/2026. No de nota 3, cinco das nove cenas passam do limite; no de nota 4, nenhuma.
+
+## Corpo nos desenhos
+
+**Corpo no desenho** (`vbp/motor/corpo.py`): a IA descreve as partes sem saber o que se espera, e o código procura cabeça que não aparece, cabeça ou rabo a mais, patas acima do possível e partes grudadas. O defeito só vale quando dois olhares concordam. De costas ou cortado pelo enquadramento não é defeito. Se nada resolver, a troca marca a cena na folha com "DESENHO COM DEFEITO"; no vídeo, a montagem para e diz qual cena trocar. Aprovar a folha marcada libera o desenho.
+
+| Teste de 31/12/2026, uma tentativa | Resultado |
+| --- | --- |
+| Gato sem cabeça (trecho-05 da execução 52753286676) | Reprovado |
+| 10 imagens boas do gato, rotuladas a olho antes do teste | Nenhuma reprovada por engano |
+| trecho-09, orelha numa ponta e focinho na outra | **Passou.** Provável defeito que ela não viu |
+| 13 desenhos do vídeo do polvo (52683778516) | Nenhum reprovado; um parece ter braços demais e **passou** |
+
+| Redesenho da cena 6, só a imagem | O primeiro saiu igual ao do vídeo e foi reprovado; o segundo tem cabeça e foi aprovado, mas o corpo ficou torcido |
+
+**É um defeito só, de um bicho só:** prova que pega cabeça que falta. Pose impossível, braço de polvo a mais e corpo com duas frentes ainda passam. Cada desenho leva cerca de 23 minutos na máquina gratuita, então uma cena teimosa pode somar mais de uma hora.
 
 ## Limites conhecidos
 

@@ -54,11 +54,11 @@ def patient(url: str) -> dict:
     raise RuntimeError(f"a Wikipédia não respondeu: {problem}")
 
 
-def ask(prompt: str, temperature: float = .4, images: list[str] | None = None) -> object:
+def ask(prompt: str, temperature: float = .4, images: list[str] | None = None, limit: int | None = None) -> object:
     """Pergunta ao modelo local e devolve o JSON da resposta. Tenta duas vezes se vier quebrado."""
     content = prompt if not images else [{"type": "text", "text": prompt}] + [{"type": "image_url", "image_url": {"url": i}} for i in images]
     body = {"model": MODEL, "temperature": temperature, "reasoning_effort": "none", "response_format": {"type": "json_object"},
-            "messages": [{"role": "user", "content": content}]}
+            "messages": [{"role": "user", "content": content}]} | ({"max_tokens": limit} if limit else {})
     error: Exception | None = None
     for _ in range(2):
         try:
