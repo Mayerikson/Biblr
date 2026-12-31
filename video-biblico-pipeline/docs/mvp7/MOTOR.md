@@ -31,17 +31,6 @@ Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar.
 | 8. Montagem | Câmera calma, legenda, trilha e volume. Foto se aproxima até 4% por cena, sempre no mesmo sentido; filmagem não recebe zoom; o corte não dá tranco | Python e FFmpeg |
 | 9. Conferência | Direitos, fala entendida no arquivo final e volume. Falha para o vídeo | Código |
 
-**Corpo no desenho** (`vbp/motor/corpo.py`): a IA descreve as partes sem saber o que se espera, e o código procura cabeça que não aparece, cabeça ou rabo a mais, patas acima do possível e partes grudadas. O defeito só vale quando dois olhares concordam. De costas ou cortado pelo enquadramento não é defeito. Se nada resolver, a troca marca a cena na folha com "DESENHO COM DEFEITO"; no vídeo, a montagem para e diz qual cena trocar. Aprovar a folha marcada libera o desenho.
-
-| Teste de 31/12/2026, uma tentativa | Resultado |
-| --- | --- |
-| Gato sem cabeça (trecho-05 da execução 52753286676) | Reprovado |
-| 10 imagens boas do gato, rotuladas a olho antes do teste | Nenhuma reprovada por engano |
-| trecho-09, orelha numa ponta e focinho na outra | **Passou.** Provável defeito que ela não viu |
-| 13 desenhos do vídeo do polvo (52683778516) | Nenhum reprovado; um parece ter braços demais e **passou** |
-
-É um defeito só, de um bicho só: prova que pega cabeça que falta, não que pega tudo.
-
 ## Jeito de contar e ângulo
 
 Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [não monetiza](https://support.google.com/youtube/answer/1311392?hl=pt-BR) vídeos com pouca variação ou feitos com modelo genérico, e a perda pode atingir o canal inteiro.
@@ -59,6 +48,19 @@ Sem isso, todo vídeo segue os mesmos 13 passos e muda só o tema. O YouTube [n�
 **Um animal só:** marque *um_so* ao rodar. O motor procura nas categorias do Wikimedia um autor com muitos vídeos do mesmo bicho, separa os animais dele pela pelagem e usa um só. Se faltar filmagem, para em vez de misturar. Por enquanto, só gato.
 
 **Limite de tremido (3,0):** saiu de dois vídeos avaliados pelo Founder em 30/12/2026. No de nota 3, cinco das nove cenas passam do limite; no de nota 4, nenhuma.
+
+## Corpo nos desenhos
+
+**Corpo no desenho** (`vbp/motor/corpo.py`): a IA descreve as partes sem saber o que se espera, e o código procura cabeça que não aparece, cabeça ou rabo a mais, patas acima do possível e partes grudadas. O defeito só vale quando dois olhares concordam. De costas ou cortado pelo enquadramento não é defeito. Se nada resolver, a troca marca a cena na folha com "DESENHO COM DEFEITO"; no vídeo, a montagem para e diz qual cena trocar. Aprovar a folha marcada libera o desenho.
+
+| Teste de 31/12/2026, uma tentativa | Resultado |
+| --- | --- |
+| Gato sem cabeça (trecho-05 da execução 52753286676) | Reprovado |
+| 10 imagens boas do gato, rotuladas a olho antes do teste | Nenhuma reprovada por engano |
+| trecho-09, orelha numa ponta e focinho na outra | **Passou.** Provável defeito que ela não viu |
+| 13 desenhos do vídeo do polvo (52683778516) | Nenhum reprovado; um parece ter braços demais e **passou** |
+
+É um defeito só, de um bicho só: prova que pega cabeça que falta, não que pega tudo.
 
 ## Limites conhecidos
 
