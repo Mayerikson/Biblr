@@ -104,7 +104,7 @@ def montar(script: dict, options: list[list[dict]], folder: Path, look=None, hoo
     from . import cenas
     wanted, scenes, used = revisor.assunto(script), [], {}
     for n, (part, rows) in enumerate(zip(script["trechos"], options)):
-        seconds, notes, seen = round(len(part["fala"]) / LETRAS_POR_SEGUNDO, 1), [], []
+        seen = []
         rows = [r for r in rows if not revisor.conferir_cena(wanted, r)]
         for row in rows[:3] if look else []:
             view = look(part, script["tema"], folder / "miniaturas" / row["quadro"])
@@ -115,35 +115,49 @@ def montar(script: dict, options: list[list[dict]], folder: Path, look=None, hoo
         row, view = next(((r, v) for r, v in seen if cenas.accepted(v)), max(seen, key=lambda rv: nota(rv[1]), default=(rows[0] if rows else None, {})))
         if row and seen and not cenas.accepted(view) and nota(view) < 5:
             row = None   # nenhuma serve nem de longe
-        if not row:
-            notes.append("Sem cena real. A IA vai desenhar.")
-        else:
-            if view and not cenas.accepted(view):
-                notes.append("A IA não gostou: " + motivo(view) + ".")
-            if row["tipo"] == "image":
-                notes.append("Foto parada.")
-            if other := estranha(row, f"{part['mostrar']} {script['tema']}"):
-                notes.append(f"O arquivo é sobre {other}. Confira.")
-            if barras(folder / "miniaturas" / row["quadro"]):
-                notes.append("Tem barra preta na borda.")
+        scene = cena(n, part, row, view, script["tema"], folder)
+        if row:
             if (twin := used.get(serie(row))) is not None:
-                notes.append(f"Parecida com a cena {twin + 1}.")
+                at = next((k for k, a in enumerate(scene["avisos"]) if a.startswith("Cena longa")), len(scene["avisos"]))
+                scene["avisos"].insert(at, f"Parecida com a cena {twin + 1}.")
             used.setdefault(serie(row), n)
-        if seconds > LENTA:
-            notes.append(f"Cena longa: {seconds:.0f} s.")
-        scenes.append({"trecho": n, "fala": part["fala"], "segundos": seconds, "planejada": part["mostrar"], "escolhida": row and row["id"], "em": row and row["em"], "tipo": row and row["tipo"],
-                       "quadro": row and row["quadro"], "titulo": row and row["titulo"], "autor": row and row["autor"], "licenca": row and row["licenca"], "pagina": row and row["pagina"],
-                       "miniatura": row and row.get("miniatura"), "visto": view, "avisos": notes})
-    total = round(sum(s["segundos"] for s in scenes), 1)
-    still = sum(s["segundos"] for s in scenes if s["tipo"] != "video") / total
-    general = []
-    if still > revisor.MAX_PARADO:
-        general.append(f"{still:.0%} do vídeo é imagem parada; o revisor final recusa acima de {revisor.MAX_PARADO:.0%}.")
-    if empty := [s["trecho"] + 1 for s in scenes if not s["escolhida"]]:
-        general.append("Sem cena real: " + ", ".join(map(str, empty)) + ".")
+        scenes.append(scene)
+    general = gerais(scenes)
     if hook and texto.fold(hook) != texto.fold(script["trechos"][0]["fala"]):
         general.append(f"O gancho mudou em relação à prévia (era: {hook}).")
-    return {"titulo": script["titulo"], "tema": script["tema"], "duracao_estimada": total, "avisos": general, "cenas": scenes, "opcoes_sha256": marca(options)}
+    return {"titulo": script["titulo"], "tema": script["tema"], "duracao_estimada": round(sum(s["segundos"] for s in scenes), 1), "avisos": general, "cenas": scenes, "opcoes_sha256": marca(options)}
+
+
+def cena(n: int, part: dict, row: dict | None, view: dict, theme: str, folder: Path) -> dict:
+    """Uma linha da folha: a cena escolhida e o que há de errado com ela."""
+    from . import cenas
+    seconds, notes = round(len(part["fala"]) / LETRAS_POR_SEGUNDO, 1), []
+    if not row:
+        notes.append("Sem cena real. A IA vai desenhar.")
+    else:
+        if view and not cenas.accepted(view):
+            notes.append("A IA não gostou: " + motivo(view) + ".")
+        if row["tipo"] == "image":
+            notes.append("Desenho da IA, parado." if row.get("gerada") else "Foto parada.")
+        if other := estranha(row, f"{part['mostrar']} {theme}"):
+            notes.append(f"O arquivo é sobre {other}. Confira.")
+        if barras(folder / "miniaturas" / row["quadro"]):
+            notes.append("Tem barra preta na borda.")
+    if seconds > LENTA:
+        notes.append(f"Cena longa: {seconds:.0f} s.")
+    return {"trecho": n, "fala": part["fala"], "segundos": seconds, "planejada": part["mostrar"], "escolhida": row and row["id"], "em": row and row["em"], "tipo": row and row["tipo"],
+            "quadro": row and row["quadro"], "titulo": row and row["titulo"], "autor": row and row["autor"], "licenca": row and row["licenca"], "pagina": row and row["pagina"],
+            "miniatura": row and row.get("miniatura"), "visto": view, "avisos": notes} | ({"gerada": True} if row and row.get("gerada") else {})
+
+
+def gerais(scenes: list[dict]) -> list[str]:
+    """Avisos da folha inteira."""
+    still, out = sum(s["segundos"] for s in scenes if s["tipo"] != "video") / sum(s["segundos"] for s in scenes), []
+    if still > revisor.MAX_PARADO:
+        out.append(f"{still:.0%} do vídeo é imagem parada; o revisor final recusa acima de {revisor.MAX_PARADO:.0%}.")
+    if empty := [s["trecho"] + 1 for s in scenes if not s["escolhida"]]:
+        out.append("Sem cena real: " + ", ".join(map(str, empty)) + ".")
+    return out
 
 
 def nota(view: dict) -> float:
@@ -154,7 +168,7 @@ def nota(view: dict) -> float:
 
 
 def motivo(view: dict) -> str:
-    said = [name for key, name in (("wrong_subject", "mostra outra coisa"), ("text", "tem texto na imagem"), ("face", "tem pessoa em destaque")) if view.get(key) is True]
+    said = [name for key, name in (("wrong_subject", "mostra outra coisa"), ("other_world", "parece outro planeta ou a Lua"), ("dark", "escura demais"), ("animated", "é animação"), ("text", "tem texto na imagem"), ("face", "tem pessoa em destaque")) if view.get(key) is True]
     try:
         said += ["combina pouco com a fala"] * (float(view["fit"]) < 7) + ["imagem fraca"] * (float(view["beauty"]) < 6)
     except (KeyError, TypeError, ValueError):
@@ -306,7 +320,7 @@ def folha_storyboard(board: dict, folder: Path) -> Path:
         top = page.y
         page.picture(folder / "miniaturas" / scene["quadro"] if scene["quadro"] else None, 40, top, size)
         page.text(f"{scene['trecho'] + 1}. {scene['fala']}", 28, True, x=470, width=690)
-        page.text(f"{scene['segundos']:.1f} s, começa em {start:.0f} s. {'Filmagem' if scene['tipo'] == 'video' else 'Foto' if scene['tipo'] else 'Desenho'}.", 22, color=Folha.SOFT, x=470, width=690)
+        page.text(f"{scene['segundos']:.1f} s, começa em {start:.0f} s. {'Filmagem' if scene['tipo'] == 'video' else 'Foto' if scene['tipo'] and not scene.get('gerada') else 'Desenho'}.", 22, color=Folha.SOFT, x=470, width=690)
         if scene["titulo"]:
             page.text("Arquivo: " + scene["titulo"][:90], 17, color=Folha.SOFT, x=470, width=690)
         for note in scene["avisos"]:
@@ -319,13 +333,16 @@ def folha_storyboard(board: dict, folder: Path) -> Path:
 
 def resumo(folder: Path, minutes: float, run: str) -> str:
     """Texto da página da execução no GitHub, com as imagens direto do acervo."""
-    show = lambda row, words: f'<img src="{row["miniatura"]}" width="260" alt="{words}">' if row and str(row.get("miniatura") or "").startswith("https://") else "sem cena real"
+    show = lambda row, words: f'<img src="{row["miniatura"]}" width="260" alt="{words}">' if row and str(row.get("miniatura") or "").startswith("https://") else "desenho da IA; veja a folha" if row and row.get("gerada") else "sem cena real"
     if (folder / "storyboard.json").is_file():
         board = json.loads((folder / "storyboard.json").read_text(encoding="utf-8"))
         out = [f"# Storyboard: {board['titulo']}", "", f"{len(board['cenas'])} cenas, cerca de {board['duracao_estimada']:.0f} segundos (estimativa, antes da voz)."]
         out += ["", *[f"> **Aviso:** {a}" for a in board["avisos"]], "", "| Nº | Cena | Fala | Tempo | Avisos |", "| --- | --- | --- | --- | --- |"]
         out += [f"| {s['trecho'] + 1} | {show(s, 'cena')} | {s['fala']} | {s['segundos']:.1f} s | {' '.join(s['avisos']) or 'nenhum'} |" for s in board["cenas"]]
-        after = f"**Aprovar:** rode de novo com etapa **video** e origem **{run}**. **Recusar:** não faça nada. Nenhuma voz ou montagem foi gasta."
+        if board.get("trocas"):
+            from . import troca
+            out += troca.texto_resumo(board)
+        after = f"**Trocar cenas:** etapa **trocar**, origem **{run}** e os números em *cenas*. **Aprovar:** rode de novo com etapa **video** e origem **{run}**. **Recusar:** não faça nada. Nenhuma voz ou montagem foi gasta."
     else:
         data = json.loads((folder / "previa.json").read_text(encoding="utf-8"))
         out = [f"# Prévia: {data['tema']}", "", f"**O que é:** {data['o_que_e']}", "", f"**Para quem é:** {data['para_quem']}", "", f"**Ângulo:** {data['angulo']}", "", f"**Gancho:** “{data['gancho']}”", ""]

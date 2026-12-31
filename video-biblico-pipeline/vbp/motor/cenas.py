@@ -229,20 +229,20 @@ class Eyes:
             return self._unit(self.model.get_image_features(**self.processor(images=[Image.open(f).convert("RGB") for f in files], return_tensors="pt")))
 
 
-def gather(script: dict, folder: Path) -> list[dict]:
+def gather(script: dict, folder: Path, each: int = 8, general: int = 20, kinds: tuple = ("video", "image"), skip: frozenset = frozenset()) -> list[dict]:
     """Junta candidatas de todas as buscas, com uma miniatura por imagem e oito quadros por vídeo."""
     wanted: dict[str, list[int]] = {str(q): [] for q in script.get("buscas_gerais", [])}
     for n, part in enumerate(script["trechos"]):
         for query in part["buscas"][:2]:
             wanted.setdefault(query, []).append(n)
     for query in list(wanted):
-        if len(query.split()) > 1:
+        if general and len(query.split()) > 1:
             wanted.setdefault(shorter(query), [])
     pool: dict[str, dict] = {}
     closed: set[str] = set()
     for query, parts in wanted.items():
         for source in (commons, nasa, inaturalist, openverse):
-            for kind in ("video", "image"):
+            for kind in kinds:
                 if source.__name__ in closed:
                     continue
                 try:
@@ -255,8 +255,7 @@ def gather(script: dict, folder: Path) -> list[dict]:
                 except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
                     print("busca falhou:", query, source.__name__, kind, repr(exc)[:120], flush=True)
                     continue
-                general = not parts
-                for row in found[:20 if general else 8]:
+                for row in [r for r in found if r["id"] not in skip][:each if parts else general]:
                     pool.setdefault(row["id"], row | {"trechos": []})["trechos"].extend(parts)
         print(f"{query}: {len(pool)} no total", flush=True)
     pool = dict(sorted(pool.items(), key=lambda kv: kv[1]["tipo"] != "video")[:260])
@@ -383,19 +382,30 @@ def steady(clip: Path) -> float:
     return min([c for c in cuts if c > .1], default=duration(str(clip)))
 
 
+def cortar(image, box: list[float]):
+    """Fica só com a parte da imagem dentro das barras pretas. `box` diz esquerda, topo, direita e base, de 0 a 1."""
+    return image.crop((round(box[0] * image.width), round(box[1] * image.height), round(box[2] * image.width), round(box[3] * image.height)))
+
+
 def download(row: dict, target: Path, need: float) -> Path | None:
     """Baixa só o pedaço usado do vídeo, ou a imagem em alta. Vídeo com corte antes do tempo é recusado."""
     if row["tipo"] == "image":
         target = target.with_suffix(".jpg")
         target.write_bytes(fetch(row["arquivo"]))
         from PIL import Image
+        if row.get("corte"):
+            with Image.open(target) as image:
+                clean_image = cortar(image.convert("RGB"), row["corte"])
+            clean_image.save(target, "JPEG", quality=95)
         with Image.open(target) as image:
             return target if image.width >= 1000 and image.height >= 560 else None
     target = target.with_suffix(".mp4")
+    x0, y0, x1, y1 = row.get("corte") or (0, 0, 1, 1)
+    inside = f"crop=iw*{x1 - x0:.4f}:ih*{y1 - y0:.4f}:iw*{x0:.4f}:ih*{y0:.4f}," if row.get("corte") else ""
     room = max(0.0, float(row["duracao"]) - need - .3)
     for start in dict.fromkeys(round(min(room, max(0.0, row["em"] + shift)), 2) for shift in (-need / 2, -.2, -need)):
         subprocess.run(["ffmpeg", "-v", "error", "-y", *web(row["arquivo"]), "-ss", f"{start:.2f}", "-i", row["arquivo"], "-t", f"{need + .2:.2f}", "-an", "-vf",
-                        f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", str(target)],
+                        f"{inside}scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", str(target)],
                        capture_output=True, timeout=600)
         if target.is_file() and target.stat().st_size > 20_000 and steady(target) >= need - .4:
             row["usado"] = [start, round(start + need, 2)]
@@ -413,6 +423,13 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
     """Olha as candidatas do trecho e fica com a melhor das que passam. Para antes se achar uma excelente."""
     part, seen, best, wanted = script["trechos"][n], [], None, revisor.assunto(script)
     folder.mkdir(parents=True, exist_ok=True)
+    if options[n] and options[n][0].get("gerada") and options[n][0].get("aprovada"):   # o desenho que o Founder viu na folha é o que vai para o vídeo
+        row = options[n][0]
+        data, final = (folder.parent / row["arquivo"]).read_bytes(), folder / f"trecho-{n:02d}.png"
+        if hashlib.sha256(data).hexdigest() != row["sha256"]:
+            raise ValueError(f"o desenho da cena {n + 1} mudou depois da folha")
+        final.write_bytes(data)
+        return {**row["gerada"], "trecho": n, "arquivo": final.name, "sha256": row["sha256"], "aprovada": True, "olhadas": [{"id": row["id"], "aceita": True, "por": "Founder, no storyboard"}]}
     for k, row in enumerate(options[n]):
         file, name = None, f"trecho {n + 1} {{}} {row['id'][:70]}"
         if wrong := revisor.conferir_cena(wanted, row):   # nem baixa: o próprio arquivo diz que é outro animal

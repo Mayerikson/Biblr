@@ -1,15 +1,18 @@
 name: Motor MVP 7
 
 # Três etapas, e cada uma termina e espera o Founder: prévia do tema, storyboard com todas as cenas e vídeo.
+# Entre a folha e o vídeo, "trocar" muda só as cenas que ele recusou e gera uma folha nova, que precisa de aprovação própria.
 # Rodar a etapa seguinte com o número da anterior é o que vale como aprovação. A parte pesada não roda sem ela.
 # Só modelos abertos em máquinas gratuitas. Sem chave, sem custo, sem assistente. Não publica: guarda um rascunho.
 
 on:
   workflow_dispatch:
     inputs:
-      etapa: {description: "previa: ver o caminho. storyboard: ver todas as cenas. video: aprovar a folha e produzir", type: choice, options: [previa, storyboard, video], default: previa}
+      etapa: {description: "previa: ver o caminho. storyboard: ver todas as cenas. trocar: mudar só as cenas ruins da folha. video: aprovar a folha e produzir", type: choice, options: [previa, storyboard, trocar, video], default: previa}
       tema: {description: "Tema do vídeo, em uma frase (só na prévia)", default: "Por que o polvo tem três corações?"}
-      origem: {description: "Número da execução que você aprovou (storyboard e video)", default: ""}
+      origem: {description: "Número da execução anterior (storyboard, trocar e video)", default: ""}
+      cenas: {description: "Números das cenas a trocar, com vírgula. Exemplo: 3, 7, 12 (só em trocar)", default: ""}
+      pedido: {description: "Opcional: o que quer ver. Exemplo: 7: pôr do sol no mar, senão desenhar; 13: cortar (só em trocar)", default: ""}
       jeito: {description: "Jeito de contar. Mito só quando a fonte cita o erro comum (só na prévia)", type: choice, options: [misterio, mito, analogia], default: misterio}
       angulo: {description: "O seu olhar sobre o tema, em uma frase (opcional, só na prévia)", default: ""}
       um_so: {description: "Um animal só do começo ao fim (por enquanto, gato; só no storyboard)", type: boolean, default: false}
@@ -28,6 +31,9 @@ env:
   JEITO: ${{ inputs.jeito || 'misterio' }}
   ANGULO: ${{ inputs.angulo || '' }}
   ORIGEM: ${{ inputs.origem || '' }}
+  CENAS: ${{ inputs.cenas || '' }}
+  PEDIDO: ${{ inputs.pedido || '' }}
+  FOLHA: ${{ inputs.etapa == 'trocar' && 'storyboard' || inputs.etapa || 'previa' }}   # a troca devolve uma folha de storyboard completa
   UM_SO: ${{ inputs.um_so && '--um-so' || '' }}
   ZONOS: 9d9dfaae33f8b8303f22966e7b047fb976f261b2
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
@@ -135,20 +141,71 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: storyboard, path: video-biblico-pipeline/pasta, retention-days: 30}
 
+  trocar:
+    name: Trocar cenas da folha
+    if: inputs.etapa == 'trocar'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - run: echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
+        working-directory: ${{ github.workspace }}
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Trazer a folha
+        uses: actions/download-artifact@v5
+        with: {name: storyboard, path: video-biblico-pipeline/pasta, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
+      - name: Preparar a IA local
+        run: |
+          (pip install -q --target "$RUNNER_TEMP/olhos" Pillow transformers sentencepiece protobuf torch torchvision --extra-index-url https://download.pytorch.org/whl/cpu; echo $? > "$RUNNER_TEMP/olhos.fim") > "$RUNNER_TEMP/olhos.log" 2>&1 &
+          bash scripts/studio-setup.sh base llm
+          while [ ! -f "$RUNNER_TEMP/olhos.fim" ]; do sleep 2; done
+          [ "$(cat "$RUNNER_TEMP/olhos.fim")" = 0 ] || { tail -5 "$RUNNER_TEMP/olhos.log"; exit 1; }
+        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
+      - name: Trocar
+        id: troca
+        run: |
+          PYTHONPATH="$RUNNER_TEMP/olhos" python scripts/mvp7_motor.py trocar pasta --cenas "$CENAS" --origem "$ORIGEM" --pedido "$PEDIDO"
+          python3 -c "import json;print('desenhar=%s' % str(bool(json.load(open('pasta/storyboard.json'))['trocas'][-1]['desenhar'])).lower())" >> "$GITHUB_OUTPUT"
+      - name: Desenhar as que ficaram sem filmagem
+        if: steps.troca.outputs.desenhar == 'true'
+        run: |
+          sudo systemctl stop ollama 2>/dev/null || true
+          pkill ollama || true
+          sleep 3
+          OLLAMA_KEEP_ALIVE=0 OLLAMA_CONTEXT_LENGTH=8192 nohup ollama serve > /tmp/ollama.log 2>&1 &   # solta a memória: o desenho usa a mesma máquina
+          bash scripts/studio-setup.sh images
+          python scripts/mvp7_motor.py desenhar-troca pasta
+      - name: Resumir
+        id: fim
+        run: |
+          python scripts/mvp7_motor.py resumo pasta --desde "$INICIO" --execucao "$GITHUB_RUN_ID"
+          cat pasta/resumo.md >> "$GITHUB_STEP_SUMMARY"
+          python3 -c "import json;print('mudou=%s' % str(bool(json.load(open('pasta/storyboard.json'))['trocas'][-1]['trocadas'])).lower())" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: storyboard, path: video-biblico-pipeline/pasta, retention-days: 30}
+      - name: Marcar a folha antiga como substituída
+        if: steps.fim.outputs.mudou == 'true'
+        uses: actions/upload-artifact@v4
+        with: {name: "substitui-${{ env.ORIGEM }}", path: video-biblico-pipeline/pasta/resumo.md, retention-days: 30}
+
   folha:
     name: Guardar a folha e esperar o Founder
-    needs: [previa, storyboard]
-    if: always() && (needs.previa.result == 'success' || needs.storyboard.result == 'success')
+    needs: [previa, storyboard, trocar]
+    if: always() && (needs.trocar.result == 'success' || needs.previa.result == 'success' || needs.storyboard.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write   # só este trabalho; cria um release em rascunho, visível apenas a quem tem acesso
     steps:
       - uses: actions/download-artifact@v5
-        with: {name: "${{ env.ETAPA }}", path: folha}
+        with: {name: "${{ env.FOLHA }}", path: folha}
       - working-directory: ${{ github.workspace }}
         env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
-        run: gh release create "$ETAPA-$GITHUB_RUN_ID" --draft --title "Folha do motor MVP 7 ($ETAPA)" --notes-file folha/resumo.md "folha/$ETAPA.png"
+        run: |
+          files=("folha/$FOLHA.png"); [ "$ETAPA" != trocar ] || files+=(folha/trocas.png)
+          gh release create "$ETAPA-$GITHUB_RUN_ID" --draft --title "Folha do motor MVP 7 ($ETAPA)" --notes-file folha/resumo.md "${files[@]}"
 
   aprovacao:
     name: Registrar a aprovação do storyboard
@@ -156,6 +213,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      - name: Recusar folha que já foi trocada
+        working-directory: ${{ github.workspace }}
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          vale="$ORIGEM"   # segue de troca em troca até a folha que ainda vale
+          while true; do
+            nova=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=substitui-$vale&per_page=100" --jq '[.artifacts[].workflow_run.id] | max // empty') || { echo "::error::Não consegui conferir se a folha ainda vale. Rode de novo."; exit 1; }
+            [ -n "$nova" ] || break
+            vale="$nova"
+          done
+          [ "$vale" = "$ORIGEM" ] || { echo "::error::A folha $ORIGEM foi trocada e não vale mais. Confira a folha nova e use a origem $vale."; exit 1; }
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
       - uses: actions/setup-python@v6
