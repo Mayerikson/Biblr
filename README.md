@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Em desenvolvimento** | MVP 7: [ordem de execução](video-biblico-pipeline/docs/mvp7/ORDEM-DE-EXECUCAO.md), uma tarefa por vez |
+| **Em desenvolvimento** | [Um produto em quatro partes](video-biblico-pipeline/docs/produto/README.md): motor (MVP 7), radar (MVP 11), pacote (MVP 12), publicação e resultados (MVP 13) |
 | **Congelados** | MVP 1 e 2 (provas de conceito), MVP 3 (salmos desenhados) e MVP 4 (pessoas em movimento) |
 | **Decisões e prioridade** | [AVP, página Agora](https://github.com/Mayerikson/ai-venture-powerhouse/blob/main/portfolio/AGORA.md). Se houver diferença, vale o AVP |
 
@@ -20,12 +20,7 @@ Detalhes e limites: [como o motor funciona](video-biblico-pipeline/docs/mvp7/MOT
 
 ## Trabalhar com uma IA
 
-```text
-Acesse https://github.com/Mayerikson/Biblr.
-Leia AGENTS.md e video-biblico-pipeline/docs/mvp7/ORDEM-DE-EXECUCAO.md.
-Responda em português simples.
-Meu pedido:
-```
+Uma conversa nova por parte. Os textos prontos para colar estão em [Prompts](video-biblico-pipeline/docs/produto/PROMPTS.md).
 
 Não peça para ler `HANDOFF.md` ou `CHANGELOG.md` inteiros: juntos têm mais de 30 mil palavras de histórico. Os primeiros registros bastam.
 

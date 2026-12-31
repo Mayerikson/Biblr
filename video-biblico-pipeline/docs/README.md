@@ -1,6 +1,6 @@
 # Guia dos documentos
 
-**Para trabalhar hoje, bastam cinco:**
+**Comece pelo mapa:** [O produto em quatro partes](produto/README.md). Para o motor, bastam cinco:
 
 1. [Ordem de execução do MVP 7](mvp7/ORDEM-DE-EXECUCAO.md)
 2. [Escopo do MVP 7](mvp7/MVP7-PRODUCT-SCOPE.md)
@@ -12,7 +12,8 @@ Os outros são referência ou histórico. Se contradisserem os cinco, valem os c
 
 | Pasta | O que tem |
 |---|---|
-| [mvp7/](mvp7/) | Produto em desenvolvimento |
+| [produto/](produto/) | As quatro partes, o que uma entrega à outra e os escopos dos MVPs 11, 12 e 13 |
+| [mvp7/](mvp7/) | Motor, em desenvolvimento |
 | [mvp4/](mvp4/) e [mvp3/](mvp3/) | MVPs congelados, com relatórios e evidências |
 | [arquitetura/](arquitetura/) | Decisões técnicas, contratos de dados e estratégia |
 | [agentes/](agentes/) | Agentes, autonomia, custo e segurança |
