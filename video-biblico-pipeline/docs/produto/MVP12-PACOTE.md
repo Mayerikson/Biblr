@@ -39,3 +39,45 @@ Mudar o vídeo, enviar para plataforma, ler resultado e fazer outro idioma. O ca
 - Internet: regras atuais do YouTube para capa, título, capa de Shorts, aviso de IA e conteúdo infantil; modelo gratuito para português que possa ser usado comercialmente.
 
 **Parar se:** duas rodadas de capas ficarem abaixo de 4.
+
+## Tarefa 1: capas, esperando a nota do Founder
+
+**Como fazer as três capas de uma pasta**, com o recorte instalado (`pip install "rembg[cpu]"`):
+
+```bash
+python scripts/pacote.py quadros PASTA
+python scripts/pacote.py capas PASTA ideias.json --saida SAIDA
+```
+
+O primeiro comando lista os instantes sem legenda gravada. O segundo grava `capa-1` a `capa-3`, deitadas e em pé, `folha-celular.png` e `capas.json`. Exemplo de ideia, usada no gato:
+
+```json
+{"capas": [
+  {"tipo": "acao", "texto": "Nunca cai de cara?", "prova": "Gatos quase nunca caem de cara no chão", "quadro": 2.867, "trecho": 1},
+  {"tipo": "foco", "texto": "Tem um sensor aqui", "prova": "Eles usam a visão e o ouvido interno para se guiar", "quadro": 7.033, "trecho": 2, "alvo": [0.26, 0.17]},
+  {"tipo": "explicacao", "texto": "Gira no ar", "prova": "um reflexo instintivo para girar o corpo no ar", "quadro": 2.867, "trecho": 1}
+]}
+```
+
+**Bloqueia:** prova que não está na narração, cena sem licença, quadro com legenda, texto repetido e palavra que não cabe. **Avisa:** contraste baixo, letra pequena no celular, capa parecida e texto sob o selo de duração.
+
+**Limites**
+
+- Ideias, frases, quadro e alvo foram escolhidos pelo Claude. Falta o modelo gratuito que faça isso sozinho, antes do botão da tarefa 5.
+- A trava confere se a prova existe na narração, não se o texto da capa diz a mesma coisa. Isso é do Founder.
+- A ideia 3 só serve quando há movimento para explicar. No farol ela ficou fraca.
+- O recorte usa vários GB de memória: um vídeo por vez. O modelo é o BiRefNet (MIT); o padrão do `rembg` não permite uso comercial.
+- O vídeo testado é deitado. A capa em pé é teste de formato, porque Shorts pede vídeo em pé ou quadrado.
+
+**Procurado antes de criar (FD-035), por palavra-chave**
+
+| Onde | Achado | Decisão |
+| --- | --- | --- |
+| MVP2, `docs/checkpoints/MVP2-THUMBNAIL-FIRST-2026-12-22.md` | Prévia pequena e área livre para o selo de duração | Reaproveitado |
+| MVP3, `docs/mvp3/sessions/SESSION-04-EDITORIAL.md` | Três ideias diferentes e capa que não repete o título | Regras reaproveitadas; os desenhos são do mapa de Abraão |
+| MVP4, `labs/mvp4/kaggle_flux_kernel.py`, só na branch `lab/animar-farol-001` | Cria imagem nova no Kaggle | Não usado: o quadro do vídeo bastou |
+| MVP2, `vbp/asset_preparation.py` | Aplica máscara pronta, não recorta | Não usado |
+| 48 PRs do Biblr fechadas sem merge | #206 pede registrar a hipótese da capa e o CTR | Fica para o MVP13 |
+| 6 PRs do AVP fechadas sem merge | Nada sobre capa | Nada |
+| ICS | Só orientação para criativos e definição de CTR | Nada a reaproveitar |
+| PIA | Nada sobre capa | Nada |
