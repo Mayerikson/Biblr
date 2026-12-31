@@ -70,7 +70,7 @@ MVP8 (idiomas), MVP9 (música) e MVP10 (Maria Faz a Conta) esperam o passo 5.
 
 ## Passo 1: provar
 
-Textos prontos em [PROMPTS.md](PROMPTS.md). O que falta:
+Textos prontos em [PROMPTS.md](PROMPTS.md), cada um com a condição **só use quando**. O que falta:
 
 - **MVP7:** corpo de animal, ajuste do crítico e os três vídeos da prova.
 - **MVP11:** conferir tema digitado. As tarefas 3 e 4 esperam o passo 3.
