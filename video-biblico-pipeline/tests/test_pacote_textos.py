@@ -52,7 +52,7 @@ class Modelo:
         if prompt.startswith("Escreva o texto"):
             return self.textos.pop(0) if len(self.textos) > 1 else self.textos[0]
         if prompt.startswith("Você é um conferente"):
-            lines = [x.split(" [a narração")[0].split(". ", 1) for x in prompt.split("FRASES:\n")[1].split("\n\n")[0].splitlines()]
+            lines = [x.split(". ", 1) for x in prompt.split("FRASES:\n")[1].split("\n\n")[0].splitlines()]
             return {"frases": [{"numero": int(n), "cumpre": "sim", "portugues": "natural", "frase": FALAS[0], "porque": ""} | self.promessas.get(t, {}) for n, t in lines]}
         if prompt.startswith("Estes títulos"):
             return {"ordem": [2, 1], "motivo": "Abre uma dúvida."}
@@ -150,8 +150,8 @@ def test_description_is_checked_sentence_by_sentence_without_redoing_titles():
     data = packaging.escrever_textos(dossie(), model)
     assert data["descricao"] == DESCRICAO and any(false in r["motivo"] for r in data["recusados"])
     assert sum(p.startswith("Você escreve títulos") for p in model.perguntas) == 1
-    with pytest.raises(ValueError, match="nenhuma descrição"):
-        packaging.escrever_textos(dossie(), Modelo(textos=[texto("Curta.")]))
+    data = packaging.escrever_textos(dossie(), Modelo(textos=[texto("Curta.")]))      # sem saída boa, usa a própria narração
+    assert data["descricao"] == FALA and "narração" in data["descricao_origem"] and data["palavras_chave"]
 
 
 @pytest.mark.parametrize("text", [DESCRICAO + " #polvo", DESCRICAO + " Inscreva-se!", "Curta.", DESCRICAO + " São 9 cérebros."])
