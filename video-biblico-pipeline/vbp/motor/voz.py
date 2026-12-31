@@ -1,15 +1,23 @@
-"""Voz do canal (Thiago, ZONOS3-Mini) em uma tomada contínua, escolha da melhor tomada e tempo de cada palavra."""
+"""Voz do canal (Thiago, ZONOS3-Mini, ou Puck, do Gemini) em uma tomada contínua, escolha da melhor tomada e tempo de cada palavra."""
 from __future__ import annotations
 
+import base64
 import difflib
 import json
 import subprocess
+import urllib.error
+import urllib.request
+import wave
 from pathlib import Path
 
 from .texto import fold
 
 RATE = 48000
 VOZ = {"nome": "Thiago", "modelo": "Zyphra/ZONOS3-Mini", "licenca": "pesos Apache-2.0, código MIT", "observacao": "voz padrão incluída no modelo; o repositório não informa quem é o locutor"}
+
+PUCK = {"nome": "Puck", "modelo": "gemini-3.8-flash-tts", "licenca": "Gemini API, cota gratuita; conferir os termos antes de publicar", "observacao": "voz sintética pronta do Google; o texto da fala é enviado ao Google"}
+GEMINI = "https://generativelanguage.googleapis.com/v1beta/interactions"
+ESTILO = "Narrador de documentário em português do Brasil: natural, curioso e claro, em ritmo calmo."
 
 
 def text_of(script: dict) -> str:
@@ -28,6 +36,48 @@ def speak(script: dict, engine: Path, folder: Path, takes: int = 4) -> list[Path
                         "--zac", str(engine / "gguf/zac.gguf"), *lang, "--seed", str(seed), "--max", "1400"], check=True, capture_output=True, timeout=2400)
         out.append(target)
     return out
+
+
+def _pedir(body: dict, key: str) -> dict:
+    request = urllib.request.Request(GEMINI, json.dumps(body).encode(), {"Content-Type": "application/json", "x-goog-api-key": key})
+    try:
+        with urllib.request.urlopen(request, timeout=180) as answer:
+            return json.load(answer)
+    except urllib.error.HTTPError as error:   # só o número: a resposta do servidor não vai para o registro público
+        raise RuntimeError("a cota gratuita do Gemini acabou por agora" if error.code == 429 else f"o Gemini recusou o pedido (HTTP {error.code})") from None
+
+
+def speak_puck(script: dict, key: str, folder: Path, takes: int = 2, ask=_pedir) -> tuple[list[Path], list[dict]]:
+    """Mesmo texto, lido pela Puck. Não repete pedido que falhou, para não gastar a cota. Devolve as tomadas e o uso informado pelo Google."""
+    if not key:
+        raise ValueError("falta a chave GEMINI_API_KEY em Settings, Secrets and variables, Actions")
+    folder.mkdir(parents=True, exist_ok=True)
+    body = {"model": PUCK["modelo"], "input": [{"type": "user_input", "content": [{"type": "text", "text": text_of(script), "annotations": [{"type": "speech_metadata", "style": ESTILO}]}]}],
+            "response_format": {"type": "audio", "mime_type": "audio/wav", "sample_rate": 24000}, "generation_config": {"speech_config": [{"voice": PUCK["nome"]}]}}
+    out, used = [], []
+    for take in range(1, takes + 1):
+        try:
+            answer = ask(body, key)
+        except (RuntimeError, OSError) as error:
+            if not out:
+                raise
+            print(f"tomada {take} não veio: {error}", flush=True)
+            break
+        sounds = [c["data"] for s in answer.get("steps") or [] if s.get("type") == "model_output" for c in s.get("content") or [] if c.get("type") == "audio" and c.get("data")]
+        if len(sounds) != 1:
+            raise RuntimeError("o Gemini não devolveu o áudio")
+        data, target = base64.b64decode(sounds[0]), folder / f"tomada-{take}.wav"
+        if data[:4] == b"RIFF":
+            target.write_bytes(data)
+        else:   # som sem cabeçalho: mono, 24 kHz, 16 bits
+            with wave.open(str(target), "wb") as file:
+                file.setnchannels(1)
+                file.setsampwidth(2)
+                file.setframerate(24000)
+                file.writeframes(data)
+        out.append(target)
+        used.append(answer.get("usage") or {})
+    return out, used
 
 
 def load(path: Path):
@@ -98,7 +148,7 @@ def align(script: dict, heard: list[dict], total: float) -> list[list[dict]]:
     return out
 
 
-def choose(script: dict, takes: list[Path], folder: Path) -> dict:
+def choose(script: dict, takes: list[Path], folder: Path, who: dict = VOZ) -> dict:
     """Fica com a tomada mais bem entendida; no empate, a mais limpa."""
     import soundfile
     from faster_whisper import WhisperModel
@@ -112,7 +162,7 @@ def choose(script: dict, takes: list[Path], folder: Path) -> dict:
     best = max(rows, key=lambda r: (round(r["compreensao"] / .02), r["limpeza_db"]))
     if best["compreensao"] < .85:
         raise RuntimeError(f"nenhuma tomada ficou clara: melhor {best['compreensao']}")
-    result = {**VOZ, "arquivo": best["arquivo"], "duracao": best["duracao"], "compreensao": best["compreensao"], "limpeza_db": best["limpeza_db"],
+    result = {**who, "arquivo": best["arquivo"], "duracao": best["duracao"], "compreensao": best["compreensao"], "limpeza_db": best["limpeza_db"],
               "palavras": align(script, best["ouvido"], best["duracao"]), "tomadas": [{k: v for k, v in r.items() if k != "ouvido"} for r in rows]}
     (folder / "voz.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     return result

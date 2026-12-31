@@ -738,3 +738,28 @@ def test_video_montado_nao_da_tranco_no_corte(tmp_path):
     cut = done["cortes"][1]
     change = [float(np.abs(b - a).mean()) for a, b in zip(frames[cut:cut + 14], frames[cut + 1:cut + 15])]
     assert max(change[:3]) < 3 * float(np.median(change[8:]))   # mesmo passo do resto da cena; o tranco antigo dava 19 vezes, e a compressão oscila até 1,5
+
+
+def test_puck_muda_so_a_voz_e_nao_repete_pedido_que_falhou(tmp_path):
+    import base64
+    asked = []
+
+    def ask(body, key):
+        asked.append((body, key))
+        if len(asked) == 2:
+            raise RuntimeError("cota")
+        return {"steps": [{"type": "model_output", "content": [{"type": "audio", "data": base64.b64encode(bytes(4800)).decode()}]}], "usage": {"total_tokens": 7}}
+    takes, used = voz.speak_puck(script(GOOD), "segredo", tmp_path, 3, ask)
+    body = asked[0][0]
+    assert [t.name for t in takes] == ["tomada-1.wav"] and len(asked) == 2 and used == [{"total_tokens": 7}]
+    assert takes[0].read_bytes()[:4] == b"RIFF" and "segredo" not in json.dumps(body)
+    assert body["input"][0]["content"][0]["text"] == voz.text_of(script(GOOD)) and body["generation_config"]["speech_config"] == [{"voice": "Puck"}]
+    with pytest.raises(ValueError, match="GEMINI_API_KEY"):
+        voz.speak_puck(script(GOOD), "", tmp_path, 1, ask)
+
+
+def test_chave_do_gemini_so_aparece_no_passo_da_puck():
+    flow = (cli.ROOT.parent / ".github/workflows/motor-mvp7.yml").read_text(encoding="utf-8")
+    assert flow.count("secrets.") == 1 and "default: Thiago" in flow
+    step = flow[flow.index("      - name: Narrar com a Puck\n"):]
+    assert "if: env.VOZ == 'Puck'" in step[:120] and "secrets.GEMINI_API_KEY" in step[:200]
