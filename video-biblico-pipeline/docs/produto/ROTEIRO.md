@@ -173,6 +173,22 @@ Leia video-biblico-pipeline/docs/produto/ROTEIRO.md, a página AGORA do AVP, o b
 Seja crítico. Até uma página, com um único próximo passo e o texto pronto para colar.
 ```
 
+## Lembretes por passo
+
+**A IA lê esta tabela ao começar e avisa o Founder do que vale para a tarefa.** Ele não precisa lembrar. Lembrete só avisa: não começa trabalho, não muda a ordem e não cria tarefa.
+
+| Quando | Lembrar | Onde está |
+| --- | --- | --- |
+| Passo 1, ao mexer no crítico ou julgar um vídeo da prova | Aviso só vira reprovação com notas do Founder. Todo defeito que ele apontar vira exemplo escrito do que reprovar | [Regras do crítico](../mvp7/REGRAS-DO-CRITICO.md) |
+| Vídeo do Sandeco, em qualquer passo | A conversa roda no computador do Founder e não lê estas regras sozinha. Todo vídeo precisa de ficha e de voz que possa ser publicada. Código e material do Antares não entram no GitHub. Ao fechar, trazer um resumo para o ponto de parada | [Sandeco ou motor](README.md#sandeco-ou-motor) |
+| Passo 2, antes de publicar | Conferir a licença de voz, música e imagens, e o aviso de voz artificial. O ensaio não confere isso | Ponto de parada, nesta página |
+| Passo 3, ao escrever cada roteiro | **Teste do final previsível:** mostrar à IA os últimos roteiros e o começo do novo, sem o final. Se ela adivinhar, a história está repetida: mudar o tipo de história ou o final. Só avisa | AVP, `docs/ideias/2026-12-31-lote-videos-youtube-ia.md` |
+| Passo 3, quando a imagem ficar feia | Comparar por números com uma referência: luz, sombra e cor. Não pedir opinião à IA | O mesmo arquivo |
+| Passo 4, MVP14 | Auditor semanal de uso de IA (I12) e teste de duas IAs em dupla, três vezes de cada jeito | AVP, `docs/ideias/2026-12-31-lote-agentes-e-eficiencia.md` |
+| Passo 5, ao escolher o caminho | Ideias guardadas: canal "E se..." e banda de paródias (I10) | AVP, `portfolio/BACKLOG.md` e `docs/ideias` |
+
+Ideia nova do Founder ganha uma linha aqui só se ajudar um passo. O resto fica no banco do AVP.
+
 ## Quando cada passo começa
 
 O merge desta página aprova a **ordem**, não o início. Cada passo começa quando o Founder disser **COMEÇAR PASSO N**. Conta nova, publicação e gasto continuam pedindo autorização na hora. O passo 4 e o passo 5 pedem uma decisão no AVP, porque a FD-042 só cobre os MVPs 7, 11, 12 e 13.

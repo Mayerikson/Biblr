@@ -29,6 +29,8 @@ Mandatory for every video of every MVP, channel, tool and agent, whether made by
 - For every MVP7 video, record what `video-biblico-pipeline/docs/mvp7/MVP7-PRODUCT-SCOPE.md` asks for under "Registro por vídeo e relatório final". When MVP7 closes, write the final report described there without waiting for another request.
 - Never commit Antares files. This repository is public. `.gitignore` covers its folders; do not force-add them.
 - The order of work is `video-biblico-pipeline/docs/produto/ROTEIRO.md`: one step at a time. A new idea goes to the AVP bank and is read only at the review that closes a step.
+- **Reminders, mandatory at task start:** read "Lembretes por passo" in that ROTEIRO, and tell the Founder, in one line each, which ones apply to this task and why. If none apply, say so. Check them again before closing the task. Do not wait for him to ask or to paste a prompt. A reminder never starts work or changes the order.
+- **The AVP repository is private since 2026-12-31.** If you cannot open it, say so at once and ask the Founder to add it to the session. Do not guess its rules or state.
 - The product has four parts, each with its own conversation and files: MVP7 engine, MVP11 radar, MVP12 package, MVP13 publishing and results. Before any of them, read `video-biblico-pipeline/docs/produto/README.md` and that part's scope. Change only that part's files.
 - Before any MVP7 task, read `video-biblico-pipeline/docs/mvp7/ORDEM-DE-EXECUCAO.md`. Work on one numbered task at a time, in order, and do not repeat its audit. After two attempts without improvement, stop and ask the Founder.
 
