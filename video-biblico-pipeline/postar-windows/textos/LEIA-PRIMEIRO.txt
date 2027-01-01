@@ -1,0 +1,38 @@
+PASTA POSTAR: GUIA DE CINCO PASSOS
+
+1. EXTRAIA
+   Clique com o botão direito no zip > "Extrair Tudo" > escolha um lugar
+   fora da pasta dos vídeos, como Documentos.
+   Deve aparecer: uma pasta com ABRIR.bat, LEIA-PRIMEIRO.txt, "ffmpeg" e "programa".
+
+2. ABRA
+   Clique duas vezes em ABRIR.bat.
+   Deve aparecer: uma janela preta com o título "Pasta POSTAR".
+   Se o Windows mostrar "O Windows protegeu o computador", clique em
+   "Mais informações" > "Executar assim mesmo". Isso aparece porque o
+   programa não tem assinatura paga.
+   Se faltar Python ou FFmpeg, a janela mostra o endereço oficial e os passos.
+
+3. ESCOLHA AS PASTAS
+   Primeiro, a pasta do vídeo, a que tem o arquivo video.json.
+   Na primeira vez, também o lugar onde as pastas POSTAR vão ficar.
+   Deve aparecer: "Montando o pacote" e, em cerca de um minuto, uma página
+   no navegador com o vídeo, as capas e os olhos e braços ampliados.
+   Se o vídeo já foi programado ou publicado, aparece um aviso antes.
+
+4. RESPONDA
+   Olhe a página e responda na janela preta: nota, capa (aceito ou veto),
+   olhos, oito braços, fontes e horário.
+   Deve aparecer: uma segunda página, com "Pacote pronto para o seu APROVO".
+
+5. DIGITE APROVO
+   Com letras maiúsculas, e aperte Enter.
+   Deve aparecer: "PRONTO. Nada foi publicado." e a pasta POSTAR aberta.
+   Dentro dela, siga o COMO-POSTAR.txt.
+
+BOM SABER
+- Para parar, feche a janela. As respostas não ficam guardadas.
+- A pasta do vídeo só é lida. Nenhuma pasta que já existe é apagada ou trocada.
+- O programa cria uma cópia temporária para trabalhar e apaga só essa cópia no fim.
+- Ele guarda no seu usuário do Windows dois arquivos pequenos: o lugar escolhido
+  (.biblr-postar.json) e a lista do que você aprovou (.biblr-postados.json).

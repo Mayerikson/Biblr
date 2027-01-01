@@ -1,0 +1,10 @@
+FALTA O FFMPEG NESTE COMPUTADOR
+É o programa grátis que lê o vídeo. Não precisa de administrador.
+
+1. Abra este endereço. O download começa sozinho, com cerca de 110 MB:
+   https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
+   (É a versão para Windows indicada em https://ffmpeg.org/download.html)
+2. Clique com o botão direito no arquivo baixado e escolha "Extrair Tudo".
+3. Copie a pasta extraída para dentro da pasta "ffmpeg",
+   que fica ao lado do ABRIR.bat.
+4. Feche esta janela e abra o ABRIR.bat de novo.

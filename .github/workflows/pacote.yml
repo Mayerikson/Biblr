@@ -1,0 +1,68 @@
+name: Pacote de postagem no Windows
+
+# Testa o programa de dois cliques (MVP12, tarefa 5) em um Windows de verdade, seguindo o próprio guia.
+# Só usa desenho inventado, criado na hora. Não anexa arquivo, não publica e não recebe material de canal.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/pacote.yml
+      - video-biblico-pipeline/postar-windows/**
+      - video-biblico-pipeline/scripts/postar.py
+      - video-biblico-pipeline/scripts/pacote.py
+      - video-biblico-pipeline/scripts/publicar.py
+      - video-biblico-pipeline/scripts/montar_zip_postar.py
+      - video-biblico-pipeline/vbp/postagem.py
+      - video-biblico-pipeline/vbp/pacote.py
+      - video-biblico-pipeline/tests/test_postagem.py
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: video-biblico-pipeline
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Baixar Python e FFmpeg dos endereços do guia
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $t = $env:RUNNER_TEMP
+          Invoke-WebRequest https://www.python.org/downloads/release/python-3153/ -OutFile "$t\python.html"
+          if (-not (Select-String -Path "$t\python.html" -SimpleMatch 'Windows installer (64-bit)' -Quiet)) { throw 'o link do guia não mostra mais o instalador' }
+          Invoke-WebRequest https://www.python.org/ftp/python/3.15.3/python-3.15.3-amd64.exe -OutFile "$t\python.exe"
+          $p = Start-Process "$t\python.exe" -ArgumentList '/quiet','InstallAllUsers=0','Include_launcher=0','PrependPath=0' -Wait -PassThru
+          if ($p.ExitCode) { throw "instalador do Python saiu com $($p.ExitCode)" }
+          Invoke-WebRequest https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip -OutFile "$t\ffmpeg.zip"
+          Expand-Archive "$t\ffmpeg.zip" "$t\ffmpeg-extraido"
+      - name: Montar e extrair o zip
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install -q -r requirements-dev.txt
+          foreach ($v in '312','315') {
+            python -m pip download -q Pillow --no-deps --only-binary=:all: --platform win_amd64 --python-version $v -d "$env:RUNNER_TEMP\rodas"
+          }
+          python -m pip download -q tzdata --no-deps -d "$env:RUNNER_TEMP\rodas"
+          python scripts/montar_zip_postar.py "$env:RUNNER_TEMP\rodas" "$env:RUNNER_TEMP\p.zip"
+          Expand-Archive "$env:RUNNER_TEMP\p.zip" "$env:RUNNER_TEMP\Programas & edição (1)"
+      - name: Abrir com dois cliques
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          python postar-windows/testar_no_windows.py "$env:RUNNER_TEMP\Programas & edição (1)\BIBLR-POSTAR" "$env:LOCALAPPDATA\Programs\Python\Python315\python.exe" "$env:RUNNER_TEMP\ffmpeg-extraido"
+      - name: Testes automáticos no Windows
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $env:PATH = (Get-ChildItem "$env:RUNNER_TEMP\ffmpeg-extraido" -Recurse -Filter ffmpeg.exe)[0].DirectoryName + ';' + $env:PATH
+          python -m pytest -q tests/test_postagem.py
