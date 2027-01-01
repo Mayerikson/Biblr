@@ -24,7 +24,7 @@ from pathlib import Path, PurePosixPath
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import postar  # noqa: E402
-from vbp import envio, pacote, postagem, publish  # noqa: E402
+from vbp import divulgar, envio, pacote, postagem, publish  # noqa: E402
 from vbp.envio import Parou  # noqa: E402
 from vbp.state import sha256_file  # noqa: E402
 
@@ -142,7 +142,15 @@ def _linha(text: object) -> str:
     return re.sub(r"([\\`*_{}\[\]<>#|!])", r"\\\1", " ".join(str(text).split()))
 
 
-def pagina(inner: Path, texts: str, pasta: str, nota: str, incomodou: str) -> str:
+def quadro_do_reel(reel: tuple[Path, str] | None, horario: str, pasta: str) -> str:
+    if not reel:
+        return "Este vídeo não tem Reel. Nada vai para o Instagram."
+    when = divulgar.quando(horario).astimezone(publish.BRASILIA)
+    return (f"**{when:%d/%m/%Y, às %H:%M}**, em Brasília, pelo Buffer, se o vídeo entrar certo no YouTube. Aviso de IA do Instagram: sim. "
+            f"[Ver o Reel](https://github.com/{AVP}/blob/main/{pasta}/{divulgar.VIDEO})\n\n{_cerca(reel[1])}")
+
+
+def pagina(inner: Path, texts: str, pasta: str, nota: str, incomodou: str, reel: tuple[Path, str] | None = None) -> str:
     """A conferência em Markdown: o GitHub mostra a página inteira, com imagens, sem baixar nada."""
     pack, data = (json.loads((inner / n).read_text(encoding="utf-8")) for n in ("pacote.json", "video.json"))
     shots = sorted(p.name for p in (inner / "imagens").iterdir())
@@ -157,7 +165,7 @@ def pagina(inner: Path, texts: str, pasta: str, nota: str, incomodou: str) -> st
 
 **Código do pacote: `{LUGAR_DO_CODIGO}`.** Ele precisa ser igual ao da tela do Approve. Nada foi enviado.
 
-O Approve vale como "sim" às seis perguntas e como o seu APROVO. Se uma resposta for não, clique em **Reject**.
+O Approve vale como "sim" às seis perguntas, como o seu APROVO e como autorização do Reel, se houver um no fim desta página. Se uma resposta for não, clique em **Reject**.
 
 | | |
 | --- | --- |
@@ -200,6 +208,10 @@ Capas ampliadas:
 {_cerca(texts)}
 
 A legenda do pacote sobe junto, se a chave do canal permitir. Se não, o registro de envios avisa para subir à mão no YouTube Studio.
+
+## Reel no Instagram
+
+{quadro_do_reel(reel, pack['horario_sugerido'], pasta)}
 """
 
 
@@ -217,6 +229,7 @@ def previa(avp: Path, pasta: str, saida: Path) -> str:
     nota, incomodou = ler_nota(folder)
     envio.conferir_data(postagem.ler(folder)["horario"], relogio())
     repetido(avp, folder)
+    reel = divulgar.ler(folder)
     saida.mkdir()
     with tempfile.TemporaryDirectory(prefix="biblr-previa-") as temp:
         place = Path(temp)
@@ -228,7 +241,7 @@ def previa(avp: Path, pasta: str, saida: Path) -> str:
         pack = json.loads((inner / "pacote.json").read_text(encoding="utf-8"))
         (saida / "pedido.json").write_text(json.dumps({"pasta": pasta, "pacote": {k: v for k, v in pack.items() if k not in ("pendencias", "aprovado_em")}},
                                                       ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
-        text = pagina(inner, (ready / "2-textos.txt").read_text(encoding="utf-8-sig"), pasta, nota, incomodou)
+        text = pagina(inner, (ready / "2-textos.txt").read_text(encoding="utf-8-sig"), pasta, nota, incomodou, reel)
         (saida / "README.md").write_text(text, encoding="utf-8")
     code = _codigo(saida, folder)
     (saida / "README.md").write_text(text.replace(LUGAR_DO_CODIGO, code), encoding="utf-8")
@@ -267,8 +280,8 @@ def _conteudo(folder: Path) -> dict[str, str]:
     return {p.relative_to(folder).as_posix(): sha256_file(p) for p in folder.rglob("*") if p.is_file()}
 
 
-def preparar_envio(chave: str, codigo: str, work: Path) -> tuple[Path, dict]:
-    """Refaz tudo a partir da main e compara com o que foi visto. Devolve a pasta POSTAR aprovada e o ensaio dela."""
+def preparar_envio(chave: str, codigo: str, work: Path) -> tuple[Path, dict, tuple[Path, str] | None]:
+    """Refaz tudo a partir da main e compara com o que foi visto. Devolve a pasta POSTAR aprovada, o ensaio dela e o Reel, se houver."""
     avp, seen, pasta = buscar(chave, codigo, work)
     again = work / "refeita"
     if previa(avp, pasta, again) != codigo or _conteudo(again) != _conteudo(seen):
@@ -285,7 +298,7 @@ def preparar_envio(chave: str, codigo: str, work: Path) -> tuple[Path, dict]:
         raise Parou("o pacote final não é igual ao da página que você viu")
     if sha256_file(ready / "1-video.mp4") != plan["video_sha256"]:
         raise Parou("o vídeo do pacote final não confere")
-    return ready, plan
+    return ready, plan, divulgar.ler(folder)
 
 
 def _resumo(text: str) -> None:
@@ -309,10 +322,26 @@ def conferir(codigo: str) -> int:
     return 0
 
 
+def agendar_reel(record: envio.Registro, chave: str, reel: tuple[Path, str], plan: dict, codigo: str, wrong: list[str]) -> tuple[bool, str]:
+    """Depois do YouTube. O que acontece aqui não desfaz nem repete o vídeo, que já está lá."""
+    try:
+        if any(not w.startswith(("a capa não entrou", "a legenda não entrou", "não consegui anotar")) for w in wrong):
+            raise Parou("o vídeo não ficou certo no YouTube")
+        if not chave:
+            raise Parou(f"falta a chave {divulgar.CHAVE} no ambiente {envio.AMBIENTE}")
+        when = divulgar.agendar(envio.pedir, record, chave, reel, plan["metadata"]["status"]["publishAt"], plan["video_sha256"], codigo, relogio())
+        return True, f". Reel agendado para {when.astimezone(publish.BRASILIA):%d/%m/%Y %H:%M}"
+    except Parou as error:
+        return False, f". REEL NÃO CONFIRMADO: {error}"
+    except Exception as error:  # noqa: BLE001
+        return False, f". REEL NÃO CONFIRMADO: erro inesperado ({type(error).__name__}); confira a fila do Buffer"
+
+
 def enviar(codigo: str) -> int:
     """Depois do Approve. Na tela, só o código e a situação."""
     keys = {name: os.environ.pop(name, "") for name in CHAVES}      # o FFmpeg e o git não herdam chave
-    record, captioned, wrong = None, False, ["algo deu errado antes do envio"]
+    buffer = os.environ.pop(divulgar.CHAVE, "")      # opcional: sem ela, o vídeo sai igual e o registro avisa
+    record, captioned, wrong, reel_ok, reel_said = None, False, ["algo deu errado antes do envio"], True, ""
     with mudo():
         try:
             if not CODIGO.fullmatch(codigo) or not all(keys.values()) or os.environ.get("GITHUB_REF") != "refs/heads/main":
@@ -324,19 +353,22 @@ def enviar(codigo: str) -> int:
             record = envio.Registro(github, FLUXO)
             record.abrir()
             with tempfile.TemporaryDirectory(prefix="biblr-envio-") as temp:
-                ready, plan = preparar_envio(keys["AVP_LEITURA"], codigo, Path(temp))
+                ready, plan, reel = preparar_envio(keys["AVP_LEITURA"], codigo, Path(temp))
                 wrong, captioned = envio.enviar(envio.pedir, record, (keys["YT_CLIENT_ID"], keys["YT_CLIENT_SECRET"], keys["YT_REFRESH_TOKEN"]),
                                      ready / "1-video.mp4", ready / "3-capa.jpg", ready / "4-legendas.srt", plan["video_sha256"], plan["metadata"], plan["canal"], codigo, relogio)
+                if reel:
+                    reel_ok, reel_said = agendar_reel(record, buffer, reel, plan, codigo, wrong)
         except (Parou, postagem.Parou) as error:
             wrong = [str(error)]
         except Exception as error:  # noqa: BLE001 - nem o tipo do erro vai para a tela
             wrong = [f"erro inesperado ({type(error).__name__}). Confira o YouTube Studio antes de tentar de novo"]
         said = "PAROU: " + "; ".join(wrong) if wrong else f"DEU CERTO: privado e agendado. {'A legenda subiu junto' if captioned else 'Falta a legenda: ' + envio.LEGENDA_A_MAO}"
+        said += reel_said
         if record:
             with contextlib.suppress(Exception):
                 record.dizer(f"Última execução, pacote `{codigo}`, {relogio().astimezone(publish.BRASILIA):%d/%m/%Y %H:%M}. {said}.")
-    print(f"{codigo if CODIGO.fullmatch(codigo) else 'pedido'}: {'parou' if wrong else 'deu certo'}")
-    return 1 if wrong else 0
+    print(f"{codigo if CODIGO.fullmatch(codigo) else 'pedido'}: {'deu certo' if reel_ok and not wrong else 'parou'}")
+    return 0 if reel_ok and not wrong else 1
 
 
 def main(argv: list[str]) -> int:

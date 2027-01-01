@@ -1,3 +1,7 @@
+## 01/01/2027 — MVP13: Reel agendado pelo mesmo Approve
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. `vbp/divulgar.py` agenda o Reel no Buffer depois do YouTube ([guia](docs/produto/CONECTAR-O-CANAL.md#parte-4-reel-no-instagram-pelo-buffer)). Falta a chave `BUFFER_CHAVE` e a primeira prova real. Próxima ação: o Founder guarda a chave.
+
 ## 01/01/2027 — MVP12: horário por duração, a partir dos canais parecidos
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. Regra: todo vídeo segue o estudo, e o horário muda se ele mudar ([tabela](docs/produto/MVP12-PACOTE.md#tarefa-3-dia-e-horário-sem-ia)). Ensaio real: execução 53208353380. Limite: mostra costume, não causa. Próxima ação: usar na gota, quando ela tiver nota 4.

@@ -75,6 +75,18 @@ https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com
 
 **Regra das chaves:** da tela direto para o cofre do GitHub. Nunca no chat, em arquivo, em print ou por e-mail.
 
+## Parte 4: Reel no Instagram, pelo Buffer
+
+Pedido do Founder em 01/01/2027: o mesmo Approve do vídeo agenda o Reel. Custa R$ 0.
+
+- **O que entra:** `reel.mp4`, em pé e até 100 MB, e `reel.txt`, com o texto do post, na pasta do vídeo. Sem os dois arquivos, nada vai para o Instagram.
+- **Quando sai:** 15 minutos depois do vídeo no YouTube. A página de conferência mostra o texto, a hora e o link do Reel.
+- **Travas:** só agenda depois que o vídeo entrou certo no YouTube. Não posta na hora, não edita e não apaga. Uma tentativa por vídeo; se falhar, o registro diz o motivo e o vídeo continua agendado.
+- **Ligar, uma vez só:** em [Settings → API](https://publish.buffer.com/settings/api) do Buffer, crie uma chave com as permissões de ler a conta (`account:read`), ler e criar posts (`posts:read`, `posts:write`) e ler e enviar arquivos (`assets:read`, `assets:write`). Cole no ambiente `youtube-envio` do Biblr com o nome `BUFFER_CHAVE`. Não vi essa tela; os nomes vêm da [documentação](https://developers.buffer.com/guides/authentication.md).
+- **Limite do plano grátis:** 10 posts esperando por canal. Quando um sai, abre uma vaga.
+- **Facebook e Status do WhatsApp:** continuam à mão. O Buffer pede página no Facebook, e o Status não tem caminho oficial.
+- **Ainda não provado:** o envio foi testado só com um Buffer de mentira. A primeira vez real será o próximo vídeo.
+
 ## Quando vencem e como desligar
 
 | Chave | O que pode | Vence | Como desligar |
@@ -82,6 +94,7 @@ https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com
 | `AVP_LEITURA` | Ler os arquivos do AVP, todos eles. Não grava | 90 dias depois de criada | [Suas chaves](https://github.com/settings/personal-access-tokens) → a chave → **Delete** |
 | `BIBLR_BOTAO` | Iniciar, cancelar e desligar automações do Biblr. O GitHub não tem permissão só para iniciar. Não aprova, não muda código e não lê segredo | 90 dias depois de criada | O mesmo lugar |
 | `YT_REFRESH_TOKEN` | Enviar vídeo e capa. Com a permissão da legenda, **também poderia editar e apagar vídeos**; o programa não tem código para isso, e a chave só existe depois do Approve | Em teste, 7 dias. Com o aplicativo publicado, só com [6 meses sem uso](https://developers.google.com/identity/protocols/oauth2) ou quando você remove | [Conexões da conta Google](https://myaccount.google.com/connections) → o aplicativo → remover acesso |
+| `BUFFER_CHAVE` | Agir na sua conta do Buffer, em todas as redes ligadas lá. O programa só agenda o Reel, e a chave só existe depois do Approve | Não sei | Settings → API, no Buffer |
 | `YT_LEITURA_REFRESH_TOKEN` | Só ver os números do canal. Não envia nem apaga | Igual à de cima | O mesmo lugar |
 
 - **Parar tudo na hora:** troque a variável `BIBLR_ENVIO_YOUTUBE` para `DESLIGADO`. Execução já aprovada não lê a troca: cancele em **Actions**.
