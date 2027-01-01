@@ -6,7 +6,7 @@
 
 Duas portas de entrada: páginas mais vistas da Wikipédia em português, que viram pergunta por modelo, e ideias do
 Stack Exchange já reescritas em config/radar2/. Três fontes dão posição (Wikipédia, Stack Exchange e Google Trends);
-o GDELT é a quarta, em teste. Cada fonte tem a sua fila, e só as posições são comparadas. Visita não é busca.
+o GDELT seria a quarta: falhou nos dois testes e está desligado. Cada fonte tem a sua fila, e só as posições são comparadas. Visita não é busca.
 Fonte que não responde aparece como falha, nunca como zero. Regras de uso: docs/temas-e-fontes/RADAR.md.
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ from vbp import gdelt_observations, source_ingestion  # noqa: E402
 
 market, trends, pais = radar.market, radar.trends, radar.market.pais
 SE = "https://api.stackexchange.com/2.3"
-FONTES = {"wikipedia": "Wikipédia (visitas)", "stackexchange": "Stack Exchange (perguntas)", "trends": "Google Trends (buscas em alta)", "gdelt": "GDELT (notícias, em teste)"}
+FONTES = {"wikipedia": "Wikipédia (visitas)", "stackexchange": "Stack Exchange (perguntas)", "trends": "Google Trends (buscas em alta)", "gdelt": "GDELT (notícias)"}
 OBRIGATORIAS = ("wikipedia", "stackexchange", "trends")   # o GDELT está em teste: avisa, mas não reprova a rodada
 HOSTS = {"wikimedia.org": "wikipedia", "pt.wikipedia.org": "wikipedia", "en.wikipedia.org": "wikipedia", "api.stackexchange.com": "stackexchange",
          "trends.google.com": "trends", "api.gdeltproject.org": "gdelt"}
@@ -387,12 +387,12 @@ def page(cfg: dict, data: dict) -> str:
     if data["ideias_novas"]:
         out += ["", "## Ideias novas, ainda em inglês", "", "Últimos 120 dias. Não copiar o texto: reescrever e guardar no banco do assunto.", "",
                 *[f"- [{q['titulo']}]({q['link']}), de {q['autor']}, {q['licenca']}" for q in data["ideias_novas"]]]
-    out += ["", "## Cobertura", "", *[f"- **{FONTES[k]}:** {v['estado']}, {v['pedidos'] - v['falhas']} de {v['pedidos']} pedidos." + (f" Motivo: {clean('; '.join(v['motivos']))}." if v["motivos"] else "") for k, v in data["fontes"].items()],
+    out += ["", "## Cobertura", "", *[f"- **{FONTES[k]}:** {v['estado']}" + (f", {v['pedidos'] - v['falhas']} de {v['pedidos']} pedidos." if v["pedidos"] else ".") + (f" Motivo: {clean('; '.join(v['motivos']))}." if v["motivos"] else "") for k, v in data["fontes"].items()],
             f"- **Examinado:** {data['examinadas']} páginas muito vistas e {data['banco']} ideias reescritas; {data['candidatos']} temas entraram na fila.",
             f"- **Fora:** {'; '.join(f'{v} por {k}' if k != 'não vira pergunta infantil' else f'{v} que não viram pergunta infantil' for k, v in sorted(data['fora'].items())) or 'nenhum'}.",
             f"- **YouTube:** {data['youtube']}. Fica em arquivo separado e não entra na ordem nem na confiança.",
             f"- **Dados:** visitas de {data['janela']}; coleta em {data['coletado_em']}. Sem IA, R$ 0. Fatos não conferidos: conferir antes do roteiro.",
-            "- **Fontes dos dados:** Wikimedia (CC0), Stack Exchange (CC BY-SA), [Google Trends](https://www.google.com/trends) e [The GDELT Project](https://www.gdeltproject.org/).", ""]
+            "- **Fontes dos dados:** Wikimedia (CC0), Stack Exchange (CC BY-SA [3.0](https://creativecommons.org/licenses/by-sa/3.0/) e [4.0](https://creativecommons.org/licenses/by-sa/4.0/)), [Google Trends](https://www.google.com/trends) e [The GDELT Project](https://www.gdeltproject.org/).", ""]
     return "\n".join(out)
 
 
@@ -428,10 +428,12 @@ def run(cfg: dict, key: str, folder: Path, now: datetime, source=None, before: d
     step("visitas")
     rising(cfg, source, topics)
     topics = [t for t in topics if t["pt"] or t["ideia"] or t["em_alta"]]   # sem nenhum sinal, não há o que mostrar
-    first = pick(cfg, rank(cfg, topics, coverage(source.rows)), cfg["gdelt_temas"])
-    news(cfg, source, first, now)
-    step("GDELT")
+    if cfg["gdelt_temas"]:
+        news(cfg, source, pick(cfg, rank(cfg, topics, coverage(source.rows)), cfg["gdelt_temas"]), now)
+        step("GDELT")
     state = coverage(source.rows)
+    if not cfg["gdelt_temas"]:
+        state["gdelt"]["estado"] = "desligada"
     picked = pick(cfg, rank(cfg, topics, state)) if state["wikipedia"]["estado"] != "caiu" or state["stackexchange"]["estado"] != "caiu" else []
     old = {t["artigo"] for t in (before or {}).get("temas", [])}
     for row in picked:
@@ -487,7 +489,7 @@ def main(argv=None) -> int:
         return 2
     down = [FONTES[n] for n, s in data["fontes"].items() if s["estado"] in ("caiu", "não consultada") and n in OBRIGATORIAS]
     for name, state in data["fontes"].items():
-        if state["estado"] != "respondeu":
+        if state["estado"] not in ("respondeu", "desligada"):
             print(f"::warning title=Radar 2::{FONTES[name]}: {state['estado']}, {state['falhas']} de {state['pedidos']} pedidos sem resposta")
     print(json.dumps({"temas": [t["pergunta"] for t in data["temas"]], "fontes": {k: v["estado"] for k, v in data["fontes"].items()}}, ensure_ascii=False))
     return 3 if down or len(data["temas"]) < 10 else 0   # a página sai; a execução fica vermelha e o GitHub avisa por e-mail

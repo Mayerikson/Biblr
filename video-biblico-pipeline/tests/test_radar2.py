@@ -126,8 +126,11 @@ def test_everything_down_gives_no_list(tmp_path):
 
 
 def test_gdelt_text_refusal_counts_as_failure_and_does_not_change_the_order(tmp_path):
-    bad = run(tmp_path, Web(gdelt="recusa"))
-    good = radar2.run(radar2.config(), KEY, tmp_path / "outra", NOW, source=source(Web()))
+    cfg = radar2.config()
+    assert run(tmp_path)["fontes"]["gdelt"] == {"pedidos": 0, "falhas": 0, "estado": "desligada", "motivos": []}
+    cfg["gdelt_temas"] = 15
+    bad = radar2.run(cfg, KEY, tmp_path / "ruim", NOW, source=source(Web(gdelt="recusa")))
+    good = radar2.run(cfg, KEY, tmp_path / "outra", NOW, source=source(Web()))
     assert bad["fontes"]["gdelt"]["estado"] == "caiu" and good["fontes"]["gdelt"]["estado"] == "respondeu"
     assert [t["pergunta"] for t in bad["temas"]] == [t["pergunta"] for t in good["temas"]]
     assert [t["confianca"] for t in bad["temas"]] == [t["confianca"] for t in good["temas"]]

@@ -78,6 +78,19 @@ Folha com cinco fontes, no botão do [radar](../temas-e-fontes/RADAR.md#folha-de
 - **Serve para:** MVP7, se o Founder religar o motor.
 - **Próximo passo:** o Founder decide se o motor volta com a coruja.
 
+### Radar 2, 01/01/2027: pronto, à espera do Founder
+
+Pedido direto do Founder. Dez perguntas infantis por dia, com sinal e fonte. Como usar e regras de cada fonte: [Radar 2](../temas-e-fontes/RADAR.md#radar-2).
+
+- **Resultado:** ACEITE_RUNS
+- **Qualidade:** sem nota do Founder. Na leitura do Claude, 8 das 10 são boas, 1 média e 1 fraca. Pior defeito: o sinal é do assunto, não da pergunta.
+- **Aprendemos:** nenhuma sugestão de busca grátis permite robô. A lista das mais vistas em português é quase toda de adulto, política e famosos: de cerca de 1.200 páginas, umas 10 viram pergunta infantil.
+- **Não funcionou:** GDELT, 30 de 30 pedidos recusados, duas vezes. Google Trends respondeu, mas sem nenhum dos nossos assuntos. Não chegamos a três fontes concordando no mesmo tema.
+- **Reaproveitado:** leitor do Google Trends (PR 94), gravador e vídeos do YouTube (PR 359), leitor do GDELT (PR 176) e lista por país da Wikimedia. O PR 97 e o PR 170 foram lidos e não usados: pedem banco de dados e nota somada, e aqui só se comparam posições.
+- **Uso da IA:** NÃO MEDIDO na construção, inclusive as 79 perguntas reescritas. O radar roda sem IA.
+- **Serve para:** MVP7 e Sandeco, na escolha do tema; MVP13, que pode ligar resultado à origem do tema.
+- **Próximo passo:** o Founder lê os dez temas e decide o merge.
+
 ## Fora daqui
 
 Escrever roteiro, mexer no motor, publicar, traduzir vídeo, calcular métrica com dado público do YouTube (a política proíbe) e copiar vídeo de concorrente.

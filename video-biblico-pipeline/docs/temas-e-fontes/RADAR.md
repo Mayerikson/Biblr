@@ -77,3 +77,50 @@ Sai um rascunho com a folha, os quadros e a tabela por fonte. Uma fonte que cai 
 | Internet Archive | Não | Só o que veio do Flickr, com a licença lida na ficha de cada item |
 | Pixabay | `PIXABAY_API_KEY` | [Licença](https://pixabay.com/service/license-summary/) e [termos](https://pixabay.com/service/terms/), lidos em 31/12/2026: uso comercial dentro do nosso vídeo, sem crédito obrigatório; proibido distribuir o clipe solto ou copiar em massa. Quatro buscas por tema, até 40 vídeos abertos, resposta guardada por 24 horas |
 | Coverr, opcional | `COVERR_API_KEY` | Exige o crédito "Videos by Coverr". Nunca testado com chave |
+
+## Radar 2
+
+Todo dia, dez perguntas para crianças de 6 a 9 anos, com o sinal medido e a fonte de cada uma. Sem IA, sem chave e sem custo. O radar semanal por países continua igual.
+
+- **Sozinho:** todo dia, às 6h23 de Brasília, depois do merge na `main`.
+- **Na hora:** GitHub → Actions → **Radar de temas** → Run workflow → em **radar2**, escreva `todos`.
+- **Onde ler:** GitHub → Releases → rascunho **Radar 2: curiosidades-6-9**. É um só, trocado a cada dia; as páginas antigas ficam 90 dias na execução.
+- **Passar ao motor:** copie a pergunta para o campo **tema**, como em [Passar um tema ao motor](#passar-um-tema-ao-motor).
+
+### Como escolhe
+
+1. **Duas entradas.** Páginas mais vistas da Wikipédia em português viram pergunta por modelo. Ideias do Stack Exchange já reescritas ficam em `config/radar2/curiosidades-6-9.toml`.
+2. **Filtro.** Sai o que é impróprio, crime, morte, já feito ou do calendário. Página muito vista só entra se casar com um modelo infantil; os nomes recusados não são publicados.
+3. **Posição em cada fonte.** Wikipédia pelas visitas por dia; Stack Exchange pelas visitas por dia da pergunta. Google Trends só conta quando a busca em alta é o próprio assunto. Uma fonte concorda quando o tema está no terço de cima dela.
+4. **Ordem.** Primeiro quantas fontes concordam; depois a posição do meio. Números de fontes diferentes nunca se somam. No máximo três temas por área.
+5. **Confiança.** Alta: três fontes. Média: duas. Baixa: uma, ou alguma fonte principal caída.
+
+**Fonte que cai:** aviso no alto da página, execução vermelha e e-mail do GitHub, se as notificações estiverem ligadas. A página sai mesmo assim. Falha nunca vira zero.
+
+### Mudar assunto ou frequência
+
+Só em `config/radar2.toml`. Cada assunto tem `ligado`, `frequencia` (`diaria` ou `semanal`, com `dia`) e a sua lista de fontes. **Esporte está pronto e desligado**; antes de ligar, faltam as perguntas dele.
+
+### Regras de cada fonte, lidas em 01/01/2027
+
+Não pesquisar de novo sem motivo.
+
+| Fonte | O que a regra diz | Decisão |
+| --- | --- | --- |
+| Visitas da Wikimedia | [Política da API](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html): dados em CC0; exige identificar o programa e esperar cada resposta. [Limite](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits): 200 pedidos por minuto para robô identificado | **Ligada** |
+| Textos da Wikipédia | [Regras](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines) e [etiqueta](https://www.mediawiki.org/wiki/API:Etiquette): permite programa, em série e identificado. O `robots.txt` fecha `/w/` a rastreadores, mas a API é oferecida para programas | **Ligada**, só nome, descrição e primeira frase |
+| Stack Exchange | [Limites da API](https://api.stackexchange.com/docs/throttle): por endereço, sem chave; veio cota de 300 por dia e usamos 14. Cada pergunta traz a licença, CC BY-SA 3.0 ou 4.0: crédito ao autor, link e licença. Os [termos da API](https://stackexchange.com/legal/api-terms-of-use) **não foram lidos**: o site não abre para o Claude | **Ligada** só como ideia, com crédito e texto nosso |
+| Google Trends | [Reuso](https://support.google.com/trends/answer/4365538) permitido com citação; [RSS](https://support.google.com/trends/answer/3076011) é exportação oficial; o [robots.txt](https://trends.google.com/robots.txt) só fecha `/explore` | **Ligada**, só o RSS |
+| GDELT | Uso comercial livre com citação e link, segundo a busca; a [página oficial](https://www.gdeltproject.org/about.html) não abriu. A API pede um pedido a cada 5 segundos | **Desligada:** recusou 30 de 30 nos dois testes |
+| YouTube | [Política](https://developers.google.com/youtube/terms/developer-policies): proíbe criar métrica e manda apagar em 30 dias | **Ao lado**, em arquivo separado, apagado em 25 dias |
+| Sugestões do Google | [Aviso oficial](https://developers.google.com/search/blog/2015/07/update-on-autocomplete-api): API não publicada, com acesso não autorizado restringido em 2015 | **Não usar** |
+| Sugestões do DuckDuckGo | O [robots.txt](https://duckduckgo.com/robots.txt) fecha `/*?`, onde elas ficam | **Não usar** |
+| Sugestões do Brave, Ecosia, Qwant e Bing | [Brave](https://search.brave.com/robots.txt) fecha `/api`. [Ecosia](https://www.ecosia.org/robots.txt) fecha tudo, menos exceções. Qwant respondeu 403. O Bing não respondeu sugestões, e as [regras da API dele](https://learn.microsoft.com/en-us/bing/search-apis/bing-web-search/use-display-requirements) proíbem guardar | **Não usar** |
+
+### O que ele não sabe
+
+- Visita **não é busca** e mede o assunto, não a pergunta: "Lua" é muito vista, mas isso não prova interesse em "por que a Lua não cai".
+- A Wikipédia mede a língua portuguesa, não o Brasil. Só a lista do Brasil e o Google Trends são do país, e raramente trazem tema infantil.
+- Com poucas buscas em alta sobre curiosidades, o normal é ter duas fontes concordando, não três.
+- As visitas mudam devagar, então a lista muda pouco de um dia para o outro. O que entrou hoje aparece como **(novo)**.
+- Sem IA, ideia nova do Stack Exchange chega em inglês e espera alguém reescrever. Os fatos não foram conferidos.

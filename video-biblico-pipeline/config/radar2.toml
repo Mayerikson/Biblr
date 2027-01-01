@@ -5,7 +5,7 @@ dias = 7                     # janela atual; a comparação usa as 3 semanas ant
 paginas_lidas = 1200         # quantas das páginas mais vistas em português são examinadas por dia
 terco = 0.3334               # uma fonte "concorda" quando o tema está no terço de cima dela
 por_area = 3                 # no máximo três temas da mesma área entre os dez
-gdelt_temas = 15             # só os primeiros vão ao GDELT: ele aceita um pedido a cada 5 segundos
+gdelt_temas = 0              # GDELT desligado: recusou 30 de 30 pedidos nos dois testes de 01/01/2027. Para testar de novo: 15
 trends = ["BR", "PT", "US", "GB"]
 
 # Nunca entram, em nenhuma fonte. Vale para pergunta, artigo, descrição e busca em alta. \b nas pontas; radical com \w*
@@ -15,7 +15,7 @@ improprios = [
   "crim\\w*", "estupr\\w*", "rape[ds]?", "sequestr\\w*", "pris[ãa]o", "preso", "fac[çc][ãa]o", "terroris\\w*", "atentado\\w*", "massacre\\w*", "genoc[ií]d\\w*", "tortur\\w*", "abus\\w*", "viol[êe]n\\w*", "violen\\w*",
   "guerra\\w*", "wars?", "armas?", "guns?", "gunpowder", "bullets?", "bomb\\w*", "weapon\\w*", "nazi\\w*", "trag[ée]dia\\w*", "acidente\\w*", "naufr[áa]gio\\w*", "inc[êe]ndio\\w*", "crash\\w*",
   "drogas?", "drugs?", "coca[íi]na", "maconha", "cigar\\w*", "tabaco", "smok\\w*", "alco\\w*", "cerveja\\w*", "vinho\\w*", "beer", "wine", "vodka", "apostas?", "betting", "gambl\\w*", "jogo de azar", "addict\\w*",
-  "c[âa]ncer\\w*", "cancer", "HIV", "aids", "covid\\w*", "coronav[ií]rus", "sars\\w*", "vaccin\\w*", "vacina\\w*", "rabies", "poison\\w*", "veneno\\w*", "f[áa]rmaco", "medicament\\w*", "suffocat\\w*", "holding our breath", "poop\\w*", "pee", "pornogr\\w*",
+  "c[âa]ncer\\w*", "cancer", "HIV", "aids", "covid\\w*", "coronav[ií]rus", "sars\\w*", "vaccin\\w*", "vacina\\w*", "rabies", "s[íi]filis", "syphilis", "diseases?", "poison\\w*", "veneno\\w*", "f[áa]rmaco", "medicament\\w*", "suffocat\\w*", "holding our breath", "poop\\w*", "pee", "pornogr\\w*",
 ]
 # Temas já feitos ou no calendário (docs/produto/MVP11-CALENDARIO-TURMA-DO-POLVO.md). Todos os termos da lista precisam aparecer na pergunta.
 ja_feitos = [
