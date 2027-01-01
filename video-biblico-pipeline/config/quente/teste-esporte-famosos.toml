@@ -1,0 +1,14 @@
+# Canal INVENTADO, só para testar o modo quente em outro assunto. Não existe e não autoriza abrir canal nem publicar.
+quente = false
+nome = "Canal inventado: esporte e famosos"
+publico = "geral"
+idioma = "pt"
+paises = ["BR", "PT", "ES", "US"]
+modo = "quente"
+horas_para_publicar = 6      # inventado
+ja_feitos_do_radar2 = false
+
+[combina]
+esporte = 100
+famosos = 100
+entretenimento = 60
