@@ -78,16 +78,29 @@ Sai um rascunho com a folha, os quadros e a tabela por fonte. Uma fonte que cai 
 | Pixabay | `PIXABAY_API_KEY` | [Licença](https://pixabay.com/service/license-summary/) e [termos](https://pixabay.com/service/terms/), lidos em 31/12/2026: uso comercial dentro do nosso vídeo, sem crédito obrigatório; proibido distribuir o clipe solto ou copiar em massa. Quatro buscas por tema, até 40 vídeos abertos, resposta guardada por 24 horas |
 | Coverr, opcional | `COVERR_API_KEY` | Exige o crédito "Videos by Coverr". Nunca testado com chave |
 
+## Tema da semana
+
+Uma página só, trocada todo dia às 8h43: **FAZER, TESTAR e RESERVA**. Decisão do Founder, 01/01/2027: **tema quente sempre primeiro; sem quente que sirva ao canal, entram as ideias.**
+
+1. O que está em alta hoje e o modo quente respondeu "faça".
+2. As épocas de `config/epocas.toml`, da que vence antes: eclipse, volta às aulas, Páscoa. É o quente que dá para prever; a busca em alta só avisa quando já subiu.
+3. As ideias recomendadas do Radar 2. A RESERVA é sempre uma ideia que não envelhece.
+
+- **Prova em vídeo:** para cada tema, vídeos com 100 mil visualizações ou mais em canais de até 100 mil inscritos, em português, inglês e espanhol, pela API oficial. Os dois números vêm puros, lado a lado. **Não mudam a ordem**, porque a política da API proíbe nota própria e mistura com outra fonte. Quem lê e troca é uma pessoa ou o Claude.
+- **Onde fica:** rascunho "Tema da semana" em Releases do Biblr, visível só a quem tem acesso. Os números são trocados a cada rodada e nunca passam de 30 dias.
+- **Publicou uma época:** escrever `feito = true` nela. Ideia do Radar 2: `feito` no botão dele.
+- **Limites:** `preparo_dias` é suposição. A busca lê 50 vídeos por idioma e ainda traz assunto vizinho. Gasta até 40 das 100 buscas diárias.
+
 ## Modo quente
 
-Duas funções para qualquer assunto: **sugerir** até cinco temas em alta nos países do canal e **avaliar** um tema digitado. Sem IA, sem chave, sem custo e sem agenda. **Desligado em todos os canais.** O Radar 2 não muda.
+Duas funções para qualquer assunto: **sugerir** até cinco temas em alta nos países do canal e **avaliar** um tema digitado. Sem IA, sem chave, e sem custo. **Ligado na Turma do Polvo** pelo Founder em 01/01/2027, dentro do [tema da semana](#tema-da-semana); desligado nos outros. O Radar 2 não muda.
 
 **Como usar, depois do merge:** GitHub → Actions → **Radar, modo quente** → Run workflow. A resposta aparece na página da execução, que é pública, como o repositório.
 
 | Quero | canal | tema | ensaio |
 | --- | --- | --- | --- |
-| Ver o que está em alta | `turma-do-polvo` | Vazio | Marcar, enquanto estiver desligado |
-| Avaliar um tema | `turma-do-polvo` | O tema | Marcar, enquanto estiver desligado |
+| Ver o que está em alta | `turma-do-polvo` | Vazio | Não marcar |
+| Avaliar um tema | `turma-do-polvo` | O tema | Não marcar |
 
 **Ligar um canal:** na ficha dele, em `config/quente/`, trocar `quente = false` por `true`. Só com decisão do Founder. **Canal novo:** copiar uma ficha e mudar assuntos, público, idioma, países e modo.
 

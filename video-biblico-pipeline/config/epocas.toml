@@ -1,0 +1,27 @@
+# Épocas que a criança vive: o tema quente que dá para prever. O modo quente só vê o que já subiu; aqui o aviso chega antes.
+# A ordem é a do prazo. Depois de publicar, escreva feito = true. Fatos do roteiro ainda precisam de duas fontes.
+preparo_dias = 5        # suposição: tempo para fazer e agendar o vídeo. Época com menos prazo que isso sai da página
+poucas = 3              # avisa quando restarem menos épocas à frente
+
+[turma-do-polvo]
+epocas = [
+  { nome = "Eclipse do Sol em boa parte do Brasil", avisar = 2026-12-23, limite = 2027-02-06, tema = "Por que o Sol some no meio do dia?", en = "solar eclipse for kids", es = "eclipse solar para niños", pt = "eclipse solar para crianças", cuidado = "Dizer, na fala e na tela, que não se olha para o Sol sem proteção própria. Publicar alguns dias antes" },
+  { nome = "Volta às aulas", avisar = 2027-01-08, limite = 2027-02-15, tema = "Por que dá tanto sono de manhã?", pt = "por que sentimos sono para crianças", en = "why do we sleep for kids", es = "por qué dormimos para niños", cuidado = "O dia muda por estado e escola" },
+  { nome = "Verão e praia", avisar = 2026-12-21, limite = 2027-02-28, tema = "Por que a areia da praia queima o pé e a água não?", pt = "por que a areia esquenta para crianças", en = "why is sand hot for kids", es = "por qué la arena quema para niños" },
+  { nome = "Dia da Água", avisar = 2027-02-20, limite = 2027-03-22, tema = "De onde vem a água da torneira?", pt = "de onde vem a água da torneira para crianças", en = "where does tap water come from for kids", es = "de dónde viene el agua para niños" },
+  { nome = "Páscoa", avisar = 2027-02-25, limite = 2027-03-28, tema = "Por que o chocolate derrete na mão?", pt = "como é feito o chocolate para crianças", en = "how chocolate is made for kids", es = "cómo se hace el chocolate para niños" },
+  { nome = "Festa junina", avisar = 2027-05-20, limite = 2027-06-24, tema = "Por que o milho vira pipoca?", pt = "como o milho vira pipoca para crianças", en = "why does popcorn pop for kids", es = "por qué explotan las palomitas para niños" },
+  { nome = "Começo do inverno", avisar = 2027-05-25, limite = 2027-07-10, tema = "Por que sai fumacinha da boca no frio?", pt = "por que sai fumaça da boca no frio", en = "why can you see your breath for kids", es = "por qué sale vapor de la boca para niños" },
+  { nome = "Copa do Mundo feminina no Brasil", avisar = 2027-05-25, limite = 2027-07-20, tema = "Por que a bola faz curva no ar?", pt = "por que a bola faz curva para crianças", en = "why does a soccer ball curve for kids", es = "por qué la pelota hace curva para niños", cuidado = "Sem marca, escudo, mascote, lance ou jogadora real" },
+  { nome = "Começo da primavera", avisar = 2027-08-25, limite = 2027-09-30, tema = "Por que as flores têm cheiro?", pt = "por que as flores têm cheiro para crianças", en = "why do flowers smell for kids", es = "por qué huelen las flores para niños" },
+  { nome = "Dia das Crianças", avisar = 2027-09-10, limite = 2027-10-12, tema = "Por que a gente ri com cócegas?", pt = "por que sentimos cócegas para crianças", en = "why are we ticklish for kids", es = "por qué tenemos cosquillas para niños" },
+]
+
+[videos]                # prova em vídeo, pela API oficial. O número vem puro: sem nota, sem conta e sem mexer na ordem dos temas
+por_busca = 50
+dias = 1095
+minimo_visualizacoes = 100000
+maximo_inscritos = 100000
+mostrar = 3
+max_buscas = 40         # a cota do dia é de 100 buscas, dividida com os outros radares
+dias_de_guarda = 25     # o YouTube manda apagar ou renovar em até 30

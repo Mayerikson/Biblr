@@ -68,10 +68,10 @@ def go(tmp_path, canal, theme=None, rows=(("lotofacil", "Resultado da loteria", 
     return data, quente.page_md(regras, data)
 
 
-def test_toda_ficha_e_valida_e_nasce_desligada(tmp_path):
+def test_so_a_turma_do_polvo_esta_ligada(tmp_path):      # ligada pelo Founder em 01/01/2027
     for file in (ROOT / "config" / "quente").glob("*.toml"):
-        assert quente.load(file.stem)[1]["quente"] is False
-    assert quente.main(["--canal", POLVO, "--saida", str(tmp_path / "a"), "--confirm-network"]) == 2
+        assert quente.load(file.stem)[1]["quente"] is (file.stem == POLVO)
+    assert quente.main(["--canal", ESPORTE, "--saida", str(tmp_path / "a"), "--confirm-network"]) == 2
     assert not (tmp_path / "a").exists()
     for name in ("../radar2", "nao-existe"):
         with pytest.raises(ValueError):
