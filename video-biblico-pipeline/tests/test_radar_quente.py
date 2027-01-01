@@ -144,6 +144,15 @@ def test_manchete_sozinha_nao_basta(tmp_path):
     assert data["temas"][0]["resposta"] == "espere" and "só as manchetes" in text
 
 
+def test_categoria_solta_nao_define_o_assunto():
+    """Erro do segundo ensaio: "supermarket" virou tecnologia."""
+    regras, _ = quente.load(POLVO)
+    page = {"artigo": "Supermarket", "descricao": "self-service shop", "categorias": ["Technology in society", "Retail formats"]}
+    assert quente.page_area(regras, page) is None
+    assert quente.page_area(regras, page | {"categorias": ["Futebolistas de Portugal", "Treinadores do FC Porto"]}) == "esporte"
+    assert quente.page_area(regras, None) is None
+
+
 def test_dia_sem_tema_diz_que_nao_tem_e_queda_diz_que_nao_sabe(tmp_path):
     assert "**Hoje não tem.**" in go(tmp_path, ESPORTE)[1]
     assert "Não sei se hoje tem" in go(tmp_path, ESPORTE, down=("trends",))[1]

@@ -23,22 +23,22 @@ Uma página com poucos temas, o motivo de cada um e a prova. Ele escolhe um e o 
 
 ## Regra do Founder, 01/01/2027: o canal decide o modo
 
-O radar atende **qualquer assunto**, não só animais. Cada canal diz do que precisa. **Só registro: nada abaixo autoriza construir, abrir canal, gastar ou publicar.**
+O radar atende **qualquer assunto**, não só animais. Cada canal diz do que precisa. **Nada abaixo autoriza abrir canal, gastar ou publicar.** Em nova decisão, no mesmo dia, o Founder mandou construir o modo quente como função desligada por canal.
 
 | Modo | Para quê | Situação |
 | --- | --- | --- |
 | **Planejamento** | Temas que servem em qualquer época, uma página por semana | Funciona na Turma do Polvo, com o [Radar 2](../temas-e-fontes/RADAR.md#radar-2) |
-| **Quente** | Ler o que está em alta ao longo do dia e avisar "faça hoje", com o motivo | Não existe. Construir só quando houver um canal que precise dele, como esporte, e o Founder mandar |
-| **Os dois** | Planejamento, com aviso extra quando algo do assunto do canal estourar | Não existe |
+| **Quente** | Ler o que está em alta ao longo do dia e avisar "faça hoje", com o motivo | [Construído](../temas-e-fontes/RADAR.md#modo-quente) e **desligado** em todos os canais. Roda só no botão, não ao longo do dia |
+| **Os dois** | Planejamento, com aviso extra quando algo do assunto do canal estourar | A ficha aceita; o aviso automático não existe |
 
-- **Ficha de cada canal:** assunto, público, idioma, países que observa e modo. Canal novo é ficha nova, sem refazer o radar. Ponto de partida: os blocos `[assuntos]` de `config/radar2.toml`, onde esporte já está preparado e desligado.
+- **Ficha de cada canal:** assunto, público, idioma, países que observa e modo. Canal novo é ficha nova, sem refazer o radar. No modo quente, a ficha fica em `config/quente/`; no Radar 2, nos blocos `[assuntos]` de `config/radar2.toml`.
 - **Dia sem tema bom:** o modo quente diz "hoje não tem". Não força tema fraco nem fora do assunto do canal.
 - **Descanso de 90 dias:** serve para não repetir tema. Não é a data de fazer o vídeo.
 
 Pedidos para todos os canais, **mais adiante**:
 
 1. Comparar países em qualquer assunto, para trazer tema de fora ao Brasil e levar o daqui. O radar de 12 países só compara 30 animais. Produzir em outro idioma depende do MVP8.
-2. Avaliar um tema do Founder e responder "faça", "espere" ou "não faça", com o motivo. A tarefa 2 tentou a parte das filmagens e não passou com IA.
+2. Avaliar um tema do Founder e responder "faça", "espere" ou "não faça", com o motivo. **Feito no modo quente**, sem conferir filmagem: a tarefa 2 tentou essa parte e não passou com IA.
 3. Aprender com os números do canal (tarefa 4).
 4. Criar perguntas novas sem depender só da lista já escrita, que dá umas dez semanas.
 5. Alertas do Google para assuntos já escolhidos. O leitor existe ([Alert Intelligence](../temas-e-fontes/ALERT-INTELLIGENCE-V1.md)), é manual e não está ligado ao radar.

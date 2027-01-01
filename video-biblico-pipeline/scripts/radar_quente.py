@@ -62,11 +62,16 @@ def words(patterns: list[str]) -> re.Pattern:
     return re.compile(r"(?<!\w)(?:" + "|".join(patterns) + r")(?!\w)", re.I)
 
 
-def area_of(regras: dict, text: str) -> str | None:
-    """A área com mais palavras diferentes no texto. Nenhuma palavra: não sei."""
+def area_of(regras: dict, text: str, least: int = 1) -> str | None:
+    """A área com mais palavras diferentes no texto. Menos que o mínimo: não sei."""
     count = {key: len({m.casefold() for m in area["_palavras"].findall(text)}) for key, area in regras["areas"].items()}
     top = max(count, key=count.get)
-    return top if count[top] else None
+    return top if count[top] >= least else None
+
+
+def page_area(regras: dict, page: dict | None) -> str | None:
+    """Nome e descrição do artigo mandam. As categorias só valem com duas palavras: "supermercado" está em "invenções americanas" e não é tecnologia."""
+    return page and (area_of(regras, f"{page['artigo']} . {page['descricao']}") or area_of(regras, " . ".join(page["categorias"]), 2))
 
 
 def main_words(text: str) -> set[str]:
@@ -192,8 +197,7 @@ def started(hits: list[dict], now: datetime) -> float:
 def judge(regras: dict, ficha: dict, source, theme: str, page: dict | None, hits: list[dict], now: datetime) -> dict:
     """Nota, partes, prazo, resposta e motivo de um tema. As regras de recusa valem mais que a conta."""
     heads = " . ".join(n["title"] for h in hits for n in h["news"])
-    about = " . ".join([page["artigo"], page["descricao"], *page["categorias"]]) if page else ""
-    own, press, wiki = area_of(regras, theme), area_of(regras, heads), area_of(regras, about)
+    own, press, wiki = area_of(regras, theme), area_of(regras, heads), page_area(regras, page)
     # Manchete sozinha engana: "globo" trouxe notícia de futebol e a foto de família de uma atriz virou "feriado".
     sure = own or wiki or (press if not page and ficha["publico"] == "geral" else None)
     readings = {a for a in (own, press, wiki) if a} if sure else set()
@@ -297,7 +301,7 @@ def suggest(regras: dict, ficha: dict, source, raw: dict, now: datetime) -> tupl
     grown = jumps(regras, ficha, source, now)
     for lang in sorted({g["idioma"] for g in grown}):
         pages = look(source, lang, list(dict.fromkeys(g["titulo"] for g in grown if g["idioma"] == lang)))
-        good = [p for p in pages.values() if (a := area_of(regras, " . ".join([p["artigo"], p["descricao"], *p["categorias"]]))) and ficha["combina"].get(a, 0) > 30]
+        good = [p for p in pages.values() if (a := page_area(regras, p)) and ficha["combina"].get(a, 0) > 30]
         todo += [(radar2.plain(p["artigo"]), p, same(p["artigo"], lists)) for p in good[:20]]
     rows, used = [], set()
     for row in sorted((judge(regras, ficha, source, *item, now) for item in todo), key=lambda r: (-(r["nota"] or 0), r["tema"])):

@@ -94,7 +94,7 @@ nome = "tecnologia"
 dura = "sempre"
 seguro = 80
 aviso = "marca de terceiros"
-palavras = ["tecnol[óo]g\\w*", "technolog\\w*", "rob[ôo]s?", "robots?", "robotics", "software", "intelig[êe]ncia artificial", "artificial intelligence", "smartphones?", "invent(?:os|ions?|ores)", "inven[çc]\\w*"]
+palavras = ["tecnol[óo]g\\w*", "technolog\\w*", "rob[ôo]s?", "robots?", "robotics", "software", "intelig[êe]ncia artificial", "artificial intelligence", "smartphones?"]
 
 [areas.datas]
 nome = "feriados e festas"

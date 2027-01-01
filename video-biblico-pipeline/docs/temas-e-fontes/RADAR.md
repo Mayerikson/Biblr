@@ -78,6 +78,46 @@ Sai um rascunho com a folha, os quadros e a tabela por fonte. Uma fonte que cai 
 | Pixabay | `PIXABAY_API_KEY` | [Licença](https://pixabay.com/service/license-summary/) e [termos](https://pixabay.com/service/terms/), lidos em 31/12/2026: uso comercial dentro do nosso vídeo, sem crédito obrigatório; proibido distribuir o clipe solto ou copiar em massa. Quatro buscas por tema, até 40 vídeos abertos, resposta guardada por 24 horas |
 | Coverr, opcional | `COVERR_API_KEY` | Exige o crédito "Videos by Coverr". Nunca testado com chave |
 
+## Modo quente
+
+Duas funções para qualquer assunto: **sugerir** até cinco temas em alta nos países do canal e **avaliar** um tema digitado. Sem IA, sem chave, sem custo e sem agenda. **Desligado em todos os canais.** O Radar 2 não muda.
+
+**Como usar, depois do merge:** GitHub → Actions → **Radar, modo quente** → Run workflow. A resposta aparece na página da execução, que é pública, como o repositório.
+
+| Quero | canal | tema | ensaio |
+| --- | --- | --- | --- |
+| Ver o que está em alta | `turma-do-polvo` | Vazio | Marcar, enquanto estiver desligado |
+| Avaliar um tema | `turma-do-polvo` | O tema | Marcar, enquanto estiver desligado |
+
+**Ligar um canal:** na ficha dele, em `config/quente/`, trocar `quente = false` por `true`. Só com decisão do Founder. **Canal novo:** copiar uma ficha e mudar assuntos, público, idioma, países e modo.
+
+### A nota
+
+Vai de 0 a 100 e é **estimativa**. Os pesos e os cortes, em `config/quente.toml`, são proposta: nenhum vídeo publicado os testou.
+
+| Parte | Peso | De onde vem |
+| --- | --- | --- |
+| Interesse subindo | 35 | Estar nas buscas em alta do Google vale de 80 a 100. Na Wikipédia, 50 é estável, 75 é o dobro e 25 é a metade: três dias contra os nove anteriores. Vale o maior |
+| Combina com o canal | 30 | A área do tema, reconhecida por palavras, e a nota dela na ficha |
+| Dá tempo | 15 | Horas que o canal leva contra quanto o tema dura: um dia, uma semana ou qualquer época |
+| É seguro | 20 | Nota da área e palavras proibidas ou delicadas no tema, no artigo e nas notícias |
+
+- **Sem dado:** aparece "não sei", a parte sai da conta e a página diz quantas das quatro foram medidas. Sem saber se combina ou se é seguro, a nota inteira é "não sei" e a resposta é "espere".
+- **Recusa vale mais que a conta:** impróprio para criança, já feito, fora do canal ou sem tempo é sempre "não faça", com nota de no máximo 30.
+- **Faça:** 70 ou mais. **Não faça:** abaixo de 45. No meio, espere. Canal de modo quente espera enquanto o interesse não estiver subindo.
+- **Só sugere** o que é "faça" e está subindo. Sem nenhum, diz "hoje não tem". Se uma fonte caiu e nada passou, diz que não sabe.
+
+### O que ele não sabe
+
+- O Google entrega só dez buscas por país, sobretudo futebol, política e famosos. Portugal não tem a lista da Wikipédia.
+- A Wikipédia chega com dois dias de atraso. Notícia que só ela viu fica em "espere".
+- Reconhece a área por palavras. Assunto fora da lista vira "não sei", e palavra de dois sentidos pode enganar.
+- Não conhece datas futuras, como a do próximo eclipse, nem confere fatos ou filmagem.
+- Sugere a busca em alta, como "al ahly x petrojet", e não uma pergunta pronta.
+- O tempo que cada canal leva é suposição escrita na ficha.
+
+Fontes: Google Trends e Wikimedia, com as regras já lidas na [tabela do Radar 2](#regras-de-cada-fonte-lidas-em-01012027). As manchetes servem só para entender o assunto; a página mostra o link e o nome do veículo. Nada do YouTube entra.
+
 ## Radar 2
 
 Toda segunda, dez perguntas novas para crianças de 6 a 9 anos, com o sinal medido e a fonte de cada uma, e três recomendadas. **Sem veto, a primeira é o próximo tema.** Sem IA, sem chave e sem custo. O radar semanal por países continua igual.
