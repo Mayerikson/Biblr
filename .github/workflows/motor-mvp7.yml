@@ -10,7 +10,7 @@ name: Motor MVP 7
 on:
   workflow_dispatch:
     inputs:
-      etapa: {description: "previa: ver o caminho. storyboard: ver todas as cenas. trocar: mudar só as cenas ruins da folha. lista: folha com filmagens já escolhidas. video: aprovar a folha e produzir. criticar: conferir uma folha ou um vídeo", type: choice, options: [previa, storyboard, trocar, lista, video, criticar], default: previa}
+      etapa: {description: "previa: ver o caminho. storyboard: ver todas as cenas. trocar: mudar só as cenas ruins da folha. lista: folha com filmagens já escolhidas. roteiros: três roteiros do modelo grátis, sem vídeo. video: aprovar a folha e produzir. criticar: conferir uma folha ou um vídeo", type: choice, options: [previa, storyboard, trocar, lista, roteiros, video, criticar], default: previa}
       tema: {description: "Tema do vídeo, em uma frase (só na prévia)", default: "Por que o polvo tem três corações?"}
       origem: {description: "Número da execução anterior (storyboard, trocar, video e criticar)", default: ""}
       cenas: {description: "Números das cenas a trocar, com vírgula. Exemplo: 3, 7, 12 (só em trocar)", default: ""}
@@ -149,6 +149,26 @@ jobs:
           cat pasta/resumo.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: {name: storyboard, path: video-biblico-pipeline/pasta, retention-days: 30}
+
+  roteiros:
+    name: Três roteiros do modelo grátis
+    if: inputs.etapa == 'roteiros'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: bash scripts/studio-setup.sh base llm
+        env: {OLLAMA_CONTEXT_LENGTH: "8192"}
+      - env: {PLANO: "${{ inputs.plano }}"}
+        run: |
+          [[ "$PLANO" =~ ^[a-z0-9-]+$ ]] || { echo "::error::Nome de plano inválido."; exit 1; }
+          python scripts/teste_roteiro.py "docs/mvp7/provas/$PLANO-para-o-gemma.json" pasta
+          cat pasta/roteiros.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: roteiros, path: video-biblico-pipeline/pasta, retention-days: 30}
 
   lista:
     name: Folha com a lista pronta

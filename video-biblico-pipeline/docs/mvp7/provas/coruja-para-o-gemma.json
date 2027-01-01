@@ -1,0 +1,226 @@
+{
+ "pergunta": "Por que a coruja gira tanto a cabeça?",
+ "lista": "docs/produto/filmagens/coruja.json",
+ "descrito_por": "Claude, olhando os quadros; só o que aparece, sem frase de roteiro",
+ "fatos": [
+  {
+   "id": 1,
+   "fato": "Algumas corujas giram a cabeça 270 graus, três quartos de volta, para cada lado; é mais que o dobro do que uma pessoa consegue.",
+   "fonte": "Ask Dr. Universe, Washington State University, 30/11/2018",
+   "url": "https://askdruniverse.wsu.edu/2018/11/30/3388/",
+   "trecho": "Meanwhile, some owls can actually turn their heads 270 degrees to the left of the right. That’s more than twice what a human can do.",
+   "confirma": "https://www.livescience.com/26771-how-owls-rotate-heads.html",
+   "lido_em": "2027-01-01"
+  },
+  {
+   "id": 2,
+   "fato": "Os olhos da coruja ficam na frente da cabeça.",
+   "fonte": "Ask Dr. Universe, Washington State University, 30/11/2018",
+   "url": "https://askdruniverse.wsu.edu/2018/11/30/3388/",
+   "trecho": "They also have eyes that are positioned on the front of their heads like a lot of their fellow predators.",
+   "lido_em": "2027-01-01"
+  },
+  {
+   "id": 3,
+   "fato": "A coruja quase não mexe os olhos; por isso precisa girar a cabeça.",
+   "fonte": "Live Science, 31/01/2013, com o autor do estudo da Johns Hopkins",
+   "url": "https://www.livescience.com/26771-how-owls-rotate-heads.html",
+   "trecho": "But unlike humans, who have roughly spherical eyes, owls cannot move them about easily, so they have to rotate their heads.",
+   "confirma": "https://askdruniverse.wsu.edu/2018/11/30/3388/",
+   "lido_em": "2027-01-01"
+  }
+ ],
+ "fato_da_resposta": 3,
+ "sinal_da_resposta": "olhos?\\b.*\\b(nao|quase|mal|fixos?|presos?|parados?)\\b.*\\b(mex\\w*|mov\\w*|gir\\w*)|olhos? (sao |ficam )?(fixos?|presos?)",
+ "fora_dos_fatos": [
+  "vertebra",
+  "osso",
+  "arteria",
+  "sangue",
+  "veia",
+  "caca",
+  "presas",
+  "predador",
+  "noturn",
+  "ouvido",
+  "audicao",
+  "evolu",
+  "tubo",
+  "telescop",
+  "360",
+  "volta completa",
+  "volta inteira",
+  "no escuro",
+  "sobreviv"
+ ],
+ "filmagens": [
+  {
+   "id": 1,
+   "especie": "jacurutu",
+   "aparece": "Coruja escura, com duas pontas de penas na cabeça, contra um céu cinza. Começa de frente e vira o rosto para o lado.",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Great_Horned_Owl_(24051554760).webm"
+  },
+  {
+   "id": 2,
+   "especie": "corujão",
+   "aparece": "Coruja grande pousa de asas abertas na luva de uma mulher, num campo. Já pousada, vira a cabeça para trás e volta.",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Eagle_owl_landing_on_a_falconry_glove.webm"
+  },
+  {
+   "id": 3,
+   "especie": "jacurutu",
+   "aparece": "Filhote peludo num galho. Olha para a câmera, vira a cabeça aos poucos e termina mostrando só a nuca.",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Great_horned_owl_(Bubo_virginianus)_fledgling.webm"
+  },
+  {
+   "id": 4,
+   "especie": "corujão",
+   "aparece": "Coruja inteira num galho, na frente de folhas verdes. Alisa as penas do peito com o bico e balança o corpo.",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Eagle_Owl-_chicks_and_adult_bird_-_Uhu-_Jungv%C3%B6gel_und_Elterntier.webm"
+  },
+  {
+   "id": 5,
+   "especie": "jacurutu",
+   "aparece": "Filhote entre galhos. Olha para a câmera e vira a cabeça para o lado. Depois, rosto bem de perto, piscando os olhos amarelos.",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Great_Horned_Owl_(juvenile)_San_Pablo_Bay_National_Wildlife_Refuge.webm"
+  },
+  {
+   "id": 6,
+   "especie": "coruja-do-mato",
+   "aparece": "Coruja marrom inteira, com os pés parados numa madeira. A cabeça vira para a câmera e depois para o outro lado.",
+   "pagina": "https://archive.org/details/Flickr-5674769817"
+  },
+  {
+   "id": 7,
+   "especie": "corujão",
+   "aparece": "Coruja clara, bem de perto, fundo escuro. Começa de costas, vira e encara a câmera com dois olhos laranja grandes.",
+   "pagina": "https://pixabay.com/videos/id-18244/"
+  },
+  {
+   "id": 8,
+   "especie": "coruja-das-neves",
+   "aparece": "Coruja branca com manchas pretas, de costas para a câmera. Vira a cabeça até o rosto sumir e depois volta.",
+   "pagina": "https://pixabay.com/videos/id-81032/"
+  },
+  {
+   "id": 9,
+   "especie": "coruja-das-neves",
+   "aparece": "Coruja branca com manchas, de frente, fundo escuro. Vira o rosto para um lado, para trás e volta; os olhos quase fechados.",
+   "pagina": "https://pixabay.com/videos/id-102626/"
+  },
+  {
+   "id": 10,
+   "especie": "coruja-das-neves",
+   "aparece": "Coruja branca bem de perto, com olhos amarelos arregalados. Fica de frente e depois vira a cabeça para o lado.",
+   "pagina": "https://pixabay.com/videos/id-107839/"
+  },
+  {
+   "id": 11,
+   "especie": "buraqueira",
+   "aparece": "Coruja pequena de costas, na grama verde. A cabeça vira para trás e ela encara a câmera com olhos amarelos.",
+   "pagina": "https://pixabay.com/videos/id-154710/"
+  },
+  {
+   "id": 12,
+   "especie": "buraqueira",
+   "aparece": "Coruja pequena de frente, fundo cor de terra. Encara a câmera quase parada e, no fim, vira a cabeça para o lado.",
+   "pagina": "https://pixabay.com/videos/id-80290/"
+  },
+  {
+   "id": 13,
+   "especie": "corujão",
+   "aparece": "Coruja com pontas de penas na cabeça e olhos laranja escuros, fundo preto. Fica olhando parada e depois vira a cabeça inteira.",
+   "pagina": "https://pixabay.com/videos/id-116657/"
+  },
+  {
+   "id": 14,
+   "especie": "corujão",
+   "aparece": "Coruja com pontas de penas na cabeça, bem de perto. Encara a câmera com olhos laranja, pisca e vira a cabeça para o lado.",
+   "pagina": "https://pixabay.com/videos/id-80954/"
+  },
+  {
+   "id": 15,
+   "especie": "coruja-uralense",
+   "aparece": "Coruja cinza de bico laranja e olhos pretos. Começa de costas, vira para a câmera e volta a ficar de costas.",
+   "pagina": "https://pixabay.com/videos/id-80153/"
+  },
+  {
+   "id": 16,
+   "especie": "corujão",
+   "aparece": "Coruja com pontas de penas na cabeça. Começa de lado, vira até mostrar só a nuca e volta.",
+   "pagina": "https://pixabay.com/videos/id-80154/"
+  },
+  {
+   "id": 17,
+   "especie": "coruja-das-neves",
+   "aparece": "Coruja branca de lado, com o bico aberto. Vira a cabeça para longe da câmera e fica olhando para trás.",
+   "pagina": "https://pixabay.com/videos/id-50660/"
+  },
+  {
+   "id": 18,
+   "especie": "coruja-cinzenta",
+   "aparece": "Rosto redondo e cinza enche a tela. Começa de lado, vira para a câmera e abre um olho amarelo.",
+   "pagina": "https://pixabay.com/videos/id-49532/"
+  },
+  {
+   "id": 19,
+   "especie": "buraqueira",
+   "aparece": "Rosto enche a tela, com dois olhos amarelos. Encara a câmera, vira a cabeça para o lado, pisca e volta.",
+   "pagina": "https://pixabay.com/videos/id-155754/"
+  },
+  {
+   "id": 20,
+   "especie": "corujão",
+   "aparece": "Coruja inteira na luva de um tratador, com árvores atrás. Olha para o lado e, de repente, vira a cabeça para a câmera.",
+   "pagina": "https://pixabay.com/videos/id-26934/"
+  },
+  {
+   "id": 21,
+   "especie": "coruja-do-mato",
+   "aparece": "Coruja marrom inteira numa cerca de madeira. Vira a cabeça para a câmera, para baixo e para trás.",
+   "pagina": "https://pixabay.com/videos/id-179723/"
+  },
+  {
+   "id": 22,
+   "especie": "corujão",
+   "aparece": "Coruja abaixada num tronco com neve. Levanta a cabeça devagar.",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Eurasian_eagle-owl_on_a_snowy_log_at_Asahiyama_Zoo,_Asahikawa,_Japan.webm"
+  },
+  {
+   "id": 23,
+   "especie": "caburé",
+   "aparece": "Coruja muito pequena pousada na cabeça de uma coruja de mentira. Vira a cabeça para os lados.",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Eurasian_pygmy_owl_(Glaucidium_passerinum)_calling.webm"
+  },
+  {
+   "id": 24,
+   "especie": "caburé",
+   "aparece": "Coruja pequena e redonda num galho sem folhas, céu claro. Vira a cabeça para os dois lados.",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Eurasian_pygmy_owl_(Glaucidium_passerinum)_in_Slovakia.webm"
+  },
+  {
+   "id": 25,
+   "especie": "corujão",
+   "aparece": "Duas corujas lado a lado num telhado vermelho. A da direita vira a cabeça.",
+   "pagina": "https://commons.wikimedia.org/wiki/File:2025-09-20-vdk-skt-owls-135358.webm"
+  },
+  {
+   "id": 26,
+   "especie": "coruja-uralense",
+   "aparece": "Coruja cinza de bico laranja, ao lado de um pinheiro. Vira o rosto para a câmera e fica quase parada.",
+   "pagina": "https://pixabay.com/videos/id-161402/"
+  },
+  {
+   "id": 27,
+   "especie": "suindara",
+   "aparece": "Coruja de rosto branco em forma de coração, atrás de um galho, fundo escuro. Vira um pouco a cabeça.",
+   "pagina": "https://pixabay.com/videos/id-134476/"
+  },
+  {
+   "id": 28,
+   "especie": "coruja-das-neves",
+   "aparece": "Coruja branca num galho, com fundo azul. Vira rápido a cabeça e fica olhando para o lado, com um olho amarelo à vista.",
+   "pagina": "https://pixabay.com/videos/id-146699/"
+  }
+ ]
+}
