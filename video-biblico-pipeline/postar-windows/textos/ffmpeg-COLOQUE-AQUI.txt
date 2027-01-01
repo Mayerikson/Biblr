@@ -1,0 +1,1 @@
+Se o ABRIR.bat disser que falta o FFmpeg, copie para esta pasta a pasta do FFmpeg já extraída.
