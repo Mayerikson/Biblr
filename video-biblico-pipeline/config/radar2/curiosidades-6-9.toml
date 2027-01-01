@@ -85,11 +85,12 @@ perguntas = [
 ]
 
 # Modelos: transformam uma página muito vista em português numa pergunta, sem IA. Só entra a página cuja descrição casa com "quando".
-# {o} = "a onça", {do} = "da onça", {O} = "A onça". O que não casa com nenhum modelo fica de fora.
+# {o} = "a onça", {do} = "da onça", {O} = "A onça". "minuscula" troca a primeira letra do nome, para substantivo comum. O que não casa com nenhum modelo fica de fora.
 
 [[modelos]]
 quando = 'bandeira (nacional|oficial)'
 pergunta = "Por que {o} tem essas cores?"
+minuscula = true
 area = "terra"
 clique = "Já pintou essa bandeira na escola"
 
@@ -120,12 +121,14 @@ clique = "Viagem de astronauta na imaginação"
 [[modelos]]
 quando = '^([óo]rg[ãa]o|m[úu]sculo|osso|parte do corpo)'
 pergunta = "Para que serve {o}?"
+minuscula = true
 area = "corpo"
 clique = "É uma parte dela mesma"
 
 [[modelos]]
 quando = '^(fruta|fruto|doce|alimento|sobremesa|prato|p[ãa]o|bolo|biscoito|queijo)'
 pergunta = "Quem inventou {o}?"
+minuscula = true
 area = "comida"
 clique = "Comida gostosa tem história"
 
@@ -138,11 +141,13 @@ clique = "Mistura o banho de casa com o espaço"
 [[modelos]]
 quando = '(tipo de c[óo]digo de barras)'
 pergunta = "Como o celular entende {o}?"
+minuscula = true
 area = "coisas"
 clique = "Vê esses quadradinhos em todo lugar"
 
 [[modelos]]
 quando = '^(brinquedo|jogo de tabuleiro|brincadeira)'
 pergunta = "Quem inventou {o}?"
+minuscula = true
 area = "coisas"
 clique = "Já brincou e nunca perguntou"

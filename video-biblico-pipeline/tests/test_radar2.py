@@ -46,7 +46,7 @@ class Web:
             row = lambda i, title, **k: {"question_id": i, "title": title, "score": 9, "view_count": 1000 + i % 997, "creation_date": 1500000000, "content_license": "CC BY-SA 4.0", "owner": {"display_name": "Ana | @dev"}} | k
             ids = part.path.split("/")[-1]
             return {"items": [row(int(i), "Original") for i in ids.split(";")] if ids != "questions" else
-                    [row(1, "Why do [cats] sneeze | a lot?"), row(2, "Why do people die?"), row(3, "Compute $x$"), row(4, "Why is mud brown?", score=1)]}
+                    [row(1, "Why do [dogs] sneeze | a lot?"), row(2, "Why do people die?"), row(3, "Compute $x$"), row(4, "Why is mud brown?", score=1)]}
         raise AssertionError(url)
 
     def fetch(self, url):
@@ -93,8 +93,19 @@ def test_popular_portuguese_page_becomes_a_question_with_the_right_article():
     web = source(Web())
     known = radar2.describe(web, list(PAGES))
     topics, out = radar2.discover(cfg, cfg["assuntos"][KEY], web, list(PAGES), known)
-    assert [t["pergunta"] for t in topics] == ["Por que a Bandeira do Brasil tem essas cores?", "Como é um dia na vida do Cane corso?"]
+    assert [t["pergunta"] for t in topics] == ["Por que a bandeira do Brasil tem essas cores?", "Como é um dia na vida do Cane corso?"]
     assert out == {"impróprio, crime ou morte": 3, "não vira pergunta infantil": 1}
+
+
+def test_portuguese_is_right_or_the_topic_is_left_out():
+    assert [radar2.gender(n, f) for n, f in (("Natal", "Natal ou Dia de Natal é"), ("Estação Espacial Internacional", ""), ("Código QR", "Código QR (sigla"), ("El Niño", "O El Niño é"), ("Halloween", ""))] == ["o", "a", "o", "o", None]
+    assert radar2.phrase("Como se toma banho {no}?", "Estação Espacial Internacional", "a") == "Como se toma banho na Estação Espacial Internacional?"
+
+
+def test_new_ideas_skip_jargon():
+    good = ["Why can horsehair worms untie themselves?", "Do fish ever get thirsty in the sea?"]
+    bad = ["How much ΔΔG can a single methyl offer at most?", "What is the term for the study of archaea?", "Is spatial-temporal clustering appropriate for earthquake analysis?", "Why did NASA stop?"]
+    assert all(map(radar2.simple, good)) and not any(map(radar2.simple, bad))
 
 
 @pytest.mark.parametrize("host,name", [("wikimedia.org", "wikipedia"), ("api.stackexchange.com", "stackexchange")])
@@ -150,7 +161,7 @@ def test_new_marks_only_with_a_previous_page(tmp_path):
 
 def test_third_party_text_is_cleaned(tmp_path):
     fresh = run(tmp_path)["ideias_novas"]
-    assert fresh and {q["titulo"] for q in fresh} == {"Why do cats sneeze a lot?"} and fresh[0]["autor"] == "Ana dev"
+    assert fresh and {q["titulo"] for q in fresh} == {"Why do dogs sneeze a lot?"} and fresh[0]["autor"] == "Ana dev"
 
 
 def test_waits_on_rate_limit_then_gives_up_and_opens_gzip():

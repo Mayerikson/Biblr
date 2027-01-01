@@ -81,17 +81,15 @@ class Patient:
         self.inner, self.sleep, self.budget = inner or market.SafeWebFetcher(timeout=40, max_bytes=2 * 1024 * 1024), sleep, budget
 
     def fetch(self, url: str):
-        for _ in range(4):
+        for left in reversed(range(1 if HOSTS.get(urlsplit(url).hostname) == "gdelt" else 4)):   # a fonte em teste não faz as outras esperarem
             try:
                 found = self.inner.fetch(url)
                 break
             except (ValueError, OSError) as exc:
-                if not re.search(r"HTTP (429|503)|TIMEOUT|NETWORK", str(exc)) or self.budget < 61:
-                    raise
+                if not left or not re.search(r"HTTP (429|503)|TIMEOUT|NETWORK", str(exc)) or self.budget < 61:
+                    raise   # o gravador para a fonte que recusa
                 self.budget -= 61
                 self.sleep(61)   # os limites são por minuto
-        else:
-            raise market.ResearchDiscoveryError("sem resposta depois de quatro tentativas")
         data = gzip.decompress(found.data) if found.data[:2] == b"\x1f\x8b" else found.data
         return market.FetchResult(found.url, found.content_type, data)
 
@@ -151,10 +149,17 @@ def plain(title: str) -> str:
     return re.sub(r"\s*\(.*?\)$", "", title)
 
 
+def gender(name: str, first: str) -> str | None:
+    """"o" ou "a", pela primeira frase do artigo ou pelo fim da primeira palavra. Na dúvida, None: melhor ficar sem o tema que com português errado."""
+    if mark := re.match(r"(O|A|Os|As)\s", first):
+        return mark.group(1).lower()
+    head = plain(name).split()[0].casefold()
+    return "a" if re.search(r"(a|ção|são|dade|gem)$", head) else "o" if re.search(r"(o|l|r|me)$", head) else None
+
+
 def phrase(model: str, name: str, article: str) -> str:
-    name = plain(name)
-    the = f"{article} {name}".strip()
-    join = {"o": "do", "a": "da", "os": "dos", "as": "das", "": "de"}[article], {"o": "no", "a": "na", "os": "nos", "as": "nas", "": "em"}[article]
+    the = f"{article} {name}"
+    join = {"o": "do", "a": "da", "os": "dos", "as": "das"}[article], {"o": "no", "a": "na", "os": "nos", "as": "nas"}[article]
     for mark, text in (("{o}", the), ("{do}", f"{join[0]} {name}"), ("{no}", f"{join[1]} {name}")):
         model = model.replace(mark, text)
     return model[0].upper() + model[1:]
@@ -179,11 +184,14 @@ def discover(cfg: dict, subject: dict, source, titles: list[str], known: dict) -
                          "exintro": "1", "explaintext": "1", "exsentences": "1", "exlimit": "20", "titles": "|".join(r["artigo"] for r in rows[at:at + 20])}))
         first = {p["title"]: p.get("extract") or "" for p in ((data or {}).get("query") or {}).get("pages", [])}
         for row in rows[at:at + 20]:
-            mark = re.match(r"(O|A|Os|As)\s", first.get(row["artigo"], ""))
-            row["o"] = mark.group(1).lower() if mark else ""
+            row["o"] = gender(row["artigo"], first.get(row["artigo"], ""))
     topics = []
     for row in rows:
-        ask = phrase(row["modelo"]["pergunta"], row["artigo"], row["o"])
+        if not row["o"]:
+            out["não vira pergunta infantil"] = out.get("não vira pergunta infantil", 0) + 1
+            continue
+        name = plain(row["artigo"])
+        ask = phrase(row["modelo"]["pergunta"], name[0].lower() + name[1:] if row["modelo"].get("minuscula") else name, row["o"])
         if why := blocked(cfg, ask):
             out[why] = out.get(why, 0) + 1
             continue
@@ -223,6 +231,13 @@ def stack(source, path: str, site: str, **params) -> list[dict]:
     return (data or {}).get("items") or []
 
 
+def simple(title: str) -> bool:
+    """Peneira grossa para ideia nova: pergunta curta, sem número, sem sigla e sem palavra comprida."""
+    words = re.findall(r"[^\W_]+", title)
+    return bool(re.match(r"(Why|How|Do|Does|Can|Is there|Are there)\b", title)) and title.endswith("?") and len(title) <= 75 and len(words) >= 4 and max(map(len, words)) <= 10 \
+        and not any(re.search(r"\d|[^\W\d_][A-Z]", w) or (w[0].isupper() and w not in {"Earth", "Moon", "Sun", "Mars", "Jupiter", "Saturn", "Venus", "I"}) for w in words[1:])
+
+
 def ideas(cfg: dict, subject: dict, source, now: datetime) -> tuple[dict, list[dict]]:
     """Números de hoje das ideias já reescritas e as perguntas novas dos últimos 120 dias, que ainda esperam reescrita."""
     bank, fresh, known = {}, [], {(q["site"], q["id"]) for q in subject["perguntas"]}
@@ -231,8 +246,7 @@ def ideas(cfg: dict, subject: dict, source, now: datetime) -> tuple[dict, list[d
         if ids:
             bank |= {(site, r["question_id"]): question(r, site, now) for r in stack(source, "questions/" + ";".join(ids[:100]), site)}
         rows = stack(source, "questions", site, pagesize=50, fromdate=int((now - timedelta(days=120)).timestamp()))
-        good = [q for r in rows if (q := question(r, site, now)) and (site, q["id"]) not in known and q["votos"] >= 3 and len(q["titulo"]) <= 80 and "$" not in q["titulo"]
-                and re.match(r"(Why|How|Do|Does|Can|What|Is|Are|Could)\b", q["titulo"]) and not blocked(cfg, q["titulo"])]
+        good = [q for r in rows if (q := question(r, site, now)) and (site, q["id"]) not in known and q["votos"] >= 2 and simple(q["titulo"]) and not blocked(cfg, q["titulo"])]
         fresh += good[:2]   # as duas mais votadas de cada site; votos de sites diferentes não se comparam
     return bank, fresh
 
@@ -356,7 +370,7 @@ def page(cfg: dict, data: dict) -> str:
         out.append(f"| {n} | **{row['pergunta']}**{' (novo)' if row['novo'] else ''} | {'; '.join(signal)} | {row['votos']} de 3: {', '.join(FONTES[c].split(' (')[0] for c in row['concordam'] if c != 'gdelt') or 'nenhuma'} | {compare(row)} | {row['confianca']} |")
     out += ["", "## Por que cada um", ""]
     for n, row in enumerate(data["temas"], 1):
-        line = [f"{n}. **{row['pergunta']}** {row['clique']}. Sinal: {origins(row)}."]
+        line = [f"{n}. **{row['pergunta']}** {row['clique']}{'' if row['clique'][-1] in '?!.' else '.'} Sinal: {origins(row)}."]
         if row["pt"] and row["pt"]["mudanca"] is not None:
             line.append(f"Visitas {row['pt']['mudanca']:+d}% frente às 3 semanas anteriores.")
         if row["brasil"]:

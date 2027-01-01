@@ -21,6 +21,7 @@ improprios = [
 ja_feitos = [
   ["polvo"], ["lua", "forma"], ["gato"], ["dedo", "enrug"], ["trov"], ["flamingo"], ["gelo", "boia"], ["gelo", "flutua"],
   ["mar", "salgad"], ["vaga-lume"], ["arco-íris"], ["céu", "vermelh"], ["soluço"],
+  ["boxing day"],   # não é feito: é data que criança brasileira não conhece
 ]
 
 [youtube]     # só para ver ao lado; nunca entra na posição, na confiança nem na ordem
