@@ -80,11 +80,14 @@ Sai um rascunho com a folha, os quadros e a tabela por fonte. Uma fonte que cai 
 
 ## Radar 2
 
-Todo dia, dez perguntas para crianças de 6 a 9 anos, com o sinal medido e a fonte de cada uma. Sem IA, sem chave e sem custo. O radar semanal por países continua igual.
+Toda segunda, dez perguntas novas para crianças de 6 a 9 anos, com o sinal medido e a fonte de cada uma, e três recomendadas. **Sem veto, a primeira é o próximo tema.** Sem IA, sem chave e sem custo. O radar semanal por países continua igual.
 
-- **Sozinho:** todo dia, às 6h23 de Brasília, depois do merge na `main`.
+- **Sozinho:** segunda, às 6h23 de Brasília, depois do merge na `main`.
 - **Na hora:** GitHub → Actions → **Radar de temas** → Run workflow → em **radar2**, escreva `todos`.
-- **Onde ler:** GitHub → Releases → rascunho **Radar 2: curiosidades-6-9**. É um só, trocado a cada dia; as páginas antigas ficam 90 dias na execução.
+- **Onde ler:** GitHub → Releases → rascunho **Radar 2, temas da semana: curiosidades-6-9**. **Não apague:** a memória do que já foi mostrado fica nele.
+- **Vetar:** no mesmo botão, em **radar2_marcar**, escreva `vetar 4`, com o número da tabela. O próximo da fila sobe.
+- **Depois de publicar:** no mesmo campo, `feito 4`. O tema não volta mais. De outra semana, escreva a pergunta inteira no lugar do número.
+- **Rodar de novo na mesma semana:** devolve a mesma página, sem gastar temas.
 - **Passar ao motor:** copie a pergunta para o campo **tema**, como em [Passar um tema ao motor](#passar-um-tema-ao-motor).
 
 ### Como escolhe
@@ -93,9 +96,17 @@ Todo dia, dez perguntas para crianças de 6 a 9 anos, com o sinal medido e a fon
 2. **Filtro.** Sai o que é impróprio, crime, morte, já feito ou do calendário. Página muito vista só entra se casar com um modelo infantil; os nomes recusados não são publicados.
 3. **Posição em cada fonte.** Wikipédia pelas visitas por dia; Stack Exchange pelas visitas por dia da pergunta. Google Trends só conta quando a busca em alta é o próprio assunto. Uma fonte concorda quando o tema está no terço de cima dela.
 4. **Ordem.** Primeiro quantas fontes concordam; depois a posição do meio. Números de fontes diferentes nunca se somam. No máximo três temas por área.
-5. **Confiança.** Alta: três fontes. Média: duas. Baixa: uma, ou alguma fonte principal caída.
+5. **Descanso.** Tema mostrado só volta depois de 90 dias. O assunto e o modelo da pergunta descansam junto, para ele não voltar com outras palavras. Tema feito nunca volta.
+6. **Recomendados.** Os três primeiros da fila que foram escritos à mão, de áreas diferentes enquanto der. Pergunta de modelo não é recomendada, porque precisa de leitura.
+7. **Confiança.** Alta: três fontes. Média: duas. Baixa: uma, ou alguma fonte principal caída.
 
 **Fonte que cai:** aviso no alto da página, execução vermelha e e-mail do GitHub, se as notificações estiverem ligadas. A página sai mesmo assim. Falha nunca vira zero.
+
+**Memória que some:** a rodada para, em vez de repetir tema.
+
+**Estoque:** com menos de 20 perguntas novas, a página avisa no alto. A lista de até 30 ideias a reescrever, com crédito, fica sempre no fim. Hoje o banco dá umas sete semanas.
+
+**Simular as próximas semanas, sem rede:** `python scripts/radar2.py --assunto curiosidades-6-9 --saida PASTA --simular 4 --base radar2.json`.
 
 ### Mudar assunto ou frequência
 
@@ -109,7 +120,7 @@ Não pesquisar de novo sem motivo.
 | --- | --- | --- |
 | Visitas da Wikimedia | [Política da API](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html): dados em CC0; exige identificar o programa e esperar cada resposta. [Limite](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits): 200 pedidos por minuto para robô identificado | **Ligada** |
 | Textos da Wikipédia | [Regras](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines) e [etiqueta](https://www.mediawiki.org/wiki/API:Etiquette): permite programa, em série e identificado. O `robots.txt` fecha `/w/` a rastreadores, mas a API é oferecida para programas | **Ligada**, só nome, descrição e primeira frase |
-| Stack Exchange | [Limites da API](https://api.stackexchange.com/docs/throttle): por endereço, sem chave; veio cota de 300 por dia e usamos 14. Cada pergunta traz a licença, CC BY-SA 3.0 ou 4.0, que [exige](https://creativecommons.org/licenses/by-sa/4.0/deed.en) crédito, link da licença e aviso de mudança; texto derivado fica na mesma licença. Os [termos da API](https://stackexchange.com/legal/api-terms-of-use) **não foram lidos**: o site não abre para o Claude | **Ligada** só como ideia, com crédito e texto nosso |
+| Stack Exchange | [Limites da API](https://api.stackexchange.com/docs/throttle): por endereço, sem chave; veio cota de 300 por dia e usamos 21. Cada pergunta traz a licença, CC BY-SA 3.0 ou 4.0, que [exige](https://creativecommons.org/licenses/by-sa/4.0/deed.en) crédito, link da licença e aviso de mudança; texto derivado fica na mesma licença. Os [termos da API](https://stackexchange.com/legal/api-terms-of-use) **não foram lidos**: o site não abre para o Claude | **Ligada** só como ideia, com crédito e texto nosso |
 | Google Trends | [Reuso](https://support.google.com/trends/answer/4365538) permitido com citação; [RSS](https://support.google.com/trends/answer/3076011) é exportação oficial; o [robots.txt](https://trends.google.com/robots.txt) só fecha `/explore` | **Ligada**, só o RSS |
 | GDELT | Uso comercial livre com citação e link, segundo a busca; a [página oficial](https://www.gdeltproject.org/about.html) não abriu. A API pede um pedido a cada 5 segundos | **Desligada:** recusou 30 de 30 nos dois testes |
 | YouTube | [Política](https://developers.google.com/youtube/terms/developer-policies): proíbe criar métrica e manda apagar em 30 dias | **Ao lado**, em arquivo separado, apagado em 25 dias |
@@ -122,5 +133,5 @@ Não pesquisar de novo sem motivo.
 - Visita **não é busca** e mede o assunto, não a pergunta: "Lua" é muito vista, mas isso não prova interesse em "por que a Lua não cai".
 - A Wikipédia mede a língua portuguesa, não o Brasil. Só a lista do Brasil e o Google Trends são do país, e raramente trazem tema infantil.
 - Com poucas buscas em alta sobre curiosidades, o normal é ter duas fontes concordando, não três.
-- As visitas mudam devagar, então a lista muda pouco de um dia para o outro. O que entrou hoje aparece como **(novo)**.
+- Os temas mais fortes saem primeiro. Com descanso de 90 dias, as semanas seguintes têm sinal mais fraco e confiança mais baixa.
 - Sem IA, ideia nova do Stack Exchange chega em inglês e espera alguém reescrever. Os fatos não foram conferidos.

@@ -1,6 +1,6 @@
-## 01/01/2027 — MVP11, Radar 2: dez perguntas infantis por dia, sem IA (em revisão)
+## 01/01/2027 — MVP11, Radar 2: dez perguntas infantis novas por semana, sem IA (em revisão)
 
-BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. Guia, regras de cada fonte e limites: [Radar 2](docs/temas-e-fontes/RADAR.md#radar-2). Verificado: três execuções reais (53089341688, 53140621146, 53141096868) e testes sem rede. NOT_RUN: agendamento diário, que só vale na `main`; e-mail de falha; assunto esporte, desligado. Limites: duas fontes concordam, nunca três; GDELT desligado após dois testes. Próxima ação: o Founder lê os dez temas e decide o merge.
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. Guia, regras de cada fonte e limites: [Radar 2](docs/temas-e-fontes/RADAR.md#radar-2). Verificado: três execuções reais (53089341688, 53140621146, 53141096868) e, com a memória, 53143101172, 53143556199 (veto) e 53143652842 (mesma semana); quatro semanas simuladas, 40 temas sem repetir. NOT_RUN: agendamento, que só vale na `main`; e-mail de falha; assunto esporte, desligado. Limites: duas fontes concordam, nunca três; GDELT desligado após dois testes. Limite: o banco dá umas sete semanas. Próxima ação: o Founder decide o merge.
 
 ## 01/01/2027 — MVP12, tarefa 5: pasta POSTAR sem IA, com dois cliques no Windows (em revisão)
 
