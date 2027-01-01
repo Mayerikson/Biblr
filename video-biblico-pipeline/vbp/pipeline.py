@@ -1037,10 +1037,11 @@ class Pipeline:
                                on_uploaded=lambda vid: self.state.kv_set(key, vid))
         if plan.get("video_id"):
             self.state.set_status(ep["id"], "PUBLICADO")
-            info["reason"] = f"enviado como privado/agendado: {plan['video_id']}"
+            info["reason"] = "; ".join([f"enviado como privado/agendado: {plan['video_id']}", *plan.get("avisos", [])])
         else:
             info["reason"] = "DRY_RUN: publish_plan.json gerado; nada foi enviado"
             if plan.get("pendencias_licenca"):
                 info["reason"] += f" ({len(plan['pendencias_licenca'])} licença(s) pendente(s); --live será bloqueado)"
             if plan.get("pendencias_qualidade"):
                 info["reason"] += " (relatório técnico com pendência; --live será bloqueado)"
+            info["reason"] += "".join(f"; {a}" for a in plan.get("avisos", []))
