@@ -171,21 +171,34 @@ python scripts/publicar.py diagnostico PASTA CANAL --janela 7d
 - Só aceita leitura do arquivo do Studio. Número da API tem [regra própria](https://developers.google.com/youtube/terms/derived-metrics-policy): medida nova e guarda por mais de 30 dias pedem aceite dos termos do Google.
 - Um vídeo contra poucos não prova causa. É pista para o próximo teste.
 
-## Tarefa 4: preparada, nada ligado
+## Tarefa 4: construída e testada com dados inventados, nada ligado
 
-Passo a passo do Founder: [CONECTAR-O-CANAL.md](CONECTAR-O-CANAL.md). Conferido nas páginas oficiais em 31/12/2026:
+Passo a passo do Founder, com chaves, vencimento e como desligar: [CONECTAR-O-CANAL.md](CONECTAR-O-CANAL.md). Desenho A, aprovado por ele em 01/01/2027.
 
-| Pergunta | Resposta |
-| --- | --- |
-| O relatório de capa precisa ser ligado antes de 03/01? | Não. Ele traz os 30 dias anteriores: ligado até 02/02/2027, alcança o dia 03/01. Meta com folga: 20/01 |
-| Quanto tempo o arquivo fica disponível? | O dos 30 dias anteriores, [30 dias](https://developers.google.com/youtube/reporting/v1/reports#historical-data); o diário, 60. Por isso, fazer o botão que baixa antes de ligar |
-| E se não ligar? | O arquivo do Studio traz CTR e impressões sem conta e sem prazo. **É o caminho recomendado para os primeiros vídeos** |
-| O que exige? | Projeto no Google e permissão só de leitura, `yt-analytics.readonly` |
-| Vídeo enviado pela API fica privado? | Não mais. Uma [página de ajuda antiga](https://support.google.com/youtube/answer/7300965?hl=en) ainda diz que sim; valem a [mudança de 02/11/2026](https://developers.google.com/youtube/v3/revision_history) e a descrição atual da API |
-| A permissão vence em 7 dias? | Só no modo de teste. No modo pessoal, não |
+| Peça | Onde roda | O que faz |
+| --- | --- | --- |
+| `preparar-envio.yml` | AVP, privado | Com a nota na `main`, roda `scripts/postar.py` sem IA, guarda a página na ramificação `conferencia/CODIGO` e chama o botão só com o código |
+| `enviar-video.yml` | Biblr, público | Confere a trava, mostra o link, espera o Approve, refaz o pacote, compara e envia |
+| `numeros-do-canal.yml` | AVP, privado | Lê 7 e 28 dias, só leitura, e guarda num rascunho do AVP |
+| `scripts/automatico.py`, `vbp/envio.py`, `scripts/numeros.py` | Aqui | O código das três. Só biblioteca padrão fala com a rede |
 
-**Marcação infantil:** o envio antigo (`--live`) agora lê `infantil` e `aviso_ia` do `pacote.json` deste exato vídeo. Sem decisão, o envio é bloqueado. O ensaio já fazia certo.
+**Regras que o código garante**
 
-**Trava:** a FD-046 do AVP não deixa ligar o canal antes de o Founder ler a tarefa 1 do MVP15 (contas e chaves).
+- **O vídeo nunca é gravado no Biblr.** Passa pela máquina temporária, que é apagada no fim.
+- **Tela pública:** só o código e "deu certo" ou "parou". O link da conferência leva o nome do AVP, já público aqui, e o código; só abre para quem tem acesso. O motivo fica no rascunho `registro-de-envios`.
+- **Respostas pela função `ask`,** nunca pela entrada padrão. Pergunta nova do `postar.py` fica sem resposta, e tudo para.
+- **O código cobre a página inteira e todos os arquivos da pasta do vídeo.** Qualquer mudança depois da conferência para o envio.
+- **Data:** para se já passou ou se falta menos de 60 minutos, porque o YouTube [publica na hora](https://developers.google.com/youtube/v3/docs/videos) uma data vencida. O envio tem limite menor que essa folga.
+- **Repetição:** três marcas antes do envio, para o arquivo, o título e o dia. O GitHub recusa marca com o mesmo nome. Vídeo postado à mão é reconhecido pelas fichas do AVP.
+- **Queda no meio:** a marca fica, e ninguém reenvia. Para tentar de novo, o Founder confere o Studio e, se o vídeo não chegou, apaga as três marcas `video-`, `titulo-` e `dia-` no rascunho.
+- **Desligado por padrão,** um por dia, só `youtube.upload`, legenda à mão.
 
-**Falta para a tarefa 4, com autorização:** o botão que lê os números, o botão que envia e o registro contra repetição. O envio novo mantém as travas do antigo: só `youtube.upload`, desligado por padrão, um por dia e legenda à mão.
+**Limites**
+
+- Nunca falou com o YouTube nem com o GitHub de verdade: as respostas dos testes são inventadas a partir da documentação.
+- O registro é um rascunho: se alguém o apagar depois de um envio com sucesso, o programa percebe e para. Se só houve queda, não percebe.
+- CTR e impressões não saem pela leitura direta da API, só por um [relatório à parte](https://developers.google.com/youtube/reporting/v1/reports/channel_reports#reach-reports). Ficam no arquivo do Studio.
+- Número da API não entra em `resultados.json`. A cada leitura, o rascunho é trocado: a [regra](https://developers.google.com/youtube/terms/developer-policies) manda renovar ou apagar em 30 dias.
+- O programa prova que a conta do Founder aprovou, não que foi ele. Veja "Quem aprova" no guia.
+
+**Trava:** a FD-046 do AVP não deixa ligar o canal antes de o Founder ler a tarefa 1 do MVP15.

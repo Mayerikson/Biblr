@@ -1,3 +1,7 @@
+## 01/01/2027 — MVP13, tarefa 4: pacote e envio sem IA, com Approve (em revisão)
+
+**O que mudou:** `scripts/automatico.py` e `vbp/envio.py` levam um vídeo com nota 4 ou mais do AVP ao YouTube, privado e agendado, depois do Approve do Founder. `scripts/numeros.py` lê os números do canal, só leitura. O botão é `enviar-video.yml`; o preparo e a leitura ficam em fluxos do AVP. Nada foi ligado, nenhuma chave foi criada e nada foi enviado. **Verificado:** `python -m pytest -q tests/test_automatico.py`, com dados inventados e sem rede; números na PR. YouTube, Approve e chaves reais: NOT_RUN. **Próxima ação única:** o Founder revisar as duas PRs, a do Biblr primeiro. Detalhes: [MVP13](docs/produto/MVP13-PUBLICACAO.md).
+
 ## 01/01/2027 — MVP12, tarefa 5: pasta POSTAR sem IA, com dois cliques no Windows (em revisão)
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE · R$0. [`scripts/postar.py`](docs/produto/MVP12-PACOTE.md#tarefa-5-da-pasta-do-vídeo-à-pasta-postar-sem-ia) lê o `video.json` e monta capas, textos, ficha, dossiê, pacote e ensaio; `postar-windows/ABRIR.bat` abre com dois cliques. Ajustes do Founder: frase de até três palavras, ordem das capas pelo que se mede e aviso de vídeo repetido. Verificado: `tests/test_postagem.py`, `pacote.yml` em Windows real com desenho inventado e uma prévia com vídeo real, guardada no AVP. NOT_RUN: computador do Founder, janela de escolher pasta com clique, vídeo novo e APROVO real. `independent: false`. Rollback: reverter a PR. Próxima ação única: o Founder abre o zip no computador dele com um vídeo novo.
