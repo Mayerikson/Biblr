@@ -69,11 +69,11 @@ O programa da conferência com IA saiu; ficou `scripts/folha_filmagens.py`, que 
 
 Folha com cinco fontes, no botão do [radar](../temas-e-fontes/RADAR.md#folha-de-quadros-de-um-tema).
 
-- **Resultado:** 21 boas, e o mínimo era 9: Pixabay 15, Wikimedia 5, Internet Archive 1. 16 giram a cabeça ([lista](filmagens/coruja.json), execução 53049420361). Mais [cinco temas contados](FONTES-POR-TEMA.md#contagem-de-cinco-temas-31122026).
+- **Resultado:** 28 boas, e o mínimo era 9: Pixabay 18, Wikimedia 9, Internet Archive 1. 24 giram a cabeça ([lista](filmagens/coruja.json), execução 53049420361). **Sem o Pixabay são 10, e 8 giram: também passa.** Sete das 28 vieram da PR 477 (Codex), conferidas quadro a quadro. Mais [cinco temas contados](FONTES-POR-TEMA.md#contagem-de-cinco-temas-31122026) e [quatro de outros canais](FONTES-POR-TEMA.md#contagem-de-quatro-temas-de-outros-canais-01012027).
 - **Qualidade:** sem nota, porque não há vídeo. Pior defeito: a busca traz muita coisa fora do tema, como cachoeira e desenho; sem alguém olhando, a contagem no papel engana.
-- **Aprendemos:** a categoria do Commons responde quando a busca dele está ocupada. O Pixabay deu 15 das 21.
+- **Aprendemos:** a categoria do Commons responde quando a busca dele está ocupada. O Pixabay deu 18 das 28. Um quadro por segundo esconde raio e giro de cabeça; para decidir caso duvidoso, usar `pagina:`, com até 60 quadros.
 - **Não funcionou:** esperar a busca do Commons; a primeira rodada passou de 25 minutos e foi cancelada. O Pixabay só respondeu na segunda, porque a chave ainda chegava vazia.
-- **Limites:** 55 vídeos do Pixabay não foram abertos. Os quadros têm cerca de um segundo entre si. O Coverr está escrito, mas nunca foi testado com chave.
+- **Limites:** 55 vídeos do Pixabay não foram abertos. Na folha comum, os quadros têm cerca de um segundo entre si. O Coverr está escrito, mas nunca foi testado com chave.
 - **Uso da IA:** NÃO MEDIDO. A folha não usa IA; quem olhou os quadros foi o Claude, na conversa.
 - **Serve para:** MVP7, se o Founder religar o motor.
 - **Próximo passo:** o Founder decide se o motor volta com a coruja.

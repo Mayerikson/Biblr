@@ -67,6 +67,7 @@ Serve para qualquer assunto. Em **Run workflow**, preencha só **buscas**, separ
 - `pt:arco-íris` avisa que a busca está em português; `rainbow`, sem nada, é inglês.
 - `categoria:Videos of rainbows` lê a categoria do Wikimedia Commons, que responde mesmo com a busca ocupada.
 - **amostra**: `10` conta tudo e abre só dez vídeos. Vazio, abre todos até o limite de cada fonte.
+- `pagina:https://...` reabre uma filmagem escolhida, com até 60 quadros: serve para tirar dúvida e ver se ela ainda existe. Não misturar com busca na mesma rodada.
 
 Sai um rascunho com a folha, os quadros e a tabela por fonte. Uma fonte que cai aparece como **CAIU** e "não sei", nunca como zero. Nenhum vídeo é guardado.
 

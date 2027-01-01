@@ -1,7 +1,7 @@
 {
  "tema": "coruja",
  "execucao": 53049420361,
- "conferido_em": "2026-12-31",
+ "conferido_em": "2026-12-31 e 2027-01-01",
  "como": "quadros olhados um a um, sem IA automática; nenhum vídeo guardado aqui",
  "filmagens": [
   {
@@ -25,8 +25,8 @@
    "licenca": "CC BY 3.0",
    "tamanho": "1280x720",
    "segundos": 15.5,
-   "trecho": "6 a 15 s, com uma pessoa ao lado",
-   "gira_a_cabeca": false
+   "trecho": "6 a 15 s, com uma pessoa ao lado; gira por volta de 12 s",
+   "gira_a_cabeca": true
   },
   {
    "n": 12,
@@ -61,8 +61,8 @@
    "licenca": "Public domain",
    "tamanho": "1920x1080",
    "segundos": 69.9,
-   "trecho": "29 a 62 s; o começo tem letreiro",
-   "gira_a_cabeca": false
+   "trecho": "29 a 62 s; gira de 39 a 46 s; o começo tem letreiro",
+   "gira_a_cabeca": true
   },
   {
    "n": 63,
@@ -255,6 +255,101 @@
    "segundos": 13.0,
    "trecho": "inteiro",
    "gira_a_cabeca": true
+  },
+  {
+   "n": null,
+   "fonte": "Wikimedia Commons",
+   "titulo": "Eurasian eagle-owl on a snowy log at Asahiyama Zoo, Asahikawa, Japan.webm",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Eurasian_eagle-owl_on_a_snowy_log_at_Asahiyama_Zoo,_Asahikawa,_Japan.webm",
+   "autor": "Syced",
+   "licenca": "CC0",
+   "tamanho": "1440x1080",
+   "segundos": 4.6,
+   "trecho": "1,8 a 4,5 s; levanta a cabeça no tronco com neve",
+   "gira_a_cabeca": false,
+   "achada_por": "PR 477 (Codex)"
+  },
+  {
+   "n": 9,
+   "fonte": "Wikimedia Commons",
+   "titulo": "Eurasian pygmy owl (Glaucidium passerinum) calling.webm",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Eurasian_pygmy_owl_(Glaucidium_passerinum)_calling.webm",
+   "autor": "Lubo Ondrasko",
+   "licenca": "CC BY 3.0",
+   "tamanho": "1920x1080",
+   "segundos": 48.5,
+   "trecho": "35 a 41 s; pousada em cima de uma coruja falsa, que aparece no quadro",
+   "gira_a_cabeca": true,
+   "achada_por": "PR 477 (Codex)"
+  },
+  {
+   "n": 10,
+   "fonte": "Wikimedia Commons",
+   "titulo": "Eurasian pygmy owl (Glaucidium passerinum) in Slovakia.webm",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Eurasian_pygmy_owl_(Glaucidium_passerinum)_in_Slovakia.webm",
+   "autor": "Lubo Ondrasko",
+   "licenca": "CC BY 3.0",
+   "tamanho": "1280x720",
+   "segundos": 118.8,
+   "trecho": "29 a 62 s",
+   "gira_a_cabeca": true,
+   "achada_por": "PR 477 (Codex)"
+  },
+  {
+   "n": 30,
+   "fonte": "Wikimedia Commons",
+   "titulo": "2025-09-20-vdk-skt-owls-135358.webm",
+   "pagina": "https://commons.wikimedia.org/wiki/File:2025-09-20-vdk-skt-owls-135358.webm",
+   "autor": "I13Robin",
+   "licenca": "CC0",
+   "tamanho": "1934x1088",
+   "segundos": 21.6,
+   "trecho": "7,7 a 9,5 s; são duas, e gira a da direita",
+   "gira_a_cabeca": true,
+   "achada_por": "PR 477 (Codex)"
+  },
+  {
+   "n": 72,
+   "fonte": "Pixabay",
+   "titulo": "Ural owl, owl, bird, raptor, wildlife, plumage, feather, face, eye, beak, forest, conifer, evergreen, branch, perched, close-up, portrait, nocturnal, brown, white",
+   "pagina": "https://pixabay.com/videos/id-161402/",
+   "autor": "NickyPe",
+   "licenca": "Pixabay Content License",
+   "tamanho": "3840x2160",
+   "segundos": 15.0,
+   "trecho": "0 a 1,6 s; depois fica quase parada",
+   "gira_a_cabeca": true,
+   "achada_por": "PR 477 (Codex)"
+  },
+  {
+   "n": 80,
+   "fonte": "Pixabay",
+   "titulo": "barn owl, owl, bird, wildlife, nocturnal, perched, tree-branch, tree-trunk, forest, heart-shaped-face, facial-disc, feather, plumage, raptor, predator, close-up, head-turn, alert, brown, white",
+   "pagina": "https://pixabay.com/videos/id-134476/",
+   "autor": "NickyPe",
+   "licenca": "Pixabay Content License",
+   "tamanho": "3840x2160",
+   "segundos": 21.0,
+   "trecho": "16 a 20 s; giro pequeno, com um galho na frente do corpo",
+   "gira_a_cabeca": true,
+   "achada_por": "PR 477 (Codex)"
+  },
+  {
+   "n": 77,
+   "fonte": "Pixabay",
+   "titulo": "snowy owl, owl, bird, bird of prey, raptor, wildlife, white plumage, feather, yellow eye, beak, perched, tree branch, close-up, portrait, head turn, gaze, forest, nature, bokeh, camouflage",
+   "pagina": "https://pixabay.com/videos/id-146699/",
+   "autor": "NickyPe",
+   "licenca": "Pixabay Content License",
+   "tamanho": "3840x2160",
+   "segundos": 21.0,
+   "trecho": "0 a 1 s; giro rápido, depois fica quase parada",
+   "gira_a_cabeca": true,
+   "achada_por": "PR 477 (Codex)"
   }
+ ],
+ "execucoes_da_conferencia": [
+  53067549685,
+  53067984357
  ]
 }
