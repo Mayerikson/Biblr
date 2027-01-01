@@ -56,6 +56,8 @@ Convite: em 63,72 s, junto com "Peça a um adulto para se inscrever!", o Oito ap
 
 **Vídeo da versão 3: nota 4,2 do Founder em 31/12/2026.** Boca aprovada. Pior defeito: o aviso "Inscreva-se" que aparece do nada antes do final. Decisão dele: tirar esse aviso e deixar só o convite do fim. A versão final muda apenas isso; depois segue para a capa.
 
+**Versão final (`lua-final.mp4`), vista pelo Founder em 31/12/2026:** "muito bom", sem número. Defeito achado por ele: ponto branco nos olhos do Oito. É o brilho do olho, que sai para fora quando ele olha para cima ou para o lado, e já estava na folha das nove cenas sem ninguém apontar. Correção em `lua-final-2.mp4`, junto com as três capas; a nota vai para ela. **Conferir em todo vídeo novo:** olhos ampliados, em todas as direções do olhar.
+
 ## Fatos
 
 | Fala | Afirmação | Fonte |

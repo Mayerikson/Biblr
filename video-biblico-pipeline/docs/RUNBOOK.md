@@ -19,7 +19,7 @@ imagens/cena_001.png,Nome do autor,CC BY 4.0,https://link-da-imagem
 ```
 
 ## Antes do primeiro `--live`
-- Confira a auditoria do projeto no Google: sem ela os envios podem ficar presos como privados. Teste com um vídeo.
+- O envio começa desligado. Só sai com a variável `BIBLR_ENVIO_YOUTUBE=LIGADO`, no máximo um por dia, e a legenda sobe à mão no YouTube Studio.
 - App OAuth em modo "Teste" expira a autorização a cada 7 dias (relato do livro Framework Antares; confirme).
 
 ## Problemas

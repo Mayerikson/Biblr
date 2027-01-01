@@ -35,9 +35,15 @@ O Facebook está nos destinos aprovados do `BIBLR_AI_HANDOFF.md` desde o começo
 **Pedidos do Founder em 31/12/2026, depois de ver a Lua:**
 
 - **Voz com respiro:** cerca de 0,6 s entre frases e 0,85 s depois de pergunta. A criança precisa de tempo para pensar.
-- **Convite na tela:** botão "Inscreva-se" sendo apertado, junto com a fala. Em canal infantil, sem sino.
+- **Convite animado em todos os canais (decisão do Founder, 31/12/2026):** a mesma animação de curtir, compartilhar e inscrever-se, sempre junto com a fala que convida. Cada canal troca cores, letra e quem aperta o botão.
+
+  | Canal | Botões | Quem aperta |
+  | --- | --- | --- |
+  | Infantil, como a Turma do Polvo | Curtir, compartilhar e inscrever-se | Braço do personagem |
+  | Não infantil | Os três e o sininho | Cursor ou elemento do canal |
+
+  Em vídeo marcado como infantil, o [YouTube desliga o sininho](https://support.google.com/youtube/answer/9527654?hl=en); curtir e compartilhar não estão na lista de recursos desligados. No canal infantil, o convite fala com o adulto. A Turma do Polvo usa a partir do vídeo 3; a Lua fica com o botão que já tem.
 - **Convite no meio, não só no fim (hipótese):** no fim, parte das pessoas já saiu. Testar falado no meio a partir do vídeo 3 e olhar na retenção se as pessoas saem nesse ponto. Aviso mudo no meio: testado na Lua 3 e recusado pelo Founder, porque aparece do nada.
-- **Em canal que não for infantil:** convite falado, botão, sino e "compartilhe", com um cursor clicando.
 
 A partir do segundo vídeo, iguais nos 12. A história, a piada e as cenas mudam sempre, para não parecer produção em massa.
 
