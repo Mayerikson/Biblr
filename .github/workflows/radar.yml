@@ -169,7 +169,7 @@ jobs:
     env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", ASSUNTO: "${{ matrix.assunto }}"}
     steps:
       - run: |
-          marca="radar2-$ASSUNTO"; [ "$GITHUB_REF" = refs/heads/main ] || marca="ensaio-$marca"
+          marca="radar2-semana-$ASSUNTO"; [ "$GITHUB_REF" = refs/heads/main ] || marca="ensaio-$marca"
           mkdir memoria; echo "$marca" > memoria/marca
           gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name' > marcas   # se a lista falhar, para: sem memória, repetiria tema
           if grep -qxF "$marca" marcas; then gh release download "$marca" -p historico.json -p radar2.json -D memoria; [ -s memoria/historico.json ]
@@ -221,10 +221,10 @@ jobs:
       - uses: actions/download-artifact@v5
         with: {name: "radar2-${{ matrix.assunto }}", path: radar2}
       - run: |
-          marca="radar2-$ASSUNTO"; [ "$GITHUB_REF" = refs/heads/main ] || marca="ensaio-$marca"   # ensaio não troca a página do dia
+          marca="radar2-semana-$ASSUNTO"; [ "$GITHUB_REF" = refs/heads/main ] || marca="ensaio-$marca"   # ensaio não troca a página do dia
           if gh release view "$marca" > /dev/null 2>&1; then
-            gh release edit "$marca" --draft --title "Radar 2: $ASSUNTO" --notes-file radar2/radar2.md
+            gh release edit "$marca" --draft --title "Radar 2, temas da semana: $ASSUNTO" --notes-file radar2/radar2.md
             gh release upload "$marca" radar2/radar2.json radar2/historico.json --clobber
           else
-            gh release create "$marca" --draft --title "Radar 2: $ASSUNTO" --notes-file radar2/radar2.md radar2/radar2.json radar2/historico.json
+            gh release create "$marca" --draft --title "Radar 2, temas da semana: $ASSUNTO" --notes-file radar2/radar2.md radar2/radar2.json radar2/historico.json
           fi
