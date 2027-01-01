@@ -47,6 +47,18 @@ Pedidos para todos os canais, **mais adiante**:
 
 **Antes de um canal de esporte:** definir formato que não dependa de lance, escudo ou foto de terceiros.
 
+## Pedido do Founder, 01/01/2027: o que já funciona, toda semana
+
+O MVP11 não entrega só tema. Entrega **o que está funcionando**, para o canal repetir e, aos poucos, pôr a própria marca. Cada semana deve trazer:
+
+1. **O que já deu certo** em canais parecidos: tema, formato e duração, com a prova.
+2. **Um candidato a vídeo quente**, para chamar público novo. Na Turma do Polvo, quente é o que a criança vive agora: férias, verão, volta às aulas, chuva forte, eclipse. Notícia, futebol e famosos não servem. Sem candidato bom, responde "hoje não tem".
+3. **O resultado dos nossos vídeos**, quando a leitura do MVP13 estiver ligada.
+
+**Limite:** repete-se tema, formato e duração. Nunca personagem, música, roteiro ou imagem de outro canal. Valem as regras da API do YouTube: sem ranking entre canais e sem nota própria.
+
+**Situação:** o item 1 roda aos domingos. Os itens 2 e 3 não estão prontos. Registrar aqui não autoriza construir, gastar nem publicar.
+
 ### Fechamento da tarefa 1, 31/12/2026
 
 Falta o aceite do Founder. No reconhecimento, ICS e PIA não foram conferidos. Como usar: [Passar um tema ao motor](../temas-e-fontes/RADAR.md#passar-um-tema-ao-motor).
