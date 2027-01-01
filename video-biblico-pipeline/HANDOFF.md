@@ -1,3 +1,7 @@
+## 01/01/2027 — MVP11, Radar 2: dez perguntas infantis por dia, sem IA (em revisão)
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. Guia, regras de cada fonte e limites: [Radar 2](docs/temas-e-fontes/RADAR.md#radar-2). Verificado: três execuções reais (53089341688, 53140621146, 53141096868) e testes sem rede. NOT_RUN: agendamento diário, que só vale na `main`; e-mail de falha; assunto esporte, desligado. Limites: duas fontes concordam, nunca três; GDELT desligado após dois testes. Próxima ação: o Founder lê os dez temas e decide o merge.
+
 ## 01/01/2027 — MVP12, tarefa 5: pasta POSTAR sem IA, com dois cliques no Windows (em revisão)
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE · R$0. [`scripts/postar.py`](docs/produto/MVP12-PACOTE.md#tarefa-5-da-pasta-do-vídeo-à-pasta-postar-sem-ia) lê o `video.json` e monta capas, textos, ficha, dossiê, pacote e ensaio; `postar-windows/ABRIR.bat` abre com dois cliques. Ajustes do Founder: frase de até três palavras, ordem das capas pelo que se mede e aviso de vídeo repetido. Verificado: `tests/test_postagem.py`, `pacote.yml` em Windows real com desenho inventado e uma prévia com vídeo real, guardada no AVP. NOT_RUN: computador do Founder, janela de escolher pasta com clique, vídeo novo e APROVO real. `independent: false`. Rollback: reverter a PR. Próxima ação única: o Founder abre o zip no computador dele com um vídeo novo.

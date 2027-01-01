@@ -82,7 +82,7 @@ Folha com cinco fontes, no botão do [radar](../temas-e-fontes/RADAR.md#folha-de
 
 Pedido direto do Founder. Dez perguntas infantis por dia, com sinal e fonte. Como usar e regras de cada fonte: [Radar 2](../temas-e-fontes/RADAR.md#radar-2).
 
-- **Resultado:** ACEITE_RUNS
+- **Resultado:** rodou três vezes de verdade no GitHub: 53089341688, 53140621146 e 53141096868, a última com o código final. Os temas foram os mesmos nas três; da primeira para a segunda, o português foi corrigido.
 - **Qualidade:** sem nota do Founder. Na leitura do Claude, 8 das 10 são boas, 1 média e 1 fraca. Pior defeito: o sinal é do assunto, não da pergunta.
 - **Aprendemos:** nenhuma sugestão de busca grátis permite robô. A lista das mais vistas em português é quase toda de adulto, política e famosos: de cerca de 1.200 páginas, umas 10 viram pergunta infantil.
 - **Não funcionou:** GDELT, 30 de 30 pedidos recusados, duas vezes. Google Trends respondeu, mas sem nenhum dos nossos assuntos. Não chegamos a três fontes concordando no mesmo tema.
