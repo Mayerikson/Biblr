@@ -199,7 +199,7 @@ def gravar(folder: Path, board: dict, options: list, changed: list[int], before:
     """Refaz os avisos, grava e confere, lendo de novo do disco, que só as cenas de `changed` mudaram. Devolve a prova."""
     for scene in board["cenas"]:   # o aviso "Parecida com a cena 8" perde o sentido quando a 8 muda
         scene["avisos"] = [a for a in scene["avisos"] if not any(a == f"Parecida com a cena {n + 1}." for n in changed)]
-    board["avisos"] = previa.gerais(board["cenas"]) + [a for a in board["avisos"] if a.startswith("O gancho mudou")]
+    board["avisos"] = previa.gerais(board["cenas"]) + [a for a in board["avisos"] if a.startswith(("O gancho mudou", "BUSCA INCOMPLETA"))]
     board.pop("prova", None)   # a conta era da folha anterior
     board["opcoes_sha256"] = previa.marca(options)
     for name, data in (("candidatas.json", options), ("storyboard.json", board)):

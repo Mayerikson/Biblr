@@ -54,6 +54,14 @@ def licence(meta: dict) -> tuple[str, str] | None:
     return None
 
 
+def direitos(name: str) -> str | None:
+    """A situação de uma licença já lida na fonte. Pixabay: uso comercial dentro de uma obra nova, sem crédito obrigatório; proibido distribuir o clipe solto."""
+    if name.strip() == "Pixabay Content License":
+        return "LICENSED"
+    found = licence({"LicenseShortName": {"value": name.replace("Domínio público", "Public domain")}})
+    return found[0] if found else None
+
+
 def clean(text: object) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", str(text or "")))).strip()
 
@@ -64,6 +72,7 @@ class Busy(RuntimeError):
 
 WAITS = (10, 25, 45)     # segundos entre tentativas quando o Commons avisa que a busca está ocupada
 patience = {"resta": 1500.0}   # teto de espera por execução
+falhas: list[str] = []         # o que a busca não conseguiu ler: vai para a folha, para falha nunca parecer falta de filmagem
 
 
 def commons_pages(search: str, prop: str, limit: int) -> list[dict]:
@@ -84,14 +93,16 @@ def commons_pages(search: str, prop: str, limit: int) -> list[dict]:
 def commons(query: str, kind: str, limit: int = 40) -> list[dict]:
     prop = "videoinfo&viprop=url|size|mime|extmetadata|derivatives&viurlwidth=960" if kind == "video" else "imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960"
     base = f"{query} filetype:{'video' if kind == 'video' else 'bitmap'}"
-    pages, busy = [], None
+    pages, busy, gaps = [], None, []
     for right in ("unrestricted", "attribution"):
         try:
             pages += commons_pages(f"{base} haslicense:{right}", prop, limit // 2)
         except Busy as exc:
             busy = exc
+            gaps.append(f"{query}, Wikimedia ({kind}, licença {right}): {exc}")
     if not pages and busy:
-        raise busy
+        raise busy   # quem chamou registra a busca inteira
+    falhas.extend(gaps)
     return commons_rows(pages or commons_pages(base, prop, 50), kind)   # sem o filtro da busca, a regra de licença abaixo decide sozinha
 
 
@@ -110,7 +121,8 @@ def commons_rows(pages, kind: str) -> list[dict]:
             files = [d for d in info.get("derivatives", []) if d.get("height") and "video" in d.get("type", "")]
             fit = sorted((d for d in files if d["height"] >= 700), key=lambda d: (abs(d["height"] - 1080), d.get("bandwidth", 0)))
             low = sorted((d for d in files if d["height"] <= 480), key=lambda d: -d["height"])
-            if not fit or not 4 <= float(info.get("duration") or 0) <= 1500:
+            fit = fit or [{"src": info.get("url")}]   # 1280x720 só existe como original: o acervo não faz cópia do mesmo tamanho
+            if not fit[0]["src"] or not 4 <= float(info.get("duration") or 0) <= 1500:
                 continue
             row |= {"arquivo": fit[0]["src"], "leve": (low or fit)[0]["src"], "minima": next((d["src"] for d in reversed(low) if d["height"] >= 240), (low or fit)[0]["src"]), "duracao": float(info["duration"])}
         else:
@@ -245,15 +257,18 @@ def gather(script: dict, folder: Path, each: int = 8, general: int = 20, kinds: 
         for source in (commons, nasa, inaturalist, openverse):
             for kind in kinds:
                 if source.__name__ in closed:
+                    falhas.append(f"{query}, {source.__name__} ({kind}): não perguntado, o acervo pediu para parar")
                     continue
                 try:
                     found = source(query, kind)
                 except urllib.error.HTTPError as exc:
                     if exc.code == 429:   # o acervo pediu para parar: respeita e segue com os outros
                         closed.add(source.__name__)
+                    falhas.append(f"{query}, {source.__name__} ({kind}): HTTP {exc.code}")
                     print("busca falhou:", query, source.__name__, exc.code, flush=True)
                     continue
                 except Exception as exc:  # noqa: BLE001 - uma busca com erro não derruba as outras
+                    falhas.append(f"{query}, {source.__name__} ({kind}): {exc if isinstance(exc, Busy) else type(exc).__name__}")
                     print("busca falhou:", query, source.__name__, kind, repr(exc)[:120], flush=True)
                     continue
                 for row in [r for r in found if r["id"] not in skip][:each if parts else general]:
@@ -261,7 +276,7 @@ def gather(script: dict, folder: Path, each: int = 8, general: int = 20, kinds: 
         print(f"{query}: {len(pool)} no total", flush=True)
     pool = dict(sorted(pool.items(), key=lambda kv: kv[1]["tipo"] != "video")[:260])
     folder.mkdir(parents=True, exist_ok=True)
-    rows = []
+    rows, lost = [], 0
     for n, row in enumerate(pool.values()):
         shots = []
         if row["tipo"] == "video":
@@ -279,11 +294,15 @@ def gather(script: dict, folder: Path, each: int = 8, general: int = 20, kinds: 
                 target = folder / f"c{n:04d}.jpg"
                 target.write_bytes(fetch(row["miniatura"], 8_000_000))
                 shots.append({"em": 0, "arquivo": target.name})
-            except Exception:  # noqa: BLE001
-                continue
+            except Exception as exc:  # noqa: BLE001
+                print("miniatura perdida:", row["id"][:70], type(exc).__name__, flush=True)
         if shots:
             row["quadros"] = shots
             rows.append(row)
+        else:
+            lost += 1
+    if lost:
+        falhas.append(f"{lost} de {len(pool)} candidatas sem miniatura")
     print(len(rows), "candidatas,", sum(r["tipo"] == "video" for r in rows), "vídeos", flush=True)
     return rows
 
@@ -404,7 +423,8 @@ def download(row: dict, target: Path, need: float) -> Path | None:
     x0, y0, x1, y1 = row.get("corte") or (0, 0, 1, 1)
     inside = f"crop=iw*{x1 - x0:.4f}:ih*{y1 - y0:.4f}:iw*{x0:.4f}:ih*{y0:.4f}," if row.get("corte") else ""
     room = max(0.0, float(row["duracao"]) - need - .3)
-    for start in dict.fromkeys(round(min(room, max(0.0, row["em"] + shift)), 2) for shift in (-need / 2, -.2, -need)):
+    starts = [row["inicio"]] if "inicio" in row else [round(min(room, max(0.0, row["em"] + shift)), 2) for shift in (-need / 2, -.2, -need)]   # segundo escolhido a olho não anda
+    for start in dict.fromkeys(starts):
         subprocess.run(["ffmpeg", "-v", "error", "-y", *web(row["arquivo"]), "-ss", f"{start:.2f}", "-i", row["arquivo"], "-t", f"{need + .2:.2f}", "-an", "-vf",
                         f"{inside}scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", str(target)],
                        capture_output=True, timeout=600)
@@ -441,13 +461,13 @@ def pick(script: dict, options: list[list[dict]], n: int, folder: Path, need: fl
             file = download(row, folder / f"t{n:02d}-{k}", need)
             if not file:
                 raise ValueError("corte no meio ou arquivo pequeno")
-            if row.get("aprovada"):   # o Founder já viu e aprovou esta cena no storyboard: a IA não troca
+            if row.get("aprovada") or row.get("olhada_por"):   # alguém já olhou e escolheu esta cena: a IA não troca
                 if row["tipo"] == "video":
                     row["firmeza"] = firme.estabilizar(file)
                     if row["firmeza"]["depois"] > firme.MAX_TREMIDO:
                         raise ValueError(f"tremida demais: {row['firmeza']['depois']}")
                 best = (0, row, file)
-                seen.append({"id": row["id"], "aceita": True, "por": "Founder, no storyboard"})
+                seen.append({"id": row["id"], "aceita": True, "por": "Founder, no storyboard" if row.get("aprovada") else row["olhada_por"]})
                 break
             still = folder / f"t{n:02d}-{k}-olho.jpg"
             if row["tipo"] == "video" and not frame(str(file), need / 2, still, 896):

@@ -206,15 +206,15 @@ def numbers(text: str) -> set[int]:
     return found
 
 
-def check_script(data: object, facts: list[dict]) -> list[str]:
+def check_script(data: object, facts: list[dict], size: tuple[int, int] = PALAVRAS) -> list[str]:
     """Regras que o código confere sem opinião de modelo."""
     parts = data.get("trechos") if isinstance(data, dict) else None
     if not isinstance(parts, list) or not all(isinstance(p, dict) and str(p.get("fala", "")).strip() for p in parts):
         return ["responda com a lista 'trechos', cada um com 'fala'"]
     errors, lines = [], [str(p["fala"]).strip() for p in parts]
     total = sum(len(line.split()) for line in lines)
-    if not PALAVRAS[0] <= total <= PALAVRAS[1]:
-        errors.append(f"o texto tem {total} palavras; precisa ter entre {PALAVRAS[0]} e {PALAVRAS[1]}")
+    if not size[0] <= total <= size[1]:
+        errors.append(f"o texto tem {total} palavras; precisa ter entre {size[0]} e {size[1]}")
     if not TRECHOS[0] <= len(lines) <= TRECHOS[1]:
         errors.append(f"são {len(lines)} trechos; precisam ser de {TRECHOS[0]} a {TRECHOS[1]}")
     if len(lines[0].split()) > 9:

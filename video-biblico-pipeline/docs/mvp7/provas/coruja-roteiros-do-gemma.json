@@ -1,0 +1,220 @@
+{
+ "modelo": "gemma4:12b",
+ "versoes": [
+  {
+   "versao": 1,
+   "comeco": "algo que a pessoa sente no próprio corpo",
+   "segundos": 373,
+   "pedido_sha256": "4ff3684dffb4886db20c95da07f85ad1d5c109268fcc26e3e0c90f5117a27604",
+   "recusas": [
+    "mistura 7 espécies; o limite é 3"
+   ],
+   "roteiro": {
+    "titulo": "O mistério da cabeça da coruja",
+    "cenas": [
+     {
+      "passo": "problema",
+      "fala": "Já sentiu aquela sensação estranha de tentar olhar para trás sem mover o pescoço?",
+      "filmagem": 18,
+      "fatos": []
+     },
+     {
+      "passo": "duvida",
+      "fala": "Mas por que as corujas parecem fazer isso o tempo todo com tanta facilidade?",
+      "filmagem": 1,
+      "fatos": []
+     },
+     {
+      "passo": "pista",
+      "fala": "Elas conseguem girar a cabeça em quase três quartos de volta para cada lado.",
+      "filmagem": 8,
+      "fatos": [
+       1
+      ]
+     },
+     {
+      "passo": "pista",
+      "fala": "Isso é muito mais do que o dobro do que nós, seres humanos, conseguimos.",
+      "filmagem": 16,
+      "fatos": [
+       1
+      ]
+     },
+     {
+      "passo": "pista",
+      "fala": "A estrutura do corpo delas é diferente da nossa e permite esse movimento extremo.",
+      "filmagem": 15,
+      "fatos": []
+     },
+     {
+      "passo": "pista",
+      "fala": "Elas mantêm o corpo firme enquanto a cabeça faz todo o trabalho de rotação.",
+      "filmagem": 21,
+      "fatos": []
+     },
+     {
+      "passo": "virada",
+      "fala": "O segredo é que os olhos delas ficam na frente e quase não se mexem.",
+      "filmagem": 7,
+      "fatos": [
+       2,
+       3
+      ]
+     },
+     {
+      "passo": "fecho",
+      "fala": "Como os olhos são fixos, elas precisam girar a cabeça para enxergar o mundo.",
+      "filmagem": 19,
+      "fatos": [
+       3
+      ]
+     }
+    ]
+   },
+   "bruto": "{\"titulo\": \"O mistério da cabeça da coruja\", \"cenas\": [{\"passo\": \"problema\", \"fala\": \"Já sentiu aquela sensação estranha de tentar olhar para trás sem mover o pescoço?\", \"filmagem\": 18, \"fatos\": []}, {\"passo\": \"duvida\", \"fala\": \"Mas por que as corujas parecem fazer isso o tempo todo com tanta facilidade?\", \"filmagem\": 1, \"fatos\": []}, {\"passo\": \"pista\", \"fala\": \"Elas conseguem girar a cabeça em quase três quartos de volta para cada lado.\", \"filmagem\": 8, \"fatos\": [1]}, {\"passo\": \"pista\", \"fala\": \"Isso é muito mais do que o dobro do que nós, seres humanos, conseguimos.\", \"filmagem\": 16, \"fatos\": [1]}, {\"passo\": \"pista\", \"fala\": \"A estrutura do corpo delas é diferente da nossa e permite esse movimento extremo.\", \"filmagem\": 15, \"fatos\": []}, {\"passo\": \"pista\", \"fala\": \"Elas mantêm o corpo firme enquanto a cabeça faz todo o trabalho de rotação.\", \"filmagem\": 21, \"fatos\": []}, {\"passo\": \"virada\", \"fala\": \"O segredo é que os olhos delas ficam na frente e quase não se mexem.\", \"filmagem\": 7, \"fatos\": [2, 3]}, {\"passo\": \"fecho\", \"fala\": \"Como os olhos são fixos, elas precisam girar a cabeça para enxergar o mundo.\", \"filmagem\": 19, \"fatos\": [3]}]}"
+  },
+  {
+   "versao": 2,
+   "comeco": "uma situação chata do dia a dia",
+   "segundos": 238,
+   "pedido_sha256": "d18cf2f5430dd37ebb97ea68c238243cb90af8668c4b89396f43d43ef0ef2125",
+   "recusas": [
+    "mistura 6 espécies; o limite é 3"
+   ],
+   "roteiro": {
+    "titulo": "O Mistério do Pescoço da Coruja",
+    "cenas": [
+     {
+      "passo": "problema",
+      "fala": "Já reparou como é ruim quando você não consegue ver algo por causa do ângulo da sua cabeça?",
+      "filmagem": 18,
+      "fatos": []
+     },
+     {
+      "passo": "duvida",
+      "fala": "Mas por que as corujas giram tanto o pescoço para observar tudo ao redor?",
+      "filmagem": 1,
+      "fatos": []
+     },
+     {
+      "passo": "pista",
+      "fala": "Elas conseguem girar a cabeça em até 270 graus para cada lado.",
+      "filmagem": 8,
+      "fatos": [
+       1
+      ]
+     },
+     {
+      "passo": "pista",
+      "fala": "Isso é muito mais do que o dobro do que um ser humano consegue fazer.",
+      "filmagem": 16,
+      "fatos": [
+       1
+      ]
+     },
+     {
+      "passo": "pista",
+      "fala": "Diferente de nós, os olhos dessas aves ficam posicionados bem na frente da cabeça.",
+      "filmagem": 7,
+      "fatos": [
+       2
+      ]
+     },
+     {
+      "passo": "pista",
+      "fala": "Essa posição frontal muda completamente a forma como elas interagem com o ambiente.",
+      "filmagem": 10,
+      "fatos": []
+     },
+     {
+      "passo": "virada",
+      "fala": "A razão é que elas quase não movem os olhos, então precisam girar a cabeça toda.",
+      "filmagem": 15,
+      "fatos": [
+       3
+      ]
+     },
+     {
+      "passo": "fecho",
+      "fala": "Então, se você tem dificuldade com ângulos, elas resolveram isso de um jeito bem diferente.",
+      "filmagem": 21,
+      "fatos": []
+     }
+    ]
+   },
+   "bruto": "{\n  \"titulo\": \"O Mistério do Pescoço da Coruja\",\n  \"cenas\": [\n    {\n      \"passo\": \"problema\",\n      \"fala\": \"Já reparou como é ruim quando você não consegue ver algo por causa do ângulo da sua cabeça?\",\n      \"filmagem\": 18,\n      \"fatos\": []\n    },\n    {\n      \"passo\": \"duvida\",\n      \"fala\": \"Mas por que as corujas giram tanto o pescoço para observar tudo ao redor?\",\n      \"filmagem\": 1,\n      \"fatos\": []\n    },\n    {\n      \"passo\": \"pista\",\n      \"fala\": \"Elas conseguem girar a cabeça em até 270 graus para cada lado.\",\n      \"filmagem\": 8,\n      \"fatos\": [\n        1\n      ]\n    },\n    {\n      \"passo\": \"pista\",\n      \"fala\": \"Isso é muito mais do que o dobro do que um ser humano consegue fazer.\",\n      \"filmagem\": 16,\n      \"fatos\": [\n        1\n      ]\n    },\n    {\n      \"passo\": \"pista\",\n      \"fala\": \"Diferente de nós, os olhos dessas aves ficam posicionados bem na frente da cabeça.\",\n      \"filmagem\": 7,\n      \"fatos\": [\n        2\n      ]\n    },\n    {\n      \"passo\": \"pista\",\n      \"fala\": \"Essa posição frontal muda completamente a forma como elas interagem com o ambiente.\",\n      \"filmagem\": 10,\n      \"fatos\": []\n    },\n    {\n      \"passo\": \"virada\",\n      \"fala\": \"A razão é que elas quase não movem os olhos, então precisam girar a cabeça toda.\",\n      \"filmagem\": 15,\n      \"fatos\": [\n        3\n      ]\n    },\n    {\n      \"passo\": \"fecho\",\n      \"fala\": \"Então, se você tem dificuldade com ângulos, elas resolveram isso de um jeito bem diferente.\",\n      \"filmagem\": 21,\n      \"fatos\": []\n    }\n  ]\n}"
+  },
+  {
+   "versao": 3,
+   "comeco": "um susto ou uma cena estranha que a pessoa vive",
+   "segundos": 165,
+   "pedido_sha256": "0b911aec32117129561c267d373ce22cda9b7f4c0409a1181e7d74e04d648ae1",
+   "recusas": [
+    "mistura 5 espécies; o limite é 3"
+   ],
+   "roteiro": {
+    "titulo": "O mistério do pescoço da coruja",
+    "cenas": [
+     {
+      "passo": "problema",
+      "fala": "Já sentiu aquele calafrio quando uma coruja encara você fixamente do nada?",
+      "filmagem": 7,
+      "fatos": []
+     },
+     {
+      "passo": "duvida",
+      "fala": "Mas o que explica esse movimento de cabeça tão estranho e exagerado?",
+      "filmagem": 8,
+      "fatos": []
+     },
+     {
+      "passo": "pista",
+      "fala": "Elas conseguem girar o rosto quase três quartos de volta para cada lado.",
+      "filmagem": 1,
+      "fatos": [
+       1
+      ]
+     },
+     {
+      "passo": "pista",
+      "fala": "Isso é muito mais do que o dobro do que um ser humano consegue.",
+      "filmagem": 16,
+      "fatos": [
+       1
+      ]
+     },
+     {
+      "passo": "pista",
+      "fala": "Note como o rosto delas se move enquanto o corpo permanece totalmente imóvel.",
+      "filmagem": 21,
+      "fatos": []
+     },
+     {
+      "passo": "virada",
+      "fala": "A razão é simples: os olhos ficam na frente e quase não se mexem.",
+      "filmagem": 10,
+      "fatos": [
+       2,
+       3
+      ]
+     },
+     {
+      "passo": "fecho",
+      "fala": "Por isso elas precisam girar o pescoço para enxergar tudo ao redor.",
+      "filmagem": 19,
+      "fatos": [
+       3
+      ]
+     }
+    ]
+   },
+   "bruto": "{\"titulo\": \"O mistério do pescoço da coruja\", \"cenas\": [{\"passo\": \"problema\", \"fala\": \"Já sentiu aquele calafrio quando uma coruja encara você fixamente do nada?\", \"filmagem\": 7, \"fatos\": []}, {\"passo\": \"duvida\", \"fala\": \"Mas o que explica esse movimento de cabeça tão estranho e exagerado?\", \"filmagem\": 8, \"fatos\": []}, {\"passo\": \"pista\", \"fala\": \"Elas conseguem girar o rosto quase três quartos de volta para cada lado.\", \"filmagem\": 1, \"fatos\": [1]}, {\"passo\": \"pista\", \"fala\": \"Isso é muito mais do que o dobro do que um ser humano consegue.\", \"filmagem\": 16, \"fatos\": [1]}, {\"passo\": \"pista\", \"fala\": \"Note como o rosto delas se move enquanto o corpo permanece totalmente imóvel.\", \"filmagem\": 21, \"fatos\": []}, {\"passo\": \"virada\", \"fala\": \"A razão é simples: os olhos ficam na frente e quase não se mexem.\", \"filmagem\": 10, \"fatos\": [2, 3]}, {\"passo\": \"fecho\", \"fala\": \"Por isso elas precisam girar o pescoço para enxergar tudo ao redor.\", \"filmagem\": 19, \"fatos\": [3]}]}"
+  }
+ ],
+ "execucao": 53080395448,
+ "tokens_do_modelo_local": [
+  2044,
+  2181,
+  1992
+ ]
+}
