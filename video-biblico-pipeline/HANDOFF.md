@@ -1,3 +1,7 @@
+## 01/01/2027 — MVP11: canais parecidos, todo domingo
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, autorizado pelo Founder · R$0. `scripts/comparar_canais.py` lê cinco canais pela API oficial e mostra os mais e menos vistos dentro de cada um, num rascunho trocado a cada leitura. [Uso e limites](docs/temas-e-fontes/RADAR.md#canais-parecidos); ensaio na execução 53176255368. Próxima ação: segunda, três temas com prova, historinha e destino.
+
 ## 01/01/2027 — MVP13: legenda junto do vídeo e guia novo (em revisão)
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. `vbp/envio.py` sobe a legenda depois do vídeo se a chave tiver `youtube.force-ssl`; com a chave atual, nada muda. [Guia](docs/produto/CONECTAR-O-CANAL.md) refeito para o aplicativo Externo, com as páginas do ramo `paginas` e a leitura dos números às terças e sextas. Verificado: `tests/test_automatico.py` e `tests/test_envio_seguro.py`. NOT_RUN: legenda e leitura com o YouTube real; publicação do aplicativo no Google. `independent: false`. Rollback: reverter a PR. Próxima ação única: o Founder faz o merge e segue a parte 2 do guia até 08/01.

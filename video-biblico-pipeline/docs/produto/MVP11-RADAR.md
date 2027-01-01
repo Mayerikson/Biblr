@@ -138,6 +138,18 @@ Ensaio de verdade no GitHub, execução 53156257493. O canal de esporte e famoso
 - **Serve para:** canal novo de qualquer assunto, só com uma ficha; MVP7, que recebe o tema.
 - **Próximo passo:** o Founder decide o merge.
 
+### Canais parecidos, 01/01/2027: construído e autorizado pelo Founder
+
+Como usar e limites: [Canais parecidos](../temas-e-fontes/RADAR.md#canais-parecidos). Primeira leitura: execução 53176255368, cinco canais.
+
+- **Resultado:** na Turma da Mônica, oito dos dez mais vistos são a mesma série de historinhas sem aula, de 1 min 24 s a 1 min 47 s; a tirinha falada e a propaganda ficaram no fim. No Show da Luna, ganham as maratonas de 34 a 68 minutos, que juntam episódios; clipe musical e álbum ficam no fim. No Smile and Learn, canção de bicho aparece nas duas pontas: o formato sozinho não garante.
+- **Para a Turma do Polvo:** reforça a historinha de cerca de 1 min 30 s. Juntar vídeos numa maratona fica para quando houver pelo menos dez.
+- **Qualidade:** sem nota. Pior defeito: os dois canais pequenos têm 4 e 10 vídeos comparáveis, pouco para concluir; o Clube dos Porquês tem quase nenhuma visualização e deve ser trocado.
+- **Aprendemos:** a chave `YOUTUBE_API_KEY` funciona, e uma leitura gasta cerca de 21 unidades da cota diária.
+- **Não funcionou:** baixar o arquivo da execução no Claude na nuvem; por isso a página vai para um rascunho.
+- **Reaproveitado:** leitor da API da PR 359.
+- **Próximo passo:** na segunda, juntar esta página e os dez temas do Radar 2 e entregar três temas com prova, historinha e destino: FAZER, TESTAR ou RESERVA.
+
 ## Fora daqui
 
 Escrever roteiro, mexer no motor, publicar, traduzir vídeo, calcular métrica com dado público do YouTube (a política proíbe) e copiar vídeo de concorrente.
