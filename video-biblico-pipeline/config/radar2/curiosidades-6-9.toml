@@ -121,7 +121,7 @@ area = "natureza"
 clique = "Ouviu o nome no jornal ou em casa"
 
 [[modelos]]
-quando = '^(raça (canina|de c)|esp[ée]cie de (mam|ave|r[ée]p|peix|anf|inse|felin|can|prima|tubar)|animal|mam[íi]fero|ave |r[ée]ptil|inseto|g[êe]nero de dinos|dinossauro)'
+quando = '^(esp[ée]cie de (mam|ave|r[ée]p|peix|anf|inse|felin|can|prima|tubar)|animal|mam[íi]fero|ave |r[ée]ptil|inseto|g[êe]nero de dinos|dinossauro)'
 pergunta = "Como é um dia na vida {do}?"
 area = "bichos"
 clique = "Bicho com rotina de gente vira personagem"

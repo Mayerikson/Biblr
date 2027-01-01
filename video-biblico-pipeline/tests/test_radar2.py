@@ -14,7 +14,7 @@ radar2 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(radar2)
 NOW = datetime(2027, 1, 1, 12, tzinfo=timezone.utc)
 KEY = "curiosidades-6-9"
-PAGES = {"Bandeira do Brasil": "bandeira nacional do Brasil", "Cane corso": "raça canina", "XVideos": "site pornográfico", "Caso Xis": "crime ocorrido em 2026",
+PAGES = {"Bandeira do Brasil": "bandeira nacional do Brasil", "Jaguatirica": "espécie de mamífero", "Cane corso": "raça canina", "XVideos": "site pornográfico", "Caso Xis": "crime ocorrido em 2026",
          "Cantora Fulana": "cantora brasileira", "Vulva": "órgão genital feminino"}
 
 
@@ -93,8 +93,8 @@ def test_popular_portuguese_page_becomes_a_question_with_the_right_article():
     web = source(Web())
     known = radar2.describe(web, list(PAGES))
     topics, out = radar2.discover(cfg, cfg["assuntos"][KEY], web, list(PAGES), known)
-    assert [t["pergunta"] for t in topics] == ["Por que a bandeira do Brasil tem essas cores?", "Como é um dia na vida do Cane corso?"]
-    assert out == {"impróprio, crime ou morte": 3, "não vira pergunta infantil": 1}
+    assert [t["pergunta"] for t in topics] == ["Por que a bandeira do Brasil tem essas cores?", "Como é um dia na vida do Jaguatirica?"]
+    assert out == {"impróprio, crime ou morte": 3, "não vira pergunta infantil": 2}
 
 
 def test_portuguese_is_right_or_the_topic_is_left_out():
@@ -105,6 +105,7 @@ def test_portuguese_is_right_or_the_topic_is_left_out():
 def test_new_ideas_skip_jargon():
     good = ["Why can horsehair worms untie themselves?", "Do fish ever get thirsty in the sea?"]
     bad = ["How much ΔΔG can a single methyl offer at most?", "What is the term for the study of archaea?", "Is spatial-temporal clustering appropriate for earthquake analysis?", "Why did NASA stop?", "How do I give a cat a pill?", "Why does my cat bring me her toy?"]
+    assert radar2.blocked(radar2.config(), "Can a woman give birth to twins with different fathers?")
     assert all(map(radar2.simple, good)) and not any(map(radar2.simple, bad))
 
 

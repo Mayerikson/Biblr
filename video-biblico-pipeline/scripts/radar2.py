@@ -453,7 +453,7 @@ def page(cfg: dict, data: dict, past: dict) -> str:
     top = best(data["temas"], past)
     if top:
         out += [f"**Próximo tema: {top[0]['pergunta']}** Sem veto, é ele.", "", "## Os 3 recomendados", "",
-                *[f"{n}. **{t['pergunta']}** {reason(t)}" for n, t in enumerate(top, 1)], "",
+                *[f"{n}. **{t['pergunta']}** (nº {data['temas'].index(t) + 1} da tabela) {reason(t)}" for n, t in enumerate(top, 1)], "",
                 "Para vetar: Actions → Radar de temas → Run workflow → em **radar2_marcar**, escreva `vetar` e o número da tabela abaixo. Depois de publicar, escreva `feito` e o número: o tema não volta mais.", "", "## Os temas da semana", ""]
     else:
         out += ["**Sem próximo tema:** todos os recomendáveis foram feitos ou vetados.", ""]

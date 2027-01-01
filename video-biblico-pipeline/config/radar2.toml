@@ -13,7 +13,7 @@ trends = ["BR", "PT", "US", "GB"]
 
 # Nunca entram, em nenhuma fonte. Vale para pergunta, artigo, descrição e busca em alta. \b nas pontas; radical com \w*
 improprios = [
-  "sex\\w*", "porn\\w*", "er[oó]tic\\w*", "p[êeé]nis", "vagina\\w*", "vulva\\w*", "genita\\w*", "nud\\w*", "masturb\\w*", "ejacul\\w*", "penis\\w*", "nipples?", "menstru\\w*", "periods", "morning wood", "condoms?",
+  "sex\\w*", "porn\\w*", "er[oó]tic\\w*", "p[êeé]nis", "vagina\\w*", "vulva\\w*", "genita\\w*", "nud\\w*", "masturb\\w*", "ejacul\\w*", "penis\\w*", "nipples?", "menstru\\w*", "periods", "give birth", "pregnan\\w*", "morning wood", "condoms?",
   "mort\\w*", "morr\\w*", "matar\\w*", "matou", "assassin\\w*", "homic[ií]d\\w*", "suic[ií]d\\w*", "cad[áa]ver\\w*", "die[sd]?", "dying", "dead\\w*", "death\\w*", "kill\\w*", "murder\\w*", "corpse\\w*", "lethal", "fatal\\w*", "euthan\\w*",
   "crim\\w*", "estupr\\w*", "rape[ds]?", "sequestr\\w*", "pris[ãa]o", "preso", "fac[çc][ãa]o", "terroris\\w*", "atentado\\w*", "massacre\\w*", "genoc[ií]d\\w*", "tortur\\w*", "abus\\w*", "viol[êe]n\\w*", "violen\\w*",
   "guerra\\w*", "wars?", "armas?", "guns?", "gunpowder", "bullets?", "bomb\\w*", "weapon\\w*", "nazi\\w*", "trag[ée]dia\\w*", "acidente\\w*", "naufr[áa]gio\\w*", "inc[êe]ndio\\w*", "crash\\w*",
