@@ -193,7 +193,7 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 
 ## 8. Arco-íris curvo
 
-**Pergunta:** Por que o arco-íris é redondo e não reto?
+**Pergunta:** Por que o arco-íris é redondo?
 
 **Resposta:** O sol bate nas gotas de chuva, e a luz volta colorida para os nossos olhos sempre no mesmo ângulo. As gotas que mandam essa luz para você formam um círculo. Do chão, a gente só vê um pedaço, que parece um arco.
 
