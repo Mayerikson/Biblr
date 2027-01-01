@@ -22,6 +22,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 MESES = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
+NOMES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
 DIAS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
 TIPOS = ("constante", "sazonal")
 read = lambda name: tomllib.loads((ROOT / "config" / name).read_text(encoding="utf-8"))
@@ -42,7 +43,7 @@ def load(canal: str) -> dict:
 
 
 def plan(cfg: dict) -> dict:
-    """{datas, reserva, fora}. A época fica com a última data antes do prazo; se ela já tem dono, recua uma semana."""
+    """{datas, reserva, fora}. A época fica com a última data antes do prazo; se ela já tem dono, recua uma semana. Prazo menor escolhe primeiro."""
     first = cfg["a_partir"] + timedelta(days=(cfg["dia"] - cfg["a_partir"].weekday()) % 7)
     slots = [first + timedelta(weeks=n) for n in range(cfg["semanas"])]
     got, out = {}, []
@@ -52,7 +53,7 @@ def plan(cfg: dict) -> dict:
             got[day] = {"tema": hot["tema"], "tipo": "quente", "porque": hot["porque"]}
         else:
             out.append((hot["tema"], "não há data antes do prazo"))
-    for row in sorted(cfg["epocas"], key=lambda r: r["limite"], reverse=True):
+    for row in sorted(cfg["epocas"], key=lambda r: r["limite"]):
         if row["limite"] < first:
             out.append((row["tema"], "o prazo acaba antes da primeira data"))
         elif row["limite"] <= slots[-1] + timedelta(days=6):
@@ -74,7 +75,7 @@ def plan(cfg: dict) -> dict:
         if pick:
             queue.remove(pick)
             area = pick["area"]
-            why = f"procura sobe em {' e '.join(pick['meses'])}" if pick["tipo"] == "sazonal" else "procura parecida o ano todo"
+            why = f"procura sobe em {' e '.join(NOMES[MESES.index(m)] for m in pick['meses'])}" if pick["tipo"] == "sazonal" else "procura parecida o ano todo"
             got[day] = {"tema": pick["pergunta"], "tipo": pick["tipo"], "porque": why}
     return {"slots": slots, "datas": got, "reserva": spare, "fora": out, "sobra": [i for i in queue if i["tipo"] == "constante"]}
 

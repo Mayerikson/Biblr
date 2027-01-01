@@ -171,7 +171,7 @@ def page(data: dict) -> str:
     out = [f"# {data['nome']}: tema da semana de {data['data']}", ""]
     out += [line for warn in data["avisos"] for line in (f"> **ATENÇÃO:** {warn}", "")]
     for row in data["escolha"]:
-        out += [f"## {row['papel']}: {esc(row['tema'])}", "", f"**{ {'em alta': 'Quente, em alta hoje', 'época': 'Quente, da época', 'ideia': 'Ideia do Radar 2'}[row['origem']]}.** {esc(row['porque'])}.", ""]
+        out += [f"## {row['papel']}: {esc(row['tema'])}", "", f"**{ {'em alta': 'Quente, em alta hoje', 'época': 'Quente, da época', 'calendário': 'Do calendário', 'ideia': 'Ideia do Radar 2'}[row['origem']]}.** {esc(row['porque'])}.", ""]
         if row.get("cuidado"):
             out += [f"**Cuidado:** {esc(row['cuidado'])}.", ""]
         if row.get("prova"):
@@ -181,7 +181,7 @@ def page(data: dict) -> str:
     out += ["## Os outros temas olhados", ""]
     for row in rest:
         out += [f"### {esc(row['tema'])}", "", *proof(data, row["tema"])]
-    return "\n".join([*out, "---", "", "**Como a ordem foi feita:** o que está em alta hoje e serve ao canal, depois a época com prazo mais curto, depois as ideias do Radar 2. A prova em vídeo **não mudou a ordem**: leia e troque se ela mostrar tema melhor.", "",
+    return "\n".join([*out, "---", "", "**Como a ordem foi feita:** o que está em alta hoje e serve ao canal, depois a época com prazo mais curto, depois a fila do calendário e as ideias do Radar 2. A prova em vídeo **não mudou a ordem**: leia e troque se ela mostrar tema melhor.", "",
                       f"Prova: fonte YouTube, lida em {data['data']}. **Apagar até {data['apagar_ate']}.** Só aparecem vídeos com {dots(opt['minimo_visualizacoes'])} visualizações ou mais, em canais com até {dots(opt['maximo_inscritos'])} inscritos, "
                       f"dos últimos {opt['dias'] // 365} anos, na ordem do YouTube. O título precisa ter palavra da busca, mas ainda pode vir vídeo de outro assunto. Visualização não prova a causa, e anúncio pago não aparece. Fatos não conferidos.", "",
                       f"Em alta hoje: {data['em_alta']}. Sem IA, R$ 0. [Termos do YouTube](https://www.youtube.com/t/terms).", ""])

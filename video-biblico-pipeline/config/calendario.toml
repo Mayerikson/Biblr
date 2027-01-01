@@ -1,3 +1,39 @@
+# Calendário do canal. Gera docs/produto/CALENDARIO-TURMA-DO-POLVO.md com: python scripts/calendario.py --write
+# constante = sem mês que se repete todo ano, sem viver de picos e sem cair bem mais que as outras perguntas (contra_as_outras de -15 para cima).
+# sazonal = o mês sobe em quase todo ano. Medido por scripts/calendario.py --medir; a ordem é escolha do Claude: procura, facilidade e fato pronto.
+# Tema quente confirmado entra em quentes = [{tema, porque, a_partir, limite}]. Publicou: feito = true.
+
 [turma-do-polvo]
 nome = "Turma do Polvo"
+a_partir = 2027-02-01
+semanas = 13
+reserva = 2
+duracao_s = 360               # formato da gota; a faixa de horário sai daqui
+medido_em = 2027-01-01
+condicao = "A lista começa depois dos primeiros números dos quatro vídeos e pode mudar por causa deles. Um vídeo por semana é proposta: ainda não provamos esse ritmo."
+fixos = [
+  { data = "03/01/2027, 10h", tema = "Polvo" },
+  { data = "05/01/2027, 10h", tema = "Lua" },
+  { data = "07/01/2027, 10h", tema = "Dedos enrugados" },
+  { data = "a marcar: terça ou quinta, 12h ou 13h", tema = "Gota, depois da correção e da nota" },
+]
+quentes = []
+fila = [
+  { pergunta = "Formiga dorme?", area = "bichos", tipo = "constante", en = "do ants sleep for kids", es = "las hormigas duermen para niños" },
+  { pergunta = "Como o vaga-lume acende a luz dele?", area = "bichos", tipo = "constante", en = "why do fireflies glow for kids", es = "por qué brillan las luciérnagas para niños" },
+  { pergunta = "Por que o arco-íris é redondo?", area = "natureza", tipo = "constante", en = "why is a rainbow curved for kids", es = "por qué el arcoíris es curvo para niños" },
+  { pergunta = "Por que o gato quase sempre cai em pé?", area = "bichos", tipo = "constante", en = "why do cats land on their feet for kids", es = "por qué los gatos caen de pie para niños", cuidado = "Risco de imitação: não mostrar ninguém soltando um gato" },
+  { pergunta = "Por que a cebola faz a gente chorar?", area = "comida", tipo = "constante", en = "why do onions make you cry for kids", es = "por qué la cebolla hace llorar para niños" },
+  { pergunta = "Existiu dinossauro que voava?", area = "bichos", tipo = "constante", en = "flying dinosaurs pterosaur for kids", es = "dinosaurios voladores pterosaurio para niños" },
+  { pergunta = "Como a planta dormideira sabe que alguém encostou nela?", area = "natureza", tipo = "constante", en = "plant that closes when touched for kids", es = "planta que se cierra al tocarla para niños" },
+  { pergunta = "Por que a raposa é laranja?", area = "bichos", tipo = "constante", en = "why are foxes orange for kids", es = "por qué los zorros son naranjas para niños" },
+  { pergunta = "Por que a massa do pão cresce sozinha?", area = "comida", tipo = "constante", en = "why does bread rise for kids", es = "por qué crece el pan para niños" },
+  { pergunta = "Como o pombo-correio acha o caminho de casa?", area = "bichos", tipo = "constante", en = "how do homing pigeons find home for kids", es = "cómo encuentran el camino las palomas mensajeras para niños" },
+  { pergunta = "Por que uma folha de papel consegue cortar o dedo?", area = "coisas", tipo = "constante", en = "why do paper cuts hurt for kids", es = "por qué corta el papel para niños" },
+  { pergunta = "Por que o sorvete fica duro feito pedra no congelador?", area = "comida", tipo = "constante", en = "how ice cream freezes for kids", es = "por qué se congela el helado para niños" },
+  { pergunta = "E se a Terra tivesse anéis como Saturno?", area = "espaço", tipo = "sazonal", meses = ["mar"], en = "what if earth had rings like saturn for kids", es = "y si la tierra tuviera anillos como saturno para niños" },
+  { pergunta = "A lagarta e a borboleta são o mesmo bicho?", area = "bichos", tipo = "sazonal", meses = ["mar"], en = "caterpillar to butterfly for kids", es = "de oruga a mariposa para niños" },
+  { pergunta = "Por que o coelho rói tudo?", area = "bichos", tipo = "sazonal", meses = ["mar", "abr"], en = "why do rabbits chew everything for kids", es = "por qué los conejos roen todo para niños" },
+]
+# só para medir, além do banco do Radar 2
 medir = ["Trovão", "Flamingo", "Gelo", "Água do mar", "Vaga-lume", "Gato", "Arco-íris", "Soluço", "Pipoca", "Chocolate", "Carnaval", "Tambor"]
