@@ -68,7 +68,7 @@ def pagina(plan: dict, folder: Path) -> str:
         ("Visibilidade", "Privado até o horário marcado; depois o YouTube torna público" if when else "Privado"),
         ("Feito para crianças", said[status["selfDeclaredMadeForKids"]]),
         ("Aviso de IA", said[status["containsSyntheticMedia"]] + (". O vídeo tem imagem gerada por IA" if plan["imagem_gerada"] else "")),
-        ("Legenda", "Sim, em " + str(snippet["defaultLanguage"] or "idioma não informado") if plan["legendas"] else "Não"),
+        ("Legenda", "À mão, no YouTube Studio, depois do envio" if plan["legendas"] else "Não"),
         ("Palavras-chave", ", ".join(snippet["tags"]) or "Nenhuma"),
         ("Código do arquivo", (plan["video_sha256"] or "sem vídeo")[:12]),
     ]

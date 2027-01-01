@@ -73,7 +73,8 @@ Exemplo: `tests/fixtures/publicar/pacote.json`.
 
 - O registro de envios (`workspace/enviados.json`) ainda não é escrito por ninguém e some da máquina do GitHub a cada execução. A tarefa 4 precisa gravá-lo antes de enviar, num lugar que não se perca, e conferir também no canal.
 - A trava reconhece o arquivo exato. O mesmo vídeo exportado de novo passa.
-- O envio antigo (`--live`) continua só para a pasta antiga. A única mudança nele: sai sempre privado, mesmo que a configuração diga outra coisa.
+- O envio antigo (`--live`) continua só para a pasta antiga. Sai sempre privado, mesmo que a configuração diga outra coisa.
+- **Travas do envio antigo, pedidas pelo MVP15:** a única permissão é `youtube.upload`, que não edita nem apaga; a legenda sobe à mão, e a saída avisa; o envio começa **desligado** e só sai com a variável `BIBLR_ENVIO_YOUTUBE=LIGADO`; no máximo um por dia, no horário de Brasília. Tentativa que falha também conta. O registro fica em `workspace/envios/` e vale só naquela máquina: no botão do GitHub, guardar em lugar que não se perca.
 - Conferido com o rascunho `motor-52753286676`; canal, nota, título e capa eram de exemplo.
 
 **Procurado antes de criar (FD-035), por palavra-chave**
@@ -187,4 +188,4 @@ Passo a passo do Founder: [CONECTAR-O-CANAL.md](CONECTAR-O-CANAL.md). Conferido 
 
 **Trava:** a FD-046 do AVP não deixa ligar o canal antes de o Founder ler a tarefa 1 do MVP15 (contas e chaves).
 
-**Falta para a tarefa 4, com autorização:** o botão que lê os números, o botão que envia e o registro contra repetição. O envio novo deve pedir só `youtube.upload`; o antigo ainda pede uma permissão que apaga vídeos e não deve ser usado com o canal.
+**Falta para a tarefa 4, com autorização:** o botão que lê os números, o botão que envia e o registro contra repetição. O envio novo mantém as travas do antigo: só `youtube.upload`, desligado por padrão, um por dia e legenda à mão.
