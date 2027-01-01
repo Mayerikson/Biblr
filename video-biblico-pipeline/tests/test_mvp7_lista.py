@@ -8,7 +8,7 @@ import pytest
 
 from scripts import mvp7_motor as cli
 from test_mvp7_motor import camera
-from vbp.motor import cenas, lista, previa, provas, troca
+from vbp.motor import cenas, lista, previa, provas, troca, voz
 
 PLANO = json.loads((cli.ROOT / "docs/mvp7/provas/coruja.json").read_text(encoding="utf-8"))
 LISTA = {f["pagina"]: f for f in json.loads((cli.ROOT / PLANO["lista"]).read_text(encoding="utf-8"))["filmagens"]}
@@ -18,7 +18,7 @@ def resposta(tmp_path, **change):
     """O que reabrir() devolve, com um vídeo local no lugar do endereço."""
     source = tmp_path / "origem.mp4"
     if not source.is_file():
-        camera(source, 0, 240)
+        camera(source, 0, 360)
     rows = [{"id": f"pixabay:{n}" if "pixabay" in p["filmagem"] else f"commons:{n}", "titulo": "owl", "descricao": "", "autor": LISTA[p["filmagem"]]["autor"], "licenca": LISTA[p["filmagem"]]["licenca"],
              "pagina": p["filmagem"], "arquivo": str(source)} for n, p in enumerate(PLANO["trechos"])]
     rows[0] |= change
@@ -61,7 +61,7 @@ def test_folha_da_lista_sem_ia_para_e_aceita_aprovacao(tmp_path, monkeypatch):
     monkeypatch.setattr(cenas, "H", 360)
     plan = copy.deepcopy(PLANO)
     for part in plan["trechos"]:
-        part["inicio"] = 1.0
+        part["inicio"] = 0.0 if "pausa" in part else 1.0
     review = lista.fazer(plan, tmp_path, resposta(tmp_path))
     assert review["faltam"] == [] and review["parado"] == 0 and review["aprovado"]
     scene = provas.ler(tmp_path / "cenas/trecho-00.json")
@@ -109,3 +109,32 @@ def test_clipe_solto_nunca_vira_anexo_publico_e_a_chave_fica_num_passo_so():
     assert not any(f"mvp7_motor.py {x}" in job for x in ("voz", "montar", "aprovar"))
     gate = flow[flow.index("  aprovacao:\n"):flow.index("  voz:\n")]
     assert gate.index("rm -f pasta/cenas/*.mp4") < gate.index("upload-artifact")
+
+
+def test_pausas_entram_no_silencio_sem_mexer_na_fala():
+    np = pytest.importorskip("numpy")
+    say = lambda s: .2 * np.sin(np.arange(int(s * voz.RATE)) * .03)
+    hush = lambda s: np.zeros(int(s * voz.RATE))
+    script = {"pausa_entre_frases": .5, "trechos": [{"fala": "Um. Dois"}, {"fala": "três?", "pausa": 1.5}, {"fala": "Quatro."}, {"fala": "Cinco."}]}
+    audio = np.concatenate([say(.5), hush(.1), say(.5), hush(.05), say(.5), hush(.2), say(.5), hush(.9), say(.5)])
+    at = lambda w, a, b: {"palavra": w, "inicio": a, "fim": b}
+    words = [[at("Um.", 0, .55), at("Dois", .58, 1.1)], [at("três?", 1.15, 1.7)], [at("Quatro.", 1.8, 2.4)], [at("Cinco.", 3.2, 3.75)]]
+    out, rows = voz.pausar(script, words, audio)
+    flat = [w for r in rows for w in r]
+    gaps = [b["inicio"] - a["fim"] for a, b in zip(flat, flat[1:])]
+    assert gaps[0] == pytest.approx(.5, abs=.03) and gaps[1] < .1 and gaps[2] == pytest.approx(1.5, abs=.03) and gaps[3] == pytest.approx(.5, abs=.03)
+    assert len(out) / voz.RATE == pytest.approx(3.75 + .4 + 1.3 - .4, abs=.05) and np.count_nonzero(np.abs(out) > 1e-9) == pytest.approx(np.count_nonzero(np.abs(audio) > 1e-9), abs=20)
+    for w in flat:   # cada palavra continua em cima de som
+        assert np.abs(out[int((w["inicio"] + .1) * voz.RATE):int((w["inicio"] + .2) * voz.RATE)]).max() > .1
+    assert voz.alvos(PLANO)[13][-1] is None and voz.alvos(PLANO)[9][-1] == 1.5 and voz.alvos(PLANO)[7][-1] == .8   # 14 e 15 são uma frase só
+    assert voz.alvos({"trechos": [{"fala": "Oi."}, {"fala": "Tchau."}]}) == [[None], [None]]
+
+
+def test_filmagem_guardada_cobre_a_pausa_sem_sair_do_trecho_bom():
+    for n, part in enumerate(PLANO["trechos"]):
+        kept = provas.guardar(PLANO, n)
+        assert provas.tempos(PLANO)[n] + .3 <= kept + .001 and part["inicio"] + kept <= part["ate"] + .001
+
+
+def test_barra_preta_e_engano_so_na_cena_12():
+    assert [n for n, p in enumerate(PLANO["trechos"], 1) if p.get("sem_barra")] == [12]

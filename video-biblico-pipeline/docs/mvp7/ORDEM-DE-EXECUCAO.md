@@ -51,7 +51,7 @@ O formulário do GitHub Actions serve de botão até a tarefa 4. A tela da etapa
 | Vídeo | Situação |
 | --- | --- |
 | 1. Céu vermelho | **Encerrado: tentativa sem nota 4.** Nenhum vídeo saiu. O revisor barrou duas montagens (52959571761 e 53000383254) por excesso de imagem parada, e uma parou na voz (52998952967). Cerca de 7 h de máquina, R$ 0; tokens não medidos |
-| 2. Coruja | **Religada pelo Founder em 01/01/2027, para um vídeo só; à espera do PODE SEGUIR.** Folha 53072082372: 15 filmagens sem repetir, 0% de imagem parada, 51 s estimados. Antes: A folha 53021102928 deu 98% de imagem parada; a contagem de filmagens não terminou |
+| 2. Coruja | **Religada pelo Founder em 01/01/2027, para um vídeo só; PODE SEGUIR recebido para esta folha, com pausas de 0,5 s, 0,8 s na cena 8 e 1,5 s na cena 10.** Folha 53072082372: 15 filmagens sem repetir, 0% de imagem parada, 51 s estimados. Antes: A folha 53021102928 deu 98% de imagem parada; a contagem de filmagens não terminou |
 | 3. Tema a escolher | Não começou |
 
 ## Peças prontas do MVP 4

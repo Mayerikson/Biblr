@@ -382,7 +382,7 @@ jobs:
         with: {name: video, path: video}
       - working-directory: ${{ github.workspace }}
         env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
-        run: gh release create "motor-$GITHUB_RUN_ID" --draft --title "Rascunho do motor MVP 7" --notes-file video/relatorio.md video/video.mp4 video/legendas.srt video/relatorio.md video/dossie.json video/ficha.json
+        run: gh release create "motor-$GITHUB_RUN_ID" --draft --title "Rascunho do motor MVP 7" --notes-file video/relatorio.md video/video.mp4 video/legendas.srt video/creditos.txt video/relatorio.md video/dossie.json video/ficha.json
 
   criticar:
     name: Crítico

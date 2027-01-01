@@ -51,7 +51,9 @@ def credits(scenes: list[dict]) -> list[str]:
     out = []
     for scene in scenes:
         if scene["origem"] == "acervo":
-            line = f"Vídeo de {scene['autor'] or 'autor não informado'}, via Pixabay — {scene['licenca']} — {scene['pagina']}" if str(scene.get("id")).startswith("pixabay:") else f"{scene['titulo'][:90]} — {scene['autor'] or 'autor não informado'} — {scene['licenca']} — {scene['pagina']}"
+            by = re.fullmatch(r"CC BY ([\d.]+)", scene["licenca"])
+            rights = scene["licenca"] + (f" (https://creativecommons.org/licenses/by/{by[1]}/)" if by else "")
+            line = f"Vídeo de {scene['autor'] or 'autor não informado'}, via Pixabay — {scene['licenca']} — {scene['pagina']}" if str(scene.get("id")).startswith("pixabay:") else f"{scene['titulo'][:90]} — {scene['autor'] or 'autor não informado'} — {rights} — {scene['pagina']}"
             if line not in out:
                 out.append(line)
     return out
@@ -105,7 +107,8 @@ def assemble(folder: Path) -> dict:
     review = revisor.revisar(script, scenes, seconds, folder / "cenas")
     write(out / "revisao.json", review)
     print(*review["cenas"], sep="\n", flush=True)   # a medida de cada cena fica no registro, mesmo se o vídeo for barrado
-    if short := [n for n, (s, file, need) in enumerate(zip(scenes, files, seconds), 1) if s["tipo"] == "video" and cenas.duration(str(file)) < need - .4]:
+    slack = .03 if "pausa_entre_frases" in script else .4   # com pausa pedida, a filmagem não pode congelar nem um instante
+    if short := [n for n, (s, file, need) in enumerate(zip(scenes, files, seconds), 1) if s["tipo"] == "video" and cenas.duration(str(file)) < need - slack]:
         raise ValueError(f"a fala ficou maior que a filmagem aprovada nas cenas {', '.join(map(str, short))}")
     if not review["aprovado"]:   # não gasta montagem num vídeo reprovado
         raise ValueError("REPROVADO pelo revisor: " + "; ".join(review["motivos"]))
@@ -122,6 +125,7 @@ def assemble(folder: Path) -> dict:
         raise ValueError(f"o vídeo não passou na conferência: {checks}")
     (out / "imagem.mp4").unlink()
     (out / "legendas.srt").write_text(srt(details["legendas"]), encoding="utf-8")
+    (out / "creditos.txt").write_text("Filmagens, com trechos cortados e cor ajustada:\n" + "\n".join(credits(scenes)) + "\n", encoding="utf-8")
     (out / "relatorio.md").write_text(report(script, voice, scenes, checks), encoding="utf-8")
     write(out / "dossie.json", {"schema": "biblr.dossie.v2", "titulo": script["titulo"], "tema": script["tema"], "gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                                 "video_sha256": hashlib.sha256((out / "video.mp4").read_bytes()).hexdigest(), "roteiro": script, "voz": {k: v for k, v in voice.items() if k != "palavras"},

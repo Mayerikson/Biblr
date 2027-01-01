@@ -4,6 +4,7 @@
  "jeito": "misterio",
  "angulo": "",
  "assistente": true,
+ "pausa_entre_frases": 0.5,
  "lista": "docs/produto/filmagens/coruja.json",
  "escolhida_por": "Claude, olhando os quadros, 2027-01-01",
  "fatos": [
@@ -130,8 +131,9 @@
    "fatos": [],
    "n_na_lista": 97,
    "filmagem": "https://pixabay.com/videos/id-49532/",
-   "inicio": 0.1,
-   "ate": 5.8
+   "inicio": 0.0,
+   "ate": 5.8,
+   "pausa": 0.8
   },
   {
    "passo": "olhos",
@@ -154,14 +156,15 @@
    "fatos": [],
    "n_na_lista": 102,
    "filmagem": "https://pixabay.com/videos/id-26934/",
-   "inicio": 0.6,
+   "inicio": 0.1,
    "ate": 7.0,
    "corte": [
     0.1,
     0.05,
     1,
     0.95
-   ]
+   ],
+   "pausa": 1.5
   },
   {
    "passo": "teste_2",
@@ -185,7 +188,8 @@
    "n_na_lista": 85,
    "filmagem": "https://pixabay.com/videos/id-116657/",
    "inicio": 1.5,
-   "ate": 6.6
+   "ate": 6.6,
+   "sem_barra": "fundo escuro da própria filmagem, conferido a olho"
   },
   {
    "passo": "explica",

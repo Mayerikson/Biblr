@@ -24,8 +24,8 @@ def conferir(plan: dict, known: dict[str, dict]) -> list[str]:
     errors += [f"fato sem fonte lida: {f['fato']}" for f in plan["fatos"] if not all(str(f.get(k) or "").strip() for k in ("url", "trecho", "lido_em"))]
     ids = {f["id"] for f in plan["fatos"]}
     errors += [f"fala aponta para fato que não existe: {p['fala']}" for p in parts if not set(p.get("fatos", [])) <= ids]
-    for n, (part, need) in enumerate(zip(parts, provas.tempos(plan)), 1):
-        end = part["inicio"] + need * provas.FOLGA + provas.SOBRA
+    for n, (part, need) in enumerate(zip(parts, provas.reserva(plan)), 1):
+        end = part["inicio"] + need
         if part["filmagem"] in known and end > part["ate"]:
             errors.append(f"cena {n}: precisa da filmagem até {end:.1f} s, e o trecho bom acaba em {part['ate']} s")
     return errors
@@ -79,7 +79,9 @@ def fazer(plan: dict, folder: Path, reopen) -> dict:
         if not why:
             tira(folder / f"cenas/trecho-{n:02d}.mp4", seconds, thumbs / row["quadro"])
         print(f"cena {n + 1}:", why or "guardada", row["pagina"], flush=True)
-        scenes.append(previa.cena(n, part, row, {}, plan["tema"], folder) | {"olhada_por": row["olhada_por"], "movimento": "não medido"})
+        scenes.append(previa.cena(n, part, row, {}, plan["tema"], folder) | {"segundos": seconds, "olhada_por": row["olhada_por"], "movimento": "não medido"})
+        if part.get("sem_barra"):   # fundo escuro conferido a olho, só nesta cena; nas outras o aviso continua
+            scenes[-1]["avisos"] = [a for a in scenes[-1]["avisos"] if a != "Tem barra preta na borda."]
     options = [[r] for r in rows]
     board = {"titulo": plan["titulo"], "tema": plan["tema"], "duracao_estimada": round(sum(provas.tempos(plan)), 1), "avisos": previa.gerais(scenes), "cenas": scenes, "opcoes_sha256": previa.marca(options)}
     for name, data in (("roteiro.json", plan), ("candidatas.json", options), ("storyboard.json", board), ("lista.json", {"plano": plan["titulo"], "lista": plan["lista"]})):
