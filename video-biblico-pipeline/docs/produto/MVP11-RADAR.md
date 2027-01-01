@@ -28,8 +28,8 @@ O radar atende **qualquer assunto**, não só animais. Cada canal diz do que pre
 | Modo | Para quê | Situação |
 | --- | --- | --- |
 | **Planejamento** | Temas que servem em qualquer época, uma página por semana | Funciona na Turma do Polvo, com o [Radar 2](../temas-e-fontes/RADAR.md#radar-2) |
-| **Quente** | Ler o que está em alta ao longo do dia e avisar "faça hoje", com o motivo | [Construído](../temas-e-fontes/RADAR.md#modo-quente) e **desligado** em todos os canais. Roda só no botão, não ao longo do dia |
-| **Os dois** | Planejamento, com aviso extra quando algo do assunto do canal estourar | A ficha aceita; o aviso automático não existe |
+| **Quente** | Ler o que está em alta ao longo do dia e avisar "faça hoje", com o motivo | [Construído](../temas-e-fontes/RADAR.md#modo-quente). Roda uma vez por dia na Turma do Polvo; desligado nos outros |
+| **Os dois** | Planejamento, com aviso extra quando algo do assunto do canal estourar | Turma do Polvo, na página diária. Aviso no celular não existe |
 
 - **Ficha de cada canal:** assunto, público, idioma, países que observa e modo. Canal novo é ficha nova, sem refazer o radar. No modo quente, a ficha fica em `config/quente/`; no Radar 2, nos blocos `[assuntos]` de `config/radar2.toml`.
 - **Dia sem tema bom:** o modo quente diz "hoje não tem". Não força tema fraco nem fora do assunto do canal.
@@ -43,7 +43,7 @@ Pedidos para todos os canais, **mais adiante**:
 4. Criar perguntas novas sem depender só da lista já escrita, que dá umas dez semanas.
 5. Alertas do Google para assuntos já escolhidos. O leitor existe ([Alert Intelligence](../temas-e-fontes/ALERT-INTELLIGENCE-V1.md)), é manual e não está ligado ao radar.
 
-**Medido em 01/01/2027, uma leitura:** dez buscas em alta do Google em cada um de oito países. Quase tudo era futebol, política e famosos; das que foram lidas, só duas serviriam para criança. Por isso o modo quente não foi ligado na Turma do Polvo.
+**Medido em 01/01/2027, uma leitura:** dez buscas em alta do Google em cada um de oito países. Quase tudo era futebol, política e famosos; das que foram lidas, só duas serviriam para criança. Por isso ganhou, à noite, o calendário de épocas.
 
 **Antes de um canal de esporte:** definir formato que não dependa de lance, escudo ou foto de terceiros.
 
@@ -57,7 +57,20 @@ O MVP11 não entrega só tema. Entrega **o que está funcionando**, para o canal
 
 **Limite:** repete-se tema, formato e duração. Nunca personagem, música, roteiro ou imagem de outro canal. Valem as regras da API do YouTube: sem ranking entre canais e sem nota própria.
 
-**Situação:** o item 1 roda aos domingos. Os itens 2 e 3 não estão prontos. Registrar aqui não autoriza construir, gastar nem publicar.
+**Situação:** o item 1 roda aos domingos, e o 2, todo dia, no [tema da semana](../temas-e-fontes/RADAR.md#tema-da-semana). O 3 espera a leitura do MVP13.
+
+## Decisão do Founder, 01/01/2027, à noite: tema quente primeiro
+
+Substitui a ordem de esperar os quatro vídeos para construir o tema quente. **Continua valendo:** o quinto vídeo só é produzido depois de lidos os quatro.
+
+- **Ordem:** quente que serve ao canal; sem ele, as ideias. O resultado dos nossos vídeos entra quando houver números.
+- **Resultado:** ensaio de verdade, execução 53212624108: 62 itens em alta, nenhum servia. O FAZER foi o eclipse do Sol de 06/02/2027, com prova nos três idiomas.
+- **Qualidade:** sem nota. Pior defeito: a prova trouxe vídeo de outro assunto, como pipoca no tema da areia. Corrigido com a conferência do título; não resolve tudo.
+- **Aprendemos:** tema quente infantil quase não aparece nas buscas em alta. O calendário avisa semanas antes.
+- **Não funcionou:** a primeira rodada procurou a página do Radar 2 da `main`, que só nasce na segunda. Agora usa a do ensaio.
+- **Uso da IA:** NÃO MEDIDO. O radar não usa IA.
+- **Serve para:** canal novo, com outra ficha e outro calendário; MVP8, pelos temas de fora.
+- **Próximo passo:** na segunda, ler a página e confirmar o quinto tema depois dos números.
 
 ### Fechamento da tarefa 1, 31/12/2026
 

@@ -1,3 +1,7 @@
+## 01/01/2027 — MVP11: tema quente primeiro, numa página por dia
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, autorizado pelo Founder · R$0. `scripts/tema_da_semana.py` junta o que está em alta, as épocas e o Radar 2, com prova em vídeo ([guia](docs/temas-e-fontes/RADAR.md#tema-da-semana)). Ensaio real: execução 53212624108. Limite: a prova ainda traz assunto vizinho. Próxima ação: ler a página na segunda.
+
 ## 01/01/2027 — MVP13: Reel agendado pelo mesmo Approve
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. `vbp/divulgar.py` agenda o Reel no Buffer depois do YouTube ([guia](docs/produto/CONECTAR-O-CANAL.md#parte-4-reel-no-instagram-pelo-buffer)). Falta a chave `BUFFER_CHAVE` e a primeira prova real. Próxima ação: o Founder guarda a chave.

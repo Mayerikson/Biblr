@@ -1,3 +1,7 @@
+## 2027-01-01 — MVP11: one daily page, hot topic first
+
+- Added `scripts/tema_da_semana.py`, `config/epocas.toml` and `tema-da-semana.yml`: FAZER, TESTAR and RESERVA. Trending topics that fit the channel come first, then seasonal moments, then Radar 2 ideas. Shows widely viewed videos from small channels in three languages, as raw official API numbers that never change the order. Hot mode is now on for Turma do Polvo.
+
 ## 2027-01-01 — MVP13: the same Approve schedules the Instagram Reel
 
 - Added `vbp/divulgar.py`: after a correct YouTube upload, schedules `reel.mp4` and `reel.txt` in Buffer 15 minutes after the video. Optional key `BUFFER_CHAVE`; no immediate posting, edit or delete; one attempt per video. Tested with a fake Buffer only.

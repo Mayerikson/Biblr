@@ -37,7 +37,7 @@ def fake(inscritos=900, falha=None):
             return json.dumps({"items": [{"id": {"videoId": v}} for v in ("grande1", "pequeno", "semnums", "poucos1")]}).encode()
         if kind == "videos":
             views = {"grande1": "9000000", "pequeno": "705000", "poucos1": "99999"}
-            return json.dumps({"items": [{"id": i, "snippet": {"title": "A | <b>", "channelId": "G" if i == "grande1" else "P", "channelTitle": "C", "publishedAt": "2026-01-01T00:00:00Z"},
+            return json.dumps({"items": [{"id": i, "snippet": {"title": "A | <b> eclipse solar", "channelId": "G" if i == "grande1" else "P", "channelTitle": "C", "publishedAt": "2026-01-01T00:00:00Z"},
                                           "statistics": {"viewCount": views[i]} if i in views else {}} for i in q["id"].split(",")]}).encode()
         return json.dumps({"items": [{"id": "G", "snippet": {}, "statistics": {"subscriberCount": "4000000"}}, {"id": "P", "snippet": {}, "statistics": {"subscriberCount": str(inscritos)}}]}).encode()
     return get
@@ -87,6 +87,11 @@ def test_prova_so_mostra_canal_pequeno_muito_visto_sem_mudar_a_ordem():
     text = tema.page(com)
     assert "705.000" in text and "<b>" not in text and "não mudou a ordem" in text and "Apagar até 2027-01-29" in text
     assert "nenhum vídeo passou no corte" in tema.page(rodar(get=fake(inscritos=100001)))
+
+
+def test_titulo_de_outro_assunto_sai():
+    assert tema.about("eclipse solar para niños", "Eclipse Mágico") and not tema.about("por que a areia esquenta para crianças", "Pipoca salgada")
+    assert not tema.about("Por que o começo do balão é o mais difícil de encher", "Festa com balão") and tema.about("Por que o começo do balão é o mais difícil de encher", "Como encher balão")
 
 
 def test_limite_do_youtube_nao_derruba_a_pagina():

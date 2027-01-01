@@ -29,6 +29,7 @@ spec.loader.exec_module(quente)
 radar2, yt = quente.radar2, quente.radar.youtube
 LINGUAS = (("pt", "BR", "português"), ("en", "US", "inglês"), ("es", "MX", "espanhol"))
 PAPEIS = ("FAZER", "TESTAR", "RESERVA")
+SOLTAS = quente.VAZIAS | {"crianças", "kids", "niños", "for", "does", "do", "you", "your", "are", "we", "gente", "quem", "se", "qué", "cómo", "se", "it", "to", "not", "não", "what", "quando", "verdade"}
 
 
 def config(canal: str) -> tuple[dict, list[dict]]:
@@ -113,11 +114,18 @@ def evidence(opt: dict, themes: list[dict], api, now: datetime, pause: float) ->
         stop = stop or str(exc)
     for f in found:
         f["lidos"] = sum(v in videos for v in f["videos"])
-        f["mostrar"] = [v for v in f["videos"] if small_and_seen(opt, videos.get(v), owners)][:opt["mostrar"]]
+        f["mostrar"] = [v for v in f["videos"] if small_and_seen(opt, videos.get(v), owners) and about(f["busca"], videos[v]["snippet"]["title"])][:opt["mostrar"]]
     keep = {v for f in found for v in f["mostrar"]}
     return {"buscas": [{k: v for k, v in f.items() if k != "videos"} for f in found], "parou_por": stop, "pedidos": {"buscas": api.searches, "unidades": api.units},
             "videos": {k: {"titulo": videos[k]["snippet"]["title"], "canal": videos[k]["snippet"]["channelTitle"], "publicado": videos[k]["snippet"]["publishedAt"][:10],
                            "visualizacoes": int(videos[k]["statistics"]["viewCount"]), "inscritos": int(owners[videos[k]["snippet"]["channelId"]]["statistics"]["subscriberCount"])} for k in keep}}
+
+
+def about(search: str, title: str) -> bool:
+    """O título fala do que foi buscado? Uma palavra da busca basta; em busca com quatro ou mais, pede duas. Tira pipoca da busca sobre areia."""
+    stem = lambda text: {w[:5] for w in re.findall(r"\w+", html.unescape(text).casefold()) if w not in SOLTAS and len(w) > 2}
+    need = stem(search)
+    return len(need & stem(title)) >= (2 if len(need) >= 4 else 1)
 
 
 def small_and_seen(opt: dict, video: dict | None, owners: dict) -> bool:
@@ -166,7 +174,7 @@ def page(data: dict) -> str:
         out += [f"### {esc(row['tema'])}", "", *proof(data, row["tema"])]
     return "\n".join([*out, "---", "", "**Como a ordem foi feita:** o que está em alta hoje e serve ao canal, depois a época com prazo mais curto, depois as ideias do Radar 2. A prova em vídeo **não mudou a ordem**: leia e troque se ela mostrar tema melhor.", "",
                       f"Prova: fonte YouTube, lida em {data['data']}. **Apagar até {data['apagar_ate']}.** Só aparecem vídeos com {dots(opt['minimo_visualizacoes'])} visualizações ou mais, em canais com até {dots(opt['maximo_inscritos'])} inscritos, "
-                      f"dos últimos {opt['dias'] // 365} anos, na ordem do YouTube. A busca pode trazer vídeo de outro assunto. Visualização não prova a causa, e anúncio pago não aparece. Fatos não conferidos.", "",
+                      f"dos últimos {opt['dias'] // 365} anos, na ordem do YouTube. O título precisa ter palavra da busca, mas ainda pode vir vídeo de outro assunto. Visualização não prova a causa, e anúncio pago não aparece. Fatos não conferidos.", "",
                       f"Em alta hoje: {data['em_alta']}. Sem IA, R$ 0. [Termos do YouTube](https://www.youtube.com/t/terms).", ""])
 
 

@@ -1,7 +1,7 @@
 name: Radar, modo quente
 
 # Só no botão: sugere até 5 temas em alta ou avalia um tema digitado. Sem agenda, sem IA, sem chave, sem custo e sem publicar.
-# Desligado por canal em video-biblico-pipeline/config/quente/. Guia: video-biblico-pipeline/docs/temas-e-fontes/RADAR.md#modo-quente
+# A rodada diária da Turma do Polvo fica em tema-da-semana.yml. Ligar por canal em video-biblico-pipeline/config/quente/. Guia: video-biblico-pipeline/docs/temas-e-fontes/RADAR.md#modo-quente
 
 on:
   workflow_dispatch:
