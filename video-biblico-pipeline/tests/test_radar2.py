@@ -213,7 +213,7 @@ def test_lost_memory_stops_instead_of_repeating(tmp_path):
 
 
 def test_warns_below_twenty_new_questions_and_runs_out_without_repeating(tmp_path):
-    pages = weeks(tmp_path, 9, radar2.memory(None))
+    pages = weeks(tmp_path, 12, radar2.memory(None))
     for i, data in enumerate(pages):
         text = (tmp_path / f"s{i}" / "radar2.md").read_text(encoding="utf-8")
         assert (f"restam {data['novas']} perguntas novas" in text) is (data["novas"] < 20)

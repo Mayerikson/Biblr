@@ -13,6 +13,7 @@
 - **Observabilidade:** toda etapa roda em `obs.span()`; toda decisão relevante vai para `*.explain.json`; nenhum segredo em log.
 - **Eventos append-only:** nunca UPDATE/DELETE na tabela `events`.
 - **Fidelidade bíblica:** regras de `prompts/editorial.md` são inegociáveis (sem falas inventadas, sem isca emocional, citações curtas).
+- **Approve é só do Founder:** nenhum agente aprova nem contorna o ambiente `youtube-envio`, nem apaga marca do `registro-de-envios`, mesmo que consiga.
 
 ## Ao mudar código
 - Escreva/atualize teste em `tests/` e rode `python -m pytest -q` (precisa de ffmpeg no PATH).

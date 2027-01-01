@@ -1,114 +1,102 @@
-# Conectar o canal Turma do Polvo
+# Ligar o envio automático da Turma do Polvo
 
-**Nada disto foi feito ainda, e não há pressa.** Só comece quando as três condições estiverem prontas:
+**Nada disto foi ligado.** Só comece quando as quatro condições estiverem prontas:
 
-1. Você leu o resultado da tarefa 1 do MVP15, contas e chaves. **A FD-046 do AVP proíbe ligar o canal antes disso.**
-2. A conversa do MVP13 disse que o botão que baixa os números está pronto.
-3. Você quer ligar.
+1. Você leu a tarefa 1 do MVP15, contas e chaves. **A FD-046 do AVP proíbe ligar antes disso.**
+2. Você decidiu se o canal terá uma conta Google só dele. Essa resposta está pendente no AVP.
+3. Você juntou (merge) a PR do Biblr e, depois dela, a do AVP.
+4. Você quer ligar.
 
- **SEM IA:** são cliques no Google e no GitHub. Não mexe no vídeo de 03/01.
+**SEM IA:** são cliques no GitHub e no Google. Custa R$ 0. **Se alguma tela pedir cartão ou faturamento, pare.**
 
-## Antes do primeiro clique
+## Como funciona depois de ligado
 
-| Pergunta | Resposta |
-| --- | --- |
-| Quanto custa? | R$ 0. A API do YouTube funciona por [cota diária](https://developers.google.com/youtube/data/getting-started): 100 envios por dia. **Se alguma tela pedir cartão ou faturamento, pare.** Não achei página oficial que garanta por escrito que não vai pedir |
-| Que cadastros exige? | Um projeto no Google Cloud, com a conta Google dona do canal. O Google exige [verificação em duas etapas](https://docs.cloud.google.com/docs/authentication/mfa-requirement) |
-| Vence em 7 dias? | Não, no [modo pessoal](https://support.google.com/cloud/answer/15549945?hl=en). Pode vencer se ficar [6 meses sem uso](https://developers.google.com/identity/protocols/oauth2) |
-| O vídeo fica preso como privado? | Não mais, desde [02/11/2026](https://developers.google.com/youtube/v3/revision_history). O nosso programa envia como privado de propósito |
-| Como desligo? | Em [Conexões da conta Google](https://myaccount.google.com/connections), abra o aplicativo e remova o acesso. Desliga as duas partes |
+1. A pasta do vídeo entra na `main` do AVP com `video.json` e `nota.txt`. A primeira linha de `nota.txt` é a sua nota; a segunda, se houver, é o que incomodou.
+2. O AVP monta o pacote sem IA e cria a página de conferência. Nota abaixo de 4, vídeo repetido ou data vencida param aqui.
+3. O botão do Biblr espera. Na tela da execução aparece **Abra a página de conferência antes do Approve**.
+4. Abra, confira o código e as seis perguntas. Tudo certo: **Review deployments**, marque `youtube-envio` e clique em **Approve and deploy**. Algo errado: **Reject**.
+5. O Biblr refaz o pacote, compara com a página que você viu e envia **privado e agendado**. Suba a legenda à mão no YouTube Studio.
 
-**Permissões, em duas partes separadas:**
+**Deu "parou"?** O motivo está no rascunho `registro-de-envios`, em [Releases do Biblr](https://github.com/Mayerikson/Biblr/releases). Só quem grava no repositório vê.
 
-| Parte | Permissão | Pode | Não pode |
-| --- | --- | --- | --- |
-| 1. Leitura | `yt-analytics.readonly` e `youtube.readonly` | Ver números e o nome do canal; ligar o relatório de capa | Enviar, mudar, apagar ou ver receita |
-| 2. Envio | `youtube.upload` | Enviar vídeo e capa | Editar ou apagar vídeo e enviar legenda |
+## Parte 1: GitHub
 
-A legenda continua à mão: a única permissão comum que a envia também [apaga vídeos para sempre](https://developers.google.com/youtube/v3/docs/captions/insert).
+**A. A sala trancada do envio**
 
-**Regra das chaves:** copie da tela do Google direto para o cofre do GitHub. Nunca no chat, em arquivo, em print ou por e-mail. Se uma escapar, remova o acesso no endereço da tabela e recomece.
+1. Abra [os ambientes do Biblr](https://github.com/Mayerikson/Biblr/settings/environments), clique em **New environment** e digite `youtube-envio`.
+2. Marque **Required reviewers** e escolha você. Deixe **Prevent self-review** desmarcado: o pedido sai com a sua conta, e essa opção impediria o seu clique.
+3. Desmarque **Allow administrators to bypass configured protection rules**.
+4. Em **Deployment branches and tags**, escolha **Selected branches and tags** e adicione só `main`. Salve.
 
-## Parte 1: leitura
+Se faltar um destes três ajustes, o botão para antes de pedir o Approve.
 
-**A. Criar o aplicativo**
+**B. As duas chaves do GitHub**
 
-1. Abra a [página do modo pessoal](https://console.cloud.google.com/auth/overview/personal) com a conta dona da Turma do Polvo.
-2. Escolha **criar um projeto novo**. Não use um que já exista. Nome sugerido: `turma-do-polvo`.
-3. Tipo de aplicativo: **Aplicativo da Web**.
-4. Em **URIs de redirecionamento autorizados**, cole `https://developers.google.com/oauthplayground`
-5. Aceite os termos e clique em **Continuar**. Aparecem o **ID do cliente** e a **chave secreta**. **Deixe essa janela aberta:** a chave secreta não aparece de novo.
+5. Abra [a chave que só lê o AVP](https://github.com/settings/personal-access-tokens/new?name=avp-so-leitura&expires_in=90&contents=read). Em **Repository access**, escolha **Only select repositories** e marque só `ai-venture-powerhouse`. Gere e copie.
+6. No ambiente `youtube-envio`, em **Environment secrets**, crie `AVP_LEITURA` e cole.
+7. Abra [a chave que inicia o botão](https://github.com/settings/personal-access-tokens/new?name=biblr-botao&expires_in=90&actions=write). Marque só `Biblr`. Gere e copie.
+8. Nos [segredos do AVP](https://github.com/Mayerikson/ai-venture-powerhouse/settings/secrets/actions), crie `BIBLR_BOTAO` e cole.
 
-**B. Guardar no cofre**
+## Parte 2: Google
 
-6. Em outra aba, abra [os ambientes do Biblr no GitHub](https://github.com/Mayerikson/Biblr/settings/environments) e clique em **New environment**. Nome: `youtube-leitura`.
-7. Em **Deployment branches and tags**, escolha **Selected branches and tags** e adicione `main`.
-8. Em **Environment secrets**, clique em **Add environment secret** e crie dois: `YT_CLIENT_ID` e `YT_CLIENT_SECRET`.
-
-**C. Ligar as duas APIs**
-
-9. Na [biblioteca do Google](https://console.cloud.google.com/apis/library), confira no topo o projeto `turma-do-polvo`.
-10. Procure **YouTube Data API v3** e clique em **Ativar**. Faça o mesmo com **YouTube Reporting API**.
-
-**D. Autorizar**
-
-11. Abra o [OAuth Playground](https://developers.google.com/oauthplayground), ferramenta do próprio Google.
-12. Clique na engrenagem, marque **Use your own OAuth credentials** e cole o ID e a chave secreta.
-13. No passo 1 da tela, em **Input your own scopes**, cole a linha abaixo e clique em **Authorize APIs**:
-
-```text
-https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com/auth/youtube.readonly
-```
-
-14. Entre com a mesma conta. Se aparecer uma lista de canais, escolha **Turma do Polvo**. Autorize.
-15. No passo 2, clique em **Exchange authorization code for tokens**.
-16. Copie o **Refresh token** para o ambiente `youtube-leitura`, com o nome `YT_REFRESH_TOKEN`.
-
-**E. Conferir o canal**
-
-17. No passo 3, deixe **GET**, cole o endereço abaixo e clique em **Send the request**:
-
-```text
-https://youtube.googleapis.com/youtube/v3/channels?part=snippet&mine=true
-```
-
-18. Procure `"title"` na resposta. **Tem que ser Turma do Polvo.** Se for outro nome ou vier vazio, pare e escreva na conversa: `CANAL ERRADO`.
-
-**F. Ligar o relatório de capa**
-
-19. Troque para **POST**, clique em **Enter request body**, cole o texto abaixo e feche:
-
-```json
-{"name": "capa", "reportTypeId": "channel_reach_basic_a1"}
-```
-
-20. Cole o endereço abaixo e clique em **Send the request** uma vez só:
-
-```text
-https://youtubereporting.googleapis.com/v1/jobs
-```
-
-**Terminou quando** a resposta mostrar `200 OK` e um `"id"`. Escreva na conversa: `LEITURA LIGADA`. Não cole a resposta. Os primeiros números saem em [até 48 horas](https://developers.google.com/youtube/reporting/v1/reports).
-
-## Parte 2: envio
-
-**Só depois** da parte 1 funcionando e da sua decisão de parar de postar à mão.
-
-1. No GitHub, crie o ambiente `youtube-envio`, também só para a `main`. Marque **Required reviewers** e escolha você: cada envio para e espera o seu clique em **Approve**.
-2. Guarde nele `YT_CLIENT_ID` e `YT_CLIENT_SECRET`, os mesmos da parte 1. Se não tiver mais a chave secreta, crie outra no Google Cloud, em **Clientes**, e troque nos dois ambientes.
-3. No Playground, repita os passos 11 a 15 com esta permissão:
+9. Abra a [página do modo pessoal](https://console.cloud.google.com/auth/overview/personal) com a conta dona do canal. Crie um projeto **novo**, `turma-do-polvo`, com o tipo **Aplicativo da Web**.
+10. Em **URIs de redirecionamento autorizados**, cole `https://developers.google.com/oauthplayground`. Continue e deixe aberta a janela com o ID e a chave secreta.
+11. Na [biblioteca](https://console.cloud.google.com/apis/library), com esse projeto no topo, ative a **YouTube Data API v3**.
+12. Abra o [OAuth Playground](https://developers.google.com/oauthplayground), clique na engrenagem, marque **Use your own OAuth credentials** e cole o ID e a chave secreta.
+13. Em **Input your own scopes**, cole a linha abaixo, clique em **Authorize APIs** e escolha o canal **Turma do Polvo**:
 
 ```text
 https://www.googleapis.com/auth/youtube.upload
 ```
 
-4. Guarde o **Refresh token** novo no `youtube-envio`, com o nome `YT_REFRESH_TOKEN`.
-5. No Google Cloud, em **Clientes**, apague o endereço do Playground do aplicativo. Ele só servia para autorizar.
+14. Clique em **Exchange authorization code for tokens**.
+15. No ambiente `youtube-envio` do Biblr, crie `YT_CLIENT_ID`, `YT_CLIENT_SECRET` e `YT_REFRESH_TOKEN` (o **Refresh token**).
 
-**Terminou quando** os três segredos aparecerem no `youtube-envio`. Escreva na conversa: `ENVIO LIGADO`. O primeiro teste será um vídeo **privado**, enviado só com a sua autorização e apagado por você no Studio.
+## Parte 3: ligar
+
+16. Nas [variáveis do Biblr](https://github.com/Mayerikson/Biblr/settings/variables/actions), crie `BIBLR_ENVIO_YOUTUBE` com o valor `LIGADO`.
+17. Escreva na conversa: `ENVIO LIGADO`. O primeiro teste é um vídeo com data distante, que você aprova e depois apaga no Studio.
+
+**Regra das chaves:** da tela direto para o cofre do GitHub. Nunca no chat, em arquivo, em print ou por e-mail.
+
+## Quando vencem e como desligar
+
+| Chave | O que pode | Vence | Como desligar |
+| --- | --- | --- | --- |
+| `AVP_LEITURA` | Ler os arquivos do AVP, todos eles. Não grava | 90 dias depois de criada | [Suas chaves](https://github.com/settings/personal-access-tokens) → a chave → **Delete** |
+| `BIBLR_BOTAO` | Iniciar, cancelar e desligar automações do Biblr. O GitHub não tem permissão só para iniciar. Não aprova, não muda código e não lê segredo | 90 dias depois de criada | O mesmo lugar |
+| `YT_REFRESH_TOKEN` | Só `youtube.upload`: enviar vídeo e capa. Não edita nem apaga | **Não tem data marcada.** Cai com [6 meses sem uso](https://developers.google.com/identity/protocols/oauth2) ou quando você remove | [Conexões da conta Google](https://myaccount.google.com/connections) → o aplicativo → remover acesso |
+
+- **Parar tudo na hora:** troque a variável `BIBLR_ENVIO_YOUTUBE` para `DESLIGADO`. Execução já aprovada não lê a troca: cancele em **Actions**.
+- Vídeo já agendado continua agendado: tire no YouTube Studio.
+- Chave vencida não causa estrago: o envio para, e você cria outra pelos mesmos links.
+
+## Quem aprova: a verdade
+
+- **O Claude nunca aprova.** É regra, escrita no `AGENTS.md` desta pasta.
+- **O GitHub impede?** Só em parte. Aprovar pela API exige a permissão [**Deployments**](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens). A chave do botão não tem essa permissão. O Claude usa a sua conta por um aplicativo, e eu não consigo ver daqui as permissões dele.
+- **Como você confere:** em [aplicativos instalados](https://github.com/settings/installations), abra **Claude → Configure** e leia a lista de permissões. Sem "deployments" com escrita, o GitHub barra o Claude. Com ela, a única trava total é tirar o Biblr da lista de repositórios do Claude enquanto houver envio esperando.
+- **O que o programa prova:** que houve um Approve da sua conta nesta execução. Ele não sabe quem clicou.
+- Cada Approve fica registrado na página da execução. Se aparecer um que você não deu, desligue tudo pela tabela acima.
+
+## Opcional: ler os números do canal
+
+Não é preciso para enviar. O arquivo do YouTube Studio continua servindo e é o único que traz CTR e impressões da capa.
+
+1. No mesmo projeto do Google, ative também a **YouTube Analytics API**.
+2. No Playground, repita os passos 12 a 14 com estas permissões, só de leitura:
+
+```text
+https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com/auth/youtube.readonly
+```
+
+3. Nos segredos do **AVP**, crie `YT_LEITURA_CLIENT_ID`, `YT_LEITURA_CLIENT_SECRET` e `YT_LEITURA_REFRESH_TOKEN`.
+4. No AVP, em **Actions → Ler números do canal**, clique em **Run workflow**. Os números ficam no rascunho `numeros-do-canal` das Releases do AVP.
+
+**Limite:** repositório privado não tem Approve nos planos comuns. Qualquer automação do AVP alcança esta chave. Ela só vê números; não envia nem apaga.
 
 ## O que ainda não sabemos
 
-- **Conta de marca:** não achei se o modo pessoal aceita canal que fica em uma conta de marca. O passo 18 responde. Se não aceitar, a saída é o modo externo "em produção", que mostra um aviso de aplicativo não verificado.
-- **Nomes dos botões:** vieram das páginas de ajuda em inglês, lidas em 31/12/2026. Não vimos as telas, porque pedem login; por isso, não há imagens aqui.
-- **Vídeo infantil no relatório de capa:** não achei se os números vêm completos.
+- **Conta de marca:** não achei se o modo pessoal aceita canal que fica em uma conta de marca.
+- **Nomes dos botões:** vieram das páginas de ajuda em inglês. Não vi as telas, porque pedem login.
+- **Canal errado:** a permissão de envio não deixa ler o nome do canal antes. O programa confere na resposta do envio; se for outro, o vídeo fica privado lá, e ele avisa.

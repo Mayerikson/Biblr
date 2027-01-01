@@ -104,7 +104,7 @@ Toda segunda, dez perguntas novas para crianças de 6 a 9 anos, com o sinal medi
 
 **Memória que some:** a rodada para, em vez de repetir tema.
 
-**Estoque:** com menos de 20 perguntas novas, a página avisa no alto. A lista de até 30 ideias a reescrever, com crédito, fica sempre no fim. Hoje o banco dá umas sete semanas.
+**Estoque:** com menos de 20 perguntas novas, a página avisa no alto. A lista de até 30 ideias a reescrever, com crédito, fica sempre no fim. Hoje o banco dá umas dez semanas.
 
 **Simular as próximas semanas, sem rede:** `python scripts/radar2.py --assunto curiosidades-6-9 --saida PASTA --simular 4 --base radar2.json`.
 

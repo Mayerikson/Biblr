@@ -1,6 +1,10 @@
 ## 01/01/2027 — MVP11, Radar 2: dez perguntas infantis novas por semana, sem IA (em revisão)
 
-BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. Guia, regras de cada fonte e limites: [Radar 2](docs/temas-e-fontes/RADAR.md#radar-2). Verificado: três execuções reais (53089341688, 53140621146, 53141096868) e, com a memória, 53143101172, 53143556199 (veto) e 53143652842 (mesma semana); quatro semanas simuladas, 40 temas sem repetir. NOT_RUN: agendamento, que só vale na `main`; e-mail de falha; assunto esporte, desligado. Limites: duas fontes concordam, nunca três; GDELT desligado após dois testes. Limite: o banco dá umas sete semanas. Próxima ação: o Founder decide o merge.
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. Guia, regras de cada fonte e limites: [Radar 2](docs/temas-e-fontes/RADAR.md#radar-2). Verificado: três execuções reais (53089341688, 53140621146, 53141096868) e, com a memória, 53143101172, 53143556199 (veto) e 53143652842 (mesma semana); quatro semanas simuladas, 40 temas sem repetir. NOT_RUN: agendamento, que só vale na `main`; e-mail de falha; assunto esporte, desligado. Limites: duas fontes concordam, nunca três; GDELT desligado após dois testes. Limite: o banco dá umas dez semanas. Próxima ação: o Founder decide o merge.
+
+## 01/01/2027 — MVP13, tarefa 4: pacote e envio sem IA, com Approve (em revisão)
+
+**O que mudou:** `scripts/automatico.py` e `vbp/envio.py` levam um vídeo com nota 4 ou mais do AVP ao YouTube, privado e agendado, depois do Approve do Founder. `scripts/numeros.py` lê os números do canal, só leitura. O botão é `enviar-video.yml`; o preparo e a leitura ficam em fluxos do AVP. Nada foi ligado, nenhuma chave foi criada e nada foi enviado. **Verificado:** `python -m pytest -q tests/test_automatico.py`, com dados inventados e sem rede; números na PR. YouTube, Approve e chaves reais: NOT_RUN. **Próxima ação única:** o Founder revisar as duas PRs, a do Biblr primeiro. Detalhes: [MVP13](docs/produto/MVP13-PUBLICACAO.md).
 
 ## 01/01/2027 — MVP12, tarefa 5: pasta POSTAR sem IA, com dois cliques no Windows (em revisão)
 

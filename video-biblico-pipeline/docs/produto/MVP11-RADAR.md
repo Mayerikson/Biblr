@@ -85,10 +85,10 @@ Pedido direto do Founder. Dez perguntas infantis novas por semana, com sinal e f
 - **Resultado:** rodou três vezes de verdade no GitHub: 53089341688, 53140621146 e 53141096868, a última com o código final. Os temas foram os mesmos nas três; da primeira para a segunda, o português foi corrigido. **Por isso ganhou memória, no mesmo dia:** rodada 53143101172 com dez temas inéditos, veto na 53143556199 e mesma página na 53143652842. Quatro semanas simuladas deram 40 temas, nenhum repetido.
 - **Qualidade:** sem nota do Founder. Na leitura do Claude, na lista de antes da memória, 8 das 10 são boas, 1 média e 1 fraca. Pior defeito: o sinal é do assunto, não da pergunta.
 - **Aprendemos:** nenhuma sugestão de busca grátis permite robô. A lista das mais vistas em português é quase toda de adulto, política e famosos: de cerca de 1.200 páginas, umas 10 viram pergunta infantil.
-- **Limite:** o banco dá umas sete semanas. Sem reescrever ideias, os temas acabam antes dos 90 dias de descanso.
+- **Limite:** o banco dá umas dez semanas. Sem reescrever ideias, os temas acabam antes dos 90 dias de descanso.
 - **Não funcionou:** GDELT, 30 de 30 pedidos recusados, duas vezes. Google Trends respondeu, mas sem nenhum dos nossos assuntos. Não chegamos a três fontes concordando no mesmo tema.
 - **Reaproveitado:** leitor do Google Trends (PR 94), gravador e vídeos do YouTube (PR 359), leitor do GDELT (PR 176) e lista por país da Wikimedia. O PR 97 e o PR 170 foram lidos e não usados: pedem banco de dados e nota somada, e aqui só se comparam posições.
-- **Uso da IA:** NÃO MEDIDO na construção, inclusive as 79 perguntas reescritas. O radar roda sem IA.
+- **Uso da IA:** NÃO MEDIDO na construção, inclusive as 109 perguntas reescritas. O radar roda sem IA.
 - **Serve para:** MVP7 e Sandeco, na escolha do tema; MVP13, que pode ligar resultado à origem do tema.
 - **Próximo passo:** o Founder lê os dez temas e decide o merge.
 
