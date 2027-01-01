@@ -1,0 +1,54 @@
+name: Canais parecidos
+
+# Todo domingo, véspera do Radar 2, lê o que foi mais e menos visto dentro de cada canal de config/canais-parecidos.toml.
+# API oficial do YouTube, sem IA, sem custo. A página é um rascunho só, trocado a cada leitura:
+# os números do YouTube não podem ficar guardados por mais de 30 dias.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 21 * * 0"     # domingo, 18h37 em Brasília
+  push:
+    branches: ["lab/canais-**"]
+
+permissions:
+  contents: read
+
+concurrency: {group: "canais-${{ github.ref }}", cancel-in-progress: false}
+
+jobs:
+  comparar:
+    name: Comparar canais
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: video-biblico-pipeline
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Ler os canais
+        env: {YOUTUBE_API_KEY: "${{ secrets.YOUTUBE_API_KEY }}"}
+        run: python scripts/comparar_canais.py --saida "$RUNNER_TEMP/canais" --confirm-network
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: canais-parecidos, path: "${{ runner.temp }}/canais", retention-days: 25, if-no-files-found: ignore}
+
+  guardar:
+    name: Guardar a página
+    needs: comparar
+    if: always() && (needs.comparar.result == 'success' || needs.comparar.result == 'failure')   # com canal fora do ar a página sai, com o aviso
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write   # só este trabalho; mantém um rascunho, visível apenas a quem tem acesso
+    steps:
+      - uses: actions/download-artifact@v5
+        with: {name: canais-parecidos, path: canais}
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          marca=canais-parecidos; [ "$GITHUB_REF" = refs/heads/main ] || marca="ensaio-$marca"
+          if gh release view "$marca" > /dev/null 2>&1; then gh release edit "$marca" --draft --title "Canais parecidos" --notes-file canais/canais.md
+          else gh release create "$marca" --draft --title "Canais parecidos" --notes-file canais/canais.md; fi

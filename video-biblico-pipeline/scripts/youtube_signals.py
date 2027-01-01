@@ -73,7 +73,7 @@ class Api:
         self.searches = self.units = 0
 
     def call(self, resource: str, **params) -> list[dict]:
-        if resource not in ("search", "videos", "channels"):
+        if resource not in ("search", "videos", "channels", "playlistItems"):
             raise ValueError("recurso fora do modo leitura")
         if resource == "search":
             if self.searches >= self.max_searches:

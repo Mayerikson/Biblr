@@ -118,6 +118,15 @@ Vai de 0 a 100 e é **estimativa**. Os pesos e os cortes, em `config/quente.toml
 
 Fontes: Google Trends e Wikimedia, com as regras já lidas na [tabela do Radar 2](#regras-de-cada-fonte-lidas-em-01012027). As manchetes servem só para entender o assunto; a página mostra o link e o nome do veículo. Nada do YouTube entra.
 
+## Canais parecidos
+
+Todo domingo, na véspera do Radar 2, `scripts/comparar_canais.py` lê pela API oficial os 100 vídeos mais recentes de cada canal de `config/canais-parecidos.toml` e mostra os dez mais e os dez menos vistos, com data e duração. Sem IA e a R$ 0. Para rodar na hora: Actions → **Canais parecidos** → Run workflow. A página fica em Releases, no rascunho **Canais parecidos**.
+
+- **Cada canal só se compara com ele mesmo.** A [regra da API](https://developers.google.com/youtube/terms/developer-policies-guide) proíbe ranking entre canais, nota própria, adivinhar a categoria do vídeo e misturar estes números com outras fontes. O programa só ordena e mostra; quem lê o formato é uma pessoa ou o Claude.
+- **Validade:** 30 dias no máximo. A página é trocada a cada leitura; se o agendamento parar, apagar na data escrita nela.
+- **Não guardar os números aqui.** A documentação fica só com a conclusão.
+- **O que não sabe:** a idade de quem viu, se houve anúncio pago e por que um vídeo ganhou. Canal famoso ganha também pela marca.
+
 ## Radar 2
 
 Toda segunda, dez perguntas novas para crianças de 6 a 9 anos, com o sinal medido e a fonte de cada uma, e três recomendadas. **Sem veto, a primeira é o próximo tema.** Sem IA, sem chave e sem custo. O radar semanal por países continua igual.

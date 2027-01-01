@@ -1,0 +1,27 @@
+# Canais que o radar compara com a Turma do Polvo. Trocar de canal é trocar uma linha.
+[regras]
+videos_por_canal = 100      # os mais recentes
+idade_minima_dias = 28      # vídeo novo ainda não teve tempo de ser visto
+idade_maxima_dias = 730
+mostrar = 10                # quantos do começo e do fim da lista
+dias_de_guarda = 25         # o YouTube manda apagar ou renovar em até 30
+
+[[canais]]
+endereco = "@OShowDaLuna"
+motivo = "História com pergunta de ciência, em português"
+
+[[canais]]
+endereco = "@turmadamonica"
+motivo = "Histórias curtas com turma de personagens"
+
+[[canais]]
+endereco = "@SmileandLearn-Portugues"
+motivo = "Educativo, em português"
+
+[[canais]]
+endereco = "@Mardeporques"
+motivo = "O mais parecido: perguntas sobre o mar, canal pequeno"
+
+[[canais]]
+endereco = "@clubedosporques"
+motivo = "Perguntas de criança, em português"

@@ -1,3 +1,7 @@
+## 2027-01-01 — MVP11: similar channels, every Sunday
+
+- Added `scripts/comparar_canais.py`, `config/canais-parecidos.toml` and `canais-parecidos.yml`: most and least viewed videos inside each listed channel, read from the official API. No score, no ranking across channels, no stored figures in Git.
+
 ## 2027-01-01 — MVP13: captions uploaded with the video, when the key allows it (in review)
 
 - `vbp/envio.py` now accepts a second permission set and uploads the package captions after the video. With today's key nothing changes. No edit or delete call exists; tests enforce it. The connection guide was rewritten for the External app, and number reading gets a schedule in AVP.
