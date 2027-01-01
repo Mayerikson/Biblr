@@ -1,0 +1,81 @@
+# Ideias de canal que o sistema pesquisa sozinho, uma vez por mês. "de" diz de quem veio. Busca curta: o título precisa ter palavra dela.
+# Só entra o que dá para fazer com desenho, narração e fonte aberta. Lance de jogo, música alheia e foto de famoso não entram.
+
+[videos]
+dias = 365                     # só vídeo do último ano: canal novo precisa de assunto vivo
+dias_de_guarda = 25            # a regra do YouTube é 30
+por_busca = 50
+mostrar = 5
+max_buscas = 36
+minimo_visualizacoes = 100000
+maximo_inscritos = 50000
+
+[[canais]]
+nome = "Histórias calmas para dormir"
+de = "Claude"
+pt = "história para dormir"
+en = "sleep story"
+es = "cuento para dormir"
+
+[[canais]]
+nome = "Como as pessoas viviam antigamente"
+de = "Claude"
+pt = "como viviam antigamente"
+en = "life in ancient times"
+es = "cómo vivían antiguamente"
+
+[[canais]]
+nome = "E se...? Ciência em desenho"
+de = "Claude"
+pt = "e se a Terra parasse"
+en = "what if Earth stopped"
+es = "qué pasaría si la Tierra"
+
+[[canais]]
+nome = "Mitologia em desenho"
+de = "Claude"
+pt = "mitologia animada"
+en = "mythology animated"
+es = "mitología animada"
+
+[[canais]]
+nome = "Mistérios e lendas"
+de = "Claude"
+pt = "mistério lenda animada"
+en = "mystery legend animated"
+es = "misterio leyenda animada"
+
+[[canais]]
+nome = "Dinheiro explicado em desenho"
+de = "Claude"
+pt = "dinheiro explicado animação"
+en = "money explained animation"
+es = "dinero explicado animación"
+
+[[canais]]
+nome = "Banda virtual, música com personagens"
+de = "Founder"
+pt = "música paródia animada"
+en = "parody song animated"
+es = "canción parodia animada"
+
+[[canais]]
+nome = "Futebol em desenho"
+de = "Founder"
+pt = "futebol animação"
+en = "football animation"
+es = "fútbol animación"
+
+[[canais]]
+nome = "Signos e notícia rápida"
+de = "Founder"
+pt = "signos horóscopo"
+en = "zodiac signs"
+es = "signos zodiaco"
+
+[[canais]]
+nome = "Histórias da Bíblia para crianças"
+de = "Founder"
+pt = "histórias da Bíblia infantil"
+en = "Bible stories kids"
+es = "historias de la Biblia niños"

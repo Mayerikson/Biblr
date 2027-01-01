@@ -91,6 +91,15 @@ Uma página só, trocada todo dia às 8h43: **FAZER, TESTAR e RESERVA**. Decisã
 - **Publicou uma época:** escrever `feito = true` nela. Ideia do Radar 2: `feito` no botão dele.
 - **Limites:** `preparo_dias` é suposição. A busca lê 50 vídeos por idioma e ainda traz assunto vizinho. Gasta até 40 das 100 buscas diárias.
 
+## Sugerir canal
+
+Uma vez por mês, no dia 2, `sugerir-canal.yml` procura prova para as ideias de `config/canais_ideias.toml`: vídeo do último ano, muito visto, em canal pequeno, em português, inglês e espanhol. A página fica no rascunho "Sugerir canal", das Releases.
+
+- **Quem sugere:** o Claude lê, escolhe e defende um canal na central de aprendizado do AVP, mesmo fora do gosto do Founder. Ideia do Founder passa pela mesma prova.
+- **Comparar países:** o que aparece lá fora e não aparece aqui é hipótese para testar, não certeza. Vale nos dois sentidos.
+- **Limite:** a página não traz nota nem ordem. Dez buscas por idioma não mostram o mercado inteiro, e visualização não é lucro.
+- **Não abre canal.** Nenhum abre antes dos números dos quatro vídeos.
+
 ## Modo quente
 
 Duas funções para qualquer assunto: **sugerir** até cinco temas em alta nos países do canal e **avaliar** um tema digitado. Sem IA, sem chave, e sem custo. **Ligado na Turma do Polvo** pelo Founder em 01/01/2027, dentro do [tema da semana](#tema-da-semana); desligado nos outros. O Radar 2 não muda.
