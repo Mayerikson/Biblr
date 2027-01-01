@@ -21,6 +21,32 @@ Uma página com poucos temas, o motivo de cada um e a prova. Ele escolhe um e o 
 
 **Pode ir sozinho:** 1 a 3. A 4 usa fichas de exemplo no teste e só fecha com vídeo publicado.
 
+## Regra do Founder, 01/01/2027: o canal decide o modo
+
+O radar atende **qualquer assunto**, não só animais. Cada canal diz do que precisa. **Só registro: nada abaixo autoriza construir, abrir canal, gastar ou publicar.**
+
+| Modo | Para quê | Situação |
+| --- | --- | --- |
+| **Planejamento** | Temas que servem em qualquer época, uma página por semana | Funciona na Turma do Polvo, com o [Radar 2](../temas-e-fontes/RADAR.md#radar-2) |
+| **Quente** | Ler o que está em alta ao longo do dia e avisar "faça hoje", com o motivo | Não existe. Construir só quando houver um canal que precise dele, como esporte, e o Founder mandar |
+| **Os dois** | Planejamento, com aviso extra quando algo do assunto do canal estourar | Não existe |
+
+- **Ficha de cada canal:** assunto, público, idioma, países que observa e modo. Canal novo é ficha nova, sem refazer o radar. Ponto de partida: os blocos `[assuntos]` de `config/radar2.toml`, onde esporte já está preparado e desligado.
+- **Dia sem tema bom:** o modo quente diz "hoje não tem". Não força tema fraco nem fora do assunto do canal.
+- **Descanso de 90 dias:** serve para não repetir tema. Não é a data de fazer o vídeo.
+
+Pedidos para todos os canais, **mais adiante**:
+
+1. Comparar países em qualquer assunto, para trazer tema de fora ao Brasil e levar o daqui. O radar de 12 países só compara 30 animais. Produzir em outro idioma depende do MVP8.
+2. Avaliar um tema do Founder e responder "faça", "espere" ou "não faça", com o motivo. A tarefa 2 tentou a parte das filmagens e não passou com IA.
+3. Aprender com os números do canal (tarefa 4).
+4. Criar perguntas novas sem depender só da lista já escrita, que dá umas dez semanas.
+5. Alertas do Google para assuntos já escolhidos. O leitor existe ([Alert Intelligence](../temas-e-fontes/ALERT-INTELLIGENCE-V1.md)), é manual e não está ligado ao radar.
+
+**Medido em 01/01/2027, uma leitura:** dez buscas em alta do Google em cada um de oito países. Quase tudo era futebol, política e famosos; das que foram lidas, só duas serviriam para criança. Por isso o modo quente não foi ligado na Turma do Polvo.
+
+**Antes de um canal de esporte:** definir formato que não dependa de lance, escudo ou foto de terceiros.
+
 ### Fechamento da tarefa 1, 31/12/2026
 
 Falta o aceite do Founder. No reconhecimento, ICS e PIA não foram conferidos. Como usar: [Passar um tema ao motor](../temas-e-fontes/RADAR.md#passar-um-tema-ao-motor).
