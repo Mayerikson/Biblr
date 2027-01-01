@@ -1,10 +1,10 @@
-# Ficha da Turma do Polvo para o modo quente. DESLIGADO: o canal segue em planejamento, com o Radar 2.
-quente = false
+# Ficha da Turma do Polvo para o modo quente. LIGADO pelo Founder em 01/01/2027: tema quente primeiro; sem ele, as ideias do Radar 2.
+quente = true
 nome = "Turma do Polvo"
 publico = "infantil"         # infantil: a lista de impróprios do Radar 2 proíbe o tema. geral: assunto delicado pede um humano
 idioma = "pt"
 paises = ["BR", "PT", "US", "GB"]   # os mesmos do Radar 2
-modo = "planejamento"        # planejamento: tema estável pode ser "faça". quente: só com interesse subindo. os dois: como planejamento
+modo = "os dois"        # planejamento: tema estável pode ser "faça". quente: só com interesse subindo. os dois: como planejamento
 horas_para_publicar = 56     # suposição: até três vídeos por semana, como em config/radar2.toml. Tempo real nunca foi medido. Apague a linha se não souber
 ja_feitos_do_radar2 = true   # recusa os temas feitos e os do calendário
 

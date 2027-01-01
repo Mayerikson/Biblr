@@ -1,0 +1,72 @@
+name: Tema da semana
+
+# Todo dia junta o que está em alta, as épocas e as ideias do Radar 2 numa página só: FAZER, TESTAR e RESERVA. Tema quente primeiro.
+# Sem IA, sem custo, sem publicar. A página é um rascunho só, trocado a cada rodada: os números do YouTube não podem passar de 30 dias.
+# Guia: video-biblico-pipeline/docs/temas-e-fontes/RADAR.md#tema-da-semana
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 11 * * *"     # todo dia, 8h43 em Brasília; na segunda, depois do Radar 2
+  push:
+    branches: ["lab/tema-**"]
+
+permissions:
+  contents: read
+
+concurrency: {group: "tema-${{ github.ref }}", cancel-in-progress: false}
+
+env: {CANAL: turma-do-polvo, ASSUNTO: curiosidades-6-9}
+
+jobs:
+  ideias:
+    name: Ler as ideias do Radar 2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write   # rascunho só é visível a quem pode escrever; este trabalho só lê e não roda código do repositório
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: gh release download "radar2-semana-$ASSUNTO" -p radar2.json -p historico.json -D ideias
+      - uses: actions/upload-artifact@v4
+        with: {name: ideias, path: ideias, retention-days: 1}
+
+  escolher:
+    name: Escolher o tema
+    needs: ideias
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: video-biblico-pipeline
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v5
+        with: {name: ideias, path: "${{ runner.temp }}/ideias"}
+      - name: Ver o que está em alta
+        continue-on-error: true      # sem ele a página sai, com o aviso
+        run: python scripts/radar_quente.py --canal="$CANAL" --saida "$RUNNER_TEMP/quente" --confirm-network
+      - name: Montar a página
+        env: {YOUTUBE_API_KEY: "${{ secrets.YOUTUBE_API_KEY }}"}
+        run: python scripts/tema_da_semana.py --canal="$CANAL" --quente "$RUNNER_TEMP/quente/quente.json" --radar2 "$RUNNER_TEMP/ideias" --saida "$RUNNER_TEMP/tema" --confirm-network
+      - uses: actions/upload-artifact@v4
+        with: {name: tema-da-semana, path: "${{ runner.temp }}/tema", retention-days: 25}   # a regra do YouTube manda apagar
+
+  guardar:
+    name: Guardar a página
+    needs: escolher
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write   # só este trabalho; mantém um rascunho, visível apenas a quem tem acesso
+    steps:
+      - uses: actions/download-artifact@v5
+        with: {name: tema-da-semana, path: tema}
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          marca=tema-da-semana; [ "$GITHUB_REF" = refs/heads/main ] || marca="ensaio-$marca"
+          if gh release view "$marca" > /dev/null 2>&1; then gh release edit "$marca" --draft --title "Tema da semana" --notes-file tema/tema.md
+          else gh release create "$marca" --draft --title "Tema da semana" --notes-file tema/tema.md; fi
