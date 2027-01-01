@@ -22,6 +22,10 @@ AMBIENTE = "youtube-envio"
 REGISTRO = "registro-de-envios"
 # Agendar no passado publica na hora (documentação de status.publishAt). O envio tem limite de 30 min no fluxo; a folga é o dobro.
 FOLGA = timedelta(minutes=60)
+# Pedida pelo Founder em 01/01/2027, para a legenda subir sozinha. Também deixaria editar e apagar: aqui ela só abre `enviar_legenda`,
+# e a chave só existe na etapa depois do Approve. Sem ela, tudo funciona igual e a legenda sobe à mão.
+PERMISSAO_LEGENDA = "https://www.googleapis.com/auth/youtube.force-ssl"
+LEGENDA_A_MAO = "suba a legenda à mão no YouTube Studio"
 MAX_CAPA = 50 * 1024 * 1024
 Pedir = Callable[..., tuple[int, dict, bytes]]
 
@@ -183,16 +187,17 @@ class Registro:
             self.github("PATCH", f"/releases/{self.release['id']}", {"draft": True, "body": f"Não apague e não publique.\n\n{texto}"})
 
 
-def entrar(pedir: Pedir, cliente: str, segredo: str, renovacao: str, permissoes: set[str]) -> str:
-    """Chave de uma hora. Recusa se ela puder mais do que o combinado."""
+def entrar(pedir: Pedir, cliente: str, segredo: str, renovacao: str, *aceitas: set[str]) -> tuple[str, set[str]]:
+    """Chave de uma hora e o que ela pode. Recusa se não for exatamente um dos conjuntos combinados."""
     body = urllib.parse.urlencode({"client_id": cliente, "client_secret": segredo, "refresh_token": renovacao, "grant_type": "refresh_token"}).encode()
     code, _, answer = pedir("POST", "https://oauth2.googleapis.com/token", {"Content-Type": "application/x-www-form-urlencoded"}, body)
     if code != 200:
         raise Parou("o Google não aceitou a chave: ela venceu, foi desligada ou está errada")
     data = _json(answer)
-    if set(str(data.get("scope") or "").split()) != permissoes:
+    can = set(str(data.get("scope") or "").split())
+    if can not in aceitas:
         raise Parou("a chave do Google não tem exatamente a permissão combinada. Remova o acesso e autorize de novo")
-    return data["access_token"]
+    return data["access_token"], can
 
 
 def abrir_envio(pedir: Pedir, chave: str, video: Path, dados: dict) -> str:
@@ -246,9 +251,24 @@ def enviar_capa(pedir: Pedir, chave: str, video_id: str, capa: Path) -> bool:
         return False
 
 
-def enviar(pedir: Pedir, registro: Registro, google: tuple[str, str, str], video: Path, capa: Path, sha: str, dados: dict, canal: str,
-           codigo: str, relogio: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> list[str]:
-    """Confere, marca, envia e confere de novo. Devolve o que o Founder ainda precisa fazer; levanta Parou ou Incerto."""
+def enviar_legenda(pedir: Pedir, chave: str, video_id: str, legenda: Path, idioma: str) -> bool:
+    """Uma faixa nova, publicada junto do vídeo. Não troca nem apaga faixa que já exista."""
+    try:
+        text = legenda.read_bytes()
+        mark = f"biblr-{hashlib.sha256(text).hexdigest()}"
+        about = json.dumps({"snippet": {"videoId": video_id, "language": idioma, "name": "", "isDraft": False}}).encode()
+        body = (f"--{mark}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".encode() + about
+                + f"\r\n--{mark}\r\nContent-Type: application/octet-stream\r\n\r\n".encode() + text + f"\r\n--{mark}--\r\n".encode())
+        code, _, _ = pedir("POST", f"{GOOGLE}/upload/youtube/v3/captions?uploadType=multipart&part=snippet",
+                           {"Authorization": f"Bearer {chave}", "Content-Type": f"multipart/related; boundary={mark}"}, body, 120)
+        return code == 200
+    except OSError:
+        return False
+
+
+def enviar(pedir: Pedir, registro: Registro, google: tuple[str, str, str], video: Path, capa: Path, legenda: Path, sha: str, dados: dict, canal: str,
+           codigo: str, relogio: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> tuple[list[str], bool]:
+    """Confere, marca, envia e confere de novo. Devolve o que deu errado e se a legenda subiu; levanta Parou ou Incerto."""
     if dados["status"].get("privacyStatus") != "private" or not dados["status"].get("publishAt"):
         raise Parou("o pacote não está privado e agendado")
     if not publish.envio_ligado():
@@ -260,7 +280,7 @@ def enviar(pedir: Pedir, registro: Registro, google: tuple[str, str, str], video
     registro.abrir()
     marks = registro.marcas(sha, dados["snippet"]["title"], now)
     registro.conferir(marks)
-    key = entrar(pedir, *google, set(publish.PERMISSOES))
+    key, can = entrar(pedir, *google, set(publish.PERMISSOES), {*publish.PERMISSOES, PERMISSAO_LEGENDA})
     where = abrir_envio(pedir, key, video, dados)
     registro.reservar(marks, {"codigo": codigo, "em": now.isoformat(timespec="seconds")})
     conferir_data(dados["status"]["publishAt"], relogio())
@@ -272,6 +292,9 @@ def enviar(pedir: Pedir, registro: Registro, google: tuple[str, str, str], video
         noted = False      # a marca de antes do envio já impede a repetição
     if not enviar_capa(pedir, key, got["id"], capa):
         wrong.append("a capa não entrou: coloque à mão")
+    captioned = PERMISSAO_LEGENDA in can and enviar_legenda(pedir, key, got["id"], legenda, dados["snippet"].get("defaultLanguage") or "pt-BR")
+    if PERMISSAO_LEGENDA in can and not captioned:
+        wrong.append(f"a legenda não entrou: {LEGENDA_A_MAO}")
     if not noted:
         wrong.append("não consegui anotar o endereço do vídeo no registro")
-    return wrong
+    return wrong, captioned

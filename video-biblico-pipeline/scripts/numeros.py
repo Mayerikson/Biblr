@@ -101,7 +101,7 @@ def main() -> int:
         google = [os.environ.get(k, "") for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")]
         if not all(google):
             raise Parou("a leitura ainda não foi ligada")
-        key = envio.entrar(envio.pedir, *google, PERMISSOES)
+        key, _ = envio.entrar(envio.pedir, *google, PERMISSOES)
         guardar(envio.GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"], envio.pedir),
                 texto(ler(envio.pedir, key, now.astimezone(resultados.PACIFICO).date()), now))
     except Parou as error:

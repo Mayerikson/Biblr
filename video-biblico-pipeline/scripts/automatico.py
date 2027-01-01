@@ -199,7 +199,7 @@ Capas ampliadas:
 
 {_cerca(texts)}
 
-A legenda não vai no envio: suba à mão no YouTube Studio.
+A legenda do pacote sobe junto, se a chave do canal permitir. Se não, o registro de envios avisa para subir à mão no YouTube Studio.
 """
 
 
@@ -312,7 +312,7 @@ def conferir(codigo: str) -> int:
 def enviar(codigo: str) -> int:
     """Depois do Approve. Na tela, só o código e a situação."""
     keys = {name: os.environ.pop(name, "") for name in CHAVES}      # o FFmpeg e o git não herdam chave
-    record, wrong = None, ["algo deu errado antes do envio"]
+    record, captioned, wrong = None, False, ["algo deu errado antes do envio"]
     with mudo():
         try:
             if not CODIGO.fullmatch(codigo) or not all(keys.values()) or os.environ.get("GITHUB_REF") != "refs/heads/main":
@@ -325,13 +325,13 @@ def enviar(codigo: str) -> int:
             record.abrir()
             with tempfile.TemporaryDirectory(prefix="biblr-envio-") as temp:
                 ready, plan = preparar_envio(keys["AVP_LEITURA"], codigo, Path(temp))
-                wrong = envio.enviar(envio.pedir, record, (keys["YT_CLIENT_ID"], keys["YT_CLIENT_SECRET"], keys["YT_REFRESH_TOKEN"]),
-                                     ready / "1-video.mp4", ready / "3-capa.jpg", plan["video_sha256"], plan["metadata"], plan["canal"], codigo, relogio)
+                wrong, captioned = envio.enviar(envio.pedir, record, (keys["YT_CLIENT_ID"], keys["YT_CLIENT_SECRET"], keys["YT_REFRESH_TOKEN"]),
+                                     ready / "1-video.mp4", ready / "3-capa.jpg", ready / "4-legendas.srt", plan["video_sha256"], plan["metadata"], plan["canal"], codigo, relogio)
         except (Parou, postagem.Parou) as error:
             wrong = [str(error)]
         except Exception as error:  # noqa: BLE001 - nem o tipo do erro vai para a tela
             wrong = [f"erro inesperado ({type(error).__name__}). Confira o YouTube Studio antes de tentar de novo"]
-        said = "PAROU: " + "; ".join(wrong) if wrong else "DEU CERTO: privado e agendado. Falta subir a legenda à mão no YouTube Studio"
+        said = "PAROU: " + "; ".join(wrong) if wrong else f"DEU CERTO: privado e agendado. {'A legenda subiu junto' if captioned else 'Falta a legenda: ' + envio.LEGENDA_A_MAO}"
         if record:
             with contextlib.suppress(Exception):
                 record.dizer(f"Última execução, pacote `{codigo}`, {relogio().astimezone(publish.BRASILIA):%d/%m/%Y %H:%M}. {said}.")

@@ -68,10 +68,14 @@ def test_pede_so_a_permissao_de_enviar_e_nao_manda_legenda(episode_ready, cfg, m
     assert plan["video_id"] == "INVENTADO01" and plan["avisos"] == [publish.LEGENDA_MANUAL]
 
 
-def test_nenhum_codigo_pede_permissao_de_apagar():
+def test_permissao_larga_so_existe_para_a_legenda():
+    """Founder, 01/01/2027: a legenda sobe sozinha. A permissão mora num arquivo só, e ele não sabe editar nem apagar."""
     root = Path(publish.__file__).parents[1]
     wide = re.compile(r"auth/youtube(\.force-ssl|partner)?[\"'\s]|\.captions\(\)")
-    assert not [p for d in ("vbp", "scripts") for p in (root / d).rglob("*.py") if wide.search(p.read_text(encoding="utf-8"))]
+    assert [p.name for d in ("vbp", "scripts") for p in (root / d).rglob("*.py") if wide.search(p.read_text(encoding="utf-8"))] == ["envio.py"]
+    code = (root / "vbp" / "envio.py").read_text(encoding="utf-8")
+    assert "DELETE" not in code and set(re.findall(r"youtube/v3/([\w/]+)", code)) == {"videos", "thumbnails/set", "captions"}
+    assert set(re.findall(r'pedir\("(\w+)"', code)) == {"POST", "PUT"}
 
 
 @pytest.mark.parametrize("value", [None, "", "DESLIGADO", "ligado", "1", "true", "sim"])
