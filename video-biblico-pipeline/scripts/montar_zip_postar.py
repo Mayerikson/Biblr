@@ -4,6 +4,8 @@ python scripts/montar_zip_postar.py RODAS SAIDA.zip [--inicio inicio.json]
 
 RODAS é uma pasta com os pacotes oficiais do Pillow para Windows, de cada Python aceito:
     python -m pip download Pillow --no-deps --only-binary=:all: --platform win_amd64 --python-version 315 -d RODAS
+e o tzdata, a tabela de fusos horários que o Windows não tem:
+    python -m pip download tzdata --no-deps -d RODAS
 --inicio põe no zip a pasta dos vídeos e a lista do que já foi postado. É particular: fica fora deste repositório, e o zip também.
 """
 from __future__ import annotations
@@ -30,6 +32,9 @@ def montar(wheels: Path, target: Path, start: Path | None = None) -> list[str]:
     found = {re.search(r"-cp(3\d+)-", p.name)[1]: p for p in sorted(wheels.glob("pillow-*win_amd64.whl"))}
     if not found:
         raise ValueError("não achei o Pillow para Windows na pasta RODAS")
+    zones = sorted(wheels.glob("tzdata-*.whl"))
+    if not zones:
+        raise ValueError("não achei o tzdata na pasta RODAS")
     source = ROOT / "postar-windows"
     with zipfile.ZipFile(target, "x", zipfile.ZIP_DEFLATED, compresslevel=9) as out:
         out.writestr(f"{NOME}/ABRIR.bat", (source / "ABRIR.bat").read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
@@ -44,11 +49,11 @@ def montar(wheels: Path, target: Path, start: Path | None = None) -> list[str]:
             out.write(ROOT / "scripts" / name, f"{inner}/scripts/{name}")
         for path in sorted([*(ROOT / "vbp").rglob("*.py"), *(ROOT / "vbp" / n for n in FONTES)]):
             out.write(path, f"{inner}/{path.relative_to(ROOT).as_posix()}")
-        for version, wheel in found.items():
+        for version, wheel in [*((f"cp{v}", p) for v, p in found.items()), ("comum", zones[-1])]:
             with zipfile.ZipFile(wheel) as package:
                 for name in package.namelist():
                     if not name.endswith("/"):
-                        out.writestr(f"{inner}/bibliotecas/cp{version}/{name}", package.read(name))
+                        out.writestr(f"{inner}/bibliotecas/{version}/{name}", package.read(name))
         if start:
             json.loads(start.read_text(encoding="utf-8"))
             out.write(start, f"{inner}/inicio.json")

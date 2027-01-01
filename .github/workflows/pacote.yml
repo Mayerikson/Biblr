@@ -52,6 +52,7 @@ jobs:
           foreach ($v in '312','315') {
             python -m pip download -q Pillow --no-deps --only-binary=:all: --platform win_amd64 --python-version $v -d "$env:RUNNER_TEMP\rodas"
           }
+          python -m pip download -q tzdata --no-deps -d "$env:RUNNER_TEMP\rodas"
           python scripts/montar_zip_postar.py "$env:RUNNER_TEMP\rodas" "$env:RUNNER_TEMP\p.zip"
           Expand-Archive "$env:RUNNER_TEMP\p.zip" "$env:RUNNER_TEMP\Programas & edição (1)"
       - name: Abrir com dois cliques

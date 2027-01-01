@@ -28,6 +28,8 @@ def abrir(*lines, local=None, pasta=video):
     done = subprocess.run(command, env=env, cwd=work, input=("\n".join(lines) + "\n").encode("utf-8"), capture_output=True, timeout=300)
     text = (done.stdout + done.stderr).decode("utf-8", "replace")
     print("-" * 70, text, sep="\n")
+    for path in home.glob("biblr-postar-erro-*.txt"):      # o defeito, por inteiro: aqui só há dados inventados
+        print(path.read_text(encoding="utf-8"))
     return text
 
 

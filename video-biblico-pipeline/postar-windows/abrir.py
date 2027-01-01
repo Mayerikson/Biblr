@@ -8,7 +8,8 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
-sys.path[:0] = [str(AQUI / "scripts"), str(AQUI), str(AQUI / "bibliotecas" / f"cp{sys.version_info[0]}{sys.version_info[1]}")]
+sys.path[:0] = [str(AQUI / "scripts"), str(AQUI), str(AQUI / "bibliotecas" / f"cp{sys.version_info[0]}{sys.version_info[1]}"),
+                str(AQUI / "bibliotecas" / "comum")]
 
 
 def achar_ffmpeg() -> bool:

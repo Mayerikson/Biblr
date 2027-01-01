@@ -268,7 +268,7 @@ O primeiro monta tudo, abre uma página com olhos e braços ampliados, faz seis 
 - O aviso de repetido só conhece o que foi aprovado neste computador, as pastas do lugar escolhido e a lista que veio no zip. Ele não consulta o YouTube.
 - Um vídeo novo ainda não passou por aqui.
 
-**O zip do Windows.** `scripts/montar_zip_postar.py` monta; `postar-windows/` guarda o `ABRIR.bat` e os textos. O zip entregue ao Founder é particular, porque leva a lista do que já foi postado, e não entra aqui. O Pillow vai dentro (licença MIT-CMU, com o texto junto). Python e FFmpeg são instalados por ele, com o passo a passo na tela. `pacote.yml` segue o guia em um Windows de verdade, com desenho inventado e sem anexar nada.
+**O zip do Windows.** `scripts/montar_zip_postar.py` monta; `postar-windows/` guarda o `ABRIR.bat` e os textos. O zip entregue ao Founder é particular, porque leva a lista do que já foi postado, e não entra aqui. O Pillow (MIT-CMU) e o tzdata (Apache 2.0) vão dentro, com as licenças. Python e FFmpeg são instalados por ele, com o passo a passo na tela. `pacote.yml` segue o guia em um Windows de verdade, com desenho inventado e sem anexar nada.
 
 **Procurado antes de criar (FD-035):** `pacote.py`, `publicar.py` e `ficha_video.py`, reaproveitados; os dois programas da sessão da Lua, guardados no AVP, adaptados. Nada pronto para os textos de postar nem para montar a pasta.
 

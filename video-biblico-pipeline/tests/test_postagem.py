@@ -316,6 +316,8 @@ def zipado(tmp_path_factory):
     base = tmp_path_factory.mktemp("zip")
     with zipfile.ZipFile(base / "pillow-1.0-cp313-cp313-win_amd64.whl", "w") as wheel:
         wheel.writestr("PIL/x.py", "")
+    with zipfile.ZipFile(base / "tzdata-1-py2.py3-none-any.whl", "w") as wheel:
+        wheel.writestr("tzdata/x.py", "")
     montar_zip_postar.montar(base, base / "p.zip")
     with zipfile.ZipFile(base / "p.zip") as package:
         package.extractall(base / "Meus vídeos & programas (1)")
