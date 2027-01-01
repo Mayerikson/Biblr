@@ -239,7 +239,7 @@ O `pacote.json` não ganhou campo. O código do que foi aprovado fica em `aprova
 
 ## Tarefa 5: da pasta do vídeo à pasta POSTAR, sem IA
 
-Para vídeo feito no Antares. Nenhuma chamada de IA e nenhuma internet: **zero tokens para operar**. Etapa 1, o programa, pronta; etapa 2, os dois cliques, não começou.
+Para vídeo feito no Antares. Nenhuma chamada de IA e nenhuma internet: **zero tokens para operar**. O Founder abre o `ABRIR.bat` com dois cliques, no Windows; [o guia de cinco passos](../../postar-windows/textos/LEIA-PRIMEIRO.txt) vai no zip.
 
 ```bash
 python scripts/postar.py PASTA
@@ -253,7 +253,8 @@ O primeiro monta tudo, abre uma página com olhos e braços ampliados, faz seis 
 | Parte | Regra |
 | --- | --- |
 | Textos, fontes, capas e créditos | Vêm do `video.json`, escrito pela conversa que fez o roteiro: [instrução](PREENCHER-VIDEO.md) e [modelo vazio](modelo-video.json). Campo faltando para tudo e diz qual é |
-| Capa | Ordem de preferência do `video.json`. O código mede e avisa; o veto põe a próxima |
+| Capa | Frase de até três palavras. Ordem pelo que a régua mede sem IA (50 pontos) mais o espaço livre (10); capa com aviso vai para o fim. A preferência de quem fez só desempata. O que pede julgamento aparece como "conferir", e o veto põe a próxima |
+| Vídeo repetido | Compara arquivo, número no canal e título com o que já foi aprovado ou postado. Se bater, avisa e só segue com PREPARAR DE NOVO |
 | Infantil e aviso de IA | Sempre sim. O aviso aos pais, as fontes e os créditos entram pelo código |
 | Perguntas | Nota, capa, olhos, oito braços, fontes e horário. Sem resposta, ou com nota abaixo de 4, `aprovar` recusa, mesmo por `scripts/pacote.py` |
 | Pasta POSTAR | Só nasce depois do APROVO, no lugar escolhido uma vez. Pasta que já existe nunca é tocada: a nova sai com `-2` |
@@ -263,7 +264,11 @@ O primeiro monta tudo, abre uma página com olhos e braços ampliados, faz seis 
 
 - O localizador de olhos usa a cor do personagem. Ele amplia, não julga. Foi testado com um personagem só; se não achar, a página diz.
 - Se a janela fechar no meio, as respostas se perdem e é preciso rodar de novo.
-- Um vídeo novo ainda não passou por aqui. No Windows, não foi testado.
+- Os pontos medidos quase não separam capas boas: nas três da Lua, a diferença foi de 2,6 em 60. Eles não medem curiosidade nem se a frase entrega a resposta. Quem decide isso é o veto.
+- O aviso de repetido só conhece o que foi aprovado neste computador, as pastas do lugar escolhido e a lista que veio no zip. Ele não consulta o YouTube.
+- Um vídeo novo ainda não passou por aqui.
+
+**O zip do Windows.** `scripts/montar_zip_postar.py` monta; `postar-windows/` guarda o `ABRIR.bat` e os textos. O zip entregue ao Founder é particular, porque leva a lista do que já foi postado, e não entra aqui. O Pillow vai dentro (licença MIT-CMU, com o texto junto). Python e FFmpeg são instalados por ele, com o passo a passo na tela. `pacote.yml` segue o guia em um Windows de verdade, com desenho inventado e sem anexar nada.
 
 **Procurado antes de criar (FD-035):** `pacote.py`, `publicar.py` e `ficha_video.py`, reaproveitados; os dois programas da sessão da Lua, guardados no AVP, adaptados. Nada pronto para os textos de postar nem para montar a pasta.
 

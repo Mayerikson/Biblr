@@ -1,0 +1,11 @@
+
+FALTA O PYTHON NESTE COMPUTADOR
+É grátis, não precisa de administrador e você instala uma vez só.
+
+1. Abra este endereço, que é o oficial:
+   https://www.python.org/downloads/release/python-3153/
+2. Desça até "Files" e clique em "Windows installer (64-bit)".
+3. Abra o arquivo baixado.
+4. Se aparecer "Use admin privileges when installing py.exe", DESMARQUE.
+5. Clique em "Install Now" e espere aparecer "Setup was successful".
+6. Feche esta janela e abra o ABRIR.bat de novo.

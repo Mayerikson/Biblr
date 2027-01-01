@@ -20,9 +20,9 @@ Regras:
 2. As falas precisam ser iguais à legenda, palavra por palavra.
 3. Cada fato que o vídeo ensina precisa de uma fonte aberta e lida por você.
    Não escreva fonte de memória. Anote o dia da leitura.
-4. Faça três capas diferentes e ponha na ordem da sua preferência: a primeira
-   é a que vai ser usada se eu não vetar. Explique a ordem em "motivo".
-   A frase tem até 5 palavras e não repete o título. A "prova" é um trecho
+4. Faça três capas diferentes. O programa mede as três e decide a ordem; a
+   ordem que você escrever só desempata. Em "motivo", diga por que cada uma
+   funciona. A frase tem até 3 palavras e não repete o título. A "prova" é um trecho
    copiado da fala. A frase não pode prometer o que o vídeo não mostra.
 5. As artes são deitadas, 16 por 9, com 1920 por 1080, sem nenhuma letra, com
    o personagem inteiro, os oito braços e os olhos certos. Deixe livre o lugar
@@ -67,10 +67,10 @@ Regras:
 | `fatos[].fontes[].endereco` | O endereço da fonte, começando com https:// | Sim |
 | `fontes_lidas_em` | O dia em que as fontes foram abertas e lidas, como 2027-01-05 | Sim |
 | `capas[].arte` | O nome da imagem sem letra | Sim |
-| `capas[].frase` | A frase da capa, com até 5 palavras | Sim |
+| `capas[].frase` | A frase da capa, com até 3 palavras | Sim |
 | `capas[].prova` | O trecho da fala que sustenta a frase da capa | Sim |
 | `capas[].lugar` | Onde fica a letra: esquerda ou alto | Sim |
-| `capas[].motivo` | Por que esta capa está nesta posição da ordem | Sim |
+| `capas[].motivo` | Por que esta capa funciona | Sim |
 | `capas[].empurrar` | Quantos pontos empurrar a imagem para a direita, para caber a letra | Não |
 | `descricao.texto` | Os parágrafos da descrição | Sim |
 | `descricao.pergunta` | A pergunta para conversar em família | Sim |

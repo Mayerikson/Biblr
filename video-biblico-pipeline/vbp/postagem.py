@@ -11,7 +11,7 @@ import re
 import shutil
 import subprocess
 import unicodedata
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from . import ficha, pacote, publish, resultados, thumbnail
@@ -20,6 +20,7 @@ from .state import sha256_file
 
 ARQUIVO, MODELO = "video.json", "biblr.video.v1"
 NOTA_MINIMA = 4
+MAX_PALAVRAS = 3             # decisão do Founder em 01/01/2027 para a Turma do Polvo; a régua geral continua em 5
 AVISO_AOS_PAIS = ("Aviso aos pais: a voz e os desenhos deste vídeo foram feitos com inteligência artificial. A voz é artificial, não é de uma "
                   "criança de verdade. Os fatos foram conferidos nas fontes abaixo.")
 # O que só o Founder responde. Cada texto fica no pacote.json até a resposta.
@@ -55,10 +56,10 @@ CAMPOS = (
     ("fatos[].fontes[].endereco", "texto", "o endereço da fonte, começando com https://"),
     ("fontes_lidas_em", "data", "o dia em que as fontes foram abertas e lidas, como 2027-01-05"),
     ("capas[].arte", "texto", "o nome da imagem sem letra"),
-    ("capas[].frase", "texto", "a frase da capa, com até 5 palavras"),
+    ("capas[].frase", "texto", "a frase da capa, com até 3 palavras"),
     ("capas[].prova", "texto", "o trecho da fala que sustenta a frase da capa"),
     ("capas[].lugar", "texto", "onde fica a letra: esquerda ou alto"),
-    ("capas[].motivo", "texto", "por que esta capa está nesta posição da ordem"),
+    ("capas[].motivo", "texto", "por que esta capa funciona"),
     ("capas[].empurrar", "opcional", "quantos pontos empurrar a imagem para a direita, para caber a letra"),
     ("descricao.texto", "lista", "os parágrafos da descrição"),
     ("descricao.pergunta", "texto", "a pergunta para conversar em família"),
@@ -237,15 +238,15 @@ def conferir_dados(folder: Path, data: dict) -> dict:
                 errors.append(f"No fato {n}, o endereço da fonte precisa começar com https://.")
 
     if len(data["capas"]) != 3:
-        errors.append(f'Preciso de três capas, na ordem de preferência; há {len(data["capas"])}.')
+        errors.append(f'Preciso de três capas; há {len(data["capas"])}.')
     for key, label in (("arte", "a mesma arte"), ("frase", "a mesma frase")):
         if len({str(c[key]).casefold() for c in data["capas"]}) != len(data["capas"]):
             errors.append(f"Duas capas usam {label}.")
     for n, cover in enumerate(data["capas"], 1):
         if cover["lugar"] not in LUGARES:
             errors.append(f'Na capa {n}, "lugar" precisa ser esquerda ou alto.')
-        if len(cover["frase"].split()) > pacote.MAX_PALAVRAS:
-            errors.append(f"A frase da capa {n} passa de {pacote.MAX_PALAVRAS} palavras.")
+        if len(cover["frase"].split()) > MAX_PALAVRAS:
+            errors.append(f"A frase da capa {n} passa de {MAX_PALAVRAS} palavras.")
         if not tem_trecho(cover["prova"], spoken):
             errors.append(f"A prova da capa {n} não é um trecho das falas.")
         errors += [f"A frase da capa {n} tem um problema: {p}." for p in exageros(cover["frase"], spoken)]
@@ -294,42 +295,69 @@ def _escurecer(picture, place: str):
     return Image.composite(thumbnail._fade(picture, "cima", .5), picture, ramp.resize(picture.size))
 
 
+# O que a régua do MVP12 pede e o código não mede. Vai para a página como "conferir": o Founder olha e só veta.
+CONFERIR = ("A capa deixa curiosidade, sem entregar a resposta?", "Ela completa o título, em vez de repetir a mesma ideia?",
+            "Uma criança de 6 a 9 anos entende só de olhar?", "A cena está bonita e equilibrada?", "Ela é diferente do que os outros canais fazem?")
+ESPACO = 10      # pontos do espaço livre, somados aos 50 que a régua já mede
+
+
+def espaco_livre(picture, box: list[int], body) -> dict:
+    """Quanto o lugar da letra está livre: sem personagem embaixo (5 pontos) e com fundo calmo (5). `picture` ainda sem letra."""
+    from PIL import ImageFilter, ImageStat
+
+    small = tuple(round(v * LARGURA / picture.width) for v in box)
+    covered = _conta(body, small) / max(1, (small[2] - small[0]) * (small[3] - small[1]))
+    noise = ImageStat.Stat(picture.crop(tuple(box)).convert("L").filter(ImageFilter.FIND_EDGES)).mean[0]
+    return {"maximo": ESPACO, "medido": round(5 * (1 - pacote._faixa(covered, 0, .2)) + 5 * (1 - pacote._faixa(noise, 2, 20)), 1),
+            "personagem_sob_a_letra_pct": round(100 * covered, 1), "agitacao_do_fundo": round(noise, 1)}
+
+
 def fazer_capas(folder: Path, data: dict, out: Path, sha: str) -> list[dict]:
-    """Três capas. A ordem é a do arquivo: o código mede e avisa, mas não troca a preferência."""
+    """Três capas, na ordem do que o código mede. A ordem de quem fez o vídeo só desempata."""
     from PIL import Image
 
-    rows, prints, spoken = [], [], " ".join(c["fala"] for c in data["cenas"])
+    rows, pictures, prints = [], [], []
     for n, cover in enumerate(data["capas"], 1):
         place = LUGARES[cover["lugar"]]
         image = Image.open(_dentro(folder, cover["arte"])).convert("RGB")
         image = image if image.size == (1920, 1080) else image.resize((1920, 1080), Image.Resampling.LANCZOS)
         image = _empurrar(image, cover.get("empurrar") or 0, place["faixa"])
-        image.save(out / f"original-{n}.jpg", quality=92)
         picture = _escurecer(thumbnail._vivid(image).resize(thumbnail.HORIZONTAL, Image.Resampling.LANCZOS), cover["lugar"])
+        clean = picture.copy()
         try:
             facts = thumbnail.lettering(picture, cover["frase"], place["area"])
         except ValueError as error:
             raise Parou([f"A frase da capa {n} não cabe no lugar da letra. Use palavras menores."]) from error
-        path = out / f"capa-{n}.jpg"
-        picture.save(path, quality=93, subsampling=0)
-        body = mascaras(image, data["personagem"]["cor"])[0]
-        facts["assunto_pct"] = round(100 * body.histogram()[255] / (LARGURA * ALTURA), 1)
+        body = mascaras(image, data["personagem"]["cor"], 7, 95)[0]
+        facts["assunto_pct"] = round(100 * max((b[0] for b in _manchas(body)), default=0) / (LARGURA * ALTURA), 1)
         facts["letra_no_celular_px"] = round(facts["letra_px"] * .7 * pacote.CELULAR[0] / 1280, 1)
-        notes = []
+        room, notes = espaco_livre(clean, facts["caixa"], body), []
         if facts["contraste"] < pacote.MIN_CONTRASTE:
             notes.append("a letra contrasta pouco com o fundo")
         if facts["letra_no_celular_px"] < pacote.MIN_LETRA_CELULAR:
             notes.append("a letra fica pequena no celular")
+        if room["personagem_sob_a_letra_pct"] > 5:
+            notes.append("a letra passa por cima do personagem")
         prints.append(thumbnail.fingerprint(picture))
-        rows.append({"capa": n, "preferencia": n, "tipo": "arte", "texto": cover["frase"], "prova": cover["prova"], "motivo": cover["motivo"],
+        pictures.append((image, picture))
+        rows.append({"preferencia": n, "tipo": "arte", "texto": cover["frase"], "prova": cover["prova"], "motivo": cover["motivo"],
                      "arte": cover["arte"], "credito": data["creditos"]["desenhos"]["licenca"], "avisos": notes, "vetada": False,
-                     "original": f"original-{n}.jpg", "horizontal": {"arquivo": path.name, "sha256": sha256_file(path), **facts}})
+                     "espaco_livre": room, "horizontal": facts})
     for i, row in enumerate(rows):
         gap = min((prints[i] ^ other).bit_count() for k, other in enumerate(prints) if k != i)
         row["pontos"] = pacote.pontuar(row["horizontal"], row["texto"], data["titulos"][0], gap, None)
+        row["medido_total"] = round(row["pontos"]["medido"] + row["espaco_livre"]["medido"], 1)
+    rows.sort(key=lambda r: (bool(r["avisos"]), -r["medido_total"], r["preferencia"]))      # com aviso vai para o fim
+    for n, row in enumerate(rows, 1):
+        image, picture = pictures[row["preferencia"] - 1]
+        image.save(out / f"original-{n}.jpg", quality=92)
+        path = out / f"capa-{n}.jpg"
+        picture.save(path, quality=93, subsampling=0)
+        row |= {"capa": n, "ordem": n, "original": f"original-{n}.jpg", "horizontal": {"arquivo": path.name, "sha256": sha256_file(path), **row["horizontal"]}}
     (out / "capas.json").write_text(json.dumps({
         "schema": pacote.SCHEMA, "video_sha256": sha, "titulo": data["titulos"][0], "capas": rows, "capa_recomendada": pacote.recomendar(rows),
-        "ordem": "de preferência, escrita junto com o roteiro; o código só mediu", "fonte": "Montserrat, OFL", "ctr": "NOT_ASSESSED"},
+        "ordem": "pelo que o código mede; a preferência de quem fez o vídeo só desempata", "conferir": CONFERIR,
+        "aviso": "pontos não preveem clique", "fonte": "Montserrat, OFL", "ctr": "NOT_ASSESSED"},
         ensure_ascii=False, indent=1), encoding="utf-8")
     return rows
 
@@ -611,6 +639,74 @@ def aceitar_horario(out: Path, text: str = "aceito") -> None:
     atualizar_ficha(out)
 
 
+# --- Vídeo que já foi preparado ou postado -----------------------------------------------------------------------------
+
+def _registro(path: Path) -> list[dict]:
+    """Lista de vídeos já preparados. Arquivo estragado para tudo: sem ele, o aviso de repetido não vale."""
+    if not path.is_file():
+        return []
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8-sig"))["ja_postados"]
+        if isinstance(rows, list) and all(isinstance(r, dict) for r in rows):
+            return rows
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    raise Parou([f"Não consegui ler a lista de vídeos já postados: {path}. Sem ela, não sei se este vídeo é repetido."])
+
+
+def _da_pasta(folder: Path) -> list[dict]:
+    """Vídeo com pacote aprovado ou com link, pelo que está escrito em uma pasta já pronta."""
+    out = []
+    for place in (folder, folder / "nao-mexer"):
+        try:
+            record = json.loads((place / ficha.NOME).read_text(encoding="utf-8"))
+            pack = json.loads((place / "pacote.json").read_text(encoding="utf-8")) if (place / "pacote.json").is_file() else {}
+            if record.get("endereco") or pack.get("aprovado_em"):
+                out.append({k: record.get(k) for k in ("canal", "titulo", "video_sha256", "horario", "endereco")} | {"pasta": str(folder)})
+        except (OSError, ValueError, AttributeError):
+            continue
+    return out
+
+
+def repetidos(data: dict, sha: str, folder: Path, base: Path | None, lists: list[Path], now: datetime | None = None) -> list[str]:
+    """Por que este vídeo parece já ter sido programado ou publicado. Compara arquivo, número no canal e título."""
+    known = [r for path in lists for r in _registro(path)] + _da_pasta(folder)
+    if base:
+        known += [r for path in sorted(base.iterdir()) if path.is_dir() for r in _da_pasta(path)]
+    out, now = [], now or datetime.now(timezone.utc)
+    for row in known:
+        same = [] if row.get("video_sha256") != sha else ["é o mesmo arquivo"]
+        if pacote._normal(str(row.get("canal") or "")) == pacote._normal(data["canal"]):
+            if row.get("numero") is not None and row["numero"] == data["numero"]:
+                same.append(f"é o mesmo número, vídeo {data['numero']}")
+            if row.get("titulo") and pacote._normal(row["titulo"]) == pacote._normal(data["titulos"][0]):
+                same.append("é o mesmo título")
+        if not same:
+            continue
+        name = f'"{row["titulo"]}"' if row.get("titulo") else f"o vídeo {row.get('numero')}"
+        posted = row.get("endereco") or row.get("postado")
+        try:
+            when = datetime.fromisoformat(row["horario"])
+            said = f"{when.astimezone(publish.BRASILIA):%d/%m/%Y às %H:%M}"
+            state = f"foi preparado para {said}" if not posted else f"está programado para {said}" if when > now else f"está publicado desde {said}"
+            if when <= now and not posted:
+                state += ", e essa hora já passou: pode estar publicado"
+        except (KeyError, TypeError, ValueError):
+            state = "já foi postado" if posted else "já foi preparado"
+        out.append(f"{name} {state} ({', '.join(same)})." + (f" {row['endereco']}" if row.get("endereco") else ""))
+    return list(dict.fromkeys(out))
+
+
+def anotar_preparado(path: Path, data: dict, out: Path, target: Path) -> None:
+    """Depois do APROVO, guarda que este vídeo já tem pacote."""
+    pack = pacote._ler_pacote(out)
+    rows = [*_registro(path), {"canal": data["canal"], "numero": data["numero"], "titulo": pack["titulo_escolhido"],
+                               "video_sha256": pack["video_sha256"], "horario": pack["horario_sugerido"], "endereco": None, "pasta": str(target)}]
+    fresh = path.with_name(path.name + ".novo")
+    fresh.write_text(json.dumps({"ja_postados": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+    fresh.replace(path)
+
+
 # --- A pasta POSTAR ----------------------------------------------------------------------------------------------------
 
 INCOMPLETA = "NAO-POSTE-COPIA-INCOMPLETA.txt"
@@ -650,12 +746,14 @@ def textos(out: Path) -> str:
             f"{plan['metadata']['snippet']['description']}\n{line}\n\n\nDATA E HORA\n\n{days[when.weekday()]}, {when:%d/%m/%Y}, às {when:%H:%M}, horário de Brasília\n")
 
 
-def como_postar(out: Path, data: dict, approved: bool) -> str:
+def como_postar(out: Path, data: dict, approved: bool, repeated: list[str] = ()) -> str:
     pack = pacote._ler_pacote(out)
     when = datetime.fromisoformat(pack["horario_sugerido"]).astimezone(publish.BRASILIA)
     seconds = int(json.loads((out / ficha.NOME).read_text(encoding="utf-8"))["duracao_s"])
     length = f"{seconds // 60} min e {seconds % 60} s"
     state = "Você já digitou APROVO para este pacote." if approved else "AINDA NÃO POSTE: falta o seu APROVO."
+    if repeated:
+        state += "\n\nATENÇÃO: ESTE VÍDEO PODE JÁ ESTAR NO CANAL.\n" + "\n".join("- " + r for r in repeated) + "\nConfira em Conteúdo, no YouTube Studio, antes de enviar."
     first = _blocos((out / "legendas.srt").read_text(encoding="utf-8-sig"))[0][2]
     language = {"pt-BR": "Português (Brasil)"}.get(data["idioma"], data["idioma"])
     return f"""COMO POSTAR: {pack['titulo_escolhido']}
@@ -698,7 +796,7 @@ são os registros técnicos.
 """
 
 
-def entregar(out: Path, base: Path, data: dict, previa: bool = False) -> Path:
+def entregar(out: Path, base: Path, data: dict, previa: bool = False, repeated: list[str] = ()) -> Path:
     """Copia para uma pasta nova em `base`. Sem APROVO, só sai como prévia, com outro nome."""
     resultados.fora_do_git(base)
     now = pacote.conferir(out)
@@ -717,6 +815,6 @@ def entregar(out: Path, base: Path, data: dict, previa: bool = False) -> Path:
         if sha256_file(source) != sha256_file(copy):
             raise OSError(f"a cópia de {copy.name} saiu diferente")
     _novo(target / "2-textos.txt", textos(out))
-    _novo(target / "COMO-POSTAR.txt", como_postar(out, data, approved))
+    _novo(target / "COMO-POSTAR.txt", como_postar(out, data, approved, repeated))
     (target / INCOMPLETA).unlink()      # criado aqui em cima, nesta mesma pasta nova
     return target

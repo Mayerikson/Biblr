@@ -1,6 +1,6 @@
-## 01/01/2027 — MVP12, tarefa 5, etapa 1: pasta POSTAR sem IA (em revisão)
+## 01/01/2027 — MVP12, tarefa 5: pasta POSTAR sem IA, com dois cliques no Windows (em revisão)
 
-BIBLR-MVP7-PRODUCT-001 · IN-SCOPE · R$0. [`scripts/postar.py`](docs/produto/MVP12-PACOTE.md#tarefa-5-da-pasta-do-vídeo-à-pasta-postar-sem-ia) lê o `video.json` e monta capas, textos, ficha, dossiê, pacote e ensaio. Verificado: `tests/test_postagem.py` PASS e teste com um vídeo real, com vídeo, textos, capa e legenda idênticos aos postados; a comparação fica no AVP, que é privado. NOT_RUN: Windows, vídeo novo e APROVO real. `independent: false`. Rollback: reverter a mudança. Próxima ação única: etapa 2, abrir com dois cliques no computador do Founder.
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE · R$0. [`scripts/postar.py`](docs/produto/MVP12-PACOTE.md#tarefa-5-da-pasta-do-vídeo-à-pasta-postar-sem-ia) lê o `video.json` e monta capas, textos, ficha, dossiê, pacote e ensaio; `postar-windows/ABRIR.bat` abre com dois cliques. Ajustes do Founder: frase de até três palavras, ordem das capas pelo que se mede e aviso de vídeo repetido. Verificado: `tests/test_postagem.py`, `pacote.yml` em Windows real com desenho inventado e uma prévia com vídeo real, guardada no AVP. NOT_RUN: computador do Founder, janela de escolher pasta com clique, vídeo novo e APROVO real. `independent: false`. Rollback: reverter a PR. Próxima ação única: o Founder abre o zip no computador dele com um vídeo novo.
 
 ## 31/12/2026 — Turma do Polvo: primeiro vídeo programado e vídeo 2 preparado (documental, em revisão)
 

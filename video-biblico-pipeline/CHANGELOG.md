@@ -1,6 +1,7 @@
-## 2027-01-01 — MVP12 task 5, stage 1: posting folder without AI (in review)
+## 2027-01-01 — MVP12 task 5: posting folder without AI (in review)
 
-- Added `scripts/postar.py` and `vbp/postagem.py`: one `video.json` per video, enlarged eyes and arms for the Founder to judge, score floor of 4, and a POSTAR folder created only after APROVO and never over an existing one. Cover preference order added to `pacote.recomendar`.
+- Added `scripts/postar.py` and `vbp/postagem.py`: one `video.json` per video, enlarged eyes and arms for the Founder to judge, score floor of 4, and a POSTAR folder created only after APROVO and never over an existing one. Covers are ordered by what the code can measure; already posted videos raise a warning.
+- Added `postar-windows/`, `scripts/montar_zip_postar.py` and the `pacote.yml` Windows check: a double-click launcher that explains how to get Python and FFmpeg and installs nothing.
 
 ## 2026-12-29 — M4-05 phase and occlusion observation QA (in review)
 
