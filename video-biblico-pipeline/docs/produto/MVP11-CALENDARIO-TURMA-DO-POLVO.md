@@ -100,3 +100,159 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 **Ideia visual em 3D:** um filhote cinza come, e cada pena nova nasce um pouco mais rosa. O Oito segura uma cenoura para comparar. **Dificuldade: fácil**, com um só modelo de flamingo e troca de cor.
 
 **Procura:** NÃO MEDIDO.
+
+---
+
+## 4. Gelo que boia
+
+**Pergunta:** Por que o gelo boia, se ele é duro e a água é mole?
+
+**Resposta:** Quando a água vira gelo, suas partes pequenininhas se arrumam deixando espaços vazios entre elas. Por isso o gelo ocupa mais lugar que a mesma água e fica mais leve que ela no mesmo espaço. Aí ele boia.
+
+| Afirmação | Fonte | Endereço | Lida em |
+| --- | --- | --- | --- |
+| O gelo boia porque a água líquida é mais densa que ele | NASA, Earth Observatory, 30/03/2013 | https://science.nasa.gov/earth/earth-observatory/ice-on-the-caspian-sea-80745/ | 01/01/2027 |
+| Ao congelar, a água forma uma rede com muito espaço vazio; por isso o gelo é menos denso | Live Science, 02/12/2023 | https://www.livescience.com/chemistry/why-does-ice-float | 01/01/2027 |
+| A maioria das outras substâncias fica mais densa quando vira sólido | Live Science, 02/12/2023 | https://www.livescience.com/chemistry/why-does-ice-float | 01/01/2027 |
+| O gelo na superfície permite que a vida continue na água embaixo | Live Science, 02/12/2023 | https://www.livescience.com/chemistry/why-does-ice-float | 01/01/2027 |
+
+**Erro comum a não repetir:** "O gelo boia porque tem ar dentro." O gelo sem bolhas também boia. A página da Live Science diz que o espaço vazio "se enche de ar"; não usar essa parte, porque o espaço fica entre as próprias partes da água. Essa correção é minha, não está nas fontes lidas.
+
+**Ideia visual em 3D:** bolinhas de água soltas e juntinhas dão as mãos ao congelar e formam favos com buracos. O cubo cresce e sobe; o Oito senta em cima. **Dificuldade: fácil.**
+
+**Procura:** NÃO MEDIDO.
+
+---
+
+## 5. Mar salgado
+
+**Pergunta:** Por que a água do mar é salgada e a do rio não parece?
+
+**Resposta:** As pedras da terra têm sal, e a água dos rios leva um pouquinho dele para o mar. Quando o sol faz a água do mar evaporar, o sal fica. Isso acontece há tanto tempo que o mar juntou muito sal.
+
+| Afirmação | Fonte | Endereço | Lida em |
+| --- | --- | --- | --- |
+| O sal vem das rochas e do solo; rios e riachos o dissolvem e levam ao mar | Ask Dr. Universe, Washington State University, 18/04/2016 | https://askdruniverse.wsu.edu/2016/04/18/oceans-why-are-they-salty/ | 01/01/2027 |
+| Quando a água do mar evapora, o sal fica para trás | Ask Dr. Universe, Washington State University, 18/04/2016 | https://askdruniverse.wsu.edu/2016/04/18/oceans-why-are-they-salty/ | 01/01/2027 |
+| Parte do sal sai da água e vai para o fundo; o mar continua mais ou menos com o mesmo sal | Ask Dr. Universe, Washington State University, 18/04/2016 | https://askdruniverse.wsu.edu/2016/04/18/oceans-why-are-they-salty/ | 01/01/2027 |
+| Os rios pegam sais nas rochas; a evaporação leva a água e deixa o sal | Live Science, 17/09/2012 | https://www.livescience.com/32139-why-are-oceans-salty.html | 01/01/2027 |
+
+**Erro comum a não repetir:** "O mar fica cada vez mais salgado." Também não dizer que o rio não tem sal nenhum: ele tem um pouquinho.
+
+**Ideia visual em 3D:** grãozinhos de sal com mochila saem da pedra, descem o rio e chegam ao mar. O sol puxa gotas para cima, e os grãos ficam acenando. **Dificuldade: média**, por causa da água do rio e do mar.
+
+**Procura:** NÃO MEDIDO.
+
+---
+
+## 6. Vaga-lume que acende
+
+**Pergunta:** Como o vaga-lume acende a luz dele?
+
+**Resposta:** Na barriga do vaga-lume há um cantinho com substâncias especiais. Quando entra oxigênio ali, elas se misturam e fazem luz. Muitos piscam para achar um par, e cada tipo tem seu jeito de piscar.
+
+| Afirmação | Fonte | Endereço | Lida em |
+| --- | --- | --- | --- |
+| No órgão de luz, no abdome, a luciferina e a luciferase brilham quando o corpo deixa entrar oxigênio | Ask Dr. Universe, Washington State University, 31/08/2023 | https://askdruniverse.wsu.edu/2023/08/31/makes-fireflies-light-night/ | 01/01/2027 |
+| A luz ajuda a achar par e avisa predadores; alguns tipos não brilham | Ask Dr. Universe, Washington State University, 31/08/2023 | https://askdruniverse.wsu.edu/2023/08/31/makes-fireflies-light-night/ | 01/01/2027 |
+| O vaga-lume acende e apaga controlando o oxigênio; sem oxigênio, fica escuro | Live Science, 27/05/2024 | https://www.livescience.com/animals/insects/how-do-fireflies-light-up | 01/01/2027 |
+| Cada espécie que pisca tem sua própria sequência de luz | Live Science, 27/05/2024 | https://www.livescience.com/animals/insects/how-do-fireflies-light-up | 01/01/2027 |
+
+**Erro comum a não repetir:** "O vaga-lume tem uma lâmpada, ou pega fogo." Também não dizer que **todo** vaga-lume brilha, nem que ele é uma mosca: é um besouro.
+
+**Ideia visual em 3D:** noite no jardim. A câmera entra na barriga do vaga-lume: uma portinha abre, entra o oxigênio e a sala acende. O Oito responde piscando uma lanterna. **Dificuldade: média**, por causa da cena escura com luz própria.
+
+**Procura:** NÃO MEDIDO.
+
+---
+
+## 7. Gato que cai em pé
+
+**Pergunta:** Por que o gato quase sempre cai em pé?
+
+**Resposta:** O gato sente com o ouvido de dentro para que lado é o chão. Aí ele dobra o corpo, que é muito flexível, e gira primeiro a frente e depois a parte de trás. Mas nem sempre dá certo, e ele pode se machucar.
+
+| Afirmação | Fonte | Endereço | Lida em |
+| --- | --- | --- | --- |
+| A cabeça gira primeiro e a parte de trás acompanha, muitas vezes em menos de um segundo | Ask Dr. Universe, Washington State University, 31/10/2016 | https://askdruniverse.wsu.edu/2016/10/31/how-do-cats-land-on-their-feet/ | 01/01/2027 |
+| A coluna flexível ajuda; gatos sem rabo também conseguem | Ask Dr. Universe, Washington State University, 31/10/2016 | https://askdruniverse.wsu.edu/2016/10/31/how-do-cats-land-on-their-feet/ | 01/01/2027 |
+| Sensores no ouvido interno percebem a posição do gato em relação ao chão | Live Science, 04/05/2024 | https://www.livescience.com/animals/cats/how-do-cats-land-on-their-feet | 01/01/2027 |
+| Não é seguro soltar o gato para testar; ele pode se machucar. Em quedas muito baixas, pode não dar tempo de virar | Live Science, 04/05/2024 | https://www.livescience.com/animals/cats/how-do-cats-land-on-their-feet | 01/01/2027 |
+
+**Segurança, obrigatório no vídeo:** nunca soltar nem jogar um gato para testar. Não citar que quedas mais altas podem dar mais tempo de virar: a criança pode entender que altura é segura.
+
+**Erro comum a não repetir:** "Gato sempre cai em pé e nunca se machuca." Também não dizer que o segredo é o rabo.
+
+**Ideia visual em 3D:** o gato escorrega de um sofá de desenho, e o tempo fica lento. Setas mostram a frente girando e depois as costas; o Oito tenta imitar e se enrola. Sem prédio nem janela. **Dificuldade: difícil**, porque o giro do corpo precisa parecer natural.
+
+**Procura:** NÃO MEDIDO.
+
+---
+
+## 8. Arco-íris curvo
+
+**Pergunta:** Por que o arco-íris é redondo e não reto?
+
+**Resposta:** O sol bate nas gotas de chuva, e a luz volta colorida para os nossos olhos sempre no mesmo ângulo. As gotas que mandam essa luz para você formam um círculo. Do chão, a gente só vê um pedaço, que parece um arco.
+
+| Afirmação | Fonte | Endereço | Lida em |
+| --- | --- | --- | --- |
+| O arco-íris é um círculo inteiro; do chão, só parte dele aparece | Live Science, 23/01/2023 | https://www.livescience.com/are-rainbows-arches-or-circles | 01/01/2027 |
+| A luz entra na gota, reflete e sai a cerca de 40 a 42 graus | Live Science, 23/01/2023 | https://www.livescience.com/are-rainbows-arches-or-circles | 01/01/2027 |
+| Do alto, o círculo inteiro é visto com mais frequência; um foi fotografado de helicóptero na Austrália | NASA, APOD, 30/09/2014 | https://science.nasa.gov/image-article/apod-2014-september-30-a-full-circle-rainbow-over-australia/ | 01/01/2027 |
+
+**Erro comum a não repetir:** "É curvo porque a Terra é redonda." Também não dizer que dá para chegar ao fim dele: ele muda de lugar com quem olha.
+
+**Ideia visual em 3D:** o Oito de costas para o sol, com chuva na frente. Gotas que mandam cor para o olho dele acendem uma a uma e desenham o arco. A câmera sobe, e o arco vira círculo. **Dificuldade: média**, porque o ângulo precisa ficar certo.
+
+**Procura:** NÃO MEDIDO.
+
+---
+
+## 9. Céu vermelho
+
+**Pergunta:** Por que o céu fica vermelho no fim do dia?
+
+**Resposta:** A luz do sol tem todas as cores misturadas. No fim do dia, ela atravessa muito mais ar até chegar aos nossos olhos, e o azul se espalha pelo caminho. Sobram mais o amarelo, o laranja e o vermelho.
+
+| Afirmação | Fonte | Endereço | Lida em |
+| --- | --- | --- | --- |
+| A luz do sol parece branca, mas tem todas as cores; o azul é mais espalhado pelo ar | NASA Space Place | https://spaceplace.nasa.gov/blue-sky/en/ | 01/01/2027 |
+| Com o sol baixo, a luz atravessa mais ar, mais azul se espalha e passam os vermelhos e amarelos | NASA Space Place | https://spaceplace.nasa.gov/blue-sky/en/ | 01/01/2027 |
+| Fumaça e poeira no ar deixam o vermelho mais forte | NASA, Earth Observatory, 28/11/2016 | https://science.nasa.gov/earth/earth-observatory/fiery-south-atlantic-sunset-89168/ | 01/01/2027 |
+
+**Erro comum a não repetir:** "O céu reflete o mar" ou "o sol muda de cor". Também não dizer que o céu **sempre** fica vermelho: depende do ar. Nunca sugerir olhar direto para o sol.
+
+**Ideia visual em 3D:** bolinhas coloridas saem do sol e cruzam o ar. De dia, o caminho é curto; à tarde, é longo, e as azuis se perdem. Precisa de história e cenas bem diferentes das do vídeo da ovelhinha. **Dificuldade: média.**
+
+**Procura:** NÃO MEDIDO.
+
+**Atenção:** as duas páginas são da NASA, de áreas diferentes.
+
+---
+
+## 10. Soluço
+
+**Pergunta:** Por que a gente tem soluço?
+
+**Resposta:** Debaixo dos pulmões há um músculo chamado diafragma, que ajuda a respirar. No soluço, ele aperta de repente, o ar entra depressa e uma portinha na garganta fecha: "hic!". Como isso acontece a gente sabe, mas para que serve ainda é mistério.
+
+**COMPROVADO, como acontece:** o diafragma se contrai sem a gente mandar, o ar entra rápido e a passagem na garganta fecha, fazendo o som. Comer ou beber demais pode irritar o diafragma.
+
+**HIPÓTESE, para que serve:** pode ajudar o bebê, ainda na barriga, a aprender a controlar a respiração. Outra ideia é ser herança de bichos antigos que respiravam com brânquias. Nenhuma está provada.
+
+| Afirmação | Fonte | Endereço | Lida em |
+| --- | --- | --- | --- |
+| COMPROVADO: o diafragma se contrai, entra muito ar depressa e as cordas vocais se fecham, fazendo o som | Ask Dr. Universe, Washington State University, 25/03/2022 | https://askdruniverse.wsu.edu/2022/03/25/why-do-we-get-hiccups/ | 01/01/2027 |
+| COMPROVADO: comer ou beber demais pode irritar o diafragma; mais de 48 horas de soluço pede médico | Ask Dr. Universe, Washington State University, 25/03/2022 | https://askdruniverse.wsu.edu/2022/03/25/why-do-we-get-hiccups/ | 01/01/2027 |
+| COMPROVADO: é um reflexo; o cérebro manda os músculos da respiração se contraírem | Live Science, 07/12/2019 | https://www.livescience.com/why-we-hiccup.html | 01/01/2027 |
+| HIPÓTESE: o soluço ajuda o bebê a aprender a respirar | Live Science, 07/12/2019 | https://www.livescience.com/why-we-hiccup.html | 01/01/2027 |
+| HIPÓTESE: é herança de ancestrais com brânquias | Live Science, 27/01/2012 | https://www.livescience.com/33688-hiccup-purpose.html | 01/01/2027 |
+
+**As fontes discordam num ponto:** a WSU e a Live Science de 2012 dizem que o som vem do fechamento das cordas vocais; a Live Science de 2019 fala da epiglote. Por isso, usar só "uma portinha na garganta".
+
+**Erro comum a não repetir:** "Susto cura soluço." A fonte lida diz que não há cura comprovada por pesquisa. Também não ensinar truque para a criança fazer, como prender a respiração ou soprar em saco.
+
+**Ideia visual em 3D:** um corpo transparente de boneco. O diafragma é um trampolim que pula de repente, o ar entra e a portinha bate. O Oito pula junto a cada "hic". **Dificuldade: média**, por causa do corpo por dentro.
+
+**Procura:** NÃO MEDIDO.
