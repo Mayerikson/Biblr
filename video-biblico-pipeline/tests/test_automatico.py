@@ -1,4 +1,6 @@
 """MVP13, tarefa 4: do vídeo com nota ao envio privado e agendado. Dados inventados, AVP de mentira em git local, GitHub e YouTube de mentira, sem rede."""
+import email
+import email.policy
 import json
 import os
 import re
@@ -34,6 +36,7 @@ class Nuvem:
     def __init__(self):
         self.releases, self.assets, self.videos, self.chamadas = [], {}, [], []
         self.escopo, self.queda, self.recebido, self.capa, self.sucessos = publish.PERMISSOES[0], None, {}, 200, 0
+        self.legenda, self.legendas = 200, []
         self.aprovacoes = [{"state": "approved", "user": {"login": "dono"}, "environments": [{"name": "youtube-envio"}]}]
         self.ambiente = {"protection_rules": [{"type": "required_reviewers", "reviewers": [{}]}], "can_admins_bypass": False,
                          "deployment_branch_policy": {"custom_branch_policies": True}}
@@ -79,6 +82,9 @@ class Nuvem:
         assert cabecalhos["Authorization"] == "Bearer chave-de-uma-hora"
         if path.endswith("/thumbnails/set"):
             return self.capa, {}, {}
+        if metodo == "POST" and path.endswith("/upload/youtube/v3/captions"):
+            self.legendas.append((cabecalhos["Content-Type"], corpo))
+            return self.legenda, {}, {}
         if metodo == "POST" and path.endswith("/upload/youtube/v3/videos"):
             self.pedido = json.loads(corpo)
             return 200, {"location": url + "&upload_id=abc"}, {}
@@ -176,6 +182,7 @@ def test_do_video_com_nota_ao_privado_e_agendado(mundo, capfd, monkeypatch):
     assert mundo.pedido["snippet"]["title"] == DADOS["titulos"][0]
     assert sorted(n.split("-")[0] for n in mundo.assets) == ["dia", "enviado", "titulo", "video"]
     assert mundo.releases[0]["draft"] is True and "DEU CERTO" in mundo.motivo()
+    assert mundo.legendas == [] and "suba a legenda à mão" in mundo.motivo()      # a chave de hoje só envia
 
 
 def test_nada_privado_no_resumo_nem_na_tela(mundo, capfd, monkeypatch):
@@ -306,7 +313,7 @@ def test_data_que_vence_logo_antes_de_enviar(mundo, tmp_path):
     clock = iter([AGORA, AGORA + timedelta(hours=2)])
     data = {"snippet": {"title": "t"}, "status": {"privacyStatus": "private", "publishAt": (AGORA + timedelta(hours=2)).isoformat()}}
     with pytest.raises(envio.Parou, match="já passou"):
-        envio.enviar(mundo, record, ("a", "b", "c"), tmp_path / "v", tmp_path / "v", "a" * 64, data, "c", "x", lambda: next(clock))
+        envio.enviar(mundo, record, ("a", "b", "c"), tmp_path / "v", tmp_path / "v", tmp_path / "v", "a" * 64, data, "c", "x", lambda: next(clock))
     assert mundo.videos == []
 
 
@@ -329,7 +336,8 @@ def test_queda_no_meio_nao_envia_de_novo(mundo, capfd, monkeypatch, queda):
 @pytest.mark.parametrize("change, said", [
     ({"aprovacoes": []}, None), ({"aprovacoes": [{"state": "rejected", "user": {"login": "dono"}, "environments": [{"name": "youtube-envio"}]}]}, None),
     ({"aprovacoes": [{"state": "approved", "user": {"login": "outro"}, "environments": [{"name": "youtube-envio"}]}]}, None),
-    ({"escopo": publish.PERMISSOES[0] + " https://www.googleapis.com/auth/youtube.force-ssl"}, "exatamente a permissão"), ({"escopo": ""}, "exatamente a permissão")])
+    ({"escopo": publish.PERMISSOES[0] + " https://www.googleapis.com/auth/youtube"}, "exatamente a permissão"),
+    ({"escopo": envio.PERMISSAO_LEGENDA}, "exatamente a permissão"), ({"escopo": ""}, "exatamente a permissão")])
 def test_sem_approve_ou_com_permissao_demais_nada_sai(mundo, capfd, monkeypatch, change, said):
     code = preparar(mundo)
     vars(mundo).update(change)
@@ -366,6 +374,24 @@ def test_youtube_guardou_diferente_avisa(mundo, capfd, monkeypatch, got, said):
     mundo.recebido = got
     assert enviar(mundo, preparar(mundo), capfd, monkeypatch) == 1 and said in mundo.motivo()
     assert any(n.startswith("enviado-") for n in mundo.assets)
+
+
+def test_legenda_sobe_quando_a_chave_permite(mundo, capfd, monkeypatch):
+    mundo.escopo = f"{publish.PERMISSOES[0]} {envio.PERMISSAO_LEGENDA}"
+    assert enviar(mundo, preparar(mundo), capfd, monkeypatch) == 0 and "A legenda subiu junto" in mundo.motivo()
+    [(kind, body)] = mundo.legendas
+    message = email.message_from_bytes(b"Content-Type: " + kind.encode() + b"\r\n\r\n" + body, policy=email.policy.HTTP)
+    about, text = message.iter_parts()
+    assert json.loads(about.get_payload(decode=True))["snippet"] == {"videoId": "abcdefghijk", "language": "pt-BR", "name": "", "isDraft": False}
+    source = mundo.pasta / DADOS["arquivos"]["legenda"]
+    assert text.get_payload(decode=True).decode("utf-8-sig").split() == source.read_text(encoding="utf-8-sig").split()
+    assert {m for m, _ in mundo.chamadas if m not in ("GET", "POST", "PATCH")} == {"PUT"}      # o PUT é o vídeo; nada é apagado
+
+
+def test_legenda_que_falha_avisa_e_nao_reenvia(mundo, capfd, monkeypatch):
+    mundo.escopo, mundo.legenda = f"{publish.PERMISSOES[0]} {envio.PERMISSAO_LEGENDA}", 403
+    assert enviar(mundo, preparar(mundo), capfd, monkeypatch) == 1 and "a legenda não entrou" in mundo.motivo()
+    assert len(mundo.videos) == len(mundo.legendas) == 1
 
 
 def test_capa_que_falha_avisa_e_nao_reenvia(mundo, capfd, monkeypatch):

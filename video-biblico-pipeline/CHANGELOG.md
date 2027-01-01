@@ -1,3 +1,7 @@
+## 2027-01-01 — MVP13: captions uploaded with the video, when the key allows it (in review)
+
+- `vbp/envio.py` now accepts a second permission set and uploads the package captions after the video. With today's key nothing changes. No edit or delete call exists; tests enforce it. The connection guide was rewritten for the External app, and number reading gets a schedule in AVP.
+
 ## 2027-01-01 — MVP11 hot mode, switched off per channel (in review)
 
 - Added `scripts/radar_quente.py`, `config/quente.toml`, channel profiles in `config/quente/` and the manual `quente.yml`: suggests up to five rising topics or judges a typed one, with an estimated 0–100 score shown in four parts. Missing data reads "não sei", never zero. No AI, no YouTube data, no schedule; Radar 2 is untouched.
