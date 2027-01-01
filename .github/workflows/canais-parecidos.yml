@@ -1,0 +1,36 @@
+name: Canais parecidos
+
+# Todo domingo, véspera do Radar 2, lê o que foi mais e menos visto dentro de cada canal de config/canais-parecidos.toml.
+# API oficial do YouTube, sem IA, sem custo. A página some sozinha em 25 dias, como manda a regra da API.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 21 * * 0"     # domingo, 18h37 em Brasília
+  push:
+    branches: ["lab/canais-**"]
+
+permissions:
+  contents: read
+
+concurrency: {group: "canais-${{ github.ref }}", cancel-in-progress: false}
+
+jobs:
+  comparar:
+    name: Comparar canais
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: video-biblico-pipeline
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Ler os canais
+        env: {YOUTUBE_API_KEY: "${{ secrets.YOUTUBE_API_KEY }}"}
+        run: python scripts/comparar_canais.py --saida "$RUNNER_TEMP/canais" --confirm-network
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: canais-parecidos, path: "${{ runner.temp }}/canais", retention-days: 25, if-no-files-found: ignore}
