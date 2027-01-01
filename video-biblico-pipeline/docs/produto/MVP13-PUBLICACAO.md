@@ -189,3 +189,27 @@ Passo a passo do Founder: [CONECTAR-O-CANAL.md](CONECTAR-O-CANAL.md). Conferido 
 **Trava:** a FD-046 do AVP não deixa ligar o canal antes de o Founder ler a tarefa 1 do MVP15 (contas e chaves).
 
 **Falta para a tarefa 4, com autorização:** o botão que lê os números, o botão que envia e o registro contra repetição. O envio novo mantém as travas do antigo: só `youtube.upload`, desligado por padrão, um por dia e legenda à mão.
+
+## Ensaio do vídeo 2, a Lua, 01/01/2027
+
+Repete o ensaio feito com o polvo, **sem mudar código**. Única falta: o APROVO do Founder, que ele definiu também como a autorização de publicar pedida pela FD-046. Vídeo, capas, dossiê e pacote não estão no GitHub.
+
+| Item | Resultado |
+| --- | --- |
+| Vídeo | `lua-final-2.mp4`, código `54c8eb0263e6`, igual ao da ficha. **Nota 4 do Founder**, sem defeito apontado |
+| Olhos | Um brilho só, dentro da pupila, em mais de 70 quadros ampliados e nos seis da folha. Conferido a olho |
+| Legenda | Texto igual às nove falas do roteiro; tempos iguais às pausas do som. A voz não foi transcrita |
+| Capa | "Quem mordeu?", 79,4 de 100. As outras: "Cadê a metade?", 73,7, e "Parece uma bola?", 57,9. Oito braços e lado claro da Lua conferidos nas três |
+| Fatos | As duas páginas da NASA foram reabertas em 01/01 e sustentam as falas |
+| Horário | Terça, 05/01/2027, 10h de Brasília. Hipótese |
+| `pacote.py conferir` | PRONTO PARA O SEU APROVO |
+| `publicar.py ensaio` | Única falta: o APROVO |
+
+**Limites**
+
+- Os pontos julgados da capa são do Claude, não às cegas nem do Gemma: a régua automática exigiria pôr as imagens no GitHub.
+- O `dossie.json` foi escrito à parte, porque o Sandeco não gera um.
+- **Licença da voz:** o contrato permite uso comercial no plano pago, S0, segundo a leitura de 31/12 registrada no [ROTEIRO](ROTEIRO.md). Que este áudio saiu no S0 está escrito no [VIDEO-02-LUA](VIDEO-02-LUA.md); a fatura da Azure não foi vista aqui. O ensaio não confere isso.
+- Na piscada, um fio da pupila aparece fora da pálpebra por instantes, como em 12,6 s. Não é o brilho branco.
+
+**Próximo:** o Founder digita APROVO e programa o vídeo à mão.
