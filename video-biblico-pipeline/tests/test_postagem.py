@@ -268,7 +268,7 @@ def test_segunda_vez_avisa_e_so_segue_com_a_frase_inteira(pasta, capsys):
     capsys.readouterr()
     assert rodar(pasta, "", *CERTO, "APROVO") == 1 and len(prontas(pasta)) == 1
     said = capsys.readouterr().out
-    assert "JÁ ESTAR NO CANAL" in said and "06/01/2099 às 10:00" in said and "Montando" not in said
+    assert "JÁ ESTAR NO CANAL" in said and "06/01/2099 às 10:00" in said and "Montando" not in said and said.count("foi preparado para") == 1
     assert rodar(pasta, "sim") == 1 and len(prontas(pasta)) == 1
     assert rodar(pasta, postar.DE_NOVO, *CERTO, "APROVO") == 0 and len(prontas(pasta)) == 2
     again = pasta.parent / "drive" / "POSTAR-por-que-o-gelo-boia-2" / "COMO-POSTAR.txt"

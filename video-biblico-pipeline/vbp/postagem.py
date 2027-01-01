@@ -673,7 +673,7 @@ def repetidos(data: dict, sha: str, folder: Path, base: Path | None, lists: list
     known = [r for path in lists for r in _registro(path)] + _da_pasta(folder)
     if base:
         known += [r for path in sorted(base.iterdir()) if path.is_dir() for r in _da_pasta(path)]
-    out, now = [], now or datetime.now(timezone.utc)
+    out, now = {}, now or datetime.now(timezone.utc)
     for row in known:
         same = [] if row.get("video_sha256") != sha else ["é o mesmo arquivo"]
         if pacote._normal(str(row.get("canal") or "")) == pacote._normal(data["canal"]):
@@ -693,8 +693,9 @@ def repetidos(data: dict, sha: str, folder: Path, base: Path | None, lists: list
                 state += ", e essa hora já passou: pode estar publicado"
         except (KeyError, TypeError, ValueError):
             state = "já foi postado" if posted else "já foi preparado"
-        out.append(f"{name} {state} ({', '.join(same)})." + (f" {row['endereco']}" if row.get("endereco") else ""))
-    return list(dict.fromkeys(out))
+        # o mesmo vídeo costuma estar na lista e na pasta pronta: uma linha basta
+        out.setdefault(f"{name} {state}", f"{name} {state} ({', '.join(same)})." + (f" {row['endereco']}" if row.get("endereco") else ""))
+    return list(out.values())
 
 
 def anotar_preparado(path: Path, data: dict, out: Path, target: Path) -> None:
