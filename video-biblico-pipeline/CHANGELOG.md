@@ -1,3 +1,7 @@
+## 2027-01-01 — MVP11: the system also suggests channels
+
+- Added `scripts/sugerir_canal.py`, `config/canais_ideias.toml` and `sugerir-canal.yml`: once a month, shows widely viewed videos from small channels for each channel idea, in three languages. Raw official numbers, no score and no ranking. It opens no channel.
+
 ## 2027-01-01 — MVP11: one daily page, hot topic first
 
 - Added `scripts/tema_da_semana.py`, `config/epocas.toml` and `tema-da-semana.yml`: FAZER, TESTAR and RESERVA. Trending topics that fit the channel come first, then seasonal moments, then Radar 2 ideas. Shows widely viewed videos from small channels in three languages, as raw official API numbers that never change the order. Hot mode is now on for Turma do Polvo.

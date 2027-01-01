@@ -1,3 +1,7 @@
+## 01/01/2027 — MVP11: o sistema também sugere canal
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. `scripts/sugerir_canal.py` busca, uma vez por mês, prova em vídeo para ideias de canal em três idiomas ([guia](docs/temas-e-fontes/RADAR.md#sugerir-canal)). O parecer e a defesa ficam na central do AVP. Não abre canal. Próxima ação: o Founder lê a sugestão; nenhum canal abre antes dos números dos quatro vídeos.
+
 ## 01/01/2027 — MVP11: tema quente primeiro, numa página por dia
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, autorizado pelo Founder · R$0. `scripts/tema_da_semana.py` junta o que está em alta, as épocas e o Radar 2, com prova em vídeo ([guia](docs/temas-e-fontes/RADAR.md#tema-da-semana)). Ensaio real: execução 53212624108. Limite: a prova ainda traz assunto vizinho. Próxima ação: ler a página na segunda.
