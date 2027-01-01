@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Radar 2: dez perguntas infantis por dia, com o sinal medido e a fonte de cada uma. Sem IA, sem chave e sem custo.
+"""Radar 2: dez perguntas infantis novas por semana, com o sinal medido e a fonte de cada uma. Sem IA, sem chave e sem custo.
 
     python scripts/radar2.py --hoje --listar                       # assuntos ligados que rodam hoje; sem rede
-    python scripts/radar2.py --assunto curiosidades-6-9 --saida PASTA --confirm-network [--anterior radar2.json]
+    python scripts/radar2.py --assunto curiosidades-6-9 --saida PASTA --confirm-network [--memoria PASTA]
+    python scripts/radar2.py --assunto curiosidades-6-9 --saida PASTA --memoria PASTA --marcar "vetar 1"      # ou "feito 1"; sem rede
+    python scripts/radar2.py --assunto curiosidades-6-9 --saida PASTA --simular 4 --base radar2.json          # semanas seguintes; sem rede
+
+A memória (historico.json) guarda o que já foi mostrado, feito ou vetado. Tema mostrado descansa; tema feito nunca volta.
 
 Duas portas de entrada: páginas mais vistas da Wikipédia em português, que viram pergunta por modelo, e ideias do
 Stack Exchange já reescritas em config/radar2/. Três fontes dão posição (Wikipédia, Stack Exchange e Google Trends);
@@ -22,7 +26,7 @@ import statistics
 import sys
 import time
 import tomllib
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, urlencode, urlsplit
 
@@ -53,7 +57,9 @@ def config(path: Path | None = None) -> dict:
         if subject["frequencia"] == "semanal" and subject.get("dia") not in range(1, 8):
             raise ValueError(f"assunto {key}: falta o dia, de 1 a 7")
         subject |= tomllib.loads((path.parent / "radar2" / f"{key}.toml").read_text(encoding="utf-8"))
-    if not 3 <= data["dias"] <= 14 or not 1 <= data["youtube"]["dias_de_guarda"] <= 30:
+        for key in ("mostrados", "modelos"):
+            subject.setdefault(key, [])
+    if not 30 <= data["descanso_dias"] <= 365 or not 3 <= data["dias"] <= 14 or not 1 <= data["youtube"]["dias_de_guarda"] <= 30:
         raise ValueError("limites do radar fora do seguro")
     data["_improprio"] = re.compile(r"(?<!\w)(?:" + "|".join(data["improprios"]) + r")(?!\w)", re.I)
     return data
@@ -195,7 +201,7 @@ def discover(cfg: dict, subject: dict, source, titles: list[str], known: dict) -
         if why := blocked(cfg, ask):
             out[why] = out.get(why, 0) + 1
             continue
-        topics.append({"pergunta": ask, "artigo": row["artigo"], "en": row["en"], "area": row["modelo"]["area"], "clique": row["modelo"]["clique"], "ideia": None, "entrada": "modelo"})
+        topics.append({"pergunta": ask, "artigo": row["artigo"], "en": row["en"], "area": row["modelo"]["area"], "clique": row["modelo"]["clique"], "ideia": None, "entrada": "modelo", "modelo": row["modelo"]["pergunta"]})
     return topics, out
 
 
@@ -234,21 +240,26 @@ def stack(source, path: str, site: str, **params) -> list[dict]:
 def simple(title: str) -> bool:
     """Peneira grossa para ideia nova: pergunta curta, sem número, sem sigla e sem palavra comprida."""
     words = re.findall(r"[^\W_]+", title)
+    if re.match(r"(How|Why|Can|Do) (can|do|should|would|could)? ?(I|you|we)\b|How to\b", title) or re.search(r"\bmy\b", title):   # dúvida de dono ou de cozinheiro, não curiosidade
+        return False
     return bool(re.match(r"(Why|How|Do|Does|Can|Is there|Are there)\b", title)) and title.endswith("?") and len(title) <= 75 and len(words) >= 4 and max(map(len, words)) <= 10 \
         and not any(re.search(r"\d|[^\W\d_][A-Z]", w) or (w[0].isupper() and w not in {"Earth", "Moon", "Sun", "Mars", "Jupiter", "Saturn", "Venus", "I"}) for w in words[1:])
 
 
 def ideas(cfg: dict, subject: dict, source, now: datetime) -> tuple[dict, list[dict]]:
-    """Números de hoje das ideias já reescritas e as perguntas novas dos últimos 120 dias, que ainda esperam reescrita."""
-    bank, fresh, known = {}, [], {(q["site"], q["id"]) for q in subject["perguntas"]}
+    """Números de hoje das ideias já reescritas e a lista de ideias que ainda esperam reescrita."""
+    bank, piles, known = {}, [], {(q["site"], q["id"]) for q in subject["perguntas"]}
     for site in subject["sites"]:
         ids = [str(q["id"]) for q in subject["perguntas"] if q["site"] == site]
         if ids:
             bank |= {(site, r["question_id"]): question(r, site, now) for r in stack(source, "questions/" + ";".join(ids[:100]), site)}
-        rows = stack(source, "questions", site, pagesize=50, fromdate=int((now - timedelta(days=120)).timestamp()))
-        good = [q for r in rows if (q := question(r, site, now)) and (site, q["id"]) not in known and q["votos"] >= 2 and simple(q["titulo"]) and not blocked(cfg, q["titulo"])]
-        fresh += good[:2]   # as duas mais votadas de cada site; votos de sites diferentes não se comparam
-    return bank, fresh
+        recent = stack(source, "questions", site, pagesize=50, fromdate=int((now - timedelta(days=120)).timestamp()))
+        rows = {r["question_id"]: question(r, site, now) for r in recent[:50] + stack(source, "questions", site)}
+        good = [q for q in rows.values() if (site, q["id"]) not in known and q["votos"] >= 2 and simple(q["titulo"]) and not blocked(cfg, q["titulo"])]
+        new = {r["question_id"] for r in recent}
+        piles.append([q for q in good if q["id"] in new][:1] + [q for q in good if q["id"] not in new])
+    # uma de cada site por vez: votos de sites diferentes não se comparam
+    return bank, [pile[n] for n in range(max(map(len, piles), default=0)) for pile in piles if n < len(pile)][:cfg["ideias_na_lista"]]
 
 
 # ---------------------------------------------------------------- Trends e GDELT
@@ -322,13 +333,76 @@ def rank(cfg: dict, topics: list[dict], state: dict) -> list[dict]:
 
 
 def pick(cfg: dict, rows: list[dict], wanted: int = 10) -> list[dict]:
-    got, areas, pages = [], {}, set()
-    for row in rows:
-        if len(got) < wanted and areas.get(row["area"], 0) < cfg["por_area"] and row["artigo"] not in pages:
+    """Os primeiros da fila, um por artigo e um por modelo, com teto por área. Se faltar tema, o teto de área cede."""
+    got, areas, used = [], {}, set()
+    for cap in (cfg["por_area"], wanted):
+        for row in rows:
+            keys = {row["artigo"], row.get("modelo") or row["artigo"]}
+            if len(got) < wanted and areas.get(row["area"], 0) < cap and not keys & used:
+                got.append(row)
+                areas[row["area"]] = areas.get(row["area"], 0) + 1
+                used |= keys
+    return sorted(got, key=rows.index)
+
+
+# ---------------------------------------------------------------- memória
+def week(day) -> str:
+    return "{}-W{:02}".format(*day.isocalendar()[:2])
+
+
+def memory(folder: Path | None) -> dict:
+    """Sem pasta, é a primeira vez. Com pasta e sem arquivo legível, para: melhor ficar sem página que repetir tema."""
+    if folder is None:
+        return {"schema": "biblr.radar2.memoria.v1", "semanas": {}, "feitos": [], "vetados": []}
+    past = json.loads((folder / "historico.json").read_text(encoding="utf-8"))
+    if past.get("schema") != "biblr.radar2.memoria.v1" or not all(isinstance(past.get(k), t) for k, t in (("semanas", dict), ("feitos", list), ("vetados", list))):
+        raise ValueError("memória do radar ilegível")
+    return past
+
+
+def rested(cfg: dict, subject: dict, past: dict, rows: list[dict], today) -> list[dict]:
+    """Tira da fila o que foi feito, para sempre, e o que foi mostrado há menos de 90 dias. Assunto e modelo também descansam, para não voltar com outras palavras."""
+    busy = set()
+    for shown in [*past["semanas"].values(), *subject["mostrados"]]:
+        if (today - date.fromisoformat(shown["data"])).days < cfg["descanso_dias"]:
+            busy |= {t[k] for t in shown["temas"] for k in ("pergunta", "artigo", "modelo") if t.get(k)}
+    return [r for r in rows if r["pergunta"] not in past["feitos"] and not {r["pergunta"], r["artigo"], r.get("modelo")} & busy]
+
+
+def unseen(cfg: dict, subject: dict, past: dict) -> list[str]:
+    """Perguntas escritas que nunca apareceram. As de modelo não contam, porque dependem do que for visto na semana."""
+    shown = {t[k] for w in [*past["semanas"].values(), *subject["mostrados"]] for t in w["temas"] for k in ("pergunta", "artigo")} | set(past["feitos"])
+    return [q["pergunta"] for q in subject["perguntas"] if not {q["pergunta"], q["artigo"]} & shown and not blocked(cfg, q["pergunta"])]
+
+
+def remember(past: dict, rows: list[dict], today) -> None:
+    past["semanas"][week(today)] = {"data": today.isoformat(), "temas": [{k: t[k] for k in ("pergunta", "artigo", "modelo") if t.get(k)} for t in rows]}
+
+
+def best(rows: list[dict], past: dict) -> list[dict]:
+    """Os três a recomendar, na ordem da fila: só pergunta escrita e relida, uma por área enquanto der. A de modelo precisa de leitura antes."""
+    free = [r for r in rows if r["entrada"] == "ideia" and r["pergunta"] not in past["feitos"] + past["vetados"]]
+    got = []
+    for row in free:
+        if row["area"] not in {g["area"] for g in got}:
             got.append(row)
-            areas[row["area"]] = areas.get(row["area"], 0) + 1
-            pages.add(row["artigo"])
-    return got
+    return (got + [r for r in free if r not in got])[:3]
+
+
+def mark(past: dict, rows: list[dict], order: str) -> str:
+    """"vetar 1" ou "feito 1", com o número da semana; ou a pergunta inteira, de qualquer semana."""
+    found = re.fullmatch(r"\s*(vetar|feito)\s+(.+?)\s*", order, re.I)
+    what = found.group(2) if found else ""
+    if what.isdigit():
+        ask = rows[int(what) - 1]["pergunta"] if 1 <= int(what) <= len(rows) else None
+    else:
+        ask = next((t["pergunta"] for w in past["semanas"].values() for t in w["temas"] if t["pergunta"].casefold() == what.casefold()), None)
+    if not ask:
+        raise ValueError('escreva "vetar 1" ou "feito 1", com o número do tema na página desta semana')
+    pile = past["vetados" if found.group(1).lower() == "vetar" else "feitos"]
+    if ask not in pile:
+        pile.append(ask)
+    return ask
 
 
 # ---------------------------------------------------------------- página
@@ -354,20 +428,42 @@ def compare(row: dict) -> str:
     return f"{here[0]}º em português, {there[0]}º em inglês: " + ("parecido" if abs(gap) < 0.15 else "mais forte em português" if gap < 0 else "mais forte em inglês")
 
 
-def page(cfg: dict, data: dict) -> str:
-    out = [f"# {data['nome']}: 10 temas de {data['data']}", ""]
+def reason(row: dict) -> str:
+    """O motivo, com o que foi medido. Sem nota inventada."""
+    names = [FONTES[c].split(" (")[0] for c in row["concordam"] if c != "gdelt"]
+    why = f"No terço de cima em {' e '.join(names)}" if names else "Nenhuma fonte o põe no terço de cima; é o melhor do que resta"
+    if row["pt"]:
+        why += f"; {number(row['pt']['por_dia'])} visitas por dia no assunto"
+    return f"{row['clique'].rstrip('.')}{'' if row['clique'][-1] in '?!' else '.'} {why}. Confiança {row['confianca']}."
+
+
+def page(cfg: dict, data: dict, past: dict) -> str:
+    out = [f"# {data['nome']}: {len(data['temas'])} temas da semana de {data['data']}", ""]
+    if data["novas"] < cfg["aviso_novas"]:
+        out += [f"> **ATENÇÃO: restam {data['novas']} perguntas novas**, menos de {cfg['aviso_novas']}. A lista de ideias a reescrever está pronta, mais abaixo.", ""]
+    if 0 < len(data["temas"]) < 10:
+        out += [f"> **ATENÇÃO: só {len(data['temas'])} temas.** Os outros descansam ou já foram feitos. Não repetimos tema para completar dez.", ""]
     for name, state in data["fontes"].items():
         if state["estado"] in ("caiu", "respondeu pela metade", "não consultada"):
             out += [f"> **ATENÇÃO: {FONTES[name]} {state['estado']}** ({state['falhas']} de {state['pedidos']} pedidos sem resposta). O que falta aparece como falta, não como zero.", ""]
+    todo = ["", "## Ideias a reescrever, ainda em inglês", "", f"Restam {data['novas']} perguntas novas no banco. Estas {len(data['ideias_novas'])} ideias ainda não foram usadas. Peneira automática: algumas não servem. Não copiar o texto: reescrever em português de criança e guardar no banco do assunto.", "",
+                *[f"- [{q['titulo']}]({q['link']}), de {q['autor']}, {q['licenca']}" for q in data["ideias_novas"]]] if data["ideias_novas"] else []
     if not data["temas"]:
-        return "\n".join(out + ["**Sem temas hoje.** Faltou dado. Não use a lista de outro dia como se fosse a de hoje.", ""])
+        return "\n".join(out + ["**Sem temas nesta semana.** Faltou dado ou pergunta descansada. Esta rodada não gasta a semana. Se uma fonte caiu, rode de novo; se acabaram as perguntas, reescreva ideias da lista.", *todo, ""])
+    top = best(data["temas"], past)
+    if top:
+        out += [f"**Próximo tema: {top[0]['pergunta']}** Sem veto, é ele.", "", "## Os 3 recomendados", "",
+                *[f"{n}. **{t['pergunta']}** {reason(t)}" for n, t in enumerate(top, 1)], "",
+                "Para vetar: Actions → Radar de temas → Run workflow → em **radar2_marcar**, escreva `vetar` e o número da tabela abaixo. Depois de publicar, escreva `feito` e o número: o tema não volta mais.", "", "## Os temas da semana", ""]
+    else:
+        out += ["**Sem próximo tema:** todos os recomendáveis foram feitos ou vetados.", ""]
     out += ["Visita na Wikipédia **não é busca** nem procura por vídeo. Ela mede o interesse no **assunto**, não na pergunta.", "",
             "| Nº | Pergunta | Sinal medido | Concordam | Português e inglês | Confiança |", "| --- | --- | --- | --- | --- | --- |"]
     for n, row in enumerate(data["temas"], 1):
         signal = [f"{number(row['pt']['por_dia'])} visitas por dia em “{clean(row['artigo'])}”"] if row["pt"] else ["sem dado em português"]
         if row["ideia"]:
             signal.append(f"ideia com {number(row['ideia']['visitas'])} visitas desde a criação")
-        out.append(f"| {n} | **{row['pergunta']}**{' (novo)' if row['novo'] else ''} | {'; '.join(signal)} | {row['votos']} de 3: {', '.join(FONTES[c].split(' (')[0] for c in row['concordam'] if c != 'gdelt') or 'nenhuma'} | {compare(row)} | {row['confianca']} |")
+        out.append(f"| {n} | **{row['pergunta']}**{' (feito)' if row['pergunta'] in past['feitos'] else ' (vetado)' if row['pergunta'] in past['vetados'] else ''} | {'; '.join(signal)} | {row['votos']} de 3: {', '.join(FONTES[c].split(' (')[0] for c in row['concordam'] if c != 'gdelt') or 'nenhuma'} | {compare(row)} | {row['confianca']} |")
     out += ["", "## Por que cada um", ""]
     for n, row in enumerate(data["temas"], 1):
         line = [f"{n}. **{row['pergunta']}** {row['clique']}{'' if row['clique'][-1] in '?!.' else '.'} Sinal: {origins(row)}."]
@@ -384,11 +480,10 @@ def page(cfg: dict, data: dict) -> str:
         else:
             line.append("Pergunta montada por modelo a partir de página muito vista: leia antes de usar.")
         out.append(" ".join(line))
-    if data["ideias_novas"]:
-        out += ["", "## Ideias novas, ainda em inglês", "", "Últimos 120 dias. Não copiar o texto: reescrever e guardar no banco do assunto.", "",
-                *[f"- [{q['titulo']}]({q['link']}), de {q['autor']}, {q['licenca']}" for q in data["ideias_novas"]]]
+    out += todo
     out += ["", "## Cobertura", "", *[f"- **{FONTES[k]}:** {v['estado']}" + (f", {v['pedidos'] - v['falhas']} de {v['pedidos']} pedidos." if v["pedidos"] else ".") + (f" Motivo: {clean('; '.join(v['motivos']))}." if v["motivos"] else "") for k, v in data["fontes"].items()],
             f"- **Examinado:** {data['examinadas']} páginas muito vistas e {data['banco']} ideias reescritas; {data['candidatos']} temas entraram na fila.",
+            f"- **Memória:** {data['descansando']} temas da fila descansam ou já foram feitos. Tema mostrado volta depois de {cfg['descanso_dias']} dias; feito, nunca. Ela fica neste rascunho: não apague.",
             f"- **Fora:** {'; '.join(f'{v} por {k}' if k != 'não vira pergunta infantil' else f'{v} que não viram pergunta infantil' for k, v in sorted(data['fora'].items())) or 'nenhum'}.",
             f"- **YouTube:** {data['youtube']}. Fica em arquivo separado e não entra na ordem nem na confiança.",
             f"- **Dados:** visitas de {data['janela']}; coleta em {data['coletado_em']}. Sem IA, R$ 0. Fatos não conferidos: conferir antes do roteiro.",
@@ -397,10 +492,11 @@ def page(cfg: dict, data: dict) -> str:
 
 
 # ---------------------------------------------------------------- execução
-def run(cfg: dict, key: str, folder: Path, now: datetime, source=None, before: dict | None = None, token: str = "", get=radar.youtube.http_get) -> dict:
+def run(cfg: dict, key: str, folder: Path, now: datetime, source=None, past: dict | None = None, token: str = "", get=radar.youtube.http_get) -> dict:
     subject = cfg["assuntos"][key]
     if not subject["ligado"]:
         raise ValueError(f"o assunto {key} está desligado em config/radar2.toml")
+    past = memory(None) if past is None else past
     source = source or market.Recorder(MAX_REQUESTS, fetcher=Patient())
     began, step = time.monotonic(), lambda what: print(f"[{time.monotonic() - began:5.0f} s] {what}: {len(source.rows)} pedidos", file=sys.stderr, flush=True)
     titles, brazil = popular(cfg, source, now)
@@ -434,20 +530,46 @@ def run(cfg: dict, key: str, folder: Path, now: datetime, source=None, before: d
     state = coverage(source.rows)
     if not cfg["gdelt_temas"]:
         state["gdelt"]["estado"] = "desligada"
-    picked = pick(cfg, rank(cfg, topics, state)) if state["wikipedia"]["estado"] != "caiu" or state["stackexchange"]["estado"] != "caiu" else []
-    old = {t["artigo"] for t in (before or {}).get("temas", [])}
-    for row in picked:
-        row["novo"] = bool(before) and row["artigo"] not in old
+    queue = rank(cfg, topics, state) if state["wikipedia"]["estado"] != "caiu" or state["stackexchange"]["estado"] != "caiu" else []
+    free = rested(cfg, subject, past, queue, now.date())
+    picked = pick(cfg, free)
+    if picked:   # semana sem página não gasta nada
+        remember(past, picked, now.date())
     last = now.date() - timedelta(days=pais.DAY_LAG)
-    data = {"schema": "biblr.radar2.v1", "assunto": key, "nome": subject["nome"], "data": now.date().isoformat(), "coletado_em": now.isoformat(timespec="minutes"),
+    data = {"schema": "biblr.radar2.v2", "assunto": key, "nome": subject["nome"], "data": now.date().isoformat(), "coletado_em": now.isoformat(timespec="minutes"),
             "janela": f"{last - timedelta(days=cfg['dias'] - 1)} a {last}", "temas": picked, "ideias_novas": fresh, "fontes": state, "examinadas": len(known), "banco": len(subject["perguntas"]),
-            "candidatos": len(topics), "fora": out, "execucao": os.environ.get("GITHUB_RUN_ID"), "minutos": round((time.monotonic() - began) / 60, 1),
-            "fila": [{k: t[k] for k in ("pergunta", "votos", "meio", "posicoes", "entrada")} for t in rank(cfg, topics, state)]}
+            "candidatos": len(topics), "descansando": len(queue) - len(free), "novas": len(unseen(cfg, subject, past)), "fora": out, "execucao": os.environ.get("GITHUB_RUN_ID"), "minutos": round((time.monotonic() - began) / 60, 1),
+            "fila": queue}
     folder.mkdir(parents=True)
     data["youtube"] = beside(cfg, picked, folder, now, token, get)
-    (folder / "radar2.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    (folder / "radar2.md").write_text(page(cfg, data), encoding="utf-8")
+    save(cfg, data, past, folder)
     return data
+
+
+def save(cfg: dict, data: dict, past: dict, folder: Path) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    top = best(data["temas"], past)
+    data["recomendados"], data["proximo"] = [t["pergunta"] for t in top], top[0]["pergunta"] if top else None
+    for name, value in (("radar2.json", data), ("historico.json", past)):
+        (folder / name).write_text(json.dumps(value, ensure_ascii=False, indent=1), encoding="utf-8")
+    (folder / "radar2.md").write_text(page(cfg, data, past), encoding="utf-8")
+
+
+def simulate(cfg: dict, key: str, data: dict, past: dict, weeks: int) -> str:
+    """As próximas semanas, com a mesma escolha e a mesma memória da rodada de verdade. Os sinais ficam parados nos da base."""
+    subject, day, out, seen = cfg["assuntos"][key], date.fromisoformat(data["data"]), [], []
+    day += timedelta(days=-day.weekday() % 7)   # a primeira segunda
+    for n in range(weeks):
+        today = day + timedelta(days=7 * n)
+        rows = pick(cfg, rested(cfg, subject, past, data["fila"], today))
+        remember(past, rows, today)
+        top = best(rows, past)
+        seen += rows
+        out += [f"### Semana {n + 1}, {today:%d/%m/%Y}", "", *[f"{i}. {r['pergunta']}" + (f" **(recomendado {top.index(r) + 1})**" if r in top else "") + (" (modelo)" if r["entrada"] == "modelo" else "") for i, r in enumerate(rows, 1)],
+                "", f"Restam {len(unseen(cfg, subject, past))} perguntas novas.", ""]
+    asks, pages = {r["pergunta"] for r in seen}, {r["artigo"] for r in seen}
+    return "\n".join([f"{len(seen)} temas em {weeks} semanas; {len(seen) - len(asks)} perguntas repetidas e {len(seen) - len(pages)} assuntos repetidos.", "",
+                      f"Sinais parados nos da coleta de {data['data']}. Numa semana real, a ordem muda.", "", *out])
 
 
 def beside(cfg: dict, picked: list[dict], folder: Path, now: datetime, token: str, get) -> str:
@@ -468,7 +590,10 @@ def main(argv=None) -> int:
     parser.add_argument("--listar", action="store_true")
     parser.add_argument("--assunto")
     parser.add_argument("--saida", type=Path)
-    parser.add_argument("--anterior", type=Path)
+    parser.add_argument("--memoria", type=Path)
+    parser.add_argument("--marcar")
+    parser.add_argument("--simular", type=int, choices=range(1, 14))
+    parser.add_argument("--base", type=Path)
     parser.add_argument("--confirm-network", action="store_true")
     args = parser.parse_args(argv)
     now = datetime.now(timezone.utc).replace(microsecond=0)
@@ -477,13 +602,27 @@ def main(argv=None) -> int:
         if args.listar:
             print(json.dumps(due(cfg, now.date()) if args.hoje else [k for k, s in cfg["assuntos"].items() if s["ligado"]]))
             return 0
-        if not args.confirm_network or not args.saida or args.saida.exists() or args.assunto not in cfg["assuntos"]:
-            raise ValueError("use --assunto conhecido, --confirm-network e uma pasta nova")
-        try:
-            before = json.loads(args.anterior.read_text(encoding="utf-8")) if args.anterior else None
-        except (OSError, ValueError):
-            before = None   # sem a página de ontem, ninguém é marcado como novo
-        data = run(cfg, args.assunto, args.saida, now, before=before, token=os.environ.get("YOUTUBE_API_KEY", "").strip())
+        if not args.saida or args.saida.exists() or args.assunto not in cfg["assuntos"]:
+            raise ValueError("use --assunto conhecido e uma pasta nova")
+        past = memory(args.memoria)
+        if args.simular:
+            text = simulate(cfg, args.assunto, json.loads(args.base.read_text(encoding="utf-8")), past, args.simular)
+            args.saida.mkdir(parents=True)
+            (args.saida / "simulacao.md").write_text(text, encoding="utf-8")
+            print(text)
+            return 0
+        if args.marcar or week(now.date()) in past["semanas"]:   # a semana já tem página: reescreve a mesma, sem gastar tema novo
+            if not past["semanas"]:
+                raise ValueError("ainda não há página para marcar")
+            data = json.loads((args.memoria / "radar2.json").read_text(encoding="utf-8"))
+            if args.marcar:
+                print(f"marcado: {mark(past, data['temas'], args.marcar)}")
+            save(cfg, data, past, args.saida)
+            print(f"::notice title=Radar 2::Página da semana {week(date.fromisoformat(data['data']))} reescrita, sem temas novos")
+            return 0
+        if not args.confirm_network:
+            raise ValueError("falta --confirm-network")
+        data = run(cfg, args.assunto, args.saida, now, past=past, token=os.environ.get("YOUTUBE_API_KEY", "").strip())
     except (ValueError, OSError, KeyError) as exc:
         print(f"radar2: {type(exc).__name__}: {str(exc)[:200]}", file=sys.stderr)
         return 2
@@ -491,7 +630,9 @@ def main(argv=None) -> int:
     for name, state in data["fontes"].items():
         if state["estado"] not in ("respondeu", "desligada"):
             print(f"::warning title=Radar 2::{FONTES[name]}: {state['estado']}, {state['falhas']} de {state['pedidos']} pedidos sem resposta")
-    print(json.dumps({"temas": [t["pergunta"] for t in data["temas"]], "fontes": {k: v["estado"] for k, v in data["fontes"].items()}}, ensure_ascii=False))
+    if data["novas"] < cfg["aviso_novas"]:
+        print(f"::warning title=Radar 2::Restam {data['novas']} perguntas novas. A lista de ideias a reescrever está na página")
+    print(json.dumps({"proximo": data["proximo"], "temas": [t["pergunta"] for t in data["temas"]], "fontes": {k: v["estado"] for k, v in data["fontes"].items()}}, ensure_ascii=False))
     return 3 if down or len(data["temas"]) < 10 else 0   # a página sai; a execução fica vermelha e o GitHub avisa por e-mail
 
 

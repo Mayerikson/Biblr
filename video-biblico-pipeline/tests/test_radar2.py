@@ -104,7 +104,7 @@ def test_portuguese_is_right_or_the_topic_is_left_out():
 
 def test_new_ideas_skip_jargon():
     good = ["Why can horsehair worms untie themselves?", "Do fish ever get thirsty in the sea?"]
-    bad = ["How much ΔΔG can a single methyl offer at most?", "What is the term for the study of archaea?", "Is spatial-temporal clustering appropriate for earthquake analysis?", "Why did NASA stop?"]
+    bad = ["How much ΔΔG can a single methyl offer at most?", "What is the term for the study of archaea?", "Is spatial-temporal clustering appropriate for earthquake analysis?", "Why did NASA stop?", "How do I give a cat a pill?", "Why does my cat bring me her toy?"]
     assert all(map(radar2.simple, good)) and not any(map(radar2.simple, bad))
 
 
@@ -122,7 +122,7 @@ def test_everything_down_gives_no_list(tmp_path):
     def dead(geo):
         raise OSError("sem rede")
     data = run(tmp_path, Web(down=("wikimedia.org", "pt.wikipedia.org", "api.stackexchange.com", "api.gdeltproject.org")), rss=dead)
-    assert data["temas"] == [] and "Sem temas hoje" in (tmp_path / "saida" / "radar2.md").read_text(encoding="utf-8")
+    assert data["temas"] == [] and "Sem temas nesta semana" in (tmp_path / "saida" / "radar2.md").read_text(encoding="utf-8")
 
 
 def test_gdelt_text_refusal_counts_as_failure_and_does_not_change_the_order(tmp_path):
@@ -156,10 +156,69 @@ def test_youtube_is_outside_the_score(tmp_path):
     assert "abcdefgh123" not in (tmp_path / "com" / "radar2.json").read_text(encoding="utf-8")
 
 
-def test_new_marks_only_with_a_previous_page(tmp_path):
-    assert not any(t["novo"] for t in run(tmp_path)["temas"])
-    data = radar2.run(radar2.config(), KEY, tmp_path / "b", NOW, source=source(Web()), before={"temas": [{"artigo": "Cebola"}]})
-    assert [t["novo"] for t in data["temas"]].count(False) == 1
+def weeks(tmp_path, n, past, start=date(2027, 1, 4)):
+    return [radar2.run(radar2.config(), KEY, tmp_path / f"s{i}", datetime(start.year, start.month, start.day, 9, tzinfo=timezone.utc) + timedelta(days=7 * i), source=source(Web()), past=past) for i in range(n)]
+
+
+def test_four_weeks_give_forty_topics_and_none_repeats(tmp_path):
+    past = radar2.memory(None)
+    pages = weeks(tmp_path, 4, past)
+    rows = [t for p in pages for t in p["temas"]]
+    shown = {t["artigo"] for w in radar2.config()["assuntos"][KEY]["mostrados"] for t in w["temas"]}
+    assert [len(p["temas"]) for p in pages] == [10] * 4
+    assert len({t["pergunta"] for t in rows}) == len({t["artigo"] for t in rows}) == 40 and not {t["artigo"] for t in rows} & shown
+    models = [t["modelo"] for t in rows if t.get("modelo")]
+    assert len(models) == len(set(models))
+    assert all(len(p["recomendados"]) == 3 and p["proximo"] == p["recomendados"][0] for p in pages)
+    text = radar2.simulate(radar2.config(), KEY, pages[0], radar2.memory(None), 4)
+    assert text.startswith("40 temas em 4 semanas; 0 perguntas repetidas e 0 assuntos repetidos.")
+
+
+def test_shown_topic_returns_after_90_days_and_done_never():
+    cfg = radar2.config()
+    cfg["assuntos"][KEY]["mostrados"] = []
+    past = radar2.memory(None)
+    rows = [{"pergunta": "A?", "artigo": "a"}, {"pergunta": "B?", "artigo": "b"}, {"pergunta": "Outra sobre a?", "artigo": "a"}]
+    radar2.remember(past, rows[:2], date(2027, 1, 4))
+    past["feitos"].append("B?")
+    left = lambda days: [r["pergunta"] for r in radar2.rested(cfg, cfg["assuntos"][KEY], past, rows, date(2027, 1, 4) + timedelta(days=days))]
+    assert left(1) == left(89) == [] and left(90) == ["A?", "Outra sobre a?"] and "B?" not in left(5000)
+
+
+def test_veto_promotes_the_second_and_same_week_keeps_the_page(tmp_path, monkeypatch):
+    past = radar2.memory(None)
+    now = datetime.now(timezone.utc)
+    data = radar2.run(radar2.config(), KEY, tmp_path / "a", now, source=source(Web()), past=past)
+    first, second = data["recomendados"][:2]
+    monkeypatch.setattr(radar2, "run", lambda *a, **k: pytest.fail("não pode coletar de novo na mesma semana"))
+    at = [t["pergunta"] for t in data["temas"]].index(first) + 1
+    base = ["--assunto", KEY, "--memoria"]
+    assert radar2.main([*base, str(tmp_path / "a"), "--saida", str(tmp_path / "b"), "--marcar", f"vetar {at}"]) == 0
+    assert radar2.main([*base, str(tmp_path / "b"), "--saida", str(tmp_path / "c"), "--confirm-network"]) == 0
+    page = json.loads((tmp_path / "c" / "radar2.json").read_text(encoding="utf-8"))
+    assert page["proximo"] == second and [t["pergunta"] for t in page["temas"]] == [t["pergunta"] for t in data["temas"]]
+    text = (tmp_path / "c" / "radar2.md").read_text(encoding="utf-8")
+    assert f"Próximo tema: {second}" in text and f"{first}** (vetado)" in text
+    for bad in ("vetar 11", "feito 0", "apagar 1", "feito"):
+        assert radar2.main([*base, str(tmp_path / "c"), "--saida", str(tmp_path / "d"), "--marcar", bad]) == 2
+
+
+def test_lost_memory_stops_instead_of_repeating(tmp_path):
+    (tmp_path / "m").mkdir()
+    for body in (None, "{}", "quebrado"):
+        if body:
+            (tmp_path / "m" / "historico.json").write_text(body, encoding="utf-8")
+        assert radar2.main(["--assunto", KEY, "--saida", str(tmp_path / "x"), "--memoria", str(tmp_path / "m"), "--confirm-network"]) == 2
+
+
+def test_warns_below_twenty_new_questions_and_runs_out_without_repeating(tmp_path):
+    pages = weeks(tmp_path, 9, radar2.memory(None))
+    for i, data in enumerate(pages):
+        text = (tmp_path / f"s{i}" / "radar2.md").read_text(encoding="utf-8")
+        assert (f"restam {data['novas']} perguntas novas" in text) is (data["novas"] < 20)
+        assert "## Ideias a reescrever" in text
+    asks = [t["pergunta"] for p in pages for t in p["temas"]]
+    assert len(asks) == len(set(asks)) and pages[-1]["novas"] == 0 and len(pages[-1]["temas"]) < 10
 
 
 def test_third_party_text_is_cleaned(tmp_path):
@@ -188,7 +247,7 @@ def test_waits_on_rate_limit_then_gives_up_and_opens_gzip():
 
 def test_subjects_have_their_own_frequency_and_sport_is_off(tmp_path):
     cfg = radar2.config()
-    assert all(radar2.due(cfg, date(2027, 1, d)) == [KEY] for d in range(1, 8))
+    assert [d for d in range(1, 8) if radar2.due(cfg, date(2027, 1, d)) == [KEY]] == [4]   # só na segunda
     assert cfg["assuntos"]["esporte"]["ligado"] is False
     with pytest.raises(ValueError, match="desligado"):
         radar2.run(cfg, "esporte", tmp_path / "x", NOW, source=source(Web()))

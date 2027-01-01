@@ -2,6 +2,20 @@
 # O título original não é guardado aqui. A página credita cada ideia com link, autor e licença, lidos da API na hora.
 # site e id = endereço da pergunta que deu a ideia; artigo = página da Wikipédia em português usada para medir o interesse no ASSUNTO.
 # Escritas pelo Claude em 01/01/2027. Os fatos NÃO foram conferidos: conferir antes de escrever roteiro.
+# Mostrados ao Founder antes de existir a memória. Descansam como os outros.
+mostrados = [{ data = "2027-01-01", temas = [
+  { pergunta = "Por que a Lua não cai na Terra?", artigo = "Lua" },
+  { pergunta = "Como um avião tão pesado consegue voar?", artigo = "Avião" },
+  { pergunta = "Que barulho o Sol faria se desse para ouvir?", artigo = "Sol" },
+  { pergunta = "Por que o ouro é amarelo, se quase todo metal é cinza?", artigo = "Ouro" },
+  { pergunta = "Por que o coelho rói tudo?", artigo = "Coelho" },
+  { pergunta = "Por que o coração não fica bem no meio do peito?", artigo = "Coração" },
+  { pergunta = "Por que a gente comemora o Natal?", artigo = "Natal", modelo = "Por que a gente comemora {o}?" },
+  { pergunta = "Como se toma banho na Estação Espacial Internacional?", artigo = "Estação Espacial Internacional", modelo = "Como se toma banho {no}?" },
+  { pergunta = "O que é o El Niño e por que acontece?", artigo = "El Niño", modelo = "O que é {o} e por que acontece?" },
+  { pergunta = "Por que a bandeira do Brasil tem essas cores?", artigo = "Bandeira do Brasil", modelo = "Por que {o} tem essas cores?" },
+] }]
+
 perguntas = [
   { site = "biology", id = 21216, area = "corpo", pergunta = "Por que o ar entra mais por um lado do nariz?", artigo = "Nariz", clique = "A criança testa na hora, tapando um lado de cada vez" },
   { site = "biology", id = 56476, area = "natureza", pergunta = "Por que quase nenhuma comida é azul?", artigo = "Azul", clique = "Ela tenta lembrar de uma comida azul e não consegue" },

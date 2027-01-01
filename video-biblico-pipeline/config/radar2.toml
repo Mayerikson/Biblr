@@ -2,9 +2,12 @@
 # Cada assunto tem a sua frequência: "diaria", ou "semanal" com dia = 1 (segunda) a 7 (domingo).
 # Perguntas reescritas e modelos de cada assunto ficam em config/radar2/<assunto>.toml.
 dias = 7                     # janela atual; a comparação usa as 3 semanas anteriores
-paginas_lidas = 1200         # quantas das páginas mais vistas em português são examinadas por dia
+paginas_lidas = 1200         # quantas das páginas mais vistas em português são examinadas por rodada
 terco = 0.3334               # uma fonte "concorda" quando o tema está no terço de cima dela
 por_area = 3                 # no máximo três temas da mesma área entre os dez
+descanso_dias = 90           # tema mostrado só volta depois disso; tema feito nunca volta
+aviso_novas = 20             # avisa quando restarem menos perguntas escritas que nunca apareceram
+ideias_na_lista = 30         # ideias em inglês, à espera de reescrita, no fim da página
 gdelt_temas = 0              # GDELT desligado: recusou 30 de 30 pedidos nos dois testes de 01/01/2027. Para testar de novo: 15
 trends = ["BR", "PT", "US", "GB"]
 
@@ -32,7 +35,8 @@ dias_de_guarda = 25
 [assuntos.curiosidades-6-9]
 ligado = true
 nome = "Curiosidades para crianças de 6 a 9 anos"
-frequencia = "diaria"
+frequencia = "semanal"   # dez temas novos por semana; fazemos até três vídeos
+dia = 1
 sites = ["biology", "physics", "astronomy", "earthscience", "chemistry", "cooking", "pets"]   # Stack Exchange
 
 [assuntos.esporte]           # preparado e DESLIGADO. Ligar só com decisão do Founder; não precisa de conta nem de chave
