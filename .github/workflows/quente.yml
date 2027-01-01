@@ -1,0 +1,36 @@
+name: Radar, modo quente
+
+# Só no botão: sugere até 5 temas em alta ou avalia um tema digitado. Sem agenda, sem IA, sem chave, sem custo e sem publicar.
+# Desligado por canal em video-biblico-pipeline/config/quente/. Guia: video-biblico-pipeline/docs/temas-e-fontes/RADAR.md#modo-quente
+
+on:
+  workflow_dispatch:
+    inputs:
+      canal: {description: "Nome da ficha em config/quente", default: "turma-do-polvo"}
+      tema: {description: "Tema para avaliar. Vazio, sugere o que está em alta", default: ""}
+      ensaio: {description: "Rodar mesmo com o modo quente desligado no canal", type: boolean, default: false}
+
+permissions:
+  contents: read
+
+jobs:
+  quente:
+    name: Sugerir ou avaliar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: video-biblico-pipeline
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Rodar
+        env: {CANAL: "${{ inputs.canal }}", TEMA: "${{ inputs.tema }}", ENSAIO: "${{ inputs.ensaio }}"}
+        run: |
+          extra=(); [ "$ENSAIO" != true ] || extra+=(--ensaio)
+          python scripts/radar_quente.py --canal="$CANAL" --tema="$TEMA" --saida "$RUNNER_TEMP/quente" --confirm-network "${extra[@]}" 2> >(tee "$RUNNER_TEMP/erro" >&2) || { echo "**Não rodou.** $(tail -1 "$RUNNER_TEMP/erro")" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          cat "$RUNNER_TEMP/quente/quente.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: quente, path: "${{ runner.temp }}/quente", retention-days: 30}

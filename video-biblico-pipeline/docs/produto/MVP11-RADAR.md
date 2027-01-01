@@ -23,22 +23,22 @@ Uma página com poucos temas, o motivo de cada um e a prova. Ele escolhe um e o 
 
 ## Regra do Founder, 01/01/2027: o canal decide o modo
 
-O radar atende **qualquer assunto**, não só animais. Cada canal diz do que precisa. **Só registro: nada abaixo autoriza construir, abrir canal, gastar ou publicar.**
+O radar atende **qualquer assunto**, não só animais. Cada canal diz do que precisa. **Nada abaixo autoriza abrir canal, gastar ou publicar.** Em nova decisão, no mesmo dia, o Founder mandou construir o modo quente como função desligada por canal.
 
 | Modo | Para quê | Situação |
 | --- | --- | --- |
 | **Planejamento** | Temas que servem em qualquer época, uma página por semana | Funciona na Turma do Polvo, com o [Radar 2](../temas-e-fontes/RADAR.md#radar-2) |
-| **Quente** | Ler o que está em alta ao longo do dia e avisar "faça hoje", com o motivo | Não existe. Construir só quando houver um canal que precise dele, como esporte, e o Founder mandar |
-| **Os dois** | Planejamento, com aviso extra quando algo do assunto do canal estourar | Não existe |
+| **Quente** | Ler o que está em alta ao longo do dia e avisar "faça hoje", com o motivo | [Construído](../temas-e-fontes/RADAR.md#modo-quente) e **desligado** em todos os canais. Roda só no botão, não ao longo do dia |
+| **Os dois** | Planejamento, com aviso extra quando algo do assunto do canal estourar | A ficha aceita; o aviso automático não existe |
 
-- **Ficha de cada canal:** assunto, público, idioma, países que observa e modo. Canal novo é ficha nova, sem refazer o radar. Ponto de partida: os blocos `[assuntos]` de `config/radar2.toml`, onde esporte já está preparado e desligado.
+- **Ficha de cada canal:** assunto, público, idioma, países que observa e modo. Canal novo é ficha nova, sem refazer o radar. No modo quente, a ficha fica em `config/quente/`; no Radar 2, nos blocos `[assuntos]` de `config/radar2.toml`.
 - **Dia sem tema bom:** o modo quente diz "hoje não tem". Não força tema fraco nem fora do assunto do canal.
 - **Descanso de 90 dias:** serve para não repetir tema. Não é a data de fazer o vídeo.
 
 Pedidos para todos os canais, **mais adiante**:
 
 1. Comparar países em qualquer assunto, para trazer tema de fora ao Brasil e levar o daqui. O radar de 12 países só compara 30 animais. Produzir em outro idioma depende do MVP8.
-2. Avaliar um tema do Founder e responder "faça", "espere" ou "não faça", com o motivo. A tarefa 2 tentou a parte das filmagens e não passou com IA.
+2. Avaliar um tema do Founder e responder "faça", "espere" ou "não faça", com o motivo. **Feito no modo quente**, sem conferir filmagem: a tarefa 2 tentou essa parte e não passou com IA.
 3. Aprender com os números do canal (tarefa 4).
 4. Criar perguntas novas sem depender só da lista já escrita, que dá umas dez semanas.
 5. Alertas do Google para assuntos já escolhidos. O leitor existe ([Alert Intelligence](../temas-e-fontes/ALERT-INTELLIGENCE-V1.md)), é manual e não está ligado ao radar.
@@ -117,6 +117,26 @@ Pedido direto do Founder. Dez perguntas infantis novas por semana, com sinal e f
 - **Uso da IA:** NÃO MEDIDO na construção, inclusive as 109 perguntas reescritas. O radar roda sem IA.
 - **Serve para:** MVP7 e Sandeco, na escolha do tema; MVP13, que pode ligar resultado à origem do tema.
 - **Próximo passo:** o Founder lê os dez temas e decide o merge.
+
+### Modo quente, 01/01/2027: construído e desligado, à espera do Founder
+
+Pedido direto do Founder, para qualquer assunto e sem canal novo. Como usar, a nota e os limites: [Modo quente](../temas-e-fontes/RADAR.md#modo-quente).
+
+Ensaio de verdade no GitHub, execução 53156257493. O canal de esporte e famosos é **inventado**.
+
+| Pedido | Turma do Polvo | Canal inventado |
+| --- | --- | --- |
+| "eclipse do Sol" | **Faça**, 85, qualquer época | **Não faça**, 30: fora do canal |
+| "final de campeonato" | **Não faça**, 30: fora do canal; 2 das 4 partes medidas | **Espere**, 69: não sei se está subindo; 2 das 4 partes medidas |
+| Sugerir | **Hoje não tem**, 62 itens examinados | Cinco temas, todos de esporte, notas 87 a 90, prazo hoje; 94 examinados |
+
+- **Resultado:** as duas funções respondem; avaliar leva cerca de 5 segundos e sugerir, até um minuto e meio.
+- **Qualidade:** sem nota. Pior defeito: a nota separa pouco os temas em alta; as cinco sugestões ficaram entre 87 e 90.
+- **Aprendemos:** manchete e categoria soltas enganam. O assunto só vale quando o tema ou o artigo confirma.
+- **Não funcionou:** no primeiro ensaio, sugeriu ao Polvo uma foto de família de uma atriz e chamou "globo" de esporte; no segundo, "supermarket" virou tecnologia. Corrigidos, com teste. A Wikipédia recusa pedidos do computador do Claude na nuvem; testar só no GitHub.
+- **Uso da IA:** 3,4 milhões de tokens em 17 chamadas, até antes do envio; uso equivalente 0,8 milhão, com releitura a 0,05. Retrabalho: dois consertos depois dos ensaios e um teste que parou o CI. O radar não usa IA.
+- **Serve para:** canal novo de qualquer assunto, só com uma ficha; MVP7, que recebe o tema.
+- **Próximo passo:** o Founder decide o merge.
 
 ## Fora daqui
 

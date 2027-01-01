@@ -1,3 +1,7 @@
+## 2027-01-01 — MVP11 hot mode, switched off per channel (in review)
+
+- Added `scripts/radar_quente.py`, `config/quente.toml`, channel profiles in `config/quente/` and the manual `quente.yml`: suggests up to five rising topics or judges a typed one, with an estimated 0–100 score shown in four parts. Missing data reads "não sei", never zero. No AI, no YouTube data, no schedule; Radar 2 is untouched.
+
 ## 2027-01-01 — MVP13 task 4: approved package to scheduled private upload, switched off (in review)
 
 - Added `scripts/automatico.py`, `vbp/envio.py` and `enviar-video.yml`: rebuilds the package from the private repository after the Founder's Approve, compares it with the page that was reviewed, and uploads it private and scheduled. Duplicate marks are written before the upload; an interrupted upload is never retried.

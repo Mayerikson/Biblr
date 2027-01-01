@@ -1,3 +1,7 @@
+## 01/01/2027 — MVP11: modo quente do radar, desligado por canal (em revisão)
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. `scripts/radar_quente.py` sugere até cinco temas em alta ou avalia um tema digitado, com nota estimada em quatro partes. Regras em `config/quente.toml`, uma ficha por canal em `config/quente/`, todas com `quente = false`; botão em `quente.yml`, sem agenda. O Radar 2 não mudou. Guia: [Modo quente](docs/temas-e-fontes/RADAR.md#modo-quente); testes e limites: [MVP11](docs/produto/MVP11-RADAR.md#modo-quente-01012027-construído-e-desligado-à-espera-do-founder). Verificado: `python -m pytest -q tests/test_radar_quente.py tests/test_radar2.py tests/test_radar.py` PASS e três ensaios reais (53155563501, 53155985011, 53156257493). NOT_RUN: o botão, que só aparece depois do merge. `independent: false`. Rollback: reverter a PR. Próxima ação única: decisão do Founder sobre o merge.
+
 ## 01/01/2027 — MVP11: o canal decide o modo do radar (documental, em revisão)
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, decisão do Founder · R$0. O radar atende qualquer assunto; cada canal tem ficha e modo, planejamento ou quente. Turma do Polvo fica em planejamento. Registro em [MVP11](docs/produto/MVP11-RADAR.md#regra-do-founder-01012027-o-canal-decide-o-modo). Só documentos; nada foi construído nem ligado. `independent: false`. Rollback: reverter a PR. Próxima ação única: ler a página do Radar 2 de 04/01/2027.

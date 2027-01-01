@@ -1,0 +1,104 @@
+# Modo quente: regras comuns a todos os canais. Guia: docs/temas-e-fontes/RADAR.md#modo-quente
+# Cada canal tem a sua ficha em config/quente/<canal>.toml, e nasce DESLIGADO (quente = false).
+# Pesos, cortes e notas de cada área são PROPOSTA, não medição. Só os resultados dos vídeos dizem se acertam.
+pesos = { subindo = 35, combina = 30, tempo = 15, seguro = 20 }   # somam 100
+faca = 70                    # daqui para cima: faça
+nao_faca = 45                # abaixo disto: não faça. No meio: espere
+subindo_minimo = 60          # 50 é estável; 60 é cerca de um terço a mais de visitas
+fora_do_canal = 10           # nota de "combina" quando a área não está na ficha
+sugestoes = 5
+saltos_por_pais = 60         # quantas páginas que mais subiram em cada país são lidas
+idiomas = { BR = "pt", PT = "pt", US = "en", GB = "en", ES = "es", MX = "es" }   # países aceitos. Portugal só tem Google Trends
+
+# Canal de público geral: assunto delicado não é proibido, mas um humano olha antes. Canal infantil usa a lista de config/radar2.toml.
+delicados = [
+  "mort\\w*", "morr\\w*", "muert\\w*", "muere\\w*", "die[sd]?", "dead", "deaths?", "kill\\w*", "murder\\w*", "assassin\\w*", "suic[ií]d\\w*", "funeral", "vel[óo]rio",
+  "crim\\w*", "estupr\\w*", "rape[ds]?", "abus\\w*", "viol[êe]n\\w*", "violen\\w*", "pris[ãa]o", "pres[oa]s?", "arrest\\w*", "polícia", "police", "guerra\\w*", "wars?", "atentado\\w*", "ataques?",
+  "acidente\\w*", "accident\\w*", "crash\\w*", "sex\\w*", "porn\\w*", "nud\\w*", "biquíni", "bikini", "drogas?", "drugs?", "c[âa]ncer", "hospital\\w*", "apostas?", "betting", "casino",
+]
+
+# Áreas: servem para qualquer canal. A ficha diz quais combinam. "dura" diz se o tema envelhece em um dia.
+# "seguro" vai de 0 a 100 e "aviso" explica. Empate de palavras: vale a que vem primeiro.
+[areas.noticia-grave]
+nome = "crime, guerra ou tragédia"
+dura = "dia"
+seguro = 10
+aviso = "assunto grave"
+palavras = ["polícia\\w*", "police", "policía", "crim\\w*", "guerras?", "wars?", "homic[ií]d\\w*", "murder\\w*", "terroris\\w*", "atentado\\w*", "terremoto\\w*", "earthquake\\w*", "v[ií]timas?", "víctimas?", "victims?"]
+
+[areas.politica]
+nome = "política"
+dura = "dia"
+seguro = 30
+aviso = "política divide o público"
+palavras = ["pol[ií]tic\\w*", "politic\\w*", "senador\\w*", "senator\\w*", "deputad\\w*", "diputad\\w*", "elei[çc]\\w*", "elections?", "elecciones", "governo", "gobierno", "government", "ministr\\w*", "trump", "presidente d[ao] \\w+", "president of"]
+
+[areas.dinheiro]
+nome = "loteria, aposta ou economia"
+dura = "dia"
+seguro = 30
+aviso = "dinheiro e aposta"
+palavras = ["loteri\\w*", "lotter\\w*", "loto\\w*", "mega-sena", "quina", "apostas?", "econom\\w*", "infla[çc][ãa]o", "inflation", "stocks?", "invest\\w*"]
+
+[areas.esporte]
+nome = "esporte"
+dura = "dia"
+seguro = 70
+aviso = "sem lance, escudo, música ou foto de terceiros"
+palavras = ["futebol\\w*", "fútbol\\w*", "futbolista\\w*", "football\\w*", "soccer", "basquet\\w*", "basketball\\w*", "baloncesto\\w*", "nba", "nfl", "mlb", "baseball", "b[ée]isbol\\w*", "campeonat\\w*", "campe(?:ão|ões|ã|ãs)", "championships?", "champions?", "copa", "cup", "leagues?", "liga", "premier", "jogador\\w*", "jugador\\w*", "players?", "atletas?", "athletes?", "ol[ií]mp\\w*", "olympi\\w*", "t[êeé]nis", "tennis", "ufc", "gols?", "goles", "escala[çc][ãa]o", "lineups?", "team news", "vs", "f[óo]rmula 1", "f1", "ral(?:i|ly)\\w*", "rallye\\w*", "dakar", "est[áa]dio", "stadium", "treinador\\w*", "entrenador\\w*", "coach\\w*", "zagueiro", "atacante", "quarterback\\w*", "touchdowns?", "esport\\w*", "deport\\w*", "sports?", "wrestl\\w*", "boxe\\w*", "torneio\\w*", "tournaments?"]
+
+[areas.famosos]
+nome = "famosos"
+dura = "dia"
+seguro = 50
+aviso = "só fato confirmado, sem boato e sem foto de terceiros"
+palavras = ["ator", "atores", "atriz\\w*", "actor\\w*", "actress\\w*", "actri[zc]\\w*", "cantor\\w*", "cantant\\w*", "singers?", "celebri\\w*", "famos[oa]s?", "apresentador\\w*", "presentador\\w*", "influen(?:cer|ciador)\\w*", "hollywood", "rappers?", "reality", "bbb", "namor\\w*", "casamento", "wedding", "m[úu]sicos?", "musicians?", "humorista\\w*", "comedian\\w*", "r[ée]veillon"]
+
+[areas.entretenimento]
+nome = "filme, série, jogo ou música"
+dura = "dia"
+seguro = 50
+aviso = "obra de terceiros: sem trecho, imagem ou música"
+palavras = ["film\\w*", "pel[ií]cula\\w*", "movies?", "miniss[ée]rie\\w*", "miniseries", "s[ée]ries? de televis\\w*", "television series", "tv series", "novelas?", "telenovela\\w*", "soap opera\\w*", "netflix", "epis[óo]di\\w*", "episodes?", "[áa]lbum\\w*", "albums?", "songs?", "can[çc][ãõ]\\w*", "animes?", "mangás?", "jogos? eletr[ôo]nicos?", "video games?", "videojuegos?", "trailers?", "personagens?", "fictional", "box office"]
+
+[areas.animais]
+nome = "animais"
+dura = "sempre"
+seguro = 100
+aviso = "nada visto"
+palavras = ["anima(?:l|is|ls|les)", "esp[ée]cies? de", "species", "especies?", "mam[ií]fero\\w*", "mammals?", "aves?", "birds?", "p[áa]ssaros?", "peixes?", "fishes", "insetos?", "insects?", "insectos?", "r[ée]pte?il\\w*", "reptiles?", "dinoss?aur\\w*", "zool[óo]gic\\w*", "zoos?", "ra[çc]as? (?:canina|de c[ãa]es|de gatos?)", "dog breeds?", "cephalopods?", "cefal[óo]pod\\w*"]
+
+[areas.ciencia]
+nome = "ciência e espaço"
+dura = "sempre"
+seguro = 100
+aviso = "nada visto"
+palavras = ["eclips\\w*", "planet\\w*", "astron[oôó]m\\w*", "sistema solar", "solar system", "f[ií]sica", "physics", "qu[ií]mic\\w*", "chemi\\w*", "ci[êe]ncias?", "ciencias?", "sciences?", "cient[ií]fic\\w*", "scientif\\w*", "cometas?", "comets?", "meteor\\w*", "asteroid\\w*", "telesc[óo]p\\w*", "espacia(?:l|is)", "spacecraft", "nasa", "gal[áa]xi\\w*", "galax\\w*", "superlua", "supermoon", "full moon", "lua cheia"]
+
+[areas.natureza]
+nome = "natureza"
+dura = "sempre"
+seguro = 100
+aviso = "nada visto"
+palavras = ["vulc(?:ão|ões)", "volc\\w*", "oceanos?", "oceans?", "geol[óo]g\\w*", "geolog\\w*", "florestas?", "forests?", "plantas", "plants", "flores", "flowers?", "frutas?", "fruits?", "fen[ôo]menos? natura\\w*", "natural phenomen\\w*", "nuvens", "clouds?", "aurora boreal", "aurora borealis"]
+
+[areas.corpo]
+nome = "corpo humano"
+dura = "sempre"
+seguro = 80
+aviso = "não pode virar conselho de saúde"
+palavras = ["corpo humano", "human body", "cuerpo humano", "anatom\\w*", "fisiolog\\w*", "physiolog\\w*", "c[ée]rebro", "brain"]
+
+[areas.tecnologia]
+nome = "tecnologia"
+dura = "sempre"
+seguro = 80
+aviso = "marca de terceiros"
+palavras = ["tecnol[óo]g\\w*", "technolog\\w*", "rob[ôo]s?", "robots?", "robotics", "software", "intelig[êe]ncia artificial", "artificial intelligence", "smartphones?"]
+
+[areas.datas]
+nome = "feriados e festas"
+dura = "sempre"
+seguro = 80
+aviso = "pode envolver religião"
+palavras = ["feriados?", "holidays?", "festividad\\w*", "data comemorativa", "celebra[çc][ãõ]\\w* de ano", "observances"]
