@@ -103,7 +103,64 @@ def test_pixabay_asks_little_and_keeps_the_answer_for_a_day_without_the_key(tmp_
     assert len(asked) == 4 and "lang=pt" in asked[0] and "lang=en" in asked[1]
     assert not any("SEGREDO" in p.read_text() + p.name for p in tmp_path.iterdir())
     late = lambda: folha.time.time() + folha.VALIDADE + 1
-    assert folha.guardada(tmp_path, "x", lambda: 1) == folha.guardada(tmp_path, "x", lambda: 2) == 1 and folha.guardada(tmp_path, "x", lambda: 2, late) == 2
+    assert folha.guardada(tmp_path, "x", lambda: {"hits": [1]}) == folha.guardada(tmp_path, "x", lambda: {"hits": [2]}) == {"hits": [1]} and folha.guardada(tmp_path, "x", lambda: {"hits": [2]}, late) == {"hits": [2]}
+
+
+# As travas abaixo vieram da PR 477, feita pelo Codex, e foram adaptadas a este programa.
+@pytest.mark.parametrize("bad", [{}, {"error": "negado", "hits": []}, {"totalHits": 4, "hits": []}, {"totalHits": 1, "hits": [{"eco": "SEGREDO"}]}])
+def test_a_broken_answer_is_not_zero_and_is_never_kept(tmp_path, bad):
+    rows, sources = folha.juntar(["owl"], lambda url: bad, quiet, {"pixabay": "SEGREDO"}, tmp_path, ("pixabay",))
+    assert not rows and sources["pixabay"]["situacao"] == "CAIU" and sources["pixabay"]["servem"] is None
+    assert not list(tmp_path.iterdir()) and "SEGREDO" not in json.dumps(sources)
+
+
+def test_a_damaged_kept_answer_is_not_zero(tmp_path):
+    ask = lambda: folha.juntar(["owl"], web, quiet, {"pixabay": "SEGREDO"}, tmp_path, ("pixabay",))[1]["pixabay"]
+    assert ask()["servem"] == 1
+    kept, = tmp_path.iterdir()
+    kept.write_text(json.dumps({"quando": folha.time.time(), "resposta": {"error": "sem acesso", "hits": [], "totalHits": 0}}))
+    assert ask()["situacao"] == "CAIU"
+
+
+def test_archive_item_without_its_page_is_unknown_and_a_swapped_page_is_out():
+    def get(url):
+        if "metadata" in url:
+            raise TimeoutError
+        return web(url)
+    assert folha.juntar(["owl"], get, quiet, {}, only=("archive",))[1]["archive"]["servem"] is None
+    for wrong in ({"identifier": "Flickr-9"}, {"mediatype": "texts"}, {"creator": ""}):
+        item = owl(1)
+        item["metadata"] |= wrong
+        assert folha.ficha_archive("Flickr-1", item)[1] == "ficha trocada, fechada ou sem autor"
+
+
+def test_coverr_leaves_paid_and_ai_clips_out():
+    free = {"id": "x", "title": "owl", "max_width": 1280, "max_height": 720, "duration": 8, "urls": {"mp4": "https://c/x.mp4"}}
+    get = lambda url: {"hits": [free, free | {"id": "y", "is_premium": True}, free | {"id": "z", "is_ai_generated": True}]}
+    rows, out, _, _ = folha.do_coverr(["owl"], get, quiet, "SEGREDO")
+    assert len(rows) == 1 and rows[0]["autor"] == "Videos by Coverr" and out == {"pago ou feito por IA": 2}
+
+
+def test_a_phone_video_kept_sideways_is_measured_upright(monkeypatch):
+    reply = json.dumps({"format": {"duration": "4.5"}, "streams": [{"width": 1920, "height": 1080, "side_data_list": [{"rotation": -90}]}]})
+    monkeypatch.setattr(folha.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, reply))
+    assert folha.tamanho("x") == (1080, 1920, 4.5)
+
+
+def test_when_every_source_falls_the_report_stays_and_the_run_fails(tmp_path, monkeypatch):
+    fallen = {"commons": {"situacao": "CAIU", "lidos": None, "servem": None, "fora": {}, "faltou": {"owl": "HTTP 503"}}}
+    monkeypatch.setattr(folha, "juntar", lambda *a, **k: ([], fallen))
+    assert folha.main(["--saida", str(tmp_path / "s"), "--buscas", "owl", "--confirm-network"]) == 3
+    assert "| CAIU | não sei | não sei |" in (tmp_path / "s/folha.md").read_text(encoding="utf-8")
+
+
+def test_chosen_pages_are_opened_again_with_the_licence_checked():
+    links = ["https://commons.wikimedia.org/wiki/File:Owl_1.webm", "https://archive.org/details/Flickr-2", "https://pixabay.com/videos/id-7/"]
+    rows, sources = folha.reabrir(links, web, quiet, "SEGREDO")
+    assert [r["fonte"] for r in rows] == ["commons", "pixabay"] and all(r["conferir"] for r in rows)
+    assert "licença não serve" in json.dumps(sources["archive"]["fora"], ensure_ascii=False) and "SEGREDO" not in json.dumps(sources)
+    assert folha.reabrir(links[2:], web, quiet, "")[1]["pixabay"]["situacao"] == "CAIU"
+    assert folha.main(["--saida", "nunca", "--buscas", "owl;pagina:" + links[0], "--confirm-network"]) == 2
 
 
 def test_only_open_licences_pass():

@@ -7,6 +7,7 @@
 Serve para qualquer tema. "pt:" na frente avisa que a busca está em português; sem nada, é inglês ou nome científico.
 Fontes: Wikimedia Commons, NASA, Internet Archive (só o que veio do Flickr), Pixabay (com PIXABAY_API_KEY) e Coverr (com COVERR_API_KEY; opcional).
 Cada fonte responde sozinha. Se uma cair, a folha diz qual foi e segue com as outras: silêncio nunca vira zero.
+"pagina:https://..." reabre uma filmagem do Commons, do Internet Archive ou do Pixabay, com até 60 quadros: serve para conferir de novo ou ver se ela ainda existe.
 Com --amostra 10, conta tudo e abre só 10 vídeos, repartidos entre as fontes.
 
 Sai: folha-NN.jpg (4 quadros por vídeo, para triagem), detalhe/NNN.jpg (até 30 quadros com o tempo), nitido/NNN.jpg (um quadro do arquivo bom),
@@ -251,9 +252,13 @@ def do_nasa(queries, get, sleep):
 
 def tamanho(url: str) -> tuple[int, int, float]:
     try:
-        text = subprocess.run(["ffprobe", "-v", "error", *cenas.web(url), "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration", "-of", "json", url], capture_output=True, text=True, timeout=90).stdout
+        text = subprocess.run(["ffprobe", "-v", "error", *cenas.web(url), "-select_streams", "v:0", "-show_entries", "stream=width,height:stream_side_data=rotation:format=duration", "-of", "json", url], capture_output=True, text=True, timeout=90).stdout
         data = json.loads(text or "{}")
-        return int(data["streams"][0]["width"]), int(data["streams"][0]["height"]), float(data["format"]["duration"])
+        stream = data["streams"][0]
+        wide, tall = int(stream["width"]), int(stream["height"])
+        if any(abs(int(x.get("rotation") or 0)) % 180 == 90 for x in stream.get("side_data_list") or []):
+            wide, tall = tall, wide
+        return wide, tall, float(data["format"]["duration"])
     except (ValueError, KeyError, IndexError, subprocess.SubprocessError):
         return 0, 0, 0.0
 
@@ -306,6 +311,8 @@ def ficha_archive(key: str, data: dict) -> tuple[dict | None, str]:
     rights = licenca_archive(meta.get("licenseurl"))
     if not rights or not key.startswith("Flickr-"):
         return None, "licença não serve"
+    if meta.get("identifier", key) != key or meta.get("mediatype", "movies") != "movies" or data.get("is_dark") or not meta.get("creator"):
+        return None, "ficha trocada, fechada ou sem autor"
     files = [f for f in data.get("files") or [] if number(f, "height") and str(f.get("name", "")).lower().endswith((".mp4", ".mov", ".m4v", ".avi", ".ogv", ".mpg", ".webm", ".wmv"))]
     if not files:
         return None, "sem dados"
@@ -319,14 +326,22 @@ def ficha_archive(key: str, data: dict) -> tuple[dict | None, str]:
     return linha("archive:" + key, text("title"), text("creator"), rights, "https://archive.org/details/" + key, link(best), link(small), wide, tall, length, text("subject") + " " + text("description"), key[7:]), ""
 
 
-def guardada(folder: Path | None, name: str, ask, now=time.time) -> dict:
+def inteira(data: dict, key: str = "") -> dict:
+    """Recusa resposta de erro, pela metade ou que repita a chave. Ela não é guardada nem vira zero."""
+    hits = data.get("hits") if isinstance(data, dict) else None
+    if not isinstance(hits, list) or data.get("error") or (data.get("totalHits", data.get("total", 0)) and not hits) or (key and key in urllib.parse.unquote_plus(json.dumps(data))):
+        raise Caiu("resposta inválida")
+    return data
+
+
+def guardada(folder: Path | None, name: str, ask, now=time.time, key: str = "") -> dict:
     """A resposta com menos de 24 horas vem do disco. O nome e o conteúdo não têm a chave."""
     path = folder / (hashlib.sha256(name.encode()).hexdigest()[:24] + ".json") if folder else None
     if path and path.is_file():
         old = json.loads(path.read_text(encoding="utf-8"))
         if 0 <= now() - old["quando"] < VALIDADE:
-            return old["resposta"]
-    data = ask()
+            return inteira(old["resposta"])
+    data = inteira(ask(), key)
     if path:
         folder.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"quando": now(), "resposta": data}), encoding="utf-8")
@@ -342,7 +357,7 @@ def do_pixabay(queries, get, sleep, key: str, store: Path | None = None):
         tongue, words = lingua(query)
         params = {"q": words[:100], "lang": tongue, "video_type": "film", "safesearch": "true", "per_page": 50}
         try:
-            data = guardada(store, json.dumps(params, sort_keys=True), lambda: tentar("https://pixabay.com/api/videos/?" + urllib.parse.urlencode(params | {"key": key}), get, sleep))
+            data = guardada(store, json.dumps(params, sort_keys=True), lambda: tentar("https://pixabay.com/api/videos/?" + urllib.parse.urlencode(params | {"key": key}), get, sleep), key=key)
             hits |= {h["id"]: h for h in data["hits"]}
             if data.get("totalHits", 0) > len(data["hits"]):
                 missing[query] = f"lidos só os {len(data['hits'])} primeiros de {data['totalHits']}"
@@ -359,8 +374,10 @@ def do_pixabay(queries, get, sleep, key: str, store: Path | None = None):
 
 
 def ficha_pixabay(h: dict) -> tuple[dict | None, str]:
-    if h.get("isAiGenerated"):
+    if h.get("isAiGenerated") or h.get("is_ai_generated"):
         return None, "feito por IA"
+    if h.get("type", "film") != "film":
+        return None, "animação"
     files = [v for v in (h.get("videos") or {}).values() if v.get("url") and v.get("height")]
     if not files:
         return None, "sem dados"
@@ -378,10 +395,13 @@ def do_coverr(queries, get, sleep, key: str):
     ask = get if get is not get_json else lambda url: json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=AGENT | {"Authorization": "Bearer " + key}), timeout=60).read(8_000_000))
     for query in [q for q in queries if lingua(q)[0] == "en" and ":" not in q][:3]:
         try:
-            for h in tentar("https://api.coverr.co/videos?" + urllib.parse.urlencode({"query": query, "page_size": 25, "urls": "true"}), ask, sleep)["hits"]:
+            for h in tentar("https://api.coverr.co/videos?" + urllib.parse.urlencode({"query": query, "page_size": 25, "urls": "true", "filter": "is_premium:false,is_vertical:false,is_ai_generated:false"}), ask, sleep)["hits"]:
                 if h["id"] in seen:
                     continue
                 seen.add(h["id"])
+                if h.get("is_premium") or h.get("is_ai_generated"):
+                    out["pago ou feito por IA"] = out.get("pago ou feito por IA", 0) + 1
+                    continue
                 wide, tall, length = int(h.get("max_width") or 0), int(h.get("max_height") or 0), float(h.get("duration") or 0)
                 if why := medida(wide, tall, length):
                     out[why] = out.get(why, 0) + 1
@@ -416,9 +436,50 @@ def juntar(queries: list[str], get=get_json, sleep=time.sleep, keys: dict | None
             photos.add(row["flickr"])
             fresh.append(row | {"fonte": name})
         state = "respondeu" if not failed else "respondeu em parte" if read else "CAIU"
-        sources[name] = {"situacao": state, "lidos": None if state == "CAIU" else read, "servem": None if state == "CAIU" else len(fresh), "fora": out, "faltou": missing}
+        sources[name] = {"situacao": state, "lidos": None if state == "CAIU" else read, "servem": None if failed and not fresh else len(fresh), "fora": out, "faltou": missing}
         log(f"{NOMES[name]}: {state}, {sources[name]['lidos']} lidos, {sources[name]['servem']} servem")
         rows += fresh
+    return rows, sources
+
+
+def reabrir(pages: list[str], get=get_json, sleep=time.sleep, key: str | None = None) -> tuple[list[dict], dict]:
+    """Páginas escolhidas, uma a uma. A licença é conferida de novo."""
+    key = os.environ.get("PIXABAY_API_KEY", "").strip() if key is None else key
+    rows, sources = [], {}
+    for link in pages:
+        name = next((n for n, host in {"commons": "commons.wikimedia.org/wiki/File:", "archive": "archive.org/details/", "pixabay": "pixabay.com/"}.items() if host in link), None)
+        if not name:
+            raise ValueError("página de fonte que não conheço")
+        source = sources.setdefault(name, {"situacao": "respondeu", "lidos": 0, "servem": 0, "fora": {}, "faltou": {}})
+        try:
+            if name == "commons":
+                found, gap = ler({"titles": "File:" + urllib.parse.unquote(link.split("/File:", 1)[1])}, get, sleep)
+                if gap or not found:
+                    raise Caiu(gap or "página não achada")
+                row, why = ficha(next(iter(found.values())))
+            elif name == "archive":
+                item = link.rstrip("/").rsplit("/", 1)[1]
+                row, why = ficha_archive(item, tentar("https://archive.org/metadata/" + urllib.parse.quote(item), get, sleep))
+            else:
+                number = re.search(r"(\d+)/?$", link)[1]
+                if not key:
+                    raise Caiu("sem chave")
+                hits = inteira(tentar("https://pixabay.com/api/videos/?" + urllib.parse.urlencode({"id": number, "key": key}), get, sleep), key)["hits"]
+                row, why = ficha_pixabay(hits[0]) if hits else (None, "página não achada")
+        except (Caiu, KeyError, TypeError) as exc:
+            source["faltou"][link] = str(exc) if isinstance(exc, Caiu) else "resposta sem dados"
+            source["situacao"] = "respondeu em parte"
+            continue
+        source["lidos"] += 1
+        if row:
+            source["servem"] += 1
+            rows.append(row | {"fonte": name, "conferir": True})
+        else:
+            source["fora"][f"{link}: {why}"] = 1
+        sleep(1)
+    for source in sources.values():
+        if not source["lidos"]:
+            source |= {"situacao": "CAIU", "lidos": None, "servem": None}
     return rows, sources
 
 
@@ -504,12 +565,16 @@ def olhar(row: dict, folder: Path, get=baixar, sleep=time.sleep) -> str | None:
         length = row["duracao"] = round(row["duracao"] or cenas.duration(str(light)), 1)
         if length < MINIMO:
             return "menos de 5 segundos"
-        count = max(6, min(30, int(length)))
+        wide, tall, _ = tamanho(str(light))
+        if wide and wide < tall * 1.15:   # celular gravado em pé: a ficha diz deitado, o arquivo não
+            return "em pé no arquivo"
+        most = 60 if row.get("conferir") else 30
+        count = max(6, most if row.get("conferir") else min(most, int(length)))
         shots = []
         for k in range(count):
             at, path = length * (k + .5) / count, work / f"{name}-{k:02d}.jpg"
             if cenas.frame(str(light), at, path, 320):
-                shots.append((f"{at:.0f}s", path))
+                shots.append((f"{at:.1f}s" if row.get("conferir") else f"{at:.0f}s", path))
         if len(shots) < 4:
             return "quadros não saíram"
         row["movimento"] = movimento(light)
@@ -528,10 +593,11 @@ def olhar(row: dict, folder: Path, get=baixar, sleep=time.sleep) -> str | None:
 
 def montar(queries: list[str], folder: Path, sample: int = 0, store: Path | None = None, only: tuple = ()) -> dict:
     began = time.monotonic()
-    for sub in ("detalhe", "nitido"):
+    for sub in ("detalhe", "nitido", "trabalho"):
         (folder / sub).mkdir(parents=True, exist_ok=True)
-    found, sources = juntar(queries, store=store, only=only)
-    rows = escolher(ordenar(found, queries), sample)
+    pages = [q[7:].strip() for q in queries if q.startswith("pagina:")]
+    found, sources = reabrir(pages) if pages else juntar(queries, store=store, only=only)
+    rows = found if pages else escolher(ordenar(found, queries), sample)
     log(len(found), "vídeos servem no papel;", len(rows), "vão para a folha")
     data = {"buscas": queries, "fontes": sources, "servem": len(found), "videos": rows}
     save = lambda: (folder / "filmagens.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -575,6 +641,9 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     queries = list(dict.fromkeys(q.strip() for q in args.buscas.split(";") if q.strip()))
     only = tuple(f.strip() for f in args.fontes.split(",") if f.strip())
+    if 0 < sum(q.startswith("pagina:") for q in queries) < len(queries):
+        log("folha: páginas e buscas vão em rodadas separadas")
+        return 2
     if not queries or not set(only) <= set(NOMES) or args.amostra < 0 or len(queries) > 80 or not args.confirm_network or args.saida.exists():
         log("folha: informe de 1 a 80 buscas, fontes que existem, --confirm-network e uma pasta nova")
         return 2
