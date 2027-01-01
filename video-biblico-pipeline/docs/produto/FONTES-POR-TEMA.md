@@ -51,6 +51,52 @@ Uma linha por fonte usada em cada vídeo. É isto que decide manter, trocar ou p
 | --- | --- | --- | --- | --- | --- | --- |
 | Céu vermelho, folha do MVP11 | Todas as fontes do radar | 36 olhadas ou tentadas | 7 | Nenhuma: sem vídeo | R$ 0 | sem nota |
 | Polvo e Lua | 3D do Sandeco | não se aplica | não se aplica | todas | R$ 0 em imagem | sem nota separada; os dois vídeos tiveram 4 |
+| Coruja, folha do MVP11, 31/12 | Pixabay | 95 servem no papel, 40 abertas | 18 | Nenhuma: sem vídeo | R$ 0 | sem nota |
+| Coruja, folha do MVP11, 31/12 | Wikimedia | 57 servem no papel, 57 abertas, mais 1 da PR 477 | 9 | Nenhuma: sem vídeo | R$ 0 | sem nota |
+| Coruja, folha do MVP11, 31/12 | Internet Archive (Flickr) | 12 servem no papel, 12 abertas | 1 | Nenhuma: sem vídeo | R$ 0 | sem nota |
+| Coruja, folha do MVP11, 31/12 | NASA | 0 | 0 | Nenhuma: sem vídeo | R$ 0 | sem nota |
+
+### Contagem de cinco temas, 31/12/2026
+
+"No papel" é o que passou por licença, tamanho, posição e duração; muita coisa ali não mostra o tema. "Boas" é o que foi visto na amostra.
+
+| Tema | Wikimedia, no papel | Internet Archive | Pixabay | NASA | Boas na amostra | De onde vieram | Recomendação |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Arco-íris | 153 | 16 | 94 | 3 | 6 de 10 | Wikimedia 2, Internet Archive 2, Pixabay 2 | **Filmagem** |
+| Trovão e raio | 393, resposta incompleta | 25 | 95 | 23 | 5 de 10, quase todas de 1 a 2 s | Wikimedia 2, Pixabay 2, Internet Archive 1 | **Filmagem**, com 3D para explicar |
+| Flamingo | 24 | 2 | 49 | 0 | 7 de 12 | Pixabay 6, Wikimedia 1 | **Filmagem** |
+| Vaga-lume | 25, resposta incompleta | 1 | 43 | 13 | 0 de 10 | nenhuma | **3D** |
+| Gato que cai em pé | 246, resposta incompleta | 0 | 114 | 0 | 0 de 10 mostram a queda | nenhuma; há gato parado ou andando | **3D** |
+
+Execuções, na ordem: 53049439285, 53049457292, 53049476308, 53049494513 e 53049511011. O Pixabay lê só os 50 primeiros de cada busca. Coverr: sem chave, não medido.
+
+As boas de arco-íris, raio e flamingo, com página, autor, licença e segundos, estão em [temas.json](filmagens/temas.json). Somam a amostra daqui e o que a PR 477 (Codex) tinha a mais, sem repetir.
+
+**Onde as duas PRs discordavam, com até 60 quadros por vídeo (01/01/2027):**
+
+| Caso | PR 477 | PR 478, antes | Os quadros mostram |
+| --- | --- | --- | --- |
+| Trovão e raio | Filmagem | 3D | **477 certa.** Há raio real em três fontes, em cenas curtas |
+| Tempestade no mar (Pixabay 16160) | boa | fora | **478 certa.** Parece feita em computador; a página não confirma |
+| Arco-íris no vale (Pixabay 28690) | boa | fraca | **477 certa**, de 7,5 a 13 s |
+| Duas corujas que giram a cabeça (luva e filhote) | giram | não giram | **477 certa** |
+| Coruja de olhos fechados (Wikimedia 23718927144) | boa | fora | **478 certa.** Mal se mexe |
+| Coruja branca (Pixabay 146699) | giro no fim | fora | **Boa, mas o giro visto é no primeiro segundo**; o do fim não foi confirmado |
+
+### Contagem de quatro temas de outros canais, 01/01/2027
+
+Amostra de 16 vídeos por tema.
+
+| Tema | Wikimedia, no papel | Internet Archive | Pixabay | NASA | Boas, com Pixabay | Boas, sem Pixabay | Recomendação |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Coração humano | 83, resposta incompleta | 0 | 87 | 6 | 0 de 16 | 0 | **3D** |
+| Pirâmides do Egito | 3 | 0 | 123 | 0 | 3 de 16 | 1, um filme de 1897 | **Desenho ou 3D**, com filmagem de apoio |
+| Mar Vermelho | 17 | 0 | 158 | 4 | 4 de 16, todas de peixe e coral | 0 | **Desenho ou 3D** para a história bíblica |
+| Planeta Marte | 262, resposta incompleta | 0 | 100 | 42 | 4 de 16 | 4: Wikimedia 3, NASA 1 | **Filmagem da NASA**, com 3D |
+
+Execuções, na ordem: 53066606873, 53066624642, 53066641740 e 53066659205. Em Marte, as boas são quase todas passeio de câmera sobre foto real. No Pixabay, "Marte" era a Lua pintada de vermelho e deserto da Terra: o nome do arquivo não prova o tema.
+
+**NASA:** nenhuma cena boa em coruja, arco-íris, raio, vaga-lume, coração e Mar Vermelho; uma em Marte. Fica só para espaço.
 
 **Regra de corte:** com três temas medidos, a fonte que não entregou nenhuma cena boa sai da busca.
 

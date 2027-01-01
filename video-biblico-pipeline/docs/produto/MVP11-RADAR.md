@@ -33,6 +33,51 @@ Falta o aceite do Founder. No reconhecimento, ICS e PIA não foram conferidos. C
 - **Serve para:** MVP7, que recebe o tema, e MVP13, que pode ligar o resultado à origem do tema.
 - **Próximo passo:** o Founder faz o merge e testa o botão na `main`.
 
+### Tarefa 2, 31/12/2026: não fechada, sem PR
+
+`scripts/conferir_tema.py` no ramo `lab/radar-conferir-tema`. À espera da decisão do Founder.
+
+- **Resultado:** obsidiana deu NÃO DEU PARA CONFERIR, 4 confirmadas (execução 52957998690). Céu vermelho deu SERVE COM RISCO, 8 confirmadas (52963816489). Dodô deu NÃO SERVE, na rodada anterior (52900331245).
+- **Qualidade:** sem nota. Pior defeito: a IA recusa filmagem boa. Na obsidiana, recusou o único vídeo de obsidiana olhado e três de lava. Conferido quadro a quadro.
+- **Aprendemos:** cada vídeo olhado consome cerca de 0,2 GB, e soltar o modelo devolve. Mínimo medido: 4,85 GB livres, sem parada. Sem soltar, a conta dá memória cheia perto do vídeo 28; as duas paradas com registro foram depois do 26 e do 29. Reforça a suspeita, não prova.
+- **Não funcionou:** olhar 36 vídeos no tempo. Foram 21 em 42 minutos de trabalho e 24 em 33. Com o título do arquivo na comparação, a IA aceita engano; sem ele, recusa filmagem boa.
+- **Uso da IA:** NÃO MEDIDO na construção. As conferências usam só modelo aberto no GitHub, a R$ 0.
+- **Serve para:** MVP7, que pode aproveitar a medida de memória.
+- **Próximo passo:** o Founder decide se passa a julgar as miniaturas.
+
+### Tarefa 2, retomada em 31/12/2026: não passou, sem PR
+
+Duas mudanças: segundo olhar quando o título cita a cena, e duas máquinas com metade dos vídeos cada. Uma rodada por tema.
+
+- **Resultado:** obsidiana deu NÃO SERVE, 0 confirmadas, 0 sem olhar (53027993715), e a recusa está errada. Céu vermelho deu SERVE COM RISCO, 9 confirmadas, 1 vídeo que não abriu (53032228657).
+- **Qualidade:** sem nota. Pior defeito: recusou pelo menos 6 vídeos com lava de verdade. No céu, 2 das 9 confirmadas são céu azul ou branco. Conferido quadro a quadro.
+- **Aprendemos:** duas máquinas resolvem o tempo: 31 e 36 minutos no total, com mais de 5 GB livres na obsidiana.
+- **Não funcionou:** o programa exige uma palavra-chave que a IA escolhe, e a lista da cena "lava" veio sem "lava"; por isso o segundo olhar nem foi chamado. O vídeo "Obsidian rock formation" não veio na busca desta vez. Suspeita: o Commons respondeu pela metade, e `cenas.commons` só avisa quando falha tudo.
+- **Uso da IA:** NÃO MEDIDO na construção. As conferências usam só modelo aberto no GitHub, a R$ 0.
+- **Serve para:** qualquer parte que precise olhar muitos vídeos: dividir em duas máquinas funciona.
+- **Próximo passo:** o Founder decide se passa a julgar as miniaturas.
+
+### Coruja, 31/12/2026: interrompida pelo Founder, sem resposta
+
+O programa da conferência com IA saiu; ficou `scripts/folha_filmagens.py`, que só busca, filtra a licença e monta os quadros. Quem olha é o Claude, na conversa.
+
+- **Resultado:** nenhum. A execução 53039667631 foi cancelada na segunda de 59 buscas, com o Commons ocupado. Não há PODE nem NÃO PODE, e nenhum quadro foi olhado.
+- **Situação:** testado só sem rede. Sem PR.
+- **Próximo passo:** só com decisão do Founder, rodar a busca até o fim.
+
+### Coruja em várias fontes, 31/12/2026: PODE
+
+Folha com cinco fontes, no botão do [radar](../temas-e-fontes/RADAR.md#folha-de-quadros-de-um-tema).
+
+- **Resultado:** 28 boas, e o mínimo era 9: Pixabay 18, Wikimedia 9, Internet Archive 1. 24 giram a cabeça ([lista](filmagens/coruja.json), execução 53049420361). **Sem o Pixabay são 10, e 8 giram: também passa.** Sete das 28 vieram da PR 477 (Codex), conferidas quadro a quadro. Mais [cinco temas contados](FONTES-POR-TEMA.md#contagem-de-cinco-temas-31122026) e [quatro de outros canais](FONTES-POR-TEMA.md#contagem-de-quatro-temas-de-outros-canais-01012027).
+- **Qualidade:** sem nota, porque não há vídeo. Pior defeito: a busca traz muita coisa fora do tema, como cachoeira e desenho; sem alguém olhando, a contagem no papel engana.
+- **Aprendemos:** a categoria do Commons responde quando a busca dele está ocupada. O Pixabay deu 18 das 28. Um quadro por segundo esconde raio e giro de cabeça; para decidir caso duvidoso, usar `pagina:`, com até 60 quadros.
+- **Não funcionou:** esperar a busca do Commons; a primeira rodada passou de 25 minutos e foi cancelada. O Pixabay só respondeu na segunda, porque a chave ainda chegava vazia.
+- **Limites:** 55 vídeos do Pixabay não foram abertos. Na folha comum, os quadros têm cerca de um segundo entre si. O Coverr está escrito, mas nunca foi testado com chave.
+- **Uso da IA:** NÃO MEDIDO. A folha não usa IA; quem olhou os quadros foi o Claude, na conversa.
+- **Serve para:** MVP7, se o Founder religar o motor.
+- **Próximo passo:** o Founder decide se o motor volta com a coruja.
+
 ## Fora daqui
 
 Escrever roteiro, mexer no motor, publicar, traduzir vídeo, calcular métrica com dado público do YouTube (a política proíbe) e copiar vídeo de concorrente.
