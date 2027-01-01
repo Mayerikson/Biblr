@@ -177,7 +177,7 @@ Como usar e limites: [Canais parecidos](../temas-e-fontes/RADAR.md#canais-pareci
 
 ## Pedido do Founder, 01/01/2027: sugerir canal, não só tema
 
-"Eu tenho que basear nos números, não no que eu acho." O sistema sugere canal por conta própria e se defende, e também julga a ideia que o Founder trouxer. Um tema bom pode ir para canal que já existe ou virar sugestão de canal novo. Testar de fora para cá e daqui para fora. [Guia](../temas-e-fontes/RADAR.md#sugerir-canal).
+"Eu tenho que basear nos números, não no que eu acho." O sistema sugere canal por conta própria e se defende, e também julga a ideia que o Founder trouxer. Um tema bom pode ir para canal que já existe ou virar sugestão de canal novo. Testar de fora para cá e daqui para fora. Cruzar várias fontes e países, com peso para cada uma. [Guia](../temas-e-fontes/RADAR.md#sugerir-canal).
 
 ## Fora daqui
 

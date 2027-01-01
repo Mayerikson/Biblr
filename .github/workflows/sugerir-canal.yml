@@ -1,6 +1,6 @@
 name: Sugerir canal
 
-# Uma vez por mês, procura prova para as ideias de canal, em três idiomas. Sem IA, sem custo, sem abrir canal.
+# Uma vez por mês, cruza Wikipédia e Google Trends com peso e mostra a prova do YouTube ao lado. Sem IA, sem custo, sem abrir canal.
 # A página é um rascunho só, trocado a cada rodada: os números do YouTube não podem passar de 30 dias.
 # Guia: video-biblico-pipeline/docs/temas-e-fontes/RADAR.md#sugerir-canal
 
@@ -20,7 +20,7 @@ jobs:
   buscar:
     name: Buscar a prova
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: video-biblico-pipeline

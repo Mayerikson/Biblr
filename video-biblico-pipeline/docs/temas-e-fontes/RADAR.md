@@ -97,7 +97,9 @@ Uma vez por mês, no dia 2, `sugerir-canal.yml` procura prova para as ideias de 
 
 - **Quem sugere:** o Claude lê, escolhe e defende um canal na central de aprendizado do AVP, mesmo fora do gosto do Founder. Ideia do Founder passa pela mesma prova.
 - **Comparar países:** o que aparece lá fora e não aparece aqui é hipótese para testar, não certeza. Vale nos dois sentidos.
-- **Limite:** a página não traz nota nem ordem. Dez buscas por idioma não mostram o mercado inteiro, e visualização não é lucro.
+- **Cruzamento com peso, sem YouTube:** tamanho 35, crescendo 30, vários idiomas 25, em alta hoje 10. Os três primeiros vêm das visitas da Wikipédia em oito idiomas, em 24 meses; o último, do Google Trends em dez países. Pesos em `config/canais_ideias.toml`; são proposta.
+- **YouTube ao lado, fora da conta.** A [regra de métricas](https://developers.google.com/youtube/terms/derived-metrics-policy) só permite nota própria depois de aceitar um termo extra, que não foi aceito. A prova pesa na leitura de quem recomenda, não na soma.
+- **Limite:** a conta só compara as ideias da lista entre si, e cada uma é medida por quatro artigos escolhidos à mão. Visita à Wikipédia é interesse no assunto, não em vídeo; idioma não é país; visualização não é lucro.
 - **Não abre canal.** Nenhum abre antes dos números dos quatro vídeos.
 
 ## Modo quente

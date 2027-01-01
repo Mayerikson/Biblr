@@ -10,12 +10,21 @@ max_buscas = 36
 minimo_visualizacoes = 100000
 maximo_inscritos = 50000
 
+# Cruzamento das fontes que permitem nota. Os pesos são PROPOSTA e somam 100; só os resultados dos canais dizem se acertam.
+# O YouTube fica de fora da conta: nota própria pede um aceite de termos que ainda não fizemos. Ele aparece ao lado, como prova.
+[cruzamento]
+pesos = { tamanho = 35, crescendo = 30, paises = 25, em_alta = 10 }
+idiomas = ["pt", "en", "es", "fr", "de", "it", "id", "hi"]       # Wikipédia; idioma não é país
+paises = ["BR", "PT", "US", "GB", "MX", "AR", "ES", "FR", "DE", "IN"]   # Google Trends
+
 [[canais]]
 nome = "Histórias calmas para dormir"
 de = "Claude"
 pt = "história para dormir"
 en = "sleep story"
 es = "cuento para dormir"
+artigos = ["Bedtime story", "Lullaby", "Insomnia", "Sleep hygiene"]
+em_alta = 'sleep|dormir|sono|insomnia'
 
 [[canais]]
 nome = "Como as pessoas viviam antigamente"
@@ -23,6 +32,8 @@ de = "Claude"
 pt = "como viviam antigamente"
 en = "life in ancient times"
 es = "cómo vivían antiguamente"
+artigos = ["Ancient Egypt", "Middle Ages", "Ancient Rome", "Viking Age"]
+em_alta = 'ancient|medieval|archaeolog|arqueol|antigu[oa]|antigo egito'
 
 [[canais]]
 nome = "E se...? Ciência em desenho"
@@ -30,6 +41,8 @@ de = "Claude"
 pt = "e se a Terra parasse"
 en = "what if Earth stopped"
 es = "qué pasaría si la Tierra"
+artigos = ["Black hole", "Solar System", "Extinction event", "Supervolcano"]
+em_alta = 'nasa|planet|asteroid|eclipse|espacial|space station'
 
 [[canais]]
 nome = "Mitologia em desenho"
@@ -37,6 +50,8 @@ de = "Claude"
 pt = "mitologia animada"
 en = "mythology animated"
 es = "mitología animada"
+artigos = ["Greek mythology", "Norse mythology", "Egyptian mythology", "Hades"]
+em_alta = 'mytholog|mitolog'
 
 [[canais]]
 nome = "Mistérios e lendas"
@@ -44,6 +59,8 @@ de = "Claude"
 pt = "mistério lenda animada"
 en = "mystery legend animated"
 es = "misterio leyenda animada"
+artigos = ["Bermuda Triangle", "Loch Ness Monster", "Urban legend", "Atlantis"]
+em_alta = 'myster|mist[ée]rio|legend|lenda|leyenda'
 
 [[canais]]
 nome = "Dinheiro explicado em desenho"
@@ -51,6 +68,8 @@ de = "Claude"
 pt = "dinheiro explicado animação"
 en = "money explained animation"
 es = "dinero explicado animación"
+artigos = ["Inflation", "Compound interest", "Bitcoin", "Stock market"]
+em_alta = 'bitcoin|inflation|inflação|inflación|stock|bolsa|dólar'
 
 [[canais]]
 nome = "Banda virtual, música com personagens"
@@ -58,6 +77,8 @@ de = "Founder"
 pt = "música paródia animada"
 en = "parody song animated"
 es = "canción parodia animada"
+artigos = ["Gorillaz", "Parody music", "Hatsune Miku", "Virtual band"]
+em_alta = 'song|music|música|singer|cantor|canción|album'
 
 [[canais]]
 nome = "Futebol em desenho"
@@ -65,6 +86,8 @@ de = "Founder"
 pt = "futebol animação"
 en = "football animation"
 es = "fútbol animación"
+artigos = ["FIFA World Cup", "Lionel Messi", "UEFA Champions League", "Cristiano Ronaldo"]
+em_alta = 'football|futebol|f[úu]tbol|fußball|goal|gol |league|copa'
 
 [[canais]]
 nome = "Signos e notícia rápida"
@@ -72,6 +95,8 @@ de = "Founder"
 pt = "signos horóscopo"
 en = "zodiac signs"
 es = "signos zodiaco"
+artigos = ["Zodiac", "Horoscope", "Astrological sign", "Celebrity"]
+em_alta = 'horoscop|horósc|zodia|signo|celebrit|famos'
 
 [[canais]]
 nome = "Histórias da Bíblia para crianças"
@@ -79,3 +104,5 @@ de = "Founder"
 pt = "histórias da Bíblia infantil"
 en = "Bible stories kids"
 es = "historias de la Biblia niños"
+artigos = ["Noah's Ark", "David", "Moses", "Parable of the Good Samaritan"]
+em_alta = 'bible|b[íi]blia|jesus|church|igreja|iglesia'
