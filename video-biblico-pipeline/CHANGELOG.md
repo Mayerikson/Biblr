@@ -1,3 +1,8 @@
+## 2027-01-01 — MVP13 task 4: approved package to scheduled private upload, switched off (in review)
+
+- Added `scripts/automatico.py`, `vbp/envio.py` and `enviar-video.yml`: rebuilds the package from the private repository after the Founder's Approve, compares it with the page that was reviewed, and uploads it private and scheduled. Duplicate marks are written before the upload; an interrupted upload is never retried.
+- Added `scripts/numeros.py`: read-only channel numbers, kept in a draft of the private repository.
+
 ## 2027-01-01 — MVP12 task 5: posting folder without AI (in review)
 
 - Added `scripts/postar.py` and `vbp/postagem.py`: one `video.json` per video, enlarged eyes and arms for the Founder to judge, score floor of 4, and a POSTAR folder created only after APROVO and never over an existing one. Covers are ordered by what the code can measure; already posted videos raise a warning.

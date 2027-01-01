@@ -1,0 +1,2 @@
+# Única dependência do envio (scripts/automatico.py), travada pelo código do arquivo: Python 3.12, Linux de 64 bits
+Pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca
