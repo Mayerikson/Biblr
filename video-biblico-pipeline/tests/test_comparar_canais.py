@@ -44,6 +44,16 @@ def test_compara_dentro_do_canal_e_avisa_o_que_faltou():
     assert "1:05" in text and "**canal não encontrado**" in text and "<b>" not in text and "Apagar até 2027-01-26" in text
 
 
+def test_quando_publica_usa_brasilia_e_separa_a_duracao():
+    def v(n, secs, when):
+        return {"segundos": secs, "publicado_em": when, "visualizacoes": 100 - n}
+    rows = [v(n, 60, "2026-06-07T12:00:00Z" if n < 4 else "2026-06-10T01:00:00Z") for n in range(16)] + [v(50, 300, "2026-06-05T21:00:00Z")]
+    short, long = cc.quando(rows)[2:4]
+    assert short == "| até 3 min | 16 | terça (12), domingo (4) | 22h (12), 9h (4) | domingo 9h (4) |"      # 1h UTC de quarta é terça, 22h
+    assert long == "| 3 a 8 min | 1 | sexta (1) | 18h (1) | poucos vídeos |"
+    assert cc.quando([v(0, None, "2026-06-05T21:00:00Z")]) == []
+
+
 def test_erro_da_api_fica_escrito_e_nao_vira_zero():
     def recusa(url, key):
         raise cc.yt.Stop("HTTP 403: quotaExceeded")
