@@ -1,3 +1,7 @@
+## 01/01/2027 — MVP12: horário por duração, a partir dos canais parecidos
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. Regra: todo vídeo segue o estudo, e o horário muda se ele mudar ([tabela](docs/produto/MVP12-PACOTE.md#tarefa-3-dia-e-horário-sem-ia)). Ensaio real: execução 53208353380. Limite: mostra costume, não causa. Próxima ação: usar na gota, quando ela tiver nota 4.
+
 ## 01/01/2027 — MVP11: canais parecidos, todo domingo
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, autorizado pelo Founder · R$0. `scripts/comparar_canais.py` lê cinco canais pela API oficial e mostra os mais e menos vistos dentro de cada um, num rascunho trocado a cada leitura. [Uso e limites](docs/temas-e-fontes/RADAR.md#canais-parecidos); ensaio na execução 53176255368. Próxima ação: segunda, três temas com prova, historinha e destino.

@@ -54,6 +54,15 @@ def test_quando_publica_usa_brasilia_e_separa_a_duracao():
     assert cc.quando([v(0, None, "2026-06-05T21:00:00Z")]) == []
 
 
+def test_avisa_quando_o_estudo_muda():
+    rows = [{"segundos": 60, "publicado_em": "2026-06-07T13:00:00Z"}] * 12      # 10h em Brasília
+    table = cc.config()["horarios"]
+    assert "continua valendo" in cc.conferir_regra([{"videos": rows}], table)[0]
+    late = [r | {"publicado_em": "2026-06-07T21:00:00Z"} for r in rows]
+    lines = cc.conferir_regra([{"videos": late}], table)
+    assert "REVER" in lines[0] and "sem vídeos suficientes" in lines[1]
+
+
 def test_erro_da_api_fica_escrito_e_nao_vira_zero():
     def recusa(url, key):
         raise cc.yt.Stop("HTTP 403: quotaExceeded")

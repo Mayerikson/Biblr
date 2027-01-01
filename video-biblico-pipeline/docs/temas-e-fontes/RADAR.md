@@ -123,6 +123,7 @@ Fontes: Google Trends e Wikimedia, com as regras já lidas na [tabela do Radar 2
 Todo domingo, na véspera do Radar 2, `scripts/comparar_canais.py` lê pela API oficial os 100 vídeos mais recentes de cada canal de `config/canais-parecidos.toml` e mostra os dez mais e os dez menos vistos, com data e duração. Sem IA e a R$ 0. Para rodar na hora: Actions → **Canais parecidos** → Run workflow. A página fica em Releases, no rascunho **Canais parecidos**.
 
 - **Cada canal só se compara com ele mesmo.** A [regra da API](https://developers.google.com/youtube/terms/developer-policies-guide) proíbe ranking entre canais, nota própria, adivinhar a categoria do vídeo e misturar estes números com outras fontes. O programa só ordena e mostra; quem lê o formato é uma pessoa ou o Claude.
+- **Horário:** mostra os dias e as horas em que cada canal publica, por duração, e escreve **REVER** quando a hora de `config/horarios.toml` deixa de estar entre as mais usadas. Trocar a tabela é uma alteração revisada, não automática.
 - **Validade:** 30 dias no máximo. A página é trocada a cada leitura; se o agendamento parar, apagar na data escrita nela.
 - **Não guardar os números aqui.** A documentação fica só com a conclusão.
 - **O que não sabe:** a idade de quem viu, se houve anúncio pago e por que um vídeo ganhou. Canal famoso ganha também pela marca.

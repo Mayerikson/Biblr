@@ -65,8 +65,9 @@ def quadro_de_horario(horarios: dict | None) -> str:
     if not horarios:
         return '<h2>Dia e horário</h2><div class="item">Sem sugestão. O motivo está em “O que falta”.</div>'
     parts = ['<h2>Dia e horário</h2><p class="leve"><strong>Hipótese, não medida neste canal. Quem decide é você.</strong></p>',
-             '<p class="leve">As duas fontes da tabela, Buffer e SocialPilot, discordam entre si'
-             + ("; a linha de Shorts vem só do SocialPilot" if horarios["formato"] == "short" else "")
+             '<p class="leve">' + (f"Vem de quando os canais infantis parecidos publicam vídeos desta duração, leitura de {e(horarios['estudo_em'])}"
+                                   if horarios.get("estudo_em") else "As duas fontes da tabela, Buffer e SocialPilot, discordam entre si"
+                                   + ("; a linha de Shorts vem só do SocialPilot" if horarios["formato"] == "short" else ""))
              + ". Tema, capa e retenção pesam mais que o horário.</p>"]
     for n, value in enumerate(horarios["opcoes"]):
         when = datetime.fromisoformat(value)
