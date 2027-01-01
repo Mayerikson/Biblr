@@ -1,3 +1,7 @@
+## 01/01/2027 — MVP11: o canal decide o modo do radar (documental, em revisão)
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, decisão do Founder · R$0. O radar atende qualquer assunto; cada canal tem ficha e modo, planejamento ou quente. Turma do Polvo fica em planejamento. Registro em [MVP11](docs/produto/MVP11-RADAR.md#regra-do-founder-01012027-o-canal-decide-o-modo). Só documentos; nada foi construído nem ligado. `independent: false`. Rollback: reverter a PR. Próxima ação única: ler a página do Radar 2 de 04/01/2027.
+
 ## 01/01/2027 — MVP11, Radar 2: dez perguntas infantis novas por semana, sem IA (em revisão)
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. Guia, regras de cada fonte e limites: [Radar 2](docs/temas-e-fontes/RADAR.md#radar-2). Verificado: três execuções reais (53089341688, 53140621146, 53141096868) e, com a memória, 53143101172, 53143556199 (veto) e 53143652842 (mesma semana); quatro semanas simuladas, 40 temas sem repetir. NOT_RUN: agendamento, que só vale na `main`; e-mail de falha; assunto esporte, desligado. Limites: duas fontes concordam, nunca três; GDELT desligado após dois testes. Limite: o banco dá umas dez semanas. Próxima ação: o Founder decide o merge.
