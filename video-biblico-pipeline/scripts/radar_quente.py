@@ -193,14 +193,17 @@ def judge(regras: dict, ficha: dict, source, theme: str, page: dict | None, hits
     """Nota, partes, prazo, resposta e motivo de um tema. As regras de recusa valem mais que a conta."""
     heads = " . ".join(n["title"] for h in hits for n in h["news"])
     about = " . ".join([page["artigo"], page["descricao"], *page["categorias"]]) if page else ""
-    readings = {a for a in (area_of(regras, f"{theme} . {heads}"), area_of(regras, about)) if a}
+    own, press, wiki = area_of(regras, theme), area_of(regras, heads), area_of(regras, about)
+    # Manchete sozinha engana: "globo" trouxe notícia de futebol e a foto de família de uma atriz virou "feriado".
+    sure = own or wiki or (press if not page and ficha["publico"] == "geral" else None)
+    readings = {a for a in (own, press, wiki) if a} if sure else set()
     fits = {a: ficha["combina"].get(a, regras["fora_do_canal"]) for a in readings}
     names = " e ".join(sorted(regras["areas"][a]["nome"] for a in readings))
     part = {"subindo": rising(ficha, source, page, hits, now)}
 
     mixed = len(fits) > 1 and min(fits.values()) <= 30 < max(fits.values())   # "marte" pode ser o planeta ou um jogador
     if not fits:
-        part["combina"] = {"nota": None, "porque": "não reconheci o assunto"}
+        part["combina"] = {"nota": None, "porque": "só as manchetes dão pista do assunto, e isso não basta" if press else "não reconheci o assunto"}
     elif mixed:
         part["combina"] = {"nota": None, "porque": f"o artigo e as notícias falam de coisas diferentes: {names}"}
     else:
@@ -310,8 +313,10 @@ value = lambda v: "não sei" if v is None else str(v)
 
 
 def card(row: dict, regras: dict) -> list[str]:
+    have = sum(p["nota"] is not None for p in row["partes"].values())
+    partial = f", com só {have} das 4 partes medidas" if row["nota"] is not None and have < 4 else ""
     capped = f" (a conta deu {row['conta']}; baixei por causa do motivo)" if row["nota"] != row["conta"] else ""
-    return [f"**{row['resposta'].upper()}. Nota {value(row['nota'])}{'' if row['nota'] is None else ' de 100'}**{capped}. Prazo: **{row['prazo']}**.", "", f"Motivo: {row['motivo']}.", "",
+    return [f"**{row['resposta'].upper()}. Nota {value(row['nota'])}{'' if row['nota'] is None else ' de 100'}**{partial}{capped}. Prazo: **{row['prazo']}**.", "", f"Motivo: {row['motivo']}.", "",
             "| Parte | Nota | Por quê |", "| --- | --- | --- |", *[f"| {PARTES[k]} (peso {regras['pesos'][k]}) | {value(p['nota'])} | {clean_cell(p['porque'])} |" for k, p in row["partes"].items()], "",
             "Prova: " + ("; ".join(f"[{p['texto']}]({p['link']})" for p in row["prova"]) or "não sei, nenhuma fonte trouxe dado") + ".", ""]
 

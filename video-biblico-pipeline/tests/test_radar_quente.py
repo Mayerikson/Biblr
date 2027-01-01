@@ -15,7 +15,7 @@ quente = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(quente)
 NOW = datetime(2027, 1, 1, 15, tzinfo=timezone.utc)
 POLVO, ESPORTE = "turma-do-polvo", "teste-esporte-famosos"
-PAGES = {"Eclipse solar": ("fenômeno astronômico", 1), "Superlua": ("Lua cheia perto da Terra", 4), "Marte": ("planeta do sistema solar", 4), "Vulcão": ("estrutura geológica", 4), "Coisa": ("", 1)}
+PAGES = {"Eclipse solar": ("fenômeno astronômico", 1), "Superlua": ("Lua cheia perto da Terra", 4), "Marte": ("planeta do sistema solar", 4), "Vulcão": ("estrutura geológica", 4), "Coisa": ("", 1), "Globo": ("emissora brasileira", 1)}
 
 
 class Web:
@@ -92,7 +92,7 @@ def test_final_de_campeonato_espera_ate_estar_em_alta(tmp_path):
     data, text = go(tmp_path, ESPORTE, "final de campeonato")
     row = data["temas"][0]
     assert row["resposta"] == "espere" and row["artigo"] is None   # "Final de 1977" não é o tema
-    assert row["partes"]["subindo"]["nota"] is None and "| não sei |" in text and "estimativa" in text
+    assert row["partes"]["subindo"]["nota"] is None and "| não sei |" in text and "só 2 das 4 partes" in text and "estimativa" in text
     row = go(tmp_path, ESPORTE, "final de campeonato", rows=(("final do campeonato", "Jogadores prontos", "2000+"),))[0]["temas"][0]
     assert (row["resposta"], row["prazo"]) == ("faça", "hoje")
 
@@ -133,6 +133,15 @@ def test_palavra_com_dois_sentidos_nao_vira_sugestao(tmp_path):
     assert data["temas"] == []
     row = go(tmp_path, POLVO, "marte", rows=rows)[0]["temas"][0]
     assert row["resposta"] == "espere" and row["partes"]["combina"]["nota"] is None
+
+
+def test_manchete_sozinha_nao_basta(tmp_path):
+    """Os dois erros do primeiro ensaio de verdade, 01/01/2027."""
+    rows = (("globo", "Inter contrata zagueiro campeão da Copa", "10000+"), ("millie family photo", "Shares photo with kids for the holidays", "2000+"))
+    for canal in (POLVO, ESPORTE):
+        assert not {"globo", "millie family photo"} & {t["tema"] for t in go(tmp_path, canal, rows=rows)[0]["temas"]}
+    data, text = go(tmp_path, ESPORTE, "globo", rows=rows)
+    assert data["temas"][0]["resposta"] == "espere" and "só as manchetes" in text
 
 
 def test_dia_sem_tema_diz_que_nao_tem_e_queda_diz_que_nao_sabe(tmp_path):

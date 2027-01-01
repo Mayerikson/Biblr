@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   ensaio:
+    strategy: {fail-fast: false, matrix: {canal: [turma-do-polvo, teste-esporte-famosos]}}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     defaults:
@@ -19,10 +20,10 @@ jobs:
         with: {python-version: "3.12"}
       - run: |
           n=0
-          for canal in turma-do-polvo teste-esporte-famosos; do for tema in "eclipse do Sol" "final de campeonato" ""; do
+          canal="${{ matrix.canal }}"; for tema in "eclipse do Sol" "final de campeonato" ""; do
             n=$((n+1)); SECONDS=0
             python scripts/radar_quente.py --canal="$canal" --tema="$tema" --saida "$RUNNER_TEMP/quente/$n" --ensaio --confirm-network || true
             echo "tempo: $SECONDS s"; cat "$RUNNER_TEMP/quente/$n/quente.md" | tee -a "$GITHUB_STEP_SUMMARY"
-          done; done
+          done
       - uses: actions/upload-artifact@v4
-        with: {name: quente-ensaio, path: "${{ runner.temp }}/quente", retention-days: 30}
+        with: {name: "quente-ensaio-${{ matrix.canal }}", path: "${{ runner.temp }}/quente", retention-days: 30}
