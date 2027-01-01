@@ -27,7 +27,10 @@ jobs:
       contents: write   # rascunho só é visível a quem pode escrever; este trabalho só lê e não roda código do repositório
     steps:
       - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
-        run: gh release download "radar2-semana-$ASSUNTO" -p radar2.json -p historico.json -D ideias
+        run: |
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name' > marcas
+          marca="radar2-semana-$ASSUNTO"; grep -qxF "$marca" marcas || marca="ensaio-$marca"   # antes da primeira segunda na main, só existe a do ensaio
+          gh release download "$marca" -p radar2.json -p historico.json -D ideias
       - uses: actions/upload-artifact@v4
         with: {name: ideias, path: ideias, retention-days: 1}
 
