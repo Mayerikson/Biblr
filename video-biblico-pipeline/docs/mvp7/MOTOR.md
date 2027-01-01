@@ -1,5 +1,7 @@
 # Motor do MVP 7
 
+> **CONGELADO pelo Founder em 01/01/2027. O Sandeco é o principal e este motor é o plano B.** Como usar, qualidade esperada e o que falta: [relatório final](RELATORIO-FINAL.md).
+
 > O que fazer agora e quando parar: [ordem de execução](ORDEM-DE-EXECUCAO.md).
 
 Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.github/workflows/motor-mvp7.yml`.
@@ -12,6 +14,7 @@ Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.gi
 | `storyboard` | Em *origem*, o número da prévia que você aprovou | Uma folha com miniatura, fala, duração estimada e avisos de cada cena |
 | `trocar` (opcional) | Em *origem*, o número da folha; em *cenas*, os números das cenas ruins, como `3, 7` | A folha nova inteira e o antes e depois. Só as cenas pedidas podem mudar |
 | `lista` (no lugar de `previa` e `storyboard`) | Em *plano*, o nome do arquivo em `docs/mvp7/provas/` | A folha com filmagens escolhidas a olho. Sem busca e sem IA |
+| `roteiros` (teste) | Em *plano*, o nome do arquivo que termina em `-para-o-gemma.json` | Três roteiros do modelo grátis, aceitos ou recusados pelo código. Sem vídeo |
 | `video` | Em *origem*, o número da última folha que você aprovou | O vídeo, em rascunho |
 | `criticar` (opcional) | Em *origem*, o número de uma folha ou de um vídeo | PASSOU, NÃO PASSOU ou NÃO CONSEGUI CONFERIR, com a cena, o motivo e o que fazer |
 

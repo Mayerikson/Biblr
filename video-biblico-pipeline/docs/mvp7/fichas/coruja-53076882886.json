@@ -1,0 +1,58 @@
+{
+ "schema": "biblr.ficha-video.v1",
+ "gerado_em": "2027-01-01T02:54:10+00:00",
+ "execucao": "https://github.com/Mayerikson/Biblr/actions/runs/53076882886",
+ "projeto": "MVP7",
+ "metodo": "motor do Biblr, com roteiro e cenas escolhidos pelo Claude",
+ "tema": "Por que a coruja gira tanto a cabeça?",
+ "titulo": "Por que a coruja gira tanto a cabeça?",
+ "idioma": "pt-BR",
+ "formato": "horizontal",
+ "duracao_s": 51.2,
+ "voz": "Thiago",
+ "estilo_visual": "filmagens reais",
+ "gancho": "De costas, esta coruja olha direto para você.",
+ "video_sha256": "597eeab7932cff6e608a31f6d3ad80182ecad0ec4bb467f1a0c93b169eec27b6",
+ "canal": null,
+ "tipo_de_gancho": "misterio",
+ "capa": null,
+ "horario": null,
+ "nota_do_founder": 3.9,
+ "o_que_incomodou": "a voz não combina; parece colagem; o roteiro não prende",
+ "etapa_que_travou": null,
+ "tempo_de_producao_min": null,
+ "mudanca_testada": "roteiro escrito a partir das filmagens",
+ "endereco": null,
+ "resultados": {
+  "24h": {
+   "views": null,
+   "retencao_pct": null,
+   "ctr_pct": null,
+   "ficaram_pct": null,
+   "curtidas": null,
+   "comentarios": null,
+   "compartilhamentos": null,
+   "inscritos": null
+  },
+  "7d": {
+   "views": null,
+   "retencao_pct": null,
+   "ctr_pct": null,
+   "ficaram_pct": null,
+   "curtidas": null,
+   "comentarios": null,
+   "compartilhamentos": null,
+   "inscritos": null
+  },
+  "28d": {
+   "views": null,
+   "retencao_pct": null,
+   "ctr_pct": null,
+   "ficaram_pct": null,
+   "curtidas": null,
+   "comentarios": null,
+   "compartilhamentos": null,
+   "inscritos": null
+  }
+ }
+}

@@ -1,5 +1,7 @@
 # MVP 7: ordem de execução
 
+> **CONGELADO pelo Founder em 01/01/2027. O Sandeco é o principal e este motor é o plano B.** Como usar, qualidade esperada e o que falta: [relatório final](RELATORIO-FINAL.md).
+
 > **MOTOR PARADO pelo Founder em 31/12/2026.** Não rodar nem continuar tarefa daqui sem decisão nova. [Relatório da parada](RELATORIO-PARADA.md).
 
 > **Autorização do Founder em 01/01/2027: religar o motor para um único vídeo de teste, o da coruja.** Motivo: o MVP11 achou 28 filmagens boas, 24 com giro de cabeça ([lista](../produto/filmagens/coruja.json)). Primeira parte: lista, roteiro e folha, sem voz nem vídeo. A segunda parte, um vídeo só, espera ele digitar **PODE SEGUIR**. Com nota menor que 4, não rodar outro: levar a causa e as opções. R$ 0, sem merge e sem publicar. Nada além disso foi liberado; os outros temas da prova continuam parados.
@@ -51,8 +53,8 @@ O formulário do GitHub Actions serve de botão até a tarefa 4. A tela da etapa
 | Vídeo | Situação |
 | --- | --- |
 | 1. Céu vermelho | **Encerrado: tentativa sem nota 4.** Nenhum vídeo saiu. O revisor barrou duas montagens (52959571761 e 53000383254) por excesso de imagem parada, e uma parou na voz (52998952967). Cerca de 7 h de máquina, R$ 0; tokens não medidos |
-| 2. Coruja | **Religada pelo Founder em 01/01/2027, para um vídeo só; PODE SEGUIR recebido para esta folha, com pausas de 0,5 s, 0,8 s na cena 8 e 1,5 s na cena 10.** Folha 53072082372: 15 filmagens sem repetir, 0% de imagem parada, 51 s estimados. **Vídeo único feito na execução 53076882886: 51,2 s, 0% de imagem parada com a voz real, sem nota.** Pontos fracos já vistos: na cena 3 a nuca aparece quase, não por inteiro; na cena 15 a coruja quase não vira. Não rodar outro sem decisão do Founder. Antes: A folha 53021102928 deu 98% de imagem parada; a contagem de filmagens não terminou |
-| 3. Tema a escolher | Não começou |
+| 2. Coruja | **Religada pelo Founder em 01/01/2027, para um vídeo só; PODE SEGUIR recebido para esta folha, com pausas de 0,5 s, 0,8 s na cena 8 e 1,5 s na cena 10.** Folha 53072082372: 15 filmagens sem repetir, 0% de imagem parada, 51 s estimados. **Vídeo único feito na execução 53076882886: 51,2 s, 0% de imagem parada com a voz real. Nota 3,9 do Founder: a voz não combina, parece colagem e o roteiro não prende.** O teste de roteiro com o Gemma (53080395448) teve as três versões recusadas. Pontos fracos já vistos: na cena 3 a nuca aparece quase, não por inteiro; na cena 15 a coruja quase não vira. Não rodar outro sem decisão do Founder. Antes: A folha 53021102928 deu 98% de imagem parada; a contagem de filmagens não terminou |
+| 3. Tema a escolher | Não será feito: motor congelado |
 
 ## Peças prontas do MVP 4
 
@@ -92,6 +94,8 @@ Medir uma mudança por vez, no mesmo tema. Nenhuma foi testada ainda.
 5. Olhar primeiro as três melhores candidatas de cada cena e abrir as outras só se todas reprovarem.
 
 ## Sandeco e Antares
+
+> Decisão de 01/01/2027: o Sandeco passa a produzir, e este motor fica de reserva. O texto abaixo é anterior.
 
 **O Antares não resolve tudo sozinho.** Ele precisa de um agente de IA para rodar, e o estilo padrão usa vídeo de banco e cartelas. Dele vem o método: pesquisa de demanda, estilo medido em números, som, fila e análise do canal. A execução fica no motor do Biblr. O código dele não entra neste repositório.
 

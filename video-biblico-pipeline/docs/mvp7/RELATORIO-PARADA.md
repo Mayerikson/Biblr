@@ -1,5 +1,7 @@
 # MVP7: relatório da parada
 
+> **CONGELADO pelo Founder em 01/01/2027. O Sandeco é o principal e este motor é o plano B.** Como usar, qualidade esperada e o que falta: [relatório final](RELATORIO-FINAL.md).
+
 > **Autorização do Founder em 01/01/2027: religar o motor para um único vídeo de teste, o da coruja.** Motivo: o MVP11 achou 28 filmagens boas, 24 com giro de cabeça ([lista](../produto/filmagens/coruja.json)). Primeira parte: lista, roteiro e folha, sem voz nem vídeo. A segunda parte, um vídeo só, espera ele digitar **PODE SEGUIR**. Com nota menor que 4, não rodar outro: levar a causa e as opções. R$ 0, sem merge e sem publicar. Nada além disso foi liberado; os outros temas da prova continuam parados.
 
 **O Founder mandou parar o motor em 31/12/2026.** A prova pedia dois de três vídeos com nota 4. Saíram zero. O melhor vídeo do motor ficou com 3,5 (gato e polvo).
@@ -45,4 +47,4 @@ Só com decisão nova do Founder, nesta ordem:
 
 Se o acervo grátis não bastar, as opções estão em [fontes de imagem](FONTES-DE-IMAGEM.md): Pixabay e Coverr pedem chave grátis; banco pago só com autorização.
 
-**Falta:** o relatório final completo que o [escopo](MVP7-PRODUCT-SCOPE.md#registro-por-vídeo-e-relatório-final) pede, com o modelo do AVP e a comparação com o Sandeco. Este é o curto, a pedido do Founder.
+**Atualização:** o [relatório final](RELATORIO-FINAL.md) curto saiu em 01/01/2027. **Ainda falta** o completo que o [escopo](MVP7-PRODUCT-SCOPE.md#registro-por-vídeo-e-relatório-final) pede, com o modelo do AVP e a comparação com o Sandeco.
