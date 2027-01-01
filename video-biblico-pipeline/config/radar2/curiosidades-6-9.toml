@@ -1,0 +1,148 @@
+# Banco de perguntas do Radar 2. A IDEIA veio do Stack Exchange (CC BY-SA); o texto é nosso, escrito do zero em português de criança.
+# O título original não é guardado aqui. A página credita cada ideia com link, autor e licença, lidos da API na hora.
+# site e id = endereço da pergunta que deu a ideia; artigo = página da Wikipédia em português usada para medir o interesse no ASSUNTO.
+# Escritas pelo Claude em 01/01/2027. Os fatos NÃO foram conferidos: conferir antes de escrever roteiro.
+perguntas = [
+  { site = "biology", id = 21216, area = "corpo", pergunta = "Por que o ar entra mais por um lado do nariz?", artigo = "Nariz", clique = "A criança testa na hora, tapando um lado de cada vez" },
+  { site = "biology", id = 56476, area = "natureza", pergunta = "Por que quase nenhuma comida é azul?", artigo = "Azul", clique = "Ela tenta lembrar de uma comida azul e não consegue" },
+  { site = "biology", id = 450, area = "natureza", pergunta = "Por que as plantas são verdes e não vermelhas?", artigo = "Clorofila", clique = "Muda a cor de uma coisa que ela vê todo dia" },
+  { site = "biology", id = 59688, area = "comida", pergunta = "Por que a cebola faz a gente chorar?", artigo = "Cebola", clique = "Já viu alguém chorando na cozinha sem estar triste" },
+  { site = "biology", id = 21159, area = "bichos", pergunta = "Formiga dorme?", artigo = "Formiga", clique = "Pergunta curta sobre um bicho que nunca parece parar" },
+  { site = "biology", id = 7932, area = "bichos", pergunta = "Por que nenhum bicho tem rodas?", artigo = "Locomoção animal", clique = "Imagina na hora um cachorro com rodinhas" },
+  { site = "biology", id = 60718, area = "corpo", pergunta = "Por que o coração não fica bem no meio do peito?", artigo = "Coração", clique = "Põe a mão no peito para conferir" },
+  { site = "biology", id = 35654, area = "natureza", pergunta = "De onde vem o cheirinho de chuva?", artigo = "Petricor", clique = "Conhece o cheiro, mas nunca pensou de onde vem" },
+  { site = "biology", id = 1784, area = "corpo", pergunta = "Por que o pé fica formigando quando a gente senta em cima dele?", artigo = "Parestesia", clique = "Já sentiu e achou engraçado e estranho" },
+  { site = "biology", id = 19850, area = "corpo", pergunta = "Por que os dedos fazem \"creck\" quando a gente estala?", artigo = "Articulação", clique = "Tem som, e sempre há alguém na família que estala" },
+  { site = "biology", id = 38582, area = "comida", pergunta = "Por que o coco tem três buraquinhos que parecem uma cara?", artigo = "Coco", clique = "O coco vira um personagem com olhos e boca" },
+  { site = "biology", id = 60706, area = "bichos", pergunta = "Como o filhote de veado já fica em pé no dia em que nasce?", artigo = "Cervidae", clique = "Compara com um bebê, que demora um ano" },
+  { site = "biology", id = 100928, area = "corpo", pergunta = "Por que temos dois rins e só um fígado?", artigo = "Rim", clique = "Conta o que tem em dobro no próprio corpo" },
+  { site = "biology", id = 64507, area = "bichos", pergunta = "Por que a raposa é laranja?", artigo = "Raposa", clique = "Bicho fofo com uma cor que parece ruim para se esconder" },
+  { site = "biology", id = 38856, area = "comida", pergunta = "Por que tem fruta tão azeda?", artigo = "Limão", clique = "Faz careta só de pensar" },
+  { site = "biology", id = 57011, area = "comida", pergunta = "Por que alguns legumes são amargos?", artigo = "Amargo", clique = "Dá razão a quem torce o nariz no almoço" },
+  { site = "biology", id = 86221, area = "bichos", pergunta = "A lagarta e a borboleta são o mesmo bicho?", artigo = "Borboleta", clique = "Parece mágica: entra de um jeito e sai de outro" },
+  { site = "biology", id = 48266, area = "comida", pergunta = "Por que a bala de hortelã deixa a boca gelada?", artigo = "Mentol", clique = "Já sentiu o gelado sem ter gelo" },
+  { site = "biology", id = 1054, area = "corpo", pergunta = "Por que ninguém tem a digital igual à sua?", artigo = "Impressão digital", clique = "Olha o próprio dedo e se sente único" },
+  { site = "biology", id = 39231, area = "bichos", pergunta = "Existe bicho com número ímpar de pernas?", artigo = "Perna", clique = "Começa a contar perna de bicho na cabeça" },
+  { site = "biology", id = 2061, area = "corpo", pergunta = "Por que olhar para a luz faz algumas pessoas espirrarem?", artigo = "Espirro", clique = "Quem tem isso acha que só acontece com ele" },
+  { site = "biology", id = 115295, area = "bichos", pergunta = "Como a lagartixa anda no teto sem cair?", artigo = "Lagartixa", clique = "Superpoder de um bicho que mora na casa dela" },
+  { site = "biology", id = 113738, area = "bichos", pergunta = "Por que a vespa tem a cintura tão fininha?", artigo = "Vespa", clique = "O desenho do corpo é engraçado e fácil de ver" },
+  { site = "biology", id = 249, area = "natureza", pergunta = "Como a planta dormideira sabe que alguém encostou nela?", artigo = "Mimosa pudica", clique = "Planta que se mexe parece viva como bicho" },
+  { site = "biology", id = 44590, area = "bichos", pergunta = "Como o pombo-correio acha o caminho de casa?", artigo = "Pombo-correio", clique = "Um bicho que nunca se perde, sem celular" },
+  { site = "biology", id = 17546, area = "bichos", pergunta = "Existiu dinossauro que voava?", artigo = "Pterossauro", clique = "Dinossauro com asa junta duas coisas que ela adora" },
+  { site = "physics", id = 94471, area = "espaço", pergunta = "Por que quem mora do outro lado da Terra não cai?", artigo = "Gravidade", clique = "Imagina gente de cabeça para baixo" },
+  { site = "physics", id = 427827, area = "coisas", pergunta = "Por que uma folha de papel consegue cortar o dedo?", artigo = "Papel", clique = "Algo mole que machuca não faz sentido" },
+  { site = "physics", id = 74412, area = "espaço", pergunta = "Por que o capacete do astronauta é dourado?", artigo = "Traje espacial", clique = "Astronauta com ouro no rosto parece herói" },
+  { site = "physics", id = 8227, area = "coisas", pergunta = "Por que o espelho troca a direita pela esquerda?", artigo = "Espelho", clique = "Testa com a mão na frente do espelho" },
+  { site = "physics", id = 9049, area = "espaço", pergunta = "Por que a Lua não cai na Terra?", artigo = "Lua", clique = "Medo divertido: e se ela caísse?" },
+  { site = "physics", id = 30366, area = "coisas", pergunta = "Por que a roupa molhada fica mais escura?", artigo = "Cor", clique = "Acontece toda vez que ela se molha" },
+  { site = "physics", id = 86774, area = "coisas", pergunta = "Por que o balão vai para a frente quando o carro arranca?", artigo = "Balão", clique = "Ele faz o contrário de todo mundo no carro" },
+  { site = "physics", id = 7437, area = "coisas", pergunta = "Por que dá para ver através do vidro?", artigo = "Vidro", clique = "Uma parede dura que parece não existir" },
+  { site = "physics", id = 122505, area = "coisas", pergunta = "Por que o começo do balão é o mais difícil de encher?", artigo = "Balão de festa", clique = "Já ficou com a bochecha doendo numa festa" },
+  { site = "physics", id = 290, area = "coisas", pergunta = "Como um avião tão pesado consegue voar?", artigo = "Avião", clique = "Pesa mais que muitos elefantes e sobe" },
+  { site = "physics", id = 281828, area = "espaço", pergunta = "E se a Terra tivesse anéis como Saturno?", artigo = "Saturno (planeta)", clique = "O céu da rua dela ficaria diferente" },
+  { site = "physics", id = 714520, area = "natureza", pergunta = "Por que a nuvem parece ter borda, se é feita de água?", artigo = "Nuvem", clique = "Dá vontade de encostar na nuvem" },
+  { site = "physics", id = 341869, area = "coisas", pergunta = "Por que a cortina do chuveiro gruda na gente?", artigo = "Chuveiro", clique = "Acontece no banho e parece um fantasma" },
+  { site = "astronomy", id = 12854, area = "espaço", pergunta = "Que barulho o Sol faria se desse para ouvir?", artigo = "Sol", clique = "Nunca pensou que o Sol tivesse som" },
+  { site = "astronomy", id = 856, area = "espaço", pergunta = "Uma lua pode ter a sua própria luazinha?", artigo = "Satélite natural", clique = "Ideia fofa de lua da lua" },
+  { site = "astronomy", id = 2357, area = "espaço", pergunta = "O que acontece com um cubo de gelo no espaço?", artigo = "Espaço sideral", clique = "Derrete ou não? Dá para apostar" },
+  { site = "astronomy", id = 16, area = "espaço", pergunta = "Por que a Lua mostra sempre a mesma cara?", artigo = "Lado oculto da Lua", clique = "Existe um lado secreto da Lua" },
+  { site = "astronomy", id = 33628, area = "espaço", pergunta = "Por que Marte é tão frio, se parece quente?", artigo = "Marte (planeta)", clique = "Planeta vermelho e gelado é surpresa" },
+  { site = "astronomy", id = 35431, area = "espaço", pergunta = "É escuro dentro do Sol?", artigo = "Núcleo solar", clique = "A pergunta parece ter resposta fácil, e não tem" },
+  { site = "astronomy", id = 33018, area = "espaço", pergunta = "Qual é a coisa mais quente do universo?", artigo = "Temperatura", clique = "Todo \"mais do mundo\" chama" },
+  { site = "astronomy", id = 10510, area = "espaço", pergunta = "Por que não existe estrela verde?", artigo = "Estrela", clique = "Estrela tem cor, e falta uma" },
+  { site = "astronomy", id = 2247, area = "espaço", pergunta = "Por que o Sol e a Lua parecem do mesmo tamanho?", artigo = "Eclipse solar", clique = "Um é gigante e engana o olho" },
+  { site = "astronomy", id = 35914, area = "espaço", pergunta = "Por que o cometa tem cauda?", artigo = "Cometa", clique = "Parece um cabelo voando no espaço" },
+  { site = "astronomy", id = 669, area = "espaço", pergunta = "Onde fica o meio do universo?", artigo = "Universo", clique = "Pergunta enorme em poucas palavras" },
+  { site = "astronomy", id = 891, area = "espaço", pergunta = "Qual é a coisa mais rápida do universo?", artigo = "Velocidade da luz", clique = "Corrida em que ninguém ganha" },
+  { site = "astronomy", id = 24, area = "espaço", pergunta = "Como se acha um buraco negro, se ele é invisível?", artigo = "Buraco negro", clique = "Brincar de esconde-esconde com um monstro do espaço" },
+  { site = "astronomy", id = 10242, area = "espaço", pergunta = "Por que o Sol não solta fumaça?", artigo = "Coroa solar", clique = "Todo fogo que ela conhece faz fumaça" },
+  { site = "earthscience", id = 8806, area = "natureza", pergunta = "Existe rio de água salgada?", artigo = "Rio", clique = "Mistura rio com mar" },
+  { site = "earthscience", id = 446, area = "natureza", pergunta = "Por que o floco de neve tem seis pontas?", artigo = "Neve", clique = "Desenho perfeito que cai do céu" },
+  { site = "earthscience", id = 526, area = "terra", pergunta = "Por que o centro da Terra é duro, se lá é tão quente?", artigo = "Estrutura interna da Terra", clique = "Viagem para dentro do chão" },
+  { site = "earthscience", id = 5044, area = "natureza", pergunta = "Por que a nuvem fica escura antes da chuva?", artigo = "Chuva", clique = "É o sinal de correr para casa" },
+  { site = "earthscience", id = 13240, area = "natureza", pergunta = "Por que tem gelo azul?", artigo = "Glaciar", clique = "O gelo da casa dela não é azul" },
+  { site = "earthscience", id = 18634, area = "natureza", pergunta = "Como aparece água no meio do deserto?", artigo = "Oásis", clique = "Parece coisa de desenho animado" },
+  { site = "earthscience", id = 16688, area = "terra", pergunta = "A Terra engorda ou emagrece?", artigo = "Terra", clique = "Imagina o planeta numa balança" },
+  { site = "earthscience", id = 3071, area = "natureza", pergunta = "Por que sai raio de dentro do vulcão?", artigo = "Vulcão", clique = "Vulcão com raio é a imagem mais forte da lista" },
+  { site = "earthscience", id = 2519, area = "natureza", pergunta = "Por que alguns rios são verdes ou azuis?", artigo = "Cor da água", clique = "A água do copo não tem cor" },
+  { site = "earthscience", id = 108, area = "terra", pergunta = "A Terra é mesmo uma bola perfeita?", artigo = "Forma da Terra", clique = "Descobre que o globo da escola engana" },
+  { site = "earthscience", id = 20242, area = "espaço", pergunta = "Por que o maior vulcão de todos fica em Marte?", artigo = "Monte Olimpo (Marte)", clique = "Vulcão gigante em outro planeta" },
+  { site = "earthscience", id = 14214, area = "terra", pergunta = "Existe areia na Antártida?", artigo = "Antártida", clique = "Praia no lugar mais gelado do mundo" },
+  { site = "earthscience", id = 7212, area = "natureza", pergunta = "Por que o lago não congela inteiro no frio?", artigo = "Lago", clique = "Quer saber onde ficam os peixes" },
+  { site = "earthscience", id = 322, area = "terra", pergunta = "Por que os cristais têm cores diferentes?", artigo = "Cristal", clique = "Pedra colorida parece tesouro" },
+  { site = "chemistry", id = 16633, area = "coisas", pergunta = "Por que o ouro é amarelo e os outros metais são cinza?", artigo = "Ouro", clique = "Ouro lembra tesouro de pirata" },
+  { site = "chemistry", id = 23899, area = "coisas", pergunta = "A pasta de dente é dura ou é líquida?", artigo = "Creme dental", clique = "Usa todo dia e não sabe responder" },
+  { site = "chemistry", id = 33823, area = "coisas", pergunta = "Por que livro velho tem aquele cheiro?", artigo = "Livro", clique = "Já cheirou um livro da biblioteca" },
+  { site = "cooking", id = 7722, area = "comida", pergunta = "Por que existe macarrão de tantos formatos?", artigo = "Massa (alimento)", clique = "Parafuso, gravatinha, letrinha: tem um preferido" },
+  { site = "cooking", id = 93265, area = "comida", pergunta = "É verdade que a banana solta um pouquinho de radiação?", artigo = "Banana", clique = "Banana com segredo de super-herói" },
+  { site = "cooking", id = 59574, area = "comida", pergunta = "Por que o palito do picolé é de madeira?", artigo = "Picolé", clique = "Chupou picolé a vida toda sem perguntar" },
+  { site = "cooking", id = 81031, area = "comida", pergunta = "Por que o sabor de uva da bala não parece uva de verdade?", artigo = "Uva", clique = "Já comparou bala com fruta" },
+  { site = "pets", id = 316, area = "bichos", pergunta = "Por que o cachorro come grama?", artigo = "Cão", clique = "Vê o próprio cachorro fazendo isso" },
+  { site = "pets", id = 618, area = "bichos", pergunta = "Por que o cachorro mexe a pata quando fazem carinho na barriga?", artigo = "Reflexo", clique = "Engraçado, e dá para testar em casa" },
+  { site = "pets", id = 1149, area = "bichos", pergunta = "Peixe fica entediado no aquário?", artigo = "Aquário", clique = "Sente pena do peixe e quer saber" },
+  { site = "pets", id = 358, area = "bichos", pergunta = "Por que o coelho rói tudo?", artigo = "Coelho", clique = "Coelho fofo que come até fio" },
+  { site = "pets", id = 1550, area = "bichos", pergunta = "Por que o gato não gosta de andar de carro?", artigo = "Gato", clique = "Tema de gato: serve para provar que o filtro de já feitos funciona" },
+]
+
+# Modelos: transformam uma página muito vista em português numa pergunta, sem IA. Só entra a página cuja descrição casa com "quando".
+# {o} = "a onça", {do} = "da onça", {O} = "A onça". O que não casa com nenhum modelo fica de fora.
+
+[[modelos]]
+quando = 'bandeira (nacional|oficial)'
+pergunta = "Por que {o} tem essas cores?"
+area = "terra"
+clique = "Já pintou essa bandeira na escola"
+
+[[modelos]]
+quando = '^(feriado|comemora[çc][ãa]o|celebra[çc][ãa]o|festa|festividade)'
+pergunta = "Por que a gente comemora {o}?"
+area = "festas"
+clique = "É dia de festa, e ela quer saber o motivo"
+
+[[modelos]]
+quando = 'fen[ôóo]meno (clim[áa]tico|natural|meteorol[óo]gico|[óo]ptico|atmosf[ée]rico)'
+pergunta = "O que é {o} e por que acontece?"
+area = "natureza"
+clique = "Ouviu o nome no jornal ou em casa"
+
+[[modelos]]
+quando = '^(raça (canina|de c)|esp[ée]cie de (mam|ave|r[ée]p|peix|anf|inse|felin|can|prima|tubar)|animal|mam[íi]fero|ave |r[ée]ptil|inseto|g[êe]nero de dinos|dinossauro)'
+pergunta = "Como é um dia na vida {do}?"
+area = "bichos"
+clique = "Bicho com rotina de gente vira personagem"
+
+[[modelos]]
+quando = '^(planeta|[a-zç]+ planeta|sat[ée]lite natural|planeta an[ãa]o)'
+pergunta = "O que você veria se visitasse {o}?"
+area = "espaço"
+clique = "Viagem de astronauta na imaginação"
+
+[[modelos]]
+quando = '^([óo]rg[ãa]o|m[úu]sculo|osso|parte do corpo)'
+pergunta = "Para que serve {o}?"
+area = "corpo"
+clique = "É uma parte dela mesma"
+
+[[modelos]]
+quando = '^(fruta|fruto|doce|alimento|sobremesa|prato|p[ãa]o|bolo|biscoito|queijo)'
+pergunta = "Quem inventou {o}?"
+area = "comida"
+clique = "Comida gostosa tem história"
+
+[[modelos]]
+quando = '^(esta[çc][ãa]o espacial)'
+pergunta = "Como se toma banho {no}?"
+area = "espaço"
+clique = "Mistura o banho de casa com o espaço"
+
+[[modelos]]
+quando = '(tipo de c[óo]digo de barras)'
+pergunta = "Como o celular entende {o}?"
+area = "coisas"
+clique = "Vê esses quadradinhos em todo lugar"
+
+[[modelos]]
+quando = '^(brinquedo|jogo de tabuleiro|brincadeira)'
+pergunta = "Quem inventou {o}?"
+area = "coisas"
+clique = "Já brincou e nunca perguntou"

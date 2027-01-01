@@ -1,0 +1,42 @@
+# Radar 2: assuntos, frequência e regras. Guia: docs/temas-e-fontes/RADAR.md#radar-2
+# Cada assunto tem a sua frequência: "diaria", ou "semanal" com dia = 1 (segunda) a 7 (domingo).
+# Perguntas reescritas e modelos de cada assunto ficam em config/radar2/<assunto>.toml.
+dias = 7                     # janela atual; a comparação usa as 3 semanas anteriores
+paginas_lidas = 1200         # quantas das páginas mais vistas em português são examinadas por dia
+terco = 0.3334               # uma fonte "concorda" quando o tema está no terço de cima dela
+por_area = 3                 # no máximo três temas da mesma área entre os dez
+gdelt_temas = 15             # só os primeiros vão ao GDELT: ele aceita um pedido a cada 5 segundos
+trends = ["BR", "PT", "US", "GB"]
+
+# Nunca entram, em nenhuma fonte. Vale para pergunta, artigo, descrição e busca em alta. \b nas pontas; radical com \w*
+improprios = [
+  "sex\\w*", "porn\\w*", "er[oó]tic\\w*", "p[êeé]nis", "vagina\\w*", "vulva\\w*", "genita\\w*", "nud\\w*", "masturb\\w*", "ejacul\\w*", "penis\\w*", "nipples?", "menstru\\w*", "periods", "morning wood", "condoms?",
+  "mort\\w*", "morr\\w*", "matar\\w*", "matou", "assassin\\w*", "homic[ií]d\\w*", "suic[ií]d\\w*", "cad[áa]ver\\w*", "die[sd]?", "dying", "dead\\w*", "death\\w*", "kill\\w*", "murder\\w*", "corpse\\w*", "lethal", "fatal\\w*", "euthan\\w*",
+  "crim\\w*", "estupr\\w*", "rape[ds]?", "sequestr\\w*", "pris[ãa]o", "preso", "fac[çc][ãa]o", "terroris\\w*", "atentado\\w*", "massacre\\w*", "genoc[ií]d\\w*", "tortur\\w*", "abus\\w*", "viol[êe]n\\w*", "violen\\w*",
+  "guerra\\w*", "wars?", "armas?", "guns?", "gunpowder", "bullets?", "bomb\\w*", "weapon\\w*", "nazi\\w*", "trag[ée]dia\\w*", "acidente\\w*", "naufr[áa]gio\\w*", "inc[êe]ndio\\w*", "crash\\w*",
+  "drogas?", "drugs?", "coca[íi]na", "maconha", "cigar\\w*", "tabaco", "smok\\w*", "alco\\w*", "cerveja\\w*", "vinho\\w*", "beer", "wine", "vodka", "apostas?", "betting", "gambl\\w*", "jogo de azar", "addict\\w*",
+  "c[âa]ncer\\w*", "cancer", "HIV", "aids", "covid\\w*", "coronav[ií]rus", "sars\\w*", "vaccin\\w*", "vacina\\w*", "rabies", "poison\\w*", "veneno\\w*", "f[áa]rmaco", "medicament\\w*", "suffocat\\w*", "holding our breath", "poop\\w*", "pee", "pornogr\\w*",
+]
+# Temas já feitos ou no calendário (docs/produto/MVP11-CALENDARIO-TURMA-DO-POLVO.md). Todos os termos da lista precisam aparecer na pergunta.
+ja_feitos = [
+  ["polvo"], ["lua", "forma"], ["gato"], ["dedo", "enrug"], ["trov"], ["flamingo"], ["gelo", "boia"], ["gelo", "flutua"],
+  ["mar", "salgad"], ["vaga-lume"], ["arco-íris"], ["céu", "vermelh"], ["soluço"],
+]
+
+[youtube]     # só para ver ao lado; nunca entra na posição, na confiança nem na ordem
+videos = 5
+dias_recentes = 365
+dias_de_guarda = 25
+
+[assuntos.curiosidades-6-9]
+ligado = true
+nome = "Curiosidades para crianças de 6 a 9 anos"
+frequencia = "diaria"
+sites = ["biology", "physics", "astronomy", "earthscience", "chemistry", "cooking", "pets"]   # Stack Exchange
+
+[assuntos.esporte]           # preparado e DESLIGADO. Ligar só com decisão do Founder; não precisa de conta nem de chave
+ligado = false
+nome = "Esporte"
+frequencia = "semanal"
+dia = 1
+sites = ["sports"]
