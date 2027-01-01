@@ -7,7 +7,6 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from xml.sax.saxutils import escape
 
 import pytest
-import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("radar_quente", ROOT / "scripts" / "radar_quente.py")
@@ -159,6 +158,7 @@ def test_dia_sem_tema_diz_que_nao_tem_e_queda_diz_que_nao_sabe(tmp_path):
 
 
 def test_fluxo_so_no_botao_e_so_leitura():
-    flow = yaml.safe_load((ROOT.parent / ".github" / "workflows" / "quente.yml").read_text(encoding="utf-8"))
-    assert list(flow[True]) == ["workflow_dispatch"] and flow["permissions"] == {"contents": "read"}
-    assert flow[True]["workflow_dispatch"]["inputs"]["ensaio"]["default"] is False
+    flow = (ROOT.parent / ".github" / "workflows" / "quente.yml").read_text(encoding="utf-8")
+    assert "workflow_dispatch:" in flow and "contents: read" in flow and "type: boolean, default: false" in flow
+    for word in ("schedule:", "push:", "pull_request", ": write", "secrets."):
+        assert word not in flow

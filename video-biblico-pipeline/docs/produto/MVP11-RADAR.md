@@ -118,6 +118,26 @@ Pedido direto do Founder. Dez perguntas infantis novas por semana, com sinal e f
 - **Serve para:** MVP7 e Sandeco, na escolha do tema; MVP13, que pode ligar resultado à origem do tema.
 - **Próximo passo:** o Founder lê os dez temas e decide o merge.
 
+### Modo quente, 01/01/2027: construído e desligado, à espera do Founder
+
+Pedido direto do Founder, para qualquer assunto e sem canal novo. Como usar, a nota e os limites: [Modo quente](../temas-e-fontes/RADAR.md#modo-quente).
+
+Ensaio de verdade no GitHub, execução 53156257493. O canal de esporte e famosos é **inventado**.
+
+| Pedido | Turma do Polvo | Canal inventado |
+| --- | --- | --- |
+| "eclipse do Sol" | **Faça**, 85, qualquer época | **Não faça**, 30: fora do canal |
+| "final de campeonato" | **Não faça**, 30: fora do canal; 2 das 4 partes medidas | **Espere**, 69: não sei se está subindo; 2 das 4 partes medidas |
+| Sugerir | **Hoje não tem**, 62 itens examinados | Cinco temas, todos de esporte, notas 87 a 90, prazo hoje; 94 examinados |
+
+- **Resultado:** as duas funções respondem; avaliar leva cerca de 5 segundos e sugerir, até um minuto e meio.
+- **Qualidade:** sem nota. Pior defeito: a nota separa pouco os temas em alta; as cinco sugestões ficaram entre 87 e 90.
+- **Aprendemos:** manchete e categoria soltas enganam. O assunto só vale quando o tema ou o artigo confirma.
+- **Não funcionou:** no primeiro ensaio, sugeriu ao Polvo uma foto de família de uma atriz e chamou "globo" de esporte; no segundo, "supermarket" virou tecnologia. Corrigidos, com teste. A Wikipédia recusa pedidos do computador do Claude na nuvem; testar só no GitHub.
+- **Uso da IA:** 3,4 milhões de tokens em 17 chamadas, até antes do envio; uso equivalente 0,8 milhão, com releitura a 0,05. Retrabalho: dois consertos depois dos ensaios e um teste que parou o CI. O radar não usa IA.
+- **Serve para:** canal novo de qualquer assunto, só com uma ficha; MVP7, que recebe o tema.
+- **Próximo passo:** o Founder decide o merge.
+
 ## Fora daqui
 
 Escrever roteiro, mexer no motor, publicar, traduzir vídeo, calcular métrica com dado público do YouTube (a política proíbe) e copiar vídeo de concorrente.
