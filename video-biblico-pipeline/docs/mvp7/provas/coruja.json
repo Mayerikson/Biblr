@@ -77,7 +77,13 @@
    "n_na_lista": 63,
    "filmagem": "https://archive.org/details/Flickr-5674769817",
    "inicio": 1.0,
-   "ate": 14.0
+   "ate": 14.0,
+   "corte": [
+    0.05,
+    0.05,
+    0.95,
+    0.95
+   ]
   },
   {
    "passo": "estranho",
@@ -106,15 +112,15 @@
   {
    "passo": "pista",
    "fala": "É mais que o dobro do que você consegue.",
-   "mostrar": "Ural owl turning from its back to the camera",
+   "mostrar": "snowy owl turning its head to the side and back",
    "destaque": "dobro",
    "fatos": [
     1
    ],
-   "n_na_lista": 88,
-   "filmagem": "https://pixabay.com/videos/id-80153/",
-   "inicio": 1.8,
-   "ate": 7.4
+   "n_na_lista": 75,
+   "filmagem": "https://pixabay.com/videos/id-102626/",
+   "inicio": 30.3,
+   "ate": 46.0
   },
   {
    "passo": "pergunta",
