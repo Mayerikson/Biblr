@@ -1,3 +1,7 @@
+## 2027-01-01 — MVP13: the same Approve schedules the Instagram Reel
+
+- Added `vbp/divulgar.py`: after a correct YouTube upload, schedules `reel.mp4` and `reel.txt` in Buffer 15 minutes after the video. Optional key `BUFFER_CHAVE`; no immediate posting, edit or delete; one attempt per video. Tested with a fake Buffer only.
+
 ## 2027-01-01 — MVP12: posting time follows a study of similar children's channels
 
 - Added `config/horarios.toml`: days and hours per channel and video length. The package uses it; channels without a study keep the general table. The weekly similar-channels page now shows when each channel posts and flags the rule for review when it no longer matches.
