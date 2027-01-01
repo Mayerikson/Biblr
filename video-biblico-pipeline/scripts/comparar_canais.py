@@ -17,8 +17,10 @@ import os
 import re
 import sys
 import tomllib
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("youtube_signals", ROOT / "scripts" / "youtube_signals.py")
@@ -35,6 +37,7 @@ def config() -> dict:
     cfg = tomllib.loads((ROOT / "config" / "canais-parecidos.toml").read_text(encoding="utf-8"))
     if not 1 <= cfg["regras"]["dias_de_guarda"] <= 30 or not 1 <= len(cfg["canais"]) <= 10 or cfg["regras"]["videos_por_canal"] > 200:
         raise ValueError("config/canais-parecidos.toml fora dos limites")
+    cfg["horarios"] = tomllib.loads((ROOT / "config" / "horarios.toml").read_text(encoding="utf-8"))["Turma do Polvo"]["faixas"]
     return cfg
 
 
@@ -56,7 +59,7 @@ def channel(api, handle: str, rules: dict, now: datetime) -> dict:
     for k in range(0, len(ids), 50):
         videos += api.call("videos", part="snippet,contentDetails,statistics", id=",".join(ids[k:k + 50]), maxResults=50, fields=yt.VIDEO_FIELDS)
     newest, oldest = now - timedelta(days=rules["idade_minima_dias"]), now - timedelta(days=rules["idade_maxima_dias"])
-    kept = [{"id": v["id"], "titulo": v["snippet"]["title"], "publicado": v["snippet"]["publishedAt"][:10],
+    kept = [{"id": v["id"], "titulo": v["snippet"]["title"], "publicado": v["snippet"]["publishedAt"][:10], "publicado_em": v["snippet"]["publishedAt"],
              "segundos": seconds(v.get("contentDetails", {}).get("duration", "")), "visualizacoes": int(v["statistics"]["viewCount"])}
             for v in videos if "viewCount" in v.get("statistics", {})
             and oldest <= datetime.fromisoformat(v["snippet"]["publishedAt"].replace("Z", "+00:00")) <= newest]
@@ -93,7 +96,47 @@ def collect(cfg: dict, api: Api, now: datetime) -> dict:
             out.append({"endereco": item["endereco"], "motivo": item["motivo"], "aviso": f"não lido: {exc}", "videos": []})
     return {"versao": 1, "fonte": "YouTube Data API v3 (https://www.youtube.com)", "coletado_em": now.isoformat(timespec="seconds"),
             "apagar_ate": (now + timedelta(days=cfg["regras"]["dias_de_guarda"])).date().isoformat(), "unidades": api.units, "erro": stop,
-            "regras": cfg["regras"], "canais": out}
+            "regras": cfg["regras"], "canais": out, "horarios": cfg.get("horarios")}
+
+
+BRASILIA = ZoneInfo("America/Sao_Paulo")
+DIAS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
+DURACOES = (("até 3 min", 180), ("3 a 8 min", 480), ("8 a 15 min", 900), ("mais de 15 min", float("inf")))
+
+
+def quando(videos: list[dict]) -> list[str]:
+    """Quando o canal publica, por duração, na hora de Brasília, e quando saiu o quarto mais visto. Contagem, não causa."""
+    lines = ["| Duração | Vídeos | Dias mais usados | Horas mais usadas | Os mais vistos saíram |", "| --- | --- | --- | --- | --- |"]
+    low = -1
+    for name, high in DURACOES:
+        rows = [v for v in videos if v["segundos"] is not None and low < v["segundos"] <= high]
+        low = high
+        if not rows:
+            continue
+        when = [datetime.fromisoformat(v["publicado_em"].replace("Z", "+00:00")).astimezone(BRASILIA) for v in rows]      # já vêm do mais visto
+
+        def top(values, n) -> str:
+            return ", ".join(f"{k} ({c})" for k, c in Counter(values).most_common(n))
+        best = when[:len(rows) // 4]
+        lines.append(f"| {name} | {len(rows)} | {top((DIAS[w.weekday()] for w in when), 3)} | {top((f'{w.hour}h' for w in when), 3)} | "
+                     f"{top((f'{DIAS[w.weekday()]} {w.hour}h' for w in best), 4) if len(rows) >= 12 else 'poucos vídeos'} |")
+    return lines + [""] if len(lines) > 2 else []
+
+
+def conferir_regra(canais: list[dict], faixas: list[dict]) -> list[str]:
+    """Por duração: a hora da regra está entre as três mais usadas de algum canal com 12 vídeos ou mais? Não mistura canais."""
+    lines, low = [], -1
+    for (name, _), row in zip(DURACOES, faixas, strict=True):
+        used = []
+        for c in canais:
+            rows = [v for v in c["videos"] if v["segundos"] is not None and low < v["segundos"] <= row["ate_s"]]
+            hours = Counter(datetime.fromisoformat(v["publicado_em"].replace("Z", "+00:00")).astimezone(BRASILIA).hour for v in rows)
+            if len(rows) >= 12:
+                used.append({h for h, _ in hours.most_common(3)})
+        low, rule = row["ate_s"], {o["hora"] for o in row["opcoes"]}
+        state = "sem vídeos suficientes para conferir" if not used else "continua valendo" if any(rule & u for u in used) else "**REVER: nenhum canal usa mais estas horas**"
+        lines.append(f"- {name}, {' ou '.join(f'{h}h' for h in sorted(rule))}: {state}")
+    return lines
 
 
 def page(data: dict) -> str:
@@ -108,10 +151,15 @@ def page(data: dict) -> str:
     lines = ["# O que funciona em canais parecidos", "",
              f"Fonte: YouTube, lido em {data['coletado_em'][:10]}. **Apagar até {data['apagar_ate']}.** Cada canal só se compara com ele mesmo; "
              f"vídeos com {rules['idade_minima_dias']} dias ou mais. Visualização não prova a causa.", ""]
+    if data.get("horarios"):
+        lines += ["## O nosso horário ainda vale?", "", *conferir_regra(data["canais"], data["horarios"]), ""]
     for c in data["canais"]:
         lines += [f"## {esc(c.get('nome', c['endereco']))}", "", f"{c['motivo']}. Inscritos: {c.get('inscritos') or 'não sei'}. Vídeos comparados: {len(c['videos'])}.", ""]
         if c.get("aviso"):
             lines += [f"**{c['aviso']}**", ""]
+        times = quando(c["videos"])
+        if times:
+            lines += ["**Quando publica** (hora de Brasília; não prova que o horário ajudou)", "", *times]
         n = min(rules["mostrar"], len(c["videos"]) // 2)
         if n:
             lines += ["**Mais vistos**", "", *table(c["videos"][:n]), "**Menos vistos**", "", *table(c["videos"][-n:])]

@@ -350,6 +350,23 @@ def test_times_come_from_the_table_in_the_audience_zone(language, kind, now, exp
     assert pacote.sugerir_horarios(language, kind, now)["opcoes"] == expected
 
 
+@pytest.mark.parametrize("seconds, expected", [
+    (60, ["2027-01-02T11:00:00-03:00", "2027-01-05T10:00:00-03:00"]), (180, ["2027-01-02T11:00:00-03:00", "2027-01-05T10:00:00-03:00"]),
+    (355, ["2027-01-05T12:00:00-03:00", "2027-01-05T13:00:00-03:00"]), (600, ["2027-01-05T12:00:00-03:00", "2027-01-07T10:00:00-03:00"]),
+    (1800, ["2027-01-05T12:00:00-03:00", "2027-01-08T10:00:00-03:00"])])
+def test_channel_with_a_study_uses_the_length_of_the_video(seconds, expected):
+    now = QUINTA + timedelta(hours=8)
+    found = pacote.sugerir_horarios("pt-BR", "longo", now, "turma do polvo", seconds)
+    assert found["opcoes"] == expected and found["estudo_em"]
+    other = pacote.sugerir_horarios("pt-BR", "longo", now, "Outro canal", seconds)
+    assert other["estudo_em"] is None and other["opcoes"] == pacote.sugerir_horarios("pt-BR", "longo", now)["opcoes"]
+
+
+def test_study_reaches_the_package_by_the_record(pasta):
+    (pasta / "ficha.json").write_text('{"idioma": "pt-BR", "canal": "Turma do Polvo"}', encoding="utf-8")
+    assert pacote.horarios_da_pasta(pasta)["estudo_em"]
+
+
 def test_no_suggestion_is_ever_less_than_a_day_away():
     for language in pacote.FUSOS:
         for kind in pacote.HORARIOS:

@@ -12,6 +12,7 @@ import io
 import json
 import re
 import subprocess
+import tomllib
 import zipfile
 from datetime import datetime, time, timedelta, timezone
 from functools import lru_cache
@@ -705,7 +706,18 @@ FUSOS = {"pt-br": ("Brasil", "America/Sao_Paulo"), "en-us": ("Estados Unidos, co
 ANTECEDENCIA = timedelta(hours=24)      # tempo para o Founder revisar
 
 
-def sugerir_horarios(idioma: str, formato: str | None, agora: datetime | None = None) -> dict | None:
+def estudo(canal: str | None, segundos: float | None) -> tuple[str, tuple] | None:
+    """Data do estudo e as opções da duração do vídeo, para canal que tem estudo em config/horarios.toml."""
+    table = tomllib.loads((Path(__file__).resolve().parents[1] / "config" / "horarios.toml").read_text(encoding="utf-8"))
+    found = next((v for k, v in table.items() if _normal(k) == _normal(canal or "")), None)
+    if not found or segundos is None:
+        return None
+    row = next((f for f in found["faixas"] if segundos <= f["ate_s"]), None)
+    return (found["estudo_em"], tuple((tuple(o["dias"]), o["hora"]) for o in row["opcoes"])) if row else None
+
+
+def sugerir_horarios(idioma: str, formato: str | None, agora: datetime | None = None, canal: str | None = None,
+                     segundos: float | None = None) -> dict | None:
     """Os dois horários da tabela, o mais próximo primeiro, com o fuso do público. Sem fuso ou formato, não sugere."""
     audience = FUSOS.get(idioma.strip().lower().replace("_", "-"))
     if not audience or formato not in HORARIOS:
@@ -713,11 +725,12 @@ def sugerir_horarios(idioma: str, formato: str | None, agora: datetime | None = 
     place, zone = audience[0], ZoneInfo(audience[1])
     earliest = (agora or datetime.now(timezone.utc)).astimezone(timezone.utc) + ANTECEDENCIA
     first_day = earliest.astimezone(zone).date()
-    found = []
-    for days, hour in HORARIOS[formato]:
+    study, found = estudo(canal, segundos), []
+    for days, hour in study[1] if study else HORARIOS[formato]:
         options = (datetime.combine(first_day + timedelta(days=n), time(hour), zone) for n in range(8))
         found.append(next(o for o in options if o.weekday() in days and o.astimezone(timezone.utc) >= earliest))
-    return {"publico": place, "formato": formato, "opcoes": [o.isoformat() for o in sorted(found)]}
+    return {"publico": place, "formato": formato, "opcoes": [o.isoformat() for o in sorted(found)],
+            "estudo_em": study[0] if study else None}
 
 
 def _idioma(folder: Path) -> str:
@@ -727,7 +740,9 @@ def _idioma(folder: Path) -> str:
 
 def horarios_da_pasta(folder: Path, agora: datetime | None = None) -> dict | None:
     """Mede o vídeo para saber a linha da tabela e lê o idioma na ficha."""
-    return sugerir_horarios(_idioma(folder), resultados.formato(ficha.medir(folder / "video.mp4")), agora)
+    record, measured = folder / "ficha.json", ficha.medir(folder / "video.mp4")
+    channel = json.loads(record.read_text(encoding="utf-8")).get("canal") if record.is_file() else None
+    return sugerir_horarios(_idioma(folder), resultados.formato(measured), agora, channel, measured["duracao_s"])
 
 
 def montar(folder: Path, out: Path, textos: dict, capas_feitas: dict | None, falha: str | None = None,

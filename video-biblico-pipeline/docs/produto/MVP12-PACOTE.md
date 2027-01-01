@@ -184,6 +184,17 @@ O comando `montar` já preenche `horario_sugerido`, com fuso, e a página mostra
 | Qual opção vem primeiro | A mais próxima, com pelo menos 24 horas para revisar. Nunca no passado |
 | Horário de verão | Convertido pelo Python, sem conta à mão |
 
+**Regra do Founder (01/01/2027): todo vídeo segue o estudo de horário, e se o estudo mudar, o horário muda.** O estudo é a leitura semanal de [canais parecidos](../temas-e-fontes/RADAR.md#canais-parecidos), e a conclusão fica em `config/horarios.toml`, por canal e por duração. Canal sem estudo usa a tabela geral. Turma do Polvo, na hora de Brasília:
+
+| Duração | Opções |
+| --- | --- |
+| Até 3 min | Terça a quinta às 10h; terça, quinta ou sábado às 11h |
+| 3 a 8 min | Terça ou quinta, às 12h ou 13h |
+| 8 a 15 min | Quinta às 10h; terça ou quinta às 12h |
+| Mais de 15 min | Terça ou quinta às 12h; sexta às 10h |
+
+É o costume de canais infantis grandes, não prova de que o horário dá mais público. De 3 a 8 minutos, a base é um canal só. Tema não foi separado: faltam vídeos. Quando houver números nossos, eles valem mais. Vídeo já agendado não muda sozinho.
+
 **Limites:** não conhece feriado, e por isso a página diz "Confira se é feriado" ao lado de cada data. Se a data passar, monte o pacote de novo; o MVP13 recusa data vencida. Não alterna horários nem aprende com resultado.
 
 **Conferido em 31/12** com os dados reais de gato e polvo: o ensaio do MVP13 aceitou o horário nos dois, sem mudar nada lá. Exemplo simulado para os Estados Unidos: 15h lá, 17h em Brasília.

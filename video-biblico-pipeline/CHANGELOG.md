@@ -1,3 +1,7 @@
+## 2027-01-01 — MVP12: posting time follows a study of similar children's channels
+
+- Added `config/horarios.toml`: days and hours per channel and video length. The package uses it; channels without a study keep the general table. The weekly similar-channels page now shows when each channel posts and flags the rule for review when it no longer matches.
+
 ## 2027-01-01 — MVP11: similar channels, every Sunday
 
 - Added `scripts/comparar_canais.py`, `config/canais-parecidos.toml` and `canais-parecidos.yml`: most and least viewed videos inside each listed channel, read from the official API. No score, no ranking across channels, no stored figures in Git.
