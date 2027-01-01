@@ -39,7 +39,7 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 
 **COMPROVADO, como acontece:** é uma reação do corpo, comandada por nervos. Os vasos de sangue debaixo da pele se estreitam, o volume diminui e a pele dobra. Em dedos com nervo lesionado, as rugas não se formam.
 
-**HIPÓTESE, para que serve:** melhorar a pegada em coisas molhadas, como o desenho de um pneu na chuva.
+**HIPÓTESE, para que serve:** melhorar a pegada em coisas molhadas, como o desenho de um pneu na chuva. **Os estudos discordam:** um, com 20 pessoas, achou vantagem; outro, com 40, não achou.
 
 | Afirmação | Fonte | Endereço | Lida em |
 | --- | --- | --- | --- |
@@ -47,14 +47,14 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 | COMPROVADO: os vasos de sangue debaixo da pele se estreitam, o volume cai e a pele dobra | Live Science, 14/05/2025 | https://www.livescience.com/health/your-fingers-prune-the-exact-same-way-each-time-study-suggests | 01/01/2027 |
 | COMPROVADO: o sistema nervoso controla as rugas; a ideia antiga era a pele absorver água e inchar | Live Science, 09/01/2013 | https://www.livescience.com/26097-why-fingers-pruney-water.html | 01/01/2027 |
 | HIPÓTESE: as rugas ajudam a segurar coisas molhadas. Num teste com 20 pessoas, após 30 minutos em água morna, elas pegaram objetos molhados 12% mais rápido | Live Science, 09/01/2013 | https://www.livescience.com/26097-why-fingers-pruney-water.html | 01/01/2027 |
+| COMPROVADO: as rugas dependem do sistema nervoso e estão ligadas ao estreitamento dos vasos | Estudo científico (Charité, Berlim), coleção de 2014, PMC | https://pmc.ncbi.nlm.nih.gov/articles/PMC3885627/ | 01/01/2027 |
+| CONTRA A HIPÓTESE: com 40 pessoas, as rugas não melhoraram o manejo de objetos molhados | Estudo científico (Charité, Berlim), coleção de 2014, PMC | https://pmc.ncbi.nlm.nih.gov/articles/PMC3885627/ | 01/01/2027 |
 
 **Erro comum a não repetir:** "A pele incha como esponja." Também não dizer que as rugas **servem** para segurar melhor, como se fosse certeza.
 
 **Ideia visual em 3D:** o Oito na banheira, com um relógio de areia. A câmera entra na ponta de um dedo de criança: os caninhos afinam e a pele dobra. No fim, duas mãos tentam pegar uma bolinha molhada, com um ponto de interrogação. **Dificuldade: fácil.** Cuidado: não mostrar o braço do Oito enrugando, porque a explicação é sobre gente.
 
-**Procura:** NÃO MEDIDO.
-
-**Falta:** as duas páginas são do mesmo site. Falta uma segunda fonte independente.
+**Procura:** quantidade de buscas NÃO MEDIDO. Sinal: no Google, em português do Brasil, "por que os dedos enrugam na água" é a primeira sugestão para "por que os dedos".
 
 ---
 
@@ -68,17 +68,19 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 | --- | --- | --- | --- |
 | O raio aquece muito depressa uma coluna fina de ar, e a onda de choque vira o trovão | NASA, APOD, 27/07/2025 | https://science.nasa.gov/image-article/apod-2025-july-27-lightning-over-the-volcano-of-water/ | 01/01/2027 |
 | A luz anda a cerca de 300 mil km por segundo; o som, a cerca de 340 metros por segundo | Live Science, 25/06/2013 | https://www.livescience.com/37734-how-far-away-is-lightning-distance.html | 01/01/2027 |
+| O raio esquenta o ar, que se expande e faz o som do trovão | Serviço Nacional de Meteorologia dos EUA (NWS) | https://www.weather.gov/safety/lightning-science-thunder | 01/01/2027 |
+| SEGURANÇA: é preciso estar em lugar seguro enquanto conta os segundos | NWS | https://www.weather.gov/safety/lightning-science-thunder | 01/01/2027 |
+| SEGURANÇA: ouviu trovão, entre logo; espere 30 minutos depois do último raio ou trovão para sair | NWS | https://www.weather.gov/safety/lightning-safety-overview | 01/01/2027 |
+| SEGURANÇA: dentro de casa, longe de janelas e portas externas, sem tocar em encanamento nem em aparelho na tomada | NWS | https://www.weather.gov/safety/lightning-safety-overview | 01/01/2027 |
 | Três segundos entre o clarão e o trovão são cerca de 1 km | Live Science, 25/06/2013 | https://www.livescience.com/37734-how-far-away-is-lightning-distance.html | 01/01/2027 |
 
-**Segurança, obrigatório no vídeo: a brincadeira de contar os segundos só vale DENTRO DE CASA.** Ouviu trovão do lado de fora, não conte: entre. A conta não serve para decidir se dá para continuar na rua, no campo, na piscina ou no mar.
+**Segurança, obrigatório no vídeo: a brincadeira de contar os segundos só vale DENTRO DE CASA.** Ouviu trovão do lado de fora, não conte: entre. A conta não serve para decidir se dá para continuar na rua, no campo, na piscina ou no mar. Só sair 30 minutos depois do último raio ou trovão.
 
 **Erro comum a não repetir:** "O trovão acontece depois do raio." Ele nasce junto; só chega depois. Também não repetir a regra da página de 2013, de procurar abrigo só quando a conta der 30 segundos ou menos.
 
 **Ideia visual em 3D:** o Oito, dentro de casa e longe da janela, vê o clarão. Corrida entre a Luz, que chega num piscar, e o Som, que vem atrás bufando. Um contador marca os segundos. **Dificuldade: fácil.**
 
-**Procura:** NÃO MEDIDO.
-
-**Falta:** uma fonte oficial lida para a regra de segurança.
+**Procura:** quantidade de buscas NÃO MEDIDO. Sinal: no Google, em português do Brasil, "por porque o trovão vem depois do relâmpago" aparece em sétimo para "por que o trovão"; "faz barulho" vem primeiro. Visitas em 2026 na Wikipédia em português, artigo Trovão: 7.227.
 
 ---
 
@@ -99,7 +101,7 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 
 **Ideia visual em 3D:** um filhote cinza come, e cada pena nova nasce um pouco mais rosa. O Oito segura uma cenoura para comparar. **Dificuldade: fácil**, com um só modelo de flamingo e troca de cor.
 
-**Procura:** NÃO MEDIDO.
+**Procura:** quantidade de buscas NÃO MEDIDO. Sinal: no Google, em português do Brasil, "por que o flamingo é rosa" é a primeira para "por que o flamingo". Visitas em 2026 na Wikipédia em português, artigo Flamingo: 14.962.
 
 ---
 
@@ -120,7 +122,7 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 
 **Ideia visual em 3D:** bolinhas de água soltas e juntinhas dão as mãos ao congelar e formam favos com buracos. O cubo cresce e sobe; o Oito senta em cima. **Dificuldade: fácil.**
 
-**Procura:** NÃO MEDIDO.
+**Procura:** quantidade de buscas NÃO MEDIDO. Sinal: no Google, em português do Brasil, "por que o gelo flutua na água" é a primeira para "por que o gelo"; "boia" vem em sétimo. Visitas em 2026 na Wikipédia em português, artigo Gelo: 7.512.
 
 ---
 
@@ -141,7 +143,7 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 
 **Ideia visual em 3D:** grãozinhos de sal com mochila saem da pedra, descem o rio e chegam ao mar. O sol puxa gotas para cima, e os grãos ficam acenando. **Dificuldade: média**, por causa da água do rio e do mar.
 
-**Procura:** NÃO MEDIDO.
+**Procura:** quantidade de buscas NÃO MEDIDO. Sinal: no Google, em português do Brasil, "por que o mar é salgado" é a primeira para "por que o mar". Visitas em 2026 na Wikipédia em português, artigo Água do mar: 5.505.
 
 ---
 
@@ -162,7 +164,7 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 
 **Ideia visual em 3D:** noite no jardim. A câmera entra na barriga do vaga-lume: uma portinha abre, entra o oxigênio e a sala acende. O Oito responde piscando uma lanterna. **Dificuldade: média**, por causa da cena escura com luz própria.
 
-**Procura:** NÃO MEDIDO.
+**Procura:** quantidade de buscas NÃO MEDIDO. Sinal: no Google, em português do Brasil, "por que o vaga-lume brilha" é a única para "por que o vaga-lume". Visitas em 2026 na Wikipédia em português, artigo Vaga-lume: 27.481.
 
 ---
 
@@ -185,7 +187,7 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 
 **Ideia visual em 3D:** o gato escorrega de um sofá de desenho, e o tempo fica lento. Setas mostram a frente girando e depois as costas; o Oito tenta imitar e se enrola. Sem prédio nem janela. **Dificuldade: difícil**, porque o giro do corpo precisa parecer natural.
 
-**Procura:** NÃO MEDIDO.
+**Procura:** quantidade de buscas NÃO MEDIDO. Sinal: no Google, em português do Brasil, "por que o gato cai de pé" é a primeira para "por que o gato cai".
 
 ---
 
@@ -205,7 +207,7 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 
 **Ideia visual em 3D:** o Oito de costas para o sol, com chuva na frente. Gotas que mandam cor para o olho dele acendem uma a uma e desenham o arco. A câmera sobe, e o arco vira círculo. **Dificuldade: média**, porque o ângulo precisa ficar certo.
 
-**Procura:** NÃO MEDIDO.
+**Procura:** quantidade de buscas NÃO MEDIDO. Sinal: no Google, em português do Brasil, "por que o arco-íris é um arco" só aparece com a busca mais completa, "por que o arco-íris é"; na busca geral vêm "aparece" e "é colorido".
 
 ---
 
@@ -225,7 +227,7 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 
 **Ideia visual em 3D:** bolinhas coloridas saem do sol e cruzam o ar. De dia, o caminho é curto; à tarde, é longo, e as azuis se perdem. Precisa de história e cenas bem diferentes das do vídeo da ovelhinha. **Dificuldade: média.**
 
-**Procura:** NÃO MEDIDO.
+**Procura:** quantidade de buscas NÃO MEDIDO. Sinal: no Google, em português do Brasil, "por que o céu fica vermelho" é a segunda para "por que o céu fica"; "rosa" vem primeiro. Visitas em 2026 na Wikipédia em português, artigo Pôr do sol: 25.298.
 
 **Atenção:** as duas páginas são da NASA, de áreas diferentes.
 
@@ -255,4 +257,28 @@ A ordem e a dificuldade são julgamento editorial, não medição.
 
 **Ideia visual em 3D:** um corpo transparente de boneco. O diafragma é um trampolim que pula de repente, o ar entra e a portinha bate. O Oito pula junto a cada "hic". **Dificuldade: média**, por causa do corpo por dentro.
 
-**Procura:** NÃO MEDIDO.
+**Procura:** quantidade de buscas NÃO MEDIDO. Sinal: no Google, em português do Brasil, "por que temos soluço" é a primeira para "por que temos soluço", a própria frase digitada. Visitas em 2026 na Wikipédia em português, artigo Soluço: 2.323.
+
+---
+
+## Procura: o que dá e o que não dá para concluir
+
+Conferido em 01/01/2027.
+
+- **Sugestões do Google:** as dez perguntas aparecem, com palavras iguais ou parecidas. Isso indica que alguém procura, não quantas pessoas nem que são crianças.
+- **Wikipédia:** visitas ao artigo inteiro, por qualquer motivo. Não comparar os temas por elas: o artigo "Pôr do sol" não é a pergunta do vídeo.
+- **NÃO MEDIDO:** volume de buscas de todos os temas (o Google Trends recusou o acesso) e visitas da Wikipédia para arco-íris (o serviço limitou os pedidos). Para dedos e gato, não há número de um artigo próprio.
+
+**A ordem mudou? Não.** Nenhum sinal é forte o bastante para propor troca.
+
+**Uma decisão para o Founder, sem pressa:** no arco-íris, as primeiras sugestões são "aparece" e "é colorido", não a curva. Se quiser seguir a procura, a pergunta poderia ser "Por que o arco-íris aparece?". Mantive a curva.
+
+## Fechamento, 01/01/2027
+
+- **Resultado:** dez fichas em ordem, cada uma com pelo menos duas páginas abertas e lidas.
+- **Qualidade:** sem nota. Pior defeito: a Live Science é uma das fontes em nove dos dez temas; conferir de novo os fatos do tema escolhido antes do roteiro.
+- **Aprendemos:** ler a página inteira muda a ficha. A utilidade dos dedos enrugados tem estudo a favor e estudo contra.
+- **Não funcionou:** a revista Smithsonian e o Google Trends recusaram o acesso; não contar com eles neste ambiente.
+- **Uso da IA:** NÃO MEDIDO. R$ 0 em serviços pagos.
+- **Serve para:** MVP12, que pode copiar as tabelas de fatos.
+- **Próximo passo:** o Founder decide se autoriza o vídeo 3.
