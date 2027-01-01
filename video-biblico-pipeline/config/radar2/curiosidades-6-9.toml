@@ -70,7 +70,7 @@ perguntas = [
   { site = "earthscience", id = 14214, area = "terra", pergunta = "Existe areia na Antártida?", artigo = "Antártida", clique = "Praia no lugar mais gelado do mundo" },
   { site = "earthscience", id = 7212, area = "natureza", pergunta = "Por que o lago não congela inteiro no frio?", artigo = "Lago", clique = "Quer saber onde ficam os peixes" },
   { site = "earthscience", id = 322, area = "terra", pergunta = "Por que os cristais têm cores diferentes?", artigo = "Cristal", clique = "Pedra colorida parece tesouro" },
-  { site = "chemistry", id = 16633, area = "coisas", pergunta = "Por que o ouro é amarelo e os outros metais são cinza?", artigo = "Ouro", clique = "Ouro lembra tesouro de pirata" },
+  { site = "chemistry", id = 16633, area = "coisas", pergunta = "Por que o ouro é amarelo, se quase todo metal é cinza?", artigo = "Ouro", clique = "Ouro lembra tesouro de pirata" },
   { site = "chemistry", id = 23899, area = "coisas", pergunta = "A pasta de dente é dura ou é líquida?", artigo = "Creme dental", clique = "Usa todo dia e não sabe responder" },
   { site = "chemistry", id = 33823, area = "coisas", pergunta = "Por que livro velho tem aquele cheiro?", artigo = "Livro", clique = "Já cheirou um livro da biblioteca" },
   { site = "cooking", id = 7722, area = "comida", pergunta = "Por que existe macarrão de tantos formatos?", artigo = "Massa (alimento)", clique = "Parafuso, gravatinha, letrinha: tem um preferido" },
