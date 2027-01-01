@@ -1,3 +1,7 @@
+## 01/01/2027 — MVP12, tarefa 5, etapa 1: pasta POSTAR sem IA (em revisão)
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE · R$0. [`scripts/postar.py`](docs/produto/MVP12-PACOTE.md#tarefa-5-da-pasta-do-vídeo-à-pasta-postar-sem-ia) lê o `video.json` e monta capas, textos, ficha, dossiê, pacote e ensaio. Verificado: `tests/test_postagem.py` PASS e teste com um vídeo real, com vídeo, textos, capa e legenda idênticos aos postados; a comparação fica no AVP, que é privado. NOT_RUN: Windows, vídeo novo e APROVO real. `independent: false`. Rollback: reverter a mudança. Próxima ação única: etapa 2, abrir com dois cliques no computador do Founder.
+
 ## 31/12/2026 — Turma do Polvo: primeiro vídeo programado e vídeo 2 preparado (documental, em revisão)
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE · sem gasto novo. O Founder programou o polvo para 03/01/2027 às 10h. Aprovou o [roteiro da Lua](docs/produto/VIDEO-02-LUA.md), o toque e o logo do canal. Verificado: fatos em duas páginas da NASA; `check_retention.py` PASS a 120, 140 e 160 palavras por minuto; a receita do toque recria o arquivo idêntico. NOT_RUN: suíte completa local, voz e vídeo. `independent: false`. Rollback: reverter a PR. Próxima ação: conferir no domingo se o polvo entrou no ar.

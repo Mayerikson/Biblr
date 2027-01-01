@@ -1,0 +1,95 @@
+{
+ "schema": "biblr.video.v1",
+ "canal": "",
+ "numero": null,
+ "tema": "",
+ "idioma": "",
+ "metodo": "",
+ "estilo_visual": "",
+ "gancho": "",
+ "tipo_de_gancho": "",
+ "mudanca_testada": "",
+ "horario": "",
+ "arquivos": {
+  "video": "",
+  "legenda": ""
+ },
+ "personagem": {
+  "nome": "",
+  "cor": ""
+ },
+ "titulos": [],
+ "cenas": [
+  {
+   "fala": "",
+   "descricao": "",
+   "inicio": null,
+   "fim": null
+  }
+ ],
+ "fatos": [
+  {
+   "afirmacao": "",
+   "falas": [],
+   "fontes": [
+    {
+     "nome": "",
+     "endereco": ""
+    }
+   ]
+  }
+ ],
+ "fontes_lidas_em": "",
+ "capas": [
+  {
+   "arte": "",
+   "frase": "",
+   "prova": "",
+   "lugar": "",
+   "empurrar": null,
+   "motivo": ""
+  },
+  {
+   "arte": "",
+   "frase": "",
+   "prova": "",
+   "lugar": "",
+   "empurrar": null,
+   "motivo": ""
+  },
+  {
+   "arte": "",
+   "frase": "",
+   "prova": "",
+   "lugar": "",
+   "empurrar": null,
+   "motivo": ""
+  }
+ ],
+ "descricao": {
+  "texto": [],
+  "pergunta": ""
+ },
+ "palavras_chave": [],
+ "hashtags": [],
+ "creditos": {
+  "voz": {
+   "nome": "",
+   "credito": "",
+   "licenca": "",
+   "observacao": ""
+  },
+  "desenhos": {
+   "credito": "",
+   "autor": "",
+   "licenca": "",
+   "ferramenta": "",
+   "observacao": ""
+  },
+  "som": {
+   "credito": "",
+   "licenca": "",
+   "observacao": ""
+  }
+ }
+}

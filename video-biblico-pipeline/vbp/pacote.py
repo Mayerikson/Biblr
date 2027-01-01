@@ -256,6 +256,8 @@ def pontuar(facts: dict, texto: str, titulo: str, distancia: int, julgamento: di
 def recomendar(rows: list[dict]) -> int | None:
     """A capa de maior total entre as que não foram eliminadas nem vetadas. Sem julgamento completo, não recomenda."""
     free = [r for r in rows if not r["vetada"]]
+    if free and all("preferencia" in r for r in free):      # a ordem veio pronta com o roteiro (postagem.py)
+        return min(free, key=lambda r: r["preferencia"])["capa"]
     if any(r["pontos"]["total"] is None for r in free):
         return None
     return max(free, key=lambda r: (r["pontos"]["total"], -r["capa"]))["capa"] if free else None

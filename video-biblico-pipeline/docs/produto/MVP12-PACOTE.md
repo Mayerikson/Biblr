@@ -16,7 +16,7 @@ Uma página com **uma** capa e **um** título, já escolhidos pela [régua](#ré
 | 2 | **Título e textos.** Cinco títulos, descrição, palavras-chave, hashtags e créditos tirados do dossiê | Nenhum título promete o que o vídeo não mostra; todos os créditos aparecem |
 | 3 | **Horário.** Hipótese inicial da [tabela do escopo](../mvp7/MVP7-PRODUCT-SCOPE.md#melhor-dia-e-horário), convertida para Brasília | Mostra o horário nos dois fusos e diz que é hipótese |
 | 4 | **Conferência e escolha.** Direitos, público infantil, uso de IA e campos vazios. O Founder escolhe e sai o `pacote.json` | Falta de licença ou de crédito bloqueia, com o motivo |
-| 5 | **Botão.** Um formulário no GitHub: número do rascunho, e o pacote sai sozinho | Um vídeo passa do começo ao fim sem o Claude |
+| 5 | **Programa no computador do Founder** (decisão dele em 01/01/2027, no lugar do formulário no GitHub). Ele entrega a pasta do vídeo, e a pasta POSTAR sai sozinha. [Como funciona](#tarefa-5-da-pasta-do-vídeo-à-pasta-postar-sem-ia) | Um vídeo passa do começo ao fim sem o Claude |
 
 **Vídeos para testar já, sem esperar o motor:** os rascunhos `motor-52753286676` e `estudio-FAROL002-51475702738`, nos Releases. O primeiro não tem ficha; criar com `scripts/ficha_video.py`. Polvo e ovelhinha estão só no computador do Founder: usar depois, se ele enviar.
 
@@ -236,6 +236,36 @@ O `pacote.json` não ganhou campo. O código do que foi aprovado fica em `aprova
 | `aprovar` e `exigir`, em `vbp/motor/previa.py` | Aprovação presa ao conteúdo visto | Ideia reaproveitada; o código é preso ao storyboard |
 | `choose`, em `vbp/packaging.py`, e `vbp/approval.py` | Escolha de título e aprovação do motor antigo | Não usados: dependem do banco de dados e da pasta antiga |
 | PRs do Biblr fechadas sem merge | Nada nas três buscas feitas | Nada |
+
+## Tarefa 5: da pasta do vídeo à pasta POSTAR, sem IA
+
+Para vídeo feito no Antares. Nenhuma chamada de IA e nenhuma internet: **zero tokens para operar**. Etapa 1, o programa, pronta; etapa 2, os dois cliques, não começou.
+
+```bash
+python scripts/postar.py PASTA
+python scripts/postar.py PASTA --checar
+python scripts/postar.py PASTA --previa LUGAR
+python scripts/postar.py --destino LUGAR
+```
+
+O primeiro monta tudo, abre uma página com olhos e braços ampliados, faz seis perguntas e, com o APROVO, cria a pasta POSTAR. Precisa de Python, Pillow e FFmpeg.
+
+| Parte | Regra |
+| --- | --- |
+| Textos, fontes, capas e créditos | Vêm do `video.json`, escrito pela conversa que fez o roteiro: [instrução](PREENCHER-VIDEO.md) e [modelo vazio](modelo-video.json). Campo faltando para tudo e diz qual é |
+| Capa | Ordem de preferência do `video.json`. O código mede e avisa; o veto põe a próxima |
+| Infantil e aviso de IA | Sempre sim. O aviso aos pais, as fontes e os créditos entram pelo código |
+| Perguntas | Nota, capa, olhos, oito braços, fontes e horário. Sem resposta, ou com nota abaixo de 4, `aprovar` recusa, mesmo por `scripts/pacote.py` |
+| Pasta POSTAR | Só nasce depois do APROVO, no lugar escolhido uma vez. Pasta que já existe nunca é tocada: a nova sai com `-2` |
+| Privacidade | A pasta do vídeo só é lida. Recusa guardar dentro de um repositório |
+
+**Limites**
+
+- O localizador de olhos usa a cor do personagem. Ele amplia, não julga. Foi testado com um personagem só; se não achar, a página diz.
+- Se a janela fechar no meio, as respostas se perdem e é preciso rodar de novo.
+- Um vídeo novo ainda não passou por aqui. No Windows, não foi testado.
+
+**Procurado antes de criar (FD-035):** `pacote.py`, `publicar.py` e `ficha_video.py`, reaproveitados; os dois programas da sessão da Lua, guardados no AVP, adaptados. Nada pronto para os textos de postar nem para montar a pasta.
 
 ## Régua automática: uma capa e um título
 
