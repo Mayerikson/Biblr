@@ -342,7 +342,7 @@ def abrir(zipado, home, *lines, path=None, pasta=""):
     source = Path(PIL.__file__).parent
     for origin in (source, source.parent / "pillow.libs"):
         if origin.is_dir() and not (libs / origin.name).is_dir():
-            shutil.copytree(origin, libs / origin.name)
+            shutil.copytree(origin, libs / origin.name, ignore=shutil.ignore_patterns("__pycache__"))      # só o que o zip teria
     env = {"PATH": os.environ["PATH"] if path is None else path, "HOME": str(home), "USERPROFILE": str(home), "BIBLR_SEM_JANELA": "1",
            "BIBLR_PASTA": str(pasta), "BROWSER": "true", "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")}
     return subprocess.run([sys.executable, "-X", "utf8", "-I", "-B", str(zipado / "programa" / "abrir.py")], cwd=home, env=env,
