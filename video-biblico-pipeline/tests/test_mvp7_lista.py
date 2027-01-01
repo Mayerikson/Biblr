@@ -57,6 +57,8 @@ def test_licencas_da_lista(name, expected):
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="precisa do FFmpeg")
 def test_folha_da_lista_sem_ia_para_e_aceita_aprovacao(tmp_path, monkeypatch):
     monkeypatch.setattr(cenas, "ask", lambda *a, **k: pytest.fail("a lista não pergunta nada à IA"))
+    monkeypatch.setattr(cenas, "W", 640)   # tela pequena: são 15 arquivos, e em tamanho cheio o teste levava 4 minutos
+    monkeypatch.setattr(cenas, "H", 360)
     plan = copy.deepcopy(PLANO)
     for part in plan["trechos"]:
         part["inicio"] = 1.0
