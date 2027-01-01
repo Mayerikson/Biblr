@@ -160,6 +160,8 @@ def test_chosen_pages_are_opened_again_with_the_licence_checked():
     assert [r["fonte"] for r in rows] == ["commons", "pixabay"] and all(r["conferir"] for r in rows)
     assert "licença não serve" in json.dumps(sources["archive"]["fora"], ensure_ascii=False) and "SEGREDO" not in json.dumps(sources)
     assert folha.reabrir(links[2:], web, quiet, "")[1]["pixabay"]["situacao"] == "CAIU"
+    short = lambda url: {"query": {"pages": {"1": page(1, length=4)}}}
+    assert folha.reabrir(links[:1], short, quiet, "")[0] and not folha.ficha(page(1, length=4))[0]   # curta só abre quando alguém pede a página
     assert folha.main(["--saida", "nunca", "--buscas", "owl;pagina:" + links[0], "--confirm-network"]) == 2
 
 

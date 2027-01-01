@@ -456,7 +456,11 @@ def reabrir(pages: list[str], get=get_json, sleep=time.sleep, key: str | None = 
                 found, gap = ler({"titles": "File:" + urllib.parse.unquote(link.split("/File:", 1)[1])}, get, sleep)
                 if gap or not found:
                     raise Caiu(gap or "página não achada")
-                row, why = ficha(next(iter(found.values())))
+                page = next(iter(found.values()))
+                short = float(((page.get("videoinfo") or [{}])[0]).get("duration") or 0)
+                if 2 <= short < MINIMO:   # curta: aberta só para olhar; a duração de verdade é lida no arquivo
+                    page["videoinfo"][0]["duration"] = MINIMO
+                row, why = ficha(page)
             elif name == "archive":
                 item = link.rstrip("/").rsplit("/", 1)[1]
                 row, why = ficha_archive(item, tentar("https://archive.org/metadata/" + urllib.parse.quote(item), get, sleep))
@@ -562,9 +566,9 @@ def olhar(row: dict, folder: Path, get=baixar, sleep=time.sleep) -> str | None:
     try:
         if problem := get(row["leve"], light):
             return problem
-        length = row["duracao"] = round(row["duracao"] or cenas.duration(str(light)), 1)
-        if length < MINIMO:
-            return "menos de 5 segundos"
+        length = row["duracao"] = round((0 if row.get("conferir") else row["duracao"]) or cenas.duration(str(light)), 1)
+        if length < (2 if row.get("conferir") else MINIMO):
+            return "curto demais"
         wide, tall, _ = tamanho(str(light))
         if wide and wide < tall * 1.15:   # celular gravado em pé: a ficha diz deitado, o arquivo não
             return "em pé no arquivo"
