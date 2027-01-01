@@ -39,7 +39,7 @@ class Wiki:
         if "titles" in q:
             pages = [{"title": t, **({} if q["lllang"] == ["de"] else {"langlinks": [{"title": t}]})} for t in q["titles"][0].split("|")]
             return SimpleNamespace(data=json.dumps({"query": {"pages": pages}}).encode())
-        name = unquote(at.split("/")[8])
+        name = unquote(at.split("/")[9])
         up = "mythology" in name
         return SimpleNamespace(data=json.dumps({"items": [{"views": 200 if up and n > 11 else 100} for n in range(3 if name == "Hades" else 24)]}).encode())
 
