@@ -1,6 +1,6 @@
 ## 2027-01-01 — MVP11: the system also suggests channels
 
-- Added `scripts/sugerir_canal.py`, `config/canais_ideias.toml` and `sugerir-canal.yml`: once a month, shows widely viewed videos from small channels for each channel idea, in three languages. Raw official numbers, no score and no ranking. It opens no channel.
+- Added `scripts/sugerir_canal.py`, `config/canais_ideias.toml` and `sugerir-canal.yml`: once a month, shows widely viewed videos from small channels for each channel idea, in three languages, as raw official numbers outside the score. Each market (Brazil, United States, Spain and Argentina) gets its own table: ten years of Wikipedia visits by language, with steady, seasonal and one-off demand told apart, plus Google Trends by country, with proposed weights. It opens no channel.
 
 ## 2027-01-01 — MVP11: one daily page, hot topic first
 

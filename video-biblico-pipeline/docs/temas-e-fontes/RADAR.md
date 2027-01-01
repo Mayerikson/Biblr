@@ -97,7 +97,11 @@ Uma vez por mês, no dia 2, `sugerir-canal.yml` procura prova para as ideias de 
 
 - **Quem sugere:** o Claude lê, escolhe e defende um canal na central de aprendizado do AVP, mesmo fora do gosto do Founder. Ideia do Founder passa pela mesma prova.
 - **Comparar países:** o que aparece lá fora e não aparece aqui é hipótese para testar, não certeza. Vale nos dois sentidos.
-- **Limite:** a página não traz nota nem ordem. Dez buscas por idioma não mostram o mercado inteiro, e visualização não é lucro.
+- **Cruzamento com peso, sem YouTube:** tamanho 35, constância 25, tendência 20, outros idiomas 10, em alta hoje 10. Os quatro primeiros vêm de dez anos de visitas da Wikipédia; o último, do Google Trends do país. Pesos em `config/canais_ideias.toml`; são proposta.
+- **Um mercado por vez:** Brasil em português, Estados Unidos em inglês, Espanha e Argentina em espanhol. O Trends e a busca do YouTube são filtrados pelo país; a Wikipédia só separa por idioma.
+- **Tipo de procura:** constante, sazonal (com os meses), vive de picos ou mudando. Copa e pandemia aparecem como picos e não puxam o tamanho.
+- **YouTube ao lado, fora da conta.** A [regra de métricas](https://developers.google.com/youtube/terms/derived-metrics-policy) só permite nota própria depois de aceitar um termo extra, que não foi aceito. A prova pesa na leitura de quem recomenda, não na soma.
+- **Limite:** a conta só compara as ideias da lista entre si, e cada uma é medida por quatro artigos escolhidos à mão. Visita à Wikipédia é interesse no assunto, não em vídeo; idioma não é país; visualização não é lucro.
 - **Não abre canal.** Nenhum abre antes dos números dos quatro vídeos.
 
 ## Modo quente
