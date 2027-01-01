@@ -1,0 +1,222 @@
+{
+ "titulo": "Por que a coruja gira tanto a cabeça?",
+ "tema": "Por que a coruja gira tanto a cabeça?",
+ "jeito": "misterio",
+ "angulo": "",
+ "assistente": true,
+ "lista": "docs/produto/filmagens/coruja.json",
+ "escolhida_por": "Claude, olhando os quadros, 2027-01-01",
+ "fatos": [
+  {
+   "id": 1,
+   "fato": "Algumas corujas giram a cabeça 270 graus, três quartos de volta, para cada lado; é mais que o dobro do que uma pessoa consegue.",
+   "fonte": "Ask Dr. Universe, Washington State University, 30/11/2018",
+   "url": "https://askdruniverse.wsu.edu/2018/11/30/3388/",
+   "trecho": "Meanwhile, some owls can actually turn their heads 270 degrees to the left of the right. That’s more than twice what a human can do.",
+   "confirma": "https://www.livescience.com/26771-how-owls-rotate-heads.html",
+   "lido_em": "2027-01-01"
+  },
+  {
+   "id": 2,
+   "fato": "Os olhos da coruja ficam na frente da cabeça.",
+   "fonte": "Ask Dr. Universe, Washington State University, 30/11/2018",
+   "url": "https://askdruniverse.wsu.edu/2018/11/30/3388/",
+   "trecho": "They also have eyes that are positioned on the front of their heads like a lot of their fellow predators.",
+   "lido_em": "2027-01-01"
+  },
+  {
+   "id": 3,
+   "fato": "A coruja quase não mexe os olhos; por isso precisa girar a cabeça.",
+   "fonte": "Live Science, 31/01/2013, com o autor do estudo da Johns Hopkins",
+   "url": "https://www.livescience.com/26771-how-owls-rotate-heads.html",
+   "trecho": "But unlike humans, who have roughly spherical eyes, owls cannot move them about easily, so they have to rotate their heads.",
+   "confirma": "https://askdruniverse.wsu.edu/2018/11/30/3388/",
+   "lido_em": "2027-01-01"
+  }
+ ],
+ "trechos": [
+  {
+   "passo": "gancho",
+   "fala": "De costas, esta coruja olha direto para você.",
+   "mostrar": "burrowing owl seen from behind turning its face to the camera",
+   "destaque": "costas",
+   "fatos": [],
+   "n_na_lista": 79,
+   "filmagem": "https://pixabay.com/videos/id-154710/",
+   "inicio": 7.1,
+   "ate": 21.5
+  },
+  {
+   "passo": "tamanho",
+   "fala": "Esta outra vira tanto que a cara some.",
+   "mostrar": "snowy owl turning until its face disappears",
+   "destaque": "some",
+   "fatos": [],
+   "n_na_lista": 73,
+   "filmagem": "https://pixabay.com/videos/id-81032/",
+   "inicio": 11.2,
+   "ate": 24.5
+  },
+  {
+   "passo": "como_se_sabe",
+   "fala": "O filhote também: gira até mostrar só a nuca.",
+   "mostrar": "great horned owl fledgling turning its head to the back",
+   "destaque": "nuca",
+   "fatos": [],
+   "n_na_lista": 12,
+   "filmagem": "https://commons.wikimedia.org/wiki/File:Great_horned_owl_(Bubo_virginianus)_fledgling.webm",
+   "inicio": 33.3,
+   "ate": 40.0
+  },
+  {
+   "passo": "como_se_sabe_2",
+   "fala": "E repare nos pés: eles não saem do lugar.",
+   "mostrar": "tawny owl turning its head with still feet",
+   "destaque": "pés",
+   "fatos": [],
+   "n_na_lista": 63,
+   "filmagem": "https://archive.org/details/Flickr-5674769817",
+   "inicio": 1.0,
+   "ate": 14.0
+  },
+  {
+   "passo": "estranho",
+   "fala": "Só a cabeça faz a viagem. O corpo fica.",
+   "mostrar": "snowy owl turning its head away while the body stays",
+   "destaque": "cabeça",
+   "fatos": [],
+   "n_na_lista": 94,
+   "filmagem": "https://pixabay.com/videos/id-50660/",
+   "inicio": 5.6,
+   "ate": 22.5
+  },
+  {
+   "passo": "estranho_2",
+   "fala": "Há corujas que giram três quartos de uma volta.",
+   "mostrar": "eagle-owl turning its head all the way to the back",
+   "destaque": "três quartos",
+   "fatos": [
+    1
+   ],
+   "n_na_lista": 89,
+   "filmagem": "https://pixabay.com/videos/id-80154/",
+   "inicio": 0.3,
+   "ate": 10.5
+  },
+  {
+   "passo": "pista",
+   "fala": "É mais que o dobro do que você consegue.",
+   "mostrar": "Ural owl turning from its back to the camera",
+   "destaque": "dobro",
+   "fatos": [
+    1
+   ],
+   "n_na_lista": 88,
+   "filmagem": "https://pixabay.com/videos/id-80153/",
+   "inicio": 1.8,
+   "ate": 7.4
+  },
+  {
+   "passo": "pergunta",
+   "fala": "Mas por que uma coruja gira tanto a cabeça?",
+   "mostrar": "great grey owl turning its head",
+   "destaque": "por que",
+   "fatos": [],
+   "n_na_lista": 97,
+   "filmagem": "https://pixabay.com/videos/id-49532/",
+   "inicio": 0.1,
+   "ate": 5.8
+  },
+  {
+   "passo": "olhos",
+   "fala": "A pista está nestes olhos enormes, virados para a frente.",
+   "mostrar": "eagle-owl turning to the camera with big orange eyes",
+   "destaque": "olhos enormes",
+   "fatos": [
+    2
+   ],
+   "n_na_lista": 70,
+   "filmagem": "https://pixabay.com/videos/id-18244/",
+   "inicio": 2.0,
+   "ate": 19.5
+  },
+  {
+   "passo": "teste",
+   "fala": "Faça um teste: olhe para o lado com a cabeça parada.",
+   "mostrar": "eagle-owl perched, looking sideways",
+   "destaque": "teste",
+   "fatos": [],
+   "n_na_lista": 102,
+   "filmagem": "https://pixabay.com/videos/id-26934/",
+   "inicio": 0.6,
+   "ate": 7.0,
+   "corte": [
+    0.1,
+    0.05,
+    1,
+    0.95
+   ]
+  },
+  {
+   "passo": "teste_2",
+   "fala": "Deu certo? Foram só os seus olhos que andaram.",
+   "mostrar": "eagle-owl on a branch",
+   "destaque": "seus olhos",
+   "fatos": [],
+   "n_na_lista": 18,
+   "filmagem": "https://commons.wikimedia.org/wiki/File:Eagle_Owl-_chicks_and_adult_bird_-_Uhu-_Jungv%C3%B6gel_und_Elterntier.webm",
+   "inicio": 39.5,
+   "ate": 57.0
+  },
+  {
+   "passo": "resposta",
+   "fala": "Os olhos da coruja quase não se mexem.",
+   "mostrar": "eagle-owl staring with still eyes",
+   "destaque": "quase não se mexem",
+   "fatos": [
+    3
+   ],
+   "n_na_lista": 85,
+   "filmagem": "https://pixabay.com/videos/id-116657/",
+   "inicio": 1.5,
+   "ate": 6.6
+  },
+  {
+   "passo": "explica",
+   "fala": "Para olhar ao lado, ela vira a cabeça inteira.",
+   "mostrar": "eagle-owl blinking and turning its whole head",
+   "destaque": "cabeça inteira",
+   "fatos": [
+    3
+   ],
+   "n_na_lista": 86,
+   "filmagem": "https://pixabay.com/videos/id-80954/",
+   "inicio": 8.3,
+   "ate": 16.5
+  },
+  {
+   "passo": "guardado",
+   "fala": "Então, quando uma coruja girar assim,",
+   "mostrar": "snowy owl turning its head",
+   "destaque": "girar",
+   "fatos": [],
+   "n_na_lista": 78,
+   "filmagem": "https://pixabay.com/videos/id-107839/",
+   "inicio": 8.6,
+   "ate": 19.5
+  },
+  {
+   "passo": "fecho",
+   "fala": "é o olhar dela que está mudando de lugar.",
+   "mostrar": "burrowing owl staring and then turning",
+   "destaque": "olhar",
+   "fatos": [
+    3
+   ],
+   "n_na_lista": 83,
+   "filmagem": "https://pixabay.com/videos/id-80290/",
+   "inicio": 3.9,
+   "ate": 10.0
+  }
+ ]
+}

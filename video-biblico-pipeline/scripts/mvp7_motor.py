@@ -5,6 +5,7 @@
     python scripts/mvp7_motor.py roteiro PASTA                # usa a prévia que estiver na pasta; sem ela, pede --tema
     python scripts/mvp7_motor.py voz PASTA --zonos PASTA_DO_ZONOS3/servers/ggml
     python scripts/mvp7_motor.py buscar PASTA                 # com --um-so, o vídeo inteiro usa um animal só
+    python scripts/mvp7_motor.py lista PASTA --plano docs/mvp7/provas/coruja.json   # folha com filmagens já escolhidas a olho, sem buscar e sem IA
     python scripts/mvp7_motor.py storyboard PASTA             # folha com todas as cenas. O Founder decide se segue
     python scripts/mvp7_motor.py trocar PASTA --cenas "3, 7"  # troca só essas cenas da folha e prova que o resto não mudou
     python scripts/mvp7_motor.py desenhar-troca PASTA         # desenha as que ficaram sem filmagem, se o pedido permitir
@@ -50,7 +51,7 @@ def credits(scenes: list[dict]) -> list[str]:
     out = []
     for scene in scenes:
         if scene["origem"] == "acervo":
-            line = f"{scene['titulo'][:90]} — {scene['autor'] or 'autor não informado'} — {scene['licenca']} — {scene['pagina']}"
+            line = f"Vídeo de {scene['autor'] or 'autor não informado'}, via Pixabay — {scene['licenca']} — {scene['pagina']}" if str(scene.get("id")).startswith("pixabay:") else f"{scene['titulo'][:90]} — {scene['autor'] or 'autor não informado'} — {scene['licenca']} — {scene['pagina']}"
             if line not in out:
                 out.append(line)
     return out
@@ -124,14 +125,14 @@ def assemble(folder: Path) -> dict:
     (out / "relatorio.md").write_text(report(script, voice, scenes, checks), encoding="utf-8")
     write(out / "dossie.json", {"schema": "biblr.dossie.v2", "titulo": script["titulo"], "tema": script["tema"], "gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                                 "video_sha256": hashlib.sha256((out / "video.mp4").read_bytes()).hexdigest(), "roteiro": script, "voz": {k: v for k, v in voice.items() if k != "palavras"},
-                                "cenas": scenes, "trilha": "composta por vbp/motor/montagem.py", "fonte": "Montserrat, OFL", "conferencias": checks, "custo_brl": 0, "assistente": False,
+                                "cenas": scenes, "trilha": "composta por vbp/motor/montagem.py", "fonte": "Montserrat, OFL", "conferencias": checks, "custo_brl": 0, "assistente": bool(script.get("assistente")),
                                 "publicado": False, "nota_do_founder": None})
     return checks
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("etapa", choices=("previa", "ilustrar", "roteiro", "storyboard", "trocar", "desenhar-troca", "provar", "aprovar", "resumo", "voz", "buscar", "montar", "revisar", "criticar"))
+    parser.add_argument("etapa", choices=("previa", "ilustrar", "roteiro", "lista", "storyboard", "trocar", "desenhar-troca", "provar", "aprovar", "resumo", "voz", "buscar", "montar", "revisar", "criticar"))
     parser.add_argument("pasta", type=Path)
     parser.add_argument("--tema", default="")
     parser.add_argument("--jeito", choices=("misterio", "mito", "analogia"), default="misterio", help="jeito de contar a história")
@@ -143,6 +144,7 @@ def main() -> int:
     parser.add_argument("--desde", type=int, default=0, help="hora de início da etapa, em segundos, para medir o tempo")
     parser.add_argument("--execucao", default="", help="número da execução, para as instruções do resumo")
     parser.add_argument("--lacrar", action="store_true", help="guarda o parecer do crítico sem mostrar, até o Founder dar a nota")
+    parser.add_argument("--plano", type=Path, help="roteiro com a filmagem e o segundo de cada fala, só em lista")
     parser.add_argument("--zonos", type=Path)
     parser.add_argument("--um-so", action="store_true", help="um animal só do começo ao fim (por enquanto, gato)")
     args = parser.parse_args()
@@ -170,6 +172,14 @@ def main() -> int:
         write(folder / "previa.json", data)
         previa.folha_previa(data, folder)
         return 0
+    if args.etapa == "lista":
+        from scripts.folha_filmagens import reabrir
+        from vbp.motor import lista, provas
+        if not args.plano:
+            parser.error("--plano é obrigatório")
+        review = lista.fazer(read(args.plano), folder, reabrir)
+        print("\n".join(provas.frase(review)), *review["cenas"], sep="\n")
+        return 0   # folha reprovada também é resposta
     if args.etapa in ("trocar", "desenhar-troca"):
         from vbp.motor import previa, provas, troca
         done = troca.trocar(folder, args.cenas, args.origem, args.pedido, prove=provas.testar) if args.etapa == "trocar" else troca.desenhar(folder)
@@ -236,6 +246,7 @@ def main() -> int:
         else:
             rows = cenas.gather(script, folder / "miniaturas")
         options = cenas.rank(script, rows, folder / "miniaturas", eyes)
+        write(folder / "busca.json", {"falhas": cenas.falhas})
         write(folder / "candidatas.json", options)
         for n, items in enumerate(options, 1):
             print(n, [(o["titulo"][:40], o["tipo"], o["semelhanca"]) for o in items])
@@ -243,6 +254,8 @@ def main() -> int:
         from vbp.motor import cenas, previa, provas
         hook = read(folder / "previa.json")["gancho"] if (folder / "previa.json").is_file() else ""
         board = previa.montar(script, read(folder / "candidatas.json"), folder, cenas.approve, hook, provas.testar)
+        if missing := read(folder / "busca.json")["falhas"] if (folder / "busca.json").is_file() else []:
+            board["avisos"].insert(0, f"BUSCA INCOMPLETA: {len(missing)} falhas. Faltar cena aqui não prova que falte filmagem. " + "; ".join(missing[:4]) + ("; e outras." if len(missing) > 4 else "."))
         write(folder / "storyboard.json", board)
         previa.folha_storyboard(board, folder)
     return 0

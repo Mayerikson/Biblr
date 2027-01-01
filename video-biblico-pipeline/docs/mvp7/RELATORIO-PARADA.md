@@ -1,5 +1,7 @@
 # MVP7: relatório da parada
 
+> **Autorização do Founder em 01/01/2027: religar o motor para um único vídeo de teste, o da coruja.** Motivo: o MVP11 achou 28 filmagens boas, 24 com giro de cabeça ([lista](../produto/filmagens/coruja.json)). Primeira parte: lista, roteiro e folha, sem voz nem vídeo. A segunda parte, um vídeo só, espera ele digitar **PODE SEGUIR**. Com nota menor que 4, não rodar outro: levar a causa e as opções. R$ 0, sem merge e sem publicar. Nada além disso foi liberado; os outros temas da prova continuam parados.
+
 **O Founder mandou parar o motor em 31/12/2026.** A prova pedia dois de três vídeos com nota 4. Saíram zero. O melhor vídeo do motor ficou com 3,5 (gato e polvo).
 
 **Atenção sobre a coruja:** a falta de filmagem **não foi comprovada**. A busca do MVP11 (53039667631) foi cancelada com a ordem de parar, na segunda de 59 buscas, com o Commons ocupado. Nenhum quadro foi olhado. O que existe é a folha do motor (53021102928): 98% de imagem parada. Parte disso é defeito de busca, não falta de acervo.
@@ -24,6 +26,12 @@ O crítico (`critico.py`) serve só de ajudante: não pegou corpo torcido nem br
 3. **Descarte por engano.** O motor ignora o original de 1280x720. Em 30 resultados de "owl", isso tirou 7 com coruja no título. **A PR 466 não conserta isso.**
 4. **IA aberta como juiz.** No MVP11, recusou lava de verdade e aceitou céu azul como pôr do sol.
 5. **Tempo.** O céu vermelho gastou cerca de 7 horas de máquina e a folha da coruja, 97 minutos, sem vídeo. R$ 0. Tokens: NÃO MEDIDO.
+
+## Consertado em 01/01/2027, para o teste da coruja
+
+- **Descarte por engano (3):** o original de 1280x720 entra.
+- **Busca (2):** falha pela metade e miniatura perdida aparecem na folha como "BUSCA INCOMPLETA".
+- **Roteiro antes da imagem (1):** a etapa `lista` parte das filmagens já olhadas. Não busca e não pergunta nada à IA aberta.
 
 ## Para voltar
 

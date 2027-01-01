@@ -2,6 +2,7 @@ name: Motor MVP 7
 
 # Três etapas, e cada uma termina e espera o Founder: prévia do tema, storyboard com todas as cenas e vídeo.
 # Entre a folha e o vídeo, "trocar" muda só as cenas que ele recusou e gera uma folha nova, que precisa de aprovação própria.
+# "lista" substitui prévia e storyboard quando as filmagens já foram escolhidas a olho: não busca, não usa IA e termina na folha.
 # "criticar" confere uma folha ou um vídeo que já existe. Não aprova, não troca e não monta nada.
 # Rodar a etapa seguinte com o número da anterior é o que vale como aprovação. A parte pesada não roda sem ela.
 # Só modelos abertos em máquinas gratuitas. Sem chave, sem custo, sem assistente. Não publica: guarda um rascunho.
@@ -9,11 +10,12 @@ name: Motor MVP 7
 on:
   workflow_dispatch:
     inputs:
-      etapa: {description: "previa: ver o caminho. storyboard: ver todas as cenas. trocar: mudar só as cenas ruins da folha. video: aprovar a folha e produzir. criticar: conferir uma folha ou um vídeo", type: choice, options: [previa, storyboard, trocar, video, criticar], default: previa}
+      etapa: {description: "previa: ver o caminho. storyboard: ver todas as cenas. trocar: mudar só as cenas ruins da folha. lista: folha com filmagens já escolhidas. video: aprovar a folha e produzir. criticar: conferir uma folha ou um vídeo", type: choice, options: [previa, storyboard, trocar, lista, video, criticar], default: previa}
       tema: {description: "Tema do vídeo, em uma frase (só na prévia)", default: "Por que o polvo tem três corações?"}
       origem: {description: "Número da execução anterior (storyboard, trocar, video e criticar)", default: ""}
       cenas: {description: "Números das cenas a trocar, com vírgula. Exemplo: 3, 7, 12 (só em trocar)", default: ""}
       pedido: {description: "Opcional: o que quer ver. Exemplo: 7: pôr do sol no mar, senão desenhar; 13: cortar (só em trocar)", default: ""}
+      plano: {description: "Nome do plano em docs/mvp7/provas, sem .json (só em lista)", default: "coruja"}
       jeito: {description: "Jeito de contar. Mito só quando a fonte cita o erro comum (só na prévia)", type: choice, options: [misterio, mito, analogia], default: misterio}
       angulo: {description: "O seu olhar sobre o tema, em uma frase (opcional, só na prévia)", default: ""}
       um_so: {description: "Um animal só do começo ao fim (por enquanto, gato; só no storyboard)", type: boolean, default: false}
@@ -148,6 +150,40 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: storyboard, path: video-biblico-pipeline/pasta, retention-days: 30}
 
+  lista:
+    name: Folha com a lista pronta
+    if: inputs.etapa == 'lista'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write   # guarda a folha e as filmagens num rascunho, visível apenas a quem tem acesso
+    env: {PLANO: "${{ inputs.plano }}"}
+    steps:
+      - run: echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
+        working-directory: ${{ github.workspace }}
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: |
+          [[ "$PLANO" =~ ^[a-z0-9-]+$ ]] || { echo "::error::Nome de plano inválido."; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q numpy opencv-python-headless Pillow
+      - name: Conferir a licença, baixar e medir
+        env: {PIXABAY_API_KEY: "${{ secrets.PIXABAY_API_KEY }}"}
+        run: python scripts/mvp7_motor.py lista pasta --plano "docs/mvp7/provas/$PLANO.json"
+      - run: |
+          python scripts/mvp7_motor.py resumo pasta --desde "$INICIO" --execucao "$GITHUB_RUN_ID"
+          cat pasta/resumo.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar a folha e as filmagens no rascunho
+        env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          (cd pasta/cenas && zip -q ../filmagens.zip *.mp4)
+          gh release create "lista-$GITHUB_RUN_ID" --draft --title "Folha do motor MVP 7 (lista)" --notes-file pasta/resumo.md pasta/storyboard.png pasta/filmagens.zip
+          rm -rf pasta/filmagens.zip pasta/miniaturas pasta/storyboard.png pasta/cenas/*.mp4   # o anexo é público, e o Pixabay proíbe distribuir o clipe solto
+      - uses: actions/upload-artifact@v4
+        with: {name: storyboard, path: video-biblico-pipeline/pasta, retention-days: 30}
+
   trocar:
     name: Trocar cenas da folha
     if: inputs.etapa == 'trocar'
@@ -223,6 +259,9 @@ jobs:
     if: inputs.etapa == 'video'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write   # só para ler o rascunho com as filmagens, que não pode ser anexo público
     steps:
       - name: Recusar folha que já foi trocada
         working-directory: ${{ github.workspace }}
@@ -241,10 +280,18 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/download-artifact@v5
         with: {name: storyboard, path: video-biblico-pipeline/pasta, run-id: "${{ env.ORIGEM }}", github-token: "${{ github.token }}"}
+      - name: Trazer as filmagens da lista
+        working-directory: ${{ github.workspace }}
+        env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          [ -f video-biblico-pipeline/pasta/lista.json ] || exit 0
+          gh release download "lista-$ORIGEM" -p filmagens.zip -D "$RUNNER_TEMP"
+          unzip -qo "$RUNNER_TEMP/filmagens.zip" -d video-biblico-pipeline/pasta/cenas
       - run: |
           pip install -q numpy opencv-python-headless Pillow
           python scripts/mvp7_motor.py aprovar pasta --por "$GITHUB_ACTOR"
           rm -rf pasta/miniaturas
+          [ ! -f pasta/lista.json ] || rm -f pasta/cenas/*.mp4
       - uses: actions/upload-artifact@v4
         with: {name: roteiro, path: video-biblico-pipeline/pasta, retention-days: 14}
 
@@ -290,6 +337,9 @@ jobs:
     needs: voz
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: write   # só para ler o rascunho com as filmagens, que não pode ser anexo público
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
@@ -299,12 +349,23 @@ jobs:
         with: {name: roteiro, path: video-biblico-pipeline/pasta}
       - uses: actions/download-artifact@v5
         with: {name: voz, path: video-biblico-pipeline/pasta/voz}
+      - name: Trazer as filmagens da lista
+        working-directory: ${{ github.workspace }}
+        env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          [ -f video-biblico-pipeline/pasta/lista.json ] || exit 0
+          gh release download "lista-$ORIGEM" -p filmagens.zip -D "$RUNNER_TEMP"
+          unzip -qo "$RUNNER_TEMP/filmagens.zip" -d video-biblico-pipeline/pasta/cenas
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q numpy opencv-python-headless Pillow soundfile faster-whisper
       - run: |
           python scripts/mvp7_motor.py montar pasta
-          python scripts/ficha_video.py criar pasta/final/video.mp4 projeto=MVP7 metodo="motor do Biblr" idioma=pt-BR estilo_visual="cenas reais e imagens de IA"
+          metodo="motor do Biblr"; estilo="cenas reais e imagens de IA"; extra=()
+          if [ -f pasta/lista.json ]; then
+            metodo="motor do Biblr, com roteiro e cenas escolhidos pelo Claude"; estilo="filmagens reais"; extra=(mudanca_testada="roteiro escrito a partir das filmagens")
+          fi
+          python scripts/ficha_video.py criar pasta/final/video.mp4 projeto=MVP7 metodo="$metodo" idioma=pt-BR estilo_visual="$estilo" "${extra[@]}"
           cat pasta/final/relatorio.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: {name: video, path: video-biblico-pipeline/pasta/final, retention-days: 30}

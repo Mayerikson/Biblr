@@ -334,6 +334,8 @@ def folha_storyboard(board: dict, folder: Path) -> Path:
         page.text(f"{scene['segundos']:.1f} s, começa em {start:.0f} s. {'Filmagem' if scene['tipo'] == 'video' else 'Foto' if scene['tipo'] and not scene.get('gerada') else 'Desenho'}.", 22, color=Folha.SOFT, x=470, width=690)
         if scene["titulo"]:
             page.text("Arquivo: " + scene["titulo"][:90], 17, color=Folha.SOFT, x=470, width=690)
+        if scene.get("olhada_por"):
+            page.text(f"{scene['autor']}, {scene['licenca']}. Movimento: {scene['movimento']}.", 17, color=Folha.SOFT, x=470, width=690)
         for note in scene["avisos"]:
             page.text(note, 22, color=Folha.RED, x=470, width=690)
         start += scene["segundos"]
@@ -344,7 +346,7 @@ def folha_storyboard(board: dict, folder: Path) -> Path:
 
 def resumo(folder: Path, minutes: float, run: str) -> str:
     """Texto da página da execução no GitHub, com as imagens direto do acervo."""
-    show = lambda row, words: f'<img src="{row["miniatura"]}" width="260" alt="{words}">' if row and str(row.get("miniatura") or "").startswith("https://") else "desenho da IA; veja a folha" if row and row.get("gerada") else "sem cena real"
+    show = lambda row, words: f'<img src="{row["miniatura"]}" width="260" alt="{words}">' if row and str(row.get("miniatura") or "").startswith("https://") else "desenho da IA; veja a folha" if row and row.get("gerada") else "filmagem; veja a folha" if row and row.get("tipo") == "video" else "sem cena real"
     if (folder / "storyboard.json").is_file():
         board = json.loads((folder / "storyboard.json").read_text(encoding="utf-8"))
         out = [f"# Storyboard: {board['titulo']}", "", f"{len(board['cenas'])} cenas, cerca de {board['duracao_estimada']:.0f} segundos (estimativa, antes da voz)."]

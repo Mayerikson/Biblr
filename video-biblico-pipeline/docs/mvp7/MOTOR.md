@@ -11,6 +11,7 @@ Um tema entra, um vídeo sai. Sem chave, sem custo e sem assistente. Fluxo: `.gi
 | `previa` | O tema e, se quiser, o ângulo | O que é, para quem, ângulo, gancho e três imagens |
 | `storyboard` | Em *origem*, o número da prévia que você aprovou | Uma folha com miniatura, fala, duração estimada e avisos de cada cena |
 | `trocar` (opcional) | Em *origem*, o número da folha; em *cenas*, os números das cenas ruins, como `3, 7` | A folha nova inteira e o antes e depois. Só as cenas pedidas podem mudar |
+| `lista` (no lugar de `previa` e `storyboard`) | Em *plano*, o nome do arquivo em `docs/mvp7/provas/` | A folha com filmagens escolhidas a olho. Sem busca e sem IA |
 | `video` | Em *origem*, o número da última folha que você aprovou | O vídeo, em rascunho |
 | `criticar` (opcional) | Em *origem*, o número de uma folha ou de um vídeo | PASSOU, NÃO PASSOU ou NÃO CONSEGUI CONFERIR, com a cena, o motivo e o que fazer |
 
@@ -19,6 +20,8 @@ Rodar a etapa seguinte é a sua aprovação. Para recusar, basta não continuar.
 **A folha confere os arquivos de verdade** (`vbp/motor/provas.py`): baixa cada filmagem, com folga para a voz, e passa pelas conferências da produção: corte, tamanho, tremido, movimento, texto, pessoa e assunto. No alto aparece PODE IR PARA O VÍDEO ou AINDA NÃO PODE, com a imagem parada medida. Cena recusada fica marcada e precisa da etapa `trocar`; para a IA desenhar, escreva no pedido `13: desenhar`. A etapa `video` usa exatamente os arquivos guardados na folha, conferidos por SHA-256, e para antes da voz se um faltar, mudar ou estourar um limite. Folha feita antes desta mudança é recusada: rode `trocar` para gerar outra.
 
 O movimento é medido, mas o tempo de cada cena ainda é estimado até a voz existir. Por isso a folha avisa quando está perto do limite, e o revisor confere de novo antes da montagem.
+
+**Lista pronta** (`vbp/motor/lista.py`): o plano traz fala, filmagem e segundo de início. O programa reabre cada página, para se a licença mudou, baixa o trecho e mede. Aceita domínio público, CC0, CC BY e a [licença do Pixabay](https://pixabay.com/service/license-summary/), lida em 01/01/2027: permite uso comercial numa obra nova, não exige crédito e **proíbe distribuir o clipe solto**. Por isso as filmagens ficam só no rascunho, nunca no anexo público. Autor e link vão para os créditos mesmo assim.
 
 **Trocar cenas** (`vbp/motor/troca.py`): olha primeiro o que já foi baixado, em todos os quadros guardados, e recusa imagem escura, barra preta, outro astro e lugar repetido. Se nada servir, faz uma busca curta só para aquela cena. Sem opção boa, a cena antiga fica e a folha avisa. O código compara cada cena antes e depois por SHA-256 e para se outra tiver mudado. A folha antiga deixa de valer: `video` com o número dela é recusado e informa qual vale.
 

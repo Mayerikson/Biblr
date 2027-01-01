@@ -2,6 +2,8 @@
 
 > **MOTOR PARADO pelo Founder em 31/12/2026.** Não rodar nem continuar tarefa daqui sem decisão nova. [Relatório da parada](RELATORIO-PARADA.md).
 
+> **Autorização do Founder em 01/01/2027: religar o motor para um único vídeo de teste, o da coruja.** Motivo: o MVP11 achou 28 filmagens boas, 24 com giro de cabeça ([lista](../produto/filmagens/coruja.json)). Primeira parte: lista, roteiro e folha, sem voz nem vídeo. A segunda parte, um vídeo só, espera ele digitar **PODE SEGUIR**. Com nota menor que 4, não rodar outro: levar a causa e as opções. R$ 0, sem merge e sem publicar. Nada além disso foi liberado; os outros temas da prova continuam parados.
+
 **Leia antes de qualquer tarefa do MVP 7.** O [escopo](MVP7-PRODUCT-SCOPE.md) diz o que o produto será. Esta página diz o que fazer agora, em que ordem e quando parar. Auditoria feita em 30/12/2026 sobre a `main` em `72eeaa4c`; não refaça, só atualize o que mudou.
 
 > **Desde a FD-042 do AVP, o MVP7 é só o motor.** Radar, pacote, publicação e resultados viraram os MVPs 11, 12 e 13, em [O produto em quatro partes](../produto/README.md). Aqui ficam as tarefas 3 e 4 e, depois da prova, a 7. O MVP7 fecha na tarefa 4.
@@ -49,7 +51,7 @@ O formulário do GitHub Actions serve de botão até a tarefa 4. A tela da etapa
 | Vídeo | Situação |
 | --- | --- |
 | 1. Céu vermelho | **Encerrado: tentativa sem nota 4.** Nenhum vídeo saiu. O revisor barrou duas montagens (52959571761 e 53000383254) por excesso de imagem parada, e uma parou na voz (52998952967). Cerca de 7 h de máquina, R$ 0; tokens não medidos |
-| 2. Coruja | **Parada pelo Founder, sem vídeo.** A folha 53021102928 deu 98% de imagem parada; a contagem de filmagens não terminou |
+| 2. Coruja | **Religada pelo Founder em 01/01/2027, para um vídeo só; à espera do PODE SEGUIR.** Antes: A folha 53021102928 deu 98% de imagem parada; a contagem de filmagens não terminou |
 | 3. Tema a escolher | Não começou |
 
 ## Peças prontas do MVP 4
