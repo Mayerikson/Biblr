@@ -88,12 +88,12 @@ def choose(hot: list[dict], good: list[dict]) -> list[dict]:
 
 
 # ---------------------------------------------------------------- prova em vídeo
-def evidence(opt: dict, themes: list[dict], api, now: datetime, pause: float) -> dict:
+def evidence(opt: dict, themes: list[dict], api, now: datetime, pause: float, linguas=LINGUAS) -> dict:
     """Uma busca por tema e idioma, português de todos antes dos outros. Guarda a ordem e os números do YouTube como vieram."""
     found, videos, owners, stop = [], {}, {}, None
     since = (now - timedelta(days=opt["dias"])).strftime("%Y-%m-%dT00:00:00Z")
     try:
-        for lang, land, _ in LINGUAS:
+        for lang, land, _ in linguas:
             for row in themes:
                 if not row["buscas"].get(lang):
                     continue

@@ -13,9 +13,28 @@ maximo_inscritos = 50000
 # Cruzamento das fontes que permitem nota. Os pesos são PROPOSTA e somam 100; só os resultados dos canais dizem se acertam.
 # O YouTube fica de fora da conta: nota própria pede um aceite de termos que ainda não fizemos. Ele aparece ao lado, como prova.
 [cruzamento]
-pesos = { tamanho = 35, crescendo = 30, paises = 25, em_alta = 10 }
-idiomas = ["pt", "en", "es", "fr", "de", "it", "id", "hi"]       # Wikipédia; idioma não é país
-paises = ["BR", "PT", "US", "GB", "MX", "AR", "ES", "FR", "DE", "IN"]   # Google Trends
+anos = 10                      # pega três Copas e mostra a pandemia como pico, não como procura normal
+pesos = { tamanho = 35, constancia = 25, tendencia = 20, outros = 10, em_alta = 10 }
+idiomas = ["pt", "en", "es", "fr", "de"]                # Wikipédia. Idioma não é país: inglês junta Estados Unidos, Índia e Reino Unido
+
+# Um mercado por canal. A procura de longo prazo vem do idioma; o Google Trends e o YouTube são filtrados pelo país.
+[[cruzamento.mercados]]
+nome = "Brasil, em português"
+idioma = "pt"
+trends = ["BR"]
+youtube = "BR"
+
+[[cruzamento.mercados]]
+nome = "Estados Unidos, em inglês"
+idioma = "en"
+trends = ["US"]
+youtube = "US"
+
+[[cruzamento.mercados]]
+nome = "Espanha e Argentina, em espanhol"
+idioma = "es"
+trends = ["ES", "AR"]
+youtube = "ES"
 
 [[canais]]
 nome = "Histórias calmas para dormir"
@@ -41,7 +60,7 @@ de = "Claude"
 pt = "e se a Terra parasse"
 en = "what if Earth stopped"
 es = "qué pasaría si la Tierra"
-artigos = ["Black hole", "Solar System", "Extinction event", "Supervolcano"]
+artigos = ["Black hole", "Solar System", "Extinction event", "Earth"]
 em_alta = 'nasa|planet|asteroid|eclipse|espacial|space station'
 
 [[canais]]
@@ -86,7 +105,7 @@ de = "Founder"
 pt = "futebol animação"
 en = "football animation"
 es = "fútbol animación"
-artigos = ["FIFA World Cup", "Lionel Messi", "UEFA Champions League", "Cristiano Ronaldo"]
+artigos = ["Association football", "Goalkeeper (association football)", "Offside (association football)", "FIFA World Cup"]
 em_alta = 'football|futebol|f[úu]tbol|fußball|goal|gol |league|copa'
 
 [[canais]]

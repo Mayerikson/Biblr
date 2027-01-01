@@ -41,7 +41,7 @@ class Wiki:
             return SimpleNamespace(data=json.dumps({"query": {"pages": pages}}).encode())
         name = unquote(at.split("/")[9])
         up = "mythology" in name
-        return SimpleNamespace(data=json.dumps({"items": [{"views": 200 if up and n > 11 else 100} for n in range(3 if name == "Hades" else 24)]}).encode())
+        return SimpleNamespace(data=json.dumps({"items": [{"views": 200 if up and n >= 108 else 100} for n in range(3 if name == "Hades" else 120)]}).encode())
 
 
 def rss(land):
@@ -51,24 +51,32 @@ def rss(land):
 
 
 def test_meses_fechados():
-    assert canal.months(date(2027, 1, 1)) == ("2025010100", "2026123100") and canal.months(date(2027, 3, 9)) == ("2025030100", "2027022800")
+    assert canal.months(date(2027, 1, 1), 10) == ("2017010100", "2026123100") and canal.months(date(2027, 3, 9), 10) == ("2017030100", "2027022800")
 
 
-def test_cruza_com_peso_sem_youtube_e_falta_nao_vira_zero():
-    _, rows, rule = canal.config()
-    wiki, failed = canal.wikipedia(Wiki(), rows, rule["idiomas"], date(2027, 1, 1))
-    got = canal.cross(rows, rule["pesos"], wiki, canal.hot(rows, rule["paises"], rss))
-    by = {r["tema"]: r for r in got}
-    mito = by["Mitologia em desenho"]
-    assert mito["mudanca"] == 100 and mito["sinais"]["crescendo"] == 100 and failed == 0 and "de" not in mito["por_idioma"]
-    assert by["Futebol em desenho"]["alta"] == {"BR": 1} and by["Futebol em desenho"]["sinais"]["em_alta"] == 100
-    sem = canal.cross(rows, rule["pesos"], wiki, None)
-    assert all(r["conhecido"] == 90 and "em_alta" not in r["sinais"] for r in sem)
+def test_separa_constante_sazonal_pico_e_mudanca():
+    flat = [100] * 120
+    natal = [300 if n % 12 == 11 else 100 for n in range(120)]
+    copa = [900 if n in (17, 18, 70, 71, 113, 114) else 100 for n in range(120)]
+    pandemia = [5000 if n in (38, 39) else 100 for n in range(120)]
+    caiu = [100] * 108 + [50] * 12
+    got = {k: canal.shape(v, 0) for k, v in {"flat": flat, "natal": natal, "copa": copa, "pandemia": pandemia, "caiu": caiu}.items()}
+    assert {k: v["tipo"] for k, v in got.items()} == {"flat": "constante", "natal": "sazonal", "copa": "vive de picos", "pandemia": "constante", "caiu": "mudando"}
+    assert got["natal"]["meses"] == ["dez"] and got["pandemia"]["picos"] == [38, 39] and got["pandemia"]["normal"] == 100 and got["copa"]["constancia"] < got["flat"]["constancia"]
+    assert canal.shape(natal, 2)["meses"] == ["fev"]           # a janela pode começar em março
+
+
+def test_cada_mercado_usa_o_seu_pais_e_falta_nao_vira_zero():
+    data = canal.run(NOW, canal.yt.Api(KEY, 36, 80, fake()), 0, Wiki(), rss)
+    br, us, _ = [{r["tema"]: r for r in m["conta"]} for m in data["mercados"]]
+    assert br["Mitologia em desenho"]["forma"]["tendencia"] == 100 and br["Mitologia em desenho"]["sinais"]["tendencia"] == 100 and data["falhas"] == 0
+    assert br["Futebol em desenho"]["sinais"]["em_alta"] == 100 and all("em_alta" not in r["sinais"] and r["conhecido"] == 90 for r in us.values())
+    assert "não respondeu" in canal.page(data)
 
 
 def test_wikipedia_fora_do_ar_fica_sem_dado():
     data = canal.run(NOW, canal.yt.Api(KEY, 36, 80, fake()), 0, Wiki(cai="wikimedia.org"), rss)
-    assert all(r["conhecido"] == 10 and r["visitas_mes"] is None for r in data["cruzamento"]) and "não respondeu" in canal.page(data)
+    assert all(r["conhecido"] == 10 and r["forma"] is None for r in data["mercados"][0]["conta"]) and "sem dado" in canal.page(data)
 
 
 def test_mostra_so_video_visto_em_canal_pequeno_e_do_assunto():
