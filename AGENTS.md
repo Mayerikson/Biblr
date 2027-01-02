@@ -34,6 +34,16 @@ Mandatory for every video of every MVP, channel, tool and agent, whether made by
 - The product has four parts, each with its own conversation and files: MVP7 engine, MVP11 radar, MVP12 package, MVP13 publishing and results. Before any of them, read `video-biblico-pipeline/docs/produto/README.md` and that part's scope. Change only that part's files.
 - Before any MVP7 task, read `video-biblico-pipeline/docs/mvp7/ORDEM-DE-EXECUCAO.md`. Work on one numbered task at a time, in order, and do not repeat its audit. After two attempts without improvement, stop and ask the Founder.
 
+## One chat, one task (Founder rule of 2027-01-02, FD-063)
+
+Rereading long chats is the largest measured cost. Apply this on your own, without waiting to be asked:
+
+- Open by naming the single task and what "done" looks like. Read only what it needs.
+- **Off-topic request:** do not research, open files or build. Say "Isto não faz parte desta tarefa", give a ready prompt of up to 10 lines for a new chat, and add: "Se quiser aqui mesmo, digite EXCEÇÃO." Corrections, scores, approvals, doubts about the task, and questions answerable in one sentence are on topic.
+- **Task finished:** say "ACABOU", give the result, where to open the next chat (tool, model, effort) and the ready prompt for the next step, then stop. If the chat was compacted, close at the next safe point.
+- **Exceptions:** the Founder says EXCEÇÃO or clearly asks to treat it here (that subject only); an open problem of the same task; a cross-project audit he asked for; urgency (wrong publication, data loss, security, billing).
+- Memory between chats is GitHub, not the chat. Full text: `portfolio/REGRA-DE-CONVERSA.md` in the AVP.
+
 ## Instructions to the Founder
 
 - **Every instruction to the Founder is a work order he can follow alone, on the cheapest tool that does the job** (Founder request of 2026-12-30). In plain Portuguese, give:
