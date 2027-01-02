@@ -179,7 +179,7 @@ Passo a passo do Founder, com chaves, vencimento e como desligar: [CONECTAR-O-CA
 | --- | --- | --- |
 | `preparar-envio.yml` | AVP, privado | Com a nota na `main`, roda `scripts/postar.py` sem IA, guarda a página na ramificação `conferencia/CODIGO` e chama o botão só com o código |
 | `enviar-video.yml` | Biblr, público | Confere a trava, mostra o link, espera o Approve, refaz o pacote, compara e envia |
-| `numeros-do-canal.yml` | AVP, privado | Lê 7 e 28 dias, só leitura, às terças e sextas, e guarda num rascunho do AVP. Precisa da variável `NUMEROS_DO_CANAL` |
+| `numeros-do-canal.yml` | AVP, privado | Lê 7 e 28 dias, só leitura, às terças e sextas, e guarda num rascunho do AVP. Lê também a curva de retenção e escreve ali o remédio do próximo vídeo (`REMEDIO: n`), que o `scripts/proximo_video.py` do AVP usa. Só testado com números inventados. Precisa da variável `NUMEROS_DO_CANAL` |
 | `scripts/automatico.py`, `vbp/envio.py`, `scripts/numeros.py` | Aqui | O código das três. Só biblioteca padrão fala com a rede |
 
 **Regras que o código garante**

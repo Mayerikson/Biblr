@@ -436,8 +436,11 @@ def canal_de_mentira(metodo, url, cabecalhos, corpo=None, limite=60):
     elif "/playlistItems" in url:
         data = {"items": [{"contentDetails": {"videoId": v}} for v in ("velho", "novo", "oculto")]}
     elif "/videos" in url:
-        data = {"items": [{"id": i, "snippet": {"title": f"{i} | x", "publishedAt": d}, "status": {"privacyStatus": p}}
+        data = {"items": [{"id": i, "snippet": {"title": f"{i} | x", "publishedAt": d}, "status": {"privacyStatus": p}, "contentDetails": {"duration": "PT1M"}}
                           for i, d, p in (("velho", "2027-01-05T13:00:00Z", "public"), ("novo", "2027-01-18T13:00:00Z", "public"), ("oculto", "2027-01-05T13:00:00Z", "private"))]}
+    elif "elapsedVideoTimeRatio" in url:
+        assert "velho" in url and "audienceWatchRatio" in url
+        data = {"rows": [[p / 100, 1 if p < 10 else .5] for p in range(1, 101)]}
     else:
         assert "startDate=2027-01-05&endDate=2027-01-11" in url and "velho" in url
         data = {"columnHeaders": [{"name": "views"}, {"name": "averageViewPercentage"}], "rows": [[120, 61.25]]}
@@ -450,6 +453,50 @@ def test_numeros_so_de_janela_fechada_e_desconhecido_nao_vira_zero():
     assert data["videos"][0]["7d"]["views"] == 120 and data["videos"][0]["7d"]["likes"] is None and data["videos"][0]["28d"] is None
     body = numeros.texto(data, AGORA)
     assert "| velho / x | 120 | não informado | 61,2 |" in body and "Ainda não fechou: 2" in body
+    assert "\nREMEDIO: 2\n" in body and "até os 10 segundos. Visto em: velho / x" in body
+
+
+def curva(*pontos):
+    """Liga os pontos (parte do vídeo, quanto assiste) com retas."""
+    out = []
+    for p in range(1, 101):
+        (a, x), (b, y) = next((i, f) for i, f in zip(pontos, pontos[1:]) if i[0] <= p / 100 <= f[0])
+        out.append((p / 100, x + (y - x) * (p / 100 - a) / (b - a)))
+    return out
+
+
+@pytest.mark.parametrize("pontos, dura, esperado", [
+    ([(0, 1), (.1, .5), (1, .4)], 60, 2),
+    ([(0, 1), (.16, .8), (.5, .4), (1, .35)], 60, 3),
+    ([(0, 1), (.1, .8), (.6, .75), (.62, .5), (1, .45)], 300, 4),
+    ([(0, 1), (.03, .8), (1, .1)], 355, 5),
+    ([(0, 1), (.2, .85), (.86, .7), (.94, .4), (1, .35)], 60, 6),
+    ([(0, 1), (.2, .85), (1, .6)], 60, 8),
+    ([(0, 1), (1, .8)], 20, 8),
+])
+def test_cada_queda_leva_ao_remedio_da_tabela(pontos, dura, esperado):
+    numero, onde = numeros.sintoma(curva(*pontos), dura)
+    assert numero == esperado and (onde is not None) == (esperado == 4)
+    assert esperado in numeros.SINTOMAS
+
+
+def test_remedio_pede_numeros_e_fica_com_o_mais_comum():
+    assert numeros.remedio([{"titulo": "a", "publicado": 1}])["numero"] == numeros.PADRAO
+    v = [{"titulo": str(i), "publicado": i, "sintoma": (s, None)} for i, s in enumerate((5, 5, 5, 3, 3, 2))]
+    assert numeros.remedio(v)["numero"] == 3      # só os três últimos contam
+    assert numeros.remedio(v[:1] + v[-1:])["numero"] == 2      # empate: o mais novo
+
+
+def test_sem_curva_os_outros_numeros_continuam():
+    def sem(metodo, url, *resto, **k):
+        return (400, {}, b"{}") if "elapsedVideoTimeRatio" in url else canal_de_mentira(metodo, url, *resto, **k)
+    body = numeros.texto(numeros.ler(sem, "k", datetime(2027, 1, 20).date()), AGORA)
+    assert "| velho / x | 120 |" in body and "REMEDIO: 2" in body and "não entregou a curva" in body
+
+
+@pytest.mark.parametrize("iso, total", [("PT59S", 59), ("PT5M55S", 355), ("PT1H2M", 3720), ("", 0)])
+def test_duracao_do_youtube(iso, total):
+    assert numeros.segundos(iso) == total
 
 
 def test_numeros_nao_ficam_em_repositorio_publico():
