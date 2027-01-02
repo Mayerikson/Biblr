@@ -16,6 +16,10 @@ Preserve Biblr's roadmap, code, evidence and current project state. Proceed only
 
 Urgent production incidents, data loss/corruption, security incidents or immediate legal/compliance risks must be escalated.
 
+## Say what is about to expire
+
+Before any task, run `python scripts/prazos.py` in the AVP and open your first reply with any deadline it shows. The Founder does not keep dates in his head. If you cannot open the AVP, say so and go on.
+
 ## Any request for a video starts with the numbers
 
 When the Founder asks for a video, in any words, first run `python scripts/proximo_video.py` in the AVP and follow what it prints: the channel's numbers already chose the remedy for this script. Never ask him for a recipe, a letter or a text to paste. If you cannot open the AVP, say so and stop.
