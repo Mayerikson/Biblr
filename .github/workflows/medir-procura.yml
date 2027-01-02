@@ -1,0 +1,29 @@
+name: Medir a procura das perguntas
+
+# Dez anos de visitas da Wikipédia (CC0), um pedido por segundo. Sem chave, sem IA. Roda quando o estoque do calendário acaba.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["lab/medir-procura**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medir-procura
+  cancel-in-progress: false
+
+jobs:
+  medir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - working-directory: video-biblico-pipeline
+        run: |
+          python scripts/calendario.py --medir --confirm-network

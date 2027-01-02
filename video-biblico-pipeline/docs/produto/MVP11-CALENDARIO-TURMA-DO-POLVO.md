@@ -2,6 +2,8 @@
 
 Pedido do Founder em 31/12/2026, entrega BIBLR-MVP7-PRODUCT-001. Crianças de 6 a 9 anos, vídeo em 3D, apresentador Oito. Polvo e Lua já estão prontos e não entram na conta.
 
+**As datas estão no [calendário](CALENDARIO-TURMA-DO-POLVO.md).** Aqui ficam as fichas de fatos e a ordem aprovada em 31/12/2026, antes de medirmos a procura.
+
 **Este arquivo não é roteiro e não autoriza produzir nada.** O vídeo 3 exige autorização nova do Founder.
 
 ## Ordem aprovada

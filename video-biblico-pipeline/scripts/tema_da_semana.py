@@ -79,6 +79,15 @@ def ideas(data: dict, past: dict) -> list[dict]:
     return rows
 
 
+def queue(canal: str, past: dict) -> list[dict]:
+    """A fila do calendário do canal: perguntas com procura medida em dez anos. Vem antes das ideias soltas do Radar 2."""
+    path = ROOT / "config" / "calendario.toml"
+    rows = tomllib.loads(path.read_text(encoding="utf-8")).get(canal, {}).get("fila", []) if path.is_file() else []
+    out = set(past["feitos"] + past["vetados"])
+    return [{"tema": r["pergunta"], "origem": "calendário", "porque": "procura parecida o ano todo, em dez anos", "cuidado": r.get("cuidado"), "recomendado": True,
+             "buscas": {"pt": r["pergunta"].rstrip("?"), "en": r["en"], "es": r["es"]}} for r in rows if r["tipo"] == "constante" and not r.get("feito") and r["pergunta"] not in out][:3]
+
+
 def choose(hot: list[dict], good: list[dict]) -> list[dict]:
     """Quente na frente. A RESERVA é sempre uma ideia que não envelhece."""
     good = [g for g in good if g["recomendado"]]
@@ -162,7 +171,7 @@ def page(data: dict) -> str:
     out = [f"# {data['nome']}: tema da semana de {data['data']}", ""]
     out += [line for warn in data["avisos"] for line in (f"> **ATENÇÃO:** {warn}", "")]
     for row in data["escolha"]:
-        out += [f"## {row['papel']}: {esc(row['tema'])}", "", f"**{ {'em alta': 'Quente, em alta hoje', 'época': 'Quente, da época', 'ideia': 'Ideia do Radar 2'}[row['origem']]}.** {esc(row['porque'])}.", ""]
+        out += [f"## {row['papel']}: {esc(row['tema'])}", "", f"**{ {'em alta': 'Quente, em alta hoje', 'época': 'Quente, da época', 'calendário': 'Do calendário', 'ideia': 'Ideia do Radar 2'}[row['origem']]}.** {esc(row['porque'])}.", ""]
         if row.get("cuidado"):
             out += [f"**Cuidado:** {esc(row['cuidado'])}.", ""]
         if row.get("prova"):
@@ -172,7 +181,7 @@ def page(data: dict) -> str:
     out += ["## Os outros temas olhados", ""]
     for row in rest:
         out += [f"### {esc(row['tema'])}", "", *proof(data, row["tema"])]
-    return "\n".join([*out, "---", "", "**Como a ordem foi feita:** o que está em alta hoje e serve ao canal, depois a época com prazo mais curto, depois as ideias do Radar 2. A prova em vídeo **não mudou a ordem**: leia e troque se ela mostrar tema melhor.", "",
+    return "\n".join([*out, "---", "", "**Como a ordem foi feita:** o que está em alta hoje e serve ao canal, depois a época com prazo mais curto, depois a fila do calendário e as ideias do Radar 2. A prova em vídeo **não mudou a ordem**: leia e troque se ela mostrar tema melhor.", "",
                       f"Prova: fonte YouTube, lida em {data['data']}. **Apagar até {data['apagar_ate']}.** Só aparecem vídeos com {dots(opt['minimo_visualizacoes'])} visualizações ou mais, em canais com até {dots(opt['maximo_inscritos'])} inscritos, "
                       f"dos últimos {opt['dias'] // 365} anos, na ordem do YouTube. O título precisa ter palavra da busca, mas ainda pode vir vídeo de outro assunto. Visualização não prova a causa, e anúncio pago não aparece. Fatos não conferidos.", "",
                       f"Em alta hoje: {data['em_alta']}. Sem IA, R$ 0. [Termos do YouTube](https://www.youtube.com/t/terms).", ""])
@@ -182,7 +191,9 @@ def run(canal: str, hot_page: dict | None, radar_page: dict, past: dict, now: da
     cfg, rows = config(canal)
     today = now.astimezone(ZoneInfo("America/Sao_Paulo")).date()
     rising, state = trending(hot_page, today)
-    hot, good = rising + seasons(cfg, rows, today), ideas(radar_page, past)
+    hot, good = rising + seasons(cfg, rows, today), queue(canal, past)
+    good += [g for g in ideas(radar_page, past) if g["tema"] not in {q["tema"] for q in good}]
+    good = good[:10]          # a cota de buscas do dia cobre dez ideias e três épocas
     picked = choose(hot, good)
     themes = [*picked, *[t for t in [*hot, *good] if t["tema"] not in {p["tema"] for p in picked}]]
     warns = []

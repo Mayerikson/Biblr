@@ -6,6 +6,7 @@ poucas = 3              # avisa quando restarem menos épocas à frente
 [turma-do-polvo]
 epocas = [
   { nome = "Eclipse do Sol em boa parte do Brasil", avisar = 2026-12-23, limite = 2027-02-06, tema = "Por que o Sol some no meio do dia?", en = "solar eclipse for kids", es = "eclipse solar para niños", pt = "eclipse solar para crianças", cuidado = "Dizer, na fala e na tela, que não se olha para o Sol sem proteção própria. Publicar alguns dias antes" },
+  { nome = "Carnaval", avisar = 2027-01-15, limite = 2027-02-09, tema = "Por que o tambor faz a barriga tremer?", en = "how do drums make sound for kids", es = "cómo suena el tambor para niños", pt = "como o som do tambor funciona para crianças", cuidado = "Sem fantasia de marca, escola de samba real ou música de outra pessoa" },
   { nome = "Volta às aulas", avisar = 2027-01-08, limite = 2027-02-15, tema = "Por que dá tanto sono de manhã?", pt = "por que sentimos sono para crianças", en = "why do we sleep for kids", es = "por qué dormimos para niños", cuidado = "O dia muda por estado e escola" },
   { nome = "Verão e praia", avisar = 2026-12-21, limite = 2027-02-28, tema = "Por que a areia da praia queima o pé e a água não?", pt = "por que a areia esquenta para crianças", en = "why is sand hot for kids", es = "por qué la arena quema para niños" },
   { nome = "Dia da Água", avisar = 2027-02-20, limite = 2027-03-22, tema = "De onde vem a água da torneira?", pt = "de onde vem a água da torneira para crianças", en = "where does tap water come from for kids", es = "de dónde viene el agua para niños" },

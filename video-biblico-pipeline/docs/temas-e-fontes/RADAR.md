@@ -91,6 +91,15 @@ Uma página só, trocada todo dia às 8h43: **FAZER, TESTAR e RESERVA**. Decisã
 - **Publicou uma época:** escrever `feito = true` nela. Ideia do Radar 2: `feito` no botão dele.
 - **Limites:** `preparo_dias` é suposição. A busca lê 50 vídeos por idioma e ainda traz assunto vizinho. Gasta até 40 das 100 buscas diárias.
 
+## Calendário
+
+[O calendário da Turma do Polvo](../produto/CALENDARIO-TURMA-DO-POLVO.md) junta tudo em datas. Ordem: **quente confirmado, época com prazo, pergunta do mês certo, pergunta constante.** Duas constantes ficam na reserva. Quando um quente entra, o tema daquela data vai para a próxima livre.
+
+- **Fila:** `config/calendario.toml`. O tema da semana usa as três primeiras constantes, antes das ideias soltas do Radar 2.
+- **Horário:** vem do estudo em `config/horarios.toml`, pela duração do vídeo. Mudou o estudo, muda a página.
+- **Tipo de procura:** `medir-procura.yml` lê dez anos de Wikipédia de cada pergunta. A Wikipédia inteira perde visitas, então o que vale é ir melhor ou pior que as outras perguntas.
+- **Limite:** planeja, não produz nem publica. Ainda não lê os números dos vídeos sozinho: a ordem muda à mão, pela central de aprendizado do AVP.
+
 ## Sugerir canal
 
 Uma vez por mês, no dia 2, `sugerir-canal.yml` procura prova para as ideias de `config/canais_ideias.toml`: vídeo do último ano, muito visto, em canal pequeno, em português, inglês e espanhol. A página fica no rascunho "Sugerir canal", das Releases.

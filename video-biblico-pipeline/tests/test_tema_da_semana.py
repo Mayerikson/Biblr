@@ -47,12 +47,25 @@ def rodar(quente=None, past=VAZIO, now=NOW, get=None, canal="turma-do-polvo", **
     return tema.run(canal, quente, radar(**extra), past, now, tema.yt.Api(KEY, 40, 80, get) if get else None, 0)
 
 
-def test_em_alta_vem_antes_da_epoca_e_a_reserva_e_ideia():
+@pytest.fixture
+def sem_fila(monkeypatch):
+    monkeypatch.setattr(tema, "queue", lambda canal, past: [])
+
+
+def test_fila_do_calendario_vem_antes_das_ideias_soltas_e_obedece_ao_veto():
+    fila = [q["tema"] for q in tema.queue("turma-do-polvo", VAZIO)]
+    data = rodar(now=datetime(2027, 4, 20, 12, tzinfo=timezone.utc), data="2027-04-19")
+    assert [r["tema"] for r in data["escolha"]] == fila and len(fila) == 3 and "calendário" in tema.page(data).lower()
+    assert fila[0] not in [q["tema"] for q in tema.queue("turma-do-polvo", {**VAZIO, "vetados": fila[:1]})] and tema.queue("outro", VAZIO) == []
+    assert len([t for t in data["temas"] if t["origem"] != "época"]) <= 10
+
+
+def test_em_alta_vem_antes_da_epoca_e_a_reserva_e_ideia(sem_fila):
     got = [(r["papel"], r["origem"], r["tema"]) for r in rodar(alta("Baleia na praia"))["escolha"]]
     assert got == [("FAZER", "em alta", "Baleia na praia"), ("TESTAR", "época", "Por que o Sol some no meio do dia?"), ("RESERVA", "ideia", "Ideia 1?")]
 
 
-def test_sem_nada_quente_entram_as_ideias_recomendadas():
+def test_sem_nada_quente_entram_as_ideias_recomendadas(sem_fila):
     data = rodar(alta(), now=datetime(2027, 4, 20, 12, tzinfo=timezone.utc), data="2027-04-19")
     assert [r["tema"] for r in data["escolha"]] == ["Ideia 1?", "Ideia 2?", "Ideia 3?"]      # a de modelo nunca é recomendada
 
@@ -75,7 +88,7 @@ def test_epoca_abre_no_aviso_e_fecha_sem_tempo_de_fazer():
     assert [opened(9), opened(10), opened(15), opened(16)] == [False, True, True, False] and not opened(12, feito=True)
 
 
-def test_feito_e_vetado_saem():
+def test_feito_e_vetado_saem(sem_fila):
     data = rodar(past={**VAZIO, "feitos": ["Ideia 1?"], "vetados": ["Ideia 2?"]})
     assert data["escolha"][-1]["tema"] == "Ideia 3?" and not {"Ideia 1?", "Ideia 2?"} & {t["tema"] for t in data["temas"]}
 

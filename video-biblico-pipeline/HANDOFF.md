@@ -1,3 +1,7 @@
+## 01/01/2027 — MVP11: calendário que liga tema, época, horário e reserva
+
+BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. `scripts/calendario.py` planeja 13 semanas com reserva de dois temas ([guia](docs/temas-e-fontes/RADAR.md#calendário)). Procura de 118 artigos medida em dez anos, execução 53219356380. Não produz nem publica; o quinto vídeo espera os números dos quatro. Próxima ação: o Founder veta ou troca temas.
+
 ## 01/01/2027 — MVP11: o sistema também sugere canal
 
 BIBLR-MVP7-PRODUCT-001 · IN-SCOPE, pedido direto do Founder · R$0. `scripts/sugerir_canal.py` busca, uma vez por mês, prova em vídeo para ideias de canal em três idiomas ([guia](docs/temas-e-fontes/RADAR.md#sugerir-canal)). O parecer e a defesa ficam na central do AVP. Não abre canal. Próxima ação: o Founder lê a sugestão; nenhum canal abre antes dos números dos quatro vídeos.

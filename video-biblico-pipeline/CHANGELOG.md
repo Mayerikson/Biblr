@@ -1,3 +1,7 @@
+## 2027-01-01 — MVP11: channel calendar
+
+- Added `scripts/calendario.py`, `config/calendario.toml` and `medir-procura.yml`: thirteen planned weeks, deadline moments first, then seasonal and steady questions, plus a two-topic reserve. The daily topic page reads the same queue. Plans only; no production or publishing.
+
 ## 2027-01-01 — MVP11: the system also suggests channels
 
 - Added `scripts/sugerir_canal.py`, `config/canais_ideias.toml` and `sugerir-canal.yml`: once a month, shows widely viewed videos from small channels for each channel idea, in three languages, as raw official numbers outside the score. Each market (Brazil, United States, Spain and Argentina) gets its own table: ten years of Wikipedia visits by language, with steady, seasonal and one-off demand told apart, plus Google Trends by country, with proposed weights. It opens no channel.
