@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -21,6 +22,7 @@ from pathlib import Path
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 MODELO = "gemini-3.8-flash"
 MAX_VIDEOS = 4
+ESPERAS = (20, 60)      # servidor cheio (500, 503 ou 504): tenta mais duas vezes
 LINK = re.compile(r"https://(?:www\.youtube\.com/(?:watch\?v=|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})(?:[?&][\w=&.%-]*)?")
 MOTIVOS = {400: "o Gemini não aceitou o pedido", 401: "chave recusada", 403: "chave sem permissão", 404: "modelo não encontrado", 429: "sem crédito ou limite do dia atingido"}
 PEDIDO = """Assista ao vídeo inteiro e explique, em português simples, COMO ele foi montado. Quero aprender a estrutura, não o texto.
@@ -42,15 +44,18 @@ class Parou(Exception):
     pass
 
 
-def enviar(corpo: dict, chave: str) -> dict:
+def enviar(corpo: dict, chave: str, abrir=urllib.request.urlopen, dormir=time.sleep) -> dict:
     pedido = urllib.request.Request(URL, json.dumps(corpo).encode(), {"Content-Type": "application/json", "x-goog-api-key": chave})
-    try:
-        with urllib.request.urlopen(pedido, timeout=300) as r:
-            return json.loads(r.read(5_000_000))
-    except urllib.error.HTTPError as erro:      # o texto do erro pode trazer dado da conta: só o motivo sai
-        raise Parou(f"{MOTIVOS.get(erro.code, 'erro do Gemini')} ({erro.code})") from None
-    except (OSError, ValueError):
-        raise Parou("sem resposta do Gemini") from None
+    for espera in (*ESPERAS, None):
+        try:
+            with abrir(pedido, timeout=150) as r:
+                return json.loads(r.read(5_000_000))
+        except urllib.error.HTTPError as erro:      # o texto do erro pode trazer dado da conta: só o motivo sai
+            if erro.code not in (500, 503, 504) or espera is None:
+                raise Parou(f"{MOTIVOS.get(erro.code, 'servidor do Gemini cheio')} ({erro.code})") from None
+            dormir(espera)
+        except (OSError, ValueError):
+            raise Parou("sem resposta do Gemini") from None
 
 
 def assistir(codigo: str, chave: str, enviar=enviar) -> str:

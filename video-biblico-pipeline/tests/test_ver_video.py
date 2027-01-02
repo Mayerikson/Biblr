@@ -1,4 +1,6 @@
 import importlib.util
+import io
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -30,6 +32,24 @@ def test_recusa_link_estranho_ou_demais(links):
 def test_falha_em_um_video_aparece_na_pagina():
     texto, falhas = v.pagina([LINK], "k", lambda *a: {"steps": []})
     assert falhas == 1 and "PAROU" in texto
+
+
+@pytest.mark.parametrize("codigos,vezes,passa", [([503], 2, True), ([503] * 3, 3, False), ([403], 1, False)])
+def test_servidor_cheio_tenta_de_novo_e_chave_ruim_nao(codigos, vezes, passa):
+    chamadas, fila = [], list(codigos)
+
+    def abrir(pedido, timeout):
+        chamadas.append(1)
+        if fila:
+            raise urllib.error.HTTPError(v.URL, fila.pop(0), "segredo", {}, None)
+        return io.BytesIO(b'{"steps": []}')
+    if passa:
+        assert v.enviar({}, "k", abrir, lambda s: None) == {"steps": []}
+    else:
+        with pytest.raises(v.Parou) as erro:
+            v.enviar({}, "k", abrir, lambda s: None)
+        assert "segredo" not in str(erro.value)
+    assert len(chamadas) == vezes
 
 
 def test_sem_chave_para(monkeypatch, tmp_path, capsys):

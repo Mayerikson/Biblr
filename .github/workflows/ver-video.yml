@@ -9,9 +9,6 @@ on:
         description: De 1 a 4 links do YouTube, separados por espaço
         required: true
         type: string
-  push: # TEMPORÁRIO, só para provar a chave
-    branches: [claude/awesome-lamport-z7lov3]
-    paths: [.github/workflows/ver-video.yml]
 
 permissions: {}
 
@@ -20,7 +17,7 @@ concurrency: {group: ver-video, cancel-in-progress: false}
 jobs:
   ver:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     permissions:
       contents: write # só para o rascunho
     steps:
@@ -30,7 +27,7 @@ jobs:
       - name: Assistir
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          LINKS: ${{ inputs.links || 'https://www.youtube.com/watch?v=Om_MEVf2WoU https://www.youtube.com/watch?v=pzdb7HmeglQ' }}
+          LINKS: ${{ inputs.links }}
         run: |
           set -f
           python3 video-biblico-pipeline/scripts/ver_video.py --saida "$RUNNER_TEMP/ver" $LINKS
