@@ -1,4 +1,4 @@
-"""Agenda no Buffer o Reel de um vídeo que acabou de entrar certo no YouTube. Guia: docs/produto/CONECTAR-O-CANAL.md
+"""Agenda no Buffer, em cada rede ligada, o Reel de um vídeo que acabou de entrar certo no YouTube. Guia: docs/produto/CONECTAR-O-CANAL.md
 
 O Reel é opcional: `reel.mp4` e `reel.txt` na pasta do vídeo. Os dois aparecem na página de conferência, então o mesmo Approve vale
 para eles. Só agenda: aqui não existe postar na hora, editar nem apagar. Uma tentativa por vídeo; na dúvida, não repete.
@@ -17,7 +17,13 @@ ARQUIVOS = "https://uploads.buffer.com/uploads"
 CHAVE = "BUFFER_CHAVE"
 VIDEO, TEXTO = "reel.mp4", "reel.txt"
 DEPOIS = timedelta(minutes=15)      # o vídeo já está público quando o Reel sai
-MAX_TEXTO, MAX_VIDEO = 2200, 100_000_000      # limite da legenda do Instagram; acima disso o Buffer pede envio em partes
+MAX_TEXTO, MAX_VIDEO = 2200, 100_000_000      # limite do Instagram e do TikTok; acima disso o Buffer pede envio em partes
+# rede no Buffer: (nome, o que ela pede no post, tipo de conta em que o Buffer não posta sozinho)
+REDES = {
+    "instagram": ("Instagram", {"type": "reel", "shouldShareToFeed": True, "isAiGenerated": True}, "profile"),
+    "facebook": ("Facebook", {"type": "reel"}, "group"),      # sem campo de aviso de IA: o aviso vai no texto
+    "tiktok": ("TikTok", {"isAiGenerated": True}, ""),
+}
 CONTA = "query { account { organizations { id } } }"
 CANAIS = "query($org: OrganizationId!) { channels(input: {organizationId: $org}) { id service type isDisconnected isLocked isQueuePaused } }"
 CRIAR = """mutation($input: CreatePostInput!) { createPost(input: $input) {
@@ -58,19 +64,32 @@ def _perguntar(pedir: Pedir, chave: str, consulta: str, **variaveis: object) -> 
     return data["data"]
 
 
-def achar_instagram(pedir: Pedir, chave: str) -> tuple[str, str]:
-    """(organização, canal). Com mais de um Instagram, não adivinha."""
-    found = []
+def achar_redes(pedir: Pedir, chave: str) -> tuple[str, dict[str, str], list[str]]:
+    """(organização, {rede: canal}, problemas). Só as redes de `REDES`; com duas contas na mesma rede, não adivinha."""
+    found: dict[str, list[tuple[str, dict]]] = {}
     for org in _perguntar(pedir, chave, CONTA)["account"]["organizations"]:
-        found += [(org["id"], c) for c in _perguntar(pedir, chave, CANAIS, org=org["id"])["channels"] if c["service"] == "instagram"]
-    if len(found) != 1:
-        raise Parou(f"esperava um Instagram no Buffer e achei {len(found)}")
-    org, channel = found[0]
-    if channel["isDisconnected"] or channel["isLocked"] or channel["isQueuePaused"]:
-        raise Parou("o Instagram está desconectado, travado ou pausado no Buffer")
-    if channel["type"] == "profile":
-        raise Parou("o Instagram virou conta pessoal, e o Buffer só posta sozinho em conta profissional")
-    return org, channel["id"]
+        for channel in _perguntar(pedir, chave, CANAIS, org=org["id"])["channels"]:
+            if channel["service"] in REDES:
+                found.setdefault(channel["service"], []).append((org["id"], channel))
+    if len({org for items in found.values() for org, _ in items}) > 1:
+        raise Parou("as contas estão em mais de uma organização do Buffer")
+    good, wrong = {}, []
+    for rede, (nome, _, recusado) in REDES.items():
+        items = found.get(rede, [])
+        if not items:
+            continue      # rede que não está no Buffer não é erro; o registro diz em quais entrou
+        channel = items[0][1]
+        if len(items) > 1:
+            wrong.append(f"{nome}: achei {len(items)} contas no Buffer e não escolho sozinho")
+        elif channel["isDisconnected"] or channel["isLocked"] or channel["isQueuePaused"]:
+            wrong.append(f"{nome}: desconectado, travado ou pausado no Buffer")
+        elif channel["type"] == recusado:
+            wrong.append(f"{nome}: o Buffer não posta sozinho neste tipo de conta")
+        else:
+            good[rede] = channel["id"]
+    if not good:
+        raise Parou("; ".join(wrong) or "não achei Instagram, Facebook nem TikTok no Buffer")
+    return next(iter(found.values()))[0][0], good, wrong
 
 
 def subir(pedir: Pedir, chave: str, org: str, video: Path) -> str:
@@ -88,23 +107,39 @@ def subir(pedir: Pedir, chave: str, org: str, video: Path) -> str:
     return data["id"]
 
 
-def agendar(pedir: Pedir, registro: Registro, chave: str, reel: tuple[Path, str], publicacao: str, sha: str, codigo: str, agora: datetime) -> datetime:
-    """Devolve a hora em que o Reel sai. Levanta Parou se não ficou agendado do jeito pedido."""
-    when = quando(publicacao)
-    conferir_data(when.isoformat(), agora)
-    org, channel = achar_instagram(pedir, chave)
-    asset = subir(pedir, chave, org, reel[0])
-    registro.reservar({f"reel-{sha}.json": "o Reel deste vídeo já foi agendado, ou houve uma tentativa"}, {"codigo": codigo, "em": agora.isoformat(timespec="seconds")})
+def _criar(pedir: Pedir, chave: str, rede: str, channel: str, texto: str, asset: str, when: datetime) -> str:
+    """Agenda em uma rede. Devolve o que deu errado, ou vazio."""
     try:
         got = _perguntar(pedir, chave, CRIAR, input={
-            "channelId": channel, "text": reel[1], "schedulingType": "automatic", "mode": "customScheduled",
+            "channelId": channel, "text": texto, "schedulingType": "automatic", "mode": "customScheduled",
             "dueAt": when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"), "assets": [{"video": {"id": asset}}],
-            "metadata": {"instagram": {"type": "reel", "shouldShareToFeed": True, "isAiGenerated": True}}})["createPost"]
-    except OSError as exc:
-        raise Parou("a resposta do Buffer não chegou. O Reel pode ter entrado na fila: confira no Buffer") from exc
-    post = got.get("post")
-    if not post:
-        raise Parou(f"o Buffer recusou o Reel: {str(got.get('message'))[:200]}")
-    if post["status"] != "scheduled" or datetime.fromisoformat(post["dueAt"].replace("Z", "+00:00")) != when:
-        raise Parou("o Reel entrou no Buffer de um jeito diferente do pedido: confira no Buffer")
-    return when
+            "metadata": {rede: REDES[rede][1]}})["createPost"]
+        post = got.get("post")
+        if not post:
+            return f"o Buffer recusou o Reel: {str(got.get('message'))[:200]}"
+        if post["status"] != "scheduled" or datetime.fromisoformat(post["dueAt"].replace("Z", "+00:00")) != when:
+            return "o Reel entrou de um jeito diferente do pedido: confira no Buffer"
+    except OSError:
+        return "a resposta não chegou. O Reel pode ter entrado na fila: confira no Buffer"
+    except Parou as error:
+        return str(error)
+    except Exception as error:  # noqa: BLE001 - resposta estranha em uma rede não pode calar as outras
+        return f"resposta inesperada ({type(error).__name__}): confira no Buffer"
+    return ""
+
+
+def agendar(pedir: Pedir, registro: Registro, chave: str, reel: tuple[Path, str], publicacao: str, sha: str, codigo: str,
+            agora: datetime) -> tuple[datetime, list[str], list[str]]:
+    """(hora, redes em que entrou, problemas). Uma rede com problema não impede as outras."""
+    when = quando(publicacao)
+    conferir_data(when.isoformat(), agora)
+    org, channels, wrong = achar_redes(pedir, chave)
+    asset = subir(pedir, chave, org, reel[0])
+    registro.reservar({f"reel-{sha}.json": "o Reel deste vídeo já foi agendado, ou houve uma tentativa"}, {"codigo": codigo, "em": agora.isoformat(timespec="seconds")})
+    done = []
+    for rede, channel in channels.items():
+        if error := _criar(pedir, chave, rede, channel, reel[1], asset, when):
+            wrong.append(f"{REDES[rede][0]}: {error}")
+        else:
+            done.append(REDES[rede][0])
+    return when, done, wrong

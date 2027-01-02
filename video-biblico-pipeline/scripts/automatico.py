@@ -144,9 +144,9 @@ def _linha(text: object) -> str:
 
 def quadro_do_reel(reel: tuple[Path, str] | None, horario: str, pasta: str) -> str:
     if not reel:
-        return "Este vídeo não tem Reel. Nada vai para o Instagram."
+        return "Este vídeo não tem Reel. Nada vai para Instagram, Facebook ou TikTok."
     when = divulgar.quando(horario).astimezone(publish.BRASILIA)
-    return (f"**{when:%d/%m/%Y, às %H:%M}**, em Brasília, pelo Buffer, se o vídeo entrar certo no YouTube. Aviso de IA do Instagram: sim. "
+    return (f"**{when:%d/%m/%Y, às %H:%M}**, em Brasília, pelo Buffer, se o vídeo entrar certo no YouTube. Vai para **Instagram, Facebook e TikTok**, nas contas ligadas no Buffer. Aviso de IA do Instagram e do TikTok: sim; no Facebook, só o do texto. "
             f"[Ver o Reel](https://github.com/{AVP}/blob/main/{pasta}/{divulgar.VIDEO})\n\n{_cerca(reel[1])}")
 
 
@@ -209,7 +209,7 @@ Capas ampliadas:
 
 A legenda do pacote sobe junto, se a chave do canal permitir. Se não, o registro de envios avisa para subir à mão no YouTube Studio.
 
-## Reel no Instagram
+## Reel no Instagram, no Facebook e no TikTok
 
 {quadro_do_reel(reel, pack['horario_sugerido'], pasta)}
 """
@@ -329,8 +329,9 @@ def agendar_reel(record: envio.Registro, chave: str, reel: tuple[Path, str], pla
             raise Parou("o vídeo não ficou certo no YouTube")
         if not chave:
             raise Parou(f"falta a chave {divulgar.CHAVE} no ambiente {envio.AMBIENTE}")
-        when = divulgar.agendar(envio.pedir, record, chave, reel, plan["metadata"]["status"]["publishAt"], plan["video_sha256"], codigo, relogio())
-        return True, f". Reel agendado para {when.astimezone(publish.BRASILIA):%d/%m/%Y %H:%M}"
+        when, done, bad = divulgar.agendar(envio.pedir, record, chave, reel, plan["metadata"]["status"]["publishAt"], plan["video_sha256"], codigo, relogio())
+        said = f". Reel agendado para {when.astimezone(publish.BRASILIA):%d/%m/%Y %H:%M}: {', '.join(done)}" if done else ""
+        return not bad, said + (f". REEL NÃO CONFIRMADO: {'; '.join(bad)}" if bad else "")
     except Parou as error:
         return False, f". REEL NÃO CONFIRMADO: {error}"
     except Exception as error:  # noqa: BLE001

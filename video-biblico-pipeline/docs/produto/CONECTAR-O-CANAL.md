@@ -75,17 +75,19 @@ https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com
 
 **Regra das chaves:** da tela direto para o cofre do GitHub. Nunca no chat, em arquivo, em print ou por e-mail.
 
-## Parte 4: Reel no Instagram, pelo Buffer
+## Parte 4: Reel no Instagram, no Facebook e no TikTok, pelo Buffer
 
-Pedido do Founder em 01/01/2027: o mesmo Approve do vídeo agenda o Reel. Custa R$ 0.
+Pedido do Founder em 01/01/2027: o mesmo Approve do vídeo agenda o Reel. Em 02/01/2027, ele pediu as três redes. Custa R$ 0.
 
-- **O que entra:** `reel.mp4`, em pé e até 100 MB, e `reel.txt`, com o texto do post, na pasta do vídeo. Sem os dois arquivos, nada vai para o Instagram.
+- **O que entra:** `reel.mp4`, em pé e até 100 MB, e `reel.txt`, com o texto do post, na pasta do vídeo. Sem os dois arquivos, nada vai para as redes.
+- **Para onde vai:** uma conta de Instagram, uma Página do Facebook e uma conta de TikTok, as que estiverem ligadas no Buffer. Ligar ou desligar é lá. Com duas contas da mesma rede, o robô pula essa rede e avisa.
+- **Se uma rede falhar:** as outras continuam. O registro diz em quais entrou e qual faltou; a que faltou se agenda à mão no Buffer.
 - **Quando sai:** 15 minutos depois do vídeo no YouTube. A página de conferência mostra o texto, a hora e o link do Reel.
 - **Travas:** só agenda depois que o vídeo entrou certo no YouTube. Não posta na hora, não edita e não apaga. Uma tentativa por vídeo; se falhar, o registro diz o motivo e o vídeo continua agendado.
 - **Ligar, uma vez só:** em [Settings → API](https://publish.buffer.com/settings/api) do Buffer, crie uma chave com as permissões de ler a conta (`account:read`), ler e criar posts (`posts:read`, `posts:write`) e ler e enviar arquivos (`assets:read`, `assets:write`). Cole no ambiente `youtube-envio` do Biblr com o nome `BUFFER_CHAVE`. Não vi essa tela; os nomes vêm da [documentação](https://developers.buffer.com/guides/authentication.md).
 - **Limite do plano grátis:** 10 posts esperando por canal. Quando um sai, abre uma vaga.
-- **Facebook e Status do WhatsApp:** continuam à mão. O Buffer pede página no Facebook, e o Status não tem caminho oficial.
-- **Ainda não provado:** o envio foi testado só com um Buffer de mentira. A primeira vez real será o próximo vídeo.
+- **Status do WhatsApp:** continua à mão; não tem caminho oficial.
+- **Provado:** em 02/01/2027, com a gota, o robô agendou no Instagram. **Ainda não provado:** o robô no Facebook e no TikTok, testado só com um Buffer de mentira. A primeira vez real será o próximo vídeo.
 
 ## Quando vencem e como desligar
 
