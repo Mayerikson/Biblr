@@ -25,6 +25,7 @@ MESES = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "
 NOMES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
 DIAS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
 TIPOS = ("constante", "sazonal")
+FORMATOS = ("aposta", "erro engraçado", "mistério", "aventura")      # a gota foi aventura; dois vídeos seguidos nunca contam a história do mesmo jeito
 read = lambda name: tomllib.loads((ROOT / "config" / name).read_text(encoding="utf-8"))
 
 
@@ -85,11 +86,12 @@ def page(cfg: dict) -> str:
     when = f"{DIAS[cfg['dia']]}, {cfg['hora']}h"
     out = [f"# Calendário da {cfg['nome']}", "", "> Página gerada por `python scripts/calendario.py --write`. Mudar em `config/calendario.toml` e `config/epocas.toml`.", "",
            "**É plano, não autorização.** Cada vídeo ainda pede produção, nota 4 ou mais e o Approve. " + cfg["condicao"], "", "## Já marcados", "", "| Data | Vídeo |", "| --- | --- |",
-           *[f"| {f['data']} | {f['tema']} |" for f in cfg["fixos"]], "", f"## Próximos, sempre {when}", "", "| Data | Tema | Tipo | Por quê |", "| --- | --- | --- | --- |"]
-    for s in p["slots"]:
+           *[f"| {f['data']} | {f['tema']} |" for f in cfg["fixos"]], "", f"## Próximos, sempre {when}", "", "| Data | Tema | Formato | Tipo | Por quê |", "| --- | --- | --- | --- | --- |"]
+    for n, s in enumerate(p["slots"]):
         d = p["datas"].get(s)
-        out.append(f"| {s:%d/%m/%Y} | {d['tema']} | {d['tipo']} | {d['porque']} |" if d else f"| {s:%d/%m/%Y} | **VAZIO** | - | faltam perguntas na fila |")
-    out += ["", "## Reserva, o plano B", "", "Feitos antes e sem data. Entram quando um vídeo atrasa. Usou um, outro da fila toma o lugar.", "", *[f"{n}. {i['pergunta']}" for n, i in enumerate(p["reserva"], 1)], ""]
+        out.append(f"| {s:%d/%m/%Y} | {d['tema']} | {FORMATOS[n % len(FORMATOS)]} | {d['tipo']} | {d['porque']} |" if d else f"| {s:%d/%m/%Y} | **VAZIO** | - | - | faltam perguntas na fila |")
+    out += ["", "**Formato** é a sugestão de como contar, para os vídeos não parecerem feitos em série. Pode trocar, desde que não repita o anterior. O texto é conferido depois, no roteiro.",
+            "", "## Reserva, o plano B", "", "Feitos antes e sem data. Entram quando um vídeo atrasa. Usou um, outro da fila toma o lugar.", "", *[f"{n}. {i['pergunta']}" for n, i in enumerate(p["reserva"], 1)], ""]
     care = [d for d in p["datas"].values() if d.get("cuidado")]
     if care:
         out += ["## Cuidados", "", *[f"- **{d['tema']}** {d['cuidado']}." for d in care], ""]

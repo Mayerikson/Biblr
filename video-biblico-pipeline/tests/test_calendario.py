@@ -74,3 +74,9 @@ def test_calendario_de_verdade_esta_em_dia(capsys):
     assert all(i["en"] and i["es"] for i in data["fila"]) and cal.main(["--check"]) == 0
     with pytest.raises(SystemExit):
         cal.main(["--medir"])
+
+
+def test_formato_nunca_repete_o_da_semana_anterior():
+    lines = [l.split(" | ") for l in cal.page(cal.load("turma-do-polvo")).splitlines() if l[:3] in ("| 0", "| 1", "| 2", "| 3") and l.count(" | ") == 4]
+    formats = [l[2] for l in lines]
+    assert len(formats) == 13 and set(formats) == set(cal.FORMATOS) and all(a != b for a, b in zip(formats, formats[1:]))

@@ -15,21 +15,23 @@
 
 ## Próximos, sempre terça, 12h
 
-| Data | Tema | Tipo | Por quê |
-| --- | --- | --- | --- |
-| 02/02/2027 | Por que o Sol some no meio do dia? | época | Eclipse do Sol em boa parte do Brasil, até 06/02 |
-| 09/02/2027 | Por que o tambor faz a barriga tremer? | época | Carnaval, até 09/02 |
-| 16/02/2027 | Por que o arco-íris é redondo? | constante | procura parecida o ano todo |
-| 23/02/2027 | Por que a areia da praia queima o pé e a água não? | época | Verão e praia, até 28/02 |
-| 02/03/2027 | E se a Terra tivesse anéis como Saturno? | sazonal | procura sobe em março |
-| 09/03/2027 | A lagarta e a borboleta são o mesmo bicho? | sazonal | procura sobe em março |
-| 16/03/2027 | De onde vem a água da torneira? | época | Dia da Água, até 22/03 |
-| 23/03/2027 | Por que o chocolate derrete na mão? | época | Páscoa, até 28/03 |
-| 30/03/2027 | Por que o coelho rói tudo? | sazonal | procura sobe em março e abril |
-| 06/04/2027 | Por que a cebola faz a gente chorar? | constante | procura parecida o ano todo |
-| 13/04/2027 | Por que o gato quase sempre cai em pé? | constante | procura parecida o ano todo |
-| 20/04/2027 | Como a planta dormideira sabe que alguém encostou nela? | constante | procura parecida o ano todo |
-| 27/04/2027 | Existiu dinossauro que voava? | constante | procura parecida o ano todo |
+| Data | Tema | Formato | Tipo | Por quê |
+| --- | --- | --- | --- | --- |
+| 02/02/2027 | Por que o Sol some no meio do dia? | aposta | época | Eclipse do Sol em boa parte do Brasil, até 06/02 |
+| 09/02/2027 | Por que o tambor faz a barriga tremer? | erro engraçado | época | Carnaval, até 09/02 |
+| 16/02/2027 | Por que o arco-íris é redondo? | mistério | constante | procura parecida o ano todo |
+| 23/02/2027 | Por que a areia da praia queima o pé e a água não? | aventura | época | Verão e praia, até 28/02 |
+| 02/03/2027 | E se a Terra tivesse anéis como Saturno? | aposta | sazonal | procura sobe em março |
+| 09/03/2027 | A lagarta e a borboleta são o mesmo bicho? | erro engraçado | sazonal | procura sobe em março |
+| 16/03/2027 | De onde vem a água da torneira? | mistério | época | Dia da Água, até 22/03 |
+| 23/03/2027 | Por que o chocolate derrete na mão? | aventura | época | Páscoa, até 28/03 |
+| 30/03/2027 | Por que o coelho rói tudo? | aposta | sazonal | procura sobe em março e abril |
+| 06/04/2027 | Por que a cebola faz a gente chorar? | erro engraçado | constante | procura parecida o ano todo |
+| 13/04/2027 | Por que o gato quase sempre cai em pé? | mistério | constante | procura parecida o ano todo |
+| 20/04/2027 | Como a planta dormideira sabe que alguém encostou nela? | aventura | constante | procura parecida o ano todo |
+| 27/04/2027 | Existiu dinossauro que voava? | aposta | constante | procura parecida o ano todo |
+
+**Formato** é a sugestão de como contar, para os vídeos não parecerem feitos em série. Pode trocar, desde que não repita o anterior. O texto é conferido depois, no roteiro.
 
 ## Reserva, o plano B
 
