@@ -1,0 +1,43 @@
+name: Ver vídeo
+
+# O Gemini assiste a vídeos públicos do YouTube pelo link, no plano grátis, e escreve como foram montados (modelagem do MVP11).
+# A página é um rascunho só, trocado a cada rodada. O registro é público: nele não sai análise nem chave.
+on:
+  workflow_dispatch:
+    inputs:
+      links:
+        description: De 1 a 4 links do YouTube, separados por espaço
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency: {group: ver-video, cancel-in-progress: false}
+
+jobs:
+  ver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write # só para o rascunho
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Assistir
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LINKS: ${{ inputs.links }}
+        run: |
+          set -f
+          python3 video-biblico-pipeline/scripts/ver_video.py --saida "$RUNNER_TEMP/ver" $LINKS
+      - name: Guardar no rascunho
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          pagina="$RUNNER_TEMP/ver/modelagem.md"
+          [ -f "$pagina" ] || exit 0
+          if gh release view modelagem > /dev/null 2>&1; then gh release edit modelagem --draft --title "Modelagem de vídeos" --notes-file "$pagina"
+          else gh release create modelagem --draft --title "Modelagem de vídeos" --notes-file "$pagina"; fi

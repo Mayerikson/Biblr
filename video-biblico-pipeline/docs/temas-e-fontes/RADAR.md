@@ -163,6 +163,14 @@ Todo domingo, na véspera do Radar 2, `scripts/comparar_canais.py` lê pela API 
 - **Não guardar os números aqui.** A documentação fica só com a conclusão.
 - **O que não sabe:** a idade de quem viu, se houve anúncio pago e por que um vídeo ganhou. Canal famoso ganha também pela marca.
 
+## Ver vídeo
+
+Botão **Ver vídeo**, em Actions: de 1 a 4 links do YouTube. O Gemini assiste pelo [recurso oficial](https://aistudio.google.com/docs/video-understanding), sem baixar vídeo nem legenda, e descreve gancho, partes, narração, ritmo, som e final. A página fica no rascunho **Modelagem de vídeos**, trocado a cada rodada.
+
+- **Custo:** grátis enquanto o recurso está em prévia, até 8 horas de vídeo por dia no plano grátis. Pode mudar.
+- **Provado em 02/01/2027:** um vídeo de 1 min 36 s, com a chave que já existia. Outro parou por servidor cheio; por isso tenta mais duas vezes.
+- **Cuidado:** é leitura de IA e pode errar minuto. Copiar formato, nunca frase, personagem, música ou imagem. Só vídeo público; no plano grátis o Google pode usar o pedido.
+
 ## Radar 2
 
 Toda segunda, dez perguntas novas para crianças de 6 a 9 anos, com o sinal medido e a fonte de cada uma, e três recomendadas. **Sem veto, a primeira é o próximo tema.** Sem IA, sem chave e sem custo. O radar semanal por países continua igual.
