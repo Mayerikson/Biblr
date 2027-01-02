@@ -91,6 +91,8 @@ Pedido do Founder em 01/01/2027: o mesmo Approve do vídeo agenda o Reel. Em 02/
 
 ## Quando vencem e como desligar
 
+**Você não precisa guardar as datas:** o AVP abre uma tarefa no GitHub 14 dias antes de as duas chaves de 90 dias vencerem.
+
 | Chave | O que pode | Vence | Como desligar |
 | --- | --- | --- | --- |
 | `AVP_LEITURA` | Ler os arquivos do AVP, todos eles. Não grava | 90 dias depois de criada | [Suas chaves](https://github.com/settings/personal-access-tokens) → a chave → **Delete** |
